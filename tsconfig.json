@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [
+      "ES2020",
+      "DOM"
+    ],
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "esModuleInterop": true,
+    "outDir": "build",
+    "preserveConstEnums": false,
+    "resolveJsonModule": true,
+    "noImplicitAny": false,
+    "removeComments": true,
+    "sourceMap": true,
+    "noLib": false,
+    "noEmitOnError": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": false,
+    "strictNullChecks": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": [
+    "source/**/*.ts",
+    "source/**/*.json"
+  ],
+  "exclude": [
+    "node_modules",
+    "build"
+  ]
+}
