@@ -13,6 +13,9 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+        google_id!: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 
@@ -27,6 +30,9 @@ export default class Customer extends Model
 
     @Column({ type: DataType.STRING, allowNull: false })
         status!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        profile_picture!: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
         created_at!: number;
