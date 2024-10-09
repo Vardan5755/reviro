@@ -1,0 +1,21 @@
+{
+  "host": "localhost",
+  "port": 5432,
+  "username": "postgres",
+  "password": "1234",
+  "database": "reviro",
+  "dialect": "postgres",
+  "logging": "false",
+  "pool": {
+    "max": 10,
+    "min": 0,
+    "acquire": 30000,
+    "idle": 10000
+  },
+  "retry": {
+    "max_retry": 5,
+    "match_options": [
+      "ConnectionError"
+    ]
+  }
+}
