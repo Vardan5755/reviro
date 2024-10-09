@@ -6,7 +6,7 @@ fi
 
 # TODO: revisit later
 echo "Running migrations..."
-#npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate
 
 echo "Running seeders..."
 #npx sequelize-cli db:seed:all

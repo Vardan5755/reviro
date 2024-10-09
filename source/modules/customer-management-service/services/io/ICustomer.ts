@@ -1,11 +1,13 @@
 export interface ICustomer
 {
-    user_id: string;
+    customer_id: string;
+    google_id: string;
     first_name: string;
     last_name: string;
     email: string;
     password: string;
     status: string;
+    profile_picture: string;
     created_at: string;
     updated_at: string;
 }

@@ -27,7 +27,8 @@
   },
   "include": [
     "source/**/*.ts",
-    "source/**/*.json"
+    "source/**/*.json",
+    "sequelize/**/*.js"
   ],
   "exclude": [
     "node_modules",
