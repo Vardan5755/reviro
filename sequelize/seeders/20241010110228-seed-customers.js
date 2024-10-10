@@ -16,8 +16,8 @@ module.exports = {
                 password: "password123",
                 status: "active",
                 profile_picture: null,
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             },
             {
                 customer_id: uuidv4(),
@@ -28,8 +28,8 @@ module.exports = {
                 password: "password123",
                 status: "active",
                 profile_picture: null,
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

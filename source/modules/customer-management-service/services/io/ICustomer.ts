@@ -8,6 +8,6 @@ export interface ICustomer
     password: string;
     status: string;
     profile_picture: string;
-    created_at: string;
-    updated_at: string;
+    created_at: number;
+    updated_at: number;
 }
