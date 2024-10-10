@@ -6,7 +6,7 @@ import { Company } from "./Company";
  * Model representing a Customer.
  * Each customer has a unique ID, first name, last name, email, password, role, status, and timestamps.
  */
-@Table({ tableName: "customers", timestamps: true })
+@Table({ tableName: "customers", timestamps: false })
 export default class Customer extends Model
 {
     @PrimaryKey
