@@ -21,6 +21,9 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 
+    // @Column({ type: DataType.STRING, allowNull: false })
+    //     gender!: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
         last_name!: string;
 
@@ -28,7 +31,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         email!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
         password!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -37,10 +40,25 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         profile_picture!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    // @Column({ type: DataType.NUMBER, allowNull: true })
+    //     landing_number!: number;
+    //
+    // @Column({ type: DataType.STRING, allowNull: true })
+    //     source_of_client!: string;
+    //
+    // @Column({ type: DataType.STRING, allowNull: true })
+    //     responsible_sales_agent!: string;
+    //
+    // @Column({ type: DataType.STRING, allowNull: true })
+    //     business_goals!: string;
+    //
+    // @Column({ type: DataType.STRING, allowNull: true })
+    //     lead_id!: string;
+
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
         updated_at!: number;
 
     @HasMany(() => Company)

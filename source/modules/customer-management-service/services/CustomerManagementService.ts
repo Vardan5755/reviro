@@ -73,7 +73,7 @@ export class CustomerManagementService
     };
 
     /**
-     * Deletes a customer.
+     * Deletes a customer by ID.
      *
      * @param body - The request body containing customer ID.
      * @returns An object containing the ID and delete count.

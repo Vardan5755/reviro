@@ -59,8 +59,9 @@ export class GoogleSSOManager extends ServiceManager
         passport.use(new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
-        }, async (accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) =>
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl,
+            passReqToCallback: true
+        }, async (req, accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) =>
         {
             try
             {
@@ -79,17 +80,15 @@ export class GoogleSSOManager extends ServiceManager
                     customer = await this.service.createCustomer({
                         google_id: profile.id,
                         email: email,
-                        name: profile.displayName,
+                        status: "active",
+                        first_name: profile.name.givenName,
+                        last_name: profile.name.familyName,
                         profile_picture: profile.photos?.[0].value
                     });
                 }
                 else
                 {
-                    // TODO: revisit this logic later
-                    customer = await this.service.updateCustomer({
-                        customer_id: customer.customer_id,
-                        profilePicture: profile.photos?.[0].value
-                    });
+                    customer = await this.service.getCustomerById({ id: customer.customer_id });
                 }
 
                 done(null, customer);
@@ -110,7 +109,7 @@ export class GoogleSSOManager extends ServiceManager
         {
             try
             {
-                const customer: ICustomer = await this.service.getCustomerById({ customer_id: id });
+                const customer: ICustomer = await this.service.getCustomerById({ id });
                 done(null, customer);
             }
             catch (error)

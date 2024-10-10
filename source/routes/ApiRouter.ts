@@ -29,13 +29,13 @@ export class ApiRouter extends CustomRouter
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("payments", PaymentManagementRouter.getInstance());
+        this.use("/payments", PaymentManagementRouter.getInstance());
 
         /**
          * Use the `AuthManagementRouter` for handling `/auth` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("auth", AuthManagementRouter.getInstance());
+        this.use("/auth", AuthManagementRouter.getInstance());
     }
 }

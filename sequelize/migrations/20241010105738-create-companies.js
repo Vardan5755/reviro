@@ -14,7 +14,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false,
                 references: {
-                    model: "customers", // References the customers table
+                    model: "customers",
                     key: "customer_id"
                 },
                 onUpdate: "CASCADE",

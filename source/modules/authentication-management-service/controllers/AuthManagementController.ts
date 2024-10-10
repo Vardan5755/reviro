@@ -3,11 +3,12 @@ import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
-import { HttpError } from "../../../errors/HttpError";
 import { CustomerManagementService } from "../../customer-management-service/services/CustomerManagementService";
 import { ICustomer } from "../../customer-management-service/services/io/ICustomer";
 import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import { CustomError } from "../../../errors/CustomError";
+import { HttpError } from "../../../errors/HttpError";
+import { Jwt } from "../../../utils/jwt/Jwt";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -69,7 +70,7 @@ export class AuthManagementController
 
             if (!customer)
             {
-                this.handleNotAuthorized(res, "Invalid email or password");
+                this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Invalid email or password"));
 
                 return;
             }
@@ -78,12 +79,12 @@ export class AuthManagementController
 
             if (!isPasswordValid)
             {
-                this.handleNotAuthorized(res, "Invalid email or password");
+                this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Invalid email or password"));
 
                 return;
             }
 
-            return this.handleSuccessResponse(res, { token: generateToken(customer) });
+            return this.handleSuccessResponse(res, { token: Jwt.generateToken(customer) });
         }
         catch (error)
         {
@@ -97,10 +98,45 @@ export class AuthManagementController
      */
     public googleSSOCallback = async (req: Request, res: Response): Promise<void> =>
     {
-        const customer: ICustomer = req.user as ICustomer;
-        const token: string = generateToken(customer);
+        const customer = req.user as ICustomer;
 
-        return this.handleSuccessResponse(res, { token });
+        const token: string = Jwt.generateToken(customer);
+
+        res.setHeader("Authorization", token);
+        res.redirect(`/api/v1/auth/profile?token=Bearer ${token}`);
+    };
+
+    /**
+     * Handle fetching of the user's profile based on JWT authentication
+     */
+    public getProfile = async (req: Request, res: Response) =>
+    {
+        try
+        {
+            const userId = (req.user as any).id;
+
+            const customer: ICustomer = await this.service.getCustomerById({ id: userId });
+
+            if (!customer)
+            {
+                this.handleFailResponse(res, new HttpError(HttpError.NOT_FOUND, "User not found"), HttpStatuses.HTTP_STATUS_NOT_FOUND);
+
+                return;
+            }
+
+            this.handleSuccessResponse(res, customer);
+        }
+        catch (error)
+        {
+            logger.error("Error fetching profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
+    };
+
+    public failureHandler = async (req: Request, res: Response) =>
+    {
+        this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Failed to authenticate user"), HttpStatuses.HTTP_STATUS_UNAUTHORIZED);
     };
 
     /**
@@ -122,27 +158,17 @@ export class AuthManagementController
      * Handles the case when a customer is not found during login.
      *
      * @param res - The response object.
-     * @param message
+     * @param error - The error message to send.
+     * @param status - The HTTP status code to set.
      */
-    private handleNotAuthorized(res: Response, message: string): void
+    private handleFailResponse(res: Response, error: CustomError, status: number = HttpStatuses.HTTP_STATUS_UNAUTHORIZED): void
     {
-        const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, message);
         new ServiceResponse(res, false)
-            .setStatus(HttpStatuses.HTTP_STATUS_UNAUTHORIZED)
-            .setOutcome(httpError)
+            .setStatus(status)
+            .setOutcome(error)
             .send();
     }
 }
-
-/**
- * Generate a JWT token for the authenticated customer
- * @param customer The authenticated customer object
- * @returns A signed JWT token
- */
-const generateToken = (customer: ICustomer): string =>
-{
-    return jwt.sign({ id: customer.customer_id, email: customer.email }, process.env.JWT_SECRET!, { expiresIn: "1h" });
-};
 
 /**
  * Function to enforce the Singleton pattern.

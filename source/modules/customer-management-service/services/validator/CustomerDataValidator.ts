@@ -13,7 +13,15 @@ export class CustomerDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        password: joi.string().required(),
+        password: joi.string(),
+        profile_picture: joi.string().required(),
+        google_id: joi.string(),
+        // gender: joi.string().required(),
+        // landing_number: joi.number().required(),
+        // source_of_client: joi.string().required(),
+        // responsible_sales_agent: joi.string().required(),
+        // business_goals: joi.string().required(),
+        // lead_id: joi.string().required(),
         status: joi.string().required()
     });
 
@@ -69,7 +77,8 @@ export class CustomerDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        password: joi.string().required(),
+        google_id: joi.string().required(),
+        password: joi.string().allow("").allow(null),
         status: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
