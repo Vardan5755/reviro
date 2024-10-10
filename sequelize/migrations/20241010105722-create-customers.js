@@ -1,4 +1,4 @@
-'use strict';
+"use strict";
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -7,8 +7,8 @@ module.exports = {
         await queryInterface.createTable("customers", {
             customer_id: {
                 type: Sequelize.STRING,
-                primaryKey: true,
-                allowNull: false
+                allowNull: false,
+                primaryKey: true
             },
             google_id: {
                 type: Sequelize.STRING,
@@ -24,29 +24,30 @@ module.exports = {
             },
             email: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: false,
+                unique: true
             },
             password: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: false
             },
             status: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: false
             },
             profile_picture: {
-                allowNull: true,
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
+                allowNull: true
             },
             createdAt: {
+                type: Sequelize.BIGINT,
                 allowNull: false,
-                type: Sequelize.DATE,
-                defaultValue: Sequelize.DATE
+                defaultValue: Date.now()
             },
             updatedAt: {
+                type: Sequelize.BIGINT,
                 allowNull: false,
-                type: Sequelize.DATE,
-                defaultValue: Sequelize.DATE
+                defaultValue: Date.now()
             }
         });
     },

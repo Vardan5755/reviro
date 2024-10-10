@@ -1,5 +1,6 @@
-import { Column, DataType, Default, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { Column, DataType, Default, HasMany, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
+import { Company } from "./Company";
 
 /**
  * Model representing a Customer.
@@ -34,9 +35,12 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         profile_picture!: string;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         created_at!: number;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         updated_at!: number;
+
+    @HasMany(() => Company)
+        companies!: Company[];
 }

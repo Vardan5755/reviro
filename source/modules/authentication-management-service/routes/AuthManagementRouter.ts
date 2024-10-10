@@ -1,35 +1,36 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { PaymentManagementController } from "../controllers/PaymentManagementController";
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { AuthManagementController } from "../controllers/AuthManagementController";
+import passport from "passport";
 
 /**
- * Class representing the router for payment-related endpoints.
+ * Class representing the router for authentication-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
-export class PaymentManagementRouter extends CustomRouter
+export class AuthManagementRouter extends CustomRouter
 {
     /**
-     * The singleton instance of `PaymentManagementRouter`.
+     * The singleton instance of `AuthManagementRouter`.
      * */
-    private static instance: PaymentManagementRouter;
+    private static instance: AuthManagementRouter;
 
     /**
      * The controller instance for handling user-related requests.
      */
-    private readonly controller: PaymentManagementController;
+    private readonly controller: AuthManagementController;
 
-    /** Creates an instance of `PaymentManagementRouter`.
+    /** Creates an instance of `AuthManagementRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {PaymentManagementController} controller - The controller instance to use.
+     * @param {AuthManagementController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: PaymentManagementController, enforce: () => void)
+    constructor(controller: AuthManagementController, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PaymentManagementRouter.getInstance() instead of new.");
+            throw new Error("Error: Instantiation failed: Use AuthManagementRouter.getInstance() instead of new.");
         }
 
         super();
@@ -38,18 +39,18 @@ export class PaymentManagementRouter extends CustomRouter
     }
 
     /**
-     * Returns the singleton instance of PaymentManagementRouter.
+     * Returns the singleton instance of AuthManagementRouter.
      *
-     * @returns The singleton instance of PaymentManagementRouter.
+     * @returns The singleton instance of AuthManagementRouter.
      */
-    public static getInstance(): PaymentManagementRouter
+    public static getInstance(): AuthManagementRouter
     {
-        if (!PaymentManagementRouter.instance)
+        if (!AuthManagementRouter.instance)
         {
-            PaymentManagementRouter.instance = new PaymentManagementRouter(PaymentManagementController.getInstance(), Enforce);
+            AuthManagementRouter.instance = new AuthManagementRouter(AuthManagementController.getInstance(), Enforce);
         }
 
-        return PaymentManagementRouter.instance;
+        return AuthManagementRouter.instance;
     }
 
     /**
@@ -58,13 +59,22 @@ export class PaymentManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/withdrawal")
+        this.route("/login")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.withdrawalHandler);
+            .post(this.controller.loginHandler);
 
-        this.route("/callback")
+        this.route("/google")
+            .all(supportedHttpMethods(HttpMethods.GET))
+            .get(passport.authenticate("google", {
+                scope: [
+                    "profile",
+                    "email"
+                ]
+            }));
+
+        this.route("/google/callback")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.callbackHandler);
+            .get(passport.authenticate("google", { failureRedirect: "/" }), this.controller.googleSSOCallback);
     }
 }
 

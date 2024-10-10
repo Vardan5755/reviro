@@ -7,6 +7,9 @@ import Config from "./config/system-config/Config";
 import { error404Handler, errorPageHandler } from "./middleware/CommonMiddleware";
 import { ApiRouter } from "./routes/ApiRouter";
 import { ServiceManager } from "./config/ServiceManager";
+import session from "express-session";
+import passport from "passport";
+import { PostgresManager } from "./config/db/PostgresManager";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -45,6 +48,15 @@ export class App
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));
+        this.app.use(
+            session({
+                secret: process.env.SESSION_SECRET,
+                resave: false,
+                saveUninitialized: false
+            })
+        );
+        this.app.use(passport.initialize());
+        this.app.use(passport.session());
     }
 
     /**
@@ -72,10 +84,9 @@ export class App
             {
                 logger.info(`Server is running on port ${this.port}`);
 
-                // TODO: revisit later
-                // await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
-                //     .then(() => logger.info("Database & tables created!"))
-                //     .catch((error) => logger.error("Failed to sync models:", error));
+                await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
+                    .then(() => logger.info("Database & tables created!"))
+                    .catch((error) => logger.error("Failed to sync models:", error));
             });
 
             process.on("SIGINT", this.shutdown.bind(this));
