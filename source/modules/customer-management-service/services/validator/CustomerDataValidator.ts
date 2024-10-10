@@ -1,4 +1,4 @@
-import joi, { ObjectSchema, ValidationResult } from "joi";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
 
 /**
@@ -10,7 +10,6 @@ export class CustomerDataValidator
      * Schema for validating the request body of creating a customer.
      */
     private static createCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
@@ -26,6 +25,36 @@ export class CustomerDataValidator
     });
 
     /**
+     * Schema for validating the request body of deleting a customer by id.
+     */
+    private static deleteCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of get  customer by id.
+     */
+    private static getCustomerByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of updating a customer.
+     */
+    private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        google_id: joi.string(),
+        first_name: joi.string(),
+        last_name: joi.string(),
+        email: joi.string(),
+        password: joi.string(),
+        status: joi.string(),
+        profile_picture: joi.string(),
+        createdAt: joi.string(),
+        updatedAt: joi.string()
+    });
+
+    /**
      * Schema for validating the request body of getting a customer by Google ID.
      */
     private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -36,7 +65,7 @@ export class CustomerDataValidator
      * Schema for validating the output of a customer.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().required(),
+        customer_id: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
@@ -45,6 +74,11 @@ export class CustomerDataValidator
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
+
+    /**
+     * Schema for validating the output of a bulk customer.
+     */
+    private static outputCustomerSchema: ArraySchema = joi.array().items(CustomerDataValidator.outputSchema);
 
     /**
      * Validates the request body for creating a customer.
@@ -80,6 +114,40 @@ export class CustomerDataValidator
     }
 
     /**
+     * Validates the output after delete by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateDeleteCustomerRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.deleteCustomerRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after get customer by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetCustomerByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.getCustomerByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output  after updating a customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+
+    public static validateUpdateCustomerRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.updateCustomerRequestBodySchema);
+    }
+
+    /**
      * Validates the output of a customer.
      *
      * @param data - The data to validate.
@@ -88,5 +156,16 @@ export class CustomerDataValidator
     public static outputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.outputSchema);
+    }
+
+    /**
+     * Validates the output of list of customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputDataValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.outputCustomerSchema);
     }
 }

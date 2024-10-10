@@ -66,7 +66,7 @@ export class CustomerManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
         return this.validateOutput(customer.dataValues);
@@ -82,9 +82,25 @@ export class CustomerManagementService
      */
     public async deleteCustomer(body: {}): Promise<{ id: string; deleteCount: number }>
     {
-        // TODO: implement the deleteCustomer
+        const validation: ValidationResult = CustomerDataValidator.validateDeleteCustomerRequestBody(body);
 
-        return { id: "", deleteCount: 0 };
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let deleteCount: number | null;
+
+        try
+        {
+            deleteCount = await Customer.destroy({ where: { customer_id: validation.value.id } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+        }
+
+        return { id: validation.value.id, deleteCount: deleteCount };
     };
 
     /**
@@ -97,9 +113,40 @@ export class CustomerManagementService
      */
     public async updateCustomer(body: {}): Promise<ICustomer>
     {
-        // TODO: implement the updateCustomer
+        const validation: ValidationResult = CustomerDataValidator.validateUpdateCustomerRequestBody(body);
 
-        return {} as ICustomer;
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const { id, ...updatedValues } = validation.value;
+
+        let updatedCustomer: Customer;
+        let updatedCount: number;
+
+        try
+        {
+            [
+                updatedCount,
+                [updatedCustomer]
+            ] = await Customer.update(updatedValues, {
+                where: { customer_id: id },
+                returning: true,
+                individualHooks: true
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+        }
+
+        if (updatedCount === 0)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
+        }
+
+        return this.validateOutput(updatedCustomer.dataValues);
     }
 
     /**
@@ -112,9 +159,25 @@ export class CustomerManagementService
      */
     public async getCustomerById(body: {}): Promise<ICustomer>
     {
-        // TODO: implement the getCustomerById
+        const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByIdRequestBody(body);
 
-        return {} as ICustomer;
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let customer: Customer;
+
+        try
+        {
+            customer = await Customer.findByPk(validation.value.id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get customer by id with error:  ${error.message}`);
+        }
+
+        return this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -197,9 +260,25 @@ export class CustomerManagementService
      */
     public async getCustomers(): Promise<ICustomer[]>
     {
-        // TODO: implement the getCustomers
+        let customers: Customer[];
 
-        return [] as ICustomer[];
+        try
+        {
+            customers = await Customer.findAll();
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
+        }
+
+        const customerList: ICustomer[] = [];
+
+        for (let customer of customers)
+        {
+            customerList.push(customer.get({ plain: true }));
+        }
+
+        return <Array<ICustomer>> this.validateOutputForAll(customerList);
     };
 
     /**
@@ -220,6 +299,28 @@ export class CustomerManagementService
 
         return outputValidation.value;
     };
+
+    private validateOutputForAll(customer: Customer | ICustomer[]): ICustomer | ICustomer[]
+    {
+        let outputValidation: ValidationResult;
+
+        switch (true)
+        {
+            case Array.isArray(customer):
+                outputValidation = CustomerDataValidator.outputDataValidate(<Array<ICustomer>>customer);
+                break;
+            default:
+                outputValidation = CustomerDataValidator.outputValidate(customer);
+                break;
+        }
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    }
 }
 
 /**
