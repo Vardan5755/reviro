@@ -2,12 +2,13 @@ import path from "path";
 import { IAppConfig } from "./io/IAppConfig";
 import fs from "fs";
 import { ValidationResult } from "joi";
-import { validateAppConfig, validatePostgresConfig, validateRedisConfig } from "./ConfigValidator";
+import { validateAppConfig, validateAuthConfig, validatePostgresConfig, validateRedisConfig } from "./ConfigValidator";
 import { IPostgresConfig } from "./io/IPostgresConfig";
 import pino from "pino";
 import { IRedisConfig } from "./io/IRedisConfig";
 
 import { createLogger } from "../../utils/logger/Log";
+import { IAuthConfig } from "./io/IAuthConfig";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -22,6 +23,7 @@ export default class Config
     private readonly _appConfig: IAppConfig;
     private readonly _postgresConfig: IPostgresConfig;
     private readonly _redisConfig: IRedisConfig;
+    private readonly _authConfig: IAuthConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -40,6 +42,7 @@ export default class Config
             this._appConfig = this.readConfigFile<IAppConfig>("app.json", validateAppConfig);
             this._postgresConfig = this.readConfigFile<IPostgresConfig>("postgres.json", validatePostgresConfig);
             this._redisConfig = this.readConfigFile<IRedisConfig>("redis-config.json", validateRedisConfig);
+            this._authConfig = this.readConfigFile<IAuthConfig>("auth.json", validateAuthConfig);
         }
         catch (error)
         {
@@ -72,6 +75,15 @@ export default class Config
     public get redisConfig(): IRedisConfig
     {
         return this._redisConfig;
+    }
+
+    /**
+     * Gets the authentication configuration.
+     * @returns The authentication configuration.
+     */
+    public get authConfig(): IAuthConfig
+    {
+        return this._authConfig;
     }
 
     /**
@@ -111,6 +123,7 @@ export default class Config
 
         if (validationResult.error)
         {
+            logger.error(`Error validating config file '${fileName}'`, validationResult.error.message);
             throw validationResult.error;
         }
 

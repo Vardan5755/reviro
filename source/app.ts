@@ -50,7 +50,7 @@ export class App
         this.app.use(bodyParser.urlencoded({ extended: true }));
         this.app.use(
             session({
-                secret: process.env.SESSION_SECRET,
+                secret: process.env.SESSION_SECRET || Config.getInstance().authConfig.sessionSecret,
                 resave: false,
                 saveUninitialized: false
             })

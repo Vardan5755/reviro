@@ -10,10 +10,12 @@ export class CustomerDataValidator
      * Schema for validating the request body of creating a customer.
      */
     private static createCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().required(),
-        from: joi.string().required(),
-        to: joi.string().required(),
-        description: joi.string().allow("").allow(null)
+        user_id: joi.string().required(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
+        password: joi.string().required(),
+        status: joi.string().required()
     });
 
     /**

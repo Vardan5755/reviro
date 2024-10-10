@@ -9,6 +9,8 @@ import { ICustomer } from "../../modules/customer-management-service/services/io
 
 import pino from "pino";
 import { createLogger } from "../../utils/logger/Log";
+import Config from "../system-config/Config";
+import { IAuthConfig } from "../system-config/io/IAuthConfig";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -53,11 +55,11 @@ export class GoogleSSOManager extends ServiceManager
      */
     protected async connect(): Promise<void>
     {
-        passport.initialize();
+        const authConfig: IAuthConfig = Config.getInstance().authConfig;
         passport.use(new GoogleStrategy({
-            clientID: process.env.GOOGLE_CLIENT_ID,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL
+            clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
         }, async (accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) =>
         {
             try

@@ -59,6 +59,13 @@ const redisConfigSchema: ObjectSchema = joi.object().keys({
     isLazyConnect: joi.boolean().required()
 });
 
+const authConfigSchema: ObjectSchema = joi.object().keys({
+    clientId: joi.string().required(),
+    clientSecret: joi.string().required(),
+    callbackUrl: joi.string().required(),
+    sessionSecret: joi.string().required()
+});
+
 /**
  * Validates the application configuration.
  *
@@ -90,4 +97,12 @@ export function validatePostgresConfig(data: {}): ValidationResult
 export function validateRedisConfig(data: {}): ValidationResult
 {
     return setupValidator(data, redisConfigSchema);
+}
+
+/**
+ * Schema for the authentication configuration.
+ */
+export function validateAuthConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, authConfigSchema);
 }
