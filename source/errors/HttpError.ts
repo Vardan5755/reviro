@@ -21,6 +21,11 @@ export class HttpError extends CustomError
     public static NOT_FOUND: string = "NOT_FOUND";
 
     /**
+     * Error code for not authorized errors.
+     */
+    public static NOT_AUTHORIZED: string = "NOT_AUTHORIZED";
+
+    /**
      * Constructs a new instance of the HttpError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,6 +53,9 @@ export class HttpError extends CustomError
                 break;
             case HttpError.NOT_FOUND:
                 retStatus = 404;
+                break;
+            case HttpError.NOT_AUTHORIZED:
+                retStatus = 401;
                 break;
             default:
                 logger.warn(`Unknown error status cods ${this.code}`);

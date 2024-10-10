@@ -1,41 +1,40 @@
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
 
-// TODO: Add the necessary schemas for validating payment data
 /**
- * Class for validating payment data using Joi schemas.
+ * Class for validating authentication data using Joi schemas.
  */
-export class PaymentDataValidator
+export class AuthDataValidator
 {
     /**
-     * Schema for validating the request body of creating a payment.
+     * Schema for validating the request body of creating a authentication.
      */
-    private static createPaymentRequestBodySchema: ObjectSchema = joi.object().keys({});
+    private static createAuthRequestBodySchema: ObjectSchema = joi.object().keys({});
 
     /**
-     * Schema for validating the output of a payment.
+     * Schema for validating the output of a authentication.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({});
 
     /**
-     * Validates the request body for creating a payment.
+     * Validates the request body for creating a authentication.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreatePaymentRequestBody(data: {}): ValidationResult
+    public static validateCreateAuthRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.createPaymentRequestBodySchema);
+        return setupValidator(data, AuthDataValidator.createAuthRequestBodySchema);
     }
 
     /**
-     * Validates the output of a payment.
+     * Validates the output of a authentication.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static outputValidate(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.outputSchema);
+        return setupValidator(data, AuthDataValidator.outputSchema);
     }
 }

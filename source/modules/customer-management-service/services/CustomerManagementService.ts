@@ -118,6 +118,78 @@ export class CustomerManagementService
     };
 
     /**
+     * Gets a customer by Email.
+     *
+     * @param body - The request body containing email.
+     * @returns The customer with the specified email.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if customer retrieval fails.
+     */
+    public async getCustomerByEmail(body: {}): Promise<ICustomer>
+    {
+        const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByEmailRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let customer: Customer;
+
+        try
+        {
+            customer = await Customer.findOne({ where: { email: validation.value.email } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.email}, error: ${error.message}`);
+        }
+
+        if (!customer)
+        {
+            return null;
+        }
+
+        return this.validateOutput(customer.dataValues);
+    };
+
+    /**
+     * Gets a customer by google ID.
+     *
+     * @param body - The request body containing google ID.
+     * @returns The customer with the specified Google ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if customer retrieval fails.
+     */
+    public async getCustomerByGoogleId(body: {}): Promise<ICustomer>
+    {
+        const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByGoogleIdRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let customer: Customer;
+
+        try
+        {
+            customer = await Customer.findOne({ where: { google_id: validation.value.google_id } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.google_id}, error: ${error.message}`);
+        }
+
+        if (!customer)
+        {
+            return null;
+        }
+
+        return this.validateOutput(customer.dataValues);
+    };
+
+    /**
      * Gets all customers with the stops and customers associated to it.
      *
      * @returns An array of all customers.

@@ -7,6 +7,8 @@ import Config from "./config/system-config/Config";
 import { error404Handler, errorPageHandler } from "./middleware/CommonMiddleware";
 import { ApiRouter } from "./routes/ApiRouter";
 import { ServiceManager } from "./config/ServiceManager";
+import session from "express-session";
+import passport from "passport";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -45,6 +47,15 @@ export class App
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));
+        this.app.use(
+            session({
+                secret: process.env.SESSION_SECRET,
+                resave: false,
+                saveUninitialized: false
+            })
+        );
+        this.app.use(passport.initialize());
+        this.app.use(passport.session());
     }
 
     /**

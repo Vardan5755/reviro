@@ -17,6 +17,20 @@ export class CustomerDataValidator
     });
 
     /**
+     * Schema for validating the request body of getting a customer by email.
+     */
+    private static getCustomerByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
+        email: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of getting a customer by Google ID.
+     */
+    private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        google_id: joi.string().required()
+    });
+
+    /**
      * Schema for validating the output of a customer.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
@@ -39,6 +53,28 @@ export class CustomerDataValidator
     public static validateCreateCustomerRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.createCustomerRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting a customer with email.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetCustomerByEmailRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.getCustomerByEmailRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting a customer with Google id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetCustomerByGoogleIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.getCustomerByGoogleIdRequestBodySchema);
     }
 
     /**
