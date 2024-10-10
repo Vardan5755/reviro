@@ -1,4 +1,4 @@
-import { Column, DataType, Default, HasMany, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
 
@@ -14,6 +14,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
 
+    @Index("customer_google_id_index")
     @Column({ type: DataType.STRING, allowNull: true })
         google_id!: string;
 
@@ -23,6 +24,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         last_name!: string;
 
+    @Index("customer_email_index")
     @Column({ type: DataType.STRING, allowNull: false })
         email!: string;
 
