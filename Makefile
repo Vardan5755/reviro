@@ -12,14 +12,22 @@ start:
 
 	chmod +x ./scripts
 
-	sh	./scripts/wait-for-db.sh
+	sh	./scripts/initialize_services/wait-for-db.sh
 
 	echo "Installing dependencies..."
-	sh ./scripts/initialize.sh
+	sh ./scripts/initialize_services/initialize.sh
 
 	echo "Starting main services..."
 	docker compose -f $(MAIN_COMPOSE_FILE) up -d
 
-down:
+undo-migrations:
+	sh ./scripts/clean_services/undo-all-migrations.sh
+
+undo-seeders:
+	sh ./scripts/clean_services/undo-all-seeders.sh
+
+restart: down start
+
+down: undo-seeders undo-migrations
 	docker compose -f $(MAIN_COMPOSE_FILE) down
 	docker compose -f $(DB_COMPOSE_FILE) down

@@ -2,7 +2,7 @@ import { ValidationResult } from "joi";
 import { ICustomer } from "./io/ICustomer";
 import { CustomerDataValidator } from "./validator/CustomerDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
-import Customer from "../../../config/db/models/CustomerModel";
+import Customer from "../../../config/db/models/Customer";
 import { ServerError } from "../../../errors/ServerError";
 
 /**

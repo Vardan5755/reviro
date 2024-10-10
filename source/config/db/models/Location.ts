@@ -1,0 +1,32 @@
+import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { v4 as uuidv4 } from "uuid";
+import { Company } from "./Company";
+
+/**
+ * Model representing a Location.
+ * Each location is associated with a Company and has a unique ID, address, and timestamps.
+ */
+@Table({ tableName: "locations", timestamps: true })
+export class Location extends Model
+{
+    @PrimaryKey
+    @Default(uuidv4)
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
+
+    @ForeignKey(() => Company)
+    @Column({ type: DataType.STRING, allowNull: false })
+        company_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        address!: string;
+
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+        created_at!: number;
+
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+        updated_at!: number;
+
+    @BelongsTo(() => Company)
+        company!: Company;
+}

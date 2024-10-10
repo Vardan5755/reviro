@@ -9,6 +9,7 @@ import { ApiRouter } from "./routes/ApiRouter";
 import { ServiceManager } from "./config/ServiceManager";
 import session from "express-session";
 import passport from "passport";
+import { PostgresManager } from "./config/db/PostgresManager";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -83,10 +84,9 @@ export class App
             {
                 logger.info(`Server is running on port ${this.port}`);
 
-                // TODO: revisit later
-                // await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
-                //     .then(() => logger.info("Database & tables created!"))
-                //     .catch((error) => logger.error("Failed to sync models:", error));
+                await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
+                    .then(() => logger.info("Database & tables created!"))
+                    .catch((error) => logger.error("Failed to sync models:", error));
             });
 
             process.on("SIGINT", this.shutdown.bind(this));
