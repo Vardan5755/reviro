@@ -15,15 +15,15 @@ module.exports = {
                 location_id: uuidv4(),
                 company_id: companyRows[0].company_id,
                 address: "123 Tech Street, Silicon Valley",
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             },
             {
                 location_id: uuidv4(),
                 company_id: companyRows[1].company_id,
                 address: "456 Business Ave, New York",
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

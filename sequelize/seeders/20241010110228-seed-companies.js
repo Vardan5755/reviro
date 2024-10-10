@@ -15,15 +15,15 @@ module.exports = {
                 company_id: uuidv4(),
                 customer_id: customerRows[0].customer_id,
                 name: "Tech Corp",
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             },
             {
                 company_id: uuidv4(),
                 customer_id: customerRows[1].customer_id,
                 name: "Business Solutions Inc",
-                createdAt: Date.now(),
-                updatedAt: Date.now()
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

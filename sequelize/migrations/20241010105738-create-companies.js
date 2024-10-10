@@ -24,12 +24,12 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            createdAt: {
+            created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
                 defaultValue: Date.now()
             },
-            updatedAt: {
+            updated_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
                 defaultValue: Date.now()
