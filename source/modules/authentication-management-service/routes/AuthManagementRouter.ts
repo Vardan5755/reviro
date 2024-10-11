@@ -75,9 +75,7 @@ export class AuthManagementRouter extends CustomRouter
 
         this.route("/google/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(passport.authenticate("google", {
-                failureRedirect: "/api/v1/auth/failure"
-            }), this.controller.googleSSOCallback);
+            .get(passport.authenticate("google", { failureRedirect: "/api/v1/auth/failure" }), this.controller.googleSSOCallback);
 
         this.route("/profile")
             .all(supportedHttpMethods(HttpMethods.GET))

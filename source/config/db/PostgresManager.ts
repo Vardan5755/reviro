@@ -9,6 +9,7 @@ import { ServerError } from "../../errors/ServerError";
 import Customer from "./models/Customer";
 import { Company } from "./models/Company";
 import { Location } from "./models/Location";
+import { BillingInfo } from "./models/BillingInfo";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -85,6 +86,9 @@ export class PostgresManager extends ServiceManager
 
         Company.hasMany(Location, { foreignKey: "company_id", sourceKey: "company_id" });
         Location.belongsTo(Company, { foreignKey: "company_id", targetKey: "company_id" });
+
+        Company.hasMany(BillingInfo, { foreignKey: "company_id" });
+        BillingInfo.belongsTo(Company, { foreignKey: "company_id" });
 
         try
         {

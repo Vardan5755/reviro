@@ -12,6 +12,7 @@ import {
 import Customer from "./Customer";
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
+import { BillingInfo } from "./BillingInfo";
 
 /**
  * Model representing a Company.
@@ -32,6 +33,12 @@ export class Company extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         name!: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+        website!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        nature_of_business!: string;
+
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         created_at!: number;
 
@@ -43,4 +50,7 @@ export class Company extends Model
 
     @HasMany(() => Location)
         locations!: Location[];
+
+    @HasMany(() => BillingInfo)
+        billing_info!: BillingInfo[];
 }

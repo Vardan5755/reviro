@@ -1,6 +1,7 @@
 import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
+import { BillingInfo } from "./BillingInfo";
 
 /**
  * Model representing a Customer.
@@ -21,8 +22,8 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 
-    // @Column({ type: DataType.STRING, allowNull: false })
-    //     gender!: string;
+    @Column({ type: DataType.STRING, allowNull: false })
+        gender!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         last_name!: string;
@@ -40,20 +41,20 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         profile_picture!: string;
 
-    // @Column({ type: DataType.NUMBER, allowNull: true })
-    //     landing_number!: number;
-    //
-    // @Column({ type: DataType.STRING, allowNull: true })
-    //     source_of_client!: string;
-    //
-    // @Column({ type: DataType.STRING, allowNull: true })
-    //     responsible_sales_agent!: string;
-    //
-    // @Column({ type: DataType.STRING, allowNull: true })
-    //     business_goals!: string;
-    //
-    // @Column({ type: DataType.STRING, allowNull: true })
-    //     lead_id!: string;
+    @Column({ type: DataType.NUMBER, allowNull: true })
+        landing_number!: number;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        source_of_client!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        responsible_sales_agent!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        business_goals!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        lead_id!: string;
 
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
         created_at!: number;
@@ -63,4 +64,7 @@ export default class Customer extends Model
 
     @HasMany(() => Company)
         companies!: Company[];
+
+    @HasMany(() => BillingInfo)
+        billing_infos!: BillingInfo[];
 }
