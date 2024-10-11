@@ -13,16 +13,48 @@ export class CustomerDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        password: joi.string(),
-        profile_picture: joi.string().required(),
+        password: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        profile_picture: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().required(),
+            otherwise: joi.string()
+        }),
         google_id: joi.string(),
-        gender: joi.string().required(),
-        landing_number: joi.number().required(),
-        source_of_client: joi.string().required(),
-        responsible_sales_agent: joi.string().required(),
-        business_goals: joi.string().required(),
-        lead_id: joi.string().required(),
-        status: joi.string().required()
+        gender: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        landing_number: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        source_of_client: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        responsible_sales_agent: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        business_goals: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        lead_id: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string(),
+            otherwise: joi.string().required()
+        }),
+        status: joi.string().allow("").allow(null)
     });
 
     /**
@@ -76,14 +108,42 @@ export class CustomerDataValidator
         last_name: joi.string().required(),
         email: joi.string().email().required(),
         google_id: joi.string().allow("").allow(null),
-        gender: joi.string().required(),
-        landing_number: joi.number().required(),
-        source_of_client: joi.string().required(),
-        responsible_sales_agent: joi.string().required(),
-        business_goals: joi.string().required(),
-        lead_id: joi.string().required(),
-        password: joi.string().allow("").allow(null),
-        status: joi.string().required(),
+        gender: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        landing_number: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        source_of_client: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        responsible_sales_agent: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        business_goals: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        lead_id: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        password: joi.when("google_id", {
+            is: joi.exist(),
+            then: joi.string().allow("").allow(null),
+            otherwise: joi.string().required()
+        }),
+        status: joi.string().allow("").allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

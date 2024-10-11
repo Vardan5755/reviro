@@ -6,10 +6,6 @@ import pino from "pino";
 import path from "node:path";
 import Config from "../system-config/Config";
 import { ServerError } from "../../errors/ServerError";
-import Customer from "./models/Customer";
-import { Company } from "./models/Company";
-import { Location } from "./models/Location";
-import { BillingInfo } from "./models/BillingInfo";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -80,15 +76,6 @@ export class PostgresManager extends ServiceManager
         });
 
         this.sequelize.addModels([path.resolve(__dirname, "./models")]);
-
-        Customer.hasMany(Company, { foreignKey: "customer_id", sourceKey: "customer_id" });
-        Company.belongsTo(Customer, { foreignKey: "customer_id", targetKey: "customer_id" });
-
-        Company.hasMany(Location, { foreignKey: "company_id", sourceKey: "company_id" });
-        Location.belongsTo(Company, { foreignKey: "company_id", targetKey: "company_id" });
-
-        Company.hasMany(BillingInfo, { foreignKey: "company_id" });
-        BillingInfo.belongsTo(Company, { foreignKey: "company_id" });
 
         try
         {

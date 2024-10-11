@@ -33,31 +33,31 @@ module.exports = {
             },
             status: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             gender: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             landing_number: {
                 type: Sequelize.BIGINT,
-                allowNull: false
+                allowNull: true
             },
             source_of_client: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             responsible_sales_agent: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             business_goals: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             lead_id: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: true
             },
             profile_picture: {
                 type: Sequelize.STRING,

@@ -22,7 +22,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
         gender!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -35,7 +35,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         password!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
         status!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

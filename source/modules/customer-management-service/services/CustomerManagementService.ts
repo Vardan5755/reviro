@@ -4,6 +4,7 @@ import { CustomerDataValidator } from "./validator/CustomerDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import Customer from "../../../config/db/models/Customer";
 import { ServerError } from "../../../errors/ServerError";
+import bcrypt from "bcrypt";
 
 /**
  * Service class for managing customers.
@@ -59,6 +60,11 @@ export class CustomerManagementService
         }
 
         let customer: Customer;
+
+        if (validation.value.password)
+        {
+            validation.value.password = await bcrypt.hash(validation.value.password, 10);
+        }
 
         try
         {

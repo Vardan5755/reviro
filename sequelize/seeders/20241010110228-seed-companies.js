@@ -14,6 +14,8 @@ module.exports = {
             {
                 company_id: uuidv4(),
                 customer_id: customerRows[0].customer_id,
+                website: "https://techcorp.com",
+                nature_of_business: "Technology",
                 name: "Tech Corp",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -21,6 +23,8 @@ module.exports = {
             {
                 company_id: uuidv4(),
                 customer_id: customerRows[1].customer_id,
+                website: "https://businesssolutions.com",
+                nature_of_business: "Business",
                 name: "Business Solutions Inc",
                 created_at: Date.now(),
                 updated_at: Date.now()

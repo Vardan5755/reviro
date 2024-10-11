@@ -9,6 +9,10 @@ import bcrypt from "bcrypt";
 import { CustomError } from "../../../errors/CustomError";
 import { HttpError } from "../../../errors/HttpError";
 import { Jwt } from "../../../utils/jwt/Jwt";
+import { LoginDataValidator } from "./validator/LoginDataValidator";
+import { ValidationResult } from "joi";
+import { ValidationError } from "../../../errors/ValidationError";
+import { JwtPayload } from "../../../utils/jwt/io/JwtPayload";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -62,7 +66,16 @@ export class AuthManagementController
      */
     public loginHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        const { email, password } = req.body;
+        const validation: ValidationResult = LoginDataValidator.validateCustomerLoginRequestBody(req.body);
+
+        if (validation.error)
+        {
+            this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message));
+
+            return;
+        }
+
+        const { email, password } = validation.value;
 
         try
         {
@@ -113,7 +126,7 @@ export class AuthManagementController
     {
         try
         {
-            const userId = (req.user as any).id;
+            const userId: string = (<JwtPayload>req.user).id;
 
             const customer: ICustomer = await this.service.getCustomerById({ id: userId });
 

@@ -4,7 +4,6 @@ elif [[ -f "./package.json" ]];then
     (npm install && npm run build && echo "================================================") || :
 fi
 
-# TODO: revisit later
 echo "Running migrations..."
 npx sequelize-cli db:migrate
 
