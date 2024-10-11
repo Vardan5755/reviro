@@ -18,7 +18,7 @@ import { BillingInfo } from "./BillingInfo";
  * Model representing a Company.
  * Each company is associated with a Customer and has a unique ID, name, and timestamps.
  */
-@Table({ tableName: "companies", timestamps: true })
+@Table({ tableName: "companies", timestamps: false })
 export class Company extends Model
 {
     @PrimaryKey

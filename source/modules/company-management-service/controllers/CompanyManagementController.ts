@@ -10,18 +10,18 @@ import { HttpError } from "../../../errors/HttpError";
 const logger: pino.Logger = createLogger(module);
 
 /**
- * Controller class for handling customer-related operations.
- * This class provides methods to create, delete, retrieve, and assign customers.
+ * Controller class for handling company-related operations.
+ * This class provides methods to create, delete, retrieve, and assign companies.
  */
-export class CustomerManagementController
+export class CompanyManagementController
 {
-    private static instance: CustomerManagementController;
+    private static instance: CompanyManagementController;
     private service: CompanyManagementService;
 
     /**
-     * Constructs a new CustomerManagementController instance.
+     * Constructs a new CompanyManagementController instance.
      *
-     * @param service - The CustomerManagementService instance to use for customer operations.
+     * @param service - The CompanyManagementService instance to use for company operations.
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
@@ -29,67 +29,67 @@ export class CustomerManagementController
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CustomerManagementController.getInstance() instead of new.");
+            throw new Error("Error: Instantiation failed: Use CompanyManagementController.getInstance() instead of new.");
         }
 
         this.service = service;
     }
 
     /**
-     * Returns the singleton instance of CustomerManagementController.
+     * Returns the singleton instance of CompanyManagementController.
      *
-     * @returns The singleton instance of CustomerManagementController.
+     * @returns The singleton instance of CompanyManagementController.
      */
-    public static getInstance(): CustomerManagementController
+    public static getInstance(): CompanyManagementController
     {
-        if (!CustomerManagementController.instance)
+        if (!CompanyManagementController.instance)
         {
-            CustomerManagementController.instance = new CustomerManagementController(CompanyManagementService.getInstance(), Enforce);
+            CompanyManagementController.instance = new CompanyManagementController(CompanyManagementService.getInstance(), Enforce);
         }
 
-        return CustomerManagementController.instance;
+        return CompanyManagementController.instance;
     }
 
     /**
-     * Handles the creation of a new customer.
+     * Handles the creation of a new company.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public createCustomerHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public createCompanyHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer: ICompany;
+        let company: ICompany;
 
         try
         {
-            customer = await this.service.createCustomer(req.body);
+            company = await this.service.createCompany(req.body);
         }
         catch (error)
         {
-            logger.error(`Failed to create customer with error: ${error.message}`);
+            logger.error(`Failed to create company with error: ${error.message}`);
             next(error);
 
             return;
         }
 
-        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, company, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
-     * Handles the deletion of a customer.
+     * Handles the deletion of a company.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public deleteCustomerHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public deleteCompanyHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let deleteBody: { id: string; deleteCount: number };
 
         try
         {
-            deleteBody = await this.service.deleteCustomer({ id: req.params.id });
+            deleteBody = await this.service.deleteCompany({ id: req.params.id });
         }
         catch (error)
         {
@@ -109,45 +109,45 @@ export class CustomerManagementController
     };
 
     /**
-     * Handles updating a customer.
+     * Handles updating a company.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public updateCustomerHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public updateCompanyHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer: ICompany;
+        let company: ICompany;
 
         try
         {
-            customer = await this.service.updateCustomer({ ...req.body, id: req.params.id });
+            company = await this.service.updateCompany({ ...req.body, id: req.params.id });
         }
         catch (error)
         {
-            logger.error(`Failed to update customer with error: ${error.message}`);
+            logger.error(`Failed to update company with error: ${error.message}`);
             next(error);
 
             return;
         }
 
-        this.handleSuccessResponse(res, customer);
+        this.handleSuccessResponse(res, company);
     };
 
     /**
-     * Handles retrieving a customer by its ID.
+     * Handles retrieving a company by its ID.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public getCustomerByIdHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public getCompanyByIdHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer: ICompany;
+        let company: ICompany;
 
         try
         {
-            customer = await this.service.getCustomerById(req.params);
+            company = await this.service.getCompanyById(req.params);
         }
         catch (error)
         {
@@ -156,40 +156,40 @@ export class CustomerManagementController
             return;
         }
 
-        if (!customer)
+        if (!company)
         {
             this.handleNotFound(res, req.params.id);
 
             return;
         }
 
-        this.handleSuccessResponse(res, customer);
+        this.handleSuccessResponse(res, company);
     };
 
     /**
-     * Handles retrieving all customers.
+     * Handles retrieving all companies.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public getCustomersHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public getCompanyHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customers: ICompany[];
+        let companies: ICompany[];
 
         try
         {
-            customers = await this.service.getCustomers();
+            companies = await this.service.getCompanies();
         }
         catch (error)
         {
-            logger.error(`Failed to get customers with error: ${error.message}`);
+            logger.error(`Failed to get Companys with error: ${error.message}`);
             next(error);
 
             return;
         }
 
-        this.handleSuccessResponse(res, customers);
+        this.handleSuccessResponse(res, companies);
     };
 
     /**
@@ -208,14 +208,14 @@ export class CustomerManagementController
     };
 
     /**
-     * Handles the case when a customer is not found.
+     * Handles the case when a company is not found.
      *
      * @param res - The response object.
-     * @param id - The ID of the customer.
+     * @param id - The ID of the company.
      */
     private handleNotFound(res: Response, id?: string): void
     {
-        const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Customer with id ${id} not found`);
+        const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Company with id ${id} not found`);
         new ServiceResponse(res, false)
             .setStatus(HttpStatuses.HTTP_STATUS_NOT_FOUND)
             .setOutcome(httpError)

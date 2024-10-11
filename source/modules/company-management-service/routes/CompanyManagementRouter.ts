@@ -3,9 +3,8 @@ import { CompanyManagementController } from "../controllers/CompanyManagementCon
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
 
-// TODO: this is a placeholder for the actual implementation of the CompanyManagementRouter
 /**
- * Class representing the router for customer-related endpoints.
+ * Class representing the router for company-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
 export class CompanyManagementRouter extends CustomRouter
@@ -61,17 +60,17 @@ export class CompanyManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.getCustomersHandler);
+            .get(this.controller.getCompanyHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.createCustomerHandler);
+            .post(this.controller.createCompanyHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
-            .get(this.controller.getCustomerByIdHandler)
-            .put(this.controller.updateCustomerHandler)
-            .delete(this.controller.deleteCustomerHandler);
+            .get(this.controller.getCompanyByIdHandler)
+            .put(this.controller.updateCompanyHandler)
+            .delete(this.controller.deleteCompanyHandler);
     }
 }
 

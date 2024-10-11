@@ -3,7 +3,7 @@ import { Company } from "./Company";
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 
-@Table({ tableName: "billing_info" })
+@Table({ tableName: "billing_info", timestamps: false })
 export class BillingInfo extends Model
 {
     @PrimaryKey

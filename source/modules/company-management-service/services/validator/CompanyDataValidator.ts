@@ -1,170 +1,110 @@
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
 
-// TODO: // TODO: this is a placeholder for the actual implementation of the CompanyDataValidator
 /**
- * Class for validating customer data using Joi schemas.
+ * Class for validating company data using Joi schemas.
  */
 export class CompanyDataValidator
 {
     /**
-     * Schema for validating the request body of creating a customer.
+     * Schema for validating the request body of creating a company.
      */
-    private static createCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        first_name: joi.string().required(),
-        last_name: joi.string().required(),
-        email: joi.string().email().required(),
-        password: joi.string(),
-        profile_picture: joi.string().required(),
-        google_id: joi.string(),
-        gender: joi.string().required(),
-        landing_number: joi.number().required(),
-        source_of_client: joi.string().required(),
-        responsible_sales_agent: joi.string().required(),
-        business_goals: joi.string().required(),
-        lead_id: joi.string().required(),
-        status: joi.string().required()
+    private static createCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
+        customer_id: joi.string().required(),
+        name: joi.string().required(),
+        website: joi.string().required(),
+        nature_of_business: joi.string().required()
     });
 
     /**
-     * Schema for validating the request body of getting a customer by email.
+     * Schema for validating the request body of deleting a company by id.
      */
-    private static getCustomerByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
-        email: joi.string().required()
-    });
-
-    /**
-     * Schema for validating the request body of deleting a customer by id.
-     */
-    private static deleteCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required()
     });
 
     /**
-     * Schema for validating the request body of get  customer by id.
+     * Schema for validating the request body of get  company by id.
      */
-    private static getCustomerByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static getCompanyByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required()
     });
 
     /**
-     * Schema for validating the request body of updating a customer.
+     * Schema for validating the request body of updating a company.
      */
-    private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string(),
-        google_id: joi.string(),
-        first_name: joi.string(),
-        last_name: joi.string(),
-        email: joi.string(),
-        password: joi.string(),
-        status: joi.string(),
-        profile_picture: joi.string(),
-        createdAt: joi.string(),
-        updatedAt: joi.string()
+        name: joi.string(),
+        website: joi.string(),
+        nature_of_business: joi.string(),
+        created_at: joi.number(),
+        updated_at: joi.number()
     });
 
     /**
-     * Schema for validating the request body of getting a customer by Google ID.
-     */
-    private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().required()
-    });
-
-    /**
-     * Schema for validating the output of a customer.
+     * Schema for validating the output of a company.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().required(),
         customer_id: joi.string().required(),
-        first_name: joi.string().required(),
-        last_name: joi.string().required(),
-        email: joi.string().email().required(),
-        google_id: joi.string().required(),
-        gender: joi.string().required(),
-        landing_number: joi.number().required(),
-        source_of_client: joi.string().required(),
-        responsible_sales_agent: joi.string().required(),
-        business_goals: joi.string().required(),
-        lead_id: joi.string().required(),
-        password: joi.string().allow("").allow(null),
-        status: joi.string().required(),
-        created_at: joi.number().required(),
-        updated_at: joi.number().required()
+        name: joi.string().required(),
+        website: joi.string().required(),
+        nature_of_business: joi.string().required()
     });
 
     /**
-     * Schema for validating the output of a bulk customer.
+     * Schema for validating the output of a bulk company.
      */
-    private static outputCustomerSchema: ArraySchema = joi.array().items(CompanyDataValidator.outputSchema);
+    private static outputCompanySchema: ArraySchema = joi.array().items(CompanyDataValidator.outputSchema);
 
     /**
-     * Validates the request body for creating a customer.
+     * Validates the request body for creating a company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateCustomerRequestBody(data: {}): ValidationResult
+    public static validateCreateCompanyRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.createCustomerRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.createCompanyRequestBodySchema);
     }
 
     /**
-     * Validates the request body for getting a customer with email.
+     * Validates the output after delete by id company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetCustomerByEmailRequestBody(data: {}): ValidationResult
+    public static validateDeleteCompanyRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.getCustomerByEmailRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.deleteCompanyRequestBodySchema);
     }
 
     /**
-     * Validates the request body for getting a customer with Google id.
+     * Validates the output after get company by id.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetCustomerByGoogleIdRequestBody(data: {}): ValidationResult
+    public static validateGetCompanyByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.getCustomerByGoogleIdRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.getCompanyByIdRequestBodySchema);
     }
 
     /**
-     * Validates the output after delete by id .
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateDeleteCustomerRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, CompanyDataValidator.deleteCustomerRequestBodySchema);
-    }
-
-    /**
-     * Validates the output after get customer by id .
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateGetCustomerByIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, CompanyDataValidator.getCustomerByIdRequestBodySchema);
-    }
-
-    /**
-     * Validates the output  after updating a customer.
+     * Validates the output  after updating a company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
 
-    public static validateUpdateCustomerRequestBody(data: {}): ValidationResult
+    public static validateUpdateCompanyRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.updateCustomerRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.updateCompanyRequestBodySchema);
     }
 
     /**
-     * Validates the output of a customer.
+     * Validates the output of a company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -175,13 +115,13 @@ export class CompanyDataValidator
     }
 
     /**
-     * Validates the output of list of customer.
+     * Validates the output of list of company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputDataValidate(data: {}[]): ValidationResult
+    public static outputArrayValidate(data: {}[]): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.outputCustomerSchema);
+        return setupValidator(data, CompanyDataValidator.outputCompanySchema);
     }
 }

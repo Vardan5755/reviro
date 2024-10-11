@@ -69,7 +69,7 @@ export class CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -146,7 +146,7 @@ export class CustomerManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
         }
 
-        return this.validateOutput(updatedCustomer.dataValues);
+        return <ICustomer> this.validateOutput(updatedCustomer.dataValues);
     }
 
     /**
@@ -177,7 +177,7 @@ export class CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get customer by id with error:  ${error.message}`);
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -213,7 +213,7 @@ export class CustomerManagementService
             return null;
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -249,7 +249,7 @@ export class CustomerManagementService
             return null;
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -278,36 +278,24 @@ export class CustomerManagementService
             customerList.push(customer.get({ plain: true }));
         }
 
-        return <Array<ICustomer>> this.validateOutputForAll(customerList);
+        return <Array<ICustomer>> this.validateOutput(customerList);
     };
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
      *
-     * @param model - The model to validate.
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
+     * @param customer
      */
-    private validateOutput(model: Customer): ICustomer
-    {
-        const outputValidation: ValidationResult = CustomerDataValidator.outputValidate(model);
-
-        if (outputValidation.error)
-        {
-            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
-        }
-
-        return outputValidation.value;
-    };
-
-    private validateOutputForAll(customer: Customer | ICustomer[]): ICustomer | ICustomer[]
+    private validateOutput(customer: Customer | ICustomer[]): ICustomer | ICustomer[]
     {
         let outputValidation: ValidationResult;
 
         switch (true)
         {
             case Array.isArray(customer):
-                outputValidation = CustomerDataValidator.outputDataValidate(<Array<ICustomer>>customer);
+                outputValidation = CustomerDataValidator.outputArrayValidate(<Array<ICustomer>>customer);
                 break;
             default:
                 outputValidation = CustomerDataValidator.outputValidate(customer);
@@ -320,7 +308,7 @@ export class CustomerManagementService
         }
 
         return outputValidation.value;
-    }
+    };
 }
 
 /**

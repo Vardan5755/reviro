@@ -2,12 +2,11 @@ import { ValidationResult } from "joi";
 import { ICompany } from "./io/ICompany";
 import { CompanyDataValidator } from "./validator/CompanyDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
-import Customer from "../../../config/db/models/Customer";
+import { Company } from "../../../config/db/models/Company";
 import { ServerError } from "../../../errors/ServerError";
 
-// TODO: this is a placeholder for the actual implementation of the CompanyManagementService
 /**
- * Service class for managing customers.
+ * Service class for managing companies.
  */
 export class CompanyManagementService
 {
@@ -23,14 +22,14 @@ export class CompanyManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
+            throw new Error("Error: Instantiation failed: Use CompanyManagementRouter.getInstance() instead of new.");
         }
     }
 
     /**
-     * Gets the singleton instance of CustomerManagementRouter.
+     * Gets the singleton instance of CompanyManagementRouter.
      *
-     * @returns The singleton instance of CustomerManagementRouter.
+     * @returns The singleton instance of CompanyManagementRouter.
      */
     public static getInstance(): CompanyManagementService
     {
@@ -43,47 +42,47 @@ export class CompanyManagementService
     }
 
     /**
-     * Creates a new customer.
+     * Creates a new company.
      *
-     * @param body - The request body containing customer data.
-     * @returns The created customer.
+     * @param body - The request body containing company data.
+     * @returns The created company.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if customer creation fails.
+     * @throws ServerError if company creation fails.
      */
-    public async createCustomer(body: {}): Promise<ICompany>
+    public async createCompany(body: {}): Promise<ICompany>
     {
-        const validation: ValidationResult = CompanyDataValidator.validateCreateCustomerRequestBody(body);
+        const validation: ValidationResult = CompanyDataValidator.validateCreateCompanyRequestBody(body);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        let customer: Customer;
+        let company: Company;
 
         try
         {
-            customer = await Customer.create(validation.value);
+            company = await Company.create(validation.value);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICompany> this.validateOutput(company.dataValues);
     };
 
     /**
-     * Deletes a customer by ID.
+     * Deletes a company by ID.
      *
-     * @param body - The request body containing customer ID.
+     * @param body - The request body containing company ID.
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if customer deletion fails.
+     * @throws ServerError if company deletion fails.
      */
-    public async deleteCustomer(body: {}): Promise<{ id: string; deleteCount: number }>
+    public async deleteCompany(body: {}): Promise<{ id: string; deleteCount: number }>
     {
-        const validation: ValidationResult = CompanyDataValidator.validateDeleteCustomerRequestBody(body);
+        const validation: ValidationResult = CompanyDataValidator.validateDeleteCompanyRequestBody(body);
 
         if (validation.error)
         {
@@ -94,27 +93,27 @@ export class CompanyManagementService
 
         try
         {
-            deleteCount = await Customer.destroy({ where: { customer_id: validation.value.id } });
+            deleteCount = await Company.destroy({ where: { company_id: validation.value.id } });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${error.message}`);
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };
     };
 
     /**
-     * Updates a customer.
+     * Updates a company.
      *
-     * @param body - The request body containing customer data.
-     * @returns The updated customer.
+     * @param body - The request body containing company data.
+     * @returns The updated company.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if customer update fails.
+     * @throws ServerError if company update fails.
      */
-    public async updateCustomer(body: {}): Promise<ICompany>
+    public async updateCompany(body: {}): Promise<ICompany>
     {
-        const validation: ValidationResult = CompanyDataValidator.validateUpdateCustomerRequestBody(body);
+        const validation: ValidationResult = CompanyDataValidator.validateUpdateCompanyRequestBody(body);
 
         if (validation.error)
         {
@@ -123,195 +122,111 @@ export class CompanyManagementService
 
         const { id, ...updatedValues } = validation.value;
 
-        let updatedCustomer: Customer;
+        let updatedCompany: Company;
         let updatedCount: number;
 
         try
         {
             [
                 updatedCount,
-                [updatedCustomer]
-            ] = await Customer.update(updatedValues, {
-                where: { customer_id: id },
+                [updatedCompany]
+            ] = await Company.update(updatedValues, {
+                where: { company_id: id },
                 returning: true,
                 individualHooks: true
             });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${error.message}`);
         }
 
         if (updatedCount === 0)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }
 
-        return this.validateOutput(updatedCustomer.dataValues);
+        return <ICompany> this.validateOutput(updatedCompany.dataValues);
     }
 
     /**
-     * Gets a customer by ID.
+     * Gets a company by ID.
      *
-     * @param body - The request body containing customer ID.
-     * @returns The customer with the specified ID.
+     * @param body - The request body containing company ID.
+     * @returns The company with the specified ID.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if customer retrieval fails.
+     * @throws ServerError if company retrieval fails.
      */
-    public async getCustomerById(body: {}): Promise<ICompany>
+    public async getCompanyById(body: {}): Promise<ICompany>
     {
-        const validation: ValidationResult = CompanyDataValidator.validateGetCustomerByIdRequestBody(body);
+        const validation: ValidationResult = CompanyDataValidator.validateGetCompanyByIdRequestBody(body);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        let customer: Customer;
+        let company: Company;
 
         try
         {
-            customer = await Customer.findByPk(validation.value.id);
+            company = await Company.findByPk(validation.value.id);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get customer by id with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get company by id with error:  ${error.message}`);
         }
 
-        return this.validateOutput(customer.dataValues);
+        return <ICompany> this.validateOutput(company.dataValues);
     };
 
     /**
-     * Gets a customer by Email.
+     * Gets all companies with the stops and companies associated to it.
      *
-     * @param body - The request body containing email.
-     * @returns The customer with the specified email.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if customer retrieval fails.
+     * @returns An array of all companies.
+     * @throws ServerError if company retrieval fails.
      */
-    public async getCustomerByEmail(body: {}): Promise<ICompany>
+    public async getCompanies(): Promise<ICompany[]>
     {
-        const validation: ValidationResult = CompanyDataValidator.validateGetCustomerByEmailRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        let customer: Customer;
+        let companies: Company[];
 
         try
         {
-            customer = await Customer.findOne({ where: { email: validation.value.email } });
+            companies = await Company.findAll();
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.email}, error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all Companys with error:  ${error.message}`);
         }
 
-        if (!customer)
+        const companyList: Company[] = [];
+
+        for (let company of companies)
         {
-            return null;
+            companyList.push(company.get({ plain: true }));
         }
 
-        return this.validateOutput(customer.dataValues);
-    };
-
-    /**
-     * Gets a customer by google ID.
-     *
-     * @param body - The request body containing google ID.
-     * @returns The customer with the specified Google ID.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if customer retrieval fails.
-     */
-    public async getCustomerByGoogleId(body: {}): Promise<ICompany>
-    {
-        const validation: ValidationResult = CompanyDataValidator.validateGetCustomerByGoogleIdRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        let customer: Customer;
-
-        try
-        {
-            customer = await Customer.findOne({ where: { google_id: validation.value.google_id } });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.google_id}, error: ${error.message}`);
-        }
-
-        if (!customer)
-        {
-            return null;
-        }
-
-        return this.validateOutput(customer.dataValues);
-    };
-
-    /**
-     * Gets all customers with the stops and customers associated to it.
-     *
-     * @returns An array of all customers.
-     * @throws ServerError if customer retrieval fails.
-     */
-    public async getCustomers(): Promise<ICompany[]>
-    {
-        let customers: Customer[];
-
-        try
-        {
-            customers = await Customer.findAll();
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
-        }
-
-        const customerList: ICompany[] = [];
-
-        for (let customer of customers)
-        {
-            customerList.push(customer.get({ plain: true }));
-        }
-
-        return <Array<ICompany>> this.validateOutputForAll(customerList);
+        return <Array<ICompany>> this.validateOutput(companyList);
     };
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
      *
-     * @param model - The model to validate.
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
+     * @param company
      */
-    private validateOutput(model: Customer): ICompany
-    {
-        const outputValidation: ValidationResult = CompanyDataValidator.outputValidate(model);
-
-        if (outputValidation.error)
-        {
-            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
-        }
-
-        return outputValidation.value;
-    };
-
-    private validateOutputForAll(customer: Customer | ICompany[]): ICompany | ICompany[]
+    private validateOutput(company: Company | Company[]): ICompany | ICompany[]
     {
         let outputValidation: ValidationResult;
 
         switch (true)
         {
-            case Array.isArray(customer):
-                outputValidation = CompanyDataValidator.outputDataValidate(<Array<ICompany>>customer);
+            case Array.isArray(company):
+                outputValidation = CompanyDataValidator.outputArrayValidate(<Array<ICompany>>company);
                 break;
             default:
-                outputValidation = CompanyDataValidator.outputValidate(customer);
+                outputValidation = CompanyDataValidator.outputValidate(company);
                 break;
         }
 
