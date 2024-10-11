@@ -100,10 +100,10 @@ export class AuthManagementController
     {
         const customer = req.user as ICustomer;
 
-        const token: string = Jwt.generateToken(customer);
+        const token: string = "Bearer " + Jwt.generateToken(customer);
 
-        res.setHeader("Authorization", token);
-        res.redirect(`/api/v1/auth/profile?token=Bearer ${token}`);
+        res.cookie("access_token", token);
+        res.redirect(`/api/v1/auth/profile?token=${token}`);
     };
 
     /**
@@ -136,7 +136,7 @@ export class AuthManagementController
 
     public failureHandler = async (req: Request, res: Response) =>
     {
-        this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Failed to authenticate user"), HttpStatuses.HTTP_STATUS_UNAUTHORIZED);
+        res.redirect("/");
     };
 
     /**
