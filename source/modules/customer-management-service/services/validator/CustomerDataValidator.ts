@@ -57,9 +57,7 @@ export class CustomerDataValidator
         email: joi.string(),
         password: joi.string(),
         status: joi.string(),
-        profile_picture: joi.string(),
-        createdAt: joi.string(),
-        updatedAt: joi.string()
+        profile_picture: joi.string()
     });
 
     /**
@@ -77,7 +75,7 @@ export class CustomerDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        google_id: joi.string().required(),
+        google_id: joi.string().allow("").allow(null),
         gender: joi.string().required(),
         landing_number: joi.number().required(),
         source_of_client: joi.string().required(),
@@ -179,7 +177,7 @@ export class CustomerDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputDataValidate(data: {}[]): ValidationResult
+    public static outputArrayValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.outputCustomerSchema);
     }

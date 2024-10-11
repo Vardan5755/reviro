@@ -24,6 +24,14 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            website: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            nature_of_business: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
