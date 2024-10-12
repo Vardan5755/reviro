@@ -1,6 +1,7 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
+import Customer from "./Customer";
 
 /**
  * Model representing a Location.
@@ -13,6 +14,10 @@ export class Location extends Model
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
         location_id!: string;
+
+    @ForeignKey(() => Customer)
+    @Column({ type: DataType.STRING, allowNull: false })
+        customer_id!: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
@@ -35,6 +40,9 @@ export class Location extends Model
 
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         updated_at!: number;
+
+    @BelongsTo(() => Customer)
+        customer!: Customer;
 
     @BelongsTo(() => Company)
         company!: Company;

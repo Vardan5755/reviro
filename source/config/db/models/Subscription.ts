@@ -1,6 +1,5 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import { Company } from "./Company";
 import Customer from "./Customer";
 
 /**
@@ -43,6 +42,6 @@ export class Subscription extends Model
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         updated_at!: number;
 
-    @BelongsTo(() => Company)
-        company!: Company;
+    @BelongsTo(() => Customer)
+        customer!: Customer;
 }

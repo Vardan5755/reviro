@@ -1,7 +1,8 @@
-import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { Column, DataType, Default, HasMany, HasOne, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
 import { BillingInfo } from "./BillingInfo";
+import { Subscription } from "./Subscription";
 
 /**
  * Model representing a Customer.
@@ -67,4 +68,7 @@ export default class Customer extends Model
 
     @HasMany(() => BillingInfo)
         billing_infos!: BillingInfo[];
+
+    @HasOne(() => Subscription)
+        subscription!: Subscription;
 }

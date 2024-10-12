@@ -13,7 +13,7 @@ module.exports = {
         await queryInterface.bulkInsert("subscriptions", [
             {
                 subscription_id: uuidv4(),
-                customer_id: customerRows[0].id,
+                customer_id: customerRows[0].customer_id,
                 subscription_duration: "12 months",
                 subscription_start_date: Date.now(),
                 subscription_billing_start_date: Date.now() + 2592000000,
@@ -24,7 +24,7 @@ module.exports = {
             },
             {
                 subscription_id: uuidv4(),
-                customer_id: customerRows[1].id,
+                customer_id: customerRows[1].customer_id,
                 subscription_duration: "6 months",
                 subscription_start_date: Date.now(),
                 subscription_billing_start_date: Date.now() + 2592000000,
@@ -33,7 +33,7 @@ module.exports = {
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()
             }
-        ], {});
+        ]);
     },
 
     async down(queryInterface, Sequelize)

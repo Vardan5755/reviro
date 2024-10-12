@@ -1,6 +1,7 @@
 "use strict";
 
 /** @type {import('sequelize-cli').Migration} */
+
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -8,18 +9,17 @@ module.exports = {
             subscription_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
-                primaryKey: true,
-                defaultValue: Sequelize.UUIDV4
+                primaryKey: true
             },
             customer_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
                 references: {
                     model: "customers",
-                    key: "id"
+                    key: "customer_id"
                 },
                 onUpdate: "CASCADE",
-                onDelete: "SET NULL"
+                onDelete: "CASCADE"
             },
             subscription_duration: {
                 type: Sequelize.STRING,
@@ -49,22 +49,12 @@ module.exports = {
                 type: Sequelize.BIGINT,
                 allowNull: false,
                 defaultValue: () => Date.now()
-            },
-            company_id: {
-                type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "companies",  // The table name for the Company model
-                    key: "id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "SET NULL"
             }
         });
     },
 
     async down(queryInterface, Sequelize)
     {
-        await queryInterface.bulkDelete("subscriptions", null, {});
+        await queryInterface.dropTable("subscriptions");
     }
 };

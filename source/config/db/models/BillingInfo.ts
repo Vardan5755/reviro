@@ -15,15 +15,9 @@ export class BillingInfo extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         company_id!: string;
 
-    @BelongsTo(() => Company)
-        company!: Company;
-
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
-
-    @BelongsTo(() => Customer)
-        customer!: Customer;
 
     @Column({ type: DataType.STRING, allowNull: false })
         billing_address!: string;
@@ -54,4 +48,10 @@ export class BillingInfo extends Model
 
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         updated_at!: number;
+
+    @BelongsTo(() => Company)
+        company!: Company;
+
+    @BelongsTo(() => Customer)
+        customer!: Customer;
 }
