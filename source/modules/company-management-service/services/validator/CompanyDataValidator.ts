@@ -9,7 +9,7 @@ export class CompanyDataValidator
     /**
      * Schema for validating the request body of creating a company.
      */
-    private static createCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createLocationRequestBodySchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().required(),
         name: joi.string().required(),
         website: joi.string().required(),
@@ -37,9 +37,7 @@ export class CompanyDataValidator
         id: joi.string(),
         name: joi.string(),
         website: joi.string(),
-        nature_of_business: joi.string(),
-        created_at: joi.number(),
-        updated_at: joi.number()
+        nature_of_business: joi.string()
     });
 
     /**
@@ -50,7 +48,9 @@ export class CompanyDataValidator
         customer_id: joi.string().required(),
         name: joi.string().required(),
         website: joi.string().required(),
-        nature_of_business: joi.string().required()
+        nature_of_business: joi.string().required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
     });
 
     /**
@@ -66,7 +66,7 @@ export class CompanyDataValidator
      */
     public static validateCreateCompanyRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.createCompanyRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.createLocationRequestBodySchema);
     }
 
     /**

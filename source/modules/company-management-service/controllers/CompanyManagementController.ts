@@ -121,7 +121,7 @@ export class CompanyManagementController
 
         try
         {
-            company = await this.service.updateCompany({ ...req.body, id: req.params.id });
+            company = await this.service.updateCompany({ ...req.body, ...req.params });
         }
         catch (error)
         {

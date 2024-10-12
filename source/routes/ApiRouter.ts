@@ -3,6 +3,7 @@ import { CustomerManagementRouter } from "../modules/customer-management-service
 import { PaymentManagementRouter } from "../modules/payment-management-service/routes/PaymentManagementRouter";
 import { AuthManagementRouter } from "../modules/authentication-management-service/routes/AuthManagementRouter";
 import { CompanyManagementRouter } from "../modules/company-management-service/routes/CompanyManagementRouter";
+import { LocationManagementRouter } from "../modules/location-management-service/routes/LocationManagementRouter";
 
 /**
  * Class representing the API router.
@@ -45,5 +46,12 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/company", CompanyManagementRouter.getInstance());
+
+        /**
+         * Use the `LocationManagementRouter` for handling `/location` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/location", LocationManagementRouter.getInstance());
     }
 }
