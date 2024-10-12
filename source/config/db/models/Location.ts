@@ -6,7 +6,7 @@ import { Company } from "./Company";
  * Model representing a Location.
  * Each location is associated with a Company and has a unique ID, address, and timestamps.
  */
-@Table({ tableName: "locations", timestamps: true })
+@Table({ tableName: "locations", timestamps: false })
 export class Location extends Model
 {
     @PrimaryKey

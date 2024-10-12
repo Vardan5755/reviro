@@ -89,7 +89,7 @@ export class CustomerManagementController
 
         try
         {
-            deleteBody = await this.service.deleteCustomer({ id: req.params.id });
+            deleteBody = await this.service.deleteCustomer(req.params);
         }
         catch (error)
         {
@@ -121,7 +121,7 @@ export class CustomerManagementController
 
         try
         {
-            customer = await this.service.updateCustomer({ ...req.body, id: req.params.id });
+            customer = await this.service.updateCustomer({ ...req.body, ...req.params });
         }
         catch (error)
         {
