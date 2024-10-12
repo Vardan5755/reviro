@@ -34,19 +34,19 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: true
             },
-            street: {
+            billing_street: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            city: {
+            billing_city: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            country: {
+            billing_country: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            passcode: {
+            billing_postal_code: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

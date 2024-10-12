@@ -27,7 +27,7 @@ export class App
      * Creates an instance of `App`.
      * Initializes the Express application and managers.
      *
-     * @param {ServiceManager} serviceManagers - The service managers to use for the application.
+     * @param {ServiceManager[]} serviceManagers - The service managers to use for the application.
      */
     constructor(...serviceManagers: ServiceManager[])
     {

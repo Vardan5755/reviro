@@ -21,6 +21,15 @@ export class Location extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         address!: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+        slug!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        link!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        place!: string;
+
     @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
         created_at!: number;
 

@@ -25,20 +25,20 @@ export class BillingInfo extends Model
     @BelongsTo(() => Customer)
         customer!: Customer;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
         billing_address!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        street!: string;
+        billing_street!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        city !: string;
+        billing_city !: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        country!: string;
+        billing_country!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        passcode!: string;
+        billing_postal_code!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         vat_number!: string;

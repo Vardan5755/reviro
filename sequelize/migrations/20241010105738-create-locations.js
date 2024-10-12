@@ -24,6 +24,18 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            slug: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            link: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            place: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
