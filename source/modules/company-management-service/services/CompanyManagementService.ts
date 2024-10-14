@@ -97,7 +97,7 @@ export class CompanyManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete company with error:  ${error.message}`);
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };

@@ -98,7 +98,7 @@ export class LocationManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete location with error:  ${error.message}`);
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };

@@ -45,10 +45,15 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            created_at: {
+                type: Sequelize.BIGINT,
+                allowNull: false,
+                defaultValue: Date.now()
+            },
             updated_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
-                defaultValue: () => Date.now()
+                defaultValue: Date.now()
             }
         });
     },

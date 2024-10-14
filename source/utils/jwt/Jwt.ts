@@ -5,7 +5,7 @@ import { constants as HttpStatuses } from "http2";
 import { HttpError } from "../../errors/HttpError";
 import pino from "pino";
 import { createLogger } from "../logger/Log";
-import { ICustomer } from "../../modules/customer-management-service/services/io/ICustomer";
+import { JwtPayload } from "./io/JwtPayload";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -51,15 +51,15 @@ export class Jwt
     };
 
     /**
-     * Generate a JWT token for the authenticated customer
-     * @param customer The authenticated customer object
+     * Generate a JWT token for the authentication
      * @returns A signed JWT token
+     * @param payload
      */
-    public static generateToken = (customer: ICustomer): string =>
+    public static generateToken = (payload: JwtPayload): string =>
     {
         return jwt.sign({
-            id: customer.customer_id,
-            email: customer.email
+            id: payload.id,
+            email: payload.email
         }, process.env.JWT_SECRET!, { expiresIn: "1h" });
     };
 }

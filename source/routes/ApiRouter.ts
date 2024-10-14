@@ -4,6 +4,7 @@ import { PaymentManagementRouter } from "../modules/payment-management-service/r
 import { AuthManagementRouter } from "../modules/authentication-management-service/routes/AuthManagementRouter";
 import { CompanyManagementRouter } from "../modules/company-management-service/routes/CompanyManagementRouter";
 import { LocationManagementRouter } from "../modules/location-management-service/routes/LocationManagementRouter";
+import { UserManagementRouter } from "../modules/user-management-service/routes/UserManagementRouter";
 
 /**
  * Class representing the API router.
@@ -20,14 +21,21 @@ export class ApiRouter extends CustomRouter
         super();
 
         /**
-         * Use the `CustomerManagementRouter` for handling `/customers` endpoint.
+         * Use the `CustomerManagementRouter` for handling `/customer` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
         this.use("/customer", CustomerManagementRouter.getInstance());
 
         /**
-         * Use the `PaymentManagementRouter` for handling `/payments` endpoint.
+         * Use the `UserManagementRouter` for handling `/user` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/user", UserManagementRouter.getInstance());
+
+        /**
+         * Use the `PaymentManagementRouter` for handling `/payment` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */

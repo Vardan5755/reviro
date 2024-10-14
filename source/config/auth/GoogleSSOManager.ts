@@ -2,15 +2,13 @@ import { ServiceManager } from "../ServiceManager";
 import passport from "passport";
 import { Profile, Strategy as GoogleStrategy, VerifyCallback } from "passport-google-oauth20";
 import dotenv from "dotenv";
-import {
-    CustomerManagementService
-} from "../../modules/customer-management-service/services/CustomerManagementService";
-import { ICustomer } from "../../modules/customer-management-service/services/io/ICustomer";
 
 import pino from "pino";
 import { createLogger } from "../../utils/logger/Log";
 import Config from "../system-config/Config";
 import { IAuthConfig } from "../system-config/io/IAuthConfig";
+import { IUser } from "../../modules/user-management-service/services/io/IUser";
+import { UserManagementService } from "../../modules/user-management-service/services/UserManagementService";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -18,7 +16,7 @@ dotenv.config();
 export class GoogleSSOManager extends ServiceManager
 {
     private static instance: GoogleSSOManager;
-    private service: CustomerManagementService;
+    private service: UserManagementService;
 
     constructor(enforce: () => void)
     {
@@ -29,7 +27,7 @@ export class GoogleSSOManager extends ServiceManager
             throw new Error("Error: Instantiation failed: Use GoogleSSOManager.getInstance() instead of new.");
         }
 
-        this.service = CustomerManagementService.getInstance();
+        this.service = UserManagementService.getInstance();
     }
 
     /**
@@ -65,22 +63,21 @@ export class GoogleSSOManager extends ServiceManager
         {
             try
             {
-                let customer: ICustomer | null = await this.service.getCustomerByGoogleId({ google_id: profile.id });
+                let user: IUser | null = await this.service.getUserByGoogleId({ google_id: profile.id });
 
-                if (!customer)
+                if (!user)
                 {
                     const email: string = profile.emails?.[0].value || "";
-                    const existingCustomer: ICustomer = await this.service.getCustomerByEmail({ email });
+                    const existingUser: IUser = await this.service.getUserByEmail({ email });
 
-                    if (existingCustomer)
+                    if (existingUser)
                     {
                         return done(null, false, { message: `Email ${email} is already associated with another account.` });
                     }
 
-                    customer = await this.service.createCustomer({
+                    user = await this.service.createUser({
                         google_id: profile.id,
                         email: email,
-                        status: "active",
                         first_name: profile.name.givenName,
                         last_name: profile.name.familyName,
                         profile_picture: profile.photos?.[0].value
@@ -88,10 +85,10 @@ export class GoogleSSOManager extends ServiceManager
                 }
                 else
                 {
-                    customer = await this.service.getCustomerById({ id: customer.customer_id });
+                    user = await this.service.getUserById({ id: user.user_id });
                 }
 
-                done(null, customer);
+                done(null, user);
             }
             catch (error)
             {
@@ -100,17 +97,17 @@ export class GoogleSSOManager extends ServiceManager
             }
         }));
 
-        passport.serializeUser((customer: ICustomer, done) =>
+        passport.serializeUser((user: IUser, done) =>
         {
-            done(null, customer.customer_id);
+            done(null, user.user_id);
         });
 
         passport.deserializeUser(async (id: string, done) =>
         {
             try
             {
-                const customer: ICustomer = await this.service.getCustomerById({ id });
-                done(null, customer);
+                const user: IUser = await this.service.getUserById({ id });
+                done(null, user);
             }
             catch (error)
             {

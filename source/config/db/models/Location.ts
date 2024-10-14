@@ -1,7 +1,18 @@
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    ForeignKey,
+    HasMany,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
 import Customer from "./Customer";
+import User from "./User";
 
 /**
  * Model representing a Location.
@@ -46,4 +57,7 @@ export class Location extends Model
 
     @BelongsTo(() => Company)
         company!: Company;
+
+    @HasMany(() => User)
+        users!: User[];
 }
