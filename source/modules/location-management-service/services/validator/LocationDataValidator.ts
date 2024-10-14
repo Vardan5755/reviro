@@ -10,8 +10,11 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location.
      */
     private static createLocationRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().required(),
         address: joi.string().required(),
-        company_id: joi.string().required()
+        slug: joi.string().required(),
+        link: joi.string().required(),
+        place: joi.string().required()
     });
 
     /**
@@ -29,6 +32,20 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request body of get location specified attributes.
+     */
+    private static getSpecifiedAttributesRequestBodySchema: ArraySchema = joi.array().items().valid(
+        "location_id",
+        "company_id",
+        "address",
+        "created_at",
+        "updated_at",
+        "slug",
+        "link",
+        "place"
+    );
+
+    /**
      * Schema for validating the request body of updating a location.
      */
     private static updateLocationRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -43,14 +60,33 @@ export class LocationDataValidator
         location_id: joi.string().required(),
         company_id: joi.string().required(),
         address: joi.string().required(),
+        slug: joi.string().required(),
+        link: joi.string().required(),
+        place: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of a location.
+     */
+    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().allow(null).allow(""),
+        company_id: joi.string().allow(null).allow(""),
+        address: joi.string().allow(null).allow(""),
+        created_at: joi.number().allow(null).allow(""),
+        updated_at: joi.number().allow(null).allow("")
     });
 
     /**
      * Schema for validating the output of a bulk location.
      */
     private static outputLocationSchema: ArraySchema = joi.array().items(LocationDataValidator.outputSchema);
+
+    /**
+     * Schema for validating the output of all locations attributes.
+     */
+    private static outputLocationAttributesSchema: ArraySchema = joi.array().items(LocationDataValidator.outputAttributesSchema);
 
     /**
      * Validates the request body for creating a location.
@@ -75,7 +111,7 @@ export class LocationDataValidator
     }
 
     /**
-     * Validates the output after get location by id.
+     * Validates the input of get location by id.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -83,6 +119,17 @@ export class LocationDataValidator
     public static validateGetLocationByIdRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.getLocationByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the input of get location specofied attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetLocationSpecifiedAttributesRequestBody(data: string[]): ValidationResult
+    {
+        return setupValidator(data, LocationDataValidator.getSpecifiedAttributesRequestBodySchema);
     }
 
     /**
@@ -117,5 +164,16 @@ export class LocationDataValidator
     public static outputArrayValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.outputLocationSchema);
+    }
+
+    /**
+     * Validates the output of list of location attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, LocationDataValidator.outputLocationAttributesSchema);
     }
 }

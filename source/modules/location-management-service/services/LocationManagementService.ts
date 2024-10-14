@@ -4,6 +4,7 @@ import { ValidationError } from "../../../errors/ValidationError";
 import { ServerError } from "../../../errors/ServerError";
 import { ILocation } from "./io/ILocation";
 import { Location } from "../../../config/db/models/Location";
+import { ValidationTypes } from "./io/ResponseTypes";
 
 /**
  * Service class for managing locations.
@@ -183,7 +184,7 @@ export class LocationManagementService
     /**
      * Gets all locations with the stops and locations associated to it.
      *
-     * @returns An array of all locations.
+     * @returns An array of all locations with specified attributes.
      * @throws ServerError if location retrieval fails.
      */
     public async getLocations(): Promise<ILocation[]>
@@ -206,7 +207,43 @@ export class LocationManagementService
             locationList.push(location.get({ plain: true }));
         }
 
-        return <Array<ILocation>> this.validateOutput(locationList);
+        return <Array<ILocation>> this.validateOutput(locationList, ValidationTypes.ALL);
+    };
+
+    /**
+     * Gets all locations with the specified attributes.
+     *
+     * @returns An array of all locations.
+     * @throws ServerError if location retrieval fails.
+     */
+    public async getSpecifiedAttributes(...attributes: string[]): Promise<Array<Partial<ILocation>>>
+    {
+        const validation: ValidationResult = LocationDataValidator.validateGetLocationSpecifiedAttributesRequestBody(attributes);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let locations: Location[];
+
+        try
+        {
+            locations = await Location.findAll({ attributes: validation.value });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all Locations with error:  ${error.message}`);
+        }
+
+        const locationList: Location[] = [];
+
+        for (let location of locations)
+        {
+            locationList.push(location.get({ plain: true }));
+        }
+
+        return <Array<Partial<ILocation>>> this.validateOutput(locationList, ValidationTypes.ATTRIBUTES);
     };
 
     /**
@@ -215,20 +252,17 @@ export class LocationManagementService
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
      * @param location
+     * @param type
      */
-    private validateOutput(location: Location | Location[]): ILocation | ILocation[]
+    private validateOutput(location: Location | Location[], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[]
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+            [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,
+            [ValidationTypes.ALL]: LocationDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(location):
-                outputValidation = LocationDataValidator.outputArrayValidate(<Array<ILocation>>location);
-                break;
-            default:
-                outputValidation = LocationDataValidator.outputValidate(location);
-                break;
-        }
+        let outputValidation: ValidationResult = validationMethods[type](location);
 
         if (outputValidation.error)
         {
