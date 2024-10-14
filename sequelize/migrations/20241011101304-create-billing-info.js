@@ -5,8 +5,8 @@
 module.exports = {
     async up(queryInterface, Sequelize)
     {
-        await queryInterface.createTable("billing_info", {
-            billing_info_id: {
+        await queryInterface.createTable("billings", {
+            billings_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
                 primaryKey: true
@@ -78,6 +78,6 @@ module.exports = {
 
     async down(queryInterface, Sequelize)
     {
-        await queryInterface.dropTable("billing_info");
+        await queryInterface.dropTable("billings");
     }
 };

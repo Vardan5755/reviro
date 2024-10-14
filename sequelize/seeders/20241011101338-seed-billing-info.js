@@ -15,9 +15,9 @@ module.exports = {
 
         if (companyRows.length > 0 && customerRows.length > 0)
         {
-            await queryInterface.bulkInsert("billing_info", [
+            await queryInterface.bulkInsert("billings", [
                 {
-                    billing_info_id: uuidv4(),
+                    billings_id: uuidv4(),
                     company_id: companyRows[0].company_id,
                     customer_id: customerRows[0].customer_id,
                     billing_address: "123 Main St",
@@ -32,7 +32,7 @@ module.exports = {
                     updated_at: Date.now()
                 },
                 {
-                    billing_info_id: uuidv4(),
+                    billings_id: uuidv4(),
                     company_id: companyRows[1].company_id,
                     customer_id: customerRows[1].customer_id,
                     billing_address: "456 Business Rd",
@@ -52,6 +52,6 @@ module.exports = {
 
     async down(queryInterface, Sequelize)
     {
-        await queryInterface.bulkDelete("billing_info", null, {});
+        await queryInterface.bulkDelete("billings", null, {});
     }
 };

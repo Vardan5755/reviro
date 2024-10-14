@@ -13,48 +13,70 @@ export class CustomerDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        password: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        profile_picture: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().required(),
-            otherwise: joi.string()
-        }),
-        google_id: joi.string(),
-        gender: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        landing_number: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        source_of_client: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        responsible_sales_agent: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        business_goals: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        lead_id: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string(),
-            otherwise: joi.string().required()
-        }),
-        status: joi.string().allow("").allow(null)
+        password: joi.string().allow("").allow(null),
+        must_change_password: joi.boolean().required(),
+        gender: joi.string().required(),
+        landing_number: joi.number().required(),
+        source_of_client: joi.string().required(),
+        responsible_sales_agent: joi.string().required(),
+        business_goals: joi.string().required(),
+        lead_id: joi.string().required(),
+        is_active: joi.boolean().allow(null)
+    });
+
+    /**
+     * Schema for validating the request body of onboarding a customer.
+     */
+    private static onboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
+        gender: joi.string().required(),
+        landing_number: joi.number().required(),
+        source_of_client: joi.string().required(),
+        responsible_sales_agent: joi.string().required(),
+        business_goals: joi.string().required(),
+        lead_id: joi.string().required(),
+        companies: joi.array().items(joi.object().keys({
+            company_id: joi.string().required(),
+            customer_id: joi.string().required(),
+            name: joi.string().required(),
+            website: joi.string().required(),
+            nature_of_business: joi.string().required()
+        })).required(),
+        locations: joi.array().items(joi.object().keys({
+            customer_id: joi.string().required(),
+            company_id: joi.string().required(),
+            google_id: joi.string().required(),
+            name: joi.string().required(),
+            address: joi.string().required(),
+            state: joi.string().required(),
+            slug: joi.string().required(),
+            link: joi.string().required(),
+            place: joi.string().required()
+        })).required(),
+        billings: joi.array().items(joi.object().keys({
+            customer_id: joi.string().required(),
+            company_id: joi.string().required(),
+            billing_address: joi.string().required(),
+            billing_street: joi.string().required(),
+            billing_city: joi.string().required(),
+            billing_country: joi.string().required(),
+            billing_postal_code: joi.string().required(),
+            vat_number: joi.string().required(),
+            payment_method: joi.string().required(),
+            tax_id: joi.string().required()
+        })).required(),
+        subscriptions: joi.array().items(joi.object().keys({
+            customer_id: joi.string().required(),
+            company_id: joi.string().required(),
+            subscription_duration: joi.string().required(),
+            subscription_start_date: joi.number().required(),
+            subscription_billing_start_date: joi.number().required(),
+            licence_fee: joi.string().required(),
+            social_contribution_fee: joi.string().required(),
+            licence_billing_cycle: joi.string().required()
+        })).required()
     });
 
     /**
@@ -83,20 +105,12 @@ export class CustomerDataValidator
      */
     private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string(),
-        google_id: joi.string(),
         first_name: joi.string(),
         last_name: joi.string(),
         email: joi.string(),
         password: joi.string(),
-        status: joi.string(),
+        is_active: joi.boolean(),
         profile_picture: joi.string()
-    });
-
-    /**
-     * Schema for validating the request body of getting a customer by Google ID.
-     */
-    private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().required()
     });
 
     /**
@@ -106,44 +120,16 @@ export class CustomerDataValidator
         customer_id: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
+        password: joi.string().required(),
+        must_change_password: joi.boolean().required(),
         email: joi.string().email().required(),
-        google_id: joi.string().allow("").allow(null),
-        gender: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        landing_number: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        source_of_client: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        responsible_sales_agent: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        business_goals: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        lead_id: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        password: joi.when("google_id", {
-            is: joi.exist(),
-            then: joi.string().allow("").allow(null),
-            otherwise: joi.string().required()
-        }),
-        status: joi.string().allow("").allow(null),
+        gender: joi.string().required(),
+        landing_number: joi.number().required(),
+        source_of_client: joi.string().required(),
+        responsible_sales_agent: joi.string().required(),
+        business_goals: joi.string().required(),
+        lead_id: joi.string().required(),
+        status: joi.boolean().allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -165,6 +151,17 @@ export class CustomerDataValidator
     }
 
     /**
+     * Validates the request body for creating a customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateOnboardCustomerRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.onboardCustomerRequestBodySchema);
+    }
+
+    /**
      * Validates the request body for getting a customer with email.
      *
      * @param data - The data to validate.
@@ -173,17 +170,6 @@ export class CustomerDataValidator
     public static validateGetCustomerByEmailRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.getCustomerByEmailRequestBodySchema);
-    }
-
-    /**
-     * Validates the request body for getting a customer with Google id.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateGetCustomerByGoogleIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, CustomerDataValidator.getCustomerByGoogleIdRequestBodySchema);
     }
 
     /**

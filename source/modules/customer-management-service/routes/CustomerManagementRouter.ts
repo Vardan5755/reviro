@@ -66,6 +66,10 @@ export class CustomerManagementRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.createCustomerHandler);
 
+        this.route("/onboard")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.onboardCustomerHandler);
+
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
             .get(this.controller.getCustomerByIdHandler)

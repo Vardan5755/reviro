@@ -1,10 +1,16 @@
 import { ValidationResult } from "joi";
-import { ICustomer } from "./io/ICustomer";
+import { ICustomer, ICustomerOnboarding } from "./io/ICustomer";
 import { CustomerDataValidator } from "./validator/CustomerDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import Customer from "../../../config/db/models/Customer";
 import { ServerError } from "../../../errors/ServerError";
-import bcrypt from "bcrypt";
+import { PasswordPayload } from "../../../utils/password/io/PasswordPayload";
+import { PasswordManager } from "../../../utils/password/PasswordManager";
+import { Company } from "../../../config/db/models/Company";
+import { Billing } from "../../../config/db/models/Billing";
+import { Subscription } from "../../../config/db/models/Subscription";
+import { Location } from "../../../config/db/models/Location";
+import { PostgresManager } from "../../../config/db/PostgresManager";
 
 /**
  * Service class for managing customers.
@@ -61,10 +67,19 @@ export class CustomerManagementService
 
         let customer: Customer;
 
-        if (validation.value.password)
+        let passwordPayload: PasswordPayload;
+
+        try
         {
-            validation.value.password = await bcrypt.hash(validation.value.password, 10);
+            passwordPayload = await PasswordManager.generateOTP();
         }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error:  ${error.message}`);
+        }
+
+        validation.value.password = passwordPayload.hashedOTP;
+        validation.value.must_change_password = true;
 
         try
         {
@@ -74,6 +89,81 @@ export class CustomerManagementService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        return <ICustomer> this.validateOutput(customer.dataValues);
+    };
+
+    /**
+     * Creates a new customer.
+     *
+     * @param body - The request body containing customer data.
+     * @returns The created customer.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if customer creation fails.
+     */
+    public async onboardCustomer(body: {}): Promise<ICustomer>
+    {
+        const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const customerOnboardingData: ICustomerOnboarding = validation.value;
+
+        let customer: Customer;
+
+        let passwordPayload: PasswordPayload;
+
+        try
+        {
+            passwordPayload = await PasswordManager.generateOTP();
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error:  ${error.message}`);
+        }
+
+        const transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
+
+        try
+        {
+            customer = await Customer.create({
+                first_name: customerOnboardingData.first_name,
+                last_name: customerOnboardingData.last_name,
+                password: passwordPayload.hashedOTP,
+                must_change_password: true,
+                email: customerOnboardingData.email,
+                gender: customerOnboardingData.gender,
+                landing_number: customerOnboardingData.landing_number,
+                source_of_client: customerOnboardingData.source_of_client,
+                responsible_sales_agent: customerOnboardingData.responsible_sales_agent,
+                business_goals: customerOnboardingData.business_goals,
+                lead_id: customerOnboardingData.lead_id,
+                companies: customerOnboardingData.companies,
+                locations: customerOnboardingData.locations,
+                billings: customerOnboardingData.billings,
+                subscriptions: customerOnboardingData.subscriptions,
+                is_active: false
+            }, {
+                include: [
+                    Company,
+                    Location,
+                    Billing,
+                    Subscription
+                ],
+                transaction: transaction
+            });
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+
+            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
+        }
+
+        await transaction.commit();
 
         return <ICustomer> this.validateOutput(customer.dataValues);
     };
@@ -103,7 +193,7 @@ export class CustomerManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete customer with error:  ${error.message}`);
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };
@@ -212,42 +302,6 @@ export class CustomerManagementService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.email}, error: ${error.message}`);
-        }
-
-        if (!customer)
-        {
-            return null;
-        }
-
-        return <ICustomer> this.validateOutput(customer.dataValues);
-    };
-
-    /**
-     * Gets a customer by google ID.
-     *
-     * @param body - The request body containing google ID.
-     * @returns The customer with the specified Google ID.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if customer retrieval fails.
-     */
-    public async getCustomerByGoogleId(body: {}): Promise<ICustomer>
-    {
-        const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByGoogleIdRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        let customer: Customer;
-
-        try
-        {
-            customer = await Customer.findOne({ where: { google_id: validation.value.google_id } });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.google_id}, error: ${error.message}`);
         }
 
         if (!customer)

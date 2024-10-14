@@ -1,8 +1,9 @@
-import { Column, DataType, Default, HasMany, HasOne, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
+import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
-import { BillingInfo } from "./BillingInfo";
+import { Billing } from "./Billing";
 import { Subscription } from "./Subscription";
+import { Location } from "./Location";
 
 /**
  * Model representing a Customer.
@@ -15,10 +16,6 @@ export default class Customer extends Model
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
-
-    @Index("customer_google_id_index")
-    @Column({ type: DataType.STRING, allowNull: true })
-        google_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
@@ -33,11 +30,14 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         email!: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
         password!: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-        status!: string;
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+        must_change_password!: boolean;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+        is_active!: boolean;
 
     @Column({ type: DataType.STRING, allowNull: true })
         profile_picture!: string;
@@ -66,9 +66,12 @@ export default class Customer extends Model
     @HasMany(() => Company)
         companies!: Company[];
 
-    @HasMany(() => BillingInfo)
-        billing_infos!: BillingInfo[];
+    @HasMany(() => Billing)
+        billings!: Billing[];
 
-    @HasOne(() => Subscription)
-        subscription!: Subscription;
+    @HasMany(() => Subscription)
+        subscriptions!: Subscription[];
+
+    @HasMany(() => Location)
+        locations!: Location[];
 }

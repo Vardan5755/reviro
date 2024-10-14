@@ -12,7 +12,8 @@ import {
 import Customer from "./Customer";
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
-import { BillingInfo } from "./BillingInfo";
+import { Billing } from "./Billing";
+import { Subscription } from "./Subscription";
 
 /**
  * Model representing a Company.
@@ -51,6 +52,9 @@ export class Company extends Model
     @HasMany(() => Location)
         locations!: Location[];
 
-    @HasMany(() => BillingInfo)
-        billing_info!: BillingInfo[];
+    @HasMany(() => Billing)
+        billings!: Billing[];
+
+    @HasMany(() => Subscription)
+        subscriptions!: Subscription[];
 }

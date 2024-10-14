@@ -1,6 +1,7 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
+import { Company } from "./Company";
 
 /**
  * Model representing a Subscription.
@@ -17,6 +18,10 @@ export class Subscription extends Model
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
+
+    @ForeignKey(() => Company)
+    @Column({ type: DataType.STRING, allowNull: false })
+        company_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         subscription_duration!: string;
@@ -44,4 +49,7 @@ export class Subscription extends Model
 
     @BelongsTo(() => Customer)
         customer!: Customer;
+
+    @BelongsTo(() => Company)
+        company!: Company;
 }

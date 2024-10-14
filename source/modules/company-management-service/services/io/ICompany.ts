@@ -1,7 +1,7 @@
 export interface ICompany
 {
     company_id: string;
-    customer_id: string;
+    customer_id?: string;
     name: string;
     website: string;
     nature_of_business: string;

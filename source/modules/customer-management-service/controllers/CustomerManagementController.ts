@@ -77,6 +77,32 @@ export class CustomerManagementController
     };
 
     /**
+     * Handles the customer onboarding.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public onboardCustomerHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await this.service.onboardCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
      * Handles the deletion of a customer.
      *
      * @param req - The request object.

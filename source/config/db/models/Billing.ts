@@ -3,13 +3,13 @@ import { Company } from "./Company";
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 
-@Table({ tableName: "billing_info", timestamps: false })
-export class BillingInfo extends Model
+@Table({ tableName: "billings", timestamps: false })
+export class Billing extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_info_id!: string;
+        billings_id!: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
@@ -26,7 +26,7 @@ export class BillingInfo extends Model
         billing_street!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_city !: string;
+        billing_city!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         billing_country!: string;
