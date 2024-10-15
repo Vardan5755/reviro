@@ -65,6 +65,8 @@ export class CustomerManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        await this.checkEmailExists(validation.value.email);
+
         let customer: Customer;
 
         let passwordPayload: PasswordPayload;
@@ -216,6 +218,8 @@ export class CustomerManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        await this.checkEmailExists(validation.value.email);
+
         const { id, ...updatedValues } = validation.value;
 
         let updatedCustomer: Customer;
@@ -270,11 +274,16 @@ export class CustomerManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get customer by id with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get customer by id: ${error.message}`);
+        }
+
+        if (!customer)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Customer not found for id: ${validation.value.id}`);
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
-    };
+    }
 
     /**
      * Gets a customer by Email.
@@ -306,7 +315,7 @@ export class CustomerManagementService
 
         if (!customer)
         {
-            return null;
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with customer id ${validation.value.google_id} does not exists`);
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
@@ -340,6 +349,32 @@ export class CustomerManagementService
 
         return <Array<ICustomer>> this.validateOutput(customerList);
     };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param email
+     */
+    private async checkEmailExists(email: string)
+    {
+        let existingCustomer: Customer;
+
+        try
+        {
+            existingCustomer = await Customer.findOne({ where: { email } });
+        }
+        catch (error)
+        {
+            throw new ValidationError(ValidationError.INPUT, "Duplicate email.");
+        }
+
+        if (existingCustomer)
+        {
+            throw new ServerError(ServerError.INTERNAL, `User with email ${email} already exists`);
+        }
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

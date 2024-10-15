@@ -83,31 +83,32 @@ export class CustomerDataValidator
      * Schema for validating the request body of getting a customer by email.
      */
     private static getCustomerByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
-        email: joi.string().required()
+        email: joi.string().email().required()
     });
 
     /**
      * Schema for validating the request body of deleting a customer by id.
      */
     private static deleteCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().uuid({ separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  customer by id.
      */
     private static getCustomerByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().uuid({ separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of updating a customer.
      */
     private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string(),
+        id: joi.string().uuid({ separator: "-" }),
+        google_id: joi.string(),
         first_name: joi.string(),
         last_name: joi.string(),
-        email: joi.string(),
+        email: joi.string().email(),
         password: joi.string(),
         is_active: joi.boolean(),
         profile_picture: joi.string()
@@ -117,7 +118,7 @@ export class CustomerDataValidator
      * Schema for validating the output of a customer.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        customer_id: joi.string().required(),
+        customer_id: joi.string().uuid({ separator: "-" }).required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         password: joi.string().required(),

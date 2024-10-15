@@ -1,4 +1,5 @@
 import { ValidationResult } from "joi";
+
 import { IUser } from "./io/IUser";
 import { UserDataValidator } from "./validator/UserDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
@@ -252,7 +253,7 @@ export class UserManagementService
 
         if (!user)
         {
-            return null;
+            return user;
         }
 
         return <IUser> this.validateOutput(user.dataValues);

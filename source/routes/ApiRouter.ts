@@ -4,6 +4,7 @@ import { PaymentManagementRouter } from "../modules/payment-management-service/r
 import { AuthManagementRouter } from "../modules/authentication-management-service/routes/AuthManagementRouter";
 import { CompanyManagementRouter } from "../modules/company-management-service/routes/CompanyManagementRouter";
 import { LocationManagementRouter } from "../modules/location-management-service/routes/LocationManagementRouter";
+import { ReviewManagementRouter } from "../modules/review-management-service/routes/ReviewManagementRouter";
 import { UserManagementRouter } from "../modules/user-management-service/routes/UserManagementRouter";
 
 /**
@@ -61,5 +62,12 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/location", LocationManagementRouter.getInstance());
+
+        /**
+         * Use the `ReviewManagementRouter` for handling `/review` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/review", ReviewManagementRouter.getInstance());
     }
 }

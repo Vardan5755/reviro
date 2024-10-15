@@ -13,6 +13,7 @@ import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
 import Customer from "./Customer";
 import User from "./User";
+import { Review } from "./Review";
 
 /**
  * Model representing a Location.
@@ -33,6 +34,9 @@ export class Location extends Model
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
         company_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        place_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         address!: string;
@@ -60,4 +64,7 @@ export class Location extends Model
 
     @HasMany(() => User)
         users!: User[];
+
+    @HasMany(() => Review)
+        reviews!: Review[];
 }

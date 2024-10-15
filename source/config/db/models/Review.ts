@@ -1,0 +1,43 @@
+import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import User from "./User";
+import { v4 as uuidv4 } from "uuid";
+import { Location } from "./Location"; // Use default export for Location if you're importing it as Location.
+
+/**
+ * Model representing a Review.
+ * Each review is associated with a Customer and Location and has a unique ID, comment, platform, timestamps, etc.
+ */
+@Table({ tableName: "reviews", timestamps: false })
+export class Review extends Model
+{
+    @PrimaryKey
+    @Default(uuidv4)
+    @Column({ type: DataType.STRING, allowNull: false })
+        review_id!: string;
+
+    @ForeignKey(() => User)
+    @Column({ type: DataType.STRING, allowNull: true })
+        user_id!: string;
+
+    @ForeignKey(() => Location)
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        comment!: string;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+        is_paid!: boolean;
+
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+        created_at!: number;
+
+    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+        updated_at!: number;
+
+    @BelongsTo(() => User)
+        user!: User;
+
+    @BelongsTo(() => Location)
+        location!: Location;
+}
