@@ -66,6 +66,10 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
     sessionSecret: joi.string().required()
 });
 
+const placesConfigSchema: ObjectSchema = joi.object().keys({
+    apiKey: joi.string().required()
+});
+
 /**
  * Validates the application configuration.
  *
@@ -105,4 +109,9 @@ export function validateRedisConfig(data: {}): ValidationResult
 export function validateAuthConfig(data: {}): ValidationResult
 {
     return setupValidator(data, authConfigSchema);
+}
+
+export function validateReviewsConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, placesConfigSchema);
 }

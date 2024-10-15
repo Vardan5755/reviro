@@ -178,6 +178,11 @@ export class LocationManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get location by id with error:  ${error.message}`);
         }
 
+        if (!location)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${validation.value.id} does not exists`);
+        }
+
         return <ILocation> this.validateOutput(location.dataValues);
     };
 

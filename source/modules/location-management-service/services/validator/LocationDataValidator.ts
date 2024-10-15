@@ -10,9 +10,11 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location.
      */
     private static createLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().required(),
+        company_id: joi.string().uuid({ separator: "-" }).required(),
+        customer_id: joi.string().uuid({ separator: "-" }).required(),
         address: joi.string().required(),
         slug: joi.string().required(),
+        place_id: joi.string().required(),
         link: joi.string().required(),
         place: joi.string().required()
     });
@@ -21,35 +23,40 @@ export class LocationDataValidator
      * Schema for validating the request body of deleting a location by id.
      */
     private static deleteLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().uuid({ separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  location by id.
      */
     private static getLocationByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().uuid({ separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get location specified attributes.
      */
-    private static getSpecifiedAttributesRequestBodySchema: ArraySchema = joi.array().items().valid(
-        "location_id",
-        "company_id",
-        "address",
-        "created_at",
-        "updated_at",
-        "slug",
-        "link",
-        "place"
+    private static getSpecifiedAttributesRequestBodySchema = joi.array().items(
+        joi.string().valid(
+            "location_id",
+            "place_id",
+            "company_id",
+            "address",
+            "created_at",
+            "updated_at",
+            "slug",
+            "link",
+            "place"
+        )
     );
 
     /**
      * Schema for validating the request body of updating a location.
      */
     private static updateLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string(),
+        id: joi.string().uuid({ separator: "-" }).required(),
+        customer_id: joi.string().uuid({ separator: "-" }),
+        location_id: joi.string(),
         address: joi.string()
     });
 
@@ -57,8 +64,8 @@ export class LocationDataValidator
      * Schema for validating the output of a location.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().required(),
-        company_id: joi.string().required(),
+        location_id: joi.string().uuid({ separator: "-" }).required(),
+        company_id: joi.string().uuid({ separator: "-" }).required(),
         address: joi.string().required(),
         slug: joi.string().required(),
         link: joi.string().required(),
@@ -72,8 +79,12 @@ export class LocationDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().allow(null).allow(""),
+        place_id: joi.string().allow(null).allow(""),
         company_id: joi.string().allow(null).allow(""),
         address: joi.string().allow(null).allow(""),
+        slug: joi.string().allow(null).allow(""),
+        link: joi.string().allow(null).allow(""),
+        place: joi.string().allow(null).allow(""),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });

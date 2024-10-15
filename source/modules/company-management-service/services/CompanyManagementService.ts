@@ -177,6 +177,11 @@ export class CompanyManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get company by id with error:  ${error.message}`);
         }
 
+        if (!company)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${validation.value.id} `);
+        }
+
         return <ICompany> this.validateOutput(company.dataValues);
     };
 

@@ -4,6 +4,7 @@ import {
     DataType,
     Default,
     ForeignKey,
+    HasMany,
     Index,
     Model,
     PrimaryKey,
@@ -11,6 +12,7 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
+import { Review } from "./Review";
 
 /**
  * Model representing a User.
@@ -52,4 +54,7 @@ export default class User extends Model
 
     @BelongsTo(() => Location)
         locations!: Location[];
+
+    @HasMany(() => Review)
+        reviews!: Review[];
 }

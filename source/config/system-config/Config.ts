@@ -2,13 +2,21 @@ import path from "path";
 import { IAppConfig } from "./io/IAppConfig";
 import fs from "fs";
 import { ValidationResult } from "joi";
-import { validateAppConfig, validateAuthConfig, validatePostgresConfig, validateRedisConfig } from "./ConfigValidator";
+import {
+    validateAppConfig,
+    validateAuthConfig,
+    validatePostgresConfig,
+    validateRedisConfig,
+    validateReviewsConfig
+} from "./ConfigValidator";
 import { IPostgresConfig } from "./io/IPostgresConfig";
 import pino from "pino";
 import { IRedisConfig } from "./io/IRedisConfig";
 
 import { createLogger } from "../../utils/logger/Log";
 import { IAuthConfig } from "./io/IAuthConfig";
+
+import { IReviewsConfig } from "./io/IReviewsConfig";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -24,6 +32,7 @@ export default class Config
     private readonly _postgresConfig: IPostgresConfig;
     private readonly _redisConfig: IRedisConfig;
     private readonly _authConfig: IAuthConfig;
+    private readonly _reviewsConfig: IReviewsConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -43,6 +52,7 @@ export default class Config
             this._postgresConfig = this.readConfigFile<IPostgresConfig>("postgres.json", validatePostgresConfig);
             this._redisConfig = this.readConfigFile<IRedisConfig>("redis-config.json", validateRedisConfig);
             this._authConfig = this.readConfigFile<IAuthConfig>("auth.json", validateAuthConfig);
+            this._reviewsConfig = this.readConfigFile<IReviewsConfig>("google-apis.json", validateReviewsConfig);
         }
         catch (error)
         {
@@ -84,6 +94,15 @@ export default class Config
     public get authConfig(): IAuthConfig
     {
         return this._authConfig;
+    }
+
+    /**
+     * Gets the places configuration.
+     * @returns The authentication configuration.
+     */
+    public get reviewsConfig(): IReviewsConfig
+    {
+        return this._reviewsConfig;
     }
 
     /**

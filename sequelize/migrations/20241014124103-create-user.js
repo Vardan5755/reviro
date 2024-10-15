@@ -52,11 +52,6 @@ module.exports = {
                 defaultValue: Date.now()
             }
         });
-
-        await queryInterface.addIndex("users", ["google_id"], {
-            name: "user_google_id_index",
-            unique: false
-        });
     },
 
     async down(queryInterface, Sequelize)
