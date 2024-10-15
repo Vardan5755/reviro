@@ -93,7 +93,7 @@ export class CustomerManagementController
         }
         catch (error)
         {
-            logger.error(`Failed to create customer with error: ${error.message}`);
+            logger.error(`Failed to onboard customer with error: ${error.message}`);
             next(error);
 
             return;

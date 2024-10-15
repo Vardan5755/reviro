@@ -83,10 +83,6 @@ export class GoogleSSOManager extends ServiceManager
                         profile_picture: profile.photos?.[0].value
                     });
                 }
-                else
-                {
-                    user = await this.service.getUserById({ id: user.user_id });
-                }
 
                 done(null, user);
             }

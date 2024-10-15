@@ -16,7 +16,7 @@ export class Review extends Model
         review_id!: string;
 
     @ForeignKey(() => User)
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
         user_id!: string;
 
     @ForeignKey(() => Location)

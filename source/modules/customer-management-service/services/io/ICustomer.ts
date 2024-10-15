@@ -1,7 +1,4 @@
 import { ICompany } from "../../../company-management-service/services/io/ICompany";
-import { ILocation } from "../../../location-management-service/services/io/ILocation";
-import { ISubscription } from "../../../payment-management-service/services/io/ISubscription";
-import { IBilling } from "../../../payment-management-service/services/io/IBilling";
 
 export interface ICustomer
 {
@@ -35,7 +32,4 @@ export interface ICustomerOnboarding
     business_goals: string;
     lead_id: string;
     companies: ICompany[];
-    locations: ILocation[];
-    billings: IBilling[];
-    subscriptions: ISubscription[];
 }

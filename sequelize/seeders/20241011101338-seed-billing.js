@@ -17,7 +17,7 @@ module.exports = {
         {
             await queryInterface.bulkInsert("billings", [
                 {
-                    billings_id: uuidv4(),
+                    billing_id: uuidv4(),
                     company_id: companyRows[0].company_id,
                     customer_id: customerRows[0].customer_id,
                     billing_address: "123 Main St",
@@ -25,14 +25,14 @@ module.exports = {
                     billing_city: "Tech City",
                     billing_country: "USA",
                     billing_postal_code: "12345",
-                    vat_number: "VAT123456789",
+                    billing_vat_number: "VAT123456789",
                     payment_method: "Credit Card",
                     tax_id: "TAX987654321",
                     created_at: Date.now(),
                     updated_at: Date.now()
                 },
                 {
-                    billings_id: uuidv4(),
+                    billing_id: uuidv4(),
                     company_id: companyRows[1].company_id,
                     customer_id: customerRows[1].customer_id,
                     billing_address: "456 Business Rd",
@@ -40,7 +40,7 @@ module.exports = {
                     billing_city: "Startup Town",
                     billing_country: "USA",
                     billing_postal_code: "67890",
-                    vat_number: "VAT987654321",
+                    billing_vat_number: "VAT987654321",
                     payment_method: "PayPal",
                     tax_id: null,
                     created_at: Date.now(),

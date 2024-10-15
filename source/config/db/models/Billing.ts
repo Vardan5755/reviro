@@ -9,7 +9,7 @@ export class Billing extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        billings_id!: string;
+        billing_id!: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
@@ -35,7 +35,7 @@ export class Billing extends Model
         billing_postal_code!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        vat_number!: string;
+        billing_vat_number!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         payment_method!: string;

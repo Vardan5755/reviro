@@ -1,16 +1,18 @@
 import { ValidationResult } from "joi";
-import { ICustomer, ICustomerOnboarding } from "./io/ICustomer";
-import { CustomerDataValidator } from "./validator/CustomerDataValidator";
+import { ICustomer } from "./io/ICustomer";
 import { ValidationError } from "../../../errors/ValidationError";
 import Customer from "../../../config/db/models/Customer";
 import { ServerError } from "../../../errors/ServerError";
 import { PasswordPayload } from "../../../utils/password/io/PasswordPayload";
 import { PasswordManager } from "../../../utils/password/PasswordManager";
+import { CustomerDataValidator } from "./validator/CustomerDataValidator";
+import { PostgresManager } from "../../../config/db/PostgresManager";
+import { ICompany } from "../../company-management-service/services/io/ICompany";
+import { Transaction } from "sequelize";
 import { Company } from "../../../config/db/models/Company";
 import { Billing } from "../../../config/db/models/Billing";
 import { Subscription } from "../../../config/db/models/Subscription";
 import { Location } from "../../../config/db/models/Location";
-import { PostgresManager } from "../../../config/db/PostgresManager";
 
 /**
  * Service class for managing customers.
@@ -96,7 +98,7 @@ export class CustomerManagementService
     };
 
     /**
-     * Creates a new customer.
+     * Onboard a new customer.
      *
      * @param body - The request body containing customer data.
      * @returns The created customer.
@@ -105,16 +107,9 @@ export class CustomerManagementService
      */
     public async onboardCustomer(body: {}): Promise<ICustomer>
     {
-        const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
+        const { error, value: customerData } = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        const customerOnboardingData: ICustomerOnboarding = validation.value;
-
-        let customer: Customer;
+        if (error) throw new ValidationError(ValidationError.INPUT, error.message);
 
         let passwordPayload: PasswordPayload;
 
@@ -122,53 +117,49 @@ export class CustomerManagementService
         {
             passwordPayload = await PasswordManager.generateOTP();
         }
-        catch (error)
+        catch (err)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP: ${err.message}`);
         }
 
         const transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
 
+        let customer: Customer;
+
         try
         {
             customer = await Customer.create({
-                first_name: customerOnboardingData.first_name,
-                last_name: customerOnboardingData.last_name,
+                first_name: customerData.first_name,
+                last_name: customerData.last_name,
+                email: customerData.email,
                 password: passwordPayload.hashedOTP,
                 must_change_password: true,
-                email: customerOnboardingData.email,
-                gender: customerOnboardingData.gender,
-                landing_number: customerOnboardingData.landing_number,
-                source_of_client: customerOnboardingData.source_of_client,
-                responsible_sales_agent: customerOnboardingData.responsible_sales_agent,
-                business_goals: customerOnboardingData.business_goals,
-                lead_id: customerOnboardingData.lead_id,
-                companies: customerOnboardingData.companies,
-                locations: customerOnboardingData.locations,
-                billings: customerOnboardingData.billings,
-                subscriptions: customerOnboardingData.subscriptions,
-                is_active: false
-            }, {
-                include: [
-                    Company,
-                    Location,
-                    Billing,
-                    Subscription
-                ],
-                transaction: transaction
-            });
+                is_active: true,
+                gender: customerData.gender,
+                landing_number: customerData.landing_number,
+                source_of_client: customerData.source_of_client,
+                responsible_sales_agent: customerData.responsible_sales_agent,
+                business_goals: customerData.business_goals,
+                lead_id: customerData.lead_id
+            }, { transaction });
         }
-        catch (error)
+        catch (err)
         {
             await transaction.rollback();
-
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await transaction.commit();
+        await Promise.all(customerData.companies.map((companyData: ICompany): Promise<{}[]> =>
+            this.createCompanyAndAssociations(companyData, customer.customer_id, transaction)))
+            .then((): Promise<void> => transaction.commit())
+            .catch(async (): Promise<void> =>
+            {
+                await transaction.rollback();
+                throw new ServerError(ServerError.INTERNAL, "Failed to create company or its associations.");
+            });
 
         return <ICustomer> this.validateOutput(customer.dataValues);
-    };
+    }
 
     /**
      * Deletes a customer by ID.
@@ -199,7 +190,7 @@ export class CustomerManagementService
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };
-    };
+    }
 
     /**
      * Updates a customer.
@@ -279,7 +270,7 @@ export class CustomerManagementService
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer not found for id: ${validation.value.id}`);
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${validation.value.id} does not exist`);
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
@@ -315,11 +306,11 @@ export class CustomerManagementService
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer with customer id ${validation.value.google_id} does not exists`);
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with customer id ${validation.value.google_id} does not exist`);
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
-    };
+    }
 
     /**
      * Gets all customers with the stops and customers associated to it.
@@ -348,7 +339,38 @@ export class CustomerManagementService
         }
 
         return <Array<ICustomer>> this.validateOutput(customerList);
-    };
+    }
+
+    /**
+     * Create company and associated entities (locations, billings, subscriptions).
+     *
+     * @param companyData - The company data.
+     * @param customerId - The customer ID.
+     * @param transaction - The current transaction.
+     */
+    private async createCompanyAndAssociations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<{}[]>
+    {
+        try
+        {
+            const company: Company = await Company.create({ ...companyData, customer_id: customerId }, { transaction });
+
+            const bulkCreate = (data, Model) => data.length && Model.bulkCreate(data.map(item => ({
+                ...item,
+                customer_id: customerId,
+                company_id: company.company_id
+            })), { transaction });
+
+            return await Promise.all([
+                bulkCreate(companyData.locations, Location),
+                bulkCreate(companyData.billings, Billing),
+                bulkCreate(companyData.subscriptions, Subscription)
+            ]);
+        }
+        catch (err)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company or its associations: ${err.message}`);
+        }
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
@@ -372,7 +394,7 @@ export class CustomerManagementService
 
         if (existingCustomer)
         {
-            throw new ServerError(ServerError.INTERNAL, `User with email ${email} already exists`);
+            throw new ServerError(ServerError.INTERNAL, `User with email ${email} already exist`);
         }
     }
 
@@ -403,7 +425,7 @@ export class CustomerManagementService
         }
 
         return outputValidation.value;
-    };
+    }
 }
 
 /**
