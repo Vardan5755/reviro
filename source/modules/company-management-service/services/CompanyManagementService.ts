@@ -204,7 +204,7 @@ export class CompanyManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all Companys with error:  ${error.message}`);
         }
 
-        const companyList: Company[] = [];
+        const companyList: ICompany[] = [];
 
         for (let company of companies)
         {
@@ -221,7 +221,7 @@ export class CompanyManagementService
      * @throws ValidationError if output validation fails.
      * @param company
      */
-    private validateOutput(company: Company | Company[]): ICompany | ICompany[]
+    private validateOutput(company: ICompany | ICompany[]): ICompany | ICompany[]
     {
         let outputValidation: ValidationResult;
 

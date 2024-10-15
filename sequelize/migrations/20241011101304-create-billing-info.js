@@ -6,7 +6,7 @@ module.exports = {
     async up(queryInterface, Sequelize)
     {
         await queryInterface.createTable("billings", {
-            billings_id: {
+            billing_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
                 primaryKey: true
@@ -51,7 +51,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            vat_number: {
+            billing_vat_number: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

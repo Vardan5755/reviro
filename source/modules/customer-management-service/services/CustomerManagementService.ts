@@ -1,16 +1,18 @@
 import { ValidationResult } from "joi";
 import { ICustomer, ICustomerOnboarding } from "./io/ICustomer";
-import { CustomerDataValidator } from "./validator/CustomerDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import Customer from "../../../config/db/models/Customer";
 import { ServerError } from "../../../errors/ServerError";
 import { PasswordPayload } from "../../../utils/password/io/PasswordPayload";
 import { PasswordManager } from "../../../utils/password/PasswordManager";
+import { CustomerDataValidator } from "./validator/CustomerDataValidator";
 import { Company } from "../../../config/db/models/Company";
 import { Billing } from "../../../config/db/models/Billing";
 import { Subscription } from "../../../config/db/models/Subscription";
 import { Location } from "../../../config/db/models/Location";
 import { PostgresManager } from "../../../config/db/PostgresManager";
+import { ICompany } from "../../company-management-service/services/io/ICompany";
+import { IBilling } from "../../payment-management-service/services/io/IBilling";
 
 /**
  * Service class for managing customers.
@@ -96,7 +98,7 @@ export class CustomerManagementService
     };
 
     /**
-     * Creates a new customer.
+     * Onboard a new customer.
      *
      * @param body - The request body containing customer data.
      * @returns The created customer.
@@ -131,44 +133,84 @@ export class CustomerManagementService
 
         try
         {
-            customer = await Customer.create({
+            const customer: Customer = await Customer.create({
                 first_name: customerOnboardingData.first_name,
                 last_name: customerOnboardingData.last_name,
+                email: customerOnboardingData.email,
                 password: passwordPayload.hashedOTP,
                 must_change_password: true,
-                email: customerOnboardingData.email,
+                is_active: true,
                 gender: customerOnboardingData.gender,
                 landing_number: customerOnboardingData.landing_number,
                 source_of_client: customerOnboardingData.source_of_client,
                 responsible_sales_agent: customerOnboardingData.responsible_sales_agent,
                 business_goals: customerOnboardingData.business_goals,
-                lead_id: customerOnboardingData.lead_id,
-                companies: customerOnboardingData.companies,
-                locations: customerOnboardingData.locations,
-                billings: customerOnboardingData.billings,
-                subscriptions: customerOnboardingData.subscriptions,
-                is_active: false
-            }, {
-                include: [
-                    Company,
-                    Location,
-                    Billing,
-                    Subscription
-                ],
-                transaction: transaction
+                lead_id: customerOnboardingData.lead_id
+            }, { transaction });
+
+            const companyPromises: Promise<void>[] = customerOnboardingData.companies.map(async (companyData: ICompany) =>
+            {
+                const company: Company = await Company.create({
+                    name: companyData.name,
+                    website: companyData.website,
+                    nature_of_business: companyData.nature_of_business,
+                    customer_id: customer.customer_id
+                }, { transaction });
+
+                const locationsData = companyData.locations.map(locationData => ({
+                    address: locationData.address,
+                    slug: locationData.slug,
+                    link: locationData.link,
+                    place: locationData.place,
+                    place_id: locationData.place_id,
+                    customer_id: customer.customer_id,
+                    company_id: company.company_id
+                }));
+
+                const billingsData = companyData.billings.map((billingData: IBilling) => ({
+                    billing_address: billingData.billing_address,
+                    billing_street: billingData.billing_street,
+                    billing_city: billingData.billing_city,
+                    billing_country: billingData.billing_country,
+                    billing_postal_code: billingData.billing_postal_code,
+                    billing_vat_number: billingData.billing_vat_number,
+                    payment_method: billingData.payment_method,
+                    tax_id: billingData.tax_id,
+                    customer_id: customer.customer_id,
+                    company_id: company.company_id
+                }));
+
+                const subscriptionsData = companyData.subscriptions.map(subscriptionData => ({
+                    subscription_duration: subscriptionData.subscription_duration,
+                    subscription_start_date: subscriptionData.subscription_start_date,
+                    subscription_billing_start_date: subscriptionData.subscription_billing_start_date,
+                    licence_fee: subscriptionData.licence_fee,
+                    social_contribution_fee: subscriptionData.social_contribution_fee,
+                    licence_billing_cycle: subscriptionData.licence_billing_cycle,
+                    customer_id: customer.customer_id,
+                    company_id: company.company_id
+                }));
+
+                await Promise.all([
+                    Location.bulkCreate(locationsData, { transaction }),
+                    Billing.bulkCreate(billingsData, { transaction }),
+                    Subscription.bulkCreate(subscriptionsData, { transaction })
+                ]);
             });
+
+            await Promise.all(companyPromises)
+                .then(() => transaction.commit())
+                .catch(() => transaction.rollback());
         }
         catch (error)
         {
             await transaction.rollback();
 
-            throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await transaction.commit();
-
         return <ICustomer> this.validateOutput(customer.dataValues);
-    };
+    }
 
     /**
      * Deletes a customer by ID.
@@ -199,7 +241,7 @@ export class CustomerManagementService
         }
 
         return { id: validation.value.id, deleteCount: deleteCount };
-    };
+    }
 
     /**
      * Updates a customer.
@@ -319,7 +361,7 @@ export class CustomerManagementService
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
-    };
+    }
 
     /**
      * Gets all customers with the stops and customers associated to it.
@@ -348,7 +390,7 @@ export class CustomerManagementService
         }
 
         return <Array<ICustomer>> this.validateOutput(customerList);
-    };
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
@@ -403,7 +445,7 @@ export class CustomerManagementService
         }
 
         return outputValidation.value;
-    };
+    }
 }
 
 /**
