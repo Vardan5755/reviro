@@ -389,7 +389,7 @@ export class CustomerManagementService
         }
         catch (error)
         {
-            throw new ValidationError(ValidationError.INPUT, "Duplicate email.");
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${email}, error: ${error.message}`);
         }
 
         if (existingCustomer)

@@ -55,9 +55,11 @@ export class LocationDataValidator
      */
     private static updateLocationRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ separator: "-" }).required(),
-        customer_id: joi.string().uuid({ separator: "-" }),
-        location_id: joi.string(),
-        address: joi.string()
+        address: joi.string(),
+        slug: joi.string(),
+        place_id: joi.string(),
+        link: joi.string(),
+        place: joi.string()
     });
 
     /**
@@ -66,6 +68,7 @@ export class LocationDataValidator
     private static outputSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({ separator: "-" }).required(),
         company_id: joi.string().uuid({ separator: "-" }).required(),
+        customer_id: joi.string().uuid({ separator: "-" }).required(),
         address: joi.string().required(),
         slug: joi.string().required(),
         link: joi.string().required(),
@@ -81,6 +84,7 @@ export class LocationDataValidator
         location_id: joi.string().allow(null).allow(""),
         place_id: joi.string().allow(null).allow(""),
         company_id: joi.string().allow(null).allow(""),
+        customer_id: joi.string().allow(null).allow(""),
         address: joi.string().allow(null).allow(""),
         slug: joi.string().allow(null).allow(""),
         link: joi.string().allow(null).allow(""),
