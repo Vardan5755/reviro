@@ -180,7 +180,7 @@ export class LocationManagementService
 
         if (!location)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${validation.value.id} does not exists`);
+            throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${validation.value.id} does not exist`);
         }
 
         return <ILocation> this.validateOutput(location.dataValues);
