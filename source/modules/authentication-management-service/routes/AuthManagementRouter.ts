@@ -3,7 +3,7 @@ import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
 import { AuthManagementController } from "../controllers/AuthManagementController";
 import passport from "passport";
-import { Jwt } from "../../../utils/jwt/Jwt";
+import { JWT } from "../../../utils/jwt/JWT";
 
 /**
  * Class representing the router for authentication-related endpoints.
@@ -78,8 +78,8 @@ export class AuthManagementRouter extends CustomRouter
             .get(passport.authenticate("google", { failureRedirect: "/api/v1/auth/failure" }), this.controller.googleSSOCallback);
 
         this.route("/profile")
-            .all(supportedHttpMethods(HttpMethods.GET))
-            .get(Jwt.authenticateJWT, this.controller.getProfile);
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .get(this.controller.getProfile);
 
         this.route("/failure")
             .all(supportedHttpMethods(HttpMethods.GET))

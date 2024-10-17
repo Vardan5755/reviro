@@ -8,7 +8,7 @@ import { IUser } from "../../user-management-service/services/io/IUser";
 import bcrypt from "bcrypt";
 import { CustomError } from "../../../errors/CustomError";
 import { HttpError } from "../../../errors/HttpError";
-import { Jwt } from "../../../utils/jwt/Jwt";
+import { JWT } from "../../../utils/jwt/JWT";
 import { LoginDataValidator } from "./validator/LoginDataValidator";
 import { ValidationResult } from "joi";
 import { ValidationError } from "../../../errors/ValidationError";
@@ -103,7 +103,7 @@ export class AuthManagementController
             }
 
             return this.handleSuccessResponse(res, {
-                token: Jwt.generateToken({
+                token: JWT.generateJWT({
                     id: customer.customer_id,
                     email: customer.email
                 })
@@ -123,7 +123,7 @@ export class AuthManagementController
     {
         const user = req.user as IUser;
 
-        const token: string = "Bearer " + Jwt.generateToken({
+        const token: string = "Bearer " + JWT.generateJWT({
             id: user.user_id,
             email: user.email
         });

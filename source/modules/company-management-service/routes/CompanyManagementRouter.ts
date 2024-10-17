@@ -2,6 +2,7 @@ import { CustomRouter } from "../../../utils/router/CustomRouter";
 import { CompanyManagementController } from "../controllers/CompanyManagementController";
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { JWT } from "../../../utils/jwt/JWT";
 
 /**
  * Class representing the router for company-related endpoints.
@@ -59,15 +60,15 @@ export class CompanyManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET))
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
             .get(this.controller.getCompanyHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.createCompanyHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(this.controller.getCompanyByIdHandler)
             .put(this.controller.updateCompanyHandler)
             .delete(this.controller.deleteCompanyHandler);

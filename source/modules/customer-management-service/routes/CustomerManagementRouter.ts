@@ -2,6 +2,7 @@ import { CustomRouter } from "../../../utils/router/CustomRouter";
 import { CustomerManagementController } from "../controllers/CustomerManagementController";
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { JWT } from "../../../utils/jwt/JWT";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -59,19 +60,19 @@ export class CustomerManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET))
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
             .get(this.controller.getCustomersHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.createCustomerHandler);
 
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.onboardCustomerHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(this.controller.getCustomerByIdHandler)
             .put(this.controller.updateCustomerHandler)
             .delete(this.controller.deleteCustomerHandler);

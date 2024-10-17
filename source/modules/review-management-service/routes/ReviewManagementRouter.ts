@@ -2,6 +2,7 @@ import { CustomRouter } from "../../../utils/router/CustomRouter";
 import { ReviewManagementController } from "../controllers/ReviewManagementController";
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { JWT } from "../../../utils/jwt/JWT";
 
 /**
  * Class representing the router for review-related endpoints.
@@ -59,21 +60,21 @@ export class ReviewManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET))
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
             .get(this.controller.getReviewHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.createReviewHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(this.controller.getReviewByIdHandler)
             .put(this.controller.updateReviewHandler)
             .delete(this.controller.deleteReviewHandler);
 
         this.route("/places/sync")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.syncPlaceDetailsHandler);
     }
 }

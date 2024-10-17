@@ -9,18 +9,18 @@ import { JwtPayload } from "./io/JwtPayload";
 
 const logger: pino.Logger = createLogger(module);
 
-export class Jwt
+export class JWT
 {
     /**
      * Middleware to verify JWT token and protect routes
      */
     public static authenticateJWT = (req: Request, res: Response, next: NextFunction) =>
     {
-        const authHeader: string = req.query.token as string;
+        const authHeader: string = (req.header("authorization") || req.query.token as string);
 
         if (!authHeader || !authHeader.startsWith("Bearer "))
         {
-            const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, "Authorization header missing or malformed");
+            const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed");
 
             new ServiceResponse(res, false)
                 .setStatus(HttpStatuses.HTTP_STATUS_FORBIDDEN)
@@ -41,7 +41,7 @@ export class Jwt
         {
             logger.error("JWT verification error:", error);
 
-            const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, "Invalid or expired token");
+            const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, `${error.name}: ${error.message}`);
 
             new ServiceResponse(res, false)
                 .setStatus(HttpStatuses.HTTP_STATUS_FORBIDDEN)
@@ -55,7 +55,7 @@ export class Jwt
      * @returns A signed JWT token
      * @param payload
      */
-    public static generateToken = (payload: JwtPayload): string =>
+    public static generateJWT = (payload: JwtPayload): string =>
     {
         return jwt.sign({
             id: payload.id,

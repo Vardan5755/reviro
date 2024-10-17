@@ -2,6 +2,7 @@ import { CustomRouter } from "../../../utils/router/CustomRouter";
 import { UserManagementController } from "../controllers/UserManagementController";
 import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { JWT } from "../../../utils/jwt/JWT";
 
 /**
  * Class representing the router for user-related endpoints.
@@ -59,15 +60,15 @@ export class UserManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET))
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
             .get(this.controller.getUsersHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST))
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(this.controller.createUserHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT))
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(this.controller.getUserByIdHandler)
             .put(this.controller.updateUserHandler)
             .delete(this.controller.deleteUserHandler);
