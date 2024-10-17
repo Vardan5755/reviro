@@ -23,7 +23,7 @@ export class JWT
             const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed");
 
             new ServiceResponse(res, false)
-                .setStatus(HttpStatuses.HTTP_STATUS_FORBIDDEN)
+                .setStatus(HttpStatuses.HTTP_STATUS_UNAUTHORIZED)
                 .setOutcome(httpError)
                 .send();
 
