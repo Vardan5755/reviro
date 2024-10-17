@@ -109,7 +109,12 @@ export class CustomerManagementService
     {
         const { error, value: customerData } = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
-        if (error) throw new ValidationError(ValidationError.INPUT, error.message);
+        if (error)
+        {
+            throw new ValidationError(ValidationError.INPUT, error.message);
+        }
+
+        await this.checkEmailExists(customerData.email);
 
         let passwordPayload: PasswordPayload;
 
