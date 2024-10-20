@@ -1,4 +1,4 @@
-import { GoogleSSOManager } from "../../../../config/auth/GoogleSSOManager";
+import { GoogleSSOManager } from "../../../../config/auth/sso/GoogleSSOManager";
 import { UserManagementService } from "../../../../modules/user-management-service/services/UserManagementService";
 import passport from "passport";
 import { Profile } from "passport-google-oauth20";

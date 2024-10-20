@@ -1,14 +1,14 @@
-import { ServiceManager } from "../ServiceManager";
+import { ServiceManager } from "../../ServiceManager";
 import passport from "passport";
 import { Profile, Strategy as GoogleStrategy, VerifyCallback } from "passport-google-oauth20";
 import dotenv from "dotenv";
 
 import pino from "pino";
-import { createLogger } from "../../utils/logger/Log";
-import Config from "../system-config/Config";
-import { IAuthConfig } from "../system-config/io/IAuthConfig";
-import { IUser } from "../../modules/user-management-service/services/io/IUser";
-import { UserManagementService } from "../../modules/user-management-service/services/UserManagementService";
+import { createLogger } from "../../../utils/logger/Log";
+import Config from "../../system-config/Config";
+import { IAuthConfig } from "../../system-config/io/IAuthConfig";
+import { IUser } from "../../../modules/user-management-service/services/io/IUser";
+import { UserManagementService } from "../../../modules/user-management-service/services/UserManagementService";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -89,7 +89,7 @@ export class GoogleSSOManager extends ServiceManager
             catch (error)
             {
                 logger.error("Error during Google authentication:", error.message);
-                done(error, null);
+                done(error);
             }
         }));
 
@@ -114,7 +114,7 @@ export class GoogleSSOManager extends ServiceManager
 
     public gracefulStop(): Promise<void>
     {
-        throw new Error("Method not implemented.");
+        return Promise.resolve();
     }
 }
 

@@ -14,7 +14,7 @@ export abstract class CustomRouter
     /**
      * Constructs a new CustomRouter instance.
      */
-    public constructor()
+    protected constructor()
     {
         this.router = express.Router();
     }

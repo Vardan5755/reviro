@@ -5,16 +5,12 @@ import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
 import { UserManagementService } from "../../user-management-service/services/UserManagementService";
 import { IUser } from "../../user-management-service/services/io/IUser";
-import bcrypt from "bcrypt";
 import { CustomError } from "../../../errors/CustomError";
-import { HttpError } from "../../../errors/HttpError";
 import { JWT } from "../../../utils/jwt/JWT";
-import { LoginDataValidator } from "./validator/LoginDataValidator";
-import { ValidationResult } from "joi";
-import { ValidationError } from "../../../errors/ValidationError";
-import { JwtPayload } from "../../../utils/jwt/io/JwtPayload";
 import { CustomerManagementService } from "../../customer-management-service/services/CustomerManagementService";
 import { ICustomer } from "../../customer-management-service/services/io/ICustomer";
+import { JwtPayload } from "jsonwebtoken";
+import { HttpError } from "../../../errors/HttpError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -63,7 +59,7 @@ export class AuthManagementController
     }
 
     /**
-     * Handles login requests with email and password.
+     * Handles the login request.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -71,49 +67,21 @@ export class AuthManagementController
      */
     public loginHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
+        const customer = req.user as ICustomer;
 
-        if (validation.error)
-        {
-            this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message));
+        const token: string = "Bearer " + JWT.generateJWT({
+            id: customer.customer_id,
+            email: customer.email
+        });
 
-            return;
-        }
+        res.cookie("access_token", token);
+        res.redirect(`/api/v1/auth/customer/profile?token=${token}`);
+    };
 
-        const { email, password } = validation.value;
-
-        try
-        {
-            const customer: ICustomer = await this.customerService.getCustomerByEmail({ email });
-
-            if (!customer)
-            {
-                this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Invalid email or password"));
-
-                return;
-            }
-
-            const isPasswordValid: boolean = await bcrypt.compare(password, customer.password || "");
-
-            if (!isPasswordValid)
-            {
-                this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Invalid email or password"));
-
-                return;
-            }
-
-            return this.handleSuccessResponse(res, {
-                token: JWT.generateJWT({
-                    id: customer.customer_id,
-                    email: customer.email
-                })
-            });
-        }
-        catch (error)
-        {
-            logger.error("Error during login:", error.message);
-            next(error);
-        }
+    public logoutHandler = async (req: Request, res: Response): Promise<void> =>
+    {
+        res.clearCookie("access_token");
+        res.redirect("/api/v1/auth/login");
     };
 
     /**
@@ -129,13 +97,13 @@ export class AuthManagementController
         });
 
         res.cookie("access_token", token);
-        res.redirect(`/api/v1/auth/profile?token=${token}`);
+        res.redirect(`/api/v1/auth/user/profile?token=${token}`);
     };
 
     /**
      * Handle fetching of the user's profile based on JWT authentication
      */
-    public getProfile = async (req: Request, res: Response) =>
+    public getUserProfile = async (req: Request, res: Response) =>
     {
         try
         {
@@ -154,15 +122,38 @@ export class AuthManagementController
         }
         catch (error)
         {
-            logger.error("Error fetching profile:", error.message);
+            logger.error("Error fetching user profile:", error.message);
 
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         }
     };
 
-    public failureHandler = async (req: Request, res: Response) =>
+    /**
+     * Handle fetching of the user's profile based on JWT authentication
+     */
+    public getCustomerProfile = async (req: Request, res: Response) =>
     {
-        res.redirect("/");
+        try
+        {
+            const customerId: string = (<JwtPayload>req.user).id;
+
+            const customer: ICustomer = await this.customerService.getCustomerById({ id: customerId });
+
+            if (!customer)
+            {
+                this.handleFailResponse(res, new HttpError(HttpError.NOT_FOUND, "Customer not found"), HttpStatuses.HTTP_STATUS_NOT_FOUND);
+
+                return;
+            }
+
+            this.handleSuccessResponse(res, customer);
+        }
+        catch (error)
+        {
+            logger.error("Error fetching customer profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
     };
 
     /**
