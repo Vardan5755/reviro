@@ -5,7 +5,8 @@ import { constants as HttpStatuses } from "http2";
 import { HttpError } from "../../errors/HttpError";
 import pino from "pino";
 import { createLogger } from "../logger/Log";
-import { JwtPayload } from "./io/JwtPayload";
+import { JWT_ERRORS, JWTError, JwtPayload } from "./io/JwtPayload";
+import { TokenError } from "../../errors/TokenError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -39,9 +40,12 @@ export class JWT
         }
         catch (error)
         {
-            logger.error("JWT verification error:", error);
+            const jwtError: JWTError = JWT_ERRORS[error.name];
+            const errMessage: string = `JWT verification error:  ${error.name}: ${jwtError.message}`;
 
-            const httpError: HttpError = new HttpError(HttpError.NOT_AUTHORIZED, `${error.name}: ${error.message}`);
+            logger.error(errMessage, error);
+
+            const httpError: TokenError = new TokenError(jwtError.code, errMessage);
 
             new ServiceResponse(res, false)
                 .setStatus(HttpStatuses.HTTP_STATUS_UNAUTHORIZED)
@@ -60,6 +64,6 @@ export class JWT
         return jwt.sign({
             id: payload.id,
             email: payload.email
-        }, process.env.JWT_SECRET!, { expiresIn: "1h" });
+        }, process.env.JWT_SECRET!, { expiresIn: payload.expiresIn || "1h" });
     };
 }

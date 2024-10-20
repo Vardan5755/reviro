@@ -10,45 +10,45 @@ export class CompanyDataValidator
      * Schema for validating the request body of creating a company.
      */
     private static createCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer_id: joi.string().uuid({ separator: "-" }).required(),
-        name: joi.string().required(),
-        website: joi.string().required(),
-        nature_of_business: joi.string().required()
+        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        name: joi.string().max(255).required(),
+        website: joi.string().uri().max(255).required(),
+        nature_of_business: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of deleting a company by id.
      */
     private static deleteCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  company by id.
      */
     private static getCompanyByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of updating a company.
      */
     private static updateCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required(),
-        name: joi.string(),
-        website: joi.string().uri(),
-        nature_of_business: joi.string()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
+        name: joi.string().max(255),
+        website: joi.string().uri().max(255).uri(),
+        nature_of_business: joi.string().max(255)
     });
 
     /**
      * Schema for validating the output of a company.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({ separator: "-" }).required(),
-        customer_id: joi.string().uuid({ separator: "-" }).required(),
-        name: joi.string().required(),
-        website: joi.string().required(),
-        nature_of_business: joi.string().required(),
+        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        name: joi.string().max(255).required(),
+        website: joi.string().uri().max(255).required(),
+        nature_of_business: joi.string().max(255).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

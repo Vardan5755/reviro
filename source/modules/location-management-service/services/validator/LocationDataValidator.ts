@@ -10,34 +10,34 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location.
      */
     private static createLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({ separator: "-" }).required(),
-        customer_id: joi.string().uuid({ separator: "-" }).required(),
-        address: joi.string().required(),
-        slug: joi.string().required(),
-        place_id: joi.string().required(),
-        link: joi.string().required(),
-        place: joi.string().required()
+        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        address: joi.string().max(255).required(),
+        slug: joi.string().max(255).required(),
+        place_id: joi.string().max(255).required(),
+        link: joi.string().max(255).required(),
+        place: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of deleting a location by id.
      */
     private static deleteLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  location by id.
      */
     private static getLocationByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get location specified attributes.
      */
     private static getSpecifiedAttributesRequestBodySchema = joi.array().items(
-        joi.string().valid(
+        joi.string().max(255).valid(
             "location_id",
             "place_id",
             "company_id",
@@ -54,25 +54,25 @@ export class LocationDataValidator
      * Schema for validating the request body of updating a location.
      */
     private static updateLocationRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ separator: "-" }).required(),
-        address: joi.string(),
-        slug: joi.string(),
-        place_id: joi.string(),
-        link: joi.string(),
-        place: joi.string()
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
+        address: joi.string().max(255),
+        slug: joi.string().max(255),
+        place_id: joi.string().max(255),
+        link: joi.string().max(255),
+        place: joi.string().max(255)
     });
 
     /**
      * Schema for validating the output of a location.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().uuid({ separator: "-" }).required(),
-        company_id: joi.string().uuid({ separator: "-" }).required(),
-        customer_id: joi.string().uuid({ separator: "-" }).required(),
-        address: joi.string().required(),
-        slug: joi.string().required(),
-        link: joi.string().required(),
-        place: joi.string().required(),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        address: joi.string().max(255).required(),
+        slug: joi.string().max(255).required(),
+        link: joi.string().max(255).required(),
+        place: joi.string().max(255).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -81,14 +81,14 @@ export class LocationDataValidator
      * Schema for validating the output of a location.
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().allow(null).allow(""),
-        place_id: joi.string().allow(null).allow(""),
-        company_id: joi.string().allow(null).allow(""),
-        customer_id: joi.string().allow(null).allow(""),
-        address: joi.string().allow(null).allow(""),
-        slug: joi.string().allow(null).allow(""),
-        link: joi.string().allow(null).allow(""),
-        place: joi.string().allow(null).allow(""),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow(null).allow(""),
+        place_id: joi.string().max(255).allow(null).allow(""),
+        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow(null).allow(""),
+        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow(null).allow(""),
+        address: joi.string().max(255).allow(null).allow(""),
+        slug: joi.string().max(255).allow(null).allow(""),
+        link: joi.string().max(255).allow(null).allow(""),
+        place: joi.string().max(255).allow(null).allow(""),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });

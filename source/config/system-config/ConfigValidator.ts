@@ -8,10 +8,10 @@ const appConfigSchema: ObjectSchema = joi.object().keys({
     port: joi.number().greater(0).required(),
     debug: joi.boolean().default(false),
     start_delay: joi.number().integer().min(0).required(),
-    name: joi.string().required(),
+    name: joi.string().max(255).required(),
     origins: joi.object().keys({
         enabled: joi.boolean().default(false),
-        domains: joi.array().items(joi.string()).default([])
+        domains: joi.array().items(joi.string().max(255)).default([])
     }).required(),
     k8s: joi.object().keys({
         readiness: joi.object().keys({
@@ -29,12 +29,12 @@ const appConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for the Postgres configuration.
  */
 const postgresConfigSchema: ObjectSchema = joi.object().keys({
-    host: joi.string().hostname().required(),
+    host: joi.string().max(255).hostname().required(),
     port: joi.number().integer().min(1).max(65535).required(),
-    username: joi.string().min(1).required(),
-    password: joi.string().min(1).required(),
-    database: joi.string().min(1).required(),
-    dialect: joi.string().required(),
+    username: joi.string().max(255).min(1).required(),
+    password: joi.string().max(255).min(1).required(),
+    database: joi.string().max(255).min(1).required(),
+    dialect: joi.string().max(255).required(),
     logging: joi.boolean().required(),
     pool: joi.object().keys({
         max: joi.number().integer().min(1).required(),
@@ -44,7 +44,7 @@ const postgresConfigSchema: ObjectSchema = joi.object().keys({
     }).required(),
     retry: joi.object().keys({
         max_retry: joi.number().integer().min(1).required(),
-        match_options: joi.array().items(joi.string()).required()
+        match_options: joi.array().items(joi.string().max(255)).required()
     }).required()
 });
 
@@ -52,22 +52,22 @@ const postgresConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for Redis configuration.
  */
 const redisConfigSchema: ObjectSchema = joi.object().keys({
-    host: joi.string().hostname().required(),
+    host: joi.string().max(255).hostname().required(),
     port: joi.number().integer().min(1).max(65535).required(),
-    password: joi.string().min(1).required(),
+    password: joi.string().max(255).min(1).required(),
     timeout: joi.number().integer().min(1).required(),
     isLazyConnect: joi.boolean().required()
 });
 
 const authConfigSchema: ObjectSchema = joi.object().keys({
-    clientId: joi.string().required(),
-    clientSecret: joi.string().required(),
-    callbackUrl: joi.string().required(),
-    sessionSecret: joi.string().required()
+    clientId: joi.string().max(255).required(),
+    clientSecret: joi.string().max(255).required(),
+    callbackUrl: joi.string().max(255).required(),
+    sessionSecret: joi.string().max(255).required()
 });
 
 const placesConfigSchema: ObjectSchema = joi.object().keys({
-    apiKey: joi.string().required()
+    apiKey: joi.string().max(255).required()
 });
 
 /**

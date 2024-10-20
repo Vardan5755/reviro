@@ -214,8 +214,6 @@ export class CustomerManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        await this.checkEmailExists(validation.value.email);
-
         const { id, ...updatedValues } = validation.value;
 
         let updatedCustomer: Customer;
