@@ -16,7 +16,7 @@ export abstract class CustomError extends Error
      * @param name - The name of the error.
      * @param data - Optional additional data associated with the error.
      */
-    protected constructor(name: string, data?: {})
+    public constructor(name: string, data?: {})
     {
         super();
 

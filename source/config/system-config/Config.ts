@@ -28,11 +28,11 @@ const logger: pino.Logger = createLogger(module);
 export default class Config
 {
     private static instance: Config;
-    private readonly _appConfig: IAppConfig;
-    private readonly _postgresConfig: IPostgresConfig;
-    private readonly _redisConfig: IRedisConfig;
-    private readonly _authConfig: IAuthConfig;
-    private readonly _reviewsConfig: IReviewsConfig;
+    private _appConfig: IAppConfig;
+    private _postgresConfig: IPostgresConfig;
+    private _redisConfig: IRedisConfig;
+    private _authConfig: IAuthConfig;
+    private _reviewsConfig: IReviewsConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -94,6 +94,15 @@ export default class Config
     public get authConfig(): IAuthConfig
     {
         return this._authConfig;
+    }
+
+    /**
+     * Sets the authentication configuration.
+     * @param value - The authentication configuration.
+     */
+    public set authConfig(value: IAuthConfig)
+    {
+        this._authConfig = value;
     }
 
     /**

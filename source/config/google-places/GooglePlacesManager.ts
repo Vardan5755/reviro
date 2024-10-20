@@ -34,7 +34,7 @@ export class GooglePlacesManager extends ServiceManager
         return GooglePlacesManager.instance;
     }
 
-    protected async connect(): Promise<void>
+    public async connect(): Promise<void>
     {
         this.client = new Client({});
         logger.info("GooglePlacesManager connected successfully.");
@@ -55,7 +55,7 @@ export class GooglePlacesManager extends ServiceManager
         return this.client;
     }
 
-    protected gracefulStop(): Promise<void>
+    public gracefulStop(): Promise<void>
     {
         return Promise.resolve();
     }

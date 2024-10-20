@@ -51,7 +51,7 @@ export class GoogleSSOManager extends ServiceManager
      *
      * @returns {Promise<void>} A promise that resolves when the connection is established.
      */
-    protected async connect(): Promise<void>
+    public async connect(): Promise<void>
     {
         const authConfig: IAuthConfig = Config.getInstance().authConfig;
         passport.use(new GoogleStrategy({
@@ -112,7 +112,7 @@ export class GoogleSSOManager extends ServiceManager
         });
     }
 
-    protected gracefulStop(): Promise<void>
+    public gracefulStop(): Promise<void>
     {
         throw new Error("Method not implemented.");
     }
