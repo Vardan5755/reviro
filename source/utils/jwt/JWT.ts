@@ -17,7 +17,7 @@ export class JWT
      */
     public static authenticateJWT = (req: Request, res: Response, next: NextFunction) =>
     {
-        const authHeader: string = (req.header("authorization") || req.query.token as string);
+        const authHeader: string = (req.header("authorization") || req.cookies.access_token);
 
         if (!authHeader || !authHeader.startsWith("Bearer "))
         {

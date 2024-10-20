@@ -75,7 +75,7 @@ export class AuthManagementController
         });
 
         res.cookie("access_token", token);
-        res.redirect(`/api/v1/auth/customer/profile?token=${token}`);
+        res.redirect("/api/v1/auth/customer/profile");
     };
 
     public logoutHandler = async (req: Request, res: Response): Promise<void> =>
@@ -97,7 +97,7 @@ export class AuthManagementController
         });
 
         res.cookie("access_token", token);
-        res.redirect(`/api/v1/auth/user/profile?token=${token}`);
+        res.redirect("/api/v1/auth/user/profile");
     };
 
     /**

@@ -10,6 +10,7 @@ import { ServiceManager } from "./config/ServiceManager";
 import session from "express-session";
 import passport from "passport";
 import { PostgresManager } from "./config/db/PostgresManager";
+import cookieParser from "cookie-parser";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -48,6 +49,7 @@ export class App
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));
+        this.app.use(cookieParser());
         this.app.use(
             session({
                 secret: process.env.SESSION_SECRET || Config.getInstance().authConfig.sessionSecret,
