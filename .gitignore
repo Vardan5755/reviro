@@ -49,6 +49,8 @@ Thumbs.db
 .Trashes
 *.orig
 
+source/tests/logs
+.log
 
 
 #################
