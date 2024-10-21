@@ -160,7 +160,7 @@ export class CustomerManagementService
             .catch(async (): Promise<void> =>
             {
                 await transaction.rollback();
-                throw new ServerError(ServerError.INTERNAL, "Failed to create company or its associations.");
+                throw new ServerError(ServerError.INTERNAL, `Failed to create company or its associations: ${error.message}`);
             });
 
         return <ICustomer> this.validateOutput(customer.dataValues);
