@@ -11,6 +11,10 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
+            stripe_id: {
+                type: Sequelize.STRING,
+                allowNull: true
+            },
             first_name: {
                 type: Sequelize.STRING,
                 allowNull: false

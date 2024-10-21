@@ -54,15 +54,159 @@ export class PaymentManagementController
     }
 
     /**
-     * Handles withdrawal requests.
+     * Create Customer requests.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public withdrawalHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public createStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        // TODO: Implement the doWithdrawal method.
+        let customer;
+
+        try
+        {
+            customer = await this.service.createStripeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription;
+
+        try
+        {
+            subscription = await this.service.createStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public cancelStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription;
+
+        try
+        {
+            subscription = await this.service.cancelStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create charge stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public chargeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let chargeCustomer;
+
+        try
+        {
+            chargeCustomer = await this.service.chargeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create Stripe Product.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeProduct = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let product;
+
+        try
+        {
+            product = await this.service.createStripeProduct(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, product, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * get Stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public getStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer;
+
+        try
+        {
+            customer = await this.service.getStripeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
