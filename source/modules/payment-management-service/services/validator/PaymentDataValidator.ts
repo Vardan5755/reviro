@@ -50,7 +50,7 @@ export class PaymentDataValidator
      * Schema for validating the request body of getting a customer.
      */
     private static getStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        stripe_id: joi.string().required()
+        id: joi.string().required()
     });
 
     /**

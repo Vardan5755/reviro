@@ -2,8 +2,6 @@ import { ValidationError } from "../../../errors/ValidationError";
 import { PaymentDataValidator } from "./validator/PaymentDataValidator";
 import { ValidationResult } from "joi";
 
-// import pino from "pino";
-// import { createLogger } from "../../../utils/logger/Log";
 import dotenv from "dotenv";
 import { StripeManager } from "../../../config/stripe/StripeManager";
 import { ServerError } from "../../../errors/ServerError";
@@ -12,8 +10,6 @@ import { ILocation } from "../../location-management-service/services/io/ILocati
 import Stripe from "stripe";
 import { CustomerManagementService } from "../../customer-management-service/services/CustomerManagementService";
 import { IStripeEntity, StripeEntityValidationTypes } from "./io/IStripe";
-
-// const logger: pino.Logger = createLogger(module);
 
 dotenv.config();
 
@@ -254,7 +250,7 @@ export class PaymentManagementService
 
         try
         {
-            customer = await this.stripeManager.getStripeClient.customers.retrieve(validation.value.stripe_id);
+            customer = await this.stripeManager.getStripeClient.customers.retrieve(validation.value.id);
         }
         catch (error)
         {

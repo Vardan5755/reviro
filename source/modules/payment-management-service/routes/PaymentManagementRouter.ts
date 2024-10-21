@@ -58,7 +58,7 @@ export class PaymentManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/get")
+        this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.getStripeCustomer);
 

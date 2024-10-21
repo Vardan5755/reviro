@@ -5,9 +5,8 @@ import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
 import { HttpError } from "../../../errors/HttpError";
 import { PaymentManagementService } from "../services/PaymentManagementService";
+import { IStripeEntity } from "../services/io/IStripe";
 
-// FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-// @ts-ignore
 const logger: pino.Logger = createLogger(module);
 
 /**
@@ -17,8 +16,7 @@ const logger: pino.Logger = createLogger(module);
 export class PaymentManagementController
 {
     private static instance: PaymentManagementController;
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
+
     private service: PaymentManagementService;
 
     /**
@@ -62,7 +60,7 @@ export class PaymentManagementController
      */
     public createStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer;
+        let customer: IStripeEntity;
 
         try
         {
@@ -88,7 +86,7 @@ export class PaymentManagementController
      */
     public createStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let subscription;
+        let subscription: IStripeEntity;
 
         try
         {
@@ -114,7 +112,7 @@ export class PaymentManagementController
      */
     public cancelStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let subscription;
+        let subscription: IStripeEntity;
 
         try
         {
@@ -140,7 +138,7 @@ export class PaymentManagementController
      */
     public chargeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let chargeCustomer;
+        let chargeCustomer: IStripeEntity;
 
         try
         {
@@ -166,11 +164,11 @@ export class PaymentManagementController
      */
     public getStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer;
+        let customer: IStripeEntity;
 
         try
         {
-            customer = await this.service.getStripeCustomer(req.body);
+            customer = await this.service.getStripeCustomer(req.params);
         }
         catch (error)
         {
@@ -178,6 +176,11 @@ export class PaymentManagementController
             next(error);
 
             return;
+        }
+
+        if (!customer)
+        {
+            this.handleNotFound(res, req.params.id);
         }
 
         this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
@@ -201,8 +204,6 @@ export class PaymentManagementController
      * @param outcome - The outcome of the service operation.
      * @param status - The HTTP status code to set.
      */
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
     private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
         new ServiceResponse(res)
@@ -217,8 +218,6 @@ export class PaymentManagementController
      * @param res - The response object.
      * @param id - The ID of the payment.
      */
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
     private handleNotFound(res: Response, id?: string): void
     {
         const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Payment with id ${id} not found`);
