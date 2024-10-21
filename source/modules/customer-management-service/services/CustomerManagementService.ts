@@ -157,10 +157,10 @@ export class CustomerManagementService
         await Promise.all(customerData.companies.map((companyData: ICompany): Promise<{}[]> =>
             this.createCompanyAndAssociations(companyData, customer.customer_id, transaction)))
             .then((): Promise<void> => transaction.commit())
-            .catch(async (): Promise<void> =>
+            .catch(async (err): Promise<void> =>
             {
                 await transaction.rollback();
-                throw new ServerError(ServerError.INTERNAL, "Failed to create company or its associations.");
+                throw new ServerError(ServerError.INTERNAL, `Failed to create company or its associations: ${err.message}`);
             });
 
         return <ICustomer> this.validateOutput(customer.dataValues);
