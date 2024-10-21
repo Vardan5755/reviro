@@ -2,8 +2,8 @@ import { ValidationError } from "../../../errors/ValidationError";
 import { PaymentDataValidator } from "./validator/PaymentDataValidator";
 import { ValidationResult } from "joi";
 
-import pino from "pino";
-import { createLogger } from "../../../utils/logger/Log";
+// import pino from "pino";
+// import { createLogger } from "../../../utils/logger/Log";
 import dotenv from "dotenv";
 import { StripeManager } from "../../../config/stripe/StripeManager";
 import { ServerError } from "../../../errors/ServerError";
@@ -11,8 +11,9 @@ import { LocationManagementService } from "../../location-management-service/ser
 import { ILocation } from "../../location-management-service/services/io/ILocation";
 import Stripe from "stripe";
 import { CustomerManagementService } from "../../customer-management-service/services/CustomerManagementService";
+import { IStripeEntity, StripeEntityValidationTypes } from "./io/IStripe";
 
-const logger: pino.Logger = createLogger(module);
+// const logger: pino.Logger = createLogger(module);
 
 dotenv.config();
 
@@ -65,7 +66,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeCustomer(body: {}): Promise<{}>
+    public async createStripeCustomer(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateCustomerRequestBody(body);
 
@@ -92,7 +93,7 @@ export class PaymentManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error: ${error.message}`);
         }
 
-        return this.validateOutput(customer);
+        return this.validateOutput(customer, StripeEntityValidationTypes.CUSTOMER);
     }
 
     /**
@@ -103,7 +104,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeSubscription(body: {}): Promise<{}>
+    public async createStripeSubscription(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateSubscriptionRequestBody(body);
 
@@ -114,7 +115,7 @@ export class PaymentManagementService
 
         let subscription: Stripe.Subscription;
         // TODO: review later
-        let product;
+        let product: IStripeEntity;
 
         try
         {
@@ -139,7 +140,7 @@ export class PaymentManagementService
 
             await LocationManagementService.getInstance().updateLocation({
                 id: validation.value.location_id,
-                subscription_id: subscription.id
+                stripe_subscription_id: subscription.id
             });
         }
         catch (error)
@@ -147,7 +148,7 @@ export class PaymentManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
         }
 
-        return this.validateOutput(subscription);
+        return this.validateOutput(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
     }
 
     /**
@@ -158,7 +159,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeProduct(body: {}): Promise<{}>
+    public async createStripeProduct(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateStripeProductRequestBody(body);
 
@@ -173,7 +174,6 @@ export class PaymentManagementService
         try
         {
             location = await LocationManagementService.getInstance().getLocationById({ id: validation.value.location_id });
-
             product = await this.stripeManager.getStripeClient.products.create({
                 name: location.location_id,
                 id: location.location_id
@@ -184,7 +184,7 @@ export class PaymentManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create stripe product:  ${error.message}`);
         }
 
-        return this.validateOutput(product);
+        return this.validateOutput(product, StripeEntityValidationTypes.PRODUCT);
     }
 
     /**
@@ -195,7 +195,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async chargeCustomer(body: {}): Promise<{}>
+    public async chargeCustomer(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateChargeCustomerRequestBody(body);
 
@@ -229,7 +229,7 @@ export class PaymentManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to charge customer ${validation.value.stripe_id}:  ${error.message}`);
         }
 
-        return this.validateOutput(chargeCustomer);
+        return this.validateOutput(chargeCustomer, StripeEntityValidationTypes.CHARGE);
     }
 
     /**
@@ -240,7 +240,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async getStripeCustomer(body: {}): Promise<{}>
+    public async getStripeCustomer(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateGetStripeCustomerRequestBody(body);
 
@@ -249,6 +249,7 @@ export class PaymentManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        // TODO revisit later
         let customer: Stripe.Customer | Stripe.DeletedCustomer;
 
         try
@@ -260,7 +261,7 @@ export class PaymentManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get stripe customer:  ${error.message}`);
         }
 
-        return this.validateOutput(customer);
+        return this.validateOutput(customer, StripeEntityValidationTypes.CUSTOMER);
     }
 
     /**
@@ -271,7 +272,7 @@ export class PaymentManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription cancel fails.
      */
-    public async cancelStripeSubscription(body: {}): Promise<{}>
+    public async cancelStripeSubscription(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCancelSubscriptionRequestBody(body);
 
@@ -284,33 +285,38 @@ export class PaymentManagementService
 
         try
         {
-            subscription = await this.stripeManager.getStripeClient.subscriptions.update(validation.value.subscription_id,
+            subscription = await this.stripeManager.getStripeClient.subscriptions.update(validation.value.stripe_subscription_id,
                 {
                     "cancel_at_period_end": true
                 }
             );
-            logger.info(`Subscription created: ${subscription.id}`);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to cancel stripe subscription:  ${error.message}`);
         }
 
-        return this.validateOutput(subscription);
+        return this.validateOutput(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
     }
 
     /**
-     * Validates the output model and returns the validated model or throws an error if validation fails.
+     * Validates the output model based on the provided key and returns the validated model or throws an error if validation fails.
      *
-     * @param model - The model to validate.
-     * @returns The validated model.
-     * @throws ValidationError if output validation fails.
+     * @param {string} key - The key representing the validation function to call.
+     * @param {{}} model - The model object to be validated.
+     * @returns {Promise<>} - A promise that resolves to the validated model.
+     * @throws {ValidationError} If output validation fails or an invalid key is provided.
      */
-    // FIXME: revisit this method after completing the doWithdrawal method
-    // @ts-ignore
-    private validateOutput(model: {}): {}
+    private validateOutput(model: {}, key: string): IStripeEntity
     {
-        const validation: ValidationResult = PaymentDataValidator.outputValidate(model);
+        const validationMethods: Record<StripeEntityValidationTypes, (data: {}) => ValidationResult> = {
+            [StripeEntityValidationTypes.CUSTOMER]: PaymentDataValidator.customerOutputValidate,
+            [StripeEntityValidationTypes.SUBSCRIPTION]: PaymentDataValidator.subscriptionOutputValidate,
+            [StripeEntityValidationTypes.CHARGE]: PaymentDataValidator.chargeCustomerOutputValidate,
+            [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate
+        };
+
+        let validation: ValidationResult = validationMethods[key](model);
 
         if (validation.error)
         {
@@ -318,7 +324,7 @@ export class PaymentManagementService
         }
 
         return validation.value;
-    };
+    }
 }
 
 /**

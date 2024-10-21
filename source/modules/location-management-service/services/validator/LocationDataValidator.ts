@@ -60,7 +60,8 @@ export class LocationDataValidator
         place_id: joi.string().max(255),
         link: joi.string().max(255),
         place: joi.string().max(255),
-        stripe_subscription_id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" })
+        // stripe_subscription_id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
+        stripe_subscription_id: joi.string()
     });
 
     /**

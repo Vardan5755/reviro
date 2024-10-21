@@ -1,7 +1,6 @@
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
 
-// TODO: Add the necessary schemas for validating payment data
 /**
  * Class for validating payment data using Joi schemas.
  */
@@ -62,16 +61,82 @@ export class PaymentDataValidator
     });
 
     /**
-     * Schema for validating the output of a payment.
+     * Schema for validating the output of a createion customer.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
-        // TODO: Revisit later
+    private static customerOutputSchema: ObjectSchema = joi.object().keys({
         id: joi.string(),
         object: joi.string(),
         created: joi.number(),
         email: joi.string().email(),
         invoice_prefix: joi.string()
     });
+
+    /**
+     * Schema for validating the output of a createion product.
+     */
+    private static productOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        object: joi.string(),
+        created: joi.number()
+    });
+
+    /**
+     * Schema for validating the output of a createion product.
+     */
+    private static createStripeSubscriptionOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        object: joi.string(),
+        created: joi.number(),
+        plan: {
+            amount: joi.number()
+        },
+        currency: joi.string()
+    });
+
+    /**
+     * Schema for validating the output of a charge customer.
+     */
+    private static chargeCustomerOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        object: joi.string(),
+        created: joi.number(),
+        amount: joi.number(),
+        currency: joi.string()
+    });
+
+    /**
+     * Schema for validating the output of a cancel subscription.
+     */
+    private static subscriptionOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        object: joi.string(),
+        created: joi.number(),
+        plan: {
+            amount: joi.number()
+        },
+        currency: joi.string()
+    });
+
+    /**
+     * Schema for validating the output of a get customer.
+     */
+    private static createStripeGetCustomerOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string(),
+        object: joi.string(),
+        created: joi.number()
+    });
+
+    /**
+     * Schema for validating the output of a payment.
+     */
+    // private static outputSchema: ObjectSchema = joi.object().keys({
+    //
+    //     id: joi.string(),
+    //     object: joi.string(),
+    //     created: joi.number(),
+    //     email: joi.string().email(),
+    //     invoice_prefix: joi.string()
+    // });
 
     /**
      * Validates the request body for creating a stripe customer.
@@ -145,8 +210,74 @@ export class PaymentDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputValidate(data: {}): ValidationResult
+    // public static outputValidate(data: {}): ValidationResult
+    // {
+    //     return setupValidator(data, PaymentDataValidator.outputSchema);
+    // }
+
+    /**
+     * Validates the output of a creation customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static customerOutputValidate(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.outputSchema);
+        return setupValidator(data, PaymentDataValidator.customerOutputSchema);
+    }
+
+    /**
+     * Validates the output of a creation product.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static productOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.productOutputSchema);
+    }
+
+    /**
+     * Validates the output of a creation subscription.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static createStripeSubscriptionOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.createStripeSubscriptionOutputSchema);
+    }
+
+    /**
+     * Validates the output of a creation charge customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static chargeCustomerOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.chargeCustomerOutputSchema);
+    }
+
+    /**
+     * Validates the output of a creation cancel subscription.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static subscriptionOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.subscriptionOutputSchema);
+    }
+
+    /**
+     * Validates the output of a get customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static createStripeGetCustomerOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.createStripeGetCustomerOutputSchema);
     }
 }

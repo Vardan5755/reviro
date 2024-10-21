@@ -96,7 +96,7 @@ export class PaymentManagementController
         }
         catch (error)
         {
-            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            logger.error(`Failed to create stripe subscription with error: ${error.message}`);
             next(error);
 
             return;
@@ -122,7 +122,7 @@ export class PaymentManagementController
         }
         catch (error)
         {
-            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            logger.error(`Failed to cancel stripe subscription with error: ${error.message}`);
             next(error);
 
             return;
@@ -148,39 +148,13 @@ export class PaymentManagementController
         }
         catch (error)
         {
-            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            logger.error(`Failed to create stripe charge customer with error: ${error.message}`);
             next(error);
 
             return;
         }
 
         this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
-    };
-
-    /**
-     * Create Stripe Product.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public createStripeProduct = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        let product;
-
-        try
-        {
-            product = await this.service.createStripeProduct(req.body);
-        }
-        catch (error)
-        {
-            logger.error(`Failed to create stripe customer with error: ${error.message}`);
-            next(error);
-
-            return;
-        }
-
-        this.handleSuccessResponse(res, product, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -200,7 +174,7 @@ export class PaymentManagementController
         }
         catch (error)
         {
-            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            logger.error(`Failed to get stripe customer with error: ${error.message}`);
             next(error);
 
             return;
