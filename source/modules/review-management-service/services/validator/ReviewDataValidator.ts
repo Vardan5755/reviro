@@ -62,8 +62,7 @@ export class ReviewDataValidator
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         comment: joi.string(),
         is_paid: joi.string().max(255),
-        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
-        review_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
+        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
     });
 
     /**

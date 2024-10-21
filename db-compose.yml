@@ -21,6 +21,20 @@ services:
     networks:
       - reviro-network
 
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin
+    ports:
+      - "5454:5454/tcp"
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=admin@mydomain.com
+      - PGADMIN_DEFAULT_PASSWORD=postgres
+      - PGADMIN_LISTEN_PORT=5454
+    networks:
+      - reviro-network
+    restart: always
+
+
   redis:
     image: redis:latest
     container_name: redis

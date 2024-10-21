@@ -229,6 +229,11 @@ export class ReviewManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get review by id with error:  ${error.message}`);
         }
 
+        if (!review)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${validation.value.id} not found.`);
+        }
+
         return <IReview> this.validateOutput(review.dataValues);
     };
 

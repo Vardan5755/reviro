@@ -141,7 +141,7 @@ export class CompanyManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${error.message}`);
         }
 
-        if (updatedCount === 0)
+        if (updatedCount === 0 && !updatedCompany)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }

@@ -235,7 +235,7 @@ export class CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${error.message}`);
         }
 
-        if (updatedCount === 0)
+        if (updatedCount === 0 && !updatedCustomer)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
         }

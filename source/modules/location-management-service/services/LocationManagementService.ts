@@ -142,7 +142,7 @@ export class LocationManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
         }
 
-        if (updatedCount === 0)
+        if (updatedCount === 0 && !updatedLocation)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
         }
