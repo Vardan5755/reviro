@@ -10,8 +10,8 @@ export class LoginDataValidator
      * Schema for validating the request body of customer login.
      */
     private static loginRequestBodySchema: ObjectSchema = joi.object().keys({
-        email: joi.string().required(),
-        password: joi.string().required()
+        email: joi.string().email().required(),
+        password: joi.string().max(255).required()
     });
 
     /**

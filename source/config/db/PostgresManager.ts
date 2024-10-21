@@ -49,7 +49,7 @@ export class PostgresManager extends ServiceManager
      * Logs the connection status and handles reconnection on errors.
      * @throws Will throw an error if the connection fails.
      */
-    protected async connect(): Promise<void>
+    public async connect(): Promise<void>
     {
         const {
             host,

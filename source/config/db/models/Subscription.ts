@@ -2,6 +2,7 @@ import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Ta
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 import { Company } from "./Company";
+import { Location } from "./Location";
 
 /**
  * Model representing a Subscription.
@@ -22,6 +23,10 @@ export class Subscription extends Model
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
         company_id!: string;
+
+    @ForeignKey(() => Location)
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         subscription_duration!: string;
@@ -52,4 +57,7 @@ export class Subscription extends Model
 
     @BelongsTo(() => Company)
         company!: Company;
+
+    @BelongsTo(() => Location)
+        location!: Location;
 }

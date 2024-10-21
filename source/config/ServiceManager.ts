@@ -15,7 +15,7 @@ export abstract class ServiceManager
      *
      * @returns A promise that resolves when the connection is established.
      */
-    protected abstract connect(): Promise<void>;
+    public abstract connect(): Promise<void>;
 
     /**
      * Gracefully stops the service.
@@ -23,7 +23,7 @@ export abstract class ServiceManager
      *
      * @returns A promise that resolves when the service is stopped.
      */
-    protected abstract gracefulStop(): Promise<void>;
+    public abstract gracefulStop(): Promise<void>;
 
     /**
      * Initializes the service by connecting to it.

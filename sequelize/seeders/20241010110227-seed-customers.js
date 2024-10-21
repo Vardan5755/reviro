@@ -1,6 +1,7 @@
 "use strict";
 
 const { v4: uuidv4 } = require("uuid");
+const bcrypt = require("bcrypt");
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -12,7 +13,7 @@ module.exports = {
                 first_name: "John",
                 last_name: "Doe",
                 email: "john.doe@example.com",
-                password: "password123",
+                password: await bcrypt.hash("password123", 10),
                 must_change_password: true,
                 is_active: true,
                 profile_picture: null,
@@ -30,7 +31,7 @@ module.exports = {
                 first_name: "Jane",
                 last_name: "Smith",
                 email: "jane.smith@example.com",
-                password: "password123",
+                password: await bcrypt.hash("password123", 10),
                 must_change_password: false,
                 is_active: false,
                 profile_picture: null,

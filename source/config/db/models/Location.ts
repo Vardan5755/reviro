@@ -5,6 +5,7 @@ import {
     Default,
     ForeignKey,
     HasMany,
+    HasOne,
     Model,
     PrimaryKey,
     Table
@@ -14,6 +15,7 @@ import { Company } from "./Company";
 import Customer from "./Customer";
 import User from "./User";
 import { Review } from "./Review";
+import { Subscription } from "./Subscription";
 
 /**
  * Model representing a Location.
@@ -67,4 +69,7 @@ export class Location extends Model
 
     @HasMany(() => Review)
         reviews!: Review[];
+
+    @HasOne(() => Subscription)
+        subscription!: Subscription;
 }

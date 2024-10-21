@@ -214,8 +214,6 @@ export class CustomerManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        await this.checkEmailExists(validation.value.email);
-
         const { id, ...updatedValues } = validation.value;
 
         let updatedCustomer: Customer;
@@ -311,7 +309,7 @@ export class CustomerManagementService
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer with customer id ${validation.value.google_id} does not exist`);
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with email ${validation.value.email} does not exist`);
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);

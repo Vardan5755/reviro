@@ -9,7 +9,7 @@ export abstract class CustomRouter
     /**
      * The Express router instance.
      */
-    protected router: express.Router;
+    public router: express.Router;
 
     /**
      * Constructs a new CustomRouter instance.

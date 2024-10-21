@@ -10,66 +10,66 @@ export class UserDataValidator
      * Schema for validating the request body of creating a user.
      */
     private static createUserRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().required(),
-        location_id: joi.string().allow("").allow(null),
-        first_name: joi.string().required(),
-        last_name: joi.string().required(),
-        email: joi.string().required(),
-        profile_picture: joi.string().required()
+        google_id: joi.string().max(255).required(),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow("").allow(null),
+        first_name: joi.string().max(255).required(),
+        last_name: joi.string().max(255).required(),
+        email: joi.string().email().required(),
+        profile_picture: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of getting a user by email.
      */
     private static getUserByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
-        email: joi.string().required()
+        email: joi.string().email().required()
     });
 
     /**
      * Schema for validating the request body of deleting a user by id.
      */
     private static deleteUserRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of get  user by id.
      */
     private static getUserByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of updating a user.
      */
     private static updateUserRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required(),
-        google_id: joi.string(),
-        location_id: joi.string(),
-        first_name: joi.string(),
-        last_name: joi.string(),
-        email: joi.string(),
-        profile_picture: joi.string()
+        id: joi.string().max(255).required(),
+        google_id: joi.string().max(255),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        first_name: joi.string().max(255),
+        last_name: joi.string().max(255),
+        email: joi.string().email(),
+        profile_picture: joi.string().max(255)
     });
 
     /**
      * Schema for validating the request body of getting a user by Google ID.
      */
     private static getUserByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().required()
+        google_id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the output of a user.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().required(),
-        google_id: joi.string().required(),
-        location_id: joi.string().allow("").allow(null),
-        first_name: joi.string().required(),
-        last_name: joi.string().required(),
-        email: joi.string().required(),
-        profile_picture: joi.string().required(),
+        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        google_id: joi.string().max(255).required(),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow("").allow(null),
+        first_name: joi.string().max(255).required(),
+        last_name: joi.string().max(255).required(),
+        email: joi.string().email().required(),
+        profile_picture: joi.string().max(255).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

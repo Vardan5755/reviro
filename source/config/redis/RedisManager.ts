@@ -47,7 +47,7 @@ export class RedisManager extends ServiceManager
      * Logs the connection status and handles reconnection on errors.
      * @throws Will throw an error if the connection fails.
      */
-    protected async connect(): Promise<void>
+    public async connect(): Promise<void>
     {
         const { host, port, password, timeout, isLazyConnect } = Config.getInstance().redisConfig;
 
@@ -85,7 +85,7 @@ export class RedisManager extends ServiceManager
      * Gracefully stops the Redis client by quitting the connection.
      * Logs the disconnection status.
      */
-    protected async gracefulStop(): Promise<void>
+    public async gracefulStop(): Promise<void>
     {
         if (this.redisClient)
         {

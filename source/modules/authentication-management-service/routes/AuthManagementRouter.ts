@@ -62,7 +62,11 @@ export class AuthManagementRouter extends CustomRouter
     {
         this.route("/login")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.loginHandler);
+            .post(passport.authenticate("local", { session: false }), this.controller.loginHandler);
+
+        this.route("/logout")
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .get(this.controller.logoutHandler);
 
         this.route("/google")
             .all(supportedHttpMethods(HttpMethods.GET))
@@ -75,15 +79,15 @@ export class AuthManagementRouter extends CustomRouter
 
         this.route("/google/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(passport.authenticate("google", { failureRedirect: "/api/v1/auth/failure" }), this.controller.googleSSOCallback);
+            .get(passport.authenticate("google"), this.controller.googleSSOCallback);
 
-        this.route("/profile")
+        this.route("/user/profile")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getProfile);
+            .get(this.controller.getUserProfile);
 
-        this.route("/failure")
-            .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.failureHandler);
+        this.route("/customer/profile")
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .get(this.controller.getCustomerProfile);
     }
 }
 
