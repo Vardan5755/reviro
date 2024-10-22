@@ -61,6 +61,14 @@ export class PaymentDataValidator
     });
 
     /**
+     * Schema for validating the request body of webhook.
+     */
+    private static webhookRequestBodySchema: ObjectSchema = joi.object().keys({
+        secret: joi.string().required(),
+        signature: joi.string().required()
+    });
+
+    /**
      * Schema for validating the output of a createion customer.
      */
     private static customerOutputSchema: ObjectSchema = joi.object().keys({
@@ -202,6 +210,17 @@ export class PaymentDataValidator
     public static validateCancelSubscriptionRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.cancelStripeSubscriptionRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for webhook.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateWebhookRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.webhookRequestBodySchema);
     }
 
     /**

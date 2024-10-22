@@ -58,11 +58,11 @@ export class PaymentManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.getStripeCustomer);
+        // this.route("/:id")
+        //     .all(supportedHttpMethods(HttpMethods.POST))
+        //     .post(this.controller.getStripeCustomer);
 
-        this.route("/customer")
+        this.route("/get/customer")
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.createStripeCustomer);
 
@@ -77,6 +77,10 @@ export class PaymentManagementRouter extends CustomRouter
         this.route("/cancel/subscription")
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.cancelStripeSubscription);
+
+        this.route("/webhook")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.handleStripeWebhook);
     }
 }
 

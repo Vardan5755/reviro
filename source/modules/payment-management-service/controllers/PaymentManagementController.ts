@@ -192,9 +192,24 @@ export class PaymentManagementController
      * @param res
      * @param next
      */
-    public callbackHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public handleStripeWebhook = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        // TODO: Implement the callbackHandler method.
+        const signature: string = req.headers["stripe-signature"] as string;
+        const body = req.body;
+        const endpointSecret: string = process.env.WEBHOOK_SECRET;
+        let event: {};
+
+        try
+        {
+            event = await this.service.handleWebhook(body, signature, endpointSecret);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create webhook with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
     };
 
     /**

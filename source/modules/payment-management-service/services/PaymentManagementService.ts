@@ -171,8 +171,8 @@ export class PaymentManagementService
         {
             location = await LocationManagementService.getInstance().getLocationById({ id: validation.value.location_id });
             product = await this.stripeManager.getStripeClient.products.create({
-                name: location.location_id,
-                id: location.location_id
+                name: location.location_id
+                // id: location.location_id
             });
         }
         catch (error)
@@ -293,6 +293,20 @@ export class PaymentManagementService
         }
 
         return this.validateOutput(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
+    }
+
+    /**
+     * Cancel a subscription.
+     *
+     * @param body - The request body containing payment data.
+     * @returns The cancel stripe subscription.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if subscription cancel fails.
+     */
+    public async handleWebhook(body: {}, signature: string | string[], secret: string): Promise<{}>
+    {
+        // TODO revisit later
+        return Promise.resolve(body);
     }
 
     /**
