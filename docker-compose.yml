@@ -14,9 +14,9 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_PASSWORD=eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81
-      - GOOGLE_CLIENT_ID=test
-      - GOOGLE_CLIENT_SECRET=test
-      - GOOGLE_CALLBACK_URL=http://localhost:3000/api/v1/auth/google/callback
+      - GOOGLE_CLIENT_ID=651012654912-pi9kp0a6sbvv5j50bkg81r8hg270ffkh.apps.googleusercontent.com
+      - GOOGLE_CLIENT_SECRET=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
+      - GOOGLE_CALLBACK_URL=http://localhost:5003/api/v1/auth/google/callback
       - SESSION_SECRET=secret
       - JWT_SECRET=jwt_secret
     networks:
