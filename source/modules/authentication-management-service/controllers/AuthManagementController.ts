@@ -11,6 +11,7 @@ import { CustomerManagementService } from "../../customer-management-service/ser
 import { ICustomer } from "../../customer-management-service/services/io/ICustomer";
 import { JwtPayload } from "jsonwebtoken";
 import { HttpError } from "../../../errors/HttpError";
+import Config from "../../../config/system-config/Config";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -118,7 +119,7 @@ export class AuthManagementController
                 return;
             }
 
-            this.handleSuccessResponse(res, user);
+            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
         }
         catch (error)
         {
@@ -146,7 +147,7 @@ export class AuthManagementController
                 return;
             }
 
-            this.handleSuccessResponse(res, customer);
+            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
         }
         catch (error)
         {
@@ -163,6 +164,7 @@ export class AuthManagementController
      * @param outcome - The outcome of the service operation.
      * @param status - The HTTP status code to set.
      */
+    // @ts-ignore
     private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
         new ServiceResponse(res)

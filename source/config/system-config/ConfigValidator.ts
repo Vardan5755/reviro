@@ -63,7 +63,8 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
     clientId: joi.string().max(255).required(),
     clientSecret: joi.string().max(255).required(),
     callbackUrl: joi.string().max(255).required(),
-    sessionSecret: joi.string().max(255).required()
+    sessionSecret: joi.string().max(255).required(),
+    frontend_url: joi.string().required()
 });
 
 const placesConfigSchema: ObjectSchema = joi.object().keys({

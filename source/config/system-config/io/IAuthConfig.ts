@@ -8,4 +8,5 @@ export interface IAuthConfig
     clientSecret: string;
     callbackUrl: string;
     sessionSecret: string;
+    frontend_url: string;
 }

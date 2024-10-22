@@ -46,7 +46,8 @@ describe("GoogleSSOManager", () =>
             clientId: "test-client-id",
             clientSecret: "test-client-secret",
             callbackUrl: "test-callback-url",
-            sessionSecret: "test-session"
+            sessionSecret: "test-session",
+            frontend_url: "test-frontend-url"
         };
         mockConfig.authConfig = authConfig;
 
@@ -63,7 +64,8 @@ describe("GoogleSSOManager", () =>
             clientId: "test-client-id",
             clientSecret: "test-client-secret",
             callbackUrl: "test-callback-url",
-            sessionSecret: "test-session"
+            sessionSecret: "test-session",
+            frontend_url: "test-frontend-url"
         };
 
         const mockProfile: Profile = {
