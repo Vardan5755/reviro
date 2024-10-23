@@ -95,10 +95,10 @@ export class PaymentManagementService
     /**
      * Creates a new subscription.
      *
-     * @param body - The request body containing payment data.
-     * @returns The created stripe customer.
+     * @param body - The request body containing subscription data.
+     * @returns The created stripe subscription.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if payment creation fails.
+     * @throws ServerError if subscription creation fails.
      */
     public async createStripeSubscription(body: {}): Promise<IStripeEntity>
     {
@@ -151,9 +151,9 @@ export class PaymentManagementService
      * Create stripe product.
      *
      * @param body - The request body containing payment data.
-     * @returns The created stripe customer.
+     * @returns The created stripe product.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if payment creation fails.
+     * @throws ServerError if product creation fails.
      */
     public async createStripeProduct(body: {}): Promise<IStripeEntity>
     {
@@ -187,11 +187,58 @@ export class PaymentManagementService
      * Create charge customer.
      *
      * @param body - The request body containing payment data.
-     * @returns The created stripe customer.
+     * @returns The created stripe charge customer.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if payment creation fails.
+     * @throws ServerError if charge customers fails.
      */
-    public async chargeCustomer(body: {}): Promise<IStripeEntity>
+    // public async chargeCustomer(body: {}): Promise<IStripeEntity>
+    // {
+    //     const validation: ValidationResult = PaymentDataValidator.validateChargeCustomerRequestBody(body);
+    //
+    //     if (validation.error)
+    //     {
+    //         throw new ValidationError(ValidationError.INPUT, validation.error.message);
+    //     }
+    //
+    //     let chargeCustomer: Stripe.PaymentIntent;
+    //
+    //     try
+    //     {
+    //         chargeCustomer = await this.stripeManager.getStripeClient.paymentIntents.create({
+    //             amount: validation.value.amount * 100,
+    //             currency: validation.value.currency,
+    //             customer: validation.value.stripe_id,
+    //             payment_method: "pm_card_visa",
+    //             off_session: true,
+    //             confirm: true
+    //         });
+    //
+    //         chargeCustomer.status = "requires_action";
+    //
+    //         // await this.stripeManager.getStripeClient.invoiceItems.create({
+    //         //     customer: validation.value.stripe_id,
+    //         //     amount: validation.value.amount * 100,
+    //         //     currency: validation.value.currency,
+    //         //     description: `Charge for service: ${validation.value.amount}`
+    //         // });
+    //     }
+    //     catch (error)
+    //     {
+    //         throw new ServerError(ServerError.INTERNAL, `Failed to charge customer ${validation.value.stripe_id}:  ${error.message}`);
+    //     }
+    //
+    //     return this.validateOutput(chargeCustomer, StripeEntityValidationTypes.CHARGE);
+    // }
+
+    /**
+     * Create invoice and charge.
+     *
+     * @param body - The request body containing payment data.
+     * @returns The created invoice and charge customer.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if invoice and charge creation fails.
+     */
+    public async invoice(body: {}): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateChargeCustomerRequestBody(body);
 
@@ -200,41 +247,41 @@ export class PaymentManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        let chargeCustomer: Stripe.PaymentIntent;
+        let invoice: Stripe.Invoice;
 
         try
         {
-            chargeCustomer = await this.stripeManager.getStripeClient.paymentIntents.create({
-                amount: validation.value.amount * 100,
-                currency: validation.value.currency,
-                customer: validation.value.stripe_id,
-                payment_method: "pm_card_visa",
-                off_session: true,
-                confirm: true
+            invoice = await this.stripeManager.getStripeClient.invoices.create({
+                customer: validation.value.stripe_id
             });
 
             await this.stripeManager.getStripeClient.invoiceItems.create({
+                invoice: invoice.id,
                 customer: validation.value.stripe_id,
                 amount: validation.value.amount * 100,
                 currency: validation.value.currency,
                 description: `Charge for service: ${validation.value.amount}`
             });
+
+            await this.stripeManager.getStripeClient.invoices.finalizeInvoice(invoice.id);
+
+            await this.stripeManager.getStripeClient.invoices.pay(invoice.id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to charge customer ${validation.value.stripe_id}:  ${error.message}`);
         }
 
-        return this.validateOutput(chargeCustomer, StripeEntityValidationTypes.CHARGE);
+        return this.validateOutput(invoice, StripeEntityValidationTypes.CHARGE);
     }
 
     /**
      * Get Stripe Customer.
      *
      * @param body - The request body containing customer id .
-     * @returns The created stripe customer.
+     * @returns The get stripe customer.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if payment creation fails.
+     * @throws ServerError if customer get fails.
      */
     public async getStripeCustomer(body: {}): Promise<IStripeEntity>
     {
@@ -296,17 +343,44 @@ export class PaymentManagementService
     }
 
     /**
-     * Cancel a subscription.
+     * Webhook.
      *
-     * @param body - The request body containing payment data.
-     * @returns The cancel stripe subscription.
+     * @param data - The request body containing webhook data.
+     * @returns The void.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription cancel fails.
+     * @throws ServerError if webhook fails.
      */
-    public async handleWebhook(body: {}, signature: string | string[], secret: string): Promise<{}>
+    public async handleWebhook(data: {}): Promise<void>
     {
-        // TODO revisit later
-        return Promise.resolve(body);
+        const validation: ValidationResult = PaymentDataValidator.validateWebhookRequestBody(data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let event: Stripe.Event;
+
+        try
+        {
+            event = await this.stripeManager.getStripeClient.webhooks.constructEventAsync(validation.value.body, validation.value.signature, process.env.WEBHOOK_SECRET);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe webhook: ${error.type || ""}  ${error.message}`);
+        }
+
+        switch (event.type)
+        {
+            case "invoice.payment_succeeded":
+                console.log("invoice.payment_succeeded");
+                break;
+            case "invoice.payment_failed":
+                console.log("invoice.payment_failed");
+                break;
+            default:
+                console.log(`Unhandled event type: ${event.type}`);
+        }
     }
 
     /**

@@ -64,7 +64,7 @@ export class PaymentDataValidator
      * Schema for validating the request body of webhook.
      */
     private static webhookRequestBodySchema: ObjectSchema = joi.object().keys({
-        secret: joi.string().required(),
+        body: joi.object(),
         signature: joi.string().required()
     });
 
@@ -89,19 +89,6 @@ export class PaymentDataValidator
     });
 
     /**
-     * Schema for validating the output of a createion product.
-     */
-    private static createStripeSubscriptionOutputSchema: ObjectSchema = joi.object().keys({
-        id: joi.string(),
-        object: joi.string(),
-        created: joi.number(),
-        plan: {
-            amount: joi.number()
-        },
-        currency: joi.string()
-    });
-
-    /**
      * Schema for validating the output of a charge customer.
      */
     private static chargeCustomerOutputSchema: ObjectSchema = joi.object().keys({
@@ -123,15 +110,6 @@ export class PaymentDataValidator
             amount: joi.number()
         },
         currency: joi.string()
-    });
-
-    /**
-     * Schema for validating the output of a get customer.
-     */
-    private static createStripeGetCustomerOutputSchema: ObjectSchema = joi.object().keys({
-        id: joi.string(),
-        object: joi.string(),
-        created: joi.number()
     });
 
     /**
@@ -257,17 +235,6 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the output of a creation subscription.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static createStripeSubscriptionOutputValidate(data: {}): ValidationResult
-    {
-        return setupValidator(data, PaymentDataValidator.createStripeSubscriptionOutputSchema);
-    }
-
-    /**
      * Validates the output of a creation charge customer.
      *
      * @param data - The data to validate.
@@ -287,16 +254,5 @@ export class PaymentDataValidator
     public static subscriptionOutputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.subscriptionOutputSchema);
-    }
-
-    /**
-     * Validates the output of a get customer.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static createStripeGetCustomerOutputValidate(data: {}): ValidationResult
-    {
-        return setupValidator(data, PaymentDataValidator.createStripeGetCustomerOutputSchema);
     }
 }

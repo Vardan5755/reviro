@@ -52,7 +52,7 @@ export class PaymentManagementController
     }
 
     /**
-     * Create Customer requests.
+     * Create Stripe Customer requests.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -104,7 +104,7 @@ export class PaymentManagementController
     };
 
     /**
-     * Create Subscription requests.
+     * Cancel Subscription requests.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -142,7 +142,8 @@ export class PaymentManagementController
 
         try
         {
-            chargeCustomer = await this.service.chargeCustomer(req.body);
+            // chargeCustomer = await this.service.chargeCustomer(req.body);
+            chargeCustomer = await this.service.invoice(req.body);
         }
         catch (error)
         {
@@ -187,25 +188,20 @@ export class PaymentManagementController
     };
 
     /**
-     * Handles the callback from the payment service.
+     * Handles the webhook from the payment service.
      * @param req
      * @param res
      * @param next
      */
     public handleStripeWebhook = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        const signature: string = req.headers["stripe-signature"] as string;
-        const body = req.body;
-        const endpointSecret: string = process.env.WEBHOOK_SECRET;
-        let event: {};
-
         try
         {
-            event = await this.service.handleWebhook(body, signature, endpointSecret);
+            await this.service.handleWebhook({ body: req.body, signature: req.headers["stripe-signature"] });
         }
         catch (error)
         {
-            logger.error(`Failed to create webhook with error: ${error.message}`);
+            logger.error(error.message);
             next(error);
 
             return;
