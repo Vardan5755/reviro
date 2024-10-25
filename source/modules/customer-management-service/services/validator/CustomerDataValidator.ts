@@ -96,6 +96,7 @@ export class CustomerDataValidator
      */
     private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
+        stripe_id: joi.string().max(255),
         google_id: joi.string().max(255),
         first_name: joi.string().max(255),
         last_name: joi.string().max(255),
@@ -109,6 +110,7 @@ export class CustomerDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        stripe_id: joi.string().max(255).required(),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         password: joi.string().max(255).required(),

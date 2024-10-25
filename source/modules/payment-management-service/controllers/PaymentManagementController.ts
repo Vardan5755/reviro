@@ -5,9 +5,8 @@ import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
 import { HttpError } from "../../../errors/HttpError";
 import { PaymentManagementService } from "../services/PaymentManagementService";
+import { IStripeEntity } from "../services/io/IStripe";
 
-// FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-// @ts-ignore
 const logger: pino.Logger = createLogger(module);
 
 /**
@@ -17,8 +16,7 @@ const logger: pino.Logger = createLogger(module);
 export class PaymentManagementController
 {
     private static instance: PaymentManagementController;
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
+
     private service: PaymentManagementService;
 
     /**
@@ -54,26 +52,160 @@ export class PaymentManagementController
     }
 
     /**
-     * Handles withdrawal requests.
+     * Create Stripe Customer requests.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public withdrawalHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public createStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        // TODO: Implement the doWithdrawal method.
+        let customer: IStripeEntity;
+
+        try
+        {
+            customer = await this.service.createStripeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
-     * Handles the callback from the payment service.
+     * Create Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription: IStripeEntity;
+
+        try
+        {
+            subscription = await this.service.createStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe subscription with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Cancel Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public cancelStripeSubscription = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription: IStripeEntity;
+
+        try
+        {
+            subscription = await this.service.cancelStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to cancel stripe subscription with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create charge stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public chargeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let chargeCustomer: IStripeEntity;
+
+        try
+        {
+            // chargeCustomer = await this.service.chargeCustomer(req.body);
+            chargeCustomer = await this.service.invoice(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe charge customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * get Stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public getStripeCustomer = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: IStripeEntity;
+
+        try
+        {
+            customer = await this.service.getStripeCustomer(req.params);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        if (!customer)
+        {
+            this.handleNotFound(res, req.params.id);
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Handles the webhook from the payment service.
      * @param req
      * @param res
      * @param next
      */
-    public callbackHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public handleStripeWebhook = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        // TODO: Implement the callbackHandler method.
+        try
+        {
+            await this.service.handleWebhook({ body: req.body, signature: req.headers["stripe-signature"] });
+        }
+        catch (error)
+        {
+            logger.error(error.message);
+            next(error);
+
+            return;
+        }
     };
 
     /**
@@ -83,8 +215,6 @@ export class PaymentManagementController
      * @param outcome - The outcome of the service operation.
      * @param status - The HTTP status code to set.
      */
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
     private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
         new ServiceResponse(res)
@@ -99,8 +229,6 @@ export class PaymentManagementController
      * @param res - The response object.
      * @param id - The ID of the payment.
      */
-    // FIXME: remove the ts-ignore comments after doWithdrawal method is implemented
-    // @ts-ignore
     private handleNotFound(res: Response, id?: string): void
     {
         const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Payment with id ${id} not found`);

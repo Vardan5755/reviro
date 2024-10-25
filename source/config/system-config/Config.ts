@@ -7,7 +7,8 @@ import {
     validateAuthConfig,
     validatePostgresConfig,
     validateRedisConfig,
-    validateReviewsConfig
+    validateReviewsConfig,
+    validateStripeConfig
 } from "./ConfigValidator";
 import { IPostgresConfig } from "./io/IPostgresConfig";
 import pino from "pino";
@@ -17,6 +18,7 @@ import { createLogger } from "../../utils/logger/Log";
 import { IAuthConfig } from "./io/IAuthConfig";
 
 import { IReviewsConfig } from "./io/IReviewsConfig";
+import { IStripeConfig } from "./io/IStripeConfig";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -33,6 +35,7 @@ export default class Config
     private _redisConfig: IRedisConfig;
     private _authConfig: IAuthConfig;
     private _reviewsConfig: IReviewsConfig;
+    private _stripeConfig: IStripeConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -53,6 +56,7 @@ export default class Config
             this._redisConfig = this.readConfigFile<IRedisConfig>("redis-config.json", validateRedisConfig);
             this._authConfig = this.readConfigFile<IAuthConfig>("auth.json", validateAuthConfig);
             this._reviewsConfig = this.readConfigFile<IReviewsConfig>("google-apis.json", validateReviewsConfig);
+            this._stripeConfig = this.readConfigFile<IStripeConfig>("stripe.json", validateStripeConfig);
         }
         catch (error)
         {
@@ -107,11 +111,20 @@ export default class Config
 
     /**
      * Gets the places configuration.
-     * @returns The authentication configuration.
+     * @returns The reviews configuration.
      */
     public get reviewsConfig(): IReviewsConfig
     {
         return this._reviewsConfig;
+    }
+
+    /**
+     * Gets the stripe configuration.
+     * @returns The stripe configuration.
+     */
+    public get stripeConfig(): IStripeConfig
+    {
+        return this._stripeConfig;
     }
 
     /**

@@ -17,6 +17,9 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+        stripe_id!: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 

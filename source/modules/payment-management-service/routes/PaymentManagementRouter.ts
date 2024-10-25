@@ -58,13 +58,30 @@ export class PaymentManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/withdrawal")
+        this.route("/customer")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.withdrawalHandler);
+            .post(this.controller.createStripeCustomer);
 
-        this.route("/callback")
+        this.route("/charge/customer")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.callbackHandler);
+            .post(this.controller.chargeCustomer);
+
+        this.route("/create/subscription")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.createStripeSubscription);
+
+        this.route("/cancel/subscription")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.cancelStripeSubscription);
+
+        // TODO review later to add middleware for raw.body;
+        this.route("/webhook")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.handleStripeWebhook);
+
+        this.route("/:id")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.getStripeCustomer);
     }
 }
 

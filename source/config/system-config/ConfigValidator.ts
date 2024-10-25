@@ -67,8 +67,19 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
     frontend_url: joi.string().required()
 });
 
+/**
+ * Schema for reviews configuration.
+ */
 const placesConfigSchema: ObjectSchema = joi.object().keys({
     apiKey: joi.string().max(255).required()
+});
+
+/**
+ * Schema for stripe configuration.
+ */
+const stripeConfigSchema: ObjectSchema = joi.object().keys({
+    secretKey: joi.string().required(),
+    webhookSecret: joi.string().required()
 });
 
 /**
@@ -112,7 +123,18 @@ export function validateAuthConfig(data: {}): ValidationResult
     return setupValidator(data, authConfigSchema);
 }
 
+/**
+ * Schema for the reviwes configuration.
+ */
 export function validateReviewsConfig(data: {}): ValidationResult
 {
     return setupValidator(data, placesConfigSchema);
+}
+
+/**
+ * Schema for the stripe configuration.
+ */
+export function validateStripeConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, stripeConfigSchema);
 }

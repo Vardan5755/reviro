@@ -31,6 +31,16 @@ module.exports = {
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
             },
+            location_id: {
+                type: Sequelize.STRING,
+                allowNull: false,
+                references: {
+                    model: "locations",
+                    key: "location_id"
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE"
+            },
             subscription_duration: {
                 type: Sequelize.STRING,
                 allowNull: false

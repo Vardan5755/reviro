@@ -46,6 +46,7 @@ export class App
      */
     private setupMiddlewares(): void
     {
+        this.app.use("/api/v1/payment/webhook", express.raw({ type: "application/json" }));
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));
