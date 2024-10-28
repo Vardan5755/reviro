@@ -13,7 +13,6 @@ import Customer from "./Customer";
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
 import { Billing } from "./Billing";
-import { Subscription } from "./Subscription";
 
 /**
  * Model representing a Company.
@@ -30,6 +29,9 @@ export class Company extends Model
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        payment_method_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         name!: string;
@@ -54,7 +56,4 @@ export class Company extends Model
 
     @HasMany(() => Billing)
         billings!: Billing[];
-
-    @HasMany(() => Subscription)
-        subscriptions!: Subscription[];
 }

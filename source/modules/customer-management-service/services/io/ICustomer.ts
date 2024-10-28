@@ -3,6 +3,7 @@ import { ICompany } from "../../../company-management-service/services/io/ICompa
 export interface ICustomer
 {
     customer_id: string;
+    stripe_id: string;
     google_id: string;
     first_name: string;
     last_name: string;

@@ -8,15 +8,12 @@ module.exports = {
     async up(queryInterface, Sequelize)
     {
         const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
-        const customers = await queryInterface.sequelize.query("SELECT customer_id FROM customers;");
 
         const companyRows = companies[0];
-        const customerRows = customers[0];
 
         await queryInterface.bulkInsert("locations", [
             {
                 location_id: uuidv4(),
-                customer_id: customerRows[0].customer_id,
                 company_id: companyRows[0].company_id,
                 address: "123 Tech Street, Silicon Valley",
                 place_id: "ChIJ1T-IlZiAhYAR5m-Mps4qLFk",
@@ -29,7 +26,6 @@ module.exports = {
             },
             {
                 location_id: uuidv4(),
-                customer_id: customerRows[1].customer_id,
                 company_id: companyRows[1].company_id,
                 address: "456 Business Ave, New York",
                 place_id: "ChIJZ9s5SJeAhYARIX3Fxl6oj6c",

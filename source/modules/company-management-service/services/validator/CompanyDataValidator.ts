@@ -36,6 +36,7 @@ export class CompanyDataValidator
     private static updateCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
         name: joi.string().max(255),
+        payment_method_id: joi.string(),
         website: joi.string().uri().max(255).uri(),
         nature_of_business: joi.string().max(255)
     });
@@ -46,9 +47,13 @@ export class CompanyDataValidator
     private static outputSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        payment_method_id: joi.string(),
         name: joi.string().max(255).required(),
         website: joi.string().uri().max(255).required(),
         nature_of_business: joi.string().max(255).required(),
+        customer: {
+            stripe_id: joi.string()
+        },
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

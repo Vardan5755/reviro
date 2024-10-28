@@ -79,6 +79,10 @@ export class PaymentManagementRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.handleStripeWebhook);
 
+        this.route("/payment-method")
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.addPaymentMethod);
+
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.getStripeCustomer);

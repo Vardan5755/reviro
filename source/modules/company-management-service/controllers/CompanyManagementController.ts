@@ -179,7 +179,7 @@ export class CompanyManagementController
 
         try
         {
-            companies = await this.service.getCompanies();
+            companies = await this.service.getCompanies(false);
         }
         catch (error)
         {

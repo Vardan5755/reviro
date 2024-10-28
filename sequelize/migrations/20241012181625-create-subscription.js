@@ -11,26 +11,6 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
-            customer_id: {
-                type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "customers",
-                    key: "customer_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
-            },
-            company_id: {
-                type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "companies",
-                    key: "company_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
-            },
             location_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
@@ -40,6 +20,10 @@ module.exports = {
                 },
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
+            },
+            subscription_trial_duration: {
+                type: Sequelize.BIGINT,
+                allowNull: false
             },
             subscription_duration: {
                 type: Sequelize.STRING,
@@ -54,7 +38,7 @@ module.exports = {
                 allowNull: false
             },
             licence_fee: {
-                type: Sequelize.STRING,
+                type: Sequelize.BIGINT,
                 allowNull: false
             },
             social_contribution_fee: {

@@ -21,6 +21,10 @@ module.exports = {
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
             },
+            payment_method_id: {
+                type: Sequelize.STRING,
+                allowNull: true
+            },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false

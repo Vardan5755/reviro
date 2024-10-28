@@ -143,7 +143,7 @@ export class PaymentManagementController
         try
         {
             // chargeCustomer = await this.service.chargeCustomer(req.body);
-            chargeCustomer = await this.service.invoice(req.body);
+            chargeCustomer = await this.service.chargeCustomer(req.body);
         }
         catch (error)
         {
@@ -154,6 +154,36 @@ export class PaymentManagementController
         }
 
         this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Add Payment Method.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public addPaymentMethod = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let paymentMethod: IStripeEntity;
+
+        try
+        {
+            paymentMethod = await this.service.addPaymentMethod({
+                stripe_id: req.body.stripe_id,
+                card_data: req.body.card_data,
+                company_id: req.body.company_id
+            });
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, paymentMethod, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

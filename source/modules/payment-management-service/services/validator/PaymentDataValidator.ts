@@ -1,5 +1,6 @@
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
+import { PaymentMethods } from "../io/PaymentMethods";
 
 /**
  * Class for validating payment data using Joi schemas.
@@ -20,21 +21,38 @@ export class PaymentDataValidator
     private static createStripeSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         stripe_id: joi.string().required(),
         location_id: joi.string().required(),
-        amount: joi.number().required(),
+        company_id: joi.string().required(),
+        // amount: joi.number().required(),
         currency: joi.string().required(),
-        recurring: {
+        recurring: joi.object().keys({
             interval: joi.string().required(),
             interval_count: joi.number().required()
-        }
+        })
+
     });
 
     /**
-     * Schema for validating the request body chatging customer.
+     * Schema for validating the request body of creating a stripe subscribe.
      */
-    private static chargeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createStripeSubscribeRequestBodySchema: ObjectSchema = joi.object().keys({
         stripe_id: joi.string().required(),
-        currency: joi.string().required(),
-        amount: joi.number().required()
+        items: joi.array().items(
+            joi.object().keys({
+                price_data: joi.object().keys({
+                    unit_amount: joi.number().required(),
+                    currency: joi.string().required(),
+                    recurring: joi.object({
+                        interval: joi.string().required(),
+                        interval_count: joi.number().required()
+                    }).required(),
+                    product_id: joi.string().required()
+                }).required()
+            })
+        ).required(),
+        payment_method_id: joi.string().required(),
+        billing_cycle_anchor: joi.number().required(),
+        trial_end: joi.number().required(),
+        expand: joi.array().items(joi.string()).required()
     });
 
     /**
@@ -51,6 +69,18 @@ export class PaymentDataValidator
      */
     private static getStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of creating a payment method.
+     */
+    private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
+        stripe_id: joi.string().required(),
+        card_data: {
+            payment_method: joi.string().valid(...PaymentMethods).required(),
+            token: joi.string().required()
+        },
+        company_id: joi.string().required()
     });
 
     /**
@@ -147,14 +177,14 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the request body for charging customer.
+     * Validates the request body for creating a stripe subscription.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateChargeCustomerRequestBody(data: {}): ValidationResult
+    public static validateStripeSubscribeRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.chargeCustomerRequestBodySchema);
+        return setupValidator(data, PaymentDataValidator.createStripeSubscribeRequestBodySchema);
     }
 
     /**
@@ -177,6 +207,17 @@ export class PaymentDataValidator
     public static validateGetStripeCustomerRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.getStripeCustomerRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting stripe customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreatePaymentMethodRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.createPaymentMethodRequestBodySchema);
     }
 
     /**

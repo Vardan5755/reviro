@@ -10,7 +10,7 @@ services:
       - DB_PORT=5432
       - POSTGRES_DB=reviro
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=password
+      - POSTGRES_PASSWORD=1234
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_PASSWORD=eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81
@@ -18,8 +18,8 @@ services:
       - GOOGLE_CLIENT_SECRET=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
       - GOOGLE_CALLBACK_URL=http://localhost:5003/api/v1/auth/google/callback
       - GOOGLE_FRONTEND_HOST=http://localhost:5200/
-      - SESSION_SECRET=secret
-      - JWT_SECRET=jwt_secret
+      - SESSION_SECRET=askdmaklsdmaklsmdl
+      - JWT_SECRET=askdmaklsdmaklsmdl
     networks:
       - reviro-network
     restart: always

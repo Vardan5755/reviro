@@ -70,7 +70,6 @@ export class LocationDataValidator
     private static outputSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         link: joi.string().max(255).required(),

@@ -6,6 +6,9 @@ import { CompanyManagementRouter } from "../modules/company-management-service/r
 import { LocationManagementRouter } from "../modules/location-management-service/routes/LocationManagementRouter";
 import { ReviewManagementRouter } from "../modules/review-management-service/routes/ReviewManagementRouter";
 import { UserManagementRouter } from "../modules/user-management-service/routes/UserManagementRouter";
+import {
+    SubscriptionManagementRouter
+} from "../modules/payment-management-service/routes/SubscriptionManagementRouter";
 
 /**
  * Class representing the API router.
@@ -69,5 +72,7 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/review", ReviewManagementRouter.getInstance());
+
+        this.use("/subscription", SubscriptionManagementRouter.getInstance());
     }
 }

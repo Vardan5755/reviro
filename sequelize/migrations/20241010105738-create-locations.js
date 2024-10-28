@@ -11,16 +11,6 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
-            customer_id: {
-                type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "customers",
-                    key: "customer_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
-            },
             company_id: {
                 type: Sequelize.STRING,
                 allowNull: false,

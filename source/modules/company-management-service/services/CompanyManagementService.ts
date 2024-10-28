@@ -4,6 +4,7 @@ import { CompanyDataValidator } from "./validator/CompanyDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import { Company } from "../../../config/db/models/Company";
 import { ServerError } from "../../../errors/ServerError";
+import Customer from "../../../config/db/models/Customer";
 
 /**
  * Service class for managing companies.
@@ -191,17 +192,19 @@ export class CompanyManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async getCompanies(): Promise<ICompany[]>
+    public async getCompanies(withCustomers: boolean): Promise<ICompany[]>
     {
         let companies: Company[];
 
         try
         {
-            companies = await Company.findAll();
+            companies = await Company.findAll({
+                include: withCustomers ? [{ model: Customer }] : []
+            });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all Companys with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all companies with error:  ${error.message}`);
         }
 
         const companyList: ICompany[] = [];

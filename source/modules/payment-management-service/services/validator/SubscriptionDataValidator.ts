@@ -1,0 +1,160 @@
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import { setupValidator } from "../../../../utils/validator/setupValidator";
+import { IntervalCount } from "../io/ISubscription";
+
+/**
+ * Class for validating subscription data using Joi schemas.
+ */
+export class SubscriptionDataValidator
+{
+    /**
+     * Schema for validating the request body of create subscription.
+     */
+    private static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        subscription_trial_duration: joi.number().required(),
+        subscription_duration: joi.string().required(),
+        subscription_start_date: joi.number().required(),
+        subscription_billing_start_date: joi.number().required(),
+        licence_fee: joi.number().required(),
+        social_contribution_fee: joi.string().required(),
+        licence_billing_cycle: joi.string().required()
+
+    });
+
+    /**
+     * Schema for validating the request body of delete subscription.
+     */
+    private static deleteSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+    });
+
+    /**
+     * Schema for validating the request body of update subscription.
+     */
+    private static updateSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        subscription_trial_duration: joi.number(),
+        subscription_duration: joi.string(),
+        subscription_start_date: joi.number(),
+        subscription_billing_start_date: joi.number(),
+        licence_fee: joi.number(),
+        social_contribution_fee: joi.string(),
+        licence_billing_cycle: joi.string()
+
+    });
+
+    /**
+     * Schema for validating the request body of get  subscription by id.
+     */
+    private static getSubscriptionByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get  subscription by id.
+     */
+    private static getSubscriptionByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+    });
+
+    /**
+     * Validates the request body for get a subscription by Location id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetSubscriptionByLocationIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.getSubscriptionByLocationIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for get a subscription by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetSubscriptionByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.getSubscriptionByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for get a subscription by Location id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreateSubscriptionRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.createSubscriptionRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for delete subscription by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateDeleteSubscriptionRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.deleteSubscriptionRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for update a subscription.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateSubscriptionRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.updateSubscriptionRequestBodySchema);
+    }
+
+    /**
+     * Schema for validating the output of a subscription.
+     */
+    private static outputSchema: ObjectSchema = joi.object().keys({
+        subscription_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        subscription_duration: joi.string().required(),
+        subscription_start_date: joi.number().required(),
+        subscription_billing_start_date: joi.number().required(),
+        licence_fee: joi.number().required(),
+        subscription_trial_duration: joi.number().required(),
+        social_contribution_fee: joi.string().required(),
+        licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of a bulk Subscriptions.
+     */
+    private static outputSubscriptionSchema: ArraySchema = joi.array().items(SubscriptionDataValidator.outputSchema);
+
+    /**
+     * Validates the output of a subscription.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.outputSchema);
+    }
+
+    /**
+     * Validates the output of list of subscription.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputArrayValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, SubscriptionDataValidator.outputSubscriptionSchema);
+    }
+}
