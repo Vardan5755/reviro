@@ -14,6 +14,7 @@ import { CompanyManagementService } from "../../company-management-service/servi
 import { SubscriptionManagementService } from "./SubscriptionManagementService";
 import { ICompany } from "../../company-management-service/services/io/ICompany";
 import { IntervalCount, SubscriptionDuration } from "./io/ISubscription";
+import Customer from "../../../config/db/models/Customer";
 
 dotenv.config();
 
@@ -173,6 +174,7 @@ export class PaymentManagementService
                         }
                     }
                 ],
+                // TODO reformat dates:
                 default_payment_method: subscriptionData.company.payment_method_id,
                 billing_cycle_anchor: Math.floor(subscriptionData.subscription.subscription_billing_start_date / 1000),
                 cancel_at: SubscriptionDuration[subscriptionData.subscription.subscription_duration] * 2593000 + Date.now(),
@@ -238,7 +240,9 @@ export class PaymentManagementService
 
         try
         {
-            companies = await CompanyManagementService.getInstance().getCompanies(true);
+            companies = await CompanyManagementService.getInstance().getCompanies({
+                include: [{ model: Customer }]
+            });
         }
         catch (error)
         {

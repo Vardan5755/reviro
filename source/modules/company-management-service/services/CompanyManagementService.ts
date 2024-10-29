@@ -4,7 +4,7 @@ import { CompanyDataValidator } from "./validator/CompanyDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import { Company } from "../../../config/db/models/Company";
 import { ServerError } from "../../../errors/ServerError";
-import Customer from "../../../config/db/models/Customer";
+import { FindOptions } from "sequelize/types/model";
 
 /**
  * Service class for managing companies.
@@ -192,15 +192,13 @@ export class CompanyManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async getCompanies(withCustomers: boolean): Promise<ICompany[]>
+    public async getCompanies(options: FindOptions): Promise<ICompany[]>
     {
         let companies: Company[];
 
         try
         {
-            companies = await Company.findAll({
-                include: withCustomers ? [{ model: Customer }] : []
-            });
+            companies = await Company.findAll(options || {});
         }
         catch (error)
         {
