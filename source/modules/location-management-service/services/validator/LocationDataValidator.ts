@@ -9,7 +9,7 @@ export class LocationDataValidator
     /**
      * Schema for validating the request body of creating a location.
      */
-    private static createLocationRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         address: joi.string().max(255).required(),
@@ -22,14 +22,14 @@ export class LocationDataValidator
     /**
      * Schema for validating the request body of deleting a location by id.
      */
-    private static deleteLocationRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  location by id.
      */
-    private static getLocationByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
@@ -53,21 +53,20 @@ export class LocationDataValidator
     /**
      * Schema for validating the request body of updating a location.
      */
-    private static updateLocationRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
         address: joi.string().max(255),
         slug: joi.string().max(255),
         place_id: joi.string().max(255),
         link: joi.string().max(255),
         place: joi.string().max(255),
-        // stripe_subscription_id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
         stripe_subscription_id: joi.string()
     });
 
     /**
      * Schema for validating the output of a location.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         address: joi.string().max(255).required(),
@@ -110,9 +109,9 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateLocationRequestBody(data: {}): ValidationResult
+    public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.createLocationRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.createRequestBodySchema);
     }
 
     /**
@@ -121,9 +120,9 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateDeleteLocationRequestBody(data: {}): ValidationResult
+    public static validateDeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.deleteLocationRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.deleteRequestBodySchema);
     }
 
     /**
@@ -132,9 +131,9 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetLocationByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.getLocationByIdRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
@@ -143,7 +142,7 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetLocationSpecifiedAttributesRequestBody(data: string[]): ValidationResult
+    public static validateFetchAllSpecifiedAttributesRequestBody(data: string[]): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.getSpecifiedAttributesRequestBodySchema);
     }
@@ -155,9 +154,9 @@ export class LocationDataValidator
      * @returns The validation result.
      */
 
-    public static validateUpdateLocationRequestBody(data: {}): ValidationResult
+    public static validateUpdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.updateLocationRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.updateRequestBodySchema);
     }
 
     /**

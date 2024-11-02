@@ -1,7 +1,11 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { PaymentManagementController } from "../controllers/PaymentManagementController";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import { PaymentManagementControllerImpl } from "../controllers/impl/PaymentManagementControllerImpl";
+import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { PaymentManagementController } from "../controllers/PaymentManagementController";
+import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { PaymentPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -46,7 +50,7 @@ export class PaymentManagementRouter extends CustomRouter
     {
         if (!PaymentManagementRouter.instance)
         {
-            PaymentManagementRouter.instance = new PaymentManagementRouter(PaymentManagementController.getInstance(), Enforce);
+            PaymentManagementRouter.instance = new PaymentManagementRouter(PaymentManagementControllerImpl.getInstance(), Enforce);
         }
 
         return PaymentManagementRouter.instance;
@@ -59,33 +63,33 @@ export class PaymentManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/customer")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.createStripeCustomer);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(PaymentPermissions.CREATE_STRIPE_CUSTOMER), this.controller.createStripeCustomer);
 
         this.route("/charge/customer")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.chargeCustomer);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(PaymentPermissions.CHARGE_STRIPE_CUSTOMER), this.controller.chargeCustomer);
 
         this.route("/create/subscription")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.createStripeSubscription);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION), this.controller.createStripeSubscription);
 
         this.route("/cancel/subscription")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.cancelStripeSubscription);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
 
         // TODO review later to add middleware for raw.body;
         this.route("/webhook")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.handleStripeWebhook);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(this.controller.handleWebhook);
 
         this.route("/payment-method")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.addPaymentMethod);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethod);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.getStripeCustomer);
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
     }
 }
 

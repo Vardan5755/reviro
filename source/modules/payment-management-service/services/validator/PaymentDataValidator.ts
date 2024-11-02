@@ -22,37 +22,12 @@ export class PaymentDataValidator
         stripe_id: joi.string().required(),
         location_id: joi.string().required(),
         company_id: joi.string().required(),
-        // amount: joi.number().required(),
         currency: joi.string().required(),
         recurring: joi.object().keys({
             interval: joi.string().required(),
             interval_count: joi.number().required()
         })
 
-    });
-
-    /**
-     * Schema for validating the request body of creating a stripe subscribe.
-     */
-    private static createStripeSubscribeRequestBodySchema: ObjectSchema = joi.object().keys({
-        stripe_id: joi.string().required(),
-        items: joi.array().items(
-            joi.object().keys({
-                price_data: joi.object().keys({
-                    unit_amount: joi.number().required(),
-                    currency: joi.string().required(),
-                    recurring: joi.object({
-                        interval: joi.string().required(),
-                        interval_count: joi.number().required()
-                    }).required(),
-                    product_id: joi.string().required()
-                }).required()
-            })
-        ).required(),
-        payment_method_id: joi.string().required(),
-        billing_cycle_anchor: joi.number().required(),
-        trial_end: joi.number().required(),
-        expand: joi.array().items(joi.string()).required()
     });
 
     /**
@@ -143,18 +118,6 @@ export class PaymentDataValidator
     });
 
     /**
-     * Schema for validating the output of a payment.
-     */
-    // private static outputSchema: ObjectSchema = joi.object().keys({
-    //
-    //     id: joi.string(),
-    //     object: joi.string(),
-    //     created: joi.number(),
-    //     email: joi.string().email(),
-    //     invoice_prefix: joi.string()
-    // });
-
-    /**
      * Validates the request body for creating a stripe customer.
      *
      * @param data - The data to validate.
@@ -174,17 +137,6 @@ export class PaymentDataValidator
     public static validateCreateSubscriptionRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.createStripeSubscriptionRequestBodySchema);
-    }
-
-    /**
-     * Validates the request body for creating a stripe subscription.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateStripeSubscribeRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, PaymentDataValidator.createStripeSubscribeRequestBodySchema);
     }
 
     /**
@@ -241,17 +193,6 @@ export class PaymentDataValidator
     {
         return setupValidator(data, PaymentDataValidator.webhookRequestBodySchema);
     }
-
-    /**
-     * Validates the output of a payment.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    // public static outputValidate(data: {}): ValidationResult
-    // {
-    //     return setupValidator(data, PaymentDataValidator.outputSchema);
-    // }
 
     /**
      * Validates the output of a creation customer.

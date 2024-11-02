@@ -1,6 +1,7 @@
 import { CustomError } from "./CustomError";
 import pino from "pino";
 import { createLogger } from "../utils/logger/Log";
+import { constants as HttpStatuses } from "http2";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -44,23 +45,21 @@ export class HttpError extends CustomError
      */
     private getStatus(): number
     {
-        let retStatus: number = 400;
+        const statusMap: Record<string, number> = {
+            [HttpError.NOT_SUPPORTED_METHOD]: HttpStatuses.HTTP_STATUS_METHOD_NOT_ALLOWED,
+            [HttpError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
+            [HttpError.NOT_AUTHORIZED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED
+        };
 
-        switch (this.code)
+        const status: number = statusMap[this.code];
+
+        if (!status)
         {
-            case HttpError.NOT_SUPPORTED_METHOD:
-                retStatus = 405;
-                break;
-            case HttpError.NOT_FOUND:
-                retStatus = 404;
-                break;
-            case HttpError.NOT_AUTHORIZED:
-                retStatus = 401;
-                break;
-            default:
-                logger.warn(`Unknown error status cods ${this.code}`);
+            logger.warn(`Unknown error status code ${this.code}`);
+
+            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
         }
 
-        return retStatus;
+        return status;
     }
 }

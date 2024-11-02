@@ -1,4 +1,4 @@
-import { ServiceManager } from "../ServiceManager"; // Base service manager
+import { ServiceManager } from "../ServiceManager";
 import dotenv from "dotenv";
 import pino from "pino";
 import { Client } from "@googlemaps/google-maps-services-js";

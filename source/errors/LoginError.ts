@@ -1,16 +1,38 @@
 import { CustomError } from "./CustomError";
 import pino from "pino";
 import { createLogger } from "../utils/logger/Log";
+import { constants as HttpStatuses } from "http2";
 
 const logger: pino.Logger = createLogger(module);
 
 export class LoginError extends CustomError
 {
+    /**
+     * Error code for failed login errors.
+     */
     public static LOGIN_FAILED: string = "LOGIN_FAILED";
+
+    /**
+     * Error code for soft blocked user errors.
+     */
     public static USER_BLOCKED_SOFT: string = "USER_BLOCKED_SOFT";
+
+    /**
+     * Error code for hard blocked user errors.
+     */
     public static USER_BLOCKED_HARD: string = "USER_BLOCKED_HARD";
+
+    /**
+     * Error code for IP blocked for login errors.
+     */
     public static IP_BLOCKED_FOR_LOGIN: string = "IP_BLOCKED_FOR_LOGIN";
 
+    /**
+     * Constructs a new instance of the LoginError class.
+     * @param code - The error code.
+     * @param message - The error message.
+     * @param data
+     */
     constructor(code: string, message: string, data?: {})
     {
         super("LoginError", data);
@@ -19,26 +41,26 @@ export class LoginError extends CustomError
         this.status = this.getStatus();
     }
 
+    /**
+     * Gets the HTTP status code based on the error code.
+     * @returns The HTTP status code.
+     */
     private getStatus(): number
     {
-        let retStatus: number = 400;
+        const statusMap: Record<string, number> = {
+            [LoginError.LOGIN_FAILED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
+            [LoginError.USER_BLOCKED_SOFT]: HttpStatuses.HTTP_STATUS_FORBIDDEN,
+            [LoginError.USER_BLOCKED_HARD]: HttpStatuses.HTTP_STATUS_FORBIDDEN,
+            [LoginError.IP_BLOCKED_FOR_LOGIN]: HttpStatuses.HTTP_STATUS_FORBIDDEN
+        };
 
-        switch (this.code)
+        const retStatus: number = statusMap[this.code];
+
+        if (!retStatus)
         {
-            case LoginError.LOGIN_FAILED:
-                retStatus = 401;
-                break;
-            case LoginError.USER_BLOCKED_SOFT:
-                retStatus = 403;
-                break;
-            case LoginError.USER_BLOCKED_HARD:
-                retStatus = 403;
-                break;
-            case LoginError.IP_BLOCKED_FOR_LOGIN:
-                retStatus = 403;
-                break;
-            default:
-                logger.warn(`Unknown error status cods ${this.code}`);
+            logger.warn(`Unknown error status code ${this.code}`);
+
+            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
         }
 
         return retStatus;

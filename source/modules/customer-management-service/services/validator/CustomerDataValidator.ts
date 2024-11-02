@@ -9,7 +9,7 @@ export class CustomerDataValidator
     /**
      * Schema for validating the request body of creating a customer.
      */
-    private static createCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
@@ -80,21 +80,28 @@ export class CustomerDataValidator
     /**
      * Schema for validating the request body of deleting a customer by id.
      */
-    private static deleteCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  customer by id.
      */
-    private static getCustomerByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
+    });
+
+    /**
+     * Schema for validating the request body of getting a customer by Google ID.
+     */
+    private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        google_id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of updating a customer.
      */
-    private static updateCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
         stripe_id: joi.string().max(255),
         google_id: joi.string().max(255),
@@ -138,9 +145,9 @@ export class CustomerDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateCustomerRequestBody(data: {}): ValidationResult
+    public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerDataValidator.createCustomerRequestBodySchema);
+        return setupValidator(data, CustomerDataValidator.createRequestBodySchema);
     }
 
     /**
@@ -171,9 +178,9 @@ export class CustomerDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateDeleteCustomerRequestBody(data: {}): ValidationResult
+    public static validateDeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerDataValidator.deleteCustomerRequestBodySchema);
+        return setupValidator(data, CustomerDataValidator.deleteRequestBodySchema);
     }
 
     /**
@@ -182,9 +189,20 @@ export class CustomerDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetCustomerByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerDataValidator.getCustomerByIdRequestBodySchema);
+        return setupValidator(data, CustomerDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting a customer with Google id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchCustomerByGoogleIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.getCustomerByGoogleIdRequestBodySchema);
     }
 
     /**
@@ -194,9 +212,9 @@ export class CustomerDataValidator
      * @returns The validation result.
      */
 
-    public static validateUpdateCustomerRequestBody(data: {}): ValidationResult
+    public static validateUpdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerDataValidator.updateCustomerRequestBodySchema);
+        return setupValidator(data, CustomerDataValidator.updateRequestBodySchema);
     }
 
     /**

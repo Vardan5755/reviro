@@ -1,7 +1,7 @@
 {
   "development": {
     "username": "postgres",
-    "password": "1234",
+    "password": "password",
     "database": "reviro",
     "host": "localhost",
     "dialect": "postgres"

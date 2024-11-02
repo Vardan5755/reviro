@@ -4,8 +4,8 @@ import cors from "cors";
 import bodyParser from "body-parser";
 import { createLogger } from "./utils/logger/Log";
 import Config from "./config/system-config/Config";
-import { error404Handler, errorPageHandler } from "./middleware/CommonMiddleware";
-import { ApiRouter } from "./routes/ApiRouter";
+import { error404Handler, errorPageHandler } from "./common/middleware/CommonMiddleware";
+import { ApiRouter } from "./common/routes/ApiRouter";
 import { ServiceManager } from "./config/ServiceManager";
 import session from "express-session";
 import passport from "passport";
@@ -85,11 +85,11 @@ export class App
 
             this.app.listen(this.port, async () =>
             {
-                logger.info(`Server is running on port ${this.port}`);
-
                 await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
                     .then(() => logger.info("Database & tables created!"))
-                    .catch((error) => logger.error("Failed to sync models:", error));
+                    .catch((error) => logger.error("Failed to sync models:", error.message));
+
+                logger.info(`Server is running on port ${this.port}`);
             });
 
             process.on("SIGINT", this.shutdown.bind(this));

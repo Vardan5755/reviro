@@ -3,27 +3,49 @@ import dotenv from "dotenv";
 import passport from "passport";
 import pino from "pino";
 import { createLogger } from "../../../utils/logger/Log";
-// import Config from "../../system-config/Config";
-// import { IAuthConfig } from "../../system-config/io/IAuthConfig";
 import { Strategy as LocalStrategy } from "passport-local";
 import {
     CustomerManagementService
 } from "../../../modules/customer-management-service/services/CustomerManagementService";
 import bcrypt from "bcrypt";
-import { ICustomer } from "../../../modules/customer-management-service/services/io/ICustomer";
+import {
+    ICustomer
+} from "../../../modules/customer-management-service/services/io/ICustomer";
 import {
     LoginDataValidator
 } from "../../../modules/authentication-management-service/controllers/validator/LoginDataValidator";
 import { ValidationResult } from "joi";
+import {
+    CustomerManagementServiceImpl
+} from "../../../modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+import {
+    AuthProperties
+} from "../../../modules/authentication-management-service/controllers/io/AuthProperties";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
 
-export class BasicAuthManager extends ServiceManager
+/**
+ * Manager class for handling basic authentication.
+ */
+export class LocalAuthManager extends ServiceManager
 {
-    private static instance: BasicAuthManager;
-    private service: CustomerManagementService;
+    /**
+     * The singleton instance of `BasicAuthManager`.
+     */
+    private static instance: LocalAuthManager;
 
+    /**
+     * The CustomerManagementService instance.
+     */
+    private readonly service: CustomerManagementService;
+
+    /**
+     * Private constructor to enforce Singleton pattern.
+     *
+     * @param enforce - Function to enforce Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
     constructor(enforce: () => void)
     {
         super();
@@ -33,21 +55,21 @@ export class BasicAuthManager extends ServiceManager
             throw new Error("Error: Instantiation failed: Use BasicAuthManager.getInstance() instead of new.");
         }
 
-        this.service = CustomerManagementService.getInstance();
+        this.service = CustomerManagementServiceImpl.getInstance();
     }
 
     /**
      * Gets the single instance of the BasicAuthManager class.
      * @returns The single instance of the BasicAuthManager class.
      */
-    public static getInstance(): BasicAuthManager
+    public static getInstance(): LocalAuthManager
     {
-        if (!BasicAuthManager.instance)
+        if (!LocalAuthManager.instance)
         {
-            BasicAuthManager.instance = new BasicAuthManager(Enforce);
+            LocalAuthManager.instance = new LocalAuthManager(Enforce);
         }
 
-        return BasicAuthManager.instance;
+        return LocalAuthManager.instance;
     }
 
     /**
@@ -58,23 +80,24 @@ export class BasicAuthManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        passport.use(new LocalStrategy({
-            usernameField: "email"
-        }, async (email: string, password: string, done): Promise<void> =>
+        passport.use(new LocalStrategy({ usernameField: AuthProperties.EMAIL }, async (email: string, password: string, done): Promise<void> =>
         {
-            const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody({ email, password });
+            const validation: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody({
+                email,
+                password
+            });
 
             if (validation.error)
             {
                 return done(validation.error);
             }
 
-            this.service.getCustomerByEmail({ email })
+            this.service.fetchByEmail({ email })
                 .then((customer: ICustomer) =>
                 {
                     if (!customer)
                     {
-                        return done(null, false, { message: "Incorrect email." });
+                        return done(null, false, { message: "Incorrect email or password" });
                     }
 
                     bcrypt.compare(password, customer.password, (err: Error, res: boolean) =>
@@ -86,7 +109,7 @@ export class BasicAuthManager extends ServiceManager
 
                         if (!res)
                         {
-                            return done(null, false, { message: "Incorrect password." });
+                            return done(null, false, { message: "Incorrect email or password" });
                         }
 
                         return done(null, customer);
@@ -109,7 +132,7 @@ export class BasicAuthManager extends ServiceManager
         {
             try
             {
-                const customer: ICustomer = await this.service.getCustomerById({ customer_id });
+                const customer: ICustomer = await this.service.fetchById({ customer_id });
                 done(null, customer);
             }
             catch (error)
@@ -119,12 +142,24 @@ export class BasicAuthManager extends ServiceManager
         });
     }
 
+    /**
+     * Disconnects the Basic Auth Manager by removing the Local strategy from Passport.
+     *
+     * @returns {Promise<void>} A promise that resolves when the disconnection is complete
+     */
     public gracefulStop(): Promise<void>
     {
-        return Promise.resolve();
+        return new Promise((resolve) =>
+        {
+            passport.unuse("local");
+            resolve();
+        });
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

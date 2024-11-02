@@ -1,18 +1,52 @@
 import { CustomError } from "./CustomError";
 import pino from "pino";
 import { createLogger } from "../utils/logger/Log";
+import { constants as HttpStatuses } from "http2";
 
 const logger: pino.Logger = createLogger(module);
 
 export class TokenError extends CustomError
 {
+    /**
+     * Error code for token not found errors.
+     */
     public static TOKEN_NOT_FOUND: string = "TOKEN_NOT_FOUND";
+
+    /**
+     * Error code for token not provided errors.
+     */
     public static TOKEN_NOT_PROVIDED: string = "TOKEN_NOT_PROVIDED";
+
+    /**
+     * Error code for invalid token errors.
+     */
     public static TOKEN_INVALID: string = "TOKEN_INVALID";
+
+    /**
+     * Error code for expired token errors.
+     */
     public static TOKEN_EXPIRED: string = "TOKEN_EXPIRED";
+
+    /**
+     * Error code for wrong auth ID errors.
+     */
     public static TOKEN_WRONG_AUTH_ID: string = "TOKEN_WRONG_AUTH_ID";
+
+    /**
+     * Error code for token not updateable errors.
+     */
     public static TOKEN_NOT_UPDATEABLE: string = "TOKEN_NOT_UPDATEABLE";
 
+    /**
+     * Error code for token generation failed errors.
+     */
+    public static TOKEN_GENERATION_FAILED: string = "TOKEN_GENERATION_FAILED";
+
+    /**
+     * Constructs a new instance of the TokenError class.
+     * @param code - The error code.
+     * @param message - The error message.
+     */
     constructor(code: string, message: string)
     {
         super("TokenError");
@@ -21,32 +55,28 @@ export class TokenError extends CustomError
         this.status = this.getStatus();
     }
 
+    /**
+     * Gets the HTTP status code based on the error code.
+     * @returns The HTTP status code
+     */
     private getStatus(): number
     {
-        let retStatus: number = 400;
+        const statusMap: Record<string, number> = {
+            [TokenError.TOKEN_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
+            [TokenError.TOKEN_NOT_PROVIDED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
+            [TokenError.TOKEN_INVALID]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
+            [TokenError.TOKEN_EXPIRED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
+            [TokenError.TOKEN_WRONG_AUTH_ID]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
+            [TokenError.TOKEN_NOT_UPDATEABLE]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+        };
 
-        switch (this.code)
+        const retStatus: number = statusMap[this.code];
+
+        if (!retStatus)
         {
-            case TokenError.TOKEN_NOT_FOUND:
-                retStatus = 404;
-                break;
-            case TokenError.TOKEN_NOT_PROVIDED:
-                retStatus = 401;
-                break;
-            case TokenError.TOKEN_INVALID:
-                retStatus = 401;
-                break;
-            case TokenError.TOKEN_EXPIRED:
-                retStatus = 401;
-                break;
-            case TokenError.TOKEN_WRONG_AUTH_ID:
-                retStatus = 400;
-                break;
-            case TokenError.TOKEN_NOT_UPDATEABLE:
-                retStatus = 400;
-                break;
-            default:
-                logger.warn(`Unknown error status cods ${this.code}`);
+            logger.warn(`Unknown error status code ${this.code}`);
+
+            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
         }
 
         return retStatus;

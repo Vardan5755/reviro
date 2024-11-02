@@ -1,6 +1,7 @@
 import { CustomError } from "./CustomError";
 import pino from "pino";
 import { createLogger } from "../utils/logger/Log";
+import { constants as HttpStatuses } from "http2";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -44,21 +45,19 @@ export class ServerError extends CustomError
      */
     private getStatus(): number
     {
-        let retStatus: number = 400;
+        const statusMap: Record<string, number> = {
+            [ServerError.INTERNAL]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [ServerError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
+            [ServerError.REQUEST_TIMEOUT]: HttpStatuses.HTTP_STATUS_GATEWAY_TIMEOUT
+        };
 
-        switch (this.code)
+        const retStatus: number = statusMap[this.code];
+
+        if (!retStatus)
         {
-            case ServerError.INTERNAL:
-                retStatus = 500;
-                break;
-            case ServerError.NOT_FOUND:
-                retStatus = 404;
-                break;
-            case ServerError.REQUEST_TIMEOUT:
-                retStatus = 504;
-                break;
-            default:
-                logger.warn(`Unknown error status cods ${this.code}`);
+            logger.warn(`Unknown error status code ${this.code}`);
+
+            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
         }
 
         return retStatus;

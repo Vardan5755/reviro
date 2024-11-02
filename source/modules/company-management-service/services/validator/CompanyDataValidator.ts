@@ -9,7 +9,7 @@ export class CompanyDataValidator
     /**
      * Schema for validating the request body of creating a company.
      */
-    private static createCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         name: joi.string().max(255).required(),
         website: joi.string().uri().max(255).required(),
@@ -19,21 +19,21 @@ export class CompanyDataValidator
     /**
      * Schema for validating the request body of deleting a company by id.
      */
-    private static deleteCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  company by id.
      */
-    private static getCompanyByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of updating a company.
      */
-    private static updateCompanyRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
         name: joi.string().max(255),
         payment_method_id: joi.string(),
@@ -69,9 +69,9 @@ export class CompanyDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateCompanyRequestBody(data: {}): ValidationResult
+    public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.createCompanyRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.createRequestBodySchema);
     }
 
     /**
@@ -80,9 +80,9 @@ export class CompanyDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateDeleteCompanyRequestBody(data: {}): ValidationResult
+    public static validateDeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.deleteCompanyRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.deleteRequestBodySchema);
     }
 
     /**
@@ -91,9 +91,9 @@ export class CompanyDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetCompanyByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.getCompanyByIdRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
@@ -103,9 +103,9 @@ export class CompanyDataValidator
      * @returns The validation result.
      */
 
-    public static validateUpdateCompanyRequestBody(data: {}): ValidationResult
+    public static validateUpdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.updateCompanyRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.updateRequestBodySchema);
     }
 
     /**

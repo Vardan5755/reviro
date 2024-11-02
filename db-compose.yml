@@ -4,7 +4,7 @@ services:
     container_name: postgres
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 1234
+      POSTGRES_PASSWORD: password
       POSTGRES_DB: reviro
       DB_HOST: localhost
       DB_PORT: 5432
@@ -33,7 +33,6 @@ services:
     networks:
       - reviro-network
     restart: always
-
 
   redis:
     image: redis:latest

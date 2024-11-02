@@ -1,7 +1,7 @@
 import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import User from "./User";
 import { v4 as uuidv4 } from "uuid";
-import { Location } from "./Location"; // Use default export for Location if you're importing it as Location.
+import { Location } from "./Location";
 
 /**
  * Model representing a Review.
@@ -23,7 +23,7 @@ export class Review extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         location_id!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.TEXT("long"), allowNull: false })
         comment!: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })

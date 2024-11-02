@@ -1,9 +1,12 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { AuthManagementController } from "../controllers/AuthManagementController";
-import passport from "passport";
-import { JWT } from "../../../utils/jwt/JWT";
+import {
+    AuthManagementController
+} from "../controllers/AuthManagementController";
+import { JWT } from "../authorization/verify/jwt/JWT";
 
 /**
  * Class representing the router for authentication-related endpoints.
@@ -62,7 +65,7 @@ export class AuthManagementRouter extends CustomRouter
     {
         this.route("/login")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(passport.authenticate("local", { session: false }), this.controller.loginHandler);
+            .post(this.controller.localLoginAuthenticationHandler, this.controller.localLoginHandler);
 
         this.route("/logout")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
@@ -70,24 +73,19 @@ export class AuthManagementRouter extends CustomRouter
 
         this.route("/google")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(passport.authenticate("google", {
-                scope: [
-                    "profile",
-                    "email"
-                ]
-            }));
+            .get(this.controller.ssoLoginAuthenticationHandler);
 
         this.route("/google/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(passport.authenticate("google"), this.controller.googleSSOCallback);
+            .get(this.controller.ssoLoginAuthenticationHandler, this.controller.googleSSOCallbackHandler);
 
         this.route("/user/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getUserProfile);
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.verifyJwtToken)
+            .get(this.controller.userProfileHandler);
 
         this.route("/customer/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getCustomerProfile);
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.verifyJwtToken)
+            .get(this.controller.customerProfileHandler);
     }
 }
 

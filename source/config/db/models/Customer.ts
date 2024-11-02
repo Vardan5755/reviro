@@ -2,6 +2,8 @@ import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } f
 import { v4 as uuidv4 } from "uuid";
 import { Company } from "./Company";
 import { Billing } from "./Billing";
+import Group from "./Group";
+import Role from "./Role";
 
 /**
  * Model representing a Customer.
@@ -69,4 +71,10 @@ export default class Customer extends Model
 
     @HasMany(() => Billing)
         billings!: Billing[];
+
+    @HasMany(() => Group)
+        groups!: Group[];
+
+    @HasMany(() => Role)
+        roles!: Role[];
 }

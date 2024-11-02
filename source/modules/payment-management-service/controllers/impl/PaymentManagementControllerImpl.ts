@@ -1,0 +1,278 @@
+import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
+import pino from "pino";
+import { createLogger } from "../../../../utils/logger/Log";
+import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
+import { HttpError } from "../../../../errors/HttpError";
+import { PaymentManagementServiceImpl } from "../../services/impl/PaymentManagementServiceImpl";
+import { IStripeEntity } from "../../services/io/IStripe";
+import { PaymentManagementService } from "../../services/PaymentManagementService";
+import { PaymentManagementController } from "../PaymentManagementController";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Controller class for handling payment-related operations.
+ * This class provides methods to create, delete, retrieve, and assign payments.
+ */
+export class PaymentManagementControllerImpl implements PaymentManagementController
+{
+    private static instance: PaymentManagementController;
+
+    private service: PaymentManagementService;
+
+    /**
+     * Constructs a new PaymentManagementController instance.
+     *
+     * @param service - The PaymentManagementService instance to use for payment operations.
+     * @param enforce - A function to enforce the Singleton pattern.
+     * @throws Error if instantiated directly.
+     */
+    constructor(service: PaymentManagementService, enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new Error("Error: Instantiation failed: Use PaymentManagementController.getInstance() instead of new.");
+        }
+
+        this.service = service;
+    }
+
+    /**
+     * Returns the singleton instance of PaymentManagementController.
+     *
+     * @returns The singleton instance of PaymentManagementController.
+     */
+    public static getInstance(): PaymentManagementController
+    {
+        if (!PaymentManagementControllerImpl.instance)
+        {
+            PaymentManagementControllerImpl.instance = new PaymentManagementControllerImpl(PaymentManagementServiceImpl.getInstance(), Enforce);
+        }
+
+        return PaymentManagementControllerImpl.instance;
+    }
+
+    /**
+     * Create Stripe Customer requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: IStripeEntity;
+
+        try
+        {
+            customer = await this.service.createStripeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeSubscription: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription: IStripeEntity;
+
+        try
+        {
+            subscription = await this.service.createStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe subscription with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Cancel Subscription requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public cancelStripeSubscription: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let subscription: IStripeEntity;
+
+        try
+        {
+            subscription = await this.service.cancelStripeSubscription(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to cancel stripe subscription with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Create charge stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public chargeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let chargeCustomer: IStripeEntity;
+
+        try
+        {
+            chargeCustomer = await this.service.chargeCustomer(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create stripe charge customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Add Payment Method.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public addPaymentMethod: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let paymentMethod: IStripeEntity;
+
+        try
+        {
+            paymentMethod = await this.service.addPaymentMethod({
+                stripe_id: req.body.stripe_id,
+                card_data: req.body.card_data,
+                company_id: req.body.company_id
+            });
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, paymentMethod, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * get Stripe customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public getStripeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: IStripeEntity;
+
+        try
+        {
+            customer = await this.service.getStripeCustomer(req.params);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe customer with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        if (!customer)
+        {
+            this.handleNotFound(res, req.params.id);
+        }
+
+        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Handles the webhook from the payment service.
+     * @param req
+     * @param res
+     * @param next
+     */
+    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        try
+        {
+            await this.service.handleWebhook({ body: req.body, signature: req.headers["stripe-signature"] });
+        }
+        catch (error)
+        {
+            logger.error(error.message);
+            next(error);
+
+            return;
+        }
+    };
+
+    /**
+     * Handles the service response.
+     *
+     * @param res - The response object.
+     * @param outcome - The outcome of the service operation.
+     * @param status - The HTTP status code to set.
+     */
+    private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    {
+        new ServiceResponse(res)
+            .setStatus(status)
+            .setOutcome(outcome)
+            .send();
+    };
+
+    /**
+     * Handles the case when a payment is not found.
+     *
+     * @param res - The response object.
+     * @param id - The ID of the payment.
+     */
+    private handleNotFound(res: Response, id?: string): void
+    {
+        const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Payment with id ${id} not found`);
+        new ServiceResponse(res, false)
+            .setStatus(HttpStatuses.HTTP_STATUS_NOT_FOUND)
+            .setOutcome(httpError)
+            .send();
+    }
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

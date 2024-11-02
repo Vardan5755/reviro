@@ -1,9 +1,9 @@
-import { HttpError } from "../errors/HttpError";
+import { HttpError } from "../../errors/HttpError";
 import { NextFunction, Request, Response } from "express";
-import Config from "../config/system-config/Config";
-import { ServerError } from "../errors/ServerError";
-import { CustomError } from "../errors/CustomError";
-import { ErrorInfo } from "../errors/io/ErrorInfo";
+import Config from "../../config/system-config/Config";
+import { ServerError } from "../../errors/ServerError";
+import { CustomError } from "../../errors/CustomError";
+import { ErrorInfo } from "../../errors/io/ErrorInfo";
 
 /**
  * Middleware to handle 404 errors.

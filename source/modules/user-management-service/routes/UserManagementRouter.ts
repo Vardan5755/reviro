@@ -1,8 +1,21 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { UserManagementController } from "../controllers/UserManagementController";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import {
+    UserManagementControllerImpl
+} from "../controllers/impl/UserManagementControllerImpl";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../../utils/jwt/JWT";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import {
+    UserPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    UserManagementController
+} from "../controllers/UserManagementController";
 
 /**
  * Class representing the router for user-related endpoints.
@@ -12,7 +25,7 @@ export class UserManagementRouter extends CustomRouter
 {
     /**
      * The singleton instance of `UserManagementRouter`.
-     * */
+     */
     private static instance: UserManagementRouter;
 
     /**
@@ -47,7 +60,7 @@ export class UserManagementRouter extends CustomRouter
     {
         if (!UserManagementRouter.instance)
         {
-            UserManagementRouter.instance = new UserManagementRouter(UserManagementController.getInstance(), Enforce);
+            UserManagementRouter.instance = new UserManagementRouter(UserManagementControllerImpl.getInstance(), Enforce);
         }
 
         return UserManagementRouter.instance;
@@ -61,17 +74,21 @@ export class UserManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getUsersHandler);
+            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(this.controller.createUserHandler);
+            .post(authorize(UserPermissions.CREATE_USER), this.controller.createHandler);
+
+        this.route("/profile")
+            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .post(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchUserProfileHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.getUserByIdHandler)
-            .put(this.controller.updateUserHandler)
-            .delete(this.controller.deleteUserHandler);
+            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchByIdHandler)
+            .put(authorize(UserPermissions.UPDATE_USER, UserPermissions.UPDATE_USER_SELF), this.controller.updateHandler)
+            .delete(authorize(UserPermissions.DELETE_USER), this.controller.deleteHandler);
     }
 }
 

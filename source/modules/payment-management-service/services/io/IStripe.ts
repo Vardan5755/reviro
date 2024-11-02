@@ -12,14 +12,6 @@ export interface IProduct extends IStripeEntity
 
 }
 
-// export interface ISubscription extends IStripeEntity
-// {
-//     plan: {
-//         amount: string;
-//     };
-//     currency: string;
-// }
-
 export interface ICharge extends IStripeEntity
 {
     amount: string;
