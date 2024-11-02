@@ -1,4 +1,6 @@
 import { ICompany } from "../../../company-management-service/services/io/ICompany";
+import { IGroup } from "../../../authentication-management-service/authorization/authorize/io/IGroup";
+import { IRole } from "../../../authentication-management-service/authorization/authorize/io/IRole";
 
 export interface ICustomer
 {
@@ -17,6 +19,8 @@ export interface ICustomer
     responsible_sales_agent: string;
     business_goals: string;
     lead_id: string;
+    groups?: IGroup[];
+    roles?: IRole[];
     created_at: number;
     updated_at: number;
 }

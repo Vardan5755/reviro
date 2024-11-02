@@ -1,8 +1,11 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { ReviewManagementController } from "../controllers/ReviewManagementController";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import { ReviewManagementControllerImpl } from "../controllers/impl/ReviewManagementControllerImpl";
+import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../../utils/jwt/JWT";
+import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { ReviewPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import { ReviewManagementController } from "../controllers/ReviewManagementController";
 
 /**
  * Class representing the router for review-related endpoints.
@@ -47,7 +50,7 @@ export class ReviewManagementRouter extends CustomRouter
     {
         if (!ReviewManagementRouter.instance)
         {
-            ReviewManagementRouter.instance = new ReviewManagementRouter(ReviewManagementController.getInstance(), Enforce);
+            ReviewManagementRouter.instance = new ReviewManagementRouter(ReviewManagementControllerImpl.getInstance(), Enforce);
         }
 
         return ReviewManagementRouter.instance;
@@ -61,21 +64,21 @@ export class ReviewManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getReviewHandler);
+            .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(this.controller.createReviewHandler);
+            .post(authorize(ReviewPermissions.CREATE_REVIEW), this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.getReviewByIdHandler)
-            .put(this.controller.updateReviewHandler)
-            .delete(this.controller.deleteReviewHandler);
+            .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT), this.controller.fetchByIdHandler)
+            .put(authorize(ReviewPermissions.UPDATE_REVIEW, ReviewPermissions.UPDATE_REVIEW_SELF), this.controller.updateHandler)
+            .delete(authorize(ReviewPermissions.DELETE_REVIEW), this.controller.deleteHandler);
 
         this.route("/places/sync")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(this.controller.syncPlaceDetailsHandler);
+            .post(authorize(ReviewPermissions.SYNC_REVIEWS), this.controller.syncPlaceDetailsHandler);
     }
 }
 

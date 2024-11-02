@@ -13,6 +13,8 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
 import { Review } from "./Review";
+import Role from "./Role";
+import Group from "./Group";
 
 /**
  * Model representing a User.
@@ -57,4 +59,10 @@ export default class User extends Model
 
     @HasMany(() => Review)
         reviews!: Review[];
+
+    @HasMany(() => Group)
+        groups!: Group[];
+
+    @HasMany(() => Role)
+        roles!: Role[];
 }

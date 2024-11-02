@@ -1,0 +1,87 @@
+/**
+ * The permissions for the user.
+ */
+export const enum UserPermissions
+{
+    CREATE_USER = "create:user",
+    READ_USER = "read:user",
+    READ_USER_STRICT = "read:user:strict",
+    READ_USER_SELF = "read:user:self",
+    UPDATE_USER = "update:user",
+    UPDATE_USER_SELF = "update:user:self",
+    DELETE_USER = "delete:user",
+    IMPERSONATE_USER = "impersonate:user"
+}
+
+/**
+ * The permissions for the customer.
+ */
+export const enum CustomerPermissions
+{
+    CREATE_CUSTOMER = "create:customer",
+    ONBOARD_CUSTOMER = "onboard:customer",
+    READ_CUSTOMER = "read:customer",
+    UPDATE_CUSTOMER = "update:customer",
+    DELETE_CUSTOMER = "delete:customer",
+    READ_CUSTOMER_SELF = "read:customer:self",
+    UPDATE_CUSTOMER_SELF = "update:customer:self",
+    READ_CUSTOMER_STRICT = "read:customer:strict",
+    IMPERSONATE_CUSTOMER = "impersonate:customer"
+}
+
+/**
+ * The permissions for the company.
+ */
+export const enum CompanyPermissions
+{
+    CREATE_COMPANY = "create:company",
+    READ_COMPANY = "read:company",
+    UPDATE_COMPANY = "update:company",
+    DELETE_COMPANY = "delete:company",
+    READ_COMPANY_SELF = "read:company:self",
+    UPDATE_COMPANY_SELF = "update:company:self",
+    READ_COMPANY_STRICT = "read:company:strict",
+    IMPERSONATE_COMPANY = "impersonate:company"
+}
+
+/**
+ * The permissions for the location.
+ */
+export const enum LocationPermissions
+{
+    CREATE_LOCATION = "create:location",
+    READ_LOCATION = "read:location",
+    UPDATE_LOCATION = "update:location",
+    DELETE_LOCATION = "delete:location",
+    READ_LOCATION_SELF = "read:location:self",
+    UPDATE_LOCATION_SELF = "update:location:self",
+    READ_LOCATION_STRICT = "read:location:strict",
+    IMPERSONATE_LOCATION = "impersonate:location"
+}
+
+/**
+ * The permissions for the role.
+ */
+export const enum ReviewPermissions
+{
+    CREATE_REVIEW = "create:review",
+    READ_REVIEW = "read:review",
+    UPDATE_REVIEW = "update:review",
+    DELETE_REVIEW = "delete:review",
+    READ_REVIEW_SELF = "read:review:self",
+    UPDATE_REVIEW_SELF = "update:review:self",
+    READ_REVIEW_STRICT = "read:review:strict",
+    IMPERSONATE_REVIEW = "impersonate:review",
+    SYNC_REVIEWS = "sync:reviews"
+}
+
+export const enum PaymentPermissions
+{
+    CREATE_STRIPE_CUSTOMER = "create:stripe:customer",
+    CHARGE_STRIPE_CUSTOMER = "charge:customer",
+    CREATE_STRIPE_SUBSCRIPTION = "create:stripe:subscription",
+    CANCEL_STRIPE_SUBSCRIPTION = "cancel:stripe:subscription",
+    ADD_PAYMENT_METHOD = "add:payment:method",
+    READ_STRIPE_CUSTOMER = "read:customer",
+    READ_STRIPE_CUSTOMER_SELF = "read:customer:self"
+}

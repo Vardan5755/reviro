@@ -4,7 +4,7 @@
  */
 export abstract class CustomError extends Error
 {
-    public status;
+    public status: number;
     public code: string;
     public name: string;
     public message: string;
@@ -16,7 +16,7 @@ export abstract class CustomError extends Error
      * @param name - The name of the error.
      * @param data - Optional additional data associated with the error.
      */
-    public constructor(name: string, data?: {})
+    protected constructor(name: string, data?: {})
     {
         super();
 

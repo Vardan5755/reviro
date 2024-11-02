@@ -1,14 +1,8 @@
-import { TokenError } from "../../../errors/TokenError";
+import { TokenError } from "../../../../../../errors/TokenError";
 
-export interface JwtPayload
-{
-    id: string;
-    email: string;
-    expiresIn?: string;
-    iat?: number;
-    exp?: number;
-}
-
+/**
+ * Errors that can occur during JWT verification
+ */
 export const JWT_ERRORS: Record<string, JWTError> = {
     TokenExpiredError: {
         code: TokenError.TOKEN_EXPIRED,
@@ -24,6 +18,9 @@ export const JWT_ERRORS: Record<string, JWTError> = {
     }
 };
 
+/**
+ * The JWT error interface
+ */
 export interface JWTError
 {
     code: string;

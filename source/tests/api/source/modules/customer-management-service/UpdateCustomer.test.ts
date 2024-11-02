@@ -2,7 +2,7 @@ import request from "supertest";
 import { Credentials } from "../../../../config/api-tests/variables.config";
 import { faker } from "@faker-js/faker";
 import dotenv from "dotenv";
-import { JWT } from "../../../../../utils/jwt/JWT";
+import { JWT } from "../../../../../modules/authentication-management-service/authorization/verify/jwt/JWT";
 import { v4 as uuidv4 } from "uuid";
 import pino from "pino";
 import { createLogger } from "../../../../../utils/logger/Log";

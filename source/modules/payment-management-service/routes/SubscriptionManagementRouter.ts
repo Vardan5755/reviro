@@ -1,8 +1,9 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { SubscriptionManagementController } from "../controllers/SubscriptionManagementController";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import { SubscriptionManagementControllerImpl } from "../controllers/impl/SubscriptionManagementControllerImpl";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../../utils/jwt/JWT";
+import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
+import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import { SubscriptionManagementController } from "../controllers/SubscriptionManagementController";
 
 /**
  * Class representing the router for subscription-related endpoints.
@@ -47,7 +48,7 @@ export class SubscriptionManagementRouter extends CustomRouter
     {
         if (!SubscriptionManagementRouter.instance)
         {
-            SubscriptionManagementRouter.instance = new SubscriptionManagementRouter(SubscriptionManagementController.getInstance(), Enforce);
+            SubscriptionManagementRouter.instance = new SubscriptionManagementRouter(SubscriptionManagementControllerImpl.getInstance(), Enforce);
         }
 
         return SubscriptionManagementRouter.instance;
@@ -61,17 +62,17 @@ export class SubscriptionManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .get(this.controller.createSubscription);
+            .get(this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.getSubscriptionById)
-            .put(this.controller.updateSubscription)
-            .delete(this.controller.deleteSubscription);
+            .get(this.controller.fetchByIdHandler)
+            .put(this.controller.updateHandler)
+            .delete(this.controller.deleteHandler);
 
         this.route("/location/:id")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getSubscriptionByLocationId);
+            .get(this.controller.fetchByLocationId);
     }
 }
 

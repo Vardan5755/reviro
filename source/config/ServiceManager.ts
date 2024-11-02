@@ -40,7 +40,7 @@ export abstract class ServiceManager
         }
         catch (error)
         {
-            logger.error(`Failed to connect to ${this.constructor.name}: ${error}`);
+            logger.error(`Failed to connect to ${this.constructor.name}: ${error.message}`);
             process.exit(1);
         }
     }
@@ -60,7 +60,7 @@ export abstract class ServiceManager
         }
         catch (error)
         {
-            logger.error(`Failed to close ${this.constructor.name}:`, error);
+            logger.error(`Failed to close ${this.constructor.name}:`, error.message);
         }
     }
 }

@@ -189,6 +189,7 @@
     "eol-last": [
       "error",
       "always"
-    ]
+    ],
+    "no-unneeded-ternary": "error"
   }
 }

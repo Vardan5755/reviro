@@ -1,23 +1,47 @@
 import { ServiceManager } from "../../ServiceManager";
 import passport from "passport";
-import { Profile, Strategy as GoogleStrategy, VerifyCallback } from "passport-google-oauth20";
 import dotenv from "dotenv";
 
 import pino from "pino";
 import { createLogger } from "../../../utils/logger/Log";
-import Config from "../../system-config/Config";
-import { IAuthConfig } from "../../system-config/io/IAuthConfig";
-import { IUser } from "../../../modules/user-management-service/services/io/IUser";
-import { UserManagementService } from "../../../modules/user-management-service/services/UserManagementService";
+import { LoginTypes } from "../../../common/io/LoginTypes";
+import { AuthStrategy } from "./strategies/AuthStrategy";
+import {
+    CustomerManagementServiceImpl
+} from "../../../modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+import {
+    UserManagementServiceImpl
+} from "../../../modules/user-management-service/services/impl/UserManagementServiceImpl";
+import { UserAuthStrategy } from "./strategies/UserAuthStrategy";
+import { CustomerAuthStrategy } from "./strategies/CustomerAuthStrategy";
+import { VerifyCallback } from "jsonwebtoken";
+import { IAuthUserPayload } from "../io/IAuth";
+import {
+    LoggedInUser
+} from "../../../modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
 
 export class GoogleSSOManager extends ServiceManager
 {
+    /**
+     * The singleton instance of `GoogleSSOManager`.
+     * @private
+     */
     private static instance: GoogleSSOManager;
-    private service: UserManagementService;
 
+    /**
+     * The Google OAuth strategies.
+     * @private
+     */
+    private authStrategies: AuthStrategy[];
+
+    /**
+     * Constructs a new instance of the `GoogleSSOManager` class.
+     * @param enforce - A function to enforce the Singleton pattern.
+     * @throws Error if instantiated directly.
+     */
     constructor(enforce: () => void)
     {
         super();
@@ -27,7 +51,10 @@ export class GoogleSSOManager extends ServiceManager
             throw new Error("Error: Instantiation failed: Use GoogleSSOManager.getInstance() instead of new.");
         }
 
-        this.service = UserManagementService.getInstance();
+        this.authStrategies = [
+            UserAuthStrategy.getInstance(),
+            CustomerAuthStrategy.getInstance()
+        ];
     }
 
     /**
@@ -53,68 +80,54 @@ export class GoogleSSOManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        const authConfig: IAuthConfig = Config.getInstance().authConfig;
-        passport.use(new GoogleStrategy({
-            clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
-            clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl,
-            passReqToCallback: true
-        }, async (req, accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) =>
+        return await new Promise((resolve, reject) =>
         {
-            try
-            {
-                let user: IUser | null = await this.service.getUserByGoogleId({ google_id: profile.id });
+            this.authStrategies.forEach((strategy: AuthStrategy) => passport.use(strategy.getStrategyName(), strategy.getGoogleStrategy()));
 
-                if (!user)
-                {
-                    const email: string = profile.emails?.[0].value || "";
-                    const existingUser: IUser = await this.service.getUserByEmail({ email });
+            passport.serializeUser((user: IAuthUserPayload, done: VerifyCallback) => done(null, user));
 
-                    if (existingUser)
-                    {
-                        return done(null, false, { message: `Email ${email} is already associated with another account.` });
-                    }
+            passport.deserializeUser(async (user: IAuthUserPayload, done: VerifyCallback) => await this.deserializeUser(user, done));
 
-                    user = await this.service.createUser({
-                        google_id: profile.id,
-                        email: email,
-                        first_name: profile.name.givenName,
-                        last_name: profile.name.familyName,
-                        profile_picture: profile.photos?.[0].value
-                    });
-                }
-
-                done(null, user);
-            }
-            catch (error)
-            {
-                logger.error("Error during Google authentication:", error.message);
-                done(error);
-            }
-        }));
-
-        passport.serializeUser((user: IUser, done) =>
-        {
-            done(null, user.user_id);
-        });
-
-        passport.deserializeUser(async (id: string, done) =>
-        {
-            try
-            {
-                const user: IUser = await this.service.getUserById({ id });
-                done(null, user);
-            }
-            catch (error)
-            {
-                done(error, null);
-            }
+            resolve();
         });
     }
 
+    /**
+     * Disconnects the Google SSO Manager by removing the Google OAuth strategy from Passport.
+     * This method removes the Google OAuth 2.0 strategy from Passport.
+     *
+     * @returns {Promise<void>} A promise that resolves when the disconnection is complete.
+     */
     public gracefulStop(): Promise<void>
     {
-        return Promise.resolve();
+        return new Promise((resolve) =>
+        {
+            this.authStrategies.forEach((strategy: AuthStrategy) =>
+            {
+                passport.unuse(strategy.getStrategyName());
+            });
+
+            resolve();
+        });
+    }
+
+    private async deserializeUser(user: IAuthUserPayload, done: (err: any, user?: any) => void)
+    {
+        try
+        {
+            const { id, login_type } = user;
+            const entity: LoggedInUser =
+                login_type === LoginTypes.USER_LOGIN
+                    ? await UserManagementServiceImpl.getInstance().fetchById({ id })
+                    : await CustomerManagementServiceImpl.getInstance().fetchById(id);
+
+            done(null, entity);
+        }
+        catch (error)
+        {
+            logger.error("Error during deserialization:", error);
+            done(error, null);
+        }
     }
 }
 

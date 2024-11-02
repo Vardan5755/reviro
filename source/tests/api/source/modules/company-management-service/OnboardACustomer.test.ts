@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 import { Credentials } from "../../../../config/api-tests/variables.config";
 import { v4 as uuidv4 } from "uuid";
 import { faker } from "@faker-js/faker";
-import { JWT } from "../../../../../utils/jwt/JWT";
+import { JWT } from "../../../../../modules/authentication-management-service/authorization/verify/jwt/JWT";
 import pino from "pino";
 import { createLogger } from "../../../../../utils/logger/Log";
 

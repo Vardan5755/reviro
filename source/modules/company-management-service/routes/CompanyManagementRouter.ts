@@ -1,8 +1,11 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { CompanyManagementController } from "../controllers/CompanyManagementController";
-import { supportedHttpMethods } from "../../../middleware/CommonMiddleware";
+import { CompanyManagementControllerImpl } from "../controllers/impl/CompanyManagementControllerImpl";
+import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../../utils/jwt/JWT";
+import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { CompanyPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import { CompanyManagementController } from "../controllers/CompanyManagementController";
 
 /**
  * Class representing the router for company-related endpoints.
@@ -47,7 +50,7 @@ export class CompanyManagementRouter extends CustomRouter
     {
         if (!CompanyManagementRouter.instance)
         {
-            CompanyManagementRouter.instance = new CompanyManagementRouter(CompanyManagementController.getInstance(), Enforce);
+            CompanyManagementRouter.instance = new CompanyManagementRouter(CompanyManagementControllerImpl.getInstance(), Enforce);
         }
 
         return CompanyManagementRouter.instance;
@@ -61,17 +64,17 @@ export class CompanyManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.getCompanyHandler);
+            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(this.controller.createCompanyHandler);
+            .post(authorize(CompanyPermissions.CREATE_COMPANY), this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.getCompanyByIdHandler)
-            .put(this.controller.updateCompanyHandler)
-            .delete(this.controller.deleteCompanyHandler);
+            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT), this.controller.fetchByIdHandler)
+            .put(authorize(CompanyPermissions.UPDATE_COMPANY, CompanyPermissions.UPDATE_COMPANY_SELF), this.controller.updateHandler)
+            .delete(authorize(CompanyPermissions.DELETE_COMPANY), this.controller.deleteHandler);
     }
 }
 

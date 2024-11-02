@@ -3,15 +3,29 @@ import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
-import { UserManagementService } from "../../user-management-service/services/UserManagementService";
-import { IUser } from "../../user-management-service/services/io/IUser";
 import { CustomError } from "../../../errors/CustomError";
-import { JWT } from "../../../utils/jwt/JWT";
-import { CustomerManagementService } from "../../customer-management-service/services/CustomerManagementService";
-import { ICustomer } from "../../customer-management-service/services/io/ICustomer";
-import { JwtPayload } from "jsonwebtoken";
+import { JWT } from "../authorization/verify/jwt/JWT";
+import {
+    ICustomer
+} from "../../customer-management-service/services/io/ICustomer";
 import { HttpError } from "../../../errors/HttpError";
 import Config from "../../../config/system-config/Config";
+import {
+    IVerifiedRequest
+} from "../authorization/authorize/io/IVerifiedRequest";
+import { AuthProperties } from "./io/AuthProperties";
+import passport from "passport";
+import { ValidationResult } from "joi";
+import { LoginDataValidator } from "./validator/LoginDataValidator";
+import { ValidationError } from "../../../errors/ValidationError";
+import {
+    UserAuthStrategy
+} from "../../../config/auth/sso/strategies/UserAuthStrategy";
+import { LoginTypes } from "../../../common/io/LoginTypes";
+import {
+    CustomerAuthStrategy
+} from "../../../config/auth/sso/strategies/CustomerAuthStrategy";
+import { IAuthUserPayload } from "../../../config/auth/io/IAuth";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -22,26 +36,19 @@ const logger: pino.Logger = createLogger(module);
 export class AuthManagementController
 {
     private static instance: AuthManagementController;
-    private userService: UserManagementService;
-    private customerService: CustomerManagementService;
 
     /**
      * Constructs a new AuthManagementController instance.
      *
-     * @param userService - The UserManagementService instance to use for user operations.
-     * @param customerService - The CustomerManagementService instance to use for customer operations.
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    constructor(userService: UserManagementService, customerService: CustomerManagementService, enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
             throw new Error("Error: Instantiation failed: Use AuthManagementController.getInstance() instead of new.");
         }
-
-        this.userService = userService;
-        this.customerService = customerService;
     }
 
     /**
@@ -53,11 +60,53 @@ export class AuthManagementController
     {
         if (!AuthManagementController.instance)
         {
-            AuthManagementController.instance = new AuthManagementController(UserManagementService.getInstance(), CustomerManagementService.getInstance(), Enforce);
+            AuthManagementController.instance = new AuthManagementController(Enforce);
         }
 
         return AuthManagementController.instance;
     }
+
+    /**
+     * Handles the login authentication request.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public localLoginAuthenticationHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
+    {
+        passport.authenticate("local", { session: false })(req, res, next);
+    };
+
+    /**
+     * Handles the login authentication request.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public ssoLoginAuthenticationHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
+    {
+        const validation: ValidationResult = LoginDataValidator.validateSSOLoginRequestBody(req.body);
+
+        if (validation.error)
+        {
+            return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+        }
+
+        const strategyName: string =
+            validation.value.login_type === LoginTypes.USER_LOGIN
+                ? UserAuthStrategy.getInstance().getStrategyName()
+                : CustomerAuthStrategy.getInstance().getStrategyName();
+
+        passport.authenticate(strategyName, {
+            session: false,
+            scope: [
+                "profile",
+                "email"
+            ]
+        })(req, res, next);
+    };
 
     /**
      * Handles the login request.
@@ -66,111 +115,95 @@ export class AuthManagementController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public loginHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        const customer = req.user as ICustomer;
-
-        const token: string = "Bearer " + JWT.generateJWT({
-            id: customer.customer_id,
-            email: customer.email
-        });
-
-        res.cookie("access_token", token);
-        res.redirect("/api/v1/auth/customer/profile");
-    };
-
-    public logoutHandler = async (req: Request, res: Response): Promise<void> =>
-    {
-        res.clearCookie("access_token");
-        res.redirect("/api/v1/auth/login");
-    };
-
-    /**
-     * Handles Google SSO callback and generates a JWT on success
-     */
-    public googleSSOCallback = async (req: Request, res: Response): Promise<void> =>
-    {
-        const user = req.user as IUser;
-
-        const token: string = "Bearer " + JWT.generateJWT({
-            id: user.user_id,
-            email: user.email
-        });
-
-        res.cookie("access_token", token);
-        res.redirect("/api/v1/auth/user/profile");
-    };
-
-    /**
-     * Handle fetching of the user's profile based on JWT authentication
-     */
-    public getUserProfile = async (req: Request, res: Response) =>
+    public localLoginHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {
-            const userId: string = (<JwtPayload>req.user).id;
+            const customer = req.user as ICustomer;
 
-            const user: IUser = await this.userService.getUserById({ id: userId });
+            const jwt: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, { subject: customer.customer_id });
 
-            if (!user)
-            {
-                this.handleFailResponse(res, new HttpError(HttpError.NOT_FOUND, "User not found"), HttpStatuses.HTTP_STATUS_NOT_FOUND);
-
-                return;
-            }
-
-            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, {
+                httpOnly: true,
+                maxAge: 60 * 60 * 1000
+            });
+            res.redirect(AuthProperties.CUSTOMER_PROTECTED_ROUTE);
         }
         catch (error)
         {
-            logger.error("Error fetching user profile:", error.message);
-
-            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+            next(error);
         }
     };
 
-    /**
-     * Handle fetching of the user's profile based on JWT authentication
-     */
-    public getCustomerProfile = async (req: Request, res: Response) =>
+    public logoutHandler = async (req: IVerifiedRequest, res: Response): Promise<void> =>
     {
-        try
-        {
-            const customerId: string = (<JwtPayload>req.user).id;
-
-            const customer: ICustomer = await this.customerService.getCustomerById({ id: customerId });
-
-            if (!customer)
-            {
-                this.handleFailResponse(res, new HttpError(HttpError.NOT_FOUND, "Customer not found"), HttpStatuses.HTTP_STATUS_NOT_FOUND);
-
-                return;
-            }
-
-            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
-        }
-        catch (error)
-        {
-            logger.error("Error fetching customer profile:", error.message);
-
-            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
-        }
+        res.clearCookie(AuthProperties.ACCESS_TOKEN);
+        res.redirect(AuthProperties.LOGIN_ROUTE);
     };
 
     /**
-     * Handles the success service response.
-     *
+     * Handles Google SSO callback and generates a JWT on successful authentication.
+     * @param req - The request object.
      * @param res - The response object.
-     * @param outcome - The outcome of the service operation.
-     * @param status - The HTTP status code to set.
+     * @param next - The next middleware function.
      */
-    // @ts-ignore
-    private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public googleSSOCallbackHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        try
+        {
+            const user = req.user as IAuthUserPayload;
+
+            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
+
+            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, {
+                httpOnly: true,
+                maxAge: 60 * 60 * 1000
+            });
+
+            res.redirect(user.login_type === LoginTypes.USER_LOGIN ? AuthProperties.USER_PROTECTED_ROUTE : AuthProperties.CUSTOMER_PROTECTED_ROUTE);
+        }
+        catch (error)
+        {
+            next(error);
+        }
+    };
+
+    /**
+     * Handle fetching of the user's profile based on JWT authentication
+     * @param req - The request object.
+     * @param res - The response object.
+     */
+    public userProfileHandler: (req: IVerifiedRequest, res: Response) => Promise<void> = async (req: IVerifiedRequest, res: Response) =>
+    {
+        try
+        {
+            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+        }
+        catch (error)
+        {
+            logger.error("Error redirecting to user profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
+    };
+
+    /**
+     * Handle fetching of the user's profile based on JWT authentication
+     * @param req - The request object.
+     * @param res - The response object.
+     */
+    public customerProfileHandler: (req: Request, res: Response) => Promise<void> = async (req: Request, res: Response) =>
+    {
+        try
+        {
+            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+        }
+        catch (error)
+        {
+            logger.error("Error redirecting to customer profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
     };
 
     /**

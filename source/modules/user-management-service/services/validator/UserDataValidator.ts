@@ -1,5 +1,7 @@
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
+import { LocationDataValidator } from "../../../location-management-service/services/validator/LocationDataValidator";
+import { ReviewDataValidator } from "../../../review-management-service/services/validator/ReviewDataValidator";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -9,7 +11,7 @@ export class UserDataValidator
     /**
      * Schema for validating the request body of creating a user.
      */
-    private static createUserRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         google_id: joi.string().max(255).required(),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
@@ -28,21 +30,21 @@ export class UserDataValidator
     /**
      * Schema for validating the request body of deleting a user by id.
      */
-    private static deleteUserRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of get  user by id.
      */
-    private static getUserByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required()
     });
 
     /**
      * Schema for validating the request body of updating a user.
      */
-    private static updateUserRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required(),
         google_id: joi.string().max(255),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
@@ -70,6 +72,10 @@ export class UserDataValidator
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(255).required(),
+        locations: joi.array().items(LocationDataValidator.outputSchema),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema),
+        roles: joi.array().items(joi.string().max(255)),
+        groups: joi.array().items(joi.string().max(255)),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -85,9 +91,9 @@ export class UserDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateUserRequestBody(data: {}): ValidationResult
+    public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.createUserRequestBodySchema);
+        return setupValidator(data, UserDataValidator.createRequestBodySchema);
     }
 
     /**
@@ -96,7 +102,7 @@ export class UserDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetUserByEmailRequestBody(data: {}): ValidationResult
+    public static validateFetchUserByEmailRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, UserDataValidator.getUserByEmailRequestBodySchema);
     }
@@ -107,7 +113,7 @@ export class UserDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetUserByGoogleIdRequestBody(data: {}): ValidationResult
+    public static validateFetchUserByGoogleIdRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, UserDataValidator.getUserByGoogleIdRequestBodySchema);
     }
@@ -118,9 +124,9 @@ export class UserDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateDeleteUserRequestBody(data: {}): ValidationResult
+    public static validateDeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.deleteUserRequestBodySchema);
+        return setupValidator(data, UserDataValidator.deleteRequestBodySchema);
     }
 
     /**
@@ -129,9 +135,9 @@ export class UserDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetUserByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.getUserByIdRequestBodySchema);
+        return setupValidator(data, UserDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
@@ -141,9 +147,9 @@ export class UserDataValidator
      * @returns The validation result.
      */
 
-    public static validateUpdateUserRequestBody(data: {}): ValidationResult
+    public static validateUpdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.updateUserRequestBodySchema);
+        return setupValidator(data, UserDataValidator.updateRequestBodySchema);
     }
 
     /**

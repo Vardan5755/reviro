@@ -8,7 +8,7 @@ import Config from "../system-config/Config";
 import { IStripeConfig } from "../system-config/io/IStripeConfig";
 
 const logger: pino.Logger = createLogger(module);
-//
+
 dotenv.config();
 
 /**
@@ -17,9 +17,23 @@ dotenv.config();
  */
 export class StripeManager extends ServiceManager
 {
+    /**
+     * The single instance of the StripeManager class.
+     * @private
+     */
     private static instance: StripeManager;
-    private stripeClient: Stripe;
 
+    /**
+     * The Stripe client instance.
+     * @private
+     */
+    private _stripeClient: Stripe;
+
+    /**
+     * Constructs a new StripeManager instance.
+     * @param enforce - A function to enforce the Singleton pattern.
+     * @throws Error if instantiated directly.
+     */
     constructor(enforce: () => void)
     {
         super();
@@ -51,7 +65,7 @@ export class StripeManager extends ServiceManager
     public async connect(): Promise<void>
     {
         const stripeConfig: IStripeConfig = Config.getInstance().stripeConfig;
-        this.stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY || stripeConfig.secretKey);
+        this._stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY || stripeConfig.secretKey);
         logger.info("Stripe connection initialized.");
     }
 
@@ -71,14 +85,14 @@ export class StripeManager extends ServiceManager
      * @returns The Stripe client instance.
      * @throws Will throw an error if the Stripe client is not initialized.
      */
-    public get getStripeClient(): Stripe
+    public get stripeClient(): Stripe
     {
-        if (!this.stripeClient)
+        if (!this._stripeClient)
         {
             throw new ServerError(ServerError.INTERNAL, "Stripe instance not initialized.");
         }
 
-        return this.stripeClient;
+        return this._stripeClient;
     }
 }
 

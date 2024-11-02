@@ -9,7 +9,7 @@ export class ReviewDataValidator
     /**
      * Schema for validating the request body of creating a review.
      */
-    private static createReviewRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         comment: joi.string().required(),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
@@ -30,14 +30,14 @@ export class ReviewDataValidator
     /**
      * Schema for validating the request body of deleting a review by id.
      */
-    private static deleteReviewRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
     /**
      * Schema for validating the request body of get  review by id.
      */
-    private static getReviewByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
     });
 
@@ -58,7 +58,7 @@ export class ReviewDataValidator
     /**
      * Schema for validating the request body of updating a review.
      */
-    private static updateReviewRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         comment: joi.string(),
         is_paid: joi.string().max(255),
@@ -68,7 +68,7 @@ export class ReviewDataValidator
     /**
      * Schema for validating the output of a review.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         review_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
@@ -86,7 +86,7 @@ export class ReviewDataValidator
     /**
      * Schema for validating the request body of bulk inserting reviews
      */
-    private static bulkInsertReviewRequestBodySchema: ArraySchema = joi.array().items(ReviewDataValidator.createReviewRequestBodySchema);
+    private static bulkInsertReviewRequestBodySchema: ArraySchema = joi.array().items(ReviewDataValidator.createRequestBodySchema);
 
     /**
      * Validates the request body for creating a review.
@@ -94,9 +94,9 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateReviewRequestBody(data: {}): ValidationResult
+    public static validatecreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, ReviewDataValidator.createReviewRequestBodySchema);
+        return setupValidator(data, ReviewDataValidator.createRequestBodySchema);
     }
 
     /**
@@ -127,9 +127,9 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateDeleteReviewRequestBody(data: {}): ValidationResult
+    public static validatedeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, ReviewDataValidator.deleteReviewRequestBodySchema);
+        return setupValidator(data, ReviewDataValidator.deleteRequestBodySchema);
     }
 
     /**
@@ -138,9 +138,9 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGetReviewByIdRequestBody(data: {}): ValidationResult
+    public static validatefetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, ReviewDataValidator.getReviewByIdRequestBodySchema);
+        return setupValidator(data, ReviewDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
@@ -172,9 +172,9 @@ export class ReviewDataValidator
      * @returns The validation result.
      */
 
-    public static validateUpdateReviewRequestBody(data: {}): ValidationResult
+    public static validateupdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, ReviewDataValidator.updateReviewRequestBodySchema);
+        return setupValidator(data, ReviewDataValidator.updateRequestBodySchema);
     }
 
     /**
