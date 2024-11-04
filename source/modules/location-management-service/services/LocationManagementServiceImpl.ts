@@ -4,7 +4,7 @@ import { ValidationError } from "../../../errors/ValidationError";
 import { ServerError } from "../../../errors/ServerError";
 import { ILocation } from "./io/ILocation";
 import { Location } from "../../../config/db/models/Location";
-import { ValidationTypes } from "./io/ResponseTypes";
+import { ValidationTypes } from "../../../common/io/ResponseTypes";
 import { LocationManagementService } from "./LocationManagementService";
 
 /**
@@ -20,7 +20,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @param enforce - Function to enforce Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
-    private constructor(enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {

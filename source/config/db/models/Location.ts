@@ -50,10 +50,18 @@ export class Location extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         stripe_subscription_id!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         updated_at!: number;
 
     @BelongsTo(() => Company)

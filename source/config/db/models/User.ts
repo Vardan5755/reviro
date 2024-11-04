@@ -48,10 +48,18 @@ export default class User extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         profile_picture!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         updated_at!: number;
 
     @BelongsTo(() => Location)

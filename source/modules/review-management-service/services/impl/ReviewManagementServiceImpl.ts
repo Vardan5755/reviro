@@ -44,7 +44,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @param enforce - Function to enforce Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
-    private constructor(enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {

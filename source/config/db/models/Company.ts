@@ -42,10 +42,18 @@ export class Company extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         nature_of_business!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         updated_at!: number;
 
     @BelongsTo(() => Customer)

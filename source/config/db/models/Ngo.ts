@@ -1,0 +1,45 @@
+import {
+    Column,
+    DataType,
+    Default,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
+import { v4 as uuidv4 } from "uuid";
+
+/**
+ * Model representing a Ngo.
+ * Each ngo is associated with a user, location, and company.
+ */
+@Table({ tableName: "ngos", timestamps: false })
+export class Ngo extends Model
+{
+    @PrimaryKey
+    @Default(uuidv4)
+    @Column({ type: DataType.STRING, allowNull: false })
+        ngo_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        user_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        company_id!: string;
+
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
+        created_at!: number;
+
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
+        updated_at!: number;
+}
