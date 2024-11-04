@@ -3,7 +3,6 @@ import {
     Column,
     DataType,
     Default,
-    ForeignKey,
     HasMany,
     Model,
     PrimaryKey,
@@ -13,7 +12,6 @@ import { v4 as uuidv4 } from "uuid";
 import Group from "./Group";
 import User from "./User";
 import Permission from "./Permission";
-import Customer from "./Customer";
 
 /**
  * Model representing a Role.
@@ -27,15 +25,12 @@ export default class Role extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         role_id!: string;
 
-    @ForeignKey(() => User)
     @Column({ type: DataType.STRING, allowNull: true })
         user_id!: string;
 
-    @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: true })
         customer_id!: string;
 
-    @ForeignKey(() => Group)
     @Column({ type: DataType.STRING, allowNull: false })
         group_id!: string;
 

@@ -1,4 +1,5 @@
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -7,6 +8,7 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
+import { Location } from "./Location";
 
 /**
  * Model representing a Ngo.
@@ -42,4 +44,7 @@ export class Ngo extends Model
         defaultValue: () => Date.now()
     })
         updated_at!: number;
+
+    @BelongsTo(() => Location)
+        location!: Location;
 }

@@ -14,7 +14,7 @@ module.exports = {
         await queryInterface.bulkInsert("users", [
             {
                 user_id: uuidv4(),
-                google_id: "1234567890",
+                google_id: "110920876854973748947",
                 location_id: locationRows[0].location_id,
                 first_name: "John",
                 last_name: "Doe",
@@ -25,7 +25,7 @@ module.exports = {
             },
             {
                 user_id: uuidv4(),
-                google_id: "2221234567890",
+                google_id: "108059019103779694176",
                 location_id: locationRows[0].location_id,
                 first_name: "Jane",
                 last_name: "Doe",

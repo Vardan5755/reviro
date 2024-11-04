@@ -1,5 +1,6 @@
 import { Service } from "../../../common/service/Service";
 import { ILocation } from "./io/ILocation";
+import { FindOptions } from "sequelize";
 
 export interface LocationManagementService extends Service
 {
@@ -9,7 +10,5 @@ export interface LocationManagementService extends Service
 
     fetchById(params: {}): Promise<ILocation>;
 
-    fetchAll(): Promise<ILocation[]>;
-
-    fetchSpecifiedFields(...attributes: string[]): Promise<Array<Partial<ILocation>>>;
+    fetchAll(options?: FindOptions): Promise<ILocation[]>;
 }

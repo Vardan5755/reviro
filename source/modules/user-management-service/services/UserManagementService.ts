@@ -10,7 +10,7 @@ export interface UserManagementService extends Service
 
     fetchById(params: {}, options?: FindOptions): Promise<IUser>;
 
-    fetchAll(): Promise<IUser[]>;
+    fetchAll(options?: FindOptions): Promise<IUser[]>;
 
     fetchByEmail(params: {}, shouldThrow?: boolean): Promise<IUser>;
 

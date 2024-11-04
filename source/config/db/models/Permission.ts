@@ -1,4 +1,12 @@
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Role from "./Role";
 import Group from "./Group";
@@ -15,11 +23,9 @@ export default class Permission extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         permission_id!: string;
 
-    @ForeignKey(() => Group)
     @Column({ type: DataType.STRING, allowNull: false })
         group_id!: string;
 
-    @ForeignKey(() => Role)
     @Column({ type: DataType.STRING, allowNull: false })
         role_id!: string;
 
@@ -32,10 +38,18 @@ export default class Permission extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         description!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         updated_at!: number;
 
     @BelongsTo(() => Group)

@@ -7,23 +7,31 @@ import { Review } from "../../../../config/db/models/Review";
 import {
     ILocation
 } from "../../../location-management-service/services/io/ILocation";
-import {
-    LocationManagementServiceImpl
-} from "../../../location-management-service/services/LocationManagementServiceImpl";
 import pino from "pino";
 import { createLogger } from "../../../../utils/logger/Log";
 import { PlaceDetailsResponse } from "@googlemaps/google-maps-services-js";
-import { IUser } from "../../../user-management-service/services/io/IUser";
 import {
     GooglePlacesManager
 } from "../../../../config/google-places/GooglePlacesManager";
 import { ReviewConstants } from "../io/ReviewConstants";
 import Config from "../../../../config/system-config/Config";
-import { Place } from "@googlemaps/google-maps-services-js/src/common";
+import {
+    Place,
+    PlaceReview
+} from "@googlemaps/google-maps-services-js/src/common";
+import { ReviewManagementService } from "../ReviewManagementService";
+import {
+    LocationManagementServiceImpl
+} from "../../../location-management-service/services/LocationManagementServiceImpl";
+import crypto from "crypto";
 import {
     UserManagementServiceImpl
 } from "../../../user-management-service/services/impl/UserManagementServiceImpl";
-import { ReviewManagementService } from "../ReviewManagementService";
+import {
+    UserConstants
+} from "../../../user-management-service/services/io/UserConstants";
+import { FindOptions } from "sequelize";
+import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -77,7 +85,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async create(body: {}): Promise<IReview>
     {
-        const validation: ValidationResult = ReviewDataValidator.validatecreateRequestBody(body);
+        const validation: ValidationResult = ReviewDataValidator.validateCreateRequestBody(body);
 
         if (validation.error)
         {
@@ -126,14 +134,14 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to bulk insert review with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        const reviewList: Review[] = [];
+        const reviewList: IReview[] = [];
 
         for (let review of reviews)
         {
             reviewList.push(review.get({ plain: true }));
         }
 
-        return <IReview[]> this.validateOutput(reviewList);
+        return <IReview[]> this.validateOutput(reviewList, ValidationTypes.ALL);
     };
 
     /**
@@ -146,7 +154,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async delete(body: {}): Promise<{ id: string; deleteCount: number }>
     {
-        const validation: ValidationResult = ReviewDataValidator.validatedeleteRequestBody(body);
+        const validation: ValidationResult = ReviewDataValidator.validateDeleteRequestBody(body);
 
         if (validation.error)
         {
@@ -182,7 +190,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async update(body: {}): Promise<IReview>
     {
-        const validation: ValidationResult = ReviewDataValidator.validateupdateRequestBody(body);
+        const validation: ValidationResult = ReviewDataValidator.validateUpdateRequestBody(body);
 
         if (validation.error)
         {
@@ -228,7 +236,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async fetchById(body: {}): Promise<IReview>
     {
-        const validation: ValidationResult = ReviewDataValidator.validatefetchByIdRequestBody(body);
+        const validation: ValidationResult = ReviewDataValidator.validateFetchByIdRequestBody(body);
 
         if (validation.error)
         {
@@ -260,27 +268,27 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @returns An array of all reviews.
      * @throws ServerError if review retrieval fails.
      */
-    public async fetchAll(): Promise<IReview[]>
+    public async fetchAll(options: FindOptions = {}): Promise<IReview[]>
     {
         let reviews: Review[];
 
         try
         {
-            reviews = await Review.findAll();
+            reviews = await Review.findAll(options);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all Reviews with error:  ${error.message}`);
         }
 
-        const reviewList: Review[] = [];
+        const reviewList: IReview[] = [];
 
         for (let review of reviews)
         {
             reviewList.push(review.get({ plain: true }));
         }
 
-        return <Array<IReview>> this.validateOutput(reviewList);
+        return <Array<IReview>> this.validateOutput(reviewList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -293,39 +301,61 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     {
         try
         {
-            const locations: Partial<ILocation>[] = await this.getLocations();
-            const uniquePlaces: IUniquePlaces[] = this.getUniquePlaces(locations);
+            const [
+                locations,
+                users,
+                existingHashes
+            ] = await Promise.all([
+                LocationManagementServiceImpl.getInstance().fetchAll({
+                    attributes: [
+                        ReviewConstants.PLACE_ID,
+                        ReviewConstants.LOCATION_ID
+                    ]
+                }),
+                UserManagementServiceImpl.getInstance().fetchAll({
+                    attributes: [
+                        UserConstants.USER_ID,
+                        UserConstants.GOOGLE_ID
+                    ]
+                }),
+                this.fetchAll({
+                    attributes: [ReviewConstants.REVIEW_HASH]
+                })
+            ]);
 
-            const fetchReviewsList: Promise<IReview[]>[] = uniquePlaces.map(async ({
-                placeId,
-                locationId
-            }: IUniquePlaces): Promise<IReview[]> => await this.fetchAndProcessReviews(placeId, locationId));
+            const usersMap = new Map(users.map(user => [
+                user.google_id,
+                user.user_id
+            ]));
+            const existingReviewHashes = new Set(existingHashes.map(review => review.review_hash));
 
-            const reviewsList: IReview[][] = await Promise.all(fetchReviewsList);
-            const reviews: IReview[] = reviewsList.flat();
+            const uniquePlaces = this.getUniquePlaces(locations);
 
-            return this.bulkInsertReviews(<Array<IReview>> this.validateOutput(reviews));
+            const reviewsList = await Promise.all(
+                uniquePlaces.map(({ placeId, locationId }) =>
+                    this.fetchAndProcessReviews(usersMap, placeId, locationId)
+                )
+            );
+
+            const newReviews = reviewsList
+                .flat()
+                .filter(review => !existingReviewHashes.has(review.review_hash));
+
+            return this.bulkInsertReviews(newReviews);
         }
         catch (error)
         {
-            logger.error("Error syncing place details:", error.message);
-            throw new ServerError(ServerError.INTERNAL, `Failed to sync place details. ${error.message}`);
+            const errorMessage = `Failed to sync place details. ${error.message}`;
+            logger.error(errorMessage);
+            throw new ServerError(ServerError.INTERNAL, errorMessage);
         }
-    }
-
-    /**
-     * Fetch locations with specified attributes.
-     */
-    private async getLocations(): Promise<Partial<ILocation>[]>
-    {
-        return LocationManagementServiceImpl.getInstance().fetchSpecifiedFields(
-            ReviewConstants.PLACE_ID,
-            ReviewConstants.LOCATION_ID
-        );
     }
 
     /**
      * Extracts unique places with placeId and locationId from locations.
+     *
+     * @param locations
+     * @private
      */
     private getUniquePlaces(locations: Partial<ILocation>[]): IUniquePlaces[]
     {
@@ -347,24 +377,32 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
     /**
      * Fetch and process reviews for a specific place and location.
+     *
+     * @param users
+     * @param placeId
+     * @param locationId
+     * @private
      */
-    private async fetchAndProcessReviews(placeId: string, locationId: string): Promise<IReview[]>
+    private async fetchAndProcessReviews(users: Map<string, string>, placeId: string, locationId: string): Promise<IReview[]>
     {
         const response: PlaceDetailsResponse = await this.fetchPlaceDetails(placeId);
-        const placeDetails: Partial<Place> = response.data.result;
+        const placeDetails: Partial<Place> = response?.data?.result;
 
-        if (!placeDetails.reviews)
+        if (!placeDetails?.reviews)
         {
             logger.info(`No reviews found for place_id: ${placeId}`);
 
             return [];
         }
 
-        return await this.processReviews(placeDetails.reviews, locationId);
+        return await this.processReviews(placeDetails.reviews, users, locationId);
     }
 
     /**
      * Fetch place details from Google Places API.
+     *
+     * @param placeId
+     * @private
      */
     private async fetchPlaceDetails(placeId: string): Promise<PlaceDetailsResponse>
     {
@@ -380,42 +418,57 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to fetch place details for place_id: ${placeId}. ${error.message}`);
+            logger.error(`Failed to fetch place details for place_id: ${placeId}. ${error.message}`);
         }
     }
 
     /**
      * Process and validate reviews, fetch user information, and prepare for database insertion.
+     *
+     * @param reviews - The reviews to process.
+     * @param users - The users to process.
+     * @param location_id - The location ID.
+     * @private
      */
-    private async processReviews(reviews: any[], locationId: string): Promise<IReview[]>
+    private async processReviews(reviews: PlaceReview[], users: Map<string, string>, location_id: string): Promise<IReview[]>
     {
-        const reviewsList: IReview[] = [];
-        const errors: string[] = [];
+        const {
+            errors,
+            value
+        } = ReviewDataValidator.validateGoogleReviewsRequestBody(reviews);
 
-        for (const review of reviews)
+        if (errors)
         {
-            const validationResult: ValidationResult = ReviewDataValidator.validateGoogleReviewsRequestBody(review);
+            logger.error(`Failed to validate google reviews. ${errors.join(", ")}. Skipping reviews.`);
 
-            if (validationResult.error)
+            return [];
+        }
+
+        const reviewsList: IReview[] = [];
+
+        for (const review of value)
+        {
+            const { author_name, author_url, time, text } = review;
+            const googleId: string = this.extractGoogleId(author_url);
+            const user_id: string = users.get(googleId);
+            const review_hash: string = this.generateReviewHash(review);
+
+            if (!user_id)
             {
-                errors.push(validationResult.error.message);
+                logger.error(`User with google_id: ${googleId} not found. Skipping review.`);
                 continue;
             }
 
-            const googleId: string = this.extractGoogleId(validationResult.value.author_url);
-            const user: IUser = await this.fetchUserByGoogleId(googleId);
-
             reviewsList.push({
-                user_id: user.user_id,
-                location_id: locationId,
-                comment: review.text,
+                user_id,
+                author_url,
+                author_name,
+                time,
+                review_hash,
+                location_id,
+                text,
                 is_paid: false
             });
-        }
-
-        if (errors.length > 0)
-        {
-            throw new ValidationError(ValidationError.INPUT, errors.join(", "));
         }
 
         return reviewsList;
@@ -423,34 +476,26 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
     /**
      * Extract Google ID from author URL.
+     *
+     * @param authorUrl
+     * @private
      */
     private extractGoogleId(authorUrl: string): string
     {
-        return authorUrl.split(ReviewConstants.SEPARATOR).at(-2) as string;
+        return authorUrl.split(ReviewConstants.SEPARATOR).at(-2).trim();
     }
 
     /**
-     * Fetch a user by Google ID.
+     * Generates a hash for a review.
+     *
+     * @param review - The review to hash.
+     * @private
      */
-    private async fetchUserByGoogleId(googleId: string): Promise<IUser>
+    private generateReviewHash(review: IReview): string
     {
-        let user: IUser;
+        const data = `${review.author_name}-${review.author_url}-${review.time}-${review.text}`;
 
-        try
-        {
-            user = await UserManagementServiceImpl.getInstance().fetchByGoogleId(googleId);
-        }
-        catch (error)
-        {
-            throw error;
-        }
-
-        if (!user)
-        {
-            throw new ServerError(ServerError.NOT_FOUND, `User with google id ${googleId} does not exist`);
-        }
-
-        return user;
+        return crypto.createHash(ReviewConstants.SHA_256).update(data).digest(ReviewConstants.HEX);
     }
 
     /**
@@ -458,21 +503,18 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param review
+     * @param review - The review to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(review: IReview | IReview[]): IReview | IReview[]
+    public validateOutput(review: IReview | IReview[], type: ValidationTypes = ValidationTypes.SINGLE): IReview | IReview[]
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+            [ValidationTypes.SINGLE]: ReviewDataValidator.outputValidate,
+            [ValidationTypes.ALL]: ReviewDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: ReviewDataValidator.outputAttributesValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(review):
-                outputValidation = ReviewDataValidator.outputArrayValidate(<Array<IReview>>review);
-                break;
-            default:
-                outputValidation = ReviewDataValidator.outputValidate(review);
-                break;
-        }
+        let outputValidation: ValidationResult = validationMethods[type](review);
 
         if (outputValidation.error)
         {

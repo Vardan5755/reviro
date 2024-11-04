@@ -15,6 +15,7 @@ import { Company } from "./Company";
 import User from "./User";
 import { Review } from "./Review";
 import { Subscription } from "./Subscription";
+import { Ngo } from "./Ngo";
 
 /**
  * Model representing a Location.
@@ -72,6 +73,9 @@ export class Location extends Model
 
     @HasMany(() => Review)
         reviews!: Review[];
+
+    @HasMany(() => Ngo)
+        ngos!: Ngo[];
 
     @HasOne(() => Subscription)
         subscription!: Subscription;

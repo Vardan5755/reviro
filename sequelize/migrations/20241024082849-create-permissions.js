@@ -12,21 +12,11 @@ module.exports = {
             },
             group_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "groups",
-                    key: "group_id"
-                },
-                onDelete: "CASCADE"
+                allowNull: false
             },
             role_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "roles",
-                    key: "role_id"
-                },
-                onDelete: "CASCADE"
+                allowNull: false
             },
             name: {
                 type: Sequelize.STRING,

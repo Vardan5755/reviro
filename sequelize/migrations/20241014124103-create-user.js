@@ -17,13 +17,7 @@ module.exports = {
             },
             location_id: {
                 type: Sequelize.STRING,
-                allowNull: true,
-                references: {
-                    model: "locations",
-                    key: "location_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
+                allowNull: true
             },
             first_name: {
                 type: Sequelize.STRING,

@@ -3,7 +3,11 @@ export interface IReview
     review_id?: string;
     location_id: string;
     user_id: string;
-    comment: string;
+    review_hash: string;
+    text?: string;
+    author_name: string;
+    author_url: string;
+    time: number;
     is_paid: boolean;
     updated_at?: number;
     created_at?: number;

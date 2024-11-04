@@ -3,7 +3,6 @@ import {
     Column,
     DataType,
     Default,
-    ForeignKey,
     HasMany,
     Index,
     Model,
@@ -32,7 +31,6 @@ export default class User extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         google_id!: string;
 
-    @ForeignKey(() => Location)
     @Column({ type: DataType.STRING, allowNull: true })
         location_id!: string;
 

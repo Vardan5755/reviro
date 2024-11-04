@@ -3,7 +3,6 @@ import {
     Column,
     DataType,
     Default,
-    ForeignKey,
     HasMany,
     Model,
     PrimaryKey,
@@ -17,7 +16,7 @@ import Customer from "./Customer";
 
 /**
  * Model representing a Group.
- * Each group is associated with a User and has a unique ID, name, description, and timestamps.
+ * Each group can have multiple roles and permissions.
  */
 @Table({ tableName: "groups", timestamps: false })
 export default class Group extends Model
@@ -27,11 +26,9 @@ export default class Group extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         group_id!: string;
 
-    @ForeignKey(() => User)
     @Column({ type: DataType.STRING, allowNull: true })
         user_id!: string;
 
-    @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: true })
         customer_id!: string;
 

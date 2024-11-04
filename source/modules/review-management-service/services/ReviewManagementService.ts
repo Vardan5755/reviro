@@ -1,5 +1,6 @@
 import { Service } from "../../../common/service/Service";
 import { IReview } from "./io/IReview";
+import { FindOptions } from "sequelize";
 
 export interface ReviewManagementService extends Service
 {
@@ -9,7 +10,7 @@ export interface ReviewManagementService extends Service
 
     fetchById(params: {}): Promise<IReview>;
 
-    fetchAll(): Promise<IReview[]>;
+    fetchAll(options?: FindOptions): Promise<IReview[]>;
 
     syncPlaceDetails(): Promise<IReview[]>;
 }

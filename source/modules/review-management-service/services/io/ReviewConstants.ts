@@ -3,5 +3,8 @@ export enum ReviewConstants
     PLACE_ID = "place_id",
     LOCATION_ID = "location_id",
     REVIEWS = "reviews",
-    SEPARATOR = "-"
+    SEPARATOR = "/",
+    SHA_256 = "sha256",
+    HEX = "hex",
+    REVIEW_HASH = "review_hash"
 }

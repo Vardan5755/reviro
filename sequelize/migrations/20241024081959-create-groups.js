@@ -12,23 +12,11 @@ module.exports = {
             },
             user_id: {
                 type: Sequelize.STRING,
-                allowNull: true,
-                references: {
-                    model: "users",
-                    key: "user_id"
-                },
-                onDelete: "CASCADE",
-                onUpdate: "CASCADE"
+                allowNull: true
             },
             customer_id: {
                 type: Sequelize.STRING,
-                allowNull: true,
-                references: {
-                    model: "customers",
-                    key: "customer_id"
-                },
-                onDelete: "CASCADE",
-                onUpdate: "CASCADE"
+                allowNull: true
             },
             name: {
                 type: Sequelize.STRING,

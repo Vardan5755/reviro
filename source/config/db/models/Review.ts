@@ -1,4 +1,13 @@
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    Index,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import User from "./User";
 import { v4 as uuidv4 } from "uuid";
 import { Location } from "./Location";
@@ -15,24 +24,40 @@ export class Review extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         review_id!: string;
 
-    @ForeignKey(() => User)
     @Column({ type: DataType.STRING, allowNull: false })
         user_id!: string;
 
-    @ForeignKey(() => Location)
     @Column({ type: DataType.STRING, allowNull: false })
         location_id!: string;
 
     @Column({ type: DataType.TEXT("long"), allowNull: false })
-        comment!: string;
+        text!: string;
+
+    @Index("review_hash_index")
+    @Column({ type: DataType.STRING, allowNull: false })
+        review_hash!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        author_name!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        author_url!: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
         is_paid!: boolean;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         updated_at!: number;
 
     @BelongsTo(() => User)

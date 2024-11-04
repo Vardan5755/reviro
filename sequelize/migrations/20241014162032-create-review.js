@@ -12,27 +12,28 @@ module.exports = {
             },
             user_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "users",
-                    key: "user_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
+                allowNull: false
             },
             location_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
-                references: {
-                    model: "locations",
-                    key: "location_id"
-                },
-                onUpdate: "CASCADE",
-                onDelete: "CASCADE"
+                allowNull: false
             },
-            comment: {
+            text: {
                 type: Sequelize.TEXT,
                 allowNull: false
+            },
+            review_hash: {
+                type: Sequelize.STRING,
+                unique: true,
+                allowNull: false
+            },
+            author_name: {
+                type: Sequelize.STRING,
+                allowNull: true
+            },
+            author_url: {
+                type: Sequelize.STRING,
+                allowNull: true
             },
             is_paid: {
                 type: Sequelize.BOOLEAN,

@@ -1,7 +1,11 @@
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
-import { LocationDataValidator } from "../../../location-management-service/services/validator/LocationDataValidator";
-import { ReviewDataValidator } from "../../../review-management-service/services/validator/ReviewDataValidator";
+import {
+    LocationDataValidator
+} from "../../../location-management-service/services/validator/LocationDataValidator";
+import {
+    ReviewDataValidator
+} from "../../../review-management-service/services/validator/ReviewDataValidator";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -13,7 +17,10 @@ export class UserDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         google_id: joi.string().max(255).required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow("").allow(null),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
@@ -65,9 +72,15 @@ export class UserDataValidator
      * Schema for validating the output of a user.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        user_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
         google_id: joi.string().max(255).required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).allow("").allow(null),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
@@ -79,11 +92,40 @@ export class UserDataValidator
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
+    /**
+     * Schema for validating the output of a user attributes.
+     */
+    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        user_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow(null).allow(""),
+        google_id: joi.string().max(255).allow(null).allow(""),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
+        first_name: joi.string().max(255).allow(null).allow(""),
+        last_name: joi.string().max(255).allow(null).allow(""),
+        email: joi.string().email().allow(null).allow(""),
+        profile_picture: joi.string().max(255).allow(null).allow(""),
+        locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
+        roles: joi.array().items(joi.string().max(255)).allow(null),
+        groups: joi.array().items(joi.string().max(255)).allow(null),
+        created_at: joi.number().allow(null).allow(""),
+        updated_at: joi.number().allow(null).allow("")
+    });
 
     /**
      * Schema for validating the output of a bulk user.
      */
     private static outputUserSchema: ArraySchema = joi.array().items(UserDataValidator.outputSchema);
+
+    /**
+     * Schema for validating the output of all user attributes.
+     */
+    private static outputUserAttributesSchema: ArraySchema = joi.array().items(UserDataValidator.outputAttributesSchema);
 
     /**
      * Validates the request body for creating a user.
@@ -172,5 +214,16 @@ export class UserDataValidator
     public static outputArrayValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, UserDataValidator.outputUserSchema);
+    }
+
+    /**
+     * Validates the output of list of users with specified attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, UserDataValidator.outputUserAttributesSchema);
     }
 }

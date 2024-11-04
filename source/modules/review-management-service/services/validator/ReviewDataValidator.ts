@@ -1,5 +1,11 @@
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, {
+    ArraySchema,
+    ObjectSchema,
+    ValidationErrorItem,
+    ValidationResult
+} from "joi";
 import { setupValidator } from "../../../../utils/validator/setupValidator";
+import { IReview } from "../io/IReview";
 
 /**
  * Class for validating review data using Joi schemas.
@@ -10,19 +16,28 @@ export class ReviewDataValidator
      * Schema for validating the request body of creating a review.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        comment: joi.string().required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        user_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        author_name: joi.string().allow("").allow(null),
+        author_url: joi.string().allow("").allow(null),
+        review_hash: joi.string().required(),
+        text: joi.string().required(),
         is_paid: joi.boolean().required()
     });
 
     /**
      * Schema for validating the request body of Google a reviews.
      */
-    private static getGoogleReviewsRequestBody: ObjectSchema = joi.object().keys({
+    private static getGoogleReviewRequestBody: ObjectSchema = joi.object().keys({
         author_name: joi.string().max(255).required(),
         author_url: joi.string().max(255).required(),
-        text: joi.string().required(),
+        text: joi.string().allow("").allow(null).required(),
         time: joi.number().required(),
         rating: joi.number()
     });
@@ -42,25 +57,11 @@ export class ReviewDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  review by id.
-     */
-    private static getReviewByCustomerIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
-    });
-
-    /**
-     * Schema for validating the request body of get  review by id.
-     */
-    private static getReviewByPlaceIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required()
-    });
-
-    /**
      * Schema for validating the request body of updating a review.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        comment: joi.string(),
+        text: joi.string(),
         is_paid: joi.string().max(255),
         user_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
     });
@@ -69,19 +70,61 @@ export class ReviewDataValidator
      * Schema for validating the output of a review.
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
-        review_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        comment: joi.string().required(),
+        review_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        user_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        author_name: joi.string().required(),
+        author_url: joi.string().required(),
+        text: joi.string().required(),
+        review_hash: joi.string().required(),
         is_paid: joi.boolean().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
 
     /**
+     * Schema for validating the output of all review attributes.
+     */
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        review_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
+        user_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
+        author_name: joi.string().allow("").allow(null),
+        author_url: joi.string().allow("").allow(null),
+        text: joi.string().allow("").allow(null),
+        review_hash: joi.string().allow("").allow(null),
+        is_paid: joi.boolean().allow("").allow(null),
+        created_at: joi.number().allow("").allow(null),
+        updated_at: joi.number().allow("").allow(null)
+    });
+
+    /**
      * Schema for validating the output of a bulk review.
      */
     private static outputReviewSchema: ArraySchema = joi.array().items(ReviewDataValidator.outputSchema);
+
+    /**
+     * Schema for validating the output of all review attributes.
+     */
+    private static outputReviewAttributesSchema: ArraySchema = joi.array().items(ReviewDataValidator.outputAttributesSchema);
 
     /**
      * Schema for validating the request body of bulk inserting reviews
@@ -94,7 +137,7 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validatecreateRequestBody(data: {}): ValidationResult
+    public static validateCreateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.createRequestBodySchema);
     }
@@ -105,9 +148,35 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGoogleReviewsRequestBody(data: {}): ValidationResult
+    public static validateGoogleReviewsRequestBody(data: {}[]): {
+        value: IReview[];
+        errors: ValidationErrorItem[] | null;
+    }
     {
-        return setupValidator(data, ReviewDataValidator.getGoogleReviewsRequestBody);
+        const errors: ValidationErrorItem[] = [];
+
+        const validatedData = data
+            .map((item: {}) =>
+            {
+                const {
+                    error,
+                    value
+                } = setupValidator(item, ReviewDataValidator.getGoogleReviewRequestBody);
+
+                if (error)
+                {
+                    errors.push(...error.details);
+
+                    return null;
+                }
+
+                return value;
+            }).filter(Boolean);
+
+        return {
+            value: validatedData,
+            errors: errors.length ? errors : null
+        };
     }
 
     /**
@@ -127,7 +196,7 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validatedeleteRequestBody(data: {}): ValidationResult
+    public static validateDeleteRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.deleteRequestBodySchema);
     }
@@ -138,31 +207,9 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validatefetchByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.fetchByIdRequestBodySchema);
-    }
-
-    /**
-     * Validates the output after get customer by id.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateGetReviewByCustomerIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, ReviewDataValidator.getReviewByCustomerIdRequestBodySchema);
-    }
-
-    /**
-     * Validates the output after get by place id.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateGetReviewByPlaceIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, ReviewDataValidator.getReviewByPlaceIdRequestBodySchema);
     }
 
     /**
@@ -172,7 +219,7 @@ export class ReviewDataValidator
      * @returns The validation result.
      */
 
-    public static validateupdateRequestBody(data: {}): ValidationResult
+    public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.updateRequestBodySchema);
     }
@@ -197,5 +244,16 @@ export class ReviewDataValidator
     public static outputArrayValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.outputReviewSchema);
+    }
+
+    /**
+     * Validates the output of list of reviews with specified attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, ReviewDataValidator.outputReviewAttributesSchema);
     }
 }

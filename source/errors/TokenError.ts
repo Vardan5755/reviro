@@ -33,9 +33,9 @@ export class TokenError extends CustomError
     public static TOKEN_WRONG_AUTH_ID: string = "TOKEN_WRONG_AUTH_ID";
 
     /**
-     * Error code for token not updateable errors.
+     * Error code for token not updatable errors.
      */
-    public static TOKEN_NOT_UPDATEABLE: string = "TOKEN_NOT_UPDATEABLE";
+    public static TOKEN_NOT_UPDATABLE: string = "TOKEN_NOT_UPDATABLE";
 
     /**
      * Error code for token generation failed errors.
@@ -67,7 +67,7 @@ export class TokenError extends CustomError
             [TokenError.TOKEN_INVALID]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
             [TokenError.TOKEN_EXPIRED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
             [TokenError.TOKEN_WRONG_AUTH_ID]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
-            [TokenError.TOKEN_NOT_UPDATEABLE]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+            [TokenError.TOKEN_NOT_UPDATABLE]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
         };
 
         const retStatus: number = statusMap[this.code];

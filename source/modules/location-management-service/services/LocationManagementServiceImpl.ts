@@ -6,6 +6,7 @@ import { ILocation } from "./io/ILocation";
 import { Location } from "../../../config/db/models/Location";
 import { ValidationTypes } from "../../../common/io/ResponseTypes";
 import { LocationManagementService } from "./LocationManagementService";
+import { FindOptions } from "sequelize";
 
 /**
  * Service class for managing locations.
@@ -198,13 +199,13 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @returns An array of all locations with specified attributes.
      * @throws ServerError if location retrieval fails.
      */
-    public async fetchAll(): Promise<ILocation[]>
+    public async fetchAll(options: FindOptions = {}): Promise<ILocation[]>
     {
         let locations: Location[];
 
         try
         {
-            locations = await Location.findAll();
+            locations = await Location.findAll(options);
         }
         catch (error)
         {
@@ -218,43 +219,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             locationList.push(location.get({ plain: true }));
         }
 
-        return <Array<ILocation>> this.validateOutput(locationList, ValidationTypes.ALL);
-    };
-
-    /**
-     * Gets all locations with the specified attributes.
-     *
-     * @returns An array of all locations.
-     * @throws ServerError if location retrieval fails.
-     */
-    public async fetchSpecifiedFields(...attributes: string[]): Promise<Array<Partial<ILocation>>>
-    {
-        const validation: ValidationResult = LocationDataValidator.validateFetchAllSpecifiedAttributesRequestBody(attributes);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        let locations: Location[];
-
-        try
-        {
-            locations = await Location.findAll({ attributes: validation.value });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all Locations with error:  ${error.message}`);
-        }
-
-        const locationList: Location[] = [];
-
-        for (let location of locations)
-        {
-            locationList.push(location.get({ plain: true }));
-        }
-
-        return <Array<Partial<ILocation>>> this.validateOutput(locationList, ValidationTypes.ATTRIBUTES);
+        return <Array<ILocation>> this.validateOutput(locationList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

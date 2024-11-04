@@ -8,6 +8,7 @@ import { ServerError } from "../../../../errors/ServerError";
 import bcrypt from "bcrypt";
 import { FindOptions } from "sequelize";
 import { UserManagementService } from "../UserManagementService";
+import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 
 /**
  * Service class for managing users.
@@ -290,13 +291,13 @@ export class UserManagementServiceImpl implements UserManagementService
      * @returns An array of all users.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchAll(): Promise<IUser[]>
+    public async fetchAll(options: FindOptions = {}): Promise<IUser[]>
     {
         let users: User[];
 
         try
         {
-            users = await User.findAll();
+            users = await User.findAll(options);
         }
         catch (error)
         {
@@ -310,7 +311,7 @@ export class UserManagementServiceImpl implements UserManagementService
             userList.push(user.get({ plain: true }));
         }
 
-        return <Array<IUser>> this.validateOutput(userList);
+        return <Array<IUser>> this.validateOutput(userList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -318,21 +319,18 @@ export class UserManagementServiceImpl implements UserManagementService
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param user
+     * @param user - The user to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(user: IUser | IUser[]): IUser | IUser[]
+    public validateOutput(user: IUser | IUser[], type: ValidationTypes = ValidationTypes.SINGLE): IUser | IUser[]
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+            [ValidationTypes.SINGLE]: UserDataValidator.outputValidate,
+            [ValidationTypes.ALL]: UserDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: UserDataValidator.outputAttributesValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(user):
-                outputValidation = UserDataValidator.outputArrayValidate(<Array<IUser>>user);
-                break;
-            default:
-                outputValidation = UserDataValidator.outputValidate(user);
-                break;
-        }
+        let outputValidation: ValidationResult = validationMethods[type](user);
 
         if (outputValidation.error)
         {
