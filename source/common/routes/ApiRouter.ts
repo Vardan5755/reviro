@@ -1,14 +1,31 @@
 import { CustomRouter } from "../../utils/router/CustomRouter";
-import { CustomerManagementRouter } from "../../modules/customer-management-service/routes/CustomerManagementRouter";
-import { PaymentManagementRouter } from "../../modules/payment-management-service/routes/PaymentManagementRouter";
-import { AuthManagementRouter } from "../../modules/authentication-management-service/routes/AuthManagementRouter";
-import { CompanyManagementRouter } from "../../modules/company-management-service/routes/CompanyManagementRouter";
-import { LocationManagementRouter } from "../../modules/location-management-service/routes/LocationManagementRouter";
-import { ReviewManagementRouter } from "../../modules/review-management-service/routes/ReviewManagementRouter";
-import { UserManagementRouter } from "../../modules/user-management-service/routes/UserManagementRouter";
+import {
+    CustomerManagementRouter
+} from "../../modules/customer-management-service/routes/CustomerManagementRouter";
+import {
+    PaymentManagementRouter
+} from "../../modules/payment-management-service/routes/PaymentManagementRouter";
+import {
+    AuthManagementRouter
+} from "../../modules/authentication-management-service/routes/AuthManagementRouter";
+import {
+    CompanyManagementRouter
+} from "../../modules/company-management-service/routes/CompanyManagementRouter";
+import {
+    LocationManagementRouter
+} from "../../modules/location-management-service/routes/LocationManagementRouter";
+import {
+    ReviewManagementRouter
+} from "../../modules/review-management-service/routes/ReviewManagementRouter";
+import {
+    UserManagementRouter
+} from "../../modules/user-management-service/routes/UserManagementRouter";
 import {
     SubscriptionManagementRouter
 } from "../../modules/payment-management-service/routes/SubscriptionManagementRouter";
+import {
+    NgoManagementRouter
+} from "../../modules/ngo-management-service/routes/NgoManagementRouter";
 
 /**
  * Class representing the API router.
@@ -79,5 +96,13 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/subscription", SubscriptionManagementRouter.getInstance());
+
+        /**
+         * Use the `NgoManagementRouter` for handling `/ngo` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+
+        this.use("/ngo", NgoManagementRouter.getInstance());
     }
 }

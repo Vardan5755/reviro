@@ -4,9 +4,13 @@ import pino from "pino";
 import { createLogger } from "../../../../utils/logger/Log";
 import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
 import { HttpError } from "../../../../errors/HttpError";
-import { PaymentManagementServiceImpl } from "../../services/impl/PaymentManagementServiceImpl";
+import {
+    PaymentManagementServiceImpl
+} from "../../services/impl/PaymentManagementServiceImpl";
 import { IStripeEntity } from "../../services/io/IStripe";
-import { PaymentManagementService } from "../../services/PaymentManagementService";
+import {
+    PaymentManagementService
+} from "../../services/PaymentManagementService";
 import { PaymentManagementController } from "../PaymentManagementController";
 
 const logger: pino.Logger = createLogger(module);
@@ -210,6 +214,7 @@ export class PaymentManagementControllerImpl implements PaymentManagementControl
             return;
         }
 
+        // TODO: Handle the case when the customer is not found.
         if (!customer)
         {
             this.handleNotFound(res, req.params.id);
@@ -228,7 +233,10 @@ export class PaymentManagementControllerImpl implements PaymentManagementControl
     {
         try
         {
-            await this.service.handleWebhook({ body: req.body, signature: req.headers["stripe-signature"] });
+            await this.service.handleWebhook({
+                body: req.body,
+                signature: req.headers["stripe-signature"]
+            });
         }
         catch (error)
         {

@@ -1,10 +1,16 @@
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
-import { SubscriptionManagementServiceImpl } from "../../services/impl/SubscriptionManagementServiceImpl";
+import {
+    SubscriptionManagementServiceImpl
+} from "../../services/impl/SubscriptionManagementServiceImpl";
 import { ISubscription } from "../../services/io/ISubscription";
-import { SubscriptionManagementService } from "../../services/SubscriptionManagementService";
-import { SubscriptionManagementController } from "../SubscriptionManagementController";
+import {
+    SubscriptionManagementService
+} from "../../services/SubscriptionManagementService";
+import {
+    SubscriptionManagementController
+} from "../SubscriptionManagementController";
 
 /**
  * Controller class for handling subscription-related operations.
@@ -119,7 +125,7 @@ export class SubscriptionManagementControllerImpl implements SubscriptionManagem
 
         try
         {
-            deleteBody = await this.service.delete({ id: req.params.id });
+            deleteBody = await this.service.delete(req.params);
         }
         catch (error)
         {
@@ -144,7 +150,7 @@ export class SubscriptionManagementControllerImpl implements SubscriptionManagem
 
         try
         {
-            subscription = await this.service.fetchById(req.params.id);
+            subscription = await this.service.fetchById(req.params);
         }
         catch (error)
         {

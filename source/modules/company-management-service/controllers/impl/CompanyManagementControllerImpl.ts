@@ -95,7 +95,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
 
         try
         {
-            deleteBody = await this.service.delete({ id: req.params.id });
+            deleteBody = await this.service.delete(req.params);
         }
         catch (error)
         {

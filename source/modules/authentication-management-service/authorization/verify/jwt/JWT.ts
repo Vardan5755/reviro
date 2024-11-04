@@ -35,6 +35,10 @@ const logger: pino.Logger = createLogger(module);
 
 export class JWT
 {
+    /**
+     * Services for different login types
+     * @private
+     */
     private static readonly services: Record<LoginTypes, IServiceConfig> = {
         [LoginTypes.USER_LOGIN]: {
             instance: UserManagementServiceImpl.getInstance(),

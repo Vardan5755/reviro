@@ -1,10 +1,14 @@
 import { ValidationResult } from "joi";
-import { SubscriptionDataValidator } from "../validator/SubscriptionDataValidator";
+import {
+    SubscriptionDataValidator
+} from "../validator/SubscriptionDataValidator";
 import { ValidationError } from "../../../../errors/ValidationError";
 import { ServerError } from "../../../../errors/ServerError";
 import { ISubscription } from "../io/ISubscription";
 import { Subscription } from "../../../../config/db/models/Subscription";
-import { SubscriptionManagementService } from "../SubscriptionManagementService";
+import {
+    SubscriptionManagementService
+} from "../SubscriptionManagementService";
 
 /**
  * Service class for managing subscriptions.
@@ -23,7 +27,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      * @param enforce - Function to enforce Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
-    private constructor(enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {

@@ -14,7 +14,7 @@ export class GooglePlacesManager extends ServiceManager
     private static instance: GooglePlacesManager;
     private client: Client;
 
-    private constructor(enforce: () => void)
+    constructor(enforce: () => void)
     {
         super();
 

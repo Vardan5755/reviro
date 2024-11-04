@@ -60,7 +60,7 @@ export const enum LocationPermissions
 }
 
 /**
- * The permissions for the role.
+ * The permissions for the review.
  */
 export const enum ReviewPermissions
 {
@@ -75,6 +75,9 @@ export const enum ReviewPermissions
     SYNC_REVIEWS = "sync:reviews"
 }
 
+/**
+ * The permissions for the payment.
+ */
 export const enum PaymentPermissions
 {
     CREATE_STRIPE_CUSTOMER = "create:stripe:customer",
@@ -84,4 +87,19 @@ export const enum PaymentPermissions
     ADD_PAYMENT_METHOD = "add:payment:method",
     READ_STRIPE_CUSTOMER = "read:customer",
     READ_STRIPE_CUSTOMER_SELF = "read:customer:self"
+}
+
+/**
+ * The permissions for the ngo.
+ */
+export const enum NgoPermissions
+{
+    CREATE_NGO = "create:ngo",
+    READ_NGO = "read:ngo",
+    UPDATE_NGO = "update:ngo",
+    DELETE_NGO = "delete:ngo",
+    READ_NGO_SELF = "read:ngo:self",
+    UPDATE_NGO_SELF = "update:ngo:self",
+    READ_NGO_STRICT = "read:ngo:strict",
+    IMPERSONATE_NGO = "impersonate:ngo"
 }
