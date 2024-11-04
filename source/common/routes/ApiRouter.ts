@@ -21,9 +21,6 @@ import {
     UserManagementRouter
 } from "../../modules/user-management-service/routes/UserManagementRouter";
 import {
-    SubscriptionManagementRouter
-} from "../../modules/payment-management-service/routes/SubscriptionManagementRouter";
-import {
     NgoManagementRouter
 } from "../../modules/ngo-management-service/routes/NgoManagementRouter";
 
@@ -89,13 +86,6 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/review", ReviewManagementRouter.getInstance());
-
-        /**
-         * Use the `SubscriptionManagementRouter` for handling `/subscription` endpoint.
-         * @param path - The path for the route.
-         * @param router - The router instance to use.
-         */
-        this.use("/subscription", SubscriptionManagementRouter.getInstance());
 
         /**
          * Use the `NgoManagementRouter` for handling `/ngo` endpoint.

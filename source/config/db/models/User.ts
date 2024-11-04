@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -10,8 +9,7 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import { Location } from "./Location";
-import { Review } from "./Review";
+import Review from "./Review";
 import Role from "./Role";
 import Group from "./Group";
 
@@ -60,15 +58,24 @@ export default class User extends Model
     })
         updated_at!: number;
 
-    @BelongsTo(() => Location)
-        locations!: Location[];
-
-    @HasMany(() => Review)
+    @HasMany(() => Review, {
+        constraints: false,
+        foreignKey: "user_id",
+        foreignKeyConstraint: false
+    })
         reviews!: Review[];
 
-    @HasMany(() => Group)
+    @HasMany(() => Group, {
+        constraints: false,
+        foreignKey: "user_id",
+        foreignKeyConstraint: false
+    })
         groups!: Group[];
 
-    @HasMany(() => Role)
+    @HasMany(() => Role, {
+        constraints: false,
+        foreignKey: "user_id",
+        foreignKeyConstraint: false
+    })
         roles!: Role[];
 }

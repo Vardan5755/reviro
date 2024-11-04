@@ -1,6 +1,6 @@
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
-import { IntervalCount } from "../io/ISubscription";
+import { setupValidator } from "../../../../../utils/validator/setupValidator";
+import { IntervalCount } from "../../io/ISubscription";
 
 /**
  * Class for validating subscription data using Joi schemas.
@@ -11,15 +11,25 @@ export class SubscriptionDataValidator
      * Schema for validating the request body of create subscription.
      */
     private static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        subscription_trial_duration: joi.number().required(),
-        subscription_duration: joi.string().required(),
-        subscription_start_date: joi.number().required(),
-        subscription_billing_start_date: joi.number().required(),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        trial_duration: joi.number(),
+        duration: joi.string().required(),
+        start_date: joi.number().required(),
+        billing_start_date: joi.number().required(),
         licence_fee: joi.number().required(),
         social_contribution_fee: joi.string().required(),
         licence_billing_cycle: joi.string().required()
-
     });
 
     /**
@@ -35,10 +45,10 @@ export class SubscriptionDataValidator
     private static updateSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
-        subscription_trial_duration: joi.number(),
-        subscription_duration: joi.string(),
-        subscription_start_date: joi.number(),
-        subscription_billing_start_date: joi.number(),
+        trial_duration: joi.number(),
+        duration: joi.string(),
+        start_date: joi.number(),
+        billing_start_date: joi.number(),
         licence_fee: joi.number(),
         social_contribution_fee: joi.string(),
         licence_billing_cycle: joi.string()
@@ -49,7 +59,10 @@ export class SubscriptionDataValidator
      * Schema for validating the request body of get  subscription by id.
      */
     private static getSubscriptionByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
     });
 
     /**
@@ -58,6 +71,42 @@ export class SubscriptionDataValidator
     private static getSubscriptionByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
     });
+
+    /**
+     * Schema for validating the output of a subscription.
+     */
+    private static outputSchema: ObjectSchema = joi.object().keys({
+        subscription_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        duration: joi.string().required(),
+        start_date: joi.number().required(),
+        billing_start_date: joi.number().required(),
+        licence_fee: joi.number().required(),
+        trial_duration: joi.number(),
+        social_contribution_fee: joi.string().required(),
+        licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of a bulk Subscriptions.
+     */
+    private static outputSubscriptionSchema: ArraySchema = joi.array().items(SubscriptionDataValidator.outputSchema);
 
     /**
      * Validates the request body for get a subscription by Location id.
@@ -113,28 +162,6 @@ export class SubscriptionDataValidator
     {
         return setupValidator(data, SubscriptionDataValidator.updateSubscriptionRequestBodySchema);
     }
-
-    /**
-     * Schema for validating the output of a subscription.
-     */
-    private static outputSchema: ObjectSchema = joi.object().keys({
-        subscription_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        subscription_duration: joi.string().required(),
-        subscription_start_date: joi.number().required(),
-        subscription_billing_start_date: joi.number().required(),
-        licence_fee: joi.number().required(),
-        subscription_trial_duration: joi.number().required(),
-        social_contribution_fee: joi.string().required(),
-        licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),
-        created_at: joi.number().required(),
-        updated_at: joi.number().required()
-    });
-
-    /**
-     * Schema for validating the output of a bulk Subscriptions.
-     */
-    private static outputSubscriptionSchema: ArraySchema = joi.array().items(SubscriptionDataValidator.outputSchema);
 
     /**
      * Validates the output of a subscription.

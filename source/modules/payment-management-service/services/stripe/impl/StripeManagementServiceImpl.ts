@@ -1,37 +1,47 @@
-import { ValidationError } from "../../../../errors/ValidationError";
+import { ValidationError } from "../../../../../errors/ValidationError";
 import { PaymentDataValidator } from "../validator/PaymentDataValidator";
 import { ValidationResult } from "joi";
 
 import dotenv from "dotenv";
-import { StripeManager } from "../../../../config/stripe/StripeManager";
-import { ServerError } from "../../../../errors/ServerError";
-import { ILocation } from "../../../location-management-service/services/io/ILocation";
-import { ICreateSubscription, IStripeEntity, StripeEntityValidationTypes } from "../io/IStripe";
-import { SubscriptionManagementServiceImpl } from "./SubscriptionManagementServiceImpl";
-import { ICompany } from "../../../company-management-service/services/io/ICompany";
-import { IntervalCount, SubscriptionDuration } from "../io/ISubscription";
-import Customer from "../../../../config/db/models/Customer";
+import { StripeManager } from "../../../../../config/stripe/StripeManager";
+import { ServerError } from "../../../../../errors/ServerError";
+import {
+    ILocation
+} from "../../../../location-management-service/services/io/ILocation";
+import {
+    ICreateSubscription,
+    IStripeEntity,
+    StripeEntityValidationTypes
+} from "../../io/IStripe";
+import {
+    SubscriptionManagementServiceImpl
+} from "../../subscription/impl/SubscriptionManagementServiceImpl";
+import {
+    ICompany
+} from "../../../../company-management-service/services/io/ICompany";
+import { IntervalCount, SubscriptionDuration } from "../../io/ISubscription";
+import Customer from "../../../../../config/db/models/Customer";
 import {
     CompanyManagementServiceImpl
-} from "../../../company-management-service/services/impl/CompanyManagementServiceImpl";
+} from "../../../../company-management-service/services/impl/CompanyManagementServiceImpl";
 import {
     LocationManagementServiceImpl
-} from "../../../location-management-service/services/LocationManagementServiceImpl";
+} from "../../../../location-management-service/services/LocationManagementServiceImpl";
 import { Stripe } from "stripe";
-import { PaymentManagementService } from "../PaymentManagementService";
+import { StripeManagementService } from "../StripeManagementService";
 
 dotenv.config();
 
 /**
  * Service class for managing payments.
  */
-export class PaymentManagementServiceImpl implements PaymentManagementService
+export class StripeManagementServiceImpl implements StripeManagementService
 {
     /**
-     * Singleton instance of PaymentManagementService.
+     * Singleton instance of StripeManagementService.
      * @private
      */
-    private static instance: PaymentManagementService;
+    private static instance: StripeManagementService;
 
     /**
      * Private instance of StripeManager.
@@ -50,25 +60,25 @@ export class PaymentManagementServiceImpl implements PaymentManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PaymentManagementService.getInstance() instead of new.");
+            throw new Error("Error: Instantiation failed: Use StripeManagementService.getInstance() instead of new.");
         }
 
         this.stripeManager = StripeManager.getInstance();
     }
 
     /**
-     * Gets the singleton instance of PaymentManagementService.
+     * Gets the singleton instance of StripeManagementService.
      *
-     * @returns The singleton instance of PaymentManagementService.
+     * @returns The singleton instance of StripeManagementService.
      */
-    public static getInstance(): PaymentManagementService
+    public static getInstance(): StripeManagementService
     {
-        if (!PaymentManagementServiceImpl.instance)
+        if (!StripeManagementServiceImpl.instance)
         {
-            PaymentManagementServiceImpl.instance = new PaymentManagementServiceImpl(Enforce);
+            StripeManagementServiceImpl.instance = new StripeManagementServiceImpl(Enforce);
         }
 
-        return PaymentManagementServiceImpl.instance;
+        return StripeManagementServiceImpl.instance;
     }
 
     /**
@@ -443,9 +453,9 @@ export class PaymentManagementServiceImpl implements PaymentManagementService
                 ],
                 // TODO reformat dates:
                 default_payment_method: subscriptionData.company.payment_method_id,
-                billing_cycle_anchor: Math.floor(subscriptionData.subscription.subscription_billing_start_date / 1000),
-                cancel_at: SubscriptionDuration[subscriptionData.subscription.subscription_duration] * 2593000 + Date.now(),
-                trial_end: Math.floor(subscriptionData.subscription.subscription_trial_duration / 1000),
+                billing_cycle_anchor: Math.floor(subscriptionData.subscription.billing_start_date / 1000),
+                cancel_at: SubscriptionDuration[subscriptionData.subscription.duration] * 2593000 + Date.now(),
+                trial_end: Math.floor(subscriptionData.subscription.trial_duration / 1000),
                 expand: ["latest_invoice.payment_intent"]
             });
 

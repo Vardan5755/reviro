@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -11,18 +10,19 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import { Company } from "./Company";
-import User from "./User";
-import { Review } from "./Review";
-import { Subscription } from "./Subscription";
-import { Ngo } from "./Ngo";
+import Company from "./Company";
+import Review from "./Review";
+import Subscription from "./Subscription";
+import Ngo from "./Ngo";
+import Billing from "./Billing";
+import Shipping from "./Shipping";
 
 /**
  * Model representing a Location.
  * Each location is associated with a Company and has a unique ID, address, and timestamps.
  */
 @Table({ tableName: "locations", timestamps: false })
-export class Location extends Model
+export default class Location extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -65,18 +65,26 @@ export class Location extends Model
     })
         updated_at!: number;
 
-    @BelongsTo(() => Company)
-        company!: Company;
-
-    @HasMany(() => User)
-        users!: User[];
-
-    @HasMany(() => Review)
+    @HasMany(() => Review, {
+        constraints: false,
+        foreignKey: "location_id",
+        foreignKeyConstraint: false
+    })
         reviews!: Review[];
 
-    @HasMany(() => Ngo)
+    @HasMany(() => Ngo, {
+        constraints: false,
+        foreignKey: "location_id",
+        foreignKeyConstraint: false
+    })
         ngos!: Ngo[];
 
     @HasOne(() => Subscription)
         subscription!: Subscription;
+
+    @HasOne(() => Billing)
+        billing!: Billing;
+
+    @HasOne(() => Shipping)
+        shipping!: Shipping;
 }

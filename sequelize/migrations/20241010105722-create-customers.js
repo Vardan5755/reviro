@@ -12,8 +12,7 @@ module.exports = {
                 primaryKey: true
             },
             stripe_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             first_name: {
                 type: Sequelize.STRING,
@@ -22,6 +21,9 @@ module.exports = {
             last_name: {
                 type: Sequelize.STRING,
                 allowNull: false
+            },
+            mobile_number: {
+                type: Sequelize.STRING
             },
             email: {
                 type: Sequelize.STRING,
@@ -41,32 +43,26 @@ module.exports = {
                 allowNull: false
             },
             gender: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
-            landing_number: {
-                type: Sequelize.BIGINT,
-                allowNull: true
+            landline_number: {
+                type: Sequelize.BIGINT
             },
             source_of_client: {
                 type: Sequelize.STRING,
-                allowNull: true
+                allowNull: false
             },
             responsible_sales_agent: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             business_goals: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.ARRAY(Sequelize.STRING)
             },
             lead_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             profile_picture: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

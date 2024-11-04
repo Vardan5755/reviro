@@ -22,20 +22,20 @@ module.exports = {
                 onDelete: "CASCADE"
             },
             payment_method_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
             website: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             nature_of_business: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
+            },
+            size: {
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

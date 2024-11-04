@@ -3,7 +3,7 @@ import { ReviewDataValidator } from "../validator/ReviewDataValidator";
 import { ValidationError } from "../../../../errors/ValidationError";
 import { ServerError } from "../../../../errors/ServerError";
 import { IReview, IUniquePlaces } from "../io/IReview";
-import { Review } from "../../../../config/db/models/Review";
+import Review from "../../../../config/db/models/Review";
 import {
     ILocation
 } from "../../../location-management-service/services/io/ILocation";

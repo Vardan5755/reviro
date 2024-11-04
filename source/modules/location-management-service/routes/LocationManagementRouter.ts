@@ -1,11 +1,21 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { LocationManagementControllerImpl } from "../controllers/LocationManagementControllerImpl";
-import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
+import {
+    LocationManagementControllerImpl
+} from "../controllers/LocationManagementControllerImpl";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { LocationPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    LocationPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
 import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import { LocationManagementController } from "../controllers/LocationManagementController";
+import {
+    LocationManagementController
+} from "../controllers/LocationManagementController";
 
 /**
  * Class representing the router for location-related endpoints.
@@ -59,6 +69,7 @@ export class LocationManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {

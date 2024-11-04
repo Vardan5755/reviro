@@ -17,6 +17,7 @@ module.exports = {
                 customer_id: customerRows[0].customer_id,
                 website: "https://techcorp.com",
                 nature_of_business: "Technology",
+                size: "size1",
                 name: "Tech Corp",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -26,6 +27,7 @@ module.exports = {
                 customer_id: customerRows[1].customer_id,
                 website: "https://businesssolutions.com",
                 nature_of_business: "Business",
+                size: "size2",
                 name: "Business Solutions Inc",
                 created_at: Date.now(),
                 updated_at: Date.now()

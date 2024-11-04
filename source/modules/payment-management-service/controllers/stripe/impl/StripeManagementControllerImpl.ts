@@ -1,17 +1,17 @@
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
-import { HttpError } from "../../../../errors/HttpError";
+import { createLogger } from "../../../../../utils/logger/Log";
+import { ServiceResponse } from "../../../../../utils/response/ServiceResponse";
+import { HttpError } from "../../../../../errors/HttpError";
 import {
-    PaymentManagementServiceImpl
-} from "../../services/impl/PaymentManagementServiceImpl";
-import { IStripeEntity } from "../../services/io/IStripe";
+    StripeManagementServiceImpl
+} from "../../../services/stripe/impl/StripeManagementServiceImpl";
+import { IStripeEntity } from "../../../services/io/IStripe";
 import {
-    PaymentManagementService
-} from "../../services/PaymentManagementService";
-import { PaymentManagementController } from "../PaymentManagementController";
+    StripeManagementService
+} from "../../../services/stripe/StripeManagementService";
+import { StripeManagementController } from "../StripeManagementController";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -19,42 +19,50 @@ const logger: pino.Logger = createLogger(module);
  * Controller class for handling payment-related operations.
  * This class provides methods to create, delete, retrieve, and assign payments.
  */
-export class PaymentManagementControllerImpl implements PaymentManagementController
+export class StripeManagementControllerImpl implements StripeManagementController
 {
-    private static instance: PaymentManagementController;
-
-    private service: PaymentManagementService;
+    /**
+     * The singleton instance of StripeManagementController.
+     * @private
+     */
+    private static instance: StripeManagementController;
 
     /**
-     * Constructs a new PaymentManagementController instance.
+     * The PaymentManagementService instance to use for payment operations.
+     * @private
+     */
+    private service: StripeManagementService;
+
+    /**
+     * Constructs a new StripeManagementController instance.
      *
      * @param service - The PaymentManagementService instance to use for payment operations.
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    constructor(service: PaymentManagementService, enforce: () => void)
+    constructor(service: StripeManagementService, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PaymentManagementController.getInstance() instead of new.");
+            throw new Error("Error: Instantiation failed: Use StripeManagementController.getInstance() instead of new.");
         }
 
         this.service = service;
     }
 
     /**
-     * Returns the singleton instance of PaymentManagementController.
+     * Returns the singleton instance of StripeManagementController.
      *
-     * @returns The singleton instance of PaymentManagementController.
+     * @returns The singleton instance of StripeManagementController.
      */
-    public static getInstance(): PaymentManagementController
+    public static getInstance(): StripeManagementController
     {
-        if (!PaymentManagementControllerImpl.instance)
+        if (!StripeManagementControllerImpl.instance)
         {
-            PaymentManagementControllerImpl.instance = new PaymentManagementControllerImpl(PaymentManagementServiceImpl.getInstance(), Enforce);
+            StripeManagementControllerImpl.instance = new StripeManagementControllerImpl(StripeManagementServiceImpl.getInstance(), Enforce);
         }
 
-        return PaymentManagementControllerImpl.instance;
+        return StripeManagementControllerImpl.instance;
     }
 
     /**

@@ -21,19 +21,26 @@ module.exports = {
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
             },
-            subscription_trial_duration: {
-                type: Sequelize.BIGINT,
-                allowNull: false
-            },
-            subscription_duration: {
+            customer_id: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            subscription_start_date: {
+            company_id: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            trial_duration: {
+                type: Sequelize.BIGINT
+            },
+            duration: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            start_date: {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },
-            subscription_billing_start_date: {
+            billing_start_date: {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },

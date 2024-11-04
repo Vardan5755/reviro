@@ -16,8 +16,7 @@ module.exports = {
                 unique: true
             },
             location_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             first_name: {
                 type: Sequelize.STRING,
@@ -32,8 +31,7 @@ module.exports = {
                 allowNull: false
             },
             profile_picture: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

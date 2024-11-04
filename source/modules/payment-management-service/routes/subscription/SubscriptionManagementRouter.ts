@@ -1,9 +1,17 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { SubscriptionManagementControllerImpl } from "../controllers/impl/SubscriptionManagementControllerImpl";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
-import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { SubscriptionManagementController } from "../controllers/SubscriptionManagementController";
+import { CustomRouter } from "../../../../utils/router/CustomRouter";
+import {
+    SubscriptionManagementControllerImpl
+} from "../../controllers/subscription/impl/SubscriptionManagementControllerImpl";
+import { HttpMethods } from "../../../../utils/http/HttpMethods";
+import {
+    supportedHttpMethods
+} from "../../../../common/middleware/CommonMiddleware";
+import {
+    JWT
+} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    SubscriptionManagementController
+} from "../../controllers/subscription/SubscriptionManagementController";
 
 /**
  * Class representing the router for subscription-related endpoints.
@@ -57,6 +65,7 @@ export class SubscriptionManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {
@@ -69,10 +78,6 @@ export class SubscriptionManagementRouter extends CustomRouter
             .get(this.controller.fetchByIdHandler)
             .put(this.controller.updateHandler)
             .delete(this.controller.deleteHandler);
-
-        this.route("/location/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.fetchByLocationId);
     }
 }
 

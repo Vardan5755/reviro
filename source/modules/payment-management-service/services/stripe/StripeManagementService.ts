@@ -1,10 +1,12 @@
-import { IStripeEntity } from "./io/IStripe";
+import { IStripeEntity } from "../io/IStripe";
 
-export interface PaymentManagementService
+export interface StripeManagementService
 {
     createStripeCustomer(body: {}): Promise<IStripeEntity>;
 
     createStripeSubscription(body: {}): Promise<IStripeEntity>;
+
+    cancelStripeSubscription(body: {}): Promise<IStripeEntity>;
 
     createStripeProduct(body: {}): Promise<IStripeEntity>;
 
@@ -13,8 +15,6 @@ export interface PaymentManagementService
     getStripeCustomer(body: {}): Promise<IStripeEntity>;
 
     addPaymentMethod(body: {}): Promise<IStripeEntity>;
-
-    cancelStripeSubscription(body: {}): Promise<IStripeEntity>;
 
     handleWebhook(data: {}): Promise<void>;
 }

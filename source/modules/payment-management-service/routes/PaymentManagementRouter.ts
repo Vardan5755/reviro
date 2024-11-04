@@ -1,22 +1,9 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
+import { StripeRouter } from "./stripe/StripeRouter";
 import {
-    PaymentManagementControllerImpl
-} from "../controllers/impl/PaymentManagementControllerImpl";
-import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
-import {
-    PaymentManagementController
-} from "../controllers/PaymentManagementController";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import {
-    PaymentPermissions
-} from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import express from "express";
+    SubscriptionManagementRouter
+} from "./subscription/SubscriptionManagementRouter";
+import { BillingManagementRouter } from "./billing/BillingManagementRouter";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -29,18 +16,12 @@ export class PaymentManagementRouter extends CustomRouter
      * */
     private static instance: PaymentManagementRouter;
 
-    /**
-     * The controller instance for handling user-related requests.
-     */
-    private readonly controller: PaymentManagementController;
-
     /** Creates an instance of `PaymentManagementRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {PaymentManagementController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: PaymentManagementController, enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -48,7 +29,6 @@ export class PaymentManagementRouter extends CustomRouter
         }
 
         super();
-        this.controller = controller;
         this.initializeRoutes();
     }
 
@@ -61,7 +41,7 @@ export class PaymentManagementRouter extends CustomRouter
     {
         if (!PaymentManagementRouter.instance)
         {
-            PaymentManagementRouter.instance = new PaymentManagementRouter(PaymentManagementControllerImpl.getInstance(), Enforce);
+            PaymentManagementRouter.instance = new PaymentManagementRouter(Enforce);
         }
 
         return PaymentManagementRouter.instance;
@@ -70,37 +50,30 @@ export class PaymentManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {
-        this.route("/customer")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(PaymentPermissions.CREATE_STRIPE_CUSTOMER), this.controller.createStripeCustomer);
+        /**
+         * Use the `StripeRouter` for handling `/stripe` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/stripe", StripeRouter.getInstance());
 
-        this.route("/charge/customer")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(PaymentPermissions.CHARGE_STRIPE_CUSTOMER), this.controller.chargeCustomer);
+        /**
+         * Use the `SubscriptionManagementRouter` for handling `/subscription` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/subscription", SubscriptionManagementRouter.getInstance());
 
-        this.route("/create/subscription")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION), this.controller.createStripeSubscription);
-
-        this.route("/cancel/subscription")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
-
-        // TODO review later to add middleware for raw.body;
-        this.route("/webhook")
-            .all(supportedHttpMethods(HttpMethods.POST), express.raw({ type: "application/json" }))
-            .post(this.controller.handleWebhook);
-
-        this.route("/payment-method")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethod);
-
-        this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
+        /**
+         * Use the `BillingManagementRouter` for handling `/billing` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/billing", BillingManagementRouter.getInstance());
     }
 }
 

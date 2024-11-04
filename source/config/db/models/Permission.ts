@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -8,8 +7,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Role from "./Role";
-import Group from "./Group";
 
 /**
  * Model representing a Permission.
@@ -51,10 +48,4 @@ export default class Permission extends Model
         defaultValue: (): number => Date.now()
     })
         updated_at!: number;
-
-    @BelongsTo(() => Group)
-        groups!: Group[];
-
-    @BelongsTo(() => Role)
-        roles!: Role[];
 }

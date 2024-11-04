@@ -1,5 +1,5 @@
 import { ValidationResult } from "joi";
-import { ICustomer } from "../io/ICustomer";
+import { ICustomer, ICustomerOnboarding } from "../io/ICustomer";
 import { ValidationError } from "../../../../errors/ValidationError";
 import Customer from "../../../../config/db/models/Customer";
 import { ServerError } from "../../../../errors/ServerError";
@@ -11,11 +11,24 @@ import {
     ICompany
 } from "../../../company-management-service/services/io/ICompany";
 import { FindOptions, Transaction } from "sequelize";
-import { Company } from "../../../../config/db/models/Company";
-import { Billing } from "../../../../config/db/models/Billing";
-import { Subscription } from "../../../../config/db/models/Subscription";
-import { Location } from "../../../../config/db/models/Location";
 import { CustomerManagementService } from "../CustomerManagementService";
+import {
+    CompanyManagementServiceImpl
+} from "../../../company-management-service/services/impl/CompanyManagementServiceImpl";
+
+import pino from "pino";
+import { createLogger } from "../../../../utils/logger/Log";
+import {
+    LocationManagementServiceImpl
+} from "../../../location-management-service/services/LocationManagementServiceImpl";
+import {
+    ILocation
+} from "../../../location-management-service/services/io/ILocation";
+import Billing from "../../../../config/db/models/Billing";
+import Subscription from "../../../../config/db/models/Subscription";
+import { ValidationTypes } from "../../../../common/io/ResponseTypes";
+
+const logger: pino.Logger = createLogger(module);
 
 /**
  * Service class for managing customers.
@@ -110,17 +123,16 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      */
     public async onboardCustomer(body: {}): Promise<ICustomer>
     {
-        const {
-            error,
-            value: customerData
-        } = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
+        const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
-        if (error)
+        if (validation.error)
         {
-            throw new ValidationError(ValidationError.INPUT, error.message);
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        await this.checkEmailExists(customerData.email);
+        const customerOnboarding: ICustomerOnboarding = validation.value;
+
+        await this.checkEmailExists(customerOnboarding.customer.email);
 
         let passwordPayload: PasswordPayload;
 
@@ -140,18 +152,18 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         try
         {
             customer = await Customer.create({
-                first_name: customerData.first_name,
-                last_name: customerData.last_name,
-                email: customerData.email,
+                first_name: customerOnboarding.customer.first_name,
+                last_name: customerOnboarding.customer.last_name,
+                email: customerOnboarding.customer.email,
                 password: passwordPayload.hashedOTP,
                 must_change_password: true,
-                is_active: true,
-                gender: customerData.gender,
-                landing_number: customerData.landing_number,
-                source_of_client: customerData.source_of_client,
-                responsible_sales_agent: customerData.responsible_sales_agent,
-                business_goals: customerData.business_goals,
-                lead_id: customerData.lead_id
+                is_active: false,
+                gender: customerOnboarding.customer.gender,
+                landline_number: customerOnboarding.customer.landline_number,
+                source_of_client: customerOnboarding.customer.source_of_client,
+                responsible_sales_agent: customerOnboarding.customer.responsible_sales_agent,
+                business_goals: customerOnboarding.customer.business_goals,
+                lead_id: customerOnboarding.customer.lead_id
             }, { transaction });
         }
         catch (err)
@@ -160,13 +172,14 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerData.companies.map((companyData: ICompany): Promise<{}[]> =>
-            this.createAndAssociations(companyData, customer.customer_id, transaction)))
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompany): Promise<void> =>
+            this.onboard(companyData, customer.customer_id, transaction)))
             .then((): Promise<void> => transaction.commit())
             .catch(async (err): Promise<void> =>
             {
+                logger.error(`Failed to create company or its associations: ${err.message}`);
                 await transaction.rollback();
-                throw new ServerError(ServerError.INTERNAL, `Failed to create company or its associations: ${err.message}`);
+                throw err;
             });
 
         return <ICustomer> this.validateOutput(customer.dataValues);
@@ -366,10 +379,11 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
     /**
      * Gets all customers.
      *
+     * @param options - The query options.
      * @returns An array of all customers.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchAll(): Promise<ICustomer[]>
+    public async fetchAll(options: FindOptions = {}): Promise<ICustomer[]>
     {
         let customers: Customer[];
 
@@ -389,7 +403,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             customerList.push(customer.get({ plain: true }));
         }
 
-        return <Array<ICustomer>> this.validateOutput(customerList);
+        return <Array<ICustomer>> this.validateOutput(customerList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -397,32 +411,51 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      *
      * @param companyData - The company data.
      * @param customerId - The customer ID.
-     * @param transaction - The current transaction.
+     * @param transaction
      */
-    private async createAndAssociations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<{}[]>
+    private async onboard(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
     {
+        let company: ICompany;
+
         try
         {
-            const company: Company = await Company.create({
+            company = await CompanyManagementServiceImpl.getInstance().create({
                 ...companyData,
                 customer_id: customerId
             }, { transaction });
-
-            const bulkCreate = (data, Model) => data.length && Model.bulkCreate(data.map(item => ({
-                ...item,
-                customer_id: customerId,
-                company_id: company.company_id
-            })), { transaction });
-
-            return await Promise.all([
-                bulkCreate(companyData.locations, Location),
-                bulkCreate(companyData.billings, Billing),
-                bulkCreate(companyData.subscriptions, Subscription)
-            ]);
         }
         catch (err)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create company or its associations: ${err.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company: ${err.message}`);
+        }
+
+        try
+        {
+            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.locations.map((item: ILocation) => ({
+                ...item,
+                customer_id: customerId,
+                company_id: company.company_id,
+                billing: {
+                    ...item.billing,
+                    customer_id: customerId,
+                    company_id: company.company_id
+                },
+                subscription: {
+                    ...item.subscription,
+                    customer_id: customerId,
+                    company_id: company.company_id
+                }
+            })), {
+                include: [
+                    { model: Billing, as: "billing" },
+                    { model: Subscription, as: "subscription" }
+                ],
+                transaction
+            });
+        }
+        catch (err)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
         }
     }
 
@@ -457,21 +490,18 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param customer
+     * @param customer - The customer to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(customer: Customer | ICustomer[]): ICustomer | ICustomer[]
+    public validateOutput(customer: ICustomer | ICustomer[], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[]
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+            [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,
+            [ValidationTypes.ALL]: CustomerDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(customer):
-                outputValidation = CustomerDataValidator.outputArrayValidate(<Array<ICustomer>>customer);
-                break;
-            default:
-                outputValidation = CustomerDataValidator.outputValidate(customer);
-                break;
-        }
+        let outputValidation: ValidationResult = validationMethods[type](customer);
 
         if (outputValidation.error)
         {

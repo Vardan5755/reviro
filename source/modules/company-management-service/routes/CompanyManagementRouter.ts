@@ -1,11 +1,21 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { CompanyManagementControllerImpl } from "../controllers/impl/CompanyManagementControllerImpl";
-import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
+import {
+    CompanyManagementControllerImpl
+} from "../controllers/impl/CompanyManagementControllerImpl";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import { CompanyPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import { CompanyManagementController } from "../controllers/CompanyManagementController";
+import {
+    CompanyPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    CompanyManagementController
+} from "../controllers/CompanyManagementController";
 
 /**
  * Class representing the router for company-related endpoints.
@@ -59,6 +69,7 @@ export class CompanyManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {

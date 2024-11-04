@@ -26,8 +26,7 @@ module.exports = {
                 allowNull: false
             },
             stripe_subscription_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             address: {
                 type: Sequelize.STRING,

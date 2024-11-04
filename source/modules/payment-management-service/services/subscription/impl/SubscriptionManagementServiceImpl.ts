@@ -2,13 +2,14 @@ import { ValidationResult } from "joi";
 import {
     SubscriptionDataValidator
 } from "../validator/SubscriptionDataValidator";
-import { ValidationError } from "../../../../errors/ValidationError";
-import { ServerError } from "../../../../errors/ServerError";
-import { ISubscription } from "../io/ISubscription";
-import { Subscription } from "../../../../config/db/models/Subscription";
+import { ValidationError } from "../../../../../errors/ValidationError";
+import { ServerError } from "../../../../../errors/ServerError";
+import { ISubscription } from "../../io/ISubscription";
+import Subscription from "../../../../../config/db/models/Subscription";
 import {
     SubscriptionManagementService
 } from "../SubscriptionManagementService";
+import { FindOptions } from "sequelize";
 
 /**
  * Service class for managing subscriptions.
@@ -54,11 +55,12 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      * create a subscription.
      *
      * @param body - The request body containing subscription data.
+     * @param options - The options for the query.
      * @returns The create subscription.
      * @throws ValidationError if validation fails.
      * @throws ServerError if create subscription fails.
      */
-    public async create(body: {}): Promise<ISubscription>
+    public async create(body: {}, options: FindOptions = {}): Promise<ISubscription>
     {
         const validation: ValidationResult = SubscriptionDataValidator.validateCreateSubscriptionRequestBody(body);
 
@@ -71,7 +73,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
 
         try
         {
-            subscription = await Subscription.create(validation.value);
+            subscription = await Subscription.create(validation.value, options);
         }
         catch (error)
         {

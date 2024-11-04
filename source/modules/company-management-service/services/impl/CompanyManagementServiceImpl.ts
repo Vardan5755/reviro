@@ -2,10 +2,11 @@ import { ValidationResult } from "joi";
 import { ICompany } from "../io/ICompany";
 import { CompanyDataValidator } from "../validator/CompanyDataValidator";
 import { ValidationError } from "../../../../errors/ValidationError";
-import { Company } from "../../../../config/db/models/Company";
+import Company from "../../../../config/db/models/Company";
 import { ServerError } from "../../../../errors/ServerError";
 import { CompanyManagementService } from "../CompanyManagementService";
 import { FindOptions } from "sequelize";
+import { IDeleteBody } from "../../../../common/io/ICustomService";
 
 /**
  * Service class for managing companies.
@@ -51,11 +52,12 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * Creates a new company.
      *
      * @param body - The request body containing company data.
+     * @param options - The options for the query.
      * @returns The created company.
      * @throws ValidationError if validation fails.
      * @throws ServerError if company creation fails.
      */
-    public async create(body: {}): Promise<ICompany>
+    public async create(body: {}, options: FindOptions = {}): Promise<ICompany>
     {
         const validation: ValidationResult = CompanyDataValidator.validateCreateRequestBody(body);
 
@@ -68,7 +70,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
-            company = await Company.create(validation.value);
+            company = await Company.create(validation.value, options);
         }
         catch (error)
         {
@@ -82,11 +84,12 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * Deletes a company by ID.
      *
      * @param body - The request body containing company ID.
+     * @param options - The options for the query.
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
      * @throws ServerError if company deletion fails.
      */
-    public async delete(body: {}): Promise<{ id: string; deleteCount: number }>
+    public async delete(body: {}, options: FindOptions = {}): Promise<IDeleteBody>
     {
         const validation: ValidationResult = CompanyDataValidator.validateDeleteRequestBody(body);
 
@@ -99,7 +102,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
-            deleteCount = await Company.destroy({ where: { company_id: validation.value.id } });
+            deleteCount = await Company.destroy({ where: { company_id: validation.value.id }, ...options });
         }
         catch (error)
         {
@@ -118,11 +121,12 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * Updates a company.
      *
      * @param body - The request body containing company data.
+     * @param options - The options for the query.
      * @returns The updated company.
      * @throws ValidationError if validation fails.
      * @throws ServerError if company update fails.
      */
-    public async update(body: {}): Promise<ICompany>
+    public async update(body: {}, options: FindOptions = {}): Promise<ICompany>
     {
         const validation: ValidationResult = CompanyDataValidator.validateUpdateRequestBody(body);
 
@@ -144,7 +148,8 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             ] = await Company.update(updatedValues, {
                 where: { company_id: id },
                 returning: true,
-                individualHooks: true
+                individualHooks: true,
+                ...options
             });
         }
         catch (error)
@@ -164,11 +169,12 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * Gets a company by ID.
      *
      * @param body - The request body containing company ID.
+     * @param options - The options for the query.
      * @returns The company with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchById(body: {}): Promise<ICompany>
+    public async fetchById(body: {}, options: FindOptions = {}): Promise<ICompany>
     {
         const validation: ValidationResult = CompanyDataValidator.validateFetchByIdRequestBody(body);
 
@@ -181,7 +187,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
-            company = await Company.findByPk(validation.value.id);
+            company = await Company.findByPk(validation.value.id, options);
         }
         catch (error)
         {
@@ -199,6 +205,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
     /**
      * Gets all companies with the specified options.
      *
+     * @param options - The options for the query.
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */

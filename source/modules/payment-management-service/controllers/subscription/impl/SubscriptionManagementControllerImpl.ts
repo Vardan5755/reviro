@@ -1,13 +1,13 @@
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
+import { ServiceResponse } from "../../../../../utils/response/ServiceResponse";
 import {
     SubscriptionManagementServiceImpl
-} from "../../services/impl/SubscriptionManagementServiceImpl";
-import { ISubscription } from "../../services/io/ISubscription";
+} from "../../../services/subscription/impl/SubscriptionManagementServiceImpl";
+import { ISubscription } from "../../../services/io/ISubscription";
 import {
     SubscriptionManagementService
-} from "../../services/SubscriptionManagementService";
+} from "../../../services/subscription/SubscriptionManagementService";
 import {
     SubscriptionManagementController
 } from "../SubscriptionManagementController";

@@ -28,12 +28,10 @@ module.exports = {
                 allowNull: false
             },
             author_name: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             author_url: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             is_paid: {
                 type: Sequelize.BOOLEAN,

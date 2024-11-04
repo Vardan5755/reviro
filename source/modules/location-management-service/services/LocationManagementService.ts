@@ -6,6 +6,8 @@ export interface LocationManagementService extends Service
 {
     create(body: {}): Promise<ILocation>;
 
+    bulkCreate(body: {}[], options?: FindOptions): Promise<ILocation>;
+
     update(body: {}): Promise<ILocation>;
 
     fetchById(params: {}): Promise<ILocation>;

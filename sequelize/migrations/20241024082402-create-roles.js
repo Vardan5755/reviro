@@ -11,12 +11,10 @@ module.exports = {
                 primaryKey: true
             },
             user_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             customer_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             group_id: {
                 type: Sequelize.STRING,
@@ -27,8 +25,7 @@ module.exports = {
                 allowNull: false
             },
             description: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

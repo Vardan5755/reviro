@@ -23,12 +23,10 @@ module.exports = {
                 allowNull: false
             },
             tag: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             description: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

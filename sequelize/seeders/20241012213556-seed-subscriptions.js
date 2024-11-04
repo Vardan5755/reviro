@@ -6,18 +6,24 @@ const { v4: uuidv4 } = require("uuid");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
+        const customers = await queryInterface.sequelize.query("SELECT customer_id FROM customers;");
+        const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
         const locations = await queryInterface.sequelize.query("SELECT location_id FROM locations;");
 
+        const customerRows = customers[0];
+        const companyRows = companies[0];
         const locationRows = locations[0];
 
         await queryInterface.bulkInsert("subscriptions", [
             {
                 subscription_id: uuidv4(),
                 location_id: locationRows[0].location_id,
-                subscription_trial_duration: Date.now() + 2592000000,
-                subscription_duration: "12 months",
-                subscription_start_date: Date.now(),
-                subscription_billing_start_date: Date.now() + 2592000000,
+                customer_id: customerRows[0].customer_id,
+                company_id: companyRows[0].company_id,
+                trial_duration: Date.now() + 2592000000,
+                duration: "12 months",
+                start_date: Date.now(),
+                billing_start_date: Date.now() + 2592000000,
                 licence_fee: 1000,
                 social_contribution_fee: "200",
                 licence_billing_cycle: "monthly",
@@ -26,10 +32,12 @@ module.exports = {
             {
                 subscription_id: uuidv4(),
                 location_id: locationRows[1].location_id,
-                subscription_trial_duration: Date.now() + 2592000000,
-                subscription_duration: "6 months",
-                subscription_start_date: Date.now(),
-                subscription_billing_start_date: Date.now() + 2592000000,
+                customer_id: customerRows[1].customer_id,
+                company_id: companyRows[1].company_id,
+                trial_duration: Date.now() + 2592000000,
+                duration: "6 months",
+                start_date: Date.now(),
+                billing_start_date: Date.now() + 2592000000,
                 licence_fee: 500,
                 social_contribution_fee: "100",
                 licence_billing_cycle: "monthly",

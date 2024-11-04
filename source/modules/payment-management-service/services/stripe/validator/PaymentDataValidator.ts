@@ -1,6 +1,6 @@
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
-import { PaymentMethods } from "../io/PaymentMethods";
+import { setupValidator } from "../../../../../utils/validator/setupValidator";
+import { PaymentMethods } from "../../io/PaymentMethods";
 
 /**
  * Class for validating payment data using Joi schemas.

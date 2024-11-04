@@ -1,22 +1,7 @@
-import { ICompany } from "../../../company-management-service/services/io/ICompany";
+import {
+    ICompany
+} from "../../../company-management-service/services/io/ICompany";
 import { ISubscription } from "./ISubscription";
-
-export interface ICustomer extends IStripeEntity
-{
-    email: string;
-    invoice_prefix: string;
-}
-
-export interface IProduct extends IStripeEntity
-{
-
-}
-
-export interface ICharge extends IStripeEntity
-{
-    amount: string;
-    currency: string;
-}
 
 export interface IStripeEntity
 {

@@ -2,10 +2,10 @@ export interface ISubscription
 {
     subscription_id: string;
     location_id: string;
-    subscription_duration: string;
-    subscription_trial_duration: number;
-    subscription_start_date: number;
-    subscription_billing_start_date: number;
+    duration: string;
+    trial_duration: number;
+    start_date: number;
+    billing_start_date: number;
     licence_fee: number;
     social_contribution_fee: string;
     licence_billing_cycle: string;

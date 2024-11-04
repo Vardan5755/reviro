@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -9,10 +8,8 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import User from "./User";
 import Role from "./Role";
 import Permission from "./Permission";
-import Customer from "./Customer";
 
 /**
  * Model representing a Group.
@@ -52,15 +49,17 @@ export default class Group extends Model
     })
         updated_at!: number;
 
-    @BelongsTo(() => User)
-        users!: User;
-
-    @BelongsTo(() => Customer)
-        customers!: Customer;
-
-    @HasMany(() => Role)
+    @HasMany(() => Role, {
+        constraints: false,
+        foreignKey: "group_id",
+        foreignKeyConstraint: false
+    })
         roles!: Role[];
 
-    @HasMany(() => Permission)
+    @HasMany(() => Permission, {
+        constraints: false,
+        foreignKey: "group_id",
+        foreignKeyConstraint: false
+    })
         permissions!: Permission[];
 }

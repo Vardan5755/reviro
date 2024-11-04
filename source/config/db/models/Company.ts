@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -11,15 +10,14 @@ import {
 } from "sequelize-typescript";
 import Customer from "./Customer";
 import { v4 as uuidv4 } from "uuid";
-import { Location } from "./Location";
-import { Billing } from "./Billing";
+import Location from "./Location";
 
 /**
  * Model representing a Company.
  * Each company is associated with a Customer and has a unique ID, name, and timestamps.
  */
 @Table({ tableName: "companies", timestamps: false })
-export class Company extends Model
+export default class Company extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -36,11 +34,14 @@ export class Company extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         name!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
         website!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
         nature_of_business!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        size!: string;
 
     @Column({
         type: DataType.BIGINT,
@@ -56,12 +57,6 @@ export class Company extends Model
     })
         updated_at!: number;
 
-    @BelongsTo(() => Customer)
-        customer!: Customer;
-
     @HasMany(() => Location)
         locations!: Location[];
-
-    @HasMany(() => Billing)
-        billings!: Billing[];
 }

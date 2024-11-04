@@ -3,7 +3,7 @@ import { LocationDataValidator } from "./validator/LocationDataValidator";
 import { ValidationError } from "../../../errors/ValidationError";
 import { ServerError } from "../../../errors/ServerError";
 import { ILocation } from "./io/ILocation";
-import { Location } from "../../../config/db/models/Location";
+import Location from "../../../config/db/models/Location";
 import { ValidationTypes } from "../../../common/io/ResponseTypes";
 import { LocationManagementService } from "./LocationManagementService";
 import { FindOptions } from "sequelize";
@@ -74,6 +74,45 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         return <ILocation> this.validateOutput(location.dataValues);
     };
+
+    /**
+     * Creates multiple locations.
+     *
+     * @param body - The request body containing location data.
+     * @param options - The options for the query.
+     * @returns The created locations.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location creation fails.
+     */
+    public async bulkCreate(body: {}[], options: FindOptions = {}): Promise<ILocation>
+    {
+        const validation: ValidationResult = LocationDataValidator.validateBulkCreateRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let locations: Location[];
+
+        try
+        {
+            locations = await Location.bulkCreate(validation.value, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
+        }
+
+        const locationList: ILocation[] = [];
+
+        for (let customer of locations)
+        {
+            locationList.push(customer.get({ plain: true }));
+        }
+
+        return <ILocation> this.validateOutput(locationList, ValidationTypes.ALL);
+    }
 
     /**
      * Updates a location.
@@ -212,7 +251,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all Locations with error:  ${error.message}`);
         }
 
-        const locationList: Location[] = [];
+        const locationList: ILocation[] = [];
 
         for (let location of locations)
         {
@@ -230,7 +269,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @param location
      * @param type
      */
-    public validateOutput(location: Location | Location[], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[]
+    public validateOutput(location: ILocation | ILocation[], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[]
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,

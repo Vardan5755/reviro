@@ -10,7 +10,7 @@ export interface CustomerManagementService extends Service
 
     fetchById(params: {}, options?: FindOptions): Promise<ICustomer>;
 
-    fetchAll(): Promise<ICustomer[]>;
+    fetchAll(options?: FindOptions): Promise<ICustomer[]>;
 
     fetchByEmail(params: {}): Promise<ICustomer>;
 

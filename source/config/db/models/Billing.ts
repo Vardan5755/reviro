@@ -1,41 +1,51 @@
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
-import { Company } from "./Company";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    ForeignKey,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Customer from "./Customer";
+import Location from "./Location";
 
 @Table({ tableName: "billings", timestamps: false })
-export class Billing extends Model
+export default class Billing extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
         billing_id!: string;
 
-    @ForeignKey(() => Company)
+    @ForeignKey(() => Location)
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
         company_id!: string;
 
-    @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_address!: string;
+        address!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_street!: string;
+        street!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_city!: string;
+        city!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_country!: string;
+        country!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_postal_code!: string;
+        postcode!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-        billing_vat_number!: string;
+    @Column({ type: DataType.STRING, allowNull: true })
+        vat_number!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         payment_method!: string;
@@ -43,15 +53,20 @@ export class Billing extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         tax_id!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         updated_at!: number;
 
-    @BelongsTo(() => Company)
-        company!: Company;
-
-    @BelongsTo(() => Customer)
-        customer!: Customer;
+    @BelongsTo(() => Location)
+        location!: Location;
 }

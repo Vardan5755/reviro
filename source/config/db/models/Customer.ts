@@ -1,9 +1,18 @@
-import { Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    Column,
+    DataType,
+    Default,
+    HasMany,
+    Index,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import { Company } from "./Company";
-import { Billing } from "./Billing";
+import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
+import { DataTypes } from "sequelize";
 
 /**
  * Model representing a Customer.
@@ -23,11 +32,14 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+        last_name!: string;
+
     @Column({ type: DataType.STRING, allowNull: true })
         gender!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-        last_name!: string;
+    @Column({ type: DataType.STRING, allowNull: true })
+        mobile_number!: string;
 
     @Index("customer_email_index")
     @Column({ type: DataType.STRING, allowNull: false })
@@ -46,35 +58,48 @@ export default class Customer extends Model
         profile_picture!: string;
 
     @Column({ type: DataType.NUMBER, allowNull: true })
-        landing_number!: number;
+        landline_number!: number;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
         source_of_client!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
         responsible_sales_agent!: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-        business_goals!: string;
+    @Column({ type: DataTypes.ARRAY(DataTypes.STRING), allowNull: true })
+        business_goals!: string[];
 
     @Column({ type: DataType.STRING, allowNull: true })
         lead_id!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: (): number => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
         updated_at!: number;
 
     @HasMany(() => Company)
         companies!: Company[];
 
-    @HasMany(() => Billing)
-        billings!: Billing[];
-
-    @HasMany(() => Group)
+    @HasMany(() => Group, {
+        constraints: false,
+        foreignKey: "customer_id",
+        foreignKeyConstraint: false
+    })
         groups!: Group[];
 
-    @HasMany(() => Role)
+    @HasMany(() => Role, {
+        constraints: false,
+        foreignKey: "customer_id",
+        foreignKeyConstraint: false
+    })
         roles!: Role[];
 }

@@ -69,6 +69,7 @@ export class ReviewManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {

@@ -3,7 +3,7 @@ import { NgoDataValidator } from "../validator/NgoDataValidator";
 import { ValidationError } from "../../../../errors/ValidationError";
 import { ServerError } from "../../../../errors/ServerError";
 import { INgo } from "../io/INgo";
-import { Ngo } from "../../../../config/db/models/Ngo";
+import Ngo from "../../../../config/db/models/Ngo";
 import { NgoManagementService } from "../NgoManagementService";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 
@@ -225,7 +225,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with company id ${validation.value.id} does not exist`);
         }
 
-        const ngoList: Ngo[] = [];
+        const ngoList: INgo[] = [];
 
         for (let ngo of ngos)
         {
@@ -268,7 +268,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with location id ${validation.value.id} does not exist`);
         }
 
-        const ngoList: Ngo[] = [];
+        const ngoList: INgo[] = [];
 
         for (let ngo of ngos)
         {
@@ -297,7 +297,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all Ngos with error:  ${error.message}`);
         }
 
-        const ngoList: Ngo[] = [];
+        const ngoList: INgo[] = [];
 
         for (let ngo of ngos)
         {
@@ -315,7 +315,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
      * @param ngo
      * @param type
      */
-    public validateOutput(ngo: Ngo | Ngo[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[]
+    public validateOutput(ngo: INgo | INgo[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[]
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: NgoDataValidator.outputValidate,

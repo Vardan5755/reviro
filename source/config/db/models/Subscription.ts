@@ -1,13 +1,21 @@
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    Column,
+    DataType,
+    Default,
+    ForeignKey,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import { Location } from "./Location";
+import Location from "./Location";
 
 /**
  * Model representing a Subscription.
  * Each Subscription is associated with a Company and has a unique ID, address, and timestamps.
  */
 @Table({ tableName: "subscriptions", timestamps: false })
-export class Subscription extends Model
+export default class Subscription extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -18,17 +26,23 @@ export class Subscription extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         location_id!: string;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
-        subscription_trial_duration!: number;
+    @Column({ type: DataType.STRING, allowNull: false })
+        customer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        subscription_duration!: string;
+        company_id!: string;
+
+    @Column({ type: DataType.NUMBER, allowNull: true })
+        trial_duration!: number;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        duration!: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-        subscription_start_date!: number;
+        start_date!: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-        subscription_billing_start_date!: number;
+        billing_start_date!: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
         licence_fee!: number;
@@ -39,12 +53,17 @@ export class Subscription extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         licence_billing_cycle!: string;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         created_at!: number;
 
-    @Column({ type: DataType.BIGINT, allowNull: false, defaultValue: () => Date.now() })
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: () => Date.now()
+    })
         updated_at!: number;
-
-    @BelongsTo(() => Location)
-        location!: Location;
 }

@@ -1,11 +1,21 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { CustomerManagementControllerImpl } from "../controllers/impl/CustomerManagementControllerImpl";
-import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
+import {
+    CustomerManagementControllerImpl
+} from "../controllers/impl/CustomerManagementControllerImpl";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import { CustomerPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import { CustomerManagementController } from "../controllers/CustomerManagementController";
+import {
+    CustomerPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    CustomerManagementController
+} from "../controllers/CustomerManagementController";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -59,6 +69,7 @@ export class CustomerManagementRouter extends CustomRouter
     /**
      * Initializes the routes for the router.
      * Defines the endpoints and their corresponding handlers.
+     * @private
      */
     private initializeRoutes(): void
     {
@@ -71,8 +82,8 @@ export class CustomerManagementRouter extends CustomRouter
             .post(authorize(CustomerPermissions.CREATE_CUSTOMER), this.controller.createHandler);
 
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(CustomerPermissions.ONBOARD_CUSTOMER), this.controller.onboardCustomerHandler);
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.onboardCustomerHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)

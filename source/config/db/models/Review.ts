@@ -1,5 +1,4 @@
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -8,16 +7,14 @@ import {
     PrimaryKey,
     Table
 } from "sequelize-typescript";
-import User from "./User";
 import { v4 as uuidv4 } from "uuid";
-import { Location } from "./Location";
 
 /**
  * Model representing a Review.
  * Each review is associated with a Customer and Location and has a unique ID, comment, platform, timestamps, etc.
  */
 @Table({ tableName: "reviews", timestamps: false })
-export class Review extends Model
+export default class Review extends Model
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -59,10 +56,4 @@ export class Review extends Model
         defaultValue: () => Date.now()
     })
         updated_at!: number;
-
-    @BelongsTo(() => User)
-        user!: User;
-
-    @BelongsTo(() => Location)
-        location!: Location;
 }

@@ -10,50 +10,72 @@ export class CompanyDataValidator
      * Schema for validating the request body of creating a company.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
         name: joi.string().max(255).required(),
-        website: joi.string().uri().max(255).required(),
-        nature_of_business: joi.string().max(255).required()
+        website: joi.string().uri().max(255).allow(null).allow(""),
+        payment_method_id: joi.string().max(255).allow(null).allow(""),
+        nature_of_business: joi.string().max(255),
+        size: joi.string().max(255).allow(null).allow("")
     });
 
     /**
      * Schema for validating the request body of deleting a company by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
     });
 
     /**
      * Schema for validating the request body of get  company by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
     });
 
     /**
      * Schema for validating the request body of updating a company.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }).required(),
+        id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
         name: joi.string().max(255),
         payment_method_id: joi.string(),
         website: joi.string().uri().max(255).uri(),
-        nature_of_business: joi.string().max(255)
+        nature_of_business: joi.string().max(255),
+        size: joi.string().max(255)
     });
 
     /**
      * Schema for validating the output of a company.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        payment_method_id: joi.string(),
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(255).required(),
-        website: joi.string().uri().max(255).required(),
-        nature_of_business: joi.string().max(255).required(),
-        customer: {
-            stripe_id: joi.string()
-        },
+        website: joi.string().uri().max(255).allow(null).allow(""),
+        nature_of_business: joi.string().max(255),
+        size: joi.string().max(255).allow(null).allow(""),
+        customer: joi.object({
+            stripe_id: joi.string().allow(null).allow("")
+        }),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

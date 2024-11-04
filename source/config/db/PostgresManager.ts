@@ -17,9 +17,23 @@ dotenv.config();
  */
 export class PostgresManager extends ServiceManager
 {
+    /**
+     * Singleton instance of the PostgresManager class.
+     * @private
+     */
     private static instance: PostgresManager;
+
+    /**
+     * The Sequelize client instance.
+     * @private
+     */
     private sequelize: Sequelize;
 
+    /**
+     * Constructs a new PostgresManager instance.
+     * Initializes the PostgresManager with the provided configuration.
+     * @param enforce - A function to enforce the Singleton pattern.
+     */
     constructor(enforce: () => void)
     {
         super();

@@ -20,6 +20,10 @@ services:
       - GOOGLE_FRONTEND_HOST=http://localhost:5200/
       - SESSION_SECRET=secret
       - JWT_SECRET=jwt_secret
+      - GOOGLE_PLACES_API_KEY=AIzaSyA2YwIRR4VA8M-unzAZhnSFvl8v3ZyTUmQ
+      - GOOGLE_FRONTEND_HOST=http://localhost:5200/
+      - STRIPE_SECRET_KEY=secret_key
+      - WEBHOOK_SECRET=webhook_secret
     networks:
       - reviro-network
     restart: always
