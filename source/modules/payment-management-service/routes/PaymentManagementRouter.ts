@@ -1,11 +1,22 @@
 import { CustomRouter } from "../../../utils/router/CustomRouter";
-import { PaymentManagementControllerImpl } from "../controllers/impl/PaymentManagementControllerImpl";
-import { supportedHttpMethods } from "../../../common/middleware/CommonMiddleware";
+import {
+    PaymentManagementControllerImpl
+} from "../controllers/impl/PaymentManagementControllerImpl";
+import {
+    supportedHttpMethods
+} from "../../../common/middleware/CommonMiddleware";
 import { HttpMethods } from "../../../utils/http/HttpMethods";
-import { PaymentManagementController } from "../controllers/PaymentManagementController";
-import { JWT } from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    PaymentManagementController
+} from "../controllers/PaymentManagementController";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import { PaymentPermissions } from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    PaymentPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import express from "express";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -80,7 +91,7 @@ export class PaymentManagementRouter extends CustomRouter
 
         // TODO review later to add middleware for raw.body;
         this.route("/webhook")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), express.raw({ type: "application/json" }))
             .post(this.controller.handleWebhook);
 
         this.route("/payment-method")

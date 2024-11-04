@@ -4,7 +4,10 @@ import cors from "cors";
 import bodyParser from "body-parser";
 import { createLogger } from "./utils/logger/Log";
 import Config from "./config/system-config/Config";
-import { error404Handler, errorPageHandler } from "./common/middleware/CommonMiddleware";
+import {
+    error404Handler,
+    errorPageHandler
+} from "./common/middleware/CommonMiddleware";
 import { ApiRouter } from "./common/routes/ApiRouter";
 import { ServiceManager } from "./config/ServiceManager";
 import session from "express-session";
@@ -46,7 +49,6 @@ export class App
      */
     private setupMiddlewares(): void
     {
-        this.app.use("/api/v1/payment/webhook", express.raw({ type: "application/json" }));
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));
@@ -107,31 +109,31 @@ export class App
      */
     private setupCors(): void
     {
-        if (Config.getInstance().appConfig.origins.enabled)
+        if (!Config.getInstance().appConfig.origins.enabled)
         {
-            let allowCors: RegExp[] = [];
+            return;
+        }
 
-            for (let regex of Config.getInstance().appConfig.origins.domains)
-            {
-                try
-                {
-                    allowCors.push(new RegExp(regex));
-                }
-                catch (exception)
-                {
-                    logger.error(exception);
-                }
-            }
+        const allowCors: RegExp[] = [];
 
-            if (allowCors.length > 0)
+        for (let regex of Config.getInstance().appConfig.origins.domains)
+        {
+            try
             {
-                this.app.use(cors({ optionsSuccessStatus: 200, origin: allowCors }));
+                allowCors.push(new RegExp(regex));
             }
-            else
+            catch (exception)
             {
-                this.app.use(cors({ optionsSuccessStatus: 200, origin: "*" }));
+                logger.error(exception);
             }
         }
+
+        const corsOptions = {
+            optionsSuccessStatus: 200,
+            origin: allowCors.length > 0 ? allowCors : "*"
+        };
+
+        this.app.use(cors(corsOptions));
     }
 
     /**
