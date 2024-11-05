@@ -69,14 +69,14 @@ export class AuthManagementRouter extends CustomRouter
             .post(this.controller.localLoginAuthenticationHandler, this.controller.localLoginHandler);
 
         this.route("/logout")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .get(this.controller.logoutHandler);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(this.controller.logoutHandler);
 
-        this.route("/google")
+        this.route("/oauth")
             .all(supportedHttpMethods(HttpMethods.GET))
             .get(this.controller.ssoLoginAuthenticationHandler);
 
-        this.route("/google/callback")
+        this.route("/oauth/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
             .get(this.controller.ssoLoginAuthenticationHandler, this.controller.googleSSOCallbackHandler);
 

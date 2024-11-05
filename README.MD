@@ -1,4 +1,4 @@
-<h1 align="center"> Yerevan Public Transportation System</h1>
+<h1 align="center"> Reviro Backend</h1>
 
 ## Get Started
 
@@ -107,113 +107,193 @@ The application is built using a microservices architecture, enabling scalabilit
 
 ![Alt text](images/architectural_diagram.png)
 
-### Main Features:
-
-	•   Transport Registration and Management: API to add, update, and delete transports from the system.
-	•   Route Management: API to define, modify, and remove routes and stops. Associate transports with specific routes.
-	•   Real-Time Location Updates: Real-time updates of transport locations using RabbitMQ and WebSocket.
-	•   Microservices Architecture: Individual services for managing transports, routes, and sending notifications to WebSocket clients.
-
 ### Architecture Overview
 
-The system is designed with modularity in mind, using a microservices architecture to separate different concerns. Each
-service is responsible for a specific domain (transport management, route management, real-time notifications) and
-communicates with others using RabbitMQ for message passing.
+#### Modular Monolithic Architecture
 
-### Core Components:
+This application is structured as a modular monolith, where each module represents a distinct domain of functionality (
+such as user management, payment processing, etc.), yet all modules operate within a single codebase and deployment.
+This approach combines the organization and separation of a microservices architecture with the simplicity of a
+monolithic application. The benefits include:
 
-	1.  Transport Management Service: Handles transport registration, updates, and location tracking.
-	2.  Route Management Service: Manages routes, stops, and associations with transports.
-	3.  Notification Service: Listens to RabbitMQ for real-time transport location updates and broadcasts to WebSocket clients.
-    4.  GPS Simulator Service: Simulates real-time location updates for transports along predefined routes.
+	•   Clear Separation of Concerns: Each module (e.g., Company Management, User Management) encapsulates its own logic, promoting maintainability and clarity in code structure.
+	•   Ease of Development and Deployment: Since all modules are part of a single application, they can be deployed together without the complexity of managing multiple services and deployments.
+	•   Improved Organization and Scalability within the Monolith: By organizing the application into logical modules, the system remains manageable as it grows, and individual modules can be optimized independently.
 
-## Microservices Breakdown
+#### Inter-Module Communication
 
-### 1. Transport Management Service
+Within the monolithic structure, modules communicate directly through function calls rather than over a network. Each
+module may expose its own interfaces or APIs to other parts of the application, but they remain part of the same
+process. This approach simplifies data sharing and avoids the overhead associated with inter-service network
+communication seen in microservices.
 
-This service is responsible for managing transports, including adding new transports, updating their status, and
-tracking real-time location.
+#### Scalability Potential
+
+While the application is monolithic, this modular design allows for relatively easy future refactoring. If the
+application grows significantly, individual modules could potentially be separated into microservices as needed. For
+example, if the User Management module becomes a bottleneck, it could be extracted into its own service with minimal
+reworking.
+
+#### Centralized Data Handling
+
+Since the modules are within a single application, they can share the same database connections and other resources,
+simplifying data management and reducing latency. Common services like authentication, validation, and data access are
+shared across modules, ensuring consistency without duplicating functionality.
+
+#### Modularity for Maintainability
+
+Each module has its own dedicated directories for controllers, routes, services, validators, and input/output
+interfaces, aligning with domain-driven design principles. This structure:
+
+	•   Promotes a consistent design pattern across the application, making it easy for developers to understand and contribute to different areas.
+	•   Encourages code reuse and simplifies testing, as each module can be tested independently and follows a clear and repeatable structure.
+
+### Summary
+
+This modular monolithic approach combines the simplicity of a monolith with some of the organization benefits of
+microservices. By keeping distinct modules within the same codebase, the architecture provides a foundation for
+maintainability, scalability within the monolith, and potential future adaptability into a microservices-based
+architecture if the need arises.
+
+## Module Details
+
+### 1. User Management Service
+
+This service is responsible for managing users, including Admins, Sales Agents, Fulfillment Agents, Marketing material
+Agents. It provides CRUD operations for user management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/user/: Get all users.
+    •   POST /api/v1/user/create: Create a new user.
+    •   GET /api/v1/user/:id: Get an existing user.
+    •   PUT /api/v1/user/:id: Modify an existing user.
+    •   DELETE /api/v1/user/:id: Remove a user.
+
+#### Flow: Administrators can manage users through this service, which stores user data in PostgreSQL.
+
+### 2. Customer Management Service
+
+This service is responsible for managing customers, including individual customers and corporate customers. It provides
+
+CRUD operations for customer management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/customer/: Get all customers.
+    •   POST /api/v1/customer/onboard: Onboard a new customer.
+    •   POST /api/v1/customer/create: Create a new customer.
+    •   GET /api/v1/customer/:id: Get an existing customer.
+    •   PUT /api/v1/customer/:id: Modify an existing customer.
+    •   DELETE /api/v1/customer/:id: Remove a customer.
+
+#### Flow: Sales agents can onboard new customers and manage existing customers through this service, which stores customer data in PostgreSQL.
+
+### 3. Company Management Service
+
+This service is responsible for managing companies, including company details, contacts, and billing information. It
+provides CRUD operations for company management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/company/: Get all companies.
+    •   POST /api/v1/company/create: Create a new company.
+    •   GET /api/v1/company/:id: Get an existing company.
+    •   PUT /api/v1/company/:id: Modify an existing company.
+    •   DELETE /api/v1/company/:id: Remove a company.
+
+#### • Flow: Fulfillment agents can manage companies through this service, which stores company data in PostgreSQL.
+
+### 4. Location Management Service
+
+This service is responsible for managing locations, including addresses, geolocation data, and contact details. It
+provides CRUD operations for location management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/location/: Get all locations.
+    •   POST /api/v1/location/create: Create a new location.
+    •   GET /api/v1/location/:id: Get an existing location.
+    •   PUT /api/v1/location/:id: Modify an existing location.
+    •   DELETE /api/v1/location/:id: Remove a location.
+
+#### Flow: Marketing material agents can manage locations through this service, which stores location data in PostgreSQL.
+
+### 5. Review Management Service
+
+This service is responsible for managing reviews, including customer feedback, ratings, and comments. It provides CRUD
+operations for review management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/review/: Get all reviews.
+    •   POST /api/v1/review/create: Create a new review.
+    •   GET /api/v1/review/:id: Get an existing review.
+    •   PUT /api/v1/review/:id: Modify an existing review.
+    •   DELETE /api/v1/review/:id: Remove a review.
+
+#### Flow: Customers can provide feedback and ratings through this service and through good reviews. The reviews provided through this service are stored in PostgreSQL immediately. The reviews provided through good reviews are being fetched by google places API.
+
+### 6. NGO Management Service
+
+This service is responsible for managing NGOs, including NGO details, contacts, and donation information. It provides
+CRUD operations for NGO management.
+
+    •   Key Endpoints:
+    •   GET /api/v1/ngo/: Get all NGOs.
+    •   POST /api/v1/ngo/create: Create a new NGO.
+    •   GET /api/v1/ngo/:id: Get an existing NGO.
+    •   PUT /api/v1/ngo/:id: Modify an existing NGO.
+    •   DELETE /api/v1/ngo/:id: Remove an NGO.
+
+### 7. Payment Management Service
+
+This service is responsible for managing payment-related functionalities including subscription, billing, and
+integrations with external payment systems like Stripe.
 
 	•   Key Endpoints:
-	•   GET /api/v1/transports: Get all existing transports.
-	•   POST /api/v1/transports/create: Register a new transport.
-	•   PUT /api/v1/transports/:id: Update an existing transport.
-	•   GET /api/v1/transports/:id: Get an existing transport.
-	•   PUT /api/v1/transports/:id/location: Update transport location (used by the transport tracking system).
-	•   DELETE /api/v1/transports/:id: Remove a transport.
+	    •   Subscription:
+	            •   POST /api/v1/subscribtion: Create a new subscription.
+	            •   GET /api/v1/subscribtion/:id: Retrieve subscription details.
+	            •   PUT /api/v1/subscribtion/:id: Update subscription details.
+	            •   DLETE /api/v1/subscribtion/:id: Delete a subscription.
+	    •	Billing:
+	            • POST /api/v1/billing: Create a new billing record.
+	            • GET /api/v1/billing/:id: Retrieve billing details.
+	            • PUT /api/v1/billing/:id: Update billing details.
+                • DELETE /api/v1/billing/:id: Delete a billing record.
+	    •	Stripe Integration:
+	            •   POST /api/v1/stripe/onboard: Onboard a new customer in stripe.
+	            •   POST /api/v1/stripe/:id: Retrieve customer details from stripe.
+	            •   POST /api/v1/stripe/subscribe: Initiate a new subscription in stripe.
+	            •   POST /api/v1/stripe/unsubscribe: Cancel an existing subscription in stripe.
+	            •   PUT /api/v1/stripe/subscription/:id: Update subscription details.
+	            •   POST /api/v1/stripe/charge: Process a Stripe payment.
+	            •   POST /api/v1/stripe/payment-method: Add a new payment method in stripe.
+	            •   POST /api/v1/stripe/webhook: Handles stripe webhook for payment events.
 
-#### Flow: Transport locations are updated via API calls. These updates are then published to RabbitMQ and consumed by the Notification Service.
+#### Flow: This service handles payment-related operations, including subscription management, billing, and integration with Stripe for payment processing.
 
-### 2. Route Management Service
+## 8. Authentication management service
 
-This service manages routes and stops. City administrators can define routes and associate transports and stops with
-them.
+This service is responsible for managing authentication, authorization, user/customer roles, and permissions, etc.
 
-	•   Key Endpoints:
-	•   GET /api/v1/routes: Get all routes with associated stops and transports.
-	•   POST /api/v1/routes/create: Create a new route.
-	•   GET /api/v1/routes/:id: Get an existing route.
-	•   PUT /api/v1/routes/:id: Modify an existing route.
-	•   DELETE /api/v1/routes/:id: Remove a route.
-	•   POST /api/v1/routes/assign/stop: Add stops to a route.
-	•   POST /api/v1/routes/assign/transport: Add transport to a route.
-	•   DELETE /api/v1/routes/stop/:id/ Remove a stop from a route.
+    •   Key Endpoints:
+    •   POST /api/v1/auth/login: Login a user.
+    •   POST /api/v1/auth/logout: Logout a user.
+    •   POST /api/v1/auth/register: Register a new user.
+    •   POST /api/v1/auth/oauth: Login with google.
+    •   POST /api/v1/auth/refresh-token: Refresh the JWT token.
+    •   POST /api/v1/auth/forgot-password: Send a password reset email.
+    •   POST /api/v1/auth/reset-password: Reset the user password.
 
-#### Flow: Administrators manage routes and stops through this service, which stores data in PostgreSQL and links transports to routes.
-
-### 3. Notification Service
-
-This service listens for location updates published to RabbitMQ and sends real-time updates to clients via WebSocket.
-
-    •  Functionality:
-    •   Real-Time Updates: Broadcasts transport location updates to all connected WebSocket clients.
-    •   Message Consumption: Listens for location updates published to RabbitMQ and processes them for broadcasting.
-    •   WebSocket Connection: Clients can connect to the WebSocket endpoint to receive real-time updates on transport locations.
-    
-    •   Key Components:
-    •   RabbitMQ Consumer: Listens for location updates published to RabbitMQ.
-    •   WebSocket Endpoint: ws://localhost:5001
-
-#### • Flow: When a transport location update is published to RabbitMQ, this service consumes the message, processes it,and broadcasts the update to all connected clients through WebSocket.
-
-### 4. GPS Simulator Service (GPS Simulator)
-
-The GPS Simulator Service is a temporary service created to simulate the behavior of a real GPS device. Since real GPS
-devices are not currently available, this service generates and publishes location updates for transports by simulating
-their movement along predefined routes.
-
-	•   Functionality:
-	•   The service takes several predefined routes and periodically publishes coordinates, mimicking the behavior of a transport changing its location in real-time.
-	•   These updates are sent to the transport-management-service via the location update API, simulating how a GPS device would send data in a real-world scenario.
-	
-    •   Future Consideration:
-	•   In the real-life implementation of the system, this service will be replaced by actual GPS devices installed on transports and metros. These devices will directly send location updates to the /transports/:id/location endpoint of the transport-management-service (or transport-management-service), providing real-time data on vehicle movement.
-	
-    •   Current Use:
-	•   The service ensures that the system can be tested and validated for real-time location updates without requiring physical GPS hardware during the development phase.
-
-## Authentication Flow
-
-##### In a real-world production environment, I would implement a secure authentication mechanism between microservices and external devices to ensure the integrity and security of both inter-service communication and incoming data from GPS devices. This would be achieved by introducing JWT (JSON Web Token) authentication for all internal API requests between services and for API calls made by GPS devices.
-
-	•   Microservice Communication: Each service would issue and validate JWT tokens to authenticate and authorize internal requests, ensuring that only
-        trusted services can interact with one another. This helps protect sensitive data and prevents unauthorized access in a microservices architecture,
-        while maintaining scalability and security.
-	•   GPS Device API Calls: GPS devices sending location data would also be authenticated using a JWT-based flow. Each device would be assigned a token to
-        include in API requests, ensuring that only verified devices can send location updates to the system. This secures the data pipeline and prevents spoofing
-        or unauthorized access.
+#### Flow: This service handles user authentication, authorization, and role-based access control, ensuring secure access to the system.
 
 ## Technology Stack
 
 	•   Node.js: Core platform for microservices.
 	•   Express.js: Web framework for building RESTful APIs.
 	•   TypeScript: Provides type safety and scalability.
-	•   PostgreSQL: Relational database for storing transports, routes, and stops.
+	•   PostgreSQL: Relational database for storing structured data.
 
 ### Benefits of the Chosen Technology Stack
 
-The following technologies were chosen to ensure scalability, real-time performance, and maintainability for Yerevan’s
-public transportation system:
+The following technologies were chosen to ensure scalability, real-time performance, and maintainability.
 
 Node.js
 
