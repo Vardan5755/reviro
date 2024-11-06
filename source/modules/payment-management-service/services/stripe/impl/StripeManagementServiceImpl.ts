@@ -29,6 +29,7 @@ import {
 } from "../../../../location-management-service/services/LocationManagementServiceImpl";
 import { Stripe } from "stripe";
 import { StripeManagementService } from "../StripeManagementService";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 dotenv.config();
 
@@ -60,7 +61,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use StripeManagementService.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeManagementService.getInstance() instead of new.");
         }
 
         this.stripeManager = StripeManager.getInstance();

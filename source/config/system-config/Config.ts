@@ -19,6 +19,7 @@ import { IAuthConfig } from "./io/IAuthConfig";
 
 import { IReviewsConfig } from "./io/IReviewsConfig";
 import { IStripeConfig } from "./io/IStripeConfig";
+import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -46,7 +47,7 @@ export default class Config
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use Config.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use Config.getInstance() instead of new.");
         }
 
         try

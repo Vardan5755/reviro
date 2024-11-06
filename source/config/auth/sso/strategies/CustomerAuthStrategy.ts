@@ -14,6 +14,7 @@ import {
 import {
     ICustomer
 } from "../../../../modules/customer-management-service/services/io/ICustomer";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -45,7 +46,7 @@ export class CustomerAuthStrategy implements AuthStrategy
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.");
         }
 
         this.service = CustomerManagementServiceImpl.getInstance();

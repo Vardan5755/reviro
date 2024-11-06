@@ -12,6 +12,7 @@ import {
 import {
     SubscriptionManagementController
 } from "../../controllers/subscription/SubscriptionManagementController";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Class representing the router for subscription-related endpoints.
@@ -39,7 +40,7 @@ export class SubscriptionManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use SubscriptionManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use SubscriptionManagementController.getInstance() instead of new.");
         }
 
         super();

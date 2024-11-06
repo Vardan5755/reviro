@@ -27,6 +27,7 @@ import {
 import Billing from "../../../../config/db/models/Billing";
 import Subscription from "../../../../config/db/models/Subscription";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -47,7 +48,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
         }
     }
 

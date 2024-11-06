@@ -9,6 +9,7 @@ import {
 } from "../../services/impl/NgoManagementServiceImpl";
 import { INgo } from "../../services/io/INgo";
 import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -32,7 +33,7 @@ export class NgoManagementControllerImpl implements NgoManagementController
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use NgoManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use NgoManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

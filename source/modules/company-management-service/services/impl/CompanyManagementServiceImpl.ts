@@ -7,6 +7,7 @@ import { ServerError } from "../../../../errors/ServerError";
 import { CompanyManagementService } from "../CompanyManagementService";
 import { FindOptions } from "sequelize";
 import { IDeleteBody } from "../../../../common/io/ICustomService";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Service class for managing companies.
@@ -29,7 +30,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CompanyManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CompanyManagementRouter.getInstance() instead of new.");
         }
     }
 

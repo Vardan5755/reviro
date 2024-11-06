@@ -3,10 +3,15 @@ import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import { createLogger } from "../../../utils/logger/Log";
 import { ServiceResponse } from "../../../utils/response/ServiceResponse";
-import { LocationManagementServiceImpl } from "../services/LocationManagementServiceImpl";
+import {
+    LocationManagementServiceImpl
+} from "../services/LocationManagementServiceImpl";
 import { ILocation } from "../services/io/ILocation";
-import { LocationManagementService } from "../services/LocationManagementService";
+import {
+    LocationManagementService
+} from "../services/LocationManagementService";
 import { LocationManagementController } from "./LocationManagementController";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -39,7 +44,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use LocationManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocationManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

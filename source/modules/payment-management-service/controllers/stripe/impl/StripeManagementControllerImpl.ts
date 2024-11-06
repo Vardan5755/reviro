@@ -12,6 +12,7 @@ import {
     StripeManagementService
 } from "../../../services/stripe/StripeManagementService";
 import { StripeManagementController } from "../StripeManagementController";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -44,7 +45,7 @@ export class StripeManagementControllerImpl implements StripeManagementControlle
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use StripeManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

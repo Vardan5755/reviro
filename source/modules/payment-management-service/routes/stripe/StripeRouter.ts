@@ -17,6 +17,7 @@ import {
     JWT
 } from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import { authorize } from "../../../../common/middleware/AuthorizeMiddlewate";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -44,7 +45,7 @@ export class StripeRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use StripeRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeRouter.getInstance() instead of new.");
         }
 
         super();

@@ -12,6 +12,7 @@ import {
 } from "../../services/CompanyManagementService";
 import { IDeleteBody } from "../../../../common/io/ICustomService";
 import { CompanyManagementController } from "../CompanyManagementController";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -35,7 +36,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CompanyManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CompanyManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

@@ -16,6 +16,7 @@ import {
 import {
     CustomerManagementController
 } from "../controllers/CustomerManagementController";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -43,7 +44,7 @@ export class CustomerManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
         }
 
         super();

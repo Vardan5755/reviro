@@ -16,6 +16,7 @@ import {
 import {
     ReviewManagementController
 } from "../controllers/ReviewManagementController";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for review-related endpoints.
@@ -43,7 +44,7 @@ export class ReviewManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use ReviewManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ReviewManagementController.getInstance() instead of new.");
         }
 
         super();

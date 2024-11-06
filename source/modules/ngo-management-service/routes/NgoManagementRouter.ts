@@ -16,6 +16,7 @@ import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
 import {
     NgoPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for ngo-related endpoints.
@@ -43,7 +44,7 @@ export class NgoManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use NgoManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use NgoManagementRouter.getInstance() instead of new.");
         }
 
         super();

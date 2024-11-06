@@ -16,6 +16,7 @@ import {
 import {
     CompanyManagementController
 } from "../controllers/CompanyManagementController";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for company-related endpoints.
@@ -43,7 +44,7 @@ export class CompanyManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use CompanyManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CompanyManagementRouter.getInstance() instead of new.");
         }
 
         super();

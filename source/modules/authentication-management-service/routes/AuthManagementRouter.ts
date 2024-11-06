@@ -7,6 +7,7 @@ import {
     AuthManagementController
 } from "../controllers/AuthManagementController";
 import { JWT } from "../authorization/verify/jwt/JWT";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for authentication-related endpoints.
@@ -34,7 +35,7 @@ export class AuthManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use AuthManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AuthManagementRouter.getInstance() instead of new.");
         }
 
         super();

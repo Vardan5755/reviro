@@ -14,6 +14,7 @@ import {
     UserManagementService
 } from "../../../../modules/user-management-service/services/UserManagementService";
 import { LoginTypes } from "../../../../common/io/LoginTypes";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -45,7 +46,7 @@ export class UserAuthStrategy implements AuthStrategy
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use UserAuthStrategy.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserAuthStrategy.getInstance() instead of new.");
         }
 
         this.service = UserManagementServiceImpl.getInstance();

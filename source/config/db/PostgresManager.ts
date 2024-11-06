@@ -6,6 +6,7 @@ import pino from "pino";
 import path from "node:path";
 import Config from "../system-config/Config";
 import { ServerError } from "../../errors/ServerError";
+import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -40,7 +41,7 @@ export class PostgresManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
         }
     }
 

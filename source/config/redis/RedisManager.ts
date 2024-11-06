@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { createLogger } from "../../utils/logger/Log";
 import { ServiceManager } from "../ServiceManager";
 import Config from "../system-config/Config";
+import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -24,7 +25,7 @@ export class RedisManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
         }
     }
 
@@ -49,7 +50,13 @@ export class RedisManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        const { host, port, password, timeout, isLazyConnect } = Config.getInstance().redisConfig;
+        const {
+            host,
+            port,
+            password,
+            timeout,
+            isLazyConnect
+        } = Config.getInstance().redisConfig;
 
         try
         {

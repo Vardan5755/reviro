@@ -19,6 +19,7 @@ import { IAuthUserPayload } from "../io/IAuth";
 import {
     LoggedInUser
 } from "../../../modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -48,7 +49,7 @@ export class GoogleSSOManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use GoogleSSOManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GoogleSSOManager.getInstance() instead of new.");
         }
 
         this.authStrategies = [

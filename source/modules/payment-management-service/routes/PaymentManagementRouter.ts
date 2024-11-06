@@ -4,6 +4,7 @@ import {
     SubscriptionManagementRouter
 } from "./subscription/SubscriptionManagementRouter";
 import { BillingManagementRouter } from "./billing/BillingManagementRouter";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -25,7 +26,7 @@ export class PaymentManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use PaymentManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PaymentManagementRouter.getInstance() instead of new.");
         }
 
         super();

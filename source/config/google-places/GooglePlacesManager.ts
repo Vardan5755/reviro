@@ -4,6 +4,7 @@ import pino from "pino";
 import { Client } from "@googlemaps/google-maps-services-js";
 import { createLogger } from "../../utils/logger/Log";
 import { ServerError } from "../../errors/ServerError";
+import { InstantiationError } from "../../errors/InstantiationError";
 
 dotenv.config();
 
@@ -20,7 +21,7 @@ export class GooglePlacesManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use GooglePlacesManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GooglePlacesManager.getInstance() instead of new.");
         }
     }
 

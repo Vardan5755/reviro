@@ -6,6 +6,7 @@ import { INgo } from "../io/INgo";
 import Ngo from "../../../../config/db/models/Ngo";
 import { NgoManagementService } from "../NgoManagementService";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Service class for managing ngos.
@@ -24,7 +25,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use NgoManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use NgoManagementRouter.getInstance() instead of new.");
         }
     }
 

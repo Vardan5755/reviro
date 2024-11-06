@@ -11,6 +11,7 @@ import {
 import {
     SubscriptionManagementController
 } from "../SubscriptionManagementController";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 /**
  * Controller class for handling subscription-related operations.
@@ -41,7 +42,7 @@ export class SubscriptionManagementControllerImpl implements SubscriptionManagem
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use SubscriptionManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use SubscriptionManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

@@ -11,6 +11,7 @@ import { CustomRequest } from "../../../../utils/http/CustomRequest";
 import { HttpError } from "../../../../errors/HttpError";
 import { UserManagementService } from "../../services/UserManagementService";
 import { UserManagementController } from "../UserManagementController";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -34,7 +35,7 @@ export class UserManagementControllerImpl implements UserManagementController
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use UserManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

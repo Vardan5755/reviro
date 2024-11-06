@@ -6,6 +6,7 @@ import pino from "pino";
 import { ServerError } from "../../errors/ServerError";
 import Config from "../system-config/Config";
 import { IStripeConfig } from "../system-config/io/IStripeConfig";
+import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -40,7 +41,7 @@ export class StripeManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
         }
     }
 

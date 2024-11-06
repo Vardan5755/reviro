@@ -32,6 +32,7 @@ import {
 } from "../../../user-management-service/services/io/UserConstants";
 import { FindOptions } from "sequelize";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -56,7 +57,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use ReviewManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ReviewManagementRouter.getInstance() instead of new.");
         }
     }
 

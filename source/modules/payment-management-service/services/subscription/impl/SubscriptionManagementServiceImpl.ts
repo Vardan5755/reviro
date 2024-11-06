@@ -10,6 +10,7 @@ import {
     SubscriptionManagementService
 } from "../SubscriptionManagementService";
 import { FindOptions } from "sequelize";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 /**
  * Service class for managing subscriptions.
@@ -32,7 +33,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use SubscriptionManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use SubscriptionManagementRouter.getInstance() instead of new.");
         }
     }
 

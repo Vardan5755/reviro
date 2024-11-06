@@ -21,6 +21,7 @@ import {
 import {
     AuthProperties
 } from "../../../modules/authentication-management-service/controllers/io/AuthProperties";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -52,7 +53,7 @@ export class LocalAuthManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use BasicAuthManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BasicAuthManager.getInstance() instead of new.");
         }
 
         this.service = CustomerManagementServiceImpl.getInstance();

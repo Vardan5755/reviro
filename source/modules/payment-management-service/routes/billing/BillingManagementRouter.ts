@@ -12,6 +12,7 @@ import {
 import {
     BillingManagementController
 } from "../../controllers/billing/BillingManagementController";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Class representing the router for billing-related endpoints.
@@ -39,7 +40,7 @@ export class BillingManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use BillingManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BillingManagementController.getInstance() instead of new.");
         }
 
         super();

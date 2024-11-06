@@ -7,6 +7,7 @@ import Location from "../../../config/db/models/Location";
 import { ValidationTypes } from "../../../common/io/ResponseTypes";
 import { LocationManagementService } from "./LocationManagementService";
 import { FindOptions } from "sequelize";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Service class for managing locations.
@@ -25,7 +26,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use LocationManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocationManagementRouter.getInstance() instead of new.");
         }
     }
 

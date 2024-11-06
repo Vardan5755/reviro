@@ -16,6 +16,7 @@ import {
 import {
     UserManagementController
 } from "../controllers/UserManagementController";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for user-related endpoints.
@@ -43,7 +44,7 @@ export class UserManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use UserManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserManagementRouter.getInstance() instead of new.");
         }
 
         super();

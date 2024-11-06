@@ -26,6 +26,7 @@ import {
     CustomerAuthStrategy
 } from "../../../config/auth/sso/strategies/CustomerAuthStrategy";
 import { IAuthUserPayload } from "../../../config/auth/io/IAuth";
+import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -47,7 +48,7 @@ export class AuthManagementController
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use AuthManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AuthManagementController.getInstance() instead of new.");
         }
     }
 

@@ -9,6 +9,7 @@ import {
 } from "../../../services/billing/BillingManagementService";
 import { BillingManagementController } from "../BillingManagementController";
 import { IBilling } from "../../../services/io/IBilling";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 /**
  * Controller class for handling billing-related operations.
@@ -39,7 +40,7 @@ export class BillingManagementControllerImpl implements BillingManagementControl
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use BillingManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BillingManagementController.getInstance() instead of new.");
         }
 
         this.service = service;

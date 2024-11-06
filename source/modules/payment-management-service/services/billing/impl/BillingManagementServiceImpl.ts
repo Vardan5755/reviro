@@ -7,6 +7,7 @@ import Billing from "../../../../../config/db/models/Billing";
 import { BillingManagementService } from "../BillingManagementService";
 import { ValidationTypes } from "../../../../../common/io/ResponseTypes";
 import { FindOptions } from "sequelize";
+import { InstantiationError } from "../../../../../errors/InstantiationError";
 
 /**
  * Service class for managing billings.
@@ -29,7 +30,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use BillingManagementService.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BillingManagementService.getInstance() instead of new.");
         }
     }
 

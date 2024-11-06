@@ -9,6 +9,7 @@ import bcrypt from "bcrypt";
 import { FindOptions } from "sequelize";
 import { UserManagementService } from "../UserManagementService";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
+import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Service class for managing users.
@@ -27,7 +28,7 @@ export class UserManagementServiceImpl implements UserManagementService
     {
         if (enforce !== Enforce)
         {
-            throw new Error("Error: Instantiation failed: Use UserManagementRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserManagementRouter.getInstance() instead of new.");
         }
     }
 
