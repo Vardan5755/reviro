@@ -84,11 +84,11 @@ export class UserManagementRouter extends CustomRouter
 
         this.route("/profile")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .post(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchUserProfileHandler);
+            .post(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT, UserPermissions.READ_USER_SELF), this.controller.fetchUserProfileHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchByIdHandler)
+            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT, UserPermissions.READ_USER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(UserPermissions.UPDATE_USER, UserPermissions.UPDATE_USER_SELF), this.controller.updateHandler)
             .delete(authorize(UserPermissions.DELETE_USER), this.controller.deleteHandler);
     }

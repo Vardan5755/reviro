@@ -29,6 +29,9 @@ export default class Company extends Model
         customer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
+        stripe_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
         payment_method_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -42,6 +45,9 @@ export default class Company extends Model
 
     @Column({ type: DataType.STRING, allowNull: true })
         size!: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+        image_url!: string;
 
     @Column({
         type: DataType.BIGINT,

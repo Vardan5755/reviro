@@ -103,3 +103,30 @@ export const enum NgoPermissions
     READ_NGO_STRICT = "read:ngo:strict",
     IMPERSONATE_NGO = "impersonate:ngo"
 }
+
+/**
+ * The permissions for the subscription.
+ */
+export const enum SubscriptionsPermissions
+{
+    CREATE_SUBSCRIPTION = "create:subscription",
+    READ_SUBSCRIPTION = "read:subscription",
+    UPDATE_SUBSCRIPTION = "update:subscription",
+    DELETE_SUBSCRIPTION = "delete:subscription",
+    READ_SUBSCRIPTION_SELF = "read:subscription:self",
+    UPDATE_SUBSCRIPTION_SELF = "update:subscription:self",
+    READ_SUBSCRIPTION_STRICT = "read:subscription:strict",
+    IMPERSONATE_SUBSCRIPTION = "impersonate:subscription"
+}
+
+export const enum BillingPermissions
+{
+    CREATE_BILLING = "create:billing",
+    READ_BILLING = "read:billing",
+    UPDATE_BILLING = "update:billing",
+    DELETE_BILLING = "delete:billing",
+    READ_BILLING_SELF = "read:billing:self",
+    UPDATE_BILLING_SELF = "update:billing:self",
+    READ_BILLING_STRICT = "read:billing:strict",
+    IMPERSONATE_BILLING = "impersonate:billing"
+}

@@ -18,6 +18,7 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        image_url: joi.string().uri().allow(null).allow(""),
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         place_id: joi.string().max(255).required(),
@@ -93,6 +94,7 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        image_url: joi.string().uri(),
         address: joi.string().max(255),
         slug: joi.string().max(255),
         place_id: joi.string().max(255),
@@ -113,6 +115,7 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        image_url: joi.string().uri().allow(null).allow(""),
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         link: joi.string().max(255).required(),
@@ -138,6 +141,7 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
+        image_url: joi.string().uri().allow(null).allow(""),
         address: joi.string().max(255).allow(null).allow(""),
         slug: joi.string().max(255).allow(null).allow(""),
         link: joi.string().max(255).allow(null).allow(""),

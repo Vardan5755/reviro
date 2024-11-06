@@ -8,6 +8,7 @@ import { CompanyManagementService } from "../CompanyManagementService";
 import { FindOptions } from "sequelize";
 import { IDeleteBody } from "../../../../common/io/ICustomService";
 import { InstantiationError } from "../../../../errors/InstantiationError";
+import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 
 /**
  * Service class for managing companies.
@@ -238,21 +239,18 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param company
+     * @param company - The company to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(company: ICompany | ICompany[]): ICompany | ICompany[]
+    public validateOutput(company: ICompany | ICompany[], type: ValidationTypes = ValidationTypes.SINGLE): ICompany | ICompany[]
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+            [ValidationTypes.SINGLE]: CompanyDataValidator.outputValidate,
+            [ValidationTypes.ALL]: CompanyDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: CompanyDataValidator.outputAttributesValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(company):
-                outputValidation = CompanyDataValidator.outputArrayValidate(<Array<ICompany>>company);
-                break;
-            default:
-                outputValidation = CompanyDataValidator.outputValidate(company);
-                break;
-        }
+        let outputValidation: ValidationResult = validationMethods[type](company);
 
         if (outputValidation.error)
         {

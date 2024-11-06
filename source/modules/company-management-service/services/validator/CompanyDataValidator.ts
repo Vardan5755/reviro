@@ -14,7 +14,9 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        stripe_id: joi.string().allow(null).allow(""),
         name: joi.string().max(255).required(),
+        image_url: joi.string().uri().allow(null).allow(""),
         website: joi.string().uri().max(255).allow(null).allow(""),
         payment_method_id: joi.string().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
@@ -49,6 +51,8 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        stripe_id: joi.string().max(255).allow(null).allow(""),
+        image_url: joi.string().uri().allow(null).allow(""),
         name: joi.string().max(255),
         payment_method_id: joi.string(),
         website: joi.string().uri().max(255).uri(),
@@ -68,6 +72,8 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        image_url: joi.string().uri().allow(null).allow(""),
+        stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(255).required(),
         website: joi.string().uri().max(255).allow(null).allow(""),
@@ -81,9 +87,37 @@ export class CompanyDataValidator
     });
 
     /**
+     * Schema for validating the output of a company attributes.
+     */
+    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        image_url: joi.string().uri().allow(null).allow(""),
+        stripe_id: joi.string().allow(null).allow(""),
+        payment_method_id: joi.string().allow(null).allow(""),
+        name: joi.string().max(255).allow(null).allow(""),
+        website: joi.string().uri().max(255).allow(null).allow(""),
+        nature_of_business: joi.string().max(255).allow(null).allow(""),
+        size: joi.string().max(255).allow(null).allow(""),
+        created_at: joi.number().allow(null),
+        updated_at: joi.number().allow(null)
+    });
+
+    /**
      * Schema for validating the output of a bulk company.
      */
     private static outputCompanySchema: ArraySchema = joi.array().items(CompanyDataValidator.outputSchema);
+
+    /**
+     * Schema for validating the output of all company attributes.
+     */
+    private static outputCompanyAttributesSchema: ArraySchema = joi.array().items(CompanyDataValidator.outputAttributesSchema);
 
     /**
      * Validates the request body for creating a company.
@@ -150,5 +184,16 @@ export class CompanyDataValidator
     public static outputArrayValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, CompanyDataValidator.outputCompanySchema);
+    }
+
+    /**
+     * Validates the output of list of company attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, CompanyDataValidator.outputCompanyAttributesSchema);
     }
 }
