@@ -33,6 +33,7 @@ import {
 import { FindOptions } from "sequelize";
 import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 import { InstantiationError } from "../../../../errors/InstantiationError";
+import { IUser } from "../../../user-management-service/services/io/IUser";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -324,23 +325,22 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 })
             ]);
 
-            const usersMap = new Map(users.map(user => [
+            const usersMap = new Map(users.map((user: IUser) => [
                 user.google_id,
                 user.user_id
             ]));
-            const existingReviewHashes = new Set(existingHashes.map(review => review.review_hash));
+            const existingReviewHashes = new Set(existingHashes.map((review: IReview) => review.review_hash));
 
-            const uniquePlaces = this.getUniquePlaces(locations);
+            const uniquePlaces: IUniquePlaces[] = this.getUniquePlaces(locations);
 
-            const reviewsList = await Promise.all(
-                uniquePlaces.map(({ placeId, locationId }) =>
-                    this.fetchAndProcessReviews(usersMap, placeId, locationId)
-                )
-            );
+            const reviewsList: IReview[][] = await Promise.all(uniquePlaces.map(({
+                placeId,
+                locationId
+            }: IUniquePlaces) => this.fetchAndProcessReviews(usersMap, placeId, locationId)));
 
-            const newReviews = reviewsList
+            const newReviews: IReview[] = reviewsList
                 .flat()
-                .filter(review => !existingReviewHashes.has(review.review_hash));
+                .filter((review: IReview) => !existingReviewHashes.has(review.review_hash));
 
             return this.bulkInsertReviews(newReviews);
         }
