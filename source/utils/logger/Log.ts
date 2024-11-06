@@ -1,5 +1,5 @@
-import pino from "pino";
 import path from "node:path";
+import pino from "pino";
 
 /**
  * Creates a logger instance with a specified name.

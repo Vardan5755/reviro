@@ -1,20 +1,18 @@
-import { AuthStrategy } from "./AuthStrategy";
+import { LoginTypes } from "@common/io/LoginTypes";
+import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     UserManagementServiceImpl
-} from "../../../../modules/user-management-service/services/impl/UserManagementServiceImpl";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import Config from "../../../system-config/Config";
-import { IAuthConfig } from "../../../system-config/io/IAuthConfig";
-import {
-    IUser
-} from "../../../../modules/user-management-service/services/io/IUser";
-import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
+} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
+import { IUser } from "@modules/user-management-service/services/io/IUser";
 import {
     UserManagementService
-} from "../../../../modules/user-management-service/services/UserManagementService";
-import { LoginTypes } from "../../../../common/io/LoginTypes";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+} from "@modules/user-management-service/services/UserManagementService";
+import { createLogger } from "@utils/logger/Log";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import pino from "pino";
+import Config from "../../../system-config/Config";
+import { AuthStrategy } from "./AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 

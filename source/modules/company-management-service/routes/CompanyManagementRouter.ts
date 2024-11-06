@@ -1,22 +1,20 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
-import {
-    CompanyManagementControllerImpl
-} from "../controllers/impl/CompanyManagementControllerImpl";
-import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     CompanyPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
     CompanyManagementController
 } from "../controllers/CompanyManagementController";
-import { InstantiationError } from "../../../errors/InstantiationError";
+import {
+    CompanyManagementControllerImpl
+} from "../controllers/impl/CompanyManagementControllerImpl";
 
 /**
  * Class representing the router for company-related endpoints.

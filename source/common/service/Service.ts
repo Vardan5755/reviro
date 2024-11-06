@@ -1,5 +1,5 @@
-import { IDeleteBody } from "../io/ICustomService";
 import { FindOptions } from "sequelize";
+import { IDeleteBody } from "../io/ICustomService";
 
 export interface Service
 {

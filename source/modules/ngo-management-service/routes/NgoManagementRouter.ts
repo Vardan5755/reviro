@@ -1,22 +1,20 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
-    NgoManagementController
-} from "../controllers/NgoManagementController";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
+    NgoPermissions
+} from "../../authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     NgoManagementControllerImpl
 } from "../controllers/impl/NgoManagementControllerImpl";
 import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
-import {
-    NgoPermissions
-} from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import { InstantiationError } from "../../../errors/InstantiationError";
+    NgoManagementController
+} from "../controllers/NgoManagementController";
 
 /**
  * Class representing the router for ngo-related endpoints.

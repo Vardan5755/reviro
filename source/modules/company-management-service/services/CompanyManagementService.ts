@@ -1,6 +1,6 @@
-import { Service } from "../../../common/service/Service";
-import { ICompany } from "./io/ICompany";
+import { Service } from "@common/service/Service";
 import { FindOptions } from "sequelize";
+import { ICompany } from "./io/ICompany";
 
 export interface CompanyManagementService extends Service
 {

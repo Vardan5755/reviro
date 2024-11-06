@@ -1,12 +1,10 @@
+import { LocalAuthManager } from "@config/auth/local/LocalAuthManager";
+import { GoogleSSOManager } from "@config/auth/sso/GoogleSSOManager";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
+import { RedisManager } from "@config/redis/RedisManager";
+import { StripeManager } from "@config/stripe/StripeManager";
 import { App } from "./app";
-import { PostgresManager } from "./config/db/PostgresManager";
-import { RedisManager } from "./config/redis/RedisManager";
-import { GoogleSSOManager } from "./config/auth/sso/GoogleSSOManager";
-import {
-    GooglePlacesManager
-} from "./config/google-places/GooglePlacesManager";
-import { StripeManager } from "./config/stripe/StripeManager";
-import { LocalAuthManager } from "./config/auth/local/LocalAuthManager";
 
 /**
  * Entry point of the application.

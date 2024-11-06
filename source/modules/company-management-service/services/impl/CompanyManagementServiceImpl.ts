@@ -1,14 +1,14 @@
+import { IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Company from "@config/db/models/Company";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
+import { FindOptions } from "sequelize";
+import { CompanyManagementService } from "../CompanyManagementService";
 import { ICompany } from "../io/ICompany";
 import { CompanyDataValidator } from "../validator/CompanyDataValidator";
-import { ValidationError } from "../../../../errors/ValidationError";
-import Company from "../../../../config/db/models/Company";
-import { ServerError } from "../../../../errors/ServerError";
-import { CompanyManagementService } from "../CompanyManagementService";
-import { FindOptions } from "sequelize";
-import { IDeleteBody } from "../../../../common/io/ICustomService";
-import { InstantiationError } from "../../../../errors/InstantiationError";
-import { ValidationTypes } from "../../../../common/io/ResponseTypes";
 
 /**
  * Service class for managing companies.

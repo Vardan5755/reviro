@@ -1,20 +1,20 @@
-import { LoginTypes } from "../../../../common/io/LoginTypes";
-import {
-    CustomerManagementServiceImpl
-} from "../../../../modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
-import { AuthStrategy } from "./AuthStrategy";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import Config from "../../../system-config/Config";
-import { IAuthConfig } from "../../../system-config/io/IAuthConfig";
-import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
+import { LoginTypes } from "@common/io/LoginTypes";
+import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerManagementService
-} from "../../../../modules/customer-management-service/services/CustomerManagementService";
+} from "@modules/customer-management-service/services/CustomerManagementService";
+import {
+    CustomerManagementServiceImpl
+} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
 import {
     ICustomer
-} from "../../../../modules/customer-management-service/services/io/ICustomer";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+} from "@modules/customer-management-service/services/io/ICustomer";
+import { createLogger } from "@utils/logger/Log";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
+import pino from "pino";
+import Config from "../../../system-config/Config";
+import { AuthStrategy } from "./AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,6 +1,6 @@
-import { Service } from "../../../common/service/Service";
-import { ICustomer } from "./io/ICustomer";
+import { Service } from "@common/service/Service";
 import { FindOptions } from "sequelize";
+import { ICustomer } from "./io/ICustomer";
 
 export interface CustomerManagementService extends Service
 {
@@ -16,5 +16,5 @@ export interface CustomerManagementService extends Service
 
     fetchByGoogleId(params: {}): Promise<ICustomer>;
 
-    onboardCustomer(params: {}): Promise<ICustomer>;
+    onboard(params: {}): Promise<ICustomer>;
 }

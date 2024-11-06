@@ -10,12 +10,12 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Company from "./Company";
-import Review from "./Review";
-import Subscription from "./Subscription";
-import Ngo from "./Ngo";
 import Billing from "./Billing";
+import Company from "./Company";
+import Ngo from "./Ngo";
+import Review from "./Review";
 import Shipping from "./Shipping";
+import Subscription from "./Subscription";
 
 /**
  * Model representing a Location.

@@ -1,5 +1,5 @@
-import crypto from "crypto";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { PasswordPayload } from "./io/PasswordPayload";
 
 export class PasswordManager

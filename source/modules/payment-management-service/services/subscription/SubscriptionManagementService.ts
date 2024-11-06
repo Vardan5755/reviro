@@ -1,7 +1,7 @@
-import { ISubscription } from "../io/ISubscription";
-import { Service } from "../../../../common/service/Service";
-import { IDeleteBody } from "../../../../common/io/ICustomService";
+import { IDeleteBody } from "@common/io/ICustomService";
+import { Service } from "@common/service/Service";
 import { FindOptions } from "sequelize";
+import { ISubscription } from "../io/ISubscription";
 
 export interface SubscriptionManagementService extends Service
 {

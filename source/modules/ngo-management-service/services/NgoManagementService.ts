@@ -1,4 +1,4 @@
-import { Service } from "../../../common/service/Service";
+import { Service } from "@common/service/Service";
 import { INgo } from "./io/INgo";
 
 export interface NgoManagementService extends Service

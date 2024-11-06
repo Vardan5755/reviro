@@ -22,8 +22,8 @@ services:
       - JWT_SECRET=jwt_secret
       - GOOGLE_PLACES_API_KEY=AIzaSyA2YwIRR4VA8M-unzAZhnSFvl8v3ZyTUmQ
       - GOOGLE_FRONTEND_HOST=http://localhost:5200/
-      - STRIPE_SECRET_KEY=secret_key
-      - WEBHOOK_SECRET=webhook_secret
+      - STRIPE_SECRET_KEY=sk_test_51NgMURDrbRJZesR9gjvoBAFU0RVeZVZGRJTvfAgtOtK9AVv8L1YHAJxiMY875NVRD4rnhguLS2x7L9Sy7tVfpocP00NuLBnvxK
+      - WEBHOOK_SECRET=whsec_OHVU9jFjiFOZsjLzJhhFTlnOm8kbZkyK
     networks:
       - reviro-network
     restart: always

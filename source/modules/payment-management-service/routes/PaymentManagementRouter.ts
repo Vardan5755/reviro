@@ -1,10 +1,10 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
+import { InstantiationError } from "@errors/InstantiationError";
+import { CustomRouter } from "@utils/router/CustomRouter";
+import { BillingManagementRouter } from "./billing/BillingManagementRouter";
 import { StripeRouter } from "./stripe/StripeRouter";
 import {
     SubscriptionManagementRouter
 } from "./subscription/SubscriptionManagementRouter";
-import { BillingManagementRouter } from "./billing/BillingManagementRouter";
-import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for payment-related endpoints.

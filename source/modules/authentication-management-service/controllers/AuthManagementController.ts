@@ -1,32 +1,30 @@
+import { LoginTypes } from "@common/io/LoginTypes";
+import { IAuthUserPayload } from "@config/auth/io/IAuth";
+import {
+    CustomerAuthStrategy
+} from "@config/auth/sso/strategies/CustomerAuthStrategy";
+import { UserAuthStrategy } from "@config/auth/sso/strategies/UserAuthStrategy";
+import { CustomError } from "@errors/CustomError";
+import { HttpError } from "@errors/HttpError";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ValidationError } from "@errors/ValidationError";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
+import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
+import passport from "passport";
 import pino from "pino";
-import { createLogger } from "../../../utils/logger/Log";
-import { ServiceResponse } from "../../../utils/response/ServiceResponse";
-import { CustomError } from "../../../errors/CustomError";
-import { JWT } from "../authorization/verify/jwt/JWT";
+import Config from "../../../config/system-config/Config";
 import {
     ICustomer
 } from "../../customer-management-service/services/io/ICustomer";
-import { HttpError } from "../../../errors/HttpError";
-import Config from "../../../config/system-config/Config";
 import {
     IVerifiedRequest
 } from "../authorization/authorize/io/IVerifiedRequest";
+import { JWT } from "../authorization/verify/jwt/JWT";
 import { AuthProperties } from "./io/AuthProperties";
-import passport from "passport";
-import { ValidationResult } from "joi";
 import { LoginDataValidator } from "./validator/LoginDataValidator";
-import { ValidationError } from "../../../errors/ValidationError";
-import {
-    UserAuthStrategy
-} from "../../../config/auth/sso/strategies/UserAuthStrategy";
-import { LoginTypes } from "../../../common/io/LoginTypes";
-import {
-    CustomerAuthStrategy
-} from "../../../config/auth/sso/strategies/CustomerAuthStrategy";
-import { IAuthUserPayload } from "../../../config/auth/io/IAuth";
-import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

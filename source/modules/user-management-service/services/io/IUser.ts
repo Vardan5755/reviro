@@ -1,7 +1,15 @@
-import { ILocation } from "../../../location-management-service/services/io/ILocation";
-import { IReview } from "../../../review-management-service/services/io/IReview";
-import { IRole } from "../../../authentication-management-service/authorization/authorize/io/IRole";
-import { IGroup } from "../../../authentication-management-service/authorization/authorize/io/IGroup";
+import {
+    IGroup
+} from "../../../authentication-management-service/authorization/authorize/io/IGroup";
+import {
+    IRole
+} from "../../../authentication-management-service/authorization/authorize/io/IRole";
+import {
+    ILocation
+} from "../../../location-management-service/services/io/ILocation";
+import {
+    IReview
+} from "../../../review-management-service/services/io/IReview";
 
 export interface IUser
 {

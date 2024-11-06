@@ -1,18 +1,16 @@
-import { CustomRouter } from "../../../../utils/router/CustomRouter";
-import {
-    BillingManagementControllerImpl
-} from "../../controllers/billing/impl/BillingManagementControllerImpl";
-import { HttpMethods } from "../../../../utils/http/HttpMethods";
-import {
-    supportedHttpMethods
-} from "../../../../common/middleware/CommonMiddleware";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     JWT
 } from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     BillingManagementController
 } from "../../controllers/billing/BillingManagementController";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import {
+    BillingManagementControllerImpl
+} from "../../controllers/billing/impl/BillingManagementControllerImpl";
 
 /**
  * Class representing the router for billing-related endpoints.

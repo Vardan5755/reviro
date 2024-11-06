@@ -1,19 +1,19 @@
-import express, { Application } from "express";
-import pino from "pino";
-import cors from "cors";
-import bodyParser from "body-parser";
-import { createLogger } from "./utils/logger/Log";
-import Config from "./config/system-config/Config";
 import {
     error404Handler,
     errorPageHandler
-} from "./common/middleware/CommonMiddleware";
-import { ApiRouter } from "./common/routes/ApiRouter";
-import { ServiceManager } from "./config/ServiceManager";
+} from "@common/middleware/CommonMiddleware";
+import { ApiRouter } from "@common/routes/ApiRouter";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { ServiceManager } from "@config/ServiceManager";
+import { createLogger } from "@utils/logger/Log";
+import bodyParser from "body-parser";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import express, { Application } from "express";
 import session from "express-session";
 import passport from "passport";
-import { PostgresManager } from "./config/db/PostgresManager";
-import cookieParser from "cookie-parser";
+import pino from "pino";
+import Config from "./config/system-config/Config";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -42,6 +42,34 @@ export class App
         this.setupCors();
         this.setupMiddlewares();
         this.setupRoutes();
+    }
+
+    /**
+     * Starts the Express server and initializes the managers.
+     */
+    public async listen(): Promise<void>
+    {
+        try
+        {
+            await this.initializeManagers();
+
+            this.app.listen(this.port, async () =>
+            {
+                await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
+                    .then(() => logger.info("Database & tables created!"))
+                    .catch((error) => logger.error("Failed to sync models:", error.message));
+
+                logger.info(`Server is running on port ${this.port}`);
+            });
+
+            process.on("SIGINT", this.shutdown.bind(this));
+            process.on("SIGTERM", this.shutdown.bind(this));
+        }
+        catch (error)
+        {
+            logger.error("Failed to initialize services or start the server:", error);
+            process.exit(1);
+        }
     }
 
     /**
@@ -74,34 +102,6 @@ export class App
 
         this.app.use(error404Handler);
         this.app.use(errorPageHandler);
-    }
-
-    /**
-     * Starts the Express server and initializes the managers.
-     */
-    public async listen(): Promise<void>
-    {
-        try
-        {
-            await this.initializeManagers();
-
-            this.app.listen(this.port, async () =>
-            {
-                await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
-                    .then(() => logger.info("Database & tables created!"))
-                    .catch((error) => logger.error("Failed to sync models:", error.message));
-
-                logger.info(`Server is running on port ${this.port}`);
-            });
-
-            process.on("SIGINT", this.shutdown.bind(this));
-            process.on("SIGTERM", this.shutdown.bind(this));
-        }
-        catch (error)
-        {
-            logger.error("Failed to initialize services or start the server:", error);
-            process.exit(1);
-        }
     }
 
     /**

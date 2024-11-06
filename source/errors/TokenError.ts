@@ -1,7 +1,7 @@
-import { CustomError } from "./CustomError";
-import pino from "pino";
-import { createLogger } from "../utils/logger/Log";
+import { createLogger } from "@utils/logger/Log";
 import { constants as HttpStatuses } from "http2";
+import pino from "pino";
+import { CustomError } from "./CustomError";
 
 const logger: pino.Logger = createLogger(module);
 

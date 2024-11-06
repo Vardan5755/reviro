@@ -1,18 +1,20 @@
-import { CustomRouter } from "../../../../utils/router/CustomRouter";
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
-    SubscriptionManagementControllerImpl
-} from "../../controllers/subscription/impl/SubscriptionManagementControllerImpl";
-import { HttpMethods } from "../../../../utils/http/HttpMethods";
-import {
-    supportedHttpMethods
-} from "../../../../common/middleware/CommonMiddleware";
+    SubscriptionsPermissions
+} from "../../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
     JWT
 } from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
+    SubscriptionManagementControllerImpl
+} from "../../controllers/subscription/impl/SubscriptionManagementControllerImpl";
+import {
     SubscriptionManagementController
 } from "../../controllers/subscription/SubscriptionManagementController";
-import { InstantiationError } from "../../../../errors/InstantiationError";
 
 /**
  * Class representing the router for subscription-related endpoints.
@@ -72,11 +74,11 @@ export class SubscriptionManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(this.controller.createHandler);
+            .post(authorize(SubscriptionsPermissions.CREATE_SUBSCRIPTION), this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.fetchByIdHandler)
+            .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION), this.controller.fetchByIdHandler)
             .put(this.controller.updateHandler)
             .delete(this.controller.deleteHandler);
     }

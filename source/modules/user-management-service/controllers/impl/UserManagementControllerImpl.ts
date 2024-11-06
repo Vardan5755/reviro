@@ -1,17 +1,17 @@
+import { HttpError } from "@errors/HttpError";
+import { InstantiationError } from "@errors/InstantiationError";
+import { CustomRequest } from "@utils/http/CustomRequest";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
 import {
     UserManagementServiceImpl
 } from "../../services/impl/UserManagementServiceImpl";
 import { IUser } from "../../services/io/IUser";
-import { CustomRequest } from "../../../../utils/http/CustomRequest";
-import { HttpError } from "../../../../errors/HttpError";
 import { UserManagementService } from "../../services/UserManagementService";
 import { UserManagementController } from "../UserManagementController";
-import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,14 +1,14 @@
-import { NextFunction, Request, Response } from "express";
+import { ServerError } from "@errors/ServerError";
 import {
     Authorize
-} from "../../modules/authentication-management-service/authorization/authorize/Authorize";
-import { CustomRequest } from "../../utils/http/CustomRequest";
-import { IAuthorizedData } from "../../utils/http/io/IAuthorizedData";
-import { ServerError } from "../../errors/ServerError";
+} from "@modules/authentication-management-service/authorization/authorize/Authorize";
 import {
     IVerifiedRequest,
     LoggedInUser
-} from "../../modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import { CustomRequest } from "@utils/http/CustomRequest";
+import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
+import { NextFunction, Request, Response } from "express";
 
 /**
  * Authorizes the user based on the provided permissions.

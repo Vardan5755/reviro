@@ -1,33 +1,33 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import { createLogger } from "@utils/logger/Log";
+import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { PasswordManager } from "@utils/password/PasswordManager";
 import { ValidationResult } from "joi";
-import { ICustomer, ICustomerOnboarding } from "../io/ICustomer";
-import { ValidationError } from "../../../../errors/ValidationError";
-import Customer from "../../../../config/db/models/Customer";
-import { ServerError } from "../../../../errors/ServerError";
-import { PasswordPayload } from "../../../../utils/password/io/PasswordPayload";
-import { PasswordManager } from "../../../../utils/password/PasswordManager";
-import { CustomerDataValidator } from "../validator/CustomerDataValidator";
-import { PostgresManager } from "../../../../config/db/PostgresManager";
-import {
-    ICompany
-} from "../../../company-management-service/services/io/ICompany";
+
+import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import { CustomerManagementService } from "../CustomerManagementService";
+import Billing from "../../../../config/db/models/Billing";
+import Customer from "../../../../config/db/models/Customer";
+import Subscription from "../../../../config/db/models/Subscription";
 import {
     CompanyManagementServiceImpl
 } from "../../../company-management-service/services/impl/CompanyManagementServiceImpl";
-
-import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
 import {
-    LocationManagementServiceImpl
-} from "../../../location-management-service/services/LocationManagementServiceImpl";
+    ICompany
+} from "../../../company-management-service/services/io/ICompany";
 import {
     ILocation
 } from "../../../location-management-service/services/io/ILocation";
-import Billing from "../../../../config/db/models/Billing";
-import Subscription from "../../../../config/db/models/Subscription";
-import { ValidationTypes } from "../../../../common/io/ResponseTypes";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import {
+    LocationManagementServiceImpl
+} from "../../../location-management-service/services/LocationManagementServiceImpl";
+import { CustomerManagementService } from "../CustomerManagementService";
+import { ICustomer, ICustomerOnboarding } from "../io/ICustomer";
+import { CustomerDataValidator } from "../validator/CustomerDataValidator";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -122,7 +122,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async onboardCustomer(body: {}): Promise<ICustomer>
+    public async onboard(body: {}): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
@@ -174,7 +174,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         }
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompany): Promise<void> =>
-            this.onboard(companyData, customer.customer_id, transaction)))
+            this.createAssosiations(companyData, customer.customer_id, transaction)))
             .then((): Promise<void> => transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -414,7 +414,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @param customerId - The customer ID.
      * @param transaction
      */
-    private async onboard(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
+    private async createAssosiations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
     {
         let company: ICompany;
 

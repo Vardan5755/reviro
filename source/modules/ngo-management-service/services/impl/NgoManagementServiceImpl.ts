@@ -1,12 +1,12 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
-import { NgoDataValidator } from "../validator/NgoDataValidator";
-import { ValidationError } from "../../../../errors/ValidationError";
-import { ServerError } from "../../../../errors/ServerError";
-import { INgo } from "../io/INgo";
 import Ngo from "../../../../config/db/models/Ngo";
+import { INgo } from "../io/INgo";
 import { NgoManagementService } from "../NgoManagementService";
-import { ValidationTypes } from "../../../../common/io/ResponseTypes";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import { NgoDataValidator } from "../validator/NgoDataValidator";
 
 /**
  * Service class for managing ngos.

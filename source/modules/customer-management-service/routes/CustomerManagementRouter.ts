@@ -1,22 +1,20 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
-import {
-    CustomerManagementControllerImpl
-} from "../controllers/impl/CustomerManagementControllerImpl";
-import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     CustomerPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
     CustomerManagementController
 } from "../controllers/CustomerManagementController";
-import { InstantiationError } from "../../../errors/InstantiationError";
+import {
+    CustomerManagementControllerImpl
+} from "../controllers/impl/CustomerManagementControllerImpl";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -83,12 +81,12 @@ export class CustomerManagementRouter extends CustomRouter
             .post(authorize(CustomerPermissions.CREATE_CUSTOMER), this.controller.createHandler);
 
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.onboardCustomerHandler);
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .post(authorize(CustomerPermissions.ONBOARD_CUSTOMER), this.controller.onboardHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT), this.controller.fetchByIdHandler)
+            .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT, CustomerPermissions.READ_CUSTOMER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(CustomerPermissions.UPDATE_CUSTOMER, CustomerPermissions.UPDATE_CUSTOMER_SELF), this.controller.updateHandler)
             .delete(authorize(CustomerPermissions.DELETE_CUSTOMER), this.controller.deleteHandler);
     }

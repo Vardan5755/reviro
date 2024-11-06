@@ -8,8 +8,8 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Role from "./Role";
 import Permission from "./Permission";
+import Role from "./Role";
 
 /**
  * Model representing a Group.

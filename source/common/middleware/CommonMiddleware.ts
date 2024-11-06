@@ -1,9 +1,9 @@
-import { HttpError } from "../../errors/HttpError";
+import { CustomError } from "@errors/CustomError";
+import { HttpError } from "@errors/HttpError";
+import { ErrorInfo } from "@errors/io/ErrorInfo";
+import { ServerError } from "@errors/ServerError";
 import { NextFunction, Request, Response } from "express";
 import Config from "../../config/system-config/Config";
-import { ServerError } from "../../errors/ServerError";
-import { CustomError } from "../../errors/CustomError";
-import { ErrorInfo } from "../../errors/io/ErrorInfo";
 
 /**
  * Middleware to handle 404 errors.
@@ -34,7 +34,10 @@ export function errorPageHandler(err: CustomError, req: Request, res: Response, 
         err = new ServerError(ServerError.REQUEST_TIMEOUT, "Internal server request timeout");
     }
 
-    let errorResponse: { success?: boolean; errors?: ErrorInfo[] } = { success: false };
+    let errorResponse: {
+        success?: boolean;
+        errors?: ErrorInfo[];
+    } = { success: false };
     let message: string = err.message ? err.message.replace(new RegExp("\"", "g"), "'") : null;
 
     let errorForwarded: string[] = [Config.getInstance().appConfig.name];

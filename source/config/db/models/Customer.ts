@@ -1,3 +1,4 @@
+import { DataTypes } from "sequelize";
 import {
     Column,
     DataType,
@@ -12,7 +13,6 @@ import { v4 as uuidv4 } from "uuid";
 import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
-import { DataTypes } from "sequelize";
 
 /**
  * Model representing a Customer.
@@ -25,9 +25,6 @@ export default class Customer extends Model
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-        stripe_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;

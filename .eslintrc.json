@@ -190,6 +190,21 @@
       "error",
       "always"
     ],
-    "no-unneeded-ternary": "error"
+    "no-unneeded-ternary": "error",
+    "no-duplicate-imports": "error",
+    "sort-imports": [
+      "error",
+      {
+        "ignoreCase": true,
+        "ignoreDeclarationSort": true,
+        "ignoreMemberSort": false,
+        "memberSyntaxSortOrder": [
+          "none",
+          "all",
+          "multiple",
+          "single"
+        ]
+      }
+    ]
   }
 }

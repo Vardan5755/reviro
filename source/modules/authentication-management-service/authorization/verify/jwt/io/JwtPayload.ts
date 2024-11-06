@@ -1,4 +1,4 @@
-import { TokenError } from "../../../../../../errors/TokenError";
+import { TokenError } from "@errors/TokenError";
 
 /**
  * Errors that can occur during JWT verification

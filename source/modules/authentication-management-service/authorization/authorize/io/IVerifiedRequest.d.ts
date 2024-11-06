@@ -1,12 +1,9 @@
 import {
-    CustomRequest,
-    RequestSource
-} from "../../../../../utils/http/CustomRequest";
-import { IUser } from "../../../../user-management-service/services/io/IUser";
-import { IToken } from "../../verify/jwt/io/IToken";
-import {
     ICustomer
-} from "../../../../customer-management-service/services/io/ICustomer";
+} from "@modules/customer-management-service/services/io/ICustomer";
+import { IUser } from "@modules/user-management-service/services/io/IUser";
+import { CustomRequest, RequestSource } from "@utils/http/CustomRequest";
+import { IToken } from "../../verify/jwt/io/IToken";
 
 /**
  * Interface representing a verified request.

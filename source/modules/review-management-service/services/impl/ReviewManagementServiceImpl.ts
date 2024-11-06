@@ -1,39 +1,37 @@
-import { ValidationResult } from "joi";
-import { ReviewDataValidator } from "../validator/ReviewDataValidator";
-import { ValidationError } from "../../../../errors/ValidationError";
-import { ServerError } from "../../../../errors/ServerError";
-import { IReview, IUniquePlaces } from "../io/IReview";
-import Review from "../../../../config/db/models/Review";
-import {
-    ILocation
-} from "../../../location-management-service/services/io/ILocation";
-import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { PlaceDetailsResponse } from "@googlemaps/google-maps-services-js";
-import {
-    GooglePlacesManager
-} from "../../../../config/google-places/GooglePlacesManager";
-import { ReviewConstants } from "../io/ReviewConstants";
-import Config from "../../../../config/system-config/Config";
 import {
     Place,
     PlaceReview
 } from "@googlemaps/google-maps-services-js/src/common";
-import { ReviewManagementService } from "../ReviewManagementService";
+import { createLogger } from "@utils/logger/Log";
+import crypto from "crypto";
+import { ValidationResult } from "joi";
+import pino from "pino";
+import { FindOptions } from "sequelize";
+import Review from "../../../../config/db/models/Review";
+import Config from "../../../../config/system-config/Config";
+import {
+    ILocation
+} from "../../../location-management-service/services/io/ILocation";
 import {
     LocationManagementServiceImpl
 } from "../../../location-management-service/services/LocationManagementServiceImpl";
-import crypto from "crypto";
 import {
     UserManagementServiceImpl
 } from "../../../user-management-service/services/impl/UserManagementServiceImpl";
+import { IUser } from "../../../user-management-service/services/io/IUser";
 import {
     UserConstants
 } from "../../../user-management-service/services/io/UserConstants";
-import { FindOptions } from "sequelize";
-import { ValidationTypes } from "../../../../common/io/ResponseTypes";
-import { InstantiationError } from "../../../../errors/InstantiationError";
-import { IUser } from "../../../user-management-service/services/io/IUser";
+import { IReview, IUniquePlaces } from "../io/IReview";
+import { ReviewConstants } from "../io/ReviewConstants";
+import { ReviewManagementService } from "../ReviewManagementService";
+import { ReviewDataValidator } from "../validator/ReviewDataValidator";
 
 const logger: pino.Logger = createLogger(module);
 

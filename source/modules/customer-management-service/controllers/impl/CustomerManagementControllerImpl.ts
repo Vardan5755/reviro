@@ -1,17 +1,17 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
+import {
+    CustomerManagementService
+} from "../../services/CustomerManagementService";
 import {
     CustomerManagementServiceImpl
 } from "../../services/impl/CustomerManagementServiceImpl";
 import { ICustomer } from "../../services/io/ICustomer";
 import { CustomerManagementController } from "../CustomerManagementController";
-import {
-    CustomerManagementService
-} from "../../services/CustomerManagementService";
-import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -89,13 +89,13 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public onboardCustomerHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public onboardHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let customer: ICustomer;
 
         try
         {
-            customer = await this.service.onboardCustomer(req.body);
+            customer = await this.service.onboard(req.body);
         }
         catch (error)
         {
@@ -187,11 +187,11 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
     /**
      * Handles retrieving all customers.
      *
-     * @param req - The request object.
+     * @param _req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (_req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let customers: ICustomer[];
 

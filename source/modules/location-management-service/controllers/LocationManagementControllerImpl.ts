@@ -1,17 +1,17 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { createLogger } from "../../../utils/logger/Log";
-import { ServiceResponse } from "../../../utils/response/ServiceResponse";
-import {
-    LocationManagementServiceImpl
-} from "../services/LocationManagementServiceImpl";
 import { ILocation } from "../services/io/ILocation";
 import {
     LocationManagementService
 } from "../services/LocationManagementService";
+import {
+    LocationManagementServiceImpl
+} from "../services/LocationManagementServiceImpl";
 import { LocationManagementController } from "./LocationManagementController";
-import { InstantiationError } from "../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,5 +1,5 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../utils/validator/setupValidator";
 
 /**
  * Schema for application configuration.

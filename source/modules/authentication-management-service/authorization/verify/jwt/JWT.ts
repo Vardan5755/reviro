@@ -1,35 +1,35 @@
-import { NextFunction, Request, Response } from "express";
-import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
-import { HttpError } from "../../../../../errors/HttpError";
-import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
-import { JWT_ERRORS, JWTError } from "./io/JwtPayload";
-import { TokenError } from "../../../../../errors/TokenError";
-import { ValidationResult } from "joi";
-import { JwtValidator } from "./validator/JwtValidator";
-import { ValidationError } from "../../../../../errors/ValidationError";
+import { LoginTypes } from "@common/io/LoginTypes";
+import { HttpError } from "@errors/HttpError";
+import { TokenError } from "@errors/TokenError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    CustomerManagementServiceImpl
+} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+import {
+    CustomerDataValidator
+} from "@modules/customer-management-service/services/validator/CustomerDataValidator";
+import {
+    UserManagementServiceImpl
+} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
 import {
     UserDataValidator
-} from "../../../../user-management-service/services/validator/UserDataValidator";
+} from "@modules/user-management-service/services/validator/UserDataValidator";
+import { createLogger } from "@utils/logger/Log";
+import { NextFunction, Request, Response } from "express";
+import { ValidationResult } from "joi";
+import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
+import pino from "pino";
+import Group from "../../../../../config/db/models/Group";
+import Permission from "../../../../../config/db/models/Permission";
+import Role from "../../../../../config/db/models/Role";
+import { AuthProperties } from "../../../controllers/io/AuthProperties";
 import {
     IVerifiedRequest,
     LoggedInUser
 } from "../../authorize/io/IVerifiedRequest";
-import { AuthProperties } from "../../../controllers/io/AuthProperties";
-import {
-    UserManagementServiceImpl
-} from "../../../../user-management-service/services/impl/UserManagementServiceImpl";
-import {
-    CustomerManagementServiceImpl
-} from "../../../../customer-management-service/services/impl/CustomerManagementServiceImpl";
-import { LoginTypes } from "../../../../../common/io/LoginTypes";
-import Role from "../../../../../config/db/models/Role";
-import Permission from "../../../../../config/db/models/Permission";
-import Group from "../../../../../config/db/models/Group";
-import {
-    CustomerDataValidator
-} from "../../../../customer-management-service/services/validator/CustomerDataValidator";
 import { IServiceConfig } from "./io/IConfig";
+import { JWT_ERRORS, JWTError } from "./io/JwtPayload";
+import { JwtValidator } from "./validator/JwtValidator";
 
 const logger: pino.Logger = createLogger(module);
 

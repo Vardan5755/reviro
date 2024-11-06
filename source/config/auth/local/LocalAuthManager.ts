@@ -1,27 +1,27 @@
-import { ServiceManager } from "../../ServiceManager";
-import dotenv from "dotenv";
-import passport from "passport";
-import pino from "pino";
-import { createLogger } from "../../../utils/logger/Log";
-import { Strategy as LocalStrategy } from "passport-local";
-import {
-    CustomerManagementService
-} from "../../../modules/customer-management-service/services/CustomerManagementService";
-import bcrypt from "bcrypt";
-import {
-    ICustomer
-} from "../../../modules/customer-management-service/services/io/ICustomer";
-import {
-    LoginDataValidator
-} from "../../../modules/authentication-management-service/controllers/validator/LoginDataValidator";
-import { ValidationResult } from "joi";
-import {
-    CustomerManagementServiceImpl
-} from "../../../modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     AuthProperties
-} from "../../../modules/authentication-management-service/controllers/io/AuthProperties";
-import { InstantiationError } from "../../../errors/InstantiationError";
+} from "@modules/authentication-management-service/controllers/io/AuthProperties";
+import {
+    LoginDataValidator
+} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
+import {
+    CustomerManagementService
+} from "@modules/customer-management-service/services/CustomerManagementService";
+import {
+    CustomerManagementServiceImpl
+} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+import {
+    ICustomer
+} from "@modules/customer-management-service/services/io/ICustomer";
+import { createLogger } from "@utils/logger/Log";
+import bcrypt from "bcrypt";
+import dotenv from "dotenv";
+import { ValidationResult } from "joi";
+import passport from "passport";
+import { Strategy as LocalStrategy } from "passport-local";
+import pino from "pino";
+import { ServiceManager } from "../../ServiceManager";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();

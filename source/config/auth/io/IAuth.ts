@@ -1,4 +1,4 @@
-import { LoginTypes } from "../../../common/io/LoginTypes";
+import { LoginTypes } from "@common/io/LoginTypes";
 
 export interface IAuthUserPayload
 {

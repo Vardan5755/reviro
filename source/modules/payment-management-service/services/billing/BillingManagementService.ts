@@ -1,7 +1,7 @@
-import { Service } from "../../../../common/service/Service";
+import { IDeleteBody } from "@common/io/ICustomService";
+import { Service } from "@common/service/Service";
 import { FindOptions } from "sequelize";
 import { IBilling } from "../io/IBilling";
-import { IDeleteBody } from "../../../../common/io/ICustomService";
 
 export interface BillingManagementService extends Service
 {

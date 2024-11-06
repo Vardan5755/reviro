@@ -1,13 +1,11 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
-import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
+import { JWT } from "../authorization/verify/jwt/JWT";
 import {
     AuthManagementController
 } from "../controllers/AuthManagementController";
-import { JWT } from "../authorization/verify/jwt/JWT";
-import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for authentication-related endpoints.

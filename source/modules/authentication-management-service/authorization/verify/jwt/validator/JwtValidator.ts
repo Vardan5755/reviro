@@ -1,7 +1,5 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import {
-    setupValidator
-} from "../../../../../../utils/validator/setupValidator";
 
 /**
  * Class representing the JWT validator.

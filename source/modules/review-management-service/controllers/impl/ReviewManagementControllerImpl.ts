@@ -1,8 +1,9 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { createLogger } from "../../../../utils/logger/Log";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
 import {
     ReviewManagementServiceImpl
 } from "../../services/impl/ReviewManagementServiceImpl";
@@ -11,7 +12,6 @@ import {
     ReviewManagementService
 } from "../../services/ReviewManagementService";
 import { ReviewManagementController } from "../ReviewManagementController";
-import { InstantiationError } from "../../../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

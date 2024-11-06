@@ -5,6 +5,7 @@
       "ES2020",
       "DOM"
     ],
+    "baseUrl": "./",
     "module": "CommonJS",
     "moduleResolution": "Node",
     "esModuleInterop": true,
@@ -23,7 +24,27 @@
     "noUnusedParameters": false,
     "forceConsistentCasingInFileNames": true,
     "experimentalDecorators": true,
-    "emitDecoratorMetadata": true
+    "emitDecoratorMetadata": true,
+    "paths": {
+      "@modules/*": [
+        "source/modules/*"
+      ],
+      "@config/*": [
+        "source/config/*"
+      ],
+      "@configs/*": [
+        "source/configs/*"
+      ],
+      "@common/*": [
+        "source/common/*"
+      ],
+      "@utils/*": [
+        "source/utils/*"
+      ],
+      "@errors/*": [
+        "source/errors/*"
+      ]
+    }
   },
   "include": [
     "source/**/*.ts",

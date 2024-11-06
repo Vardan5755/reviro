@@ -1,11 +1,11 @@
+import { AuthorizationError } from "@errors/AuthorizationError";
+import { ServerError } from "@errors/ServerError";
+import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 import { IUser } from "../../../user-management-service/services/io/IUser";
-import { IRole } from "./io/IRole";
-import { IPermission, IPermissionCheck } from "./io/IPermission";
-import { IGroup } from "./io/IGroup";
-import { AuthorizationError } from "../../../../errors/AuthorizationError";
-import { IAuthorizedData } from "../../../../utils/http/io/IAuthorizedData";
-import { ServerError } from "../../../../errors/ServerError";
 import { AuthProperties } from "../../controllers/io/AuthProperties";
+import { IGroup } from "./io/IGroup";
+import { IPermission, IPermissionCheck } from "./io/IPermission";
+import { IRole } from "./io/IRole";
 import { LoggedInUser } from "./io/IVerifiedRequest";
 
 /**

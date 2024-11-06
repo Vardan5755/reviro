@@ -1,9 +1,9 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../../utils/validator/setupValidator";
 import { PaymentMethods } from "../../io/PaymentMethods";
 
 /**
- * Class for validating payment data using Joi schemas.
+ * Class for validating payment data using joi schemas.
  */
 export class PaymentDataValidator
 {
@@ -12,22 +12,25 @@ export class PaymentDataValidator
      */
     private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         email: joi.string().email().required(),
-        customer_id: joi.string().required()
+        company_id: joi.string().required()
     });
 
     /**
      * Schema for validating the request body of creating a customer.
      */
     private static createStripeSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        stripe_id: joi.string().required(),
         location_id: joi.string().required(),
         company_id: joi.string().required(),
         currency: joi.string().required(),
         recurring: joi.object().keys({
             interval: joi.string().required(),
             interval_count: joi.number().required()
-        })
-
+        }),
+        phases: joi.array().items({
+            trial: joi.string().required(),
+            price_id: joi.string().required(),
+            iterations: joi.number().required()
+        }).required()
     });
 
     /**
@@ -111,10 +114,80 @@ export class PaymentDataValidator
         id: joi.string(),
         object: joi.string(),
         created: joi.number(),
-        plan: {
+        plan: joi.object().keys({
             amount: joi.number()
-        },
+        }),
         currency: joi.string()
+    });
+
+    public static subscriptionScheduleOutputSchema: ObjectSchema = joi.object({
+        id: joi.string().required(),
+        object: joi.string().required(),
+        application: joi.string().allow(null),
+        canceled_at: joi.number().allow(null),
+        completed_at: joi.number().allow(null),
+        created: joi.number().required(),
+        current_phase: joi.string().allow(null),
+        customer: joi.string().required(),
+        default_settings: joi.object({
+            application_fee_percent: joi.number().allow(null),
+            automatic_tax: joi.object({
+                enabled: joi.boolean().required(),
+                liability: joi.string().allow(null)
+            }).required(),
+            billing_cycle_anchor: joi.string().required(),
+            billing_thresholds: joi.object().allow(null),
+            collection_method: joi.string().required(),
+            default_payment_method: joi.string().allow(null),
+            default_source: joi.string().allow(null),
+            description: joi.string().allow(null),
+            invoice_settings: joi.object({
+                issuer: joi.object({
+                    type: joi.string().required()
+                }).required()
+            }).required(),
+            on_behalf_of: joi.string().allow(null),
+            transfer_data: joi.object().allow(null)
+        }).required(),
+        end_behavior: joi.string().required(),
+        livemode: joi.boolean().required(),
+        metadata: joi.object().required(),
+        phases: joi.array().items(joi.object({
+            add_invoice_items: joi.array().items(joi.object()).required(),
+            application_fee_percent: joi.number().allow(null),
+            billing_cycle_anchor: joi.string().allow(null),
+            billing_thresholds: joi.object().allow(null),
+            collection_method: joi.string().allow(null),
+            coupon: joi.string().allow(null),
+            currency: joi.string().required(),
+            default_payment_method: joi.string().allow(null),
+            default_tax_rates: joi.array().items(joi.string()).required(),
+            description: joi.string().allow(null),
+            discounts: joi.array().items(joi.object()).allow(null),
+            end_date: joi.number().required(),
+            invoice_settings: joi.object().allow(null),
+            items: joi.array().items(joi.object({
+                billing_thresholds: joi.object().allow(null),
+                discounts: joi.array().items(joi.object()).allow(null),
+                metadata: joi.object().allow(null),
+                plan: joi.string().required(),
+                price: joi.string().required(),
+                quantity: joi.number().required(),
+                tax_rates: joi.array().items(joi.string()).allow(null)
+            }).required()).required(),
+            metadata: joi.object().allow(null),
+            on_behalf_of: joi.string().allow(null),
+            proration_behavior: joi.string().required(),
+            start_date: joi.number().required(),
+            transfer_data: joi.object().allow(null),
+            trial_end: joi.number().allow(null)
+        }).required()).required(),
+        released_at: joi.number().allow(null),
+        released_subscription: joi.string().allow(null),
+        renewal_interval: joi.string().allow(null),
+        status: joi.string().required(),
+        subscription: joi.string().allow(null),
+        test_clock: joi.string().allow(null)
     });
 
     /**
@@ -206,7 +279,7 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the output of a creation product.
+     * Validates the output of a product.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -217,7 +290,7 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the output of a creation charge customer.
+     * Validates the output of a charge customer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -228,7 +301,7 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the output of a creation cancel subscription.
+     * Validates the output of a subscription.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -236,5 +309,16 @@ export class PaymentDataValidator
     public static subscriptionOutputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.subscriptionOutputSchema);
+    }
+
+    /**
+     * Validates the output of a subscription schedule.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static subscriptionScheduleOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.subscriptionScheduleOutputSchema);
     }
 }

@@ -1,22 +1,20 @@
-import { CustomRouter } from "../../../utils/router/CustomRouter";
-import {
-    ReviewManagementControllerImpl
-} from "../controllers/impl/ReviewManagementControllerImpl";
-import {
-    supportedHttpMethods
-} from "../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../utils/http/HttpMethods";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../common/middleware/AuthorizeMiddlewate";
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     ReviewPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
+    JWT
+} from "../../authentication-management-service/authorization/verify/jwt/JWT";
+import {
+    ReviewManagementControllerImpl
+} from "../controllers/impl/ReviewManagementControllerImpl";
+import {
     ReviewManagementController
 } from "../controllers/ReviewManagementController";
-import { InstantiationError } from "../../../errors/InstantiationError";
 
 /**
  * Class representing the router for review-related endpoints.

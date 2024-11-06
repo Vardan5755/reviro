@@ -1,13 +1,13 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
-import { LocationDataValidator } from "./validator/LocationDataValidator";
-import { ValidationError } from "../../../errors/ValidationError";
-import { ServerError } from "../../../errors/ServerError";
-import { ILocation } from "./io/ILocation";
-import Location from "../../../config/db/models/Location";
-import { ValidationTypes } from "../../../common/io/ResponseTypes";
-import { LocationManagementService } from "./LocationManagementService";
 import { FindOptions } from "sequelize";
-import { InstantiationError } from "../../../errors/InstantiationError";
+import Location from "../../../config/db/models/Location";
+import { ILocation } from "./io/ILocation";
+import { LocationManagementService } from "./LocationManagementService";
+import { LocationDataValidator } from "./validator/LocationDataValidator";
 
 /**
  * Service class for managing locations.

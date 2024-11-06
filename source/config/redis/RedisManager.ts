@@ -1,10 +1,10 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { createLogger } from "@utils/logger/Log";
+import dotenv from "dotenv";
 import { Redis, Redis as RedisClientType } from "ioredis";
 import pino from "pino";
-import dotenv from "dotenv";
-import { createLogger } from "../../utils/logger/Log";
 import { ServiceManager } from "../ServiceManager";
 import Config from "../system-config/Config";
-import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,10 +1,10 @@
-import {
-    UserDataValidator
-} from "../../../../../user-management-service/services/validator/UserDataValidator";
+import { Service } from "@common/service/Service";
 import {
     CustomerDataValidator
-} from "../../../../../customer-management-service/services/validator/CustomerDataValidator";
-import { Service } from "../../../../../../common/service/Service";
+} from "@modules/customer-management-service/services/validator/CustomerDataValidator";
+import {
+    UserDataValidator
+} from "@modules/user-management-service/services/validator/UserDataValidator";
 
 export interface IServiceConfig
 {

@@ -1,8 +1,8 @@
-import { Request } from "express";
-import { IAuthorizedData } from "./io/IAuthorizedData";
 import {
     IServiceData
-} from "../../modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import { Request } from "express";
+import { IAuthorizedData } from "./io/IAuthorizedData";
 
 export interface CustomRequest extends Request
 {

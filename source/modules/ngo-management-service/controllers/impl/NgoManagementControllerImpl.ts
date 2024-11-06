@@ -1,15 +1,15 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { NgoManagementController } from "../NgoManagementController";
-import { NgoManagementService } from "../../services/NgoManagementService";
-import { createLogger } from "../../../../utils/logger/Log";
 import {
     NgoManagementServiceImpl
 } from "../../services/impl/NgoManagementServiceImpl";
 import { INgo } from "../../services/io/INgo";
-import { ServiceResponse } from "../../../../utils/response/ServiceResponse";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import { NgoManagementService } from "../../services/NgoManagementService";
+import { NgoManagementController } from "../NgoManagementController";
 
 const logger: pino.Logger = createLogger(module);
 

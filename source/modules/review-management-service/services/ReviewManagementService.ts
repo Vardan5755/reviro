@@ -1,6 +1,6 @@
-import { Service } from "../../../common/service/Service";
-import { IReview } from "./io/IReview";
+import { Service } from "@common/service/Service";
 import { FindOptions } from "sequelize";
+import { IReview } from "./io/IReview";
 
 export interface ReviewManagementService extends Service
 {

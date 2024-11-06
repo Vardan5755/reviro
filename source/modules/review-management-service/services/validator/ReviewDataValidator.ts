@@ -1,10 +1,10 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, {
     ArraySchema,
     ObjectSchema,
     ValidationErrorItem,
     ValidationResult
 } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
 import { IReview } from "../io/IReview";
 
 /**

@@ -1,28 +1,28 @@
-import { CustomRouter } from "../../utils/router/CustomRouter";
-import {
-    CustomerManagementRouter
-} from "../../modules/customer-management-service/routes/CustomerManagementRouter";
-import {
-    PaymentManagementRouter
-} from "../../modules/payment-management-service/routes/PaymentManagementRouter";
 import {
     AuthManagementRouter
-} from "../../modules/authentication-management-service/routes/AuthManagementRouter";
+} from "@modules/authentication-management-service/routes/AuthManagementRouter";
 import {
     CompanyManagementRouter
-} from "../../modules/company-management-service/routes/CompanyManagementRouter";
+} from "@modules/company-management-service/routes/CompanyManagementRouter";
+import {
+    CustomerManagementRouter
+} from "@modules/customer-management-service/routes/CustomerManagementRouter";
 import {
     LocationManagementRouter
-} from "../../modules/location-management-service/routes/LocationManagementRouter";
-import {
-    ReviewManagementRouter
-} from "../../modules/review-management-service/routes/ReviewManagementRouter";
-import {
-    UserManagementRouter
-} from "../../modules/user-management-service/routes/UserManagementRouter";
+} from "@modules/location-management-service/routes/LocationManagementRouter";
 import {
     NgoManagementRouter
-} from "../../modules/ngo-management-service/routes/NgoManagementRouter";
+} from "@modules/ngo-management-service/routes/NgoManagementRouter";
+import {
+    PaymentManagementRouter
+} from "@modules/payment-management-service/routes/PaymentManagementRouter";
+import {
+    ReviewManagementRouter
+} from "@modules/review-management-service/routes/ReviewManagementRouter";
+import {
+    UserManagementRouter
+} from "@modules/user-management-service/routes/UserManagementRouter";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
  * Class representing the API router.

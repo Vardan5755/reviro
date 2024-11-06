@@ -1,7 +1,10 @@
-import path from "path";
-import { IAppConfig } from "./io/IAppConfig";
+import { InstantiationError } from "@errors/InstantiationError";
+
+import { createLogger } from "@utils/logger/Log";
 import fs from "fs";
 import { ValidationResult } from "joi";
+import path from "path";
+import pino from "pino";
 import {
     validateAppConfig,
     validateAuthConfig,
@@ -10,16 +13,13 @@ import {
     validateReviewsConfig,
     validateStripeConfig
 } from "./ConfigValidator";
-import { IPostgresConfig } from "./io/IPostgresConfig";
-import pino from "pino";
-import { IRedisConfig } from "./io/IRedisConfig";
-
-import { createLogger } from "../../utils/logger/Log";
+import { IAppConfig } from "./io/IAppConfig";
 import { IAuthConfig } from "./io/IAuthConfig";
+import { IPostgresConfig } from "./io/IPostgresConfig";
+import { IRedisConfig } from "./io/IRedisConfig";
 
 import { IReviewsConfig } from "./io/IReviewsConfig";
 import { IStripeConfig } from "./io/IStripeConfig";
-import { InstantiationError } from "../../errors/InstantiationError";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,40 +1,40 @@
-import { ValidationError } from "../../../../../errors/ValidationError";
-import { PaymentDataValidator } from "../validator/PaymentDataValidator";
-import { ValidationResult } from "joi";
-
-import dotenv from "dotenv";
-import { StripeManager } from "../../../../../config/stripe/StripeManager";
-import { ServerError } from "../../../../../errors/ServerError";
+import { StripeManager } from "@config/stripe/StripeManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    CompanyManagementServiceImpl
+} from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
+import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
 import {
     ILocation
-} from "../../../../location-management-service/services/io/ILocation";
+} from "@modules/location-management-service/services/io/ILocation";
+import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/LocationManagementServiceImpl";
+import dotenv from "dotenv";
+import { ValidationResult } from "joi";
+import { Stripe } from "stripe";
+import Customer from "../../../../../config/db/models/Customer";
 import {
     ICreateSubscription,
     IStripeEntity,
     StripeEntityValidationTypes
 } from "../../io/IStripe";
+import { ISubscription } from "../../io/ISubscription";
+import { PaymentConstants } from "../../io/PaymentConstants";
 import {
     SubscriptionManagementServiceImpl
 } from "../../subscription/impl/SubscriptionManagementServiceImpl";
-import {
-    ICompany
-} from "../../../../company-management-service/services/io/ICompany";
-import { IntervalCount, SubscriptionDuration } from "../../io/ISubscription";
-import Customer from "../../../../../config/db/models/Customer";
-import {
-    CompanyManagementServiceImpl
-} from "../../../../company-management-service/services/impl/CompanyManagementServiceImpl";
-import {
-    LocationManagementServiceImpl
-} from "../../../../location-management-service/services/LocationManagementServiceImpl";
-import { Stripe } from "stripe";
 import { StripeManagementService } from "../StripeManagementService";
-import { InstantiationError } from "../../../../../errors/InstantiationError";
+import { PaymentDataValidator } from "../validator/PaymentDataValidator";
 
 dotenv.config();
 
 /**
- * Service class for managing payments.
+ * Service class for managing stripe payment.
  */
 export class StripeManagementServiceImpl implements StripeManagementService
 {
@@ -103,12 +103,10 @@ export class StripeManagementServiceImpl implements StripeManagementService
 
         try
         {
-            customer = await this.stripeManager.stripeClient.customers.create({
-                email: validation.value.email
-            });
+            customer = await this.stripeManager.stripeClient.customers.create({ email: validation.value.email });
 
             await CompanyManagementServiceImpl.getInstance().update({
-                id: validation.value.customer_id,
+                id: validation.value.company_id,
                 stripe_id: customer.id
             });
         }
@@ -117,7 +115,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error: ${error.message}`);
         }
 
-        return this.validateOutput(customer, StripeEntityValidationTypes.CUSTOMER);
+        return this.validateOutput(customer);
     }
 
     /**
@@ -141,19 +139,19 @@ export class StripeManagementServiceImpl implements StripeManagementService
         {
             return Promise.all([
                 CompanyManagementServiceImpl.getInstance().fetchById({ id: validation.value.company_id }),
-                this.createStripeProduct({ location_id: validation.value.location_id }),
                 SubscriptionManagementServiceImpl.getInstance().fetchByLocationId({ location_id: validation.value.location_id })
             ]).then(async ([
                 company,
-                product,
                 subscription
+            ]: [
+                ICompany,
+                ISubscription
             ]): Promise<IStripeEntity> =>
             {
-                const subscribe: IStripeEntity = await this.stripeSubscribe({
-                    stripe_id: validation.value.stripe_id,
+                const subscribe: IStripeEntity = await this.createSubscriptionSchedule({
+                    subscription_body: validation.value,
                     subscription,
-                    company,
-                    product
+                    company
                 });
 
                 await LocationManagementServiceImpl.getInstance().update({
@@ -265,7 +263,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get stripe customer:  ${error.message}`);
         }
 
-        return this.validateOutput(customer, StripeEntityValidationTypes.CUSTOMER);
+        return this.validateOutput(customer);
     }
 
     /**
@@ -306,7 +304,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create payment method:  ${error.message}`);
         }
 
-        return this.validateOutput(paymentMethod, StripeEntityValidationTypes.CUSTOMER);
+        return this.validateOutput(paymentMethod);
     }
 
     /**
@@ -388,29 +386,29 @@ export class StripeManagementServiceImpl implements StripeManagementService
     /**
      * Create invoice.
      *
-     * @param body - The request body containing payment data.
+     * @param company - The request company containing payment data.
      * @returns The created invoice.
      * @throws ValidationError if validation fails.
      * @throws ServerError if invoice creation fails.
      */
-    private async createInvoice(body: ICompany): Promise<IStripeEntity>
+    private async createInvoice(company: ICompany): Promise<IStripeEntity>
     {
         let invoice: Stripe.Invoice;
 
         try
         {
             invoice = await this.stripeManager.stripeClient.invoices.create({
-                customer: body.customer.stripe_id,
-                default_payment_method: body.payment_method_id,
+                customer: company.stripe_id,
+                default_payment_method: company.payment_method_id,
                 currency: "EUR"
             });
             // TODO: change amount description currency
             await this.stripeManager.stripeClient.invoiceItems.create({
                 invoice: invoice.id,
-                customer: body.customer.stripe_id,
+                customer: company.stripe_id,
                 amount: 100,
                 currency: "EUR",
-                description: `Charge for service: 100 from company ${body.name}`
+                description: `Charge for service: 100 from company ${company.name}`
             });
 
             await this.stripeManager.stripeClient.invoices.finalizeInvoice(invoice.id);
@@ -419,48 +417,40 @@ export class StripeManagementServiceImpl implements StripeManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create invoice ${body.customer.stripe_id}:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create invoice ${company.stripe_id}:  ${error.message}`);
         }
 
         return this.validateOutput(invoice, StripeEntityValidationTypes.CHARGE);
     }
 
     /**
-     * Creates a stripe subscribe.
+     * Create subscription schedule.
      *
      * @param subscriptionData - The request body containing subscription data.
-     * @returns The created stripe subscription.
+     * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription creation fails.
+     * @throws ServerError if subscription schedule creation fails
      */
-    private async stripeSubscribe(subscriptionData: ICreateSubscription): Promise<IStripeEntity>
+    private async createSubscriptionSchedule(subscriptionData: ICreateSubscription): Promise<IStripeEntity>
     {
         try
         {
-            const subscription: Stripe.Subscription = await this.stripeManager.stripeClient.subscriptions.create({
-                customer: subscriptionData.stripe_id,
-                items: [
-                    {
-                        price_data: {
-                            unit_amount: subscriptionData.subscription.licence_fee,
-                            currency: "EUR",
-                            recurring: {
-                                interval: "month",
-                                interval_count: IntervalCount[subscriptionData.subscription.licence_billing_cycle]
-                            },
-                            product: subscriptionData.product.id
-                        }
-                    }
-                ],
-                // TODO reformat dates:
-                default_payment_method: subscriptionData.company.payment_method_id,
-                billing_cycle_anchor: Math.floor(subscriptionData.subscription.billing_start_date / 1000),
-                cancel_at: SubscriptionDuration[subscriptionData.subscription.duration] * 2593000 + Date.now(),
-                trial_end: Math.floor(subscriptionData.subscription.trial_duration / 1000),
-                expand: ["latest_invoice.payment_intent"]
+            const subscriptionSchedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient.subscriptionSchedules.create({
+                customer: subscriptionData.company.stripe_id,
+                start_date: PaymentConstants.SUB_SCHEDULE_START_DATE,
+                end_behavior: PaymentConstants.SUB_SCHEDULE_END_BEHAVIOR,
+                phases: subscriptionData.subscription_body.phases.map((phase: {
+                    price_id: string;
+                    iterations: number;
+                }) => ({
+                    items: [{ price: phase.price_id }],
+                    iterations: phase.iterations
+                    // TODO: handle trial logic later
+                    // trial: phase.trial
+                }))
             });
 
-            return this.validateOutput(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
+            return this.validateOutput(subscriptionSchedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
         }
         catch (error)
         {
@@ -476,11 +466,12 @@ export class StripeManagementServiceImpl implements StripeManagementService
      * @returns {Promise<>} - A promise that resolves to the validated model.
      * @throws {ValidationError} If output validation fails or an invalid key is provided.
      */
-    public validateOutput(model: {}, key: string): IStripeEntity
+    public validateOutput(model: {}, key: string = StripeEntityValidationTypes.CUSTOMER): IStripeEntity
     {
         const validationMethods: Record<StripeEntityValidationTypes, (data: {}) => ValidationResult> = {
             [StripeEntityValidationTypes.CUSTOMER]: PaymentDataValidator.customerOutputValidate,
             [StripeEntityValidationTypes.SUBSCRIPTION]: PaymentDataValidator.subscriptionOutputValidate,
+            [StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE]: PaymentDataValidator.subscriptionScheduleOutputValidate,
             [StripeEntityValidationTypes.CHARGE]: PaymentDataValidator.chargeCustomerOutputValidate,
             [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate
         };

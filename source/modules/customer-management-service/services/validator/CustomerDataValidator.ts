@@ -1,5 +1,5 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
 
 /**
  * Class for validating customer data using Joi schemas.
@@ -39,11 +39,13 @@ export class CustomerDataValidator
         }),
         companies: joi.array().items(joi.object().keys({
             name: joi.string().max(255).required(),
+            image_url: joi.string().max(255).required(),
             website: joi.string().uri().max(255).allow(null).allow(""),
             nature_of_business: joi.string().max(255).allow(null).allow(""),
             size: joi.string().max(255).allow(null).allow(""),
             locations: joi.array().items(joi.object().keys({
                 google_id: joi.string().max(255).required(),
+                image_url: joi.string().max(255).required(),
                 name: joi.string().max(255).required(),
                 address: joi.string().max(255).required(),
                 slug: joi.string().max(255).required(),
@@ -112,7 +114,6 @@ export class CustomerDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
-        stripe_id: joi.string().max(255),
         google_id: joi.string().max(255),
         first_name: joi.string().max(255),
         last_name: joi.string().max(255),
@@ -129,7 +130,6 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        stripe_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         password: joi.string().max(255).required(),
@@ -153,7 +153,6 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
-        stripe_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
         password: joi.string().max(255).allow(null).allow(""),

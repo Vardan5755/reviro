@@ -1,17 +1,16 @@
 import {
-    ICompany
-} from "../../../company-management-service/services/io/ICompany";
-import {
     IGroup
 } from "../../../authentication-management-service/authorization/authorize/io/IGroup";
 import {
     IRole
 } from "../../../authentication-management-service/authorization/authorize/io/IRole";
+import {
+    ICompany
+} from "../../../company-management-service/services/io/ICompany";
 
 export interface ICustomer
 {
     customer_id: string;
-    stripe_id?: string;
     google_id?: string;
     first_name: string;
     last_name: string;

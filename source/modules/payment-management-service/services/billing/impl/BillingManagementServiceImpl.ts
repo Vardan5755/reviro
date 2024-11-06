@@ -1,13 +1,13 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
-import { BillingDataValidator } from "../validator/BillingDataValidator";
-import { ValidationError } from "../../../../../errors/ValidationError";
-import { ServerError } from "../../../../../errors/ServerError";
-import { IBilling } from "../../io/IBilling";
-import Billing from "../../../../../config/db/models/Billing";
-import { BillingManagementService } from "../BillingManagementService";
-import { ValidationTypes } from "../../../../../common/io/ResponseTypes";
 import { FindOptions } from "sequelize";
-import { InstantiationError } from "../../../../../errors/InstantiationError";
+import Billing from "../../../../../config/db/models/Billing";
+import { IBilling } from "../../io/IBilling";
+import { BillingManagementService } from "../BillingManagementService";
+import { BillingDataValidator } from "../validator/BillingDataValidator";
 
 /**
  * Service class for managing billings.

@@ -10,7 +10,6 @@ module.exports = {
         await queryInterface.bulkInsert("customers", [
             {
                 customer_id: uuidv4(),
-                stripe_id: "123",
                 first_name: "John",
                 last_name: "Doe",
                 email: "john.doe@example.com",
@@ -29,7 +28,6 @@ module.exports = {
             },
             {
                 customer_id: uuidv4(),
-                stripe_id: "123",
                 first_name: "Jane",
                 last_name: "Smith",
                 email: "jane.smith@example.com",

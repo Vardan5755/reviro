@@ -1,16 +1,16 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
-import {
-    SubscriptionDataValidator
-} from "../validator/SubscriptionDataValidator";
-import { ValidationError } from "../../../../../errors/ValidationError";
-import { ServerError } from "../../../../../errors/ServerError";
-import { ISubscription } from "../../io/ISubscription";
+import { FindOptions } from "sequelize";
 import Subscription from "../../../../../config/db/models/Subscription";
+import { ISubscription } from "../../io/ISubscription";
 import {
     SubscriptionManagementService
 } from "../SubscriptionManagementService";
-import { FindOptions } from "sequelize";
-import { InstantiationError } from "../../../../../errors/InstantiationError";
+import {
+    SubscriptionDataValidator
+} from "../validator/SubscriptionDataValidator";
 
 /**
  * Service class for managing subscriptions.

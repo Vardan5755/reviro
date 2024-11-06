@@ -1,23 +1,21 @@
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import express from "express";
-import { CustomRouter } from "../../../../utils/router/CustomRouter";
-import {
-    StripeManagementController
-} from "../../controllers/stripe/StripeManagementController";
-import {
-    StripeManagementControllerImpl
-} from "../../controllers/stripe/impl/StripeManagementControllerImpl";
-import {
-    supportedHttpMethods
-} from "../../../../common/middleware/CommonMiddleware";
-import { HttpMethods } from "../../../../utils/http/HttpMethods";
 import {
     PaymentPermissions
 } from "../../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
     JWT
 } from "../../../authentication-management-service/authorization/verify/jwt/JWT";
-import { authorize } from "../../../../common/middleware/AuthorizeMiddlewate";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import {
+    StripeManagementControllerImpl
+} from "../../controllers/stripe/impl/StripeManagementControllerImpl";
+import {
+    StripeManagementController
+} from "../../controllers/stripe/StripeManagementController";
 
 /**
  * Class representing the router for payment-related endpoints.

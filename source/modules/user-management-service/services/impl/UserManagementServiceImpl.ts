@@ -1,15 +1,15 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
+import { FindOptions } from "sequelize";
+import User from "../../../../config/db/models/User";
 
 import { IUser } from "../io/IUser";
-import { UserDataValidator } from "../validator/UserDataValidator";
-import { ValidationError } from "../../../../errors/ValidationError";
-import User from "../../../../config/db/models/User";
-import { ServerError } from "../../../../errors/ServerError";
-import bcrypt from "bcrypt";
-import { FindOptions } from "sequelize";
 import { UserManagementService } from "../UserManagementService";
-import { ValidationTypes } from "../../../../common/io/ResponseTypes";
-import { InstantiationError } from "../../../../errors/InstantiationError";
+import { UserDataValidator } from "../validator/UserDataValidator";
 
 /**
  * Service class for managing users.

@@ -9,9 +9,9 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
+import Group from "./Group";
 import Review from "./Review";
 import Role from "./Role";
-import Group from "./Group";
 
 /**
  * Model representing a User.

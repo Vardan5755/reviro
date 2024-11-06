@@ -8,8 +8,8 @@ import {
     PrimaryKey,
     Table
 } from "sequelize-typescript";
-import Customer from "./Customer";
 import { v4 as uuidv4 } from "uuid";
+import Customer from "./Customer";
 import Location from "./Location";
 
 /**

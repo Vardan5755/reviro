@@ -1,5 +1,5 @@
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
 
 /**
  * Class for validating ngo data using Joi schemas.

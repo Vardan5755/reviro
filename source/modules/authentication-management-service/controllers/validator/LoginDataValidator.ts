@@ -1,6 +1,6 @@
+import { LoginTypes } from "@common/io/LoginTypes";
+import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { setupValidator } from "../../../../utils/validator/setupValidator";
-import { LoginTypes } from "../../../../common/io/LoginTypes";
 
 /**
  * Class for validating login data using Joi schemas.

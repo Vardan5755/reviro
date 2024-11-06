@@ -12,10 +12,22 @@ export interface IStripeEntity
 
 export interface ICreateSubscription
 {
-    stripe_id: string;
+    subscription_body: {
+        location_id: string;
+        company_id: string;
+        currency: string;
+        recurring: {
+            interval: string;
+            interval_count: number;
+        };
+        phases: Array<{
+            trial: number;
+            price_id: string;
+            iterations: number;
+        }>;
+    };
     company: ICompany;
     subscription: ISubscription;
-    product: IStripeEntity;
 }
 
 export enum StripeEntityValidationTypes
@@ -24,4 +36,5 @@ export enum StripeEntityValidationTypes
     SUBSCRIPTION = "SUBSCRIPTION",
     CHARGE = "CHARGE",
     PRODUCT = "PRODUCT",
+    SUBSCRIPTION_SCHEDULE = "SUBSCRIPTION_SCHEDULE",
 }
