@@ -24,6 +24,9 @@ module.exports = {
             payment_method_id: {
                 type: Sequelize.STRING
             },
+            stripe_id: {
+                type: Sequelize.STRING
+            },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false

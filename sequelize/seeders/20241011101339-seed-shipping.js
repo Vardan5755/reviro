@@ -26,6 +26,7 @@ module.exports = {
                     street: "Main St",
                     city: "Tech City",
                     country: "USA",
+                    country_code: "US",
                     postcode: "12345",
                     created_at: Date.now(),
                     updated_at: Date.now()
@@ -38,6 +39,7 @@ module.exports = {
                     street: "Business Rd",
                     city: "Startup Town",
                     country: "USA",
+                    country_code: "US",
                     postcode: "67890",
                     created_at: Date.now(),
                     updated_at: Date.now()

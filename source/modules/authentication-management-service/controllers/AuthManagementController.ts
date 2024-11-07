@@ -122,10 +122,7 @@ export class AuthManagementController
 
             const jwt: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, { subject: customer.customer_id });
 
-            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, {
-                httpOnly: true,
-                maxAge: 60 * 60 * 1000
-            });
+            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
             res.redirect(AuthProperties.CUSTOMER_PROTECTED_ROUTE);
         }
         catch (error)
@@ -154,10 +151,7 @@ export class AuthManagementController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
-            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, {
-                httpOnly: true,
-                maxAge: 60 * 60 * 1000
-            });
+            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
 
             res.redirect(user.login_type === LoginTypes.USER_LOGIN ? AuthProperties.USER_PROTECTED_ROUTE : AuthProperties.CUSTOMER_PROTECTED_ROUTE);
         }

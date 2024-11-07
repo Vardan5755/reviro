@@ -1,4 +1,7 @@
 import {
+    IBilling
+} from "@modules/payment-management-service/services/io/IBilling";
+import {
     ICustomer
 } from "../../../customer-management-service/services/io/ICustomer";
 import {
@@ -18,6 +21,7 @@ export interface ICompany
     nature_of_business?: string;
     customer?: ICustomer;
     locations?: ILocation[];
+    billing?: IBilling;
     created_at: number;
     updated_at: number;
 }

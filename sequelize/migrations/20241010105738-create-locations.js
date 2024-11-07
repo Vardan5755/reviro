@@ -45,8 +45,7 @@ module.exports = {
                 allowNull: false
             },
             image_url: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

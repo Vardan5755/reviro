@@ -14,11 +14,9 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        stripe_id: joi.string().max(255).allow(null).allow(""),
         name: joi.string().max(255).required(),
         image_url: joi.string().uri().allow(null).allow(""),
         website: joi.string().uri().max(255).allow(null).allow(""),
-        payment_method_id: joi.string().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow("")
     });

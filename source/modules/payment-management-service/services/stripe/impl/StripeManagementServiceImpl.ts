@@ -94,6 +94,8 @@ export class StripeManagementServiceImpl implements StripeManagementService
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateCustomerRequestBody(body);
 
+        const { customerData, company, shipping } = validation.value;
+
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
@@ -103,7 +105,20 @@ export class StripeManagementServiceImpl implements StripeManagementService
 
         try
         {
-            customer = await this.stripeManager.stripeClient.customers.create({ email: validation.value.email });
+            customer = await this.stripeManager.stripeClient.customers.create({
+                email: customerData.email,
+                name: company.name,
+                phone: customerData.mobile_number,
+                shipping: {
+                    address: {
+                        city: shipping.city,
+                        country: shipping.country,
+                        postal_code: shipping.postcode
+                    },
+                    name: `${customerData.first_name} ${customerData.last_name}`,
+                    phone: customerData.mobile_number
+                }
+            });
 
             await CompanyManagementServiceImpl.getInstance().update({
                 id: validation.value.company_id,

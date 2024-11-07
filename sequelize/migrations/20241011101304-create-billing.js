@@ -11,12 +11,12 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
-            location_id: {
+            company_id: {
                 type: Sequelize.STRING,
                 allowNull: false,
                 references: {
-                    model: "locations",
-                    key: "location_id"
+                    model: "companies",
+                    key: "company_id"
                 },
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
@@ -25,7 +25,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            company_id: {
+            location_id: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
@@ -42,6 +42,10 @@ module.exports = {
                 allowNull: false
             },
             country: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            country_code: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

@@ -1,5 +1,5 @@
+import Company from "@config/db/models/Company";
 import {
-    BelongsTo,
     Column,
     DataType,
     Default,
@@ -9,7 +9,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Location from "./Location";
 
 @Table({ tableName: "billings", timestamps: false })
 export default class Billing extends Model
@@ -19,15 +18,15 @@ export default class Billing extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         billing_id!: string;
 
-    @ForeignKey(() => Location)
-    @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
-
+    @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
         company_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         customer_id!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         address!: string;
@@ -40,6 +39,9 @@ export default class Billing extends Model
 
     @Column({ type: DataType.STRING, allowNull: false })
         country!: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+        country_code!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         postcode!: string;
@@ -66,7 +68,4 @@ export default class Billing extends Model
         defaultValue: () => Date.now()
     })
         updated_at!: number;
-
-    @BelongsTo(() => Location)
-        location!: Location;
 }

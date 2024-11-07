@@ -1,5 +1,9 @@
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    BillingPermissions
+} from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import {
@@ -70,13 +74,13 @@ export class BillingManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .get(this.controller.createHandler);
+            .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT), this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(this.controller.fetchByIdHandler)
-            .put(this.controller.updateHandler)
-            .delete(this.controller.deleteHandler);
+            .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT, BillingPermissions.READ_BILLING_SELF), this.controller.fetchByIdHandler)
+            .put(authorize(BillingPermissions.UPDATE_BILLING, BillingPermissions.UPDATE_BILLING_SELF), this.controller.updateHandler)
+            .delete(authorize(BillingPermissions.DELETE_BILLING), this.controller.deleteHandler);
     }
 }
 

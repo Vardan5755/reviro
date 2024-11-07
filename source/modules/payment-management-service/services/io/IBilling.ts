@@ -7,6 +7,7 @@ export interface IBilling
     street: string;
     city: string;
     country: string;
+    country_code: string;
     postcode: string;
     vat_number?: string;
     payment_method: string;

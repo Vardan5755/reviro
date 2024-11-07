@@ -11,8 +11,22 @@ export class PaymentDataValidator
      * Schema for validating the request body of creating a customer.
      */
     private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        email: joi.string().email().required(),
-        company_id: joi.string().required()
+        customer: joi.object({
+            email: joi.string().email().required(),
+            mobile_number: joi.string().required(),
+            first_name: joi.string().required(),
+            last_name: joi.string().required()
+        }).required(),
+        shipping: joi.object({
+            address: joi.object({
+                city: joi.string().required(),
+                postcode: joi.string().required(),
+                country: joi.string().required()
+            }).required()
+        }).required(),
+        company: joi.object({
+            name: joi.string().required()
+        }).required()
     });
 
     /**

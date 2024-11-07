@@ -36,16 +36,27 @@ export class CustomerDataValidator
             responsible_sales_agent: joi.string().max(255).required(),
             business_goals: joi.array().items(joi.string().max(255).required()),
             lead_id: joi.string().max(255).required()
-        }),
+        }).required(),
         companies: joi.array().items(joi.object().keys({
             name: joi.string().max(255).required(),
-            image_url: joi.string().max(255).required(),
+            image_url: joi.string().uri().allow(null).allow(""),
             website: joi.string().uri().max(255).allow(null).allow(""),
             nature_of_business: joi.string().max(255).allow(null).allow(""),
             size: joi.string().max(255).allow(null).allow(""),
+            billing: joi.object().keys({
+                address: joi.string().max(255).required(),
+                street: joi.string().max(255).required(),
+                city: joi.string().max(255).required(),
+                country: joi.string().max(255).required(),
+                country_code: joi.string().max(255).required(),
+                postcode: joi.string().max(255).required(),
+                vat_number: joi.string().max(255).allow(null).allow(""),
+                payment_method: joi.string().max(255).required(),
+                tax_id: joi.string().max(255).required()
+            }).required(),
             locations: joi.array().items(joi.object().keys({
                 google_id: joi.string().max(255).required(),
-                image_url: joi.string().max(255).required(),
+                image_url: joi.string().uri().allow(null).allow(""),
                 name: joi.string().max(255).required(),
                 address: joi.string().max(255).required(),
                 slug: joi.string().max(255).required(),
@@ -60,16 +71,34 @@ export class CustomerDataValidator
                     licence_fee: joi.number().required(),
                     social_contribution_fee: joi.string().max(255).required(),
                     licence_billing_cycle: joi.string().max(255).required()
-                }),
-                billing: joi.object().keys({
-                    address: joi.string().max(255).required(),
-                    street: joi.string().max(255).required(),
-                    city: joi.string().max(255).required(),
-                    country: joi.string().max(255).required(),
-                    postcode: joi.string().max(255).required(),
-                    vat_number: joi.string().max(255).allow(null).allow(""),
-                    payment_method: joi.string().max(255).required(),
-                    tax_id: joi.string().max(255).required()
+                }).required(),
+                shipping: joi.object().keys({
+                    same_as_billing: joi.boolean().allow(null),
+                    street: joi.when("same_as_billing", {
+                        is: true,
+                        then: joi.string().max(255).allow(null).allow(""),
+                        otherwise: joi.string().max(255).required()
+                    }),
+                    city: joi.when("same_as_billing", {
+                        is: true,
+                        then: joi.string().max(255).allow(null).allow(""),
+                        otherwise: joi.string().max(255).required()
+                    }),
+                    country: joi.when("same_as_billing", {
+                        is: true,
+                        then: joi.string().max(255).allow(null).allow(""),
+                        otherwise: joi.string().max(255).required()
+                    }),
+                    country_code: joi.when("same_as_billing", {
+                        is: true,
+                        then: joi.string().max(255).allow(null).allow(""),
+                        otherwise: joi.string().max(255).required()
+                    }),
+                    postcode: joi.when("same_as_billing", {
+                        is: true,
+                        then: joi.string().max(255).allow(null).allow(""),
+                        otherwise: joi.string().max(255).required()
+                    })
                 })
             })).required()
         })).required()

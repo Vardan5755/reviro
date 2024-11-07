@@ -1,9 +1,11 @@
+import Billing from "@config/db/models/Billing";
 import {
     Column,
     DataType,
     Default,
     ForeignKey,
     HasMany,
+    HasOne,
     Model,
     PrimaryKey,
     Table
@@ -65,4 +67,7 @@ export default class Company extends Model
 
     @HasMany(() => Location)
         locations!: Location[];
+
+    @HasOne(() => Billing)
+        billing!: Billing;
 }

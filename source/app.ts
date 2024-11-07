@@ -23,9 +23,17 @@ const logger: pino.Logger = createLogger(module);
  */
 export class App
 {
+    /**
+     * The Express application instance.
+     * @private
+     */
     private app: Application;
+
+    /**
+     * The service managers for the application.
+     * @private
+     */
     private serviceManagers: ServiceManager[];
-    private readonly port: number;
 
     /**
      * Creates an instance of `App`.
@@ -36,7 +44,6 @@ export class App
     constructor(...serviceManagers: ServiceManager[])
     {
         this.app = express();
-        this.port = parseInt(process.env.PORT) || Config.getInstance().appConfig.port;
         this.serviceManagers = serviceManagers;
 
         this.setupCors();
@@ -49,17 +56,19 @@ export class App
      */
     public async listen(): Promise<void>
     {
+        const port: number = parseInt(process.env.APP_PORT) || Config.getInstance().appConfig.port;
+
         try
         {
             await this.initializeManagers();
 
-            this.app.listen(this.port, async () =>
+            this.app.listen(port, async () =>
             {
                 await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
                     .then(() => logger.info("Database & tables created!"))
                     .catch((error) => logger.error("Failed to sync models:", error.message));
 
-                logger.info(`Server is running on port ${this.port}`);
+                logger.info(`Server is running on port ${port}`);
             });
 
             process.on("SIGINT", this.shutdown.bind(this));

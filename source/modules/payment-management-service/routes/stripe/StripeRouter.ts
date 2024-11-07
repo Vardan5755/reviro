@@ -79,11 +79,11 @@ export class StripeRouter extends CustomRouter
 
         this.route("/subscribe")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.createStripeSubscription);
+            .post(authorize(PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION), this.controller.createStripeSubscription);
 
         this.route("/unsubscribe")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.cancelStripeSubscription);
+            .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
 
         this.route("/charge")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)

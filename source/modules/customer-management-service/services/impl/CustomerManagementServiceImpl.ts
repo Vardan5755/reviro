@@ -1,4 +1,5 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Billing from "@config/db/models/Billing";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -10,7 +11,6 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import Billing from "../../../../config/db/models/Billing";
 import Customer from "../../../../config/db/models/Customer";
 import Subscription from "../../../../config/db/models/Subscription";
 import {
@@ -174,7 +174,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         }
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompany): Promise<void> =>
-            this.createAssosiations(companyData, customer.customer_id, transaction)))
+            this.createAssociations(companyData, customer.customer_id, transaction)))
             .then((): Promise<void> => transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -414,7 +414,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @param customerId - The customer ID.
      * @param transaction
      */
-    private async createAssosiations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
+    private async createAssociations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
     {
         let company: ICompany;
 
@@ -422,8 +422,9 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         {
             company = await CompanyManagementServiceImpl.getInstance().create({
                 ...companyData,
-                customer_id: customerId
-            }, { transaction });
+                customer_id: customerId,
+                billing: { ...companyData.billing, customer_id: customerId }
+            }, { include: { model: Billing, as: "billing" }, transaction });
         }
         catch (err)
         {
@@ -436,21 +437,13 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 ...item,
                 customer_id: customerId,
                 company_id: company.company_id,
-                billing: {
-                    ...item.billing,
-                    customer_id: customerId,
-                    company_id: company.company_id
-                },
                 subscription: {
                     ...item.subscription,
                     customer_id: customerId,
                     company_id: company.company_id
                 }
             })), {
-                include: [
-                    { model: Billing, as: "billing" },
-                    { model: Subscription, as: "subscription" }
-                ],
+                include: [{ model: Subscription, as: "subscription" }],
                 transaction
             });
         }

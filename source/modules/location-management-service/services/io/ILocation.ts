@@ -1,7 +1,4 @@
 import {
-    IBilling
-} from "../../../payment-management-service/services/io/IBilling";
-import {
     ISubscription
 } from "../../../payment-management-service/services/io/ISubscription";
 
@@ -16,7 +13,6 @@ export interface ILocation
     slug: string;
     link: string;
     place: string;
-    billing?: IBilling;
     subscription?: ISubscription;
     created_at: number;
     updated_at: number;

@@ -10,7 +10,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Billing from "./Billing";
 import Company from "./Company";
 import Ngo from "./Ngo";
 import Review from "./Review";
@@ -84,9 +83,6 @@ export default class Location extends Model
 
     @HasOne(() => Subscription)
         subscription!: Subscription;
-
-    @HasOne(() => Billing)
-        billing!: Billing;
 
     @HasOne(() => Shipping)
         shipping!: Shipping;
