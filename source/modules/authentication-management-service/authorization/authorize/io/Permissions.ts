@@ -119,6 +119,9 @@ export const enum SubscriptionsPermissions
     IMPERSONATE_SUBSCRIPTION = "impersonate:subscription"
 }
 
+/**
+ * The permissions for the billing.
+ */
 export const enum BillingPermissions
 {
     CREATE_BILLING = "create:billing",
@@ -129,4 +132,19 @@ export const enum BillingPermissions
     UPDATE_BILLING_SELF = "update:billing:self",
     READ_BILLING_STRICT = "read:billing:strict",
     IMPERSONATE_BILLING = "impersonate:billing"
+}
+
+/**
+ * The permissions for the shipping.
+ */
+export const enum ShippingPermissions
+{
+    CREATE_SHIPPING = "create:shipping",
+    READ_SHIPPING = "read:shipping",
+    UPDATE_SHIPPING = "update:shipping",
+    DELETE_SHIPPING = "delete:shipping",
+    READ_SHIPPING_SELF = "read:shipping:self",
+    UPDATE_SHIPPING_SELF = "update:shipping:self",
+    READ_SHIPPING_STRICT = "read:shipping:strict",
+    IMPERSONATE_SHIPPING = "impersonate:shipping"
 }
