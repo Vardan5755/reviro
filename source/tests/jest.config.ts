@@ -10,7 +10,12 @@ module.exports = {
         "^.+\\.ts?$": "ts-jest"
     },
     moduleNameMapper: {
-        "~/(.*)": "<rootDir>/src/$1"
+        "@config/(.*)": "<rootDir>/../../source/config/$1",
+        "@configs/(.*)": "<rootDir>/../../source/configs/$1",
+        "@common/(.*)": "<rootDir>/../../source/common/$1",
+        "@utils/(.*)": "<rootDir>/../../source/utils/$1",
+        "@errors/(.*)": "<rootDir>/../../source/errors/$1",
+        "@modules/(.*)": "<rootDir>/../../source/modules/$1"
     },
     collectCoverageFrom: ["source/**/*.ts"],
     coverageDirectory: "<rootDir>../../coverage",
