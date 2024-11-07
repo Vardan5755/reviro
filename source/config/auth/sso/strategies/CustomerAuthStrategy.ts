@@ -14,7 +14,7 @@ import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
 import Config from "../../../system-config/Config";
-import { AuthStrategy } from "./AuthStrategy";
+import { AuthStrategy } from "source/config/auth/AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 

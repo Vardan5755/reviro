@@ -20,7 +20,7 @@ export class LoginDataValidator
      * Schema for validating the request body of SSO login.
      * @private
      */
-    private static ssoLoginRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static loginRequestBodySchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN).default(LoginTypes.USER_LOGIN)
     });
 
@@ -41,8 +41,8 @@ export class LoginDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateSSOLoginRequestBody(data: {}): ValidationResult
+    public static validateLoginRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LoginDataValidator.ssoLoginRequestBodySchema);
+        return setupValidator(data, LoginDataValidator.loginRequestBodySchema);
     }
 }

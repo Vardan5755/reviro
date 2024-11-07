@@ -32,6 +32,12 @@ export default class User extends Model
     @Column({ type: DataType.STRING, allowNull: true })
         location_id!: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+        password!: string;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+        must_change_password!: boolean;
+
     @Column({ type: DataType.STRING, allowNull: false })
         first_name!: string;
 

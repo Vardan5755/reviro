@@ -15,6 +15,7 @@ export interface IUser
 {
     user_id: string;
     google_id: string;
+    password?: string;
     location_id: string;
     first_name: string;
     last_name: string;

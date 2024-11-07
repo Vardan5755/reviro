@@ -15,9 +15,9 @@ import { VerifyCallback } from "jsonwebtoken";
 import passport from "passport";
 
 import pino from "pino";
+import { AuthStrategy } from "source/config/auth/AuthStrategy";
 import { ServiceManager } from "../../ServiceManager";
 import { IAuthUserPayload } from "../io/IAuth";
-import { AuthStrategy } from "./strategies/AuthStrategy";
 import { CustomerAuthStrategy } from "./strategies/CustomerAuthStrategy";
 import { UserAuthStrategy } from "./strategies/UserAuthStrategy";
 
@@ -112,6 +112,13 @@ export class GoogleSSOManager extends ServiceManager
         });
     }
 
+    /**
+     * Deserializes the user session.
+     * This method fetches the user entity from the database based on the user payload.
+     *
+     * @param user - The user payload.
+     * @param done - The callback function to call when deserialization is complete.
+     */
     private async deserializeUser(user: IAuthUserPayload, done: (err: any, user?: any) => void)
     {
         try

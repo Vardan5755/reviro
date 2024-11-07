@@ -1,25 +1,26 @@
+import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/AuthStrategy";
+import { IAuthUserPayload } from "@config/auth/io/IAuth";
+import {
+    CustomerLocalStrategy
+} from "@config/auth/local/strategies/CustomerLocalStrategy";
+import {
+    UserLocalStrategy
+} from "@config/auth/local/strategies/UserLocalStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    AuthProperties
-} from "@modules/authentication-management-service/controllers/io/AuthProperties";
-import {
-    LoginDataValidator
-} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
-import {
-    CustomerManagementService
-} from "@modules/customer-management-service/services/CustomerManagementService";
+    LoggedInUser
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 import {
     CustomerManagementServiceImpl
 } from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
 import {
-    ICustomer
-} from "@modules/customer-management-service/services/io/ICustomer";
+    UserManagementServiceImpl
+} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
-import bcrypt from "bcrypt";
 import dotenv from "dotenv";
-import { ValidationResult } from "joi";
+import { VerifyCallback } from "jsonwebtoken";
 import passport from "passport";
-import { Strategy as LocalStrategy } from "passport-local";
 import pino from "pino";
 import { ServiceManager } from "../../ServiceManager";
 
@@ -37,9 +38,10 @@ export class LocalAuthManager extends ServiceManager
     private static instance: LocalAuthManager;
 
     /**
-     * The CustomerManagementService instance.
+     * The Google OAuth strategies.
+     * @private
      */
-    private readonly service: CustomerManagementService;
+    private authStrategies: AuthStrategy[];
 
     /**
      * Private constructor to enforce Singleton pattern.
@@ -56,7 +58,10 @@ export class LocalAuthManager extends ServiceManager
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BasicAuthManager.getInstance() instead of new.");
         }
 
-        this.service = CustomerManagementServiceImpl.getInstance();
+        this.authStrategies = [
+            UserLocalStrategy.getInstance(),
+            CustomerLocalStrategy.getInstance()
+        ];
     }
 
     /**
@@ -81,65 +86,15 @@ export class LocalAuthManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        passport.use(new LocalStrategy({ usernameField: AuthProperties.EMAIL }, async (email: string, password: string, done): Promise<void> =>
+        return await new Promise((resolve, reject) =>
         {
-            const validation: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody({
-                email,
-                password
-            });
+            this.authStrategies.forEach((strategy: AuthStrategy) => passport.use(strategy.getStrategyName(), strategy.getGoogleStrategy()));
 
-            if (validation.error)
-            {
-                return done(validation.error);
-            }
+            passport.serializeUser((user: IAuthUserPayload, done: VerifyCallback) => done(null, user));
 
-            this.service.fetchByEmail({ email: validation.value.email })
-                .then((customer: ICustomer) =>
-                {
-                    if (!customer)
-                    {
-                        return done(null, false, { message: "Incorrect email or password" });
-                    }
+            passport.deserializeUser(async (user: IAuthUserPayload, done: VerifyCallback) => await this.deserializeUser(user, done));
 
-                    bcrypt.compare(validation.value.password, customer.password, (err: Error, res: boolean) =>
-                    {
-                        if (err)
-                        {
-                            return done(err);
-                        }
-
-                        if (!res)
-                        {
-                            return done(null, false, { message: "Incorrect email or password" });
-                        }
-
-                        return done(null, customer);
-                    });
-                })
-                .catch((error) =>
-                {
-                    logger.error("Error during login:", error.message);
-
-                    return done(error);
-                });
-        }));
-
-        passport.serializeUser((customer: ICustomer, done) =>
-        {
-            done(null, customer.customer_id);
-        });
-
-        passport.deserializeUser(async (customer_id: string, done) =>
-        {
-            try
-            {
-                const customer: ICustomer = await this.service.fetchById({ customer_id });
-                done(null, customer);
-            }
-            catch (error)
-            {
-                done(error, null);
-            }
+            resolve();
         });
     }
 
@@ -152,9 +107,38 @@ export class LocalAuthManager extends ServiceManager
     {
         return new Promise((resolve) =>
         {
-            passport.unuse("local");
+            this.authStrategies.forEach((strategy: AuthStrategy) =>
+            {
+                passport.unuse(strategy.getStrategyName());
+            });
+
             resolve();
         });
+    }
+
+    /**
+     * Deserializes a user session.
+     *
+     * @param user - The user session to deserialize.
+     * @param done - The callback to execute upon completion.
+     */
+    private async deserializeUser(user: IAuthUserPayload, done: (err: any, user?: any) => void)
+    {
+        try
+        {
+            const { id, login_type } = user;
+            const entity: LoggedInUser =
+                login_type === LoginTypes.USER_LOGIN
+                    ? await UserManagementServiceImpl.getInstance().fetchById({ id })
+                    : await CustomerManagementServiceImpl.getInstance().fetchById(id);
+
+            done(null, entity);
+        }
+        catch (error)
+        {
+            logger.error("Error during deserialization:", error);
+            done(error, null);
+        }
     }
 }
 

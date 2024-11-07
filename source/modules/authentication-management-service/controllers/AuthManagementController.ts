@@ -1,6 +1,12 @@
 import { LoginTypes } from "@common/io/LoginTypes";
 import { IAuthUserPayload } from "@config/auth/io/IAuth";
 import {
+    CustomerLocalStrategy
+} from "@config/auth/local/strategies/CustomerLocalStrategy";
+import {
+    UserLocalStrategy
+} from "@config/auth/local/strategies/UserLocalStrategy";
+import {
     CustomerAuthStrategy
 } from "@config/auth/sso/strategies/CustomerAuthStrategy";
 import { UserAuthStrategy } from "@config/auth/sso/strategies/UserAuthStrategy";
@@ -16,9 +22,6 @@ import { constants as HttpStatuses } from "node:http2";
 import passport from "passport";
 import pino from "pino";
 import Config from "../../../config/system-config/Config";
-import {
-    ICustomer
-} from "../../customer-management-service/services/io/ICustomer";
 import {
     IVerifiedRequest
 } from "../authorization/authorize/io/IVerifiedRequest";
@@ -74,7 +77,19 @@ export class AuthManagementController
      */
     public localLoginAuthenticationHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        passport.authenticate("local", { session: false })(req, res, next);
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
+
+        if (validation.error)
+        {
+            return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+        }
+
+        const strategyName: string =
+            validation.value.login_type === LoginTypes.USER_LOGIN
+                ? UserLocalStrategy.getInstance().getStrategyName()
+                : CustomerLocalStrategy.getInstance().getStrategyName();
+
+        passport.authenticate(strategyName, { session: false })(req, res, next);
     };
 
     /**
@@ -86,7 +101,7 @@ export class AuthManagementController
      */
     public ssoLoginAuthenticationHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateSSOLoginRequestBody(req.body);
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
 
         if (validation.error)
         {
@@ -118,12 +133,12 @@ export class AuthManagementController
     {
         try
         {
-            const customer = req.user as ICustomer;
+            const user = req.user as IAuthUserPayload;
 
-            const jwt: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, { subject: customer.customer_id });
+            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
             res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
-            res.redirect(AuthProperties.CUSTOMER_PROTECTED_ROUTE);
+            res.redirect(user.login_type === LoginTypes.USER_LOGIN ? AuthProperties.USER_PROTECTED_ROUTE : AuthProperties.CUSTOMER_PROTECTED_ROUTE);
         }
         catch (error)
         {
