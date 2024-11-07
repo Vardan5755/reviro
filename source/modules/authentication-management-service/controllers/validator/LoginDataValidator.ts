@@ -12,7 +12,6 @@ export class LoginDataValidator
      * @private
      */
     private static basicLoginRequestBodySchema: ObjectSchema = joi.object().keys({
-        type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN).required(),
         email: joi.string().email().required(),
         password: joi.string().max(255).required()
     });

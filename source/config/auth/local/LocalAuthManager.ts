@@ -93,7 +93,7 @@ export class LocalAuthManager extends ServiceManager
                 return done(validation.error);
             }
 
-            this.service.fetchByEmail({ email })
+            this.service.fetchByEmail({ email: validation.value.email })
                 .then((customer: ICustomer) =>
                 {
                     if (!customer)
@@ -101,7 +101,7 @@ export class LocalAuthManager extends ServiceManager
                         return done(null, false, { message: "Incorrect email or password" });
                     }
 
-                    bcrypt.compare(password, customer.password, (err: Error, res: boolean) =>
+                    bcrypt.compare(validation.value.password, customer.password, (err: Error, res: boolean) =>
                     {
                         if (err)
                         {
