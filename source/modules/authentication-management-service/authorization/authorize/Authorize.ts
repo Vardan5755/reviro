@@ -1,8 +1,10 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { ServerError } from "@errors/ServerError";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
+import {
+    AuthConstants
+} from "source/modules/authentication-management-service/controllers/io/AuthConstants";
 import { IUser } from "../../../user-management-service/services/io/IUser";
-import { AuthProperties } from "../../controllers/io/AuthProperties";
 import { IGroup } from "./io/IGroup";
 import { IPermission, IPermissionCheck } from "./io/IPermission";
 import { IRole } from "./io/IRole";
@@ -55,7 +57,7 @@ export class Authorize
         const authorizedFor: IAuthorizedData = {
             granted_all: [] as string[],
             granted_self: [] as string[],
-            verified_user_id: user["user_id"] || user["customer_id"],
+            verified_user_id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
             username: user.email
         };
 
@@ -65,7 +67,7 @@ export class Authorize
         {
             if (grantedPermissions.includes(action))
             {
-                if (action.includes(AuthProperties.SELF))
+                if (action.includes(AuthConstants.SELF))
                 {
                     authorizedFor.granted_self.push(action);
                 }
@@ -104,9 +106,7 @@ export class Authorize
     private static getUserPermissions: (user: LoggedInUser) => string[] = (user: IUser): string[] =>
     {
         const userPermissions: string[] = user.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name));
-        const groupPermissions: string[] = user.groups.flatMap((group: IGroup): string[] =>
-            group.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name))
-        );
+        const groupPermissions: string[] = user.groups.flatMap((group: IGroup): string[] => group.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name)));
 
         return [
             ...new Set([

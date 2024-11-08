@@ -309,11 +309,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * Gets a customer by Email.
      *
      * @param body - The request body containing email.
+     * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
      * @returns The customer with the specified email.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchByEmail(body: {}): Promise<ICustomer>
+    public async fetchByEmail(body: {}, shouldThrow: boolean = true): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByEmailRequestBody(body);
 
@@ -335,7 +336,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer with email ${validation.value.email} does not exist`);
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Customer with email ${validation.value.email} not found.`);
+            }
+
+            return null;
         }
 
         return <ICustomer> this.validateOutput(customer.dataValues);
@@ -345,11 +351,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * Gets a customer by google ID.
      *
      * @param body - The request body containing google ID.
-     * @returns The user with the specified Google ID.
+     * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
+     * @returns The customer with the specified Google ID.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if user retrieval fails.
+     * @throws ServerError if customer retrieval fails.
      */
-    public async fetchByGoogleId(body: {}): Promise<ICustomer>
+    public async fetchByGoogleId(body: {}, shouldThrow: boolean = true): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody(body);
 
@@ -358,23 +365,28 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        let user: Customer;
+        let customer: Customer;
 
         try
         {
-            user = await Customer.findOne({ where: { google_id: validation.value.google_id } });
+            customer = await Customer.findOne({ where: { google_id: validation.value.google_id } });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find user with email ${validation.value.google_id}, error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.google_id}, error: ${error.message}`);
         }
 
-        if (!user)
+        if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `User with email ${validation.value.google_id} does not exist`);
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Customer with google ID ${validation.value.google_id} not found.`);
+            }
+
+            return null;
         }
 
-        return <ICustomer> this.validateOutput(user.dataValues);
+        return <ICustomer> this.validateOutput(customer.dataValues);
     };
 
     /**
@@ -475,7 +487,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         if (existingCustomer)
         {
-            throw new ServerError(ServerError.INTERNAL, `User with email ${email} already exist`);
+            throw new ServerError(ServerError.INTERNAL, `Customer with email ${email} already exist`);
         }
     }
 

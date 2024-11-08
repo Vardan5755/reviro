@@ -17,11 +17,11 @@ services:
       - GOOGLE_CLIENT_ID=651012654912-pi9kp0a6sbvv5j50bkg81r8hg270ffkh.apps.googleusercontent.com
       - GOOGLE_CLIENT_SECRET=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
       - GOOGLE_CALLBACK_URL=http://localhost:5003/api/v1/auth/oauth/callback
-      - GOOGLE_FRONTEND_HOST=http://localhost:5200/
+      - FRONTEND_HOST=http://localhost:5200/
       - SESSION_SECRET=secret
       - JWT_SECRET=jwt_secret
       - GOOGLE_PLACES_API_KEY=AIzaSyA2YwIRR4VA8M-unzAZhnSFvl8v3ZyTUmQ
-      - GOOGLE_FRONTEND_HOST=http://localhost:5200/
+      - FRONTEND_HOST=http://localhost:5200/
       - STRIPE_SECRET_KEY=sk_test_51NgMURDrbRJZesR9gjvoBAFU0RVeZVZGRJTvfAgtOtK9AVv8L1YHAJxiMY875NVRD4rnhguLS2x7L9Sy7tVfpocP00NuLBnvxK
       - WEBHOOK_SECRET=whsec_OHVU9jFjiFOZsjLzJhhFTlnOm8kbZkyK
     networks:

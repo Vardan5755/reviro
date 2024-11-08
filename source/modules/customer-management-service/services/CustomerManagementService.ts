@@ -12,9 +12,9 @@ export interface CustomerManagementService extends Service
 
     fetchAll(options?: FindOptions): Promise<ICustomer[]>;
 
-    fetchByEmail(params: {}): Promise<ICustomer>;
+    fetchByEmail(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
-    fetchByGoogleId(params: {}): Promise<ICustomer>;
+    fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
     onboard(params: {}): Promise<ICustomer>;
 }

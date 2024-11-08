@@ -8,6 +8,12 @@ import {
     Place,
     PlaceReview
 } from "@googlemaps/google-maps-services-js/src/common";
+import {
+    ReviewerConstants
+} from "@modules/user-management-service/services/io/ReviewerConstants";
+import {
+    ReviewerManagementServiceImpl
+} from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import crypto from "crypto";
 import { ValidationResult } from "joi";
@@ -22,12 +28,8 @@ import {
     LocationManagementServiceImpl
 } from "../../../location-management-service/services/LocationManagementServiceImpl";
 import {
-    UserManagementServiceImpl
-} from "../../../user-management-service/services/impl/UserManagementServiceImpl";
-import { IUser } from "../../../user-management-service/services/io/IUser";
-import {
-    UserConstants
-} from "../../../user-management-service/services/io/UserConstants";
+    IReviewer
+} from "../../../user-management-service/services/io/IReviewer";
 import { IReview, IUniquePlaces } from "../io/IReview";
 import { ReviewConstants } from "../io/ReviewConstants";
 import { ReviewManagementService } from "../ReviewManagementService";
@@ -303,7 +305,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         {
             const [
                 locations,
-                users,
+                reviewers,
                 existingHashes
             ] = await Promise.all([
                 LocationManagementServiceImpl.getInstance().fetchAll({
@@ -312,10 +314,10 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                         ReviewConstants.LOCATION_ID
                     ]
                 }),
-                UserManagementServiceImpl.getInstance().fetchAll({
+                ReviewerManagementServiceImpl.getInstance().fetchAll({
                     attributes: [
-                        UserConstants.USER_ID,
-                        UserConstants.GOOGLE_ID
+                        ReviewerConstants.REVIEWER_ID,
+                        ReviewerConstants.GOOGLE_ID
                     ]
                 }),
                 this.fetchAll({
@@ -323,9 +325,9 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 })
             ]);
 
-            const usersMap = new Map(users.map((user: IUser) => [
-                user.google_id,
-                user.user_id
+            const reviewersMap = new Map(reviewers.map((reviewer: IReviewer) => [
+                reviewer.google_id,
+                reviewer.reviewer_id
             ]));
             const existingReviewHashes = new Set(existingHashes.map((review: IReview) => review.review_hash));
 
@@ -334,7 +336,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             const reviewsList: IReview[][] = await Promise.all(uniquePlaces.map(({
                 placeId,
                 locationId
-            }: IUniquePlaces) => this.fetchAndProcessReviews(usersMap, placeId, locationId)));
+            }: IUniquePlaces) => this.fetchAndProcessReviews(reviewersMap, placeId, locationId)));
 
             const newReviews: IReview[] = reviewsList
                 .flat()
@@ -377,12 +379,12 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Fetch and process reviews for a specific place and location.
      *
-     * @param users
+     * @param reviewers
      * @param placeId
      * @param locationId
      * @private
      */
-    private async fetchAndProcessReviews(users: Map<string, string>, placeId: string, locationId: string): Promise<IReview[]>
+    private async fetchAndProcessReviews(reviewers: Map<string, string>, placeId: string, locationId: string): Promise<IReview[]>
     {
         const response: PlaceDetailsResponse = await this.fetchPlaceDetails(placeId);
         const placeDetails: Partial<Place> = response?.data?.result;
@@ -394,7 +396,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             return [];
         }
 
-        return await this.processReviews(placeDetails.reviews, users, locationId);
+        return await this.processReviews(placeDetails.reviews, reviewers, locationId);
     }
 
     /**
@@ -422,14 +424,14 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     }
 
     /**
-     * Process and validate reviews, fetch user information, and prepare for database insertion.
+     * Process and validate reviews, fetch reviewers information, and prepare for database insertion.
      *
      * @param reviews - The reviews to process.
-     * @param users - The users to process.
+     * @param reviewers - The reviewers to process.
      * @param location_id - The location ID.
      * @private
      */
-    private async processReviews(reviews: PlaceReview[], users: Map<string, string>, location_id: string): Promise<IReview[]>
+    private async processReviews(reviews: PlaceReview[], reviewers: Map<string, string>, location_id: string): Promise<IReview[]>
     {
         const {
             errors,
@@ -449,17 +451,17 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         {
             const { author_name, author_url, time, text } = review;
             const googleId: string = this.extractGoogleId(author_url);
-            const user_id: string = users.get(googleId);
+            const reviewer_id: string = reviewers.get(googleId);
             const review_hash: string = this.generateReviewHash(review);
 
-            if (!user_id)
+            if (!reviewer_id)
             {
-                logger.error(`User with google_id: ${googleId} not found. Skipping review.`);
+                logger.error(`Reviewer with google_id: ${googleId} not found. Skipping review.`);
                 continue;
             }
 
             reviewsList.push({
-                user_id,
+                reviewer_id,
                 author_url,
                 author_name,
                 time,

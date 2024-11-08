@@ -28,7 +28,7 @@ export class ReviewManagementRouter extends CustomRouter
     private static instance: ReviewManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling review-related requests.
      */
     private readonly controller: ReviewManagementController;
 

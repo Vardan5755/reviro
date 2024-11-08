@@ -1,8 +1,9 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    AuthProperties
-} from "@modules/authentication-management-service/controllers/io/AuthProperties";
+    AuthConstants
+} from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
 } from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
@@ -20,17 +21,19 @@ import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { Strategy as LocalStrategy } from "passport-local";
 import pino from "pino";
-import { AuthStrategy } from "source/config/auth/AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * Strategy for authenticating customers using local authentication.
+ */
 export class CustomerLocalStrategy implements AuthStrategy
 {
     /**
      * Login as Customer strategy name.
      * @private
      */
-    private static readonly CUSTOMER_LOCAL_STRATEGY: string = "CUSTOMER_STRATEGY";
+    private static readonly CUSTOMER_LOCAL_STRATEGY: string = "CUSTOMER_LOCAL_STRATEGY";
 
     /**
      * The singleton instance of `CustomerLocalStrategy`.
@@ -79,10 +82,10 @@ export class CustomerLocalStrategy implements AuthStrategy
      *
      * @returns {GoogleStrategy} The Google OAuth 2.0 strategy for customer authentication.
      */
-    public getGoogleStrategy(): LocalStrategy
+    public getStrategy(): LocalStrategy
     {
         return new LocalStrategy({
-            usernameField: AuthProperties.EMAIL,
+            usernameField: AuthConstants.EMAIL,
             passReqToCallback: true
         }, async (req, email: string, password: string, done): Promise<void> =>
         {
@@ -138,6 +141,9 @@ export class CustomerLocalStrategy implements AuthStrategy
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

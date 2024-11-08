@@ -21,7 +21,7 @@ import {
 } from "@modules/review-management-service/routes/ReviewManagementRouter";
 import {
     UserManagementRouter
-} from "@modules/user-management-service/routes/UserManagementRouter";
+} from "@modules/user-management-service/routes/user/UserManagementRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**

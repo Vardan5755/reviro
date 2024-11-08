@@ -1,5 +1,11 @@
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    UserManagementServiceImpl
+} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+import {
+    UserManagementService
+} from "@modules/user-management-service/services/user/UserManagementService";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -7,11 +13,11 @@ import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import {
-    UserManagementServiceImpl
-} from "../../services/impl/UserManagementServiceImpl";
-import { IUser } from "../../services/io/IUser";
-import { UserManagementService } from "../../services/UserManagementService";
-import { UserManagementController } from "../UserManagementController";
+    UserManagementController
+} from "source/modules/user-management-service/controllers/user/UserManagementController";
+import {
+    IUser
+} from "source/modules/user-management-service/services/io/IUser";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -165,9 +171,9 @@ export class UserManagementControllerImpl implements UserManagementController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchUserProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    public fetchProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
     {
-        if (!req.service_data?.user)
+        if (!req.service_data?.verified_user)
         {
             const user_id: string = req.authorize_data.verified_user_id;
 
@@ -180,7 +186,7 @@ export class UserManagementControllerImpl implements UserManagementController
 
             try
             {
-                req.service_data.user = await this.service.fetchById({ id: user_id });
+                req.service_data.verified_user = await this.service.fetchById({ id: user_id });
             }
             catch (error)
             {
@@ -190,7 +196,7 @@ export class UserManagementControllerImpl implements UserManagementController
             }
         }
 
-        this.handleSuccessResponse(res, req.service_data.user);
+        this.handleSuccessResponse(res, req.service_data.verified_user);
     };
 
     /**

@@ -9,20 +9,28 @@ import {
     CustomerDataValidator
 } from "@modules/customer-management-service/services/validator/CustomerDataValidator";
 import {
+    ReviewerManagementServiceImpl
+} from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
+import {
+    ReviewerDataValidator
+} from "@modules/user-management-service/services/reviewer/validator/ReviewerDataValidator";
+import {
     UserManagementServiceImpl
-} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
+} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
 import {
     UserDataValidator
-} from "@modules/user-management-service/services/validator/UserDataValidator";
+} from "@modules/user-management-service/services/user/validator/UserDataValidator";
 import { createLogger } from "@utils/logger/Log";
 import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
+import {
+    AuthConstants
+} from "source/modules/authentication-management-service/controllers/io/AuthConstants";
 import Group from "../../../../../config/db/models/Group";
 import Permission from "../../../../../config/db/models/Permission";
 import Role from "../../../../../config/db/models/Role";
-import { AuthProperties } from "../../../controllers/io/AuthProperties";
 import {
     IVerifiedRequest,
     LoggedInUser
@@ -33,10 +41,14 @@ import { JwtValidator } from "./validator/JwtValidator";
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * Class to handle JWT token verification and authentication
+ */
 export class JWT
 {
     /**
      * Services for different login types
+     *
      * @private
      */
     private static readonly services: Record<LoginTypes, IServiceConfig> = {
@@ -47,11 +59,16 @@ export class JWT
         [LoginTypes.CUSTOMER_LOGIN]: {
             instance: CustomerManagementServiceImpl.getInstance(),
             validator: CustomerDataValidator
+        },
+        [LoginTypes.REVIEWER_LOGIN]: {
+            instance: ReviewerManagementServiceImpl.getInstance(),
+            validator: ReviewerDataValidator
         }
     };
 
     /**
      * Middleware to authenticate JWT token
+     *
      * @param req - Request
      * @param res - Response
      * @param next - Next function
@@ -84,7 +101,7 @@ export class JWT
 
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};
-            validRequest.service_data.user = validation.value;
+            validRequest.service_data.verified_user = validation.value;
 
             next();
         }
@@ -96,18 +113,20 @@ export class JWT
 
     /**
      * Verify JWT token
+     *
      * @param req - Request
      */
     private static verify: (req: Request) => JwtPayload = (req: Request): JwtPayload =>
     {
         const authHeader: string = req.cookies?.access_token;
 
-        if (!authHeader || !authHeader.startsWith(AuthProperties.BEARER_PREFIX))
+        if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
         {
             throw new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed");
         }
 
-        const token: string = authHeader.split(AuthProperties.EMPTY_SPACE)[1];
+        const token: string = authHeader.split(AuthConstants.EMPTY_SPACE)[1];
+
         let validation: ValidationResult;
 
         jwt.verify(token, process.env.JWT_SECRET!, (error: VerifyErrors, decoded: JwtPayload) =>
@@ -130,6 +149,7 @@ export class JWT
 
     /**
      * Middleware to verify JWT token and protect routes
+     *
      * @param req - Request
      * @param res - Response
      * @param next - Next function
@@ -150,6 +170,7 @@ export class JWT
 
     /**
      * Generate a JWT token for the authentication
+     *
      * @returns A signed JWT token
      * @param payload
      * @param signOptions
@@ -174,6 +195,7 @@ export class JWT
 
     /**
      * Handle JWT verification errors
+     *
      * @param error - Error
      */
     private static handleJWTError: (error: Error) => never = (error: Error) =>

@@ -1,28 +1,31 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    AuthProperties
-} from "@modules/authentication-management-service/controllers/io/AuthProperties";
+    AuthConstants
+} from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
 } from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
-import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
 import { IUser } from "@modules/user-management-service/services/io/IUser";
 import {
+    UserManagementServiceImpl
+} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+import {
     UserManagementService
-} from "@modules/user-management-service/services/UserManagementService";
+} from "@modules/user-management-service/services/user/UserManagementService";
 
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { Strategy as LocalStrategy } from "passport-local";
 import pino from "pino";
-import { AuthStrategy } from "source/config/auth/AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * Strategy for authenticating users using local authentication.
+ */
 export class UserLocalStrategy implements AuthStrategy
 {
     /**
@@ -78,10 +81,10 @@ export class UserLocalStrategy implements AuthStrategy
      *
      * @returns {GoogleStrategy} The Google OAuth 2.0 strategy for customer authentication.
      */
-    public getGoogleStrategy(): LocalStrategy
+    public getStrategy(): LocalStrategy
     {
         return new LocalStrategy({
-            usernameField: AuthProperties.EMAIL,
+            usernameField: AuthConstants.EMAIL,
             passReqToCallback: true
         }, async (req, email: string, password: string, done): Promise<void> =>
         {
@@ -137,6 +140,9 @@ export class UserLocalStrategy implements AuthStrategy
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

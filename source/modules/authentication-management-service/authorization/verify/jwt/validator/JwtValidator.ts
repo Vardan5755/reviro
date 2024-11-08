@@ -1,3 +1,4 @@
+import { LoginTypes } from "@common/io/LoginTypes";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -12,7 +13,7 @@ export class JwtValidator
      */
     private static tokenPayloadSchema: ObjectSchema = joi.object().keys({
         payload: joi.object().keys({
-            login_type: joi.string().required()
+            login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required()
         }).required(),
         aud: joi.string(),
         sub: joi.string().required(),

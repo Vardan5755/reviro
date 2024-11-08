@@ -2,7 +2,7 @@ export interface IReview
 {
     review_id?: string;
     location_id: string;
-    user_id: string;
+    reviewer_id: string;
     review_hash: string;
     text?: string;
     author_name: string;

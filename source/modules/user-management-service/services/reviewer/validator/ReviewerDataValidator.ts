@@ -2,18 +2,18 @@ import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import {
     LocationDataValidator
-} from "../../../location-management-service/services/validator/LocationDataValidator";
+} from "source/modules/location-management-service/services/validator/LocationDataValidator";
 import {
     ReviewDataValidator
-} from "../../../review-management-service/services/validator/ReviewDataValidator";
+} from "source/modules/review-management-service/services/validator/ReviewDataValidator";
 
 /**
- * Class for validating user data using Joi schemas.
+ * Class for validating reviewer data using Joi schemas.
  */
-export class UserDataValidator
+export class ReviewerDataValidator
 {
     /**
-     * Schema for validating the request body of creating a user.
+     * Schema for validating the request body of creating a reviewer.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         google_id: joi.string().max(255).required(),
@@ -28,28 +28,28 @@ export class UserDataValidator
     });
 
     /**
-     * Schema for validating the request body of getting a user by email.
+     * Schema for validating the request body of getting a reviewer by email.
      */
-    private static getUserByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static getReviewerByEmailRequestBodySchema: ObjectSchema = joi.object().keys({
         email: joi.string().email().required()
     });
 
     /**
-     * Schema for validating the request body of deleting a user by id.
+     * Schema for validating the request body of deleting a reviewer by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required()
     });
 
     /**
-     * Schema for validating the request body of get  user by id.
+     * Schema for validating the request body of get  reviewer by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required()
     });
 
     /**
-     * Schema for validating the request body of updating a user.
+     * Schema for validating the request body of updating a reviewer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(255).required(),
@@ -62,17 +62,17 @@ export class UserDataValidator
     });
 
     /**
-     * Schema for validating the request body of getting a user by Google ID.
+     * Schema for validating the request body of getting a reviewer by Google ID.
      */
-    private static getUserByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static getReviewerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
         google_id: joi.string().max(255).required()
     });
 
     /**
-     * Schema for validating the output of a user.
+     * Schema for validating the output of a reviewer.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -94,10 +94,10 @@ export class UserDataValidator
         updated_at: joi.number().required()
     });
     /**
-     * Schema for validating the output of a user attributes.
+     * Schema for validating the output of a reviewer attributes.
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
@@ -120,46 +120,46 @@ export class UserDataValidator
     });
 
     /**
-     * Schema for validating the output of a bulk user.
+     * Schema for validating the output of a bulk reviewer.
      */
-    private static outputUserSchema: ArraySchema = joi.array().items(UserDataValidator.outputSchema);
+    private static outputReviewerSchema: ArraySchema = joi.array().items(ReviewerDataValidator.outputSchema);
 
     /**
-     * Schema for validating the output of all user attributes.
+     * Schema for validating the output of all reviewer attributes.
      */
-    private static outputUserAttributesSchema: ArraySchema = joi.array().items(UserDataValidator.outputAttributesSchema);
+    private static outputReviewerAttributesSchema: ArraySchema = joi.array().items(ReviewerDataValidator.outputAttributesSchema);
 
     /**
-     * Validates the request body for creating a user.
+     * Validates the request body for creating a reviewer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.createRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.createRequestBodySchema);
     }
 
     /**
-     * Validates the request body for getting a user with email.
+     * Validates the request body for getting a reviewer with email.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchUserByEmailRequestBody(data: {}): ValidationResult
+    public static validateFetchReviewerByEmailRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.getUserByEmailRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.getReviewerByEmailRequestBodySchema);
     }
 
     /**
-     * Validates the request body for getting a user with Google id.
+     * Validates the request body for getting a reviewer with Google id.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchUserByGoogleIdRequestBody(data: {}): ValidationResult
+    public static validateFetchReviewerByGoogleIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.getUserByGoogleIdRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.getReviewerByGoogleIdRequestBodySchema);
     }
 
     /**
@@ -170,22 +170,22 @@ export class UserDataValidator
      */
     public static validateDeleteRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.deleteRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.deleteRequestBodySchema);
     }
 
     /**
-     * Validates the output after get user by id .
+     * Validates the output after get reviewer by id .
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
-     * Validates the output  after updating a user.
+     * Validates the output  after updating a reviewer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -193,39 +193,39 @@ export class UserDataValidator
 
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.updateRequestBodySchema);
+        return setupValidator(data, ReviewerDataValidator.updateRequestBodySchema);
     }
 
     /**
-     * Validates the output of a user.
+     * Validates the output of a reviewer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static outputValidate(data: {}): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.outputSchema);
+        return setupValidator(data, ReviewerDataValidator.outputSchema);
     }
 
     /**
-     * Validates the output of list of user.
+     * Validates the output of list of reviewer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static outputArrayValidate(data: {}[]): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.outputUserSchema);
+        return setupValidator(data, ReviewerDataValidator.outputReviewerSchema);
     }
 
     /**
-     * Validates the output of list of users with specified attributes.
+     * Validates the output of list of reviewers with specified attributes.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
     public static outputAttributesValidate(data: {}[]): ValidationResult
     {
-        return setupValidator(data, UserDataValidator.outputUserAttributesSchema);
+        return setupValidator(data, ReviewerDataValidator.outputReviewerAttributesSchema);
     }
 }

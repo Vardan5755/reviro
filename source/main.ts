@@ -1,5 +1,4 @@
-import { LocalAuthManager } from "@config/auth/local/LocalAuthManager";
-import { GoogleSSOManager } from "@config/auth/sso/GoogleSSOManager";
+import { LoginManager } from "@config/auth/LoginManager";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { RedisManager } from "@config/redis/RedisManager";
@@ -13,8 +12,7 @@ import { App } from "./app";
 new App(
     PostgresManager.getInstance(),
     RedisManager.getInstance(),
-    GoogleSSOManager.getInstance(),
+    LoginManager.getInstance(),
     GooglePlacesManager.getInstance(),
-    LocalAuthManager.getInstance(),
     StripeManager.getInstance()
 ).listen();

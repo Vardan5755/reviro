@@ -68,24 +68,20 @@ export class AuthManagementRouter extends CustomRouter
             .post(this.controller.localLoginAuthenticationHandler, this.controller.localLoginHandler);
 
         this.route("/logout")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), JWT.verifyJwtToken)
             .post(this.controller.logoutHandler);
 
         this.route("/oauth")
-            .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.ssoLoginAuthenticationHandler);
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.ssoLoginAuthenticationHandler);
 
         this.route("/oauth/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.ssoLoginAuthenticationHandler, this.controller.googleSSOCallbackHandler);
+            .get(this.controller.googleSSOCallbackHandler);
 
         this.route("/user/profile")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.verifyJwtToken)
             .get(this.controller.userProfileHandler);
-
-        this.route("/customer/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.verifyJwtToken)
-            .get(this.controller.customerProfileHandler);
     }
 }
 

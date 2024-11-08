@@ -1,22 +1,25 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/impl/UserManagementServiceImpl";
 import { IUser } from "@modules/user-management-service/services/io/IUser";
 import {
+    UserManagementServiceImpl
+} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+import {
     UserManagementService
-} from "@modules/user-management-service/services/UserManagementService";
+} from "@modules/user-management-service/services/user/UserManagementService";
 import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
-import { AuthStrategy } from "source/config/auth/AuthStrategy";
 import Config from "../../../system-config/Config";
 
 const logger: pino.Logger = createLogger(module);
 
-export class UserAuthStrategy implements AuthStrategy
+/**
+ * Strategy for authenticating users using Google authentication.
+ */
+export class UserGoogleAuthStrategy implements AuthStrategy
 {
     /**
      * Login as User strategy name.
@@ -28,7 +31,7 @@ export class UserAuthStrategy implements AuthStrategy
      * The singleton instance of `UserAuthStrategy`.
      * @private
      */
-    private static instance: UserAuthStrategy;
+    private static instance: UserGoogleAuthStrategy;
 
     /**
      * The UserManagementService instance.
@@ -55,14 +58,14 @@ export class UserAuthStrategy implements AuthStrategy
      *
      * @returns The singleton instance of UserAuthStrategy.
      */
-    public static getInstance(): UserAuthStrategy
+    public static getInstance(): UserGoogleAuthStrategy
     {
-        if (!UserAuthStrategy.instance)
+        if (!UserGoogleAuthStrategy.instance)
         {
-            UserAuthStrategy.instance = new UserAuthStrategy(Enforce);
+            UserGoogleAuthStrategy.instance = new UserGoogleAuthStrategy(Enforce);
         }
 
-        return UserAuthStrategy.instance;
+        return UserGoogleAuthStrategy.instance;
     }
 
     /**
@@ -71,16 +74,15 @@ export class UserAuthStrategy implements AuthStrategy
      *
      * @returns {GoogleStrategy} The Google OAuth 2.0 strategy for user authentication.
      */
-    public getGoogleStrategy(): GoogleStrategy
+    public getStrategy(): GoogleStrategy
     {
         const authConfig: IAuthConfig = Config.getInstance().authConfig;
 
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl,
-            passReqToCallback: true
-        }, async (req, accessToken, refreshToken, profile, done) =>
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
+        }, async (accessToken, refreshToken, profile, done) =>
         {
             try
             {
@@ -89,20 +91,20 @@ export class UserAuthStrategy implements AuthStrategy
                 if (!user)
                 {
                     const email: string = profile.emails?.[0].value || "";
-                    const existingUser: IUser = await this.service.fetchByEmail({ email }, false);
+                    user = await this.service.fetchByEmail({ email });
 
-                    if (existingUser)
+                    if (!user)
                     {
-                        return done(null, false, { message: `Email ${email} is already associated with another account.` });
+                        return done(null, false, { message: `User account with email ${email} not found. Please contact your administrator.` });
                     }
 
-                    user = await this.service.create({
-                        google_id: profile.id,
-                        email,
-                        first_name: profile.name.givenName,
-                        last_name: profile.name.familyName,
-                        profile_picture: profile.photos?.[0].value
-                    });
+                    if (!user.google_id || user.google_id !== profile.id)
+                    {
+                        user = await this.service.update({
+                            id: user.user_id,
+                            google_id: profile.id
+                        });
+                    }
                 }
 
                 done(null, {
@@ -118,12 +120,20 @@ export class UserAuthStrategy implements AuthStrategy
         });
     }
 
+    /**
+     * Returns the strategy name.
+     *
+     * @returns The strategy name.
+     */
     public getStrategyName(): string
     {
-        return UserAuthStrategy.USER_STRATEGY;
+        return UserGoogleAuthStrategy.USER_STRATEGY;
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

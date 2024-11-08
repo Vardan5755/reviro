@@ -4,27 +4,18 @@ import {
 import {
     IRole
 } from "../../../authentication-management-service/authorization/authorize/io/IRole";
-import {
-    ILocation
-} from "../../../location-management-service/services/io/ILocation";
-import {
-    IReview
-} from "../../../review-management-service/services/io/IReview";
 
 export interface IUser
 {
     user_id: string;
     google_id: string;
+    must_change_password?: boolean;
     password?: string;
-    location_id: string;
     first_name: string;
     last_name: string;
     email: string;
-    profile_picture: string;
     groups?: IGroup[];
     roles?: IRole[];
-    locations?: ILocation[];
-    reviews?: IReview[];
     created_at: number;
     updated_at: number;
 }

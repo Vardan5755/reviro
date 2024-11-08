@@ -21,8 +21,8 @@ export default class Review extends Model
     @Column({ type: DataType.STRING, allowNull: false })
         review_id!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-        user_id!: string;
+    @Column({ type: DataType.STRING, allowNull: true })
+        reviewer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
         location_id!: string;

@@ -148,3 +148,18 @@ export const enum ShippingPermissions
     READ_SHIPPING_STRICT = "read:shipping:strict",
     IMPERSONATE_SHIPPING = "impersonate:shipping"
 }
+
+/**
+ * The permissions for the reviewer.
+ */
+export const enum ReviewerPermissions
+{
+    CREATE_REVIEWER = "create:reviewer",
+    READ_REVIEWER = "read:reviewer",
+    UPDATE_REVIEWER = "update:reviewer",
+    DELETE_REVIEWER = "delete:reviewer",
+    READ_REVIEWER_SELF = "read:reviewer:self",
+    UPDATE_REVIEWER_SELF = "update:reviewer:self",
+    READ_REVIEWER_STRICT = "read:reviewer:strict",
+    IMPERSONATE_REVIEWER = "impersonate:reviewer"
+}

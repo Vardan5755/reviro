@@ -1,15 +1,21 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import User from "../../../../config/db/models/User";
 
-import { IUser } from "../io/IUser";
-import { UserManagementService } from "../UserManagementService";
-import { UserDataValidator } from "../validator/UserDataValidator";
+import {
+    IUser
+} from "source/modules/user-management-service/services/io/IUser";
+import {
+    UserManagementService
+} from "source/modules/user-management-service/services/user/UserManagementService";
+import {
+    UserDataValidator
+} from "source/modules/user-management-service/services/user/validator/UserDataValidator";
 
 /**
  * Service class for managing users.
@@ -66,10 +72,7 @@ export class UserManagementServiceImpl implements UserManagementService
 
         let user: User;
 
-        if (validation.value.password)
-        {
-            validation.value.password = await bcrypt.hash(validation.value.password, 10);
-        }
+        validation.value.password = await bcrypt.hash(validation.value.password, 10);
 
         try
         {

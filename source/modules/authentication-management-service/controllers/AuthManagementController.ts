@@ -1,4 +1,5 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthUserPayload } from "@config/auth/io/IAuth";
 import {
     CustomerLocalStrategy
@@ -7,9 +8,14 @@ import {
     UserLocalStrategy
 } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    CustomerAuthStrategy
-} from "@config/auth/sso/strategies/CustomerAuthStrategy";
-import { UserAuthStrategy } from "@config/auth/sso/strategies/UserAuthStrategy";
+    CustomerGoogleAuthStrategy
+} from "@config/auth/sso/strategies/CustomerGoogleAuthStrategy";
+import {
+    ReviewerGoogleAuthStrategy
+} from "@config/auth/sso/strategies/ReviewerGoogleAuthStrategy";
+import {
+    UserGoogleAuthStrategy
+} from "@config/auth/sso/strategies/UserGoogleAuthStrategy";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -21,12 +27,14 @@ import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import passport from "passport";
 import pino from "pino";
+import {
+    AuthConstants
+} from "source/modules/authentication-management-service/controllers/io/AuthConstants";
 import Config from "../../../config/system-config/Config";
 import {
     IVerifiedRequest
 } from "../authorization/authorize/io/IVerifiedRequest";
 import { JWT } from "../authorization/verify/jwt/JWT";
-import { AuthProperties } from "./io/AuthProperties";
 import { LoginDataValidator } from "./validator/LoginDataValidator";
 
 const logger: pino.Logger = createLogger(module);
@@ -37,7 +45,17 @@ const logger: pino.Logger = createLogger(module);
  */
 export class AuthManagementController
 {
+    /**
+     * The singleton instance of `AuthManagementController`.
+     * @private
+     */
     private static instance: AuthManagementController;
+
+    /**
+     * All strategies.
+     * @private
+     */
+    private readonly authStrategies: Map<AuthConstants, Map<string, AuthStrategy>>;
 
     /**
      * Constructs a new AuthManagementController instance.
@@ -51,6 +69,40 @@ export class AuthManagementController
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AuthManagementController.getInstance() instead of new.");
         }
+
+        this.authStrategies = new Map<AuthConstants, Map<string, AuthStrategy>>([
+            [
+                AuthConstants.SSO,
+                new Map<string, AuthStrategy>([
+                    [
+                        LoginTypes.USER_LOGIN,
+                        UserGoogleAuthStrategy.getInstance()
+                    ],
+                    [
+
+                        LoginTypes.CUSTOMER_LOGIN,
+                        CustomerGoogleAuthStrategy.getInstance()
+                    ],
+                    [
+                        LoginTypes.REVIEWER_LOGIN,
+                        ReviewerGoogleAuthStrategy.getInstance()
+                    ]
+                ])
+            ],
+            [
+                AuthConstants.LOCAL,
+                new Map<string, AuthStrategy>([
+                    [
+                        LoginTypes.USER_LOGIN,
+                        UserLocalStrategy.getInstance()
+                    ],
+                    [
+                        LoginTypes.CUSTOMER_LOGIN,
+                        CustomerLocalStrategy.getInstance()
+                    ]
+                ])
+            ]
+        ]);
     }
 
     /**
@@ -84,10 +136,7 @@ export class AuthManagementController
             return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         }
 
-        const strategyName: string =
-            validation.value.login_type === LoginTypes.USER_LOGIN
-                ? UserLocalStrategy.getInstance().getStrategyName()
-                : CustomerLocalStrategy.getInstance().getStrategyName();
+        const strategyName: string = this.authStrategies.get(AuthConstants.LOCAL).get(validation.value.login_type).getStrategyName();
 
         passport.authenticate(strategyName, { session: false })(req, res, next);
     };
@@ -108,10 +157,7 @@ export class AuthManagementController
             return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         }
 
-        const strategyName: string =
-            validation.value.login_type === LoginTypes.USER_LOGIN
-                ? UserAuthStrategy.getInstance().getStrategyName()
-                : CustomerAuthStrategy.getInstance().getStrategyName();
+        const strategyName: string = this.authStrategies.get(AuthConstants.SSO).get(validation.value.login_type).getStrategyName();
 
         passport.authenticate(strategyName, {
             session: false,
@@ -137,8 +183,8 @@ export class AuthManagementController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
-            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
-            res.redirect(user.login_type === LoginTypes.USER_LOGIN ? AuthProperties.USER_PROTECTED_ROUTE : AuthProperties.CUSTOMER_PROTECTED_ROUTE);
+            res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
+            res.redirect(AuthConstants.USER_PROTECTED_ROUTE);
         }
         catch (error)
         {
@@ -148,8 +194,8 @@ export class AuthManagementController
 
     public logoutHandler = async (req: IVerifiedRequest, res: Response): Promise<void> =>
     {
-        res.clearCookie(AuthProperties.ACCESS_TOKEN);
-        res.redirect(AuthProperties.LOGIN_ROUTE);
+        res.clearCookie(AuthConstants.ACCESS_TOKEN);
+        res.redirect(AuthConstants.LOGIN_ROUTE);
     };
 
     /**
@@ -166,9 +212,9 @@ export class AuthManagementController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
-            res.cookie(AuthProperties.ACCESS_TOKEN, `${AuthProperties.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
+            res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
 
-            res.redirect(user.login_type === LoginTypes.USER_LOGIN ? AuthProperties.USER_PROTECTED_ROUTE : AuthProperties.CUSTOMER_PROTECTED_ROUTE);
+            res.redirect(AuthConstants.USER_PROTECTED_ROUTE);
         }
         catch (error)
         {
@@ -185,7 +231,7 @@ export class AuthManagementController
     {
         try
         {
-            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+            res.redirect(process.env.FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
         }
         catch (error)
         {
@@ -204,7 +250,7 @@ export class AuthManagementController
     {
         try
         {
-            res.redirect(process.env.GOOGLE_FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+            res.redirect(process.env.FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
         }
         catch (error)
         {

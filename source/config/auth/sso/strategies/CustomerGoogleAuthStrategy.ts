@@ -1,4 +1,5 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
@@ -14,11 +15,13 @@ import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
 import Config from "../../../system-config/Config";
-import { AuthStrategy } from "source/config/auth/AuthStrategy";
 
 const logger: pino.Logger = createLogger(module);
 
-export class CustomerAuthStrategy implements AuthStrategy
+/**
+ * Strategy for authenticating customers using Google authentication.
+ */
+export class CustomerGoogleAuthStrategy implements AuthStrategy
 {
     /**
      * Login as Customer strategy name.
@@ -30,7 +33,7 @@ export class CustomerAuthStrategy implements AuthStrategy
      * The singleton instance of `UserAuthStrategy`.
      * @private
      */
-    private static instance: CustomerAuthStrategy;
+    private static instance: CustomerGoogleAuthStrategy;
 
     /**
      * The CustomerManagementService instance.
@@ -57,14 +60,14 @@ export class CustomerAuthStrategy implements AuthStrategy
      *
      * @returns The singleton instance of CustomerAuthStrategy.
      */
-    public static getInstance(): CustomerAuthStrategy
+    public static getInstance(): CustomerGoogleAuthStrategy
     {
-        if (!CustomerAuthStrategy.instance)
+        if (!CustomerGoogleAuthStrategy.instance)
         {
-            CustomerAuthStrategy.instance = new CustomerAuthStrategy(Enforce);
+            CustomerGoogleAuthStrategy.instance = new CustomerGoogleAuthStrategy(Enforce);
         }
 
-        return CustomerAuthStrategy.instance;
+        return CustomerGoogleAuthStrategy.instance;
     }
 
     /**
@@ -73,33 +76,37 @@ export class CustomerAuthStrategy implements AuthStrategy
      *
      * @returns {GoogleStrategy} The Google OAuth 2.0 strategy for customer authentication.
      */
-    public getGoogleStrategy(): GoogleStrategy
+    public getStrategy(): GoogleStrategy
     {
         const authConfig: IAuthConfig = Config.getInstance().authConfig;
 
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl,
-            passReqToCallback: true
-        }, async (req, accessToken, refreshToken, profile, done) =>
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
+        }, async (accessToken, refreshToken, profile, done) =>
         {
             try
             {
-                const email: string = profile.emails?.[0].value || "";
-                let customer: ICustomer = await this.service.fetchByEmail({ email });
+                let customer: ICustomer = await this.service.fetchByGoogleId({ google_id: profile.id }, false);
 
                 if (!customer)
                 {
-                    return done(null, false, { message: "Customer account not found. Please contact your administrator." });
-                }
+                    const email: string = profile.emails?.[0].value || "";
+                    customer = await this.service.fetchByEmail({ email });
 
-                if (!customer.google_id)
-                {
-                    customer = await this.service.update({
-                        id: customer.customer_id,
-                        google_id: profile.id
-                    });
+                    if (!customer)
+                    {
+                        return done(null, false, { message: `Customer account with email ${email} not found. Please contact your administrator.` });
+                    }
+
+                    if (!customer.google_id || customer.google_id !== profile.id)
+                    {
+                        customer = await this.service.update({
+                            id: customer.customer_id,
+                            google_id: profile.id
+                        });
+                    }
                 }
 
                 done(null, {
@@ -115,12 +122,20 @@ export class CustomerAuthStrategy implements AuthStrategy
         });
     }
 
+    /**
+     * Returns the strategy name.
+     *
+     * @returns The strategy name.
+     */
     public getStrategyName(): string
     {
-        return CustomerAuthStrategy.CUSTOMER_STRATEGY;
+        return CustomerGoogleAuthStrategy.CUSTOMER_STRATEGY;
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

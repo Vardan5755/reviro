@@ -4,7 +4,7 @@ import {
 } from "@modules/customer-management-service/services/validator/CustomerDataValidator";
 import {
     UserDataValidator
-} from "@modules/user-management-service/services/validator/UserDataValidator";
+} from "@modules/user-management-service/services/user/validator/UserDataValidator";
 
 export interface IServiceConfig
 {

@@ -3,14 +3,12 @@ import {
     DataType,
     Default,
     HasMany,
-    Index,
     Model,
     PrimaryKey,
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Group from "./Group";
-import Review from "./Review";
 import Role from "./Role";
 
 /**
@@ -24,13 +22,6 @@ export default class User extends Model
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
         user_id!: string;
-
-    @Index("user_google_id_index")
-    @Column({ type: DataType.STRING, allowNull: false })
-        google_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-        location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
         password!: string;
@@ -63,13 +54,6 @@ export default class User extends Model
         defaultValue: (): number => Date.now()
     })
         updated_at!: number;
-
-    @HasMany(() => Review, {
-        constraints: false,
-        foreignKey: "user_id",
-        foreignKeyConstraint: false
-    })
-        reviews!: Review[];
 
     @HasMany(() => Group, {
         constraints: false,

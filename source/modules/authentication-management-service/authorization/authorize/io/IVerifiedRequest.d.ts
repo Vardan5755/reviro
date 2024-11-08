@@ -1,6 +1,9 @@
 import {
     ICustomer
 } from "@modules/customer-management-service/services/io/ICustomer";
+import {
+    IReviewer
+} from "@modules/user-management-service/services/io/IReviewer";
 import { IUser } from "@modules/user-management-service/services/io/IUser";
 import { CustomRequest, RequestSource } from "@utils/http/CustomRequest";
 import { IToken } from "../../verify/jwt/io/IToken";
@@ -18,9 +21,9 @@ export interface IVerifiedRequest extends CustomRequest
  */
 export interface IServiceData
 {
-    user?: LoggedInUser;
+    verified_user?: LoggedInUser;
     token?: IToken;
     source?: RequestSource;
 }
 
-export type LoggedInUser = IUser | ICustomer;
+export type LoggedInUser = IUser | ICustomer | IReviewer;

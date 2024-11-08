@@ -57,7 +57,7 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 
     return async (req: Request, res: Response, next: NextFunction) =>
     {
-        const user: LoggedInUser = (<IVerifiedRequest>req).service_data.user;
+        const user: LoggedInUser = (<IVerifiedRequest>req).service_data.verified_user;
 
         if (!user)
         {
