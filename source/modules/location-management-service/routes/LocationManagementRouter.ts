@@ -82,7 +82,7 @@ export class LocationManagementRouter extends CustomRouter
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT), this.controller.fetchByIdHandler)
+            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchByIdHandler)
             .put(authorize(LocationPermissions.UPDATE_LOCATION, LocationPermissions.UPDATE_LOCATION_SELF), this.controller.updateHandler)
             .delete(authorize(LocationPermissions.DELETE_LOCATION), this.controller.deleteHandler);
     }

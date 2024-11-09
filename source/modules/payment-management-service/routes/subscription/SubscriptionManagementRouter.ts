@@ -78,7 +78,7 @@ export class SubscriptionManagementRouter extends CustomRouter
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION), this.controller.fetchByIdHandler)
+            .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT), this.controller.fetchByIdHandler)
             .put(authorize(SubscriptionsPermissions.UPDATE_SUBSCRIPTION, SubscriptionsPermissions.UPDATE_SUBSCRIPTION_SELF), this.controller.updateHandler)
             .delete(authorize(SubscriptionsPermissions.DELETE_SUBSCRIPTION), this.controller.deleteHandler);
     }

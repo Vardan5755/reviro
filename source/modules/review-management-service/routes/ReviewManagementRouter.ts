@@ -82,7 +82,7 @@ export class ReviewManagementRouter extends CustomRouter
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT), this.controller.fetchByIdHandler)
+            .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT, ReviewPermissions.READ_REVIEW_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ReviewPermissions.UPDATE_REVIEW, ReviewPermissions.UPDATE_REVIEW_SELF), this.controller.updateHandler)
             .delete(authorize(ReviewPermissions.DELETE_REVIEW), this.controller.deleteHandler);
 

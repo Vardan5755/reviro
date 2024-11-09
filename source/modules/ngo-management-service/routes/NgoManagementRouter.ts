@@ -90,7 +90,7 @@ export class NgoManagementRouter extends CustomRouter
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
-            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByIdHandler)
+            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchByIdHandler)
             .put(authorize(NgoPermissions.UPDATE_NGO, NgoPermissions.UPDATE_NGO_SELF), this.controller.updateHandler)
             .delete(authorize(NgoPermissions.DELETE_NGO), this.controller.deleteHandler);
     }
