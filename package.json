@@ -23,6 +23,7 @@
     }
   },
   "devDependencies": {
+    "@biomejs/biome": "1.9.4",
     "@faker-js/faker": "9.2.0",
     "@stylistic/eslint-plugin": "2.10.1",
     "@types/bcrypt": "5.0.2",
