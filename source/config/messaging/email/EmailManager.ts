@@ -59,7 +59,7 @@ export class EmailManager extends ServiceManager
      */
     public connect(): Promise<void>
     {
-        return new Promise((resolve, reject) =>
+        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void) =>
         {
             this._emailService = EmailService.getInstance(EmailProviderType.GMAIL, EmailProviderType.MAILGUN, EmailProviderType.SENDGRID, EmailProviderType.AWS_SES);
 
@@ -72,7 +72,7 @@ export class EmailManager extends ServiceManager
      */
     public gracefulStop(): Promise<void>
     {
-        return new Promise((resolve, reject) =>
+        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void) =>
         {
             resolve();
         });

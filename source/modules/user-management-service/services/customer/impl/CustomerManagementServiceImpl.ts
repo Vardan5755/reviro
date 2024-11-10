@@ -3,6 +3,7 @@ import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { EmailManager } from "@config/messaging/email/EmailManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -182,7 +183,17 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompany): Promise<void> =>
             this.createAssociations(companyData, customer.customer_id, transaction)))
-            .then((): Promise<void> => transaction.commit())
+            .then(async (): Promise<void> =>
+            {
+                await transaction.commit();
+
+                // TODO: finalize later
+                return await EmailManager.getInstance().emailService.sendEmail({
+                    to: customer.email,
+                    subject: "Welcome to the platform",
+                    data: `Welcome, ${customer.first_name} ${customer.last_name}!`
+                });
+            })
             .catch(async (err): Promise<void> =>
             {
                 logger.error(`Failed to create company or its associations: ${err.message}`);
