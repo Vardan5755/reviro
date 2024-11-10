@@ -1,20 +1,20 @@
-import { authorize } from '@common/middleware/AuthorizeMiddlewate';
-import { supportedHttpMethods } from '@common/middleware/CommonMiddleware';
-import { InstantiationError } from '@errors/InstantiationError';
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerManagementController
-} from '@modules/user-management-service/controllers/customer/CustomerManagementController';
+} from "@modules/user-management-service/controllers/customer/CustomerManagementController";
 import {
     CustomerManagementControllerImpl
-} from '@modules/user-management-service/controllers/customer/impl/CustomerManagementControllerImpl';
-import { HttpMethods } from '@utils/http/HttpMethods';
-import { CustomRouter } from '@utils/router/CustomRouter';
+} from "@modules/user-management-service/controllers/customer/impl/CustomerManagementControllerImpl";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     CustomerPermissions
-} from 'source/modules/authentication-management-service/authorization/authorize/io/Permissions';
+} from "source/modules/authentication-management-service/authorization/authorize/io/Permissions";
 import {
     JWT
-} from 'source/modules/authentication-management-service/authorization/verify/jwt/JWT';
+} from "source/modules/authentication-management-service/authorization/verify/jwt/JWT";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -42,7 +42,7 @@ export class CustomerManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.');
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerManagementRouter.getInstance() instead of new.");
         }
 
         super();
@@ -72,19 +72,19 @@ export class CustomerManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route('/')
+        this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
             .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT), this.controller.fetchAllHandler);
 
-        this.route('/create')
+        this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(authorize(CustomerPermissions.CREATE_CUSTOMER), this.controller.createHandler);
 
-        this.route('/onboard')
+        this.route("/onboard")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(authorize(CustomerPermissions.ONBOARD_CUSTOMER), this.controller.onboardHandler);
 
-        this.route('/:id')
+        this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT, CustomerPermissions.READ_CUSTOMER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(CustomerPermissions.UPDATE_CUSTOMER, CustomerPermissions.UPDATE_CUSTOMER_SELF), this.controller.updateHandler)

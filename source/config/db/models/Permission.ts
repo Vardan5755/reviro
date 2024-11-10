@@ -18,34 +18,34 @@ export default class Permission extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        permission_id!: string;
+    permission_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        group_id!: string;
+    group_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        role_id!: string;
+    role_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        name!: string;
+    name!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        tag!: string;
+    tag!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        description!: string;
+    description!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 }

@@ -5,7 +5,7 @@
       "ES2023",
       "DOM"
     ],
-    "baseUrl": "./",
+    "baseUrl": ".",
     "module": "CommonJS",
     "moduleResolution": "Node",
     "esModuleInterop": true,

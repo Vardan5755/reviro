@@ -223,7 +223,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
 
         const subscriptionsList: ISubscription[] = [];
 
-        for (let customer of subscriptions)
+        for (const customer of subscriptions)
         {
             subscriptionsList.push(customer.get({ plain: true }));
         }

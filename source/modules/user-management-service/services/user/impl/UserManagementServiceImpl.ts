@@ -310,7 +310,7 @@ export class UserManagementServiceImpl implements UserManagementService
 
         const userList: IUser[] = [];
 
-        for (let user of users)
+        for (const user of users)
         {
             userList.push(user.get({ plain: true }));
         }
@@ -334,7 +334,7 @@ export class UserManagementServiceImpl implements UserManagementService
             [ValidationTypes.ATTRIBUTES]: UserDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](user);
+        const outputValidation: ValidationResult = validationMethods[type](user);
 
         if (outputValidation.error)
         {

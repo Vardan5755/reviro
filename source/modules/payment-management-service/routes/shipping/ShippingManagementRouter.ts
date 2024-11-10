@@ -1,20 +1,20 @@
-import { authorize } from '@common/middleware/AuthorizeMiddlewate';
-import { supportedHttpMethods } from '@common/middleware/CommonMiddleware';
-import { InstantiationError } from '@errors/InstantiationError';
-import { HttpMethods } from '@utils/http/HttpMethods';
-import { CustomRouter } from '@utils/router/CustomRouter';
+import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { InstantiationError } from "@errors/InstantiationError";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     ShippingPermissions
-} from '../../../authentication-management-service/authorization/authorize/io/Permissions';
+} from "../../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
     JWT
-} from '../../../authentication-management-service/authorization/verify/jwt/JWT';
+} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     ShippingManagementControllerImpl
-} from '../../controllers/shipping/impl/ShippingManagementControllerImpl';
+} from "../../controllers/shipping/impl/ShippingManagementControllerImpl";
 import {
     ShippingManagementController
-} from '../../controllers/shipping/ShippingManagementController';
+} from "../../controllers/shipping/ShippingManagementController";
 
 /**
  * Class representing the router for shipping-related endpoints.
@@ -42,7 +42,7 @@ export class ShippingManagementRouter extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use ShippingManagementController.getInstance() instead of new.');
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ShippingManagementController.getInstance() instead of new.");
         }
 
         super();
@@ -72,11 +72,11 @@ export class ShippingManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route('/')
+        this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(authorize(ShippingPermissions.CREATE_SHIPPING), this.controller.createHandler);
 
-        this.route('/:id')
+        this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(authorize(ShippingPermissions.READ_SHIPPING, ShippingPermissions.READ_SHIPPING_STRICT, ShippingPermissions.READ_SHIPPING_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ShippingPermissions.UPDATE_SHIPPING, ShippingPermissions.UPDATE_SHIPPING_SELF), this.controller.updateHandler)

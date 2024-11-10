@@ -2,6 +2,7 @@ import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
+
 import {
     EmailProviderFactory
 } from "@modules/notification-management-service/messaging/email/factory/EmailProviderFactory";

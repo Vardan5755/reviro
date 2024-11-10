@@ -34,11 +34,11 @@ export function errorPageHandler(err: CustomError, req: Request, res: Response, 
         err = new ServerError(ServerError.REQUEST_TIMEOUT, "Internal server request timeout");
     }
 
-    let errorResponse: {
+    const errorResponse: {
         success?: boolean;
         errors?: ErrorInfo[];
     } = { success: false };
-    let message: string = err.message ? err.message.replace(new RegExp("\"", "g"), "'") : null;
+    const message: string = err.message ? err.message.replace(new RegExp("\"", "g"), "'") : null;
 
     let errorForwarded: string[] = [Config.getInstance().appConfig.name];
 

@@ -1,4 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ShippingManagementRouter
+} from "@modules/payment-management-service/routes/shipping/ShippingManagementRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import { BillingManagementRouter } from "./billing/BillingManagementRouter";
 import { StripeRouter } from "./stripe/StripeRouter";
@@ -75,6 +78,13 @@ export class PaymentManagementRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/billing", BillingManagementRouter.getInstance());
+
+        /**
+         * Use the `ShippingManagementRouter` for handling `/shipping` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/shipping", ShippingManagementRouter.getInstance());
     }
 }
 

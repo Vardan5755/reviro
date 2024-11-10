@@ -125,7 +125,7 @@ export class App
 
         const allowCors: RegExp[] = [];
 
-        for (let regex of Config.getInstance().appConfig.origins.domains)
+        for (const regex of Config.getInstance().appConfig.origins.domains)
         {
             try
             {

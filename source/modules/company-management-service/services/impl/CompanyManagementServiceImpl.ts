@@ -226,7 +226,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         const companyList: ICompany[] = [];
 
-        for (let company of companies)
+        for (const company of companies)
         {
             companyList.push(company.get({ plain: true }));
         }
@@ -250,7 +250,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             [ValidationTypes.ATTRIBUTES]: CompanyDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](company);
+        const outputValidation: ValidationResult = validationMethods[type](company);
 
         if (outputValidation.error)
         {

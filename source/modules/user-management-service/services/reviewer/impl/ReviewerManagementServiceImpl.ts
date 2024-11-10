@@ -312,7 +312,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
 
         const reviewerList: IReviewer[] = [];
 
-        for (let reviewer of reviewers)
+        for (const reviewer of reviewers)
         {
             reviewerList.push(reviewer.get({ plain: true }));
         }
@@ -336,7 +336,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
             [ValidationTypes.ATTRIBUTES]: ReviewerDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](reviewer);
+        const outputValidation: ValidationResult = validationMethods[type](reviewer);
 
         if (outputValidation.error)
         {

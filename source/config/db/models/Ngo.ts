@@ -18,28 +18,28 @@ export default class Ngo extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        ngo_id!: string;
+    ngo_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        user_id!: string;
+    user_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
+    location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        company_id!: string;
+    company_id!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 }

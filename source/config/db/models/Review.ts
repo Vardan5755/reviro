@@ -19,41 +19,41 @@ export default class Review extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        review_id!: string;
+    review_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        reviewer_id!: string;
+    reviewer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
+    location_id!: string;
 
     @Column({ type: DataType.TEXT("long"), allowNull: false })
-        text!: string;
+    text!: string;
 
     @Index("review_hash_index")
     @Column({ type: DataType.STRING, allowNull: false })
-        review_hash!: string;
+    review_hash!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        author_name!: string;
+    author_name!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        author_url!: string;
+    author_url!: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
-        is_paid!: boolean;
+    is_paid!: boolean;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 }

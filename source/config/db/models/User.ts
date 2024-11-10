@@ -21,51 +21,51 @@ export default class User extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        user_id!: string;
+    user_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        password!: string;
+    password!: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
-        must_change_password!: boolean;
+    must_change_password!: boolean;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        first_name!: string;
+    first_name!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        last_name!: string;
+    last_name!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        email!: string;
+    email!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        profile_picture!: string;
+    profile_picture!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 
     @HasMany(() => Group, {
         constraints: false,
         foreignKey: "user_id",
         foreignKeyConstraint: false
     })
-        groups!: Group[];
+    groups!: Group[];
 
     @HasMany(() => Role, {
         constraints: false,
         foreignKey: "user_id",
         foreignKeyConstraint: false
     })
-        roles!: Role[];
+    roles!: Role[];
 }

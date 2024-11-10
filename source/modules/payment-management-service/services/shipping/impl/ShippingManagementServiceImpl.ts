@@ -219,7 +219,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
 
         const shippingsList: IShipping[] = [];
 
-        for (let customer of shippings)
+        for (const customer of shippings)
         {
             shippingsList.push(customer.get({ plain: true }));
         }

@@ -491,7 +491,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate
         };
 
-        let validation: ValidationResult = validationMethods[key](model);
+        const validation: ValidationResult = validationMethods[key](model);
 
         if (validation.error)
         {

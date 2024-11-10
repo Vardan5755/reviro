@@ -1,12 +1,12 @@
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { createLogger } from '@utils/logger/Log';
-import dotenv from 'dotenv';
-import pino from 'pino';
-import Stripe from 'stripe';
-import { ServiceManager } from '../ServiceManager';
-import Config from '../system-config/Config';
-import { IStripeConfig } from '../system-config/io/IStripeConfig';
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { createLogger } from "@utils/logger/Log";
+import dotenv from "dotenv";
+import pino from "pino";
+import Stripe from "stripe";
+import { ServiceManager } from "../ServiceManager";
+import Config from "../system-config/Config";
+import { IStripeConfig } from "../system-config/io/IStripeConfig";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -41,7 +41,7 @@ export class StripeManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use StripeManager.getInstance() instead of new.');
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
         }
     }
 
@@ -75,7 +75,7 @@ export class StripeManager extends ServiceManager
      */
     public async gracefulStop(): Promise<void>
     {
-        logger.info('Stripe client shutdown gracefully.');
+        logger.info("Stripe client shutdown gracefully.");
 
         return Promise.resolve();
     }
@@ -89,7 +89,7 @@ export class StripeManager extends ServiceManager
     {
         if (!this._stripeClient)
         {
-            throw new ServerError(ServerError.INTERNAL, 'Stripe instance not initialized.');
+            throw new ServerError(ServerError.INTERNAL, "Stripe instance not initialized.");
         }
 
         return this._stripeClient;

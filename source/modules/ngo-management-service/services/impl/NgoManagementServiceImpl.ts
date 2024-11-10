@@ -228,7 +228,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
 
         const ngoList: INgo[] = [];
 
-        for (let ngo of ngos)
+        for (const ngo of ngos)
         {
             ngoList.push(ngo.get({ plain: true }));
         }
@@ -271,7 +271,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
 
         const ngoList: INgo[] = [];
 
-        for (let ngo of ngos)
+        for (const ngo of ngos)
         {
             ngoList.push(ngo.get({ plain: true }));
         }
@@ -300,7 +300,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
 
         const ngoList: INgo[] = [];
 
-        for (let ngo of ngos)
+        for (const ngo of ngos)
         {
             ngoList.push(ngo.get({ plain: true }));
         }
@@ -324,7 +324,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             [ValidationTypes.ATTRIBUTES]: NgoDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](ngo);
+        const outputValidation: ValidationResult = validationMethods[type](ngo);
 
         if (outputValidation.error)
         {

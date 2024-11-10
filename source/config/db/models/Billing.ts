@@ -16,56 +16,56 @@ export default class Billing extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        billing_id!: string;
+    billing_id!: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
-        company_id!: string;
+    company_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        customer_id!: string;
+    customer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
+    location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        address!: string;
+    address!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        street!: string;
+    street!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        city!: string;
+    city!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        country!: string;
+    country!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        country_code!: string;
+    country_code!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        postcode!: string;
+    postcode!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        vat_number!: string;
+    vat_number!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        payment_method!: string;
+    payment_method!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        tax_id!: string;
+    tax_id!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 }

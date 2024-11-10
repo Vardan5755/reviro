@@ -26,7 +26,7 @@ export function createLogger(name?: string | NodeModule): pino.Logger
     return logFactory(loggerName);
 }
 
-let logger: pino.Logger = logFactory("unhandled");
+const logger: pino.Logger = logFactory("unhandled");
 
 /**
  * Factory function to create a pino logger with a specified name.

@@ -138,7 +138,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         const reviewList: IReview[] = [];
 
-        for (let review of reviews)
+        for (const review of reviews)
         {
             reviewList.push(review.get({ plain: true }));
         }
@@ -285,7 +285,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         const reviewList: IReview[] = [];
 
-        for (let review of reviews)
+        for (const review of reviews)
         {
             reviewList.push(review.get({ plain: true }));
         }
@@ -515,7 +515,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             [ValidationTypes.ATTRIBUTES]: ReviewDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](review);
+        const outputValidation: ValidationResult = validationMethods[type](review);
 
         if (outputValidation.error)
         {

@@ -418,7 +418,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         const customerList: ICustomer[] = [];
 
-        for (let customer of customers)
+        for (const customer of customers)
         {
             customerList.push(customer.get({ plain: true }));
         }
@@ -514,7 +514,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](customer);
+        const outputValidation: ValidationResult = validationMethods[type](customer);
 
         if (outputValidation.error)
         {

@@ -107,7 +107,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         const locationList: ILocation[] = [];
 
-        for (let customer of locations)
+        for (const customer of locations)
         {
             locationList.push(customer.get({ plain: true }));
         }
@@ -254,7 +254,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         const locationList: ILocation[] = [];
 
-        for (let location of locations)
+        for (const location of locations)
         {
             locationList.push(location.get({ plain: true }));
         }
@@ -278,7 +278,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](location);
+        const outputValidation: ValidationResult = validationMethods[type](location);
 
         if (outputValidation.error)
         {

@@ -231,7 +231,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
 
         const billingsList: IBilling[] = [];
 
-        for (let customer of billings)
+        for (const customer of billings)
         {
             billingsList.push(customer.get({ plain: true }));
         }
@@ -292,7 +292,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
             [ValidationTypes.ATTRIBUTES]: BillingDataValidator.outputAttributesValidate
         };
 
-        let outputValidation: ValidationResult = validationMethods[type](billing);
+        const outputValidation: ValidationResult = validationMethods[type](billing);
 
         if (outputValidation.error)
         {

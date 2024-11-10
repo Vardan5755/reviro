@@ -20,50 +20,50 @@ export default class Subscription extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        subscription_id!: string;
+    subscription_id!: string;
 
     @ForeignKey(() => Location)
     @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
+    location_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        customer_id!: string;
+    customer_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        company_id!: string;
+    company_id!: string;
 
     @Column({ type: DataType.NUMBER, allowNull: true })
-        trial_duration!: number;
+    trial_duration!: number;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        duration!: string;
+    duration!: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-        start_date!: number;
+    start_date!: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-        billing_start_date!: number;
+    billing_start_date!: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-        licence_fee!: number;
+    licence_fee!: number;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        social_contribution_fee!: string;
+    social_contribution_fee!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        licence_billing_cycle!: string;
+    licence_billing_cycle!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 }

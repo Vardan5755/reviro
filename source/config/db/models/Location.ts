@@ -26,64 +26,64 @@ export default class Location extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-        location_id!: string;
+    location_id!: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
-        company_id!: string;
+    company_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        place_id!: string;
+    place_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        address!: string;
+    address!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        slug!: string;
+    slug!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        link!: string;
+    link!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-        place!: string;
+    place!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        stripe_subscription_id!: string;
+    stripe_subscription_id!: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-        image_url!: string;
+    image_url!: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        created_at!: number;
+    created_at!: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-        updated_at!: number;
+    updated_at!: number;
 
     @HasMany(() => Review, {
         constraints: false,
         foreignKey: "location_id",
         foreignKeyConstraint: false
     })
-        reviews!: Review[];
+    reviews!: Review[];
 
     @HasMany(() => Ngo, {
         constraints: false,
         foreignKey: "location_id",
         foreignKeyConstraint: false
     })
-        ngos!: Ngo[];
+    ngos!: Ngo[];
 
     @HasOne(() => Subscription)
-        subscription!: Subscription;
+    subscription!: Subscription;
 
     @HasOne(() => Shipping)
-        shipping!: Shipping;
+    shipping!: Shipping;
 }
