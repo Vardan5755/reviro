@@ -402,14 +402,14 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Fetch place details from Google Places API.
      *
-     * @param placeId
+     * @param placeId - The place ID.
      * @private
      */
     private async fetchPlaceDetails(placeId: string): Promise<PlaceDetailsResponse>
     {
         try
         {
-            return GooglePlacesManager.getInstance().googleReviewConfig.placeDetails({
+            return GooglePlacesManager.getInstance().placesClient.placeDetails({
                 params: {
                     place_id: placeId,
                     fields: [ReviewConstants.REVIEWS],

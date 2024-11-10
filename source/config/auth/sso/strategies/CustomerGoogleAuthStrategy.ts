@@ -4,13 +4,13 @@ import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerManagementService
-} from "@modules/customer-management-service/services/CustomerManagementService";
+} from "@modules/user-management-service/services/customer/CustomerManagementService";
 import {
     CustomerManagementServiceImpl
-} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
     ICustomer
-} from "@modules/customer-management-service/services/io/ICustomer";
+} from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";

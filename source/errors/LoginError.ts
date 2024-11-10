@@ -5,6 +5,11 @@ import { CustomError } from "./CustomError";
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * Class representing a login error.
+ *
+ * Extends the CustomError class.
+ */
 export class LoginError extends CustomError
 {
     /**

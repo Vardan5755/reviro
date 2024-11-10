@@ -1,0 +1,88 @@
+import { SendEmailCommand, SESClient } from "@aws-sdk/client-ses";
+import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
+import { EmailProviderError } from "@errors/EmailProviderError";
+import { InstantiationError } from "@errors/InstantiationError";
+
+import dotenv from "dotenv";
+
+dotenv.config();
+
+/**
+ * AWS SES email provider.
+ */
+export class AwsSesProvider implements IEmailProvider
+{
+    /**
+     * The singleton instance of `AwsSesProvider`.
+     *
+     * @private
+     */
+    private static instance: AwsSesProvider;
+
+    /**
+     * SES instance.
+     * @private
+     */
+    private ses: SESClient;
+
+    /**
+     * Constructs a new AwsSesProvider instance.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AwsSesProvider.getInstance() instead of new.");
+        }
+
+        this.ses = new SESClient({ region: process.env.AWS_REGION! });
+    }
+
+    /**
+     * Returns the singleton instance of AwsSesProvider.
+     *
+     * @returns The singleton instance of AwsSesProvider.
+     */
+    public static getInstance(): AwsSesProvider
+    {
+        if (!AwsSesProvider.instance)
+        {
+            AwsSesProvider.instance = new AwsSesProvider(Enforce);
+        }
+
+        return AwsSesProvider.instance;
+    }
+
+    /**
+     * Sends an email using AWS SES.
+     *
+     * @param to Email recipient.
+     * @param subject Email subject.
+     * @param body Email body.
+     */
+    async sendEmail(to: string, subject: string, body: string): Promise<void>
+    {
+        try
+        {
+            await this.ses.send(new SendEmailCommand({
+                Source: process.env.AWS_FROM_EMAIL!,
+                Destination: { ToAddresses: [to] },
+                Message: {
+                    Subject: { Data: subject },
+                    Body: { Html: { Data: body } }
+                }
+            }));
+        }
+        catch (error)
+        {
+            throw new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL, `Failed to send email with error: ${error.message}`);
+        }
+    }
+}
+
+/**
+ * Enforces the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

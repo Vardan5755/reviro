@@ -1,6 +1,8 @@
 import { Service } from "@common/service/Service";
+import {
+    ICustomer
+} from "@modules/user-management-service/services/io/ICustomer";
 import { FindOptions } from "sequelize";
-import { ICustomer } from "./io/ICustomer";
 
 export interface CustomerManagementService extends Service
 {

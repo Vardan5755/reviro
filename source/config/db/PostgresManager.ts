@@ -1,12 +1,12 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { createLogger } from "@utils/logger/Log";
-import dotenv from "dotenv";
-import path from "node:path";
-import pino from "pino";
-import { Sequelize } from "sequelize-typescript";
-import { ServiceManager } from "../ServiceManager";
-import Config from "../system-config/Config";
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { createLogger } from '@utils/logger/Log';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import pino from 'pino';
+import { Sequelize } from 'sequelize-typescript';
+import { ServiceManager } from '../ServiceManager';
+import Config from '../system-config/Config';
 
 const logger: pino.Logger = createLogger(module);
 
@@ -41,7 +41,7 @@ export class PostgresManager extends ServiceManager
 
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.');
         }
     }
 
@@ -90,16 +90,15 @@ export class PostgresManager extends ServiceManager
             retry: { max: max_retry, match: match_options }
         });
 
-        this.sequelize.addModels([path.resolve(__dirname, "./models")]);
+        this.sequelize.addModels([path.resolve(__dirname, './models')]);
 
         try
         {
             await this.sequelize.authenticate();
-            logger.info("PostgreSQL connection has been established successfully.");
         }
         catch (error)
         {
-            logger.error("Unable to connect to the database:", error.message);
+            logger.error('Unable to connect to the database:', error.message);
             throw new ServerError(ServerError.INTERNAL, `Unable to connect to the database with error: ${error.message}`);
         }
     }
@@ -113,7 +112,7 @@ export class PostgresManager extends ServiceManager
         if (this.sequelize)
         {
             await this.sequelize.close();
-            logger.info("PostgreSQL connection has been closed.");
+            logger.info('PostgreSQL connection has been closed.');
         }
     }
 
@@ -126,7 +125,7 @@ export class PostgresManager extends ServiceManager
     {
         if (!this.sequelize)
         {
-            throw new ServerError(ServerError.INTERNAL, "Sequelize instance not initialized.");
+            throw new ServerError(ServerError.INTERNAL, 'Sequelize instance not initialized.');
         }
 
         return this.sequelize;

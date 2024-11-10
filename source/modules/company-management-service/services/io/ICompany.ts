@@ -3,7 +3,7 @@ import {
 } from "@modules/payment-management-service/services/io/IBilling";
 import {
     ICustomer
-} from "../../../customer-management-service/services/io/ICustomer";
+} from "source/modules/user-management-service/services/io/ICustomer";
 import {
     ILocation
 } from "../../../location-management-service/services/io/ILocation";

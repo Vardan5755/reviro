@@ -5,9 +5,6 @@ import {
     CompanyManagementRouter
 } from "@modules/company-management-service/routes/CompanyManagementRouter";
 import {
-    CustomerManagementRouter
-} from "@modules/customer-management-service/routes/CustomerManagementRouter";
-import {
     LocationManagementRouter
 } from "@modules/location-management-service/routes/LocationManagementRouter";
 import {
@@ -19,6 +16,9 @@ import {
 import {
     ReviewManagementRouter
 } from "@modules/review-management-service/routes/ReviewManagementRouter";
+import {
+    CustomerManagementRouter
+} from "@modules/user-management-service/routes/customer/CustomerManagementRouter";
 import {
     UserManagementRouter
 } from "@modules/user-management-service/routes/user/UserManagementRouter";

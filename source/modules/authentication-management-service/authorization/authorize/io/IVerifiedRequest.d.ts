@@ -1,6 +1,6 @@
 import {
     ICustomer
-} from "@modules/customer-management-service/services/io/ICustomer";
+} from "@modules/user-management-service/services/io/ICustomer";
 import {
     IReviewer
 } from "@modules/user-management-service/services/io/IReviewer";

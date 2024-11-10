@@ -1,12 +1,12 @@
 import {
     IGroup
-} from "../../../authentication-management-service/authorization/authorize/io/IGroup";
+} from "source/modules/authentication-management-service/authorization/authorize/io/IGroup";
 import {
     IRole
-} from "../../../authentication-management-service/authorization/authorize/io/IRole";
+} from "source/modules/authentication-management-service/authorization/authorize/io/IRole";
 import {
     ICompany
-} from "../../../company-management-service/services/io/ICompany";
+} from "source/modules/company-management-service/services/io/ICompany";
 
 export interface ICustomer
 {

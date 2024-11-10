@@ -4,10 +4,10 @@ import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     CustomerManagementServiceImpl
-} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
     CustomerDataValidator
-} from "@modules/customer-management-service/services/validator/CustomerDataValidator";
+} from "@modules/user-management-service/services/customer/validator/CustomerDataValidator";
 import {
     ReviewerManagementServiceImpl
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";

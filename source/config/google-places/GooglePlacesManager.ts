@@ -10,11 +10,28 @@ dotenv.config();
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * Class representing the Google Places manager.
+ * This class manages the connection to the Google Places API.
+ */
 export class GooglePlacesManager extends ServiceManager
 {
+    /**
+     * The singleton instance of `GooglePlacesManager`.
+     */
     private static instance: GooglePlacesManager;
+
+    /**
+     * The Google Places client instance.
+     */
     private client: Client;
 
+    /**
+     * Creates an instance of `GooglePlacesManager`.
+     * Initializes the Google Places client.
+     *
+     * @param enforce - A function to enforce the Singleton pattern.
+     */
     constructor(enforce: () => void)
     {
         super();
@@ -25,6 +42,11 @@ export class GooglePlacesManager extends ServiceManager
         }
     }
 
+    /**
+     * Returns the singleton instance of GooglePlacesManager.
+     *
+     * @returns The singleton instance of GooglePlacesManager.
+     */
     public static getInstance(): GooglePlacesManager
     {
         if (!GooglePlacesManager.instance)
@@ -35,6 +57,10 @@ export class GooglePlacesManager extends ServiceManager
         return GooglePlacesManager.instance;
     }
 
+    /**
+     * Connects to the Google Places API.
+     * Initializes the Google Places client.
+     */
     public async connect(): Promise<void>
     {
         this.client = new Client({});
@@ -46,7 +72,7 @@ export class GooglePlacesManager extends ServiceManager
      * @returns The Google Places client instance.
      * @throws Will throw an error if the Google Places client is not initialized.
      */
-    public get googleReviewConfig(): Client
+    public get placesClient(): Client
     {
         if (!this.client)
         {
@@ -56,6 +82,9 @@ export class GooglePlacesManager extends ServiceManager
         return this.client;
     }
 
+    /**
+     * Gracefully stops the Google Places API connection.
+     */
     public gracefulStop(): Promise<void>
     {
         return Promise.resolve();

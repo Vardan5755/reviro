@@ -1,38 +1,38 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { InstantiationError } from "@errors/InstantiationError";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { CustomRouter } from "@utils/router/CustomRouter";
+import { authorize } from '@common/middleware/AuthorizeMiddlewate';
+import { supportedHttpMethods } from '@common/middleware/CommonMiddleware';
+import { InstantiationError } from '@errors/InstantiationError';
+import { HttpMethods } from '@utils/http/HttpMethods';
+import { CustomRouter } from '@utils/router/CustomRouter';
 import {
     ShippingPermissions
-} from "../../../authentication-management-service/authorization/authorize/io/Permissions";
+} from '../../../authentication-management-service/authorization/authorize/io/Permissions';
 import {
     JWT
-} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
+} from '../../../authentication-management-service/authorization/verify/jwt/JWT';
 import {
     ShippingManagementControllerImpl
-} from "../../controllers/shipping/impl/ShippingManagementControllerImpl";
+} from '../../controllers/shipping/impl/ShippingManagementControllerImpl';
 import {
     ShippingManagementController
-} from "../../controllers/shipping/ShippingManagementController";
+} from '../../controllers/shipping/ShippingManagementController';
 
 /**
  * Class representing the router for shipping-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
-export class ShippingManagementService extends CustomRouter
+export class ShippingManagementRouter extends CustomRouter
 {
     /**
-     * The singleton instance of `ShippingManagementService`.
+     * The singleton instance of `ShippingManagementRouter`.
      * */
-    private static instance: ShippingManagementService;
+    private static instance: ShippingManagementRouter;
 
     /**
      * The controller instance for handling user-related requests.
      */
     private readonly controller: ShippingManagementController;
 
-    /** Creates an instance of `ShippingManagementService`.
+    /** Creates an instance of `ShippingManagementRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {ShippingManagementController} controller - The controller instance to use.
@@ -42,7 +42,7 @@ export class ShippingManagementService extends CustomRouter
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ShippingManagementController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use ShippingManagementController.getInstance() instead of new.');
         }
 
         super();
@@ -51,18 +51,18 @@ export class ShippingManagementService extends CustomRouter
     }
 
     /**
-     * Returns the singleton instance of ShippingManagementService.
+     * Returns the singleton instance of ShippingManagementRouter.
      *
-     * @returns The singleton instance of ShippingManagementService.
+     * @returns The singleton instance of ShippingManagementRouter.
      */
-    public static getInstance(): ShippingManagementService
+    public static getInstance(): ShippingManagementRouter
     {
-        if (!ShippingManagementService.instance)
+        if (!ShippingManagementRouter.instance)
         {
-            ShippingManagementService.instance = new ShippingManagementService(ShippingManagementControllerImpl.getInstance(), Enforce);
+            ShippingManagementRouter.instance = new ShippingManagementRouter(ShippingManagementControllerImpl.getInstance(), Enforce);
         }
 
-        return ShippingManagementService.instance;
+        return ShippingManagementRouter.instance;
     }
 
     /**
@@ -72,11 +72,11 @@ export class ShippingManagementService extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/")
+        this.route('/')
             .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
             .post(authorize(ShippingPermissions.CREATE_SHIPPING), this.controller.createHandler);
 
-        this.route("/:id")
+        this.route('/:id')
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
             .get(authorize(ShippingPermissions.READ_SHIPPING, ShippingPermissions.READ_SHIPPING_STRICT, ShippingPermissions.READ_SHIPPING_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ShippingPermissions.UPDATE_SHIPPING, ShippingPermissions.UPDATE_SHIPPING_SELF), this.controller.updateHandler)

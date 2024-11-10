@@ -1,17 +1,21 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    CustomerManagementService
+} from "@modules/user-management-service/services/customer/CustomerManagementService";
+import {
+    CustomerManagementServiceImpl
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
+import {
+    ICustomer
+} from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import {
-    CustomerManagementService
-} from "../../services/CustomerManagementService";
-import {
-    CustomerManagementServiceImpl
-} from "../../services/impl/CustomerManagementServiceImpl";
-import { ICustomer } from "../../services/io/ICustomer";
-import { CustomerManagementController } from "../CustomerManagementController";
+    CustomerManagementController
+} from "source/modules/user-management-service/controllers/customer/CustomerManagementController";
 
 const logger: pino.Logger = createLogger(module);
 

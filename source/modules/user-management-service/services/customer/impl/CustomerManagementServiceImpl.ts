@@ -1,9 +1,15 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
+import Customer from "@config/db/models/Customer";
+import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    ICustomer,
+    ICustomerOnboarding
+} from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordManager } from "@utils/password/PasswordManager";
@@ -11,23 +17,24 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import Customer from "../../../../config/db/models/Customer";
-import Subscription from "../../../../config/db/models/Subscription";
 import {
     CompanyManagementServiceImpl
-} from "../../../company-management-service/services/impl/CompanyManagementServiceImpl";
+} from "source/modules/company-management-service/services/impl/CompanyManagementServiceImpl";
 import {
     ICompany
-} from "../../../company-management-service/services/io/ICompany";
+} from "source/modules/company-management-service/services/io/ICompany";
 import {
     ILocation
-} from "../../../location-management-service/services/io/ILocation";
+} from "source/modules/location-management-service/services/io/ILocation";
 import {
     LocationManagementServiceImpl
-} from "../../../location-management-service/services/LocationManagementServiceImpl";
-import { CustomerManagementService } from "../CustomerManagementService";
-import { ICustomer, ICustomerOnboarding } from "../io/ICustomer";
-import { CustomerDataValidator } from "../validator/CustomerDataValidator";
+} from "source/modules/location-management-service/services/LocationManagementServiceImpl";
+import {
+    CustomerManagementService
+} from "source/modules/user-management-service/services/customer/CustomerManagementService";
+import {
+    CustomerDataValidator
+} from "source/modules/user-management-service/services/customer/validator/CustomerDataValidator";
 
 const logger: pino.Logger = createLogger(module);
 

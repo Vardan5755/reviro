@@ -22,7 +22,7 @@ import {
 } from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 import {
     CustomerManagementServiceImpl
-} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
     ReviewerManagementServiceImpl
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
@@ -67,6 +67,7 @@ export class LoginManager extends ServiceManager
 
     /**
      * Constructs a new instance of the `LoginManager` class.
+     *
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
@@ -180,6 +181,9 @@ export class LoginManager extends ServiceManager
     }
 }
 
+/**
+ * Enforces the Singleton pattern.
+ */
 function Enforce(): void
 {
 }

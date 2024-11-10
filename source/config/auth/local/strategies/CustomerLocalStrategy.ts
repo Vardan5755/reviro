@@ -9,13 +9,13 @@ import {
 } from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
 import {
     CustomerManagementService
-} from "@modules/customer-management-service/services/CustomerManagementService";
+} from "@modules/user-management-service/services/customer/CustomerManagementService";
 import {
     CustomerManagementServiceImpl
-} from "@modules/customer-management-service/services/impl/CustomerManagementServiceImpl";
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
     ICustomer
-} from "@modules/customer-management-service/services/io/ICustomer";
+} from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
