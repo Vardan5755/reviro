@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "lint": "eslint --fix",
+    "lint-staged": "lint-staged --allow-empty",
     "build-ci": "pnpm tsc -p ./tsconfig.json",
     "build": "tsc -p ./tsconfig.json",
     "watch": "tsc -p ./tsconfig.json -w --incremental",
@@ -14,6 +15,12 @@
     "test-coverage": "jest --coverage",
     "test": "jest --config=source/tests/jest.config.ts",
     "test:custom": "ts-node source/tests/run-tests.ts"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "git add"
+    ]
   },
   "pnpm": {
     "updateConfig": {
@@ -26,6 +33,7 @@
     "@biomejs/biome": "1.9.4",
     "@faker-js/faker": "9.2.0",
     "@stylistic/eslint-plugin": "2.10.1",
+    "lint-staged": "15.2.10",
     "@types/bcrypt": "5.0.2",
     "@types/body-parser": "1.19.2",
     "@types/cookie-parser": "1.4.7",
