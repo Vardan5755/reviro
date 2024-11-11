@@ -4,9 +4,6 @@ import { ServerError } from "@errors/ServerError";
 import {
     EmailService
 } from "@modules/notification-management-service/messaging/email/EmailService";
-import {
-    EmailProviderType
-} from "@modules/notification-management-service/messaging/email/io/EmailProviderType";
 
 export class EmailManager extends ServiceManager
 {
@@ -30,7 +27,7 @@ export class EmailManager extends ServiceManager
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    public constructor(enforce: () => void)
+    constructor(enforce: () => void)
     {
         super();
 
@@ -59,9 +56,9 @@ export class EmailManager extends ServiceManager
      */
     public connect(): Promise<void>
     {
-        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void) =>
+        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void): void =>
         {
-            this._emailService = EmailService.getInstance(EmailProviderType.GMAIL, EmailProviderType.MAILGUN, EmailProviderType.SENDGRID, EmailProviderType.AWS_SES);
+            this._emailService = EmailService.getInstance();
 
             resolve();
         });
@@ -72,7 +69,7 @@ export class EmailManager extends ServiceManager
      */
     public gracefulStop(): Promise<void>
     {
-        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void) =>
+        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void, reject: (reason?: any) => void): void =>
         {
             resolve();
         });

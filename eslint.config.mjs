@@ -5,6 +5,12 @@ export default [
     {
         files: ["**/*.ts"],
         ignores: [
+            "node_modules/",
+            "package.json",
+            "package-lock.json",
+            "pnpm-lock.yaml",
+            "openapi/",
+            "postman/",
             "build/**",
             "dist/**",
             "node_modules/**",

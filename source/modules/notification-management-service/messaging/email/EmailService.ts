@@ -45,7 +45,7 @@ export class EmailService
      * @param enforce - A function to enforce the Singleton pattern.
      * @param providerTypes - The email provider types.
      */
-    constructor(enforce: () => void, ...providerTypes: EmailProviderType[])
+    constructor(enforce: () => void, providerTypes: EmailProviderType[])
     {
         if (enforce !== Enforce)
         {
@@ -60,11 +60,16 @@ export class EmailService
      *
      * @returns The singleton instance of EmailService.
      */
-    public static getInstance(...providerTypes: EmailProviderType[]): EmailService
+    public static getInstance(): EmailService
     {
         if (!EmailService.instance)
         {
-            EmailService.instance = new EmailService(Enforce, ...providerTypes);
+            EmailService.instance = new EmailService(Enforce, [
+                EmailProviderType.GMAIL,
+                EmailProviderType.MAILGUN,
+                EmailProviderType.SENDGRID,
+                EmailProviderType.AWS_SES
+            ]);
         }
 
         return EmailService.instance;

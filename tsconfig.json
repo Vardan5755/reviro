@@ -47,7 +47,8 @@
     }
   },
   "include": [
-    "source/**/*.ts",
+    "**/*.ts",
+    "**/*.mjs",
     "source/**/*.json",
     "sequelize/**/*.js"
   ],
