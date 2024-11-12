@@ -13,6 +13,7 @@ import { App } from "./app";
 new App(
     PostgresManager.getInstance(),
     RedisManager.getInstance(),
+    // RabbitManager.getInstance(),
     LoginManager.getInstance(),
     GooglePlacesManager.getInstance(),
     StripeManager.getInstance(),

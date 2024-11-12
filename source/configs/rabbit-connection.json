@@ -1,0 +1,12 @@
+{
+  "host": "amqp://guest:guest@rabbitmq:5672/",
+  "heartbeatSeconds": 5,
+  "reconnectSeconds": 3,
+  "options": {
+    "noDelay": true,
+    "keepAlive": true,
+    "clientProperties": {
+      "applicationName": "reviro"
+    }
+  }
+}

@@ -83,6 +83,36 @@ const stripeConfigSchema: ObjectSchema = joi.object().keys({
 });
 
 /**
+ * Schema for RabbitMQ connection configuration.
+ */
+const rabbitConnectionConfigSchema: ObjectSchema = joi.object().keys({
+    host: joi.string().required(),
+    heartbeatSeconds: joi.number().min(2).required(),
+    reconnectSeconds: joi.number().min(2).required(),
+    options: joi.object().keys({
+        noDelay: joi.boolean().default(true),
+        keepAlive: joi.boolean().default(true),
+        clientProperties: joi.any()
+    }).required()
+});
+
+/**
+ * Schema for RabbitMQ system exchange configuration.
+ */
+const rabbitSystemExchangeConfigSchema: ObjectSchema = joi.object().keys({
+    paymentChangesExchangeName: joi.string().required(),
+    paymentChangesExchangeType: joi.string().required(),
+    paymentChangesRoutingKey: joi.string().required()
+});
+
+/**
+ * Schema for RabbitMQ queue configuration.
+ */
+const rabbitQueueSchema: ObjectSchema = joi.object().keys({
+    paymentCommandQueue: joi.string().required()
+});
+
+/**
  * Validates the application configuration.
  *
  * @param data - The application configuration data to validate.
@@ -137,4 +167,37 @@ export function validateReviewsConfig(data: {}): ValidationResult
 export function validateStripeConfig(data: {}): ValidationResult
 {
     return setupValidator(data, stripeConfigSchema);
+}
+
+/**
+ * Validates the RabbitMQ connection configuration.
+ *
+ * @param data - The RabbitMQ connection configuration data to validate.
+ * @returns The validation result.
+ */
+export function validateRabbitConnectionConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, rabbitConnectionConfigSchema);
+}
+
+/**
+ * Validates the RabbitMQ system exchange configuration.
+ *
+ * @param data - The RabbitMQ system exchange configuration data to validate.
+ * @returns The validation result.
+ */
+export function validateRabbitSystemExchangeConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, rabbitSystemExchangeConfigSchema);
+}
+
+/**
+ * Validates the RabbitMQ queue configuration.
+ *
+ * @param data - The RabbitMQ queue configuration data to validate.
+ * @returns The validation result.
+ */
+export function validateRabbitQueueConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, rabbitQueueSchema);
 }

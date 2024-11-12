@@ -1,3 +1,12 @@
+import {
+    IRabbitConnectionConfig
+} from "@config/system-config/io/IRabbitConnectionConfig";
+import {
+    IRabbitExchangeConfig
+} from "@config/system-config/io/IRabbitExchangeConfig";
+import {
+    IRabbitQueueConfig
+} from "@config/system-config/io/IRabbitQueueConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 
 import { createLogger } from "@utils/logger/Log";
@@ -9,6 +18,9 @@ import {
     validateAppConfig,
     validateAuthConfig,
     validatePostgresConfig,
+    validateRabbitConnectionConfig,
+    validateRabbitQueueConfig,
+    validateRabbitSystemExchangeConfig,
     validateRedisConfig,
     validateReviewsConfig,
     validateStripeConfig
@@ -31,12 +43,15 @@ const logger: pino.Logger = createLogger(module);
 export default class Config
 {
     private static instance: Config;
-    private _appConfig: IAppConfig;
-    private _postgresConfig: IPostgresConfig;
-    private _redisConfig: IRedisConfig;
+    private readonly _appConfig: IAppConfig;
+    private readonly _postgresConfig: IPostgresConfig;
+    private readonly _redisConfig: IRedisConfig;
     private _authConfig: IAuthConfig;
-    private _reviewsConfig: IReviewsConfig;
-    private _stripeConfig: IStripeConfig;
+    private readonly _reviewsConfig: IReviewsConfig;
+    private readonly _stripeConfig: IStripeConfig;
+    private readonly _rabbitConnectionConfig: IRabbitConnectionConfig;
+    private readonly _rabbitExchangeConfig: IRabbitExchangeConfig;
+    private readonly _rabbitQueueConfig: IRabbitQueueConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -55,6 +70,9 @@ export default class Config
             this._appConfig = this.readConfigFile<IAppConfig>("app.json", validateAppConfig);
             this._postgresConfig = this.readConfigFile<IPostgresConfig>("postgres.json", validatePostgresConfig);
             this._redisConfig = this.readConfigFile<IRedisConfig>("redis-config.json", validateRedisConfig);
+            this._rabbitConnectionConfig = this.readConfigFile<IRabbitConnectionConfig>("rabbit-connection.json", validateRabbitConnectionConfig);
+            this._rabbitExchangeConfig = this.readConfigFile<IRabbitExchangeConfig>("rabbit-system-exchange.json", validateRabbitSystemExchangeConfig);
+            this._rabbitQueueConfig = this.readConfigFile<IRabbitQueueConfig>("rabbit-queue.json", validateRabbitQueueConfig);
             this._authConfig = this.readConfigFile<IAuthConfig>("auth.json", validateAuthConfig);
             this._reviewsConfig = this.readConfigFile<IReviewsConfig>("google-apis.json", validateReviewsConfig);
             this._stripeConfig = this.readConfigFile<IStripeConfig>("stripe.json", validateStripeConfig);
@@ -90,6 +108,33 @@ export default class Config
     public get redisConfig(): IRedisConfig
     {
         return this._redisConfig;
+    }
+
+    /**
+     * Gets the RabbitMQ connection configuration.
+     * @returns The RabbitMQ connection configuration.
+     */
+    public get rabbitConnectionConfig(): IRabbitConnectionConfig
+    {
+        return this._rabbitConnectionConfig;
+    }
+
+    /**
+     * Gets the RabbitMQ location exchange configuration.
+     * @returns The RabbitMQ location exchange configuration.
+     */
+    public get rabbitExchangeConfig(): IRabbitExchangeConfig
+    {
+        return this._rabbitExchangeConfig;
+    }
+
+    /**
+     * Gets the RabbitMQ queue configuration.
+     * @returns The RabbitMQ queue configuration.
+     */
+    public get rabbitQueueConfig(): IRabbitQueueConfig
+    {
+        return this._rabbitQueueConfig;
     }
 
     /**

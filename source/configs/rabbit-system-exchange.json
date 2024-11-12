@@ -1,0 +1,5 @@
+{
+  "paymentChangesExchangeName": "payment-changes",
+  "paymentChangesExchangeType": "direct",
+  "paymentChangesRoutingKey": "payment-changes"
+}

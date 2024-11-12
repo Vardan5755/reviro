@@ -26,9 +26,6 @@ export default class User extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     password!: string;
 
-    @Column({ type: DataType.BOOLEAN, allowNull: false })
-    must_change_password!: boolean;
-
     @Column({ type: DataType.STRING, allowNull: false })
     first_name!: string;
 
@@ -37,9 +34,6 @@ export default class User extends Model
 
     @Column({ type: DataType.STRING, allowNull: false })
     email!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    profile_picture!: string;
 
     @Column({
         type: DataType.BIGINT,
