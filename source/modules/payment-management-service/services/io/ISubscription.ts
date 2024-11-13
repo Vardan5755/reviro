@@ -1,7 +1,7 @@
 export interface ISubscription
 {
-    subscription_id: string;
-    location_id: string;
+    subscription_id?: string;
+    location_id?: string;
     duration: string;
     trial_duration: number;
     start_date: number;
@@ -9,8 +9,15 @@ export interface ISubscription
     licence_fee: number;
     social_contribution_fee: string;
     licence_billing_cycle: string;
+    periods?: IPeriod[];
     created_at?: number;
     updated_at?: number;
+}
+
+export interface IPeriod
+{
+    period: string;
+    price_id: string;
 }
 
 export const IntervalCount: Record<string, number> = {

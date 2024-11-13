@@ -6,7 +6,7 @@ import { FindOptions } from "sequelize";
 
 export interface CustomerManagementService extends Service
 {
-    create(body: {}): Promise<ICustomer>;
+    create(body: {}, options?: FindOptions): Promise<ICustomer>;
 
     update(body: {}): Promise<ICustomer>;
 

@@ -1,12 +1,18 @@
 import {
+    IBilling
+} from "@modules/payment-management-service/services/io/IBilling";
+import {
+    IShipping
+} from "@modules/payment-management-service/services/io/IShipping";
+import {
+    ISubscription
+} from "@modules/payment-management-service/services/io/ISubscription";
+import {
     IGroup
 } from "source/modules/authentication-management-service/authorization/authorize/io/IGroup";
 import {
     IRole
 } from "source/modules/authentication-management-service/authorization/authorize/io/IRole";
-import {
-    ICompany
-} from "source/modules/company-management-service/services/io/ICompany";
 
 export interface ICustomer
 {
@@ -33,5 +39,33 @@ export interface ICustomer
 export interface ICustomerOnboarding
 {
     customer: ICustomer;
-    companies: ICompany[];
+    companies: ICompanyOnboarding[];
+}
+
+export interface ICompanyOnboarding
+{
+    name: string;
+    image: string;
+    website: string;
+    nature_of_business: string;
+    size: string;
+    billing: IBilling;
+    location: ILocationOnboarding;
+}
+
+export interface ILocationOnboarding
+{
+    spots: ISpot[];
+    subscription: ISubscription;
+}
+
+export interface ISpot
+{
+    image: string;
+    google_id: string;
+    address: string;
+    slug: string;
+    link: string;
+    same_as_billing: boolean;
+    shipping: IShipping;
 }

@@ -3,18 +3,21 @@ import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { EmailManager } from "@config/messaging/email/EmailManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    ICompanyOnboarding,
     ICustomer,
-    ICustomerOnboarding
+    ICustomerOnboarding,
+    ISpot
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordManager } from "@utils/password/PasswordManager";
+import fs from "fs";
 import { ValidationResult } from "joi";
+import path from "node:path";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
@@ -24,9 +27,6 @@ import {
 import {
     ICompany
 } from "source/modules/company-management-service/services/io/ICompany";
-import {
-    ILocation
-} from "source/modules/location-management-service/services/io/ILocation";
 import {
     LocationManagementServiceImpl
 } from "source/modules/location-management-service/services/LocationManagementServiceImpl";
@@ -79,11 +79,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * Creates a new customer.
      *
      * @param body - The request body containing customer data.
+     * @param options
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async create(body: {}): Promise<ICustomer>
+    public async create(body: {}, options: FindOptions = {}): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateCreateRequestBody(body);
 
@@ -112,7 +113,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            customer = await Customer.create(validation.value);
+            customer = await Customer.create(validation.value, options);
         }
         catch (error)
         {
@@ -143,29 +144,16 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         await this.checkEmailExists(customerOnboarding.customer.email);
 
-        let passwordPayload: PasswordPayload;
-
-        try
-        {
-            passwordPayload = await PasswordManager.generateOTP();
-        }
-        catch (err)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP: ${err.message}`);
-        }
-
         const transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
 
-        let customer: Customer;
+        let customer: ICustomer;
 
         try
         {
-            customer = await Customer.create({
+            customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
                 email: customerOnboarding.customer.email,
-                password: passwordPayload.hashedOTP,
-                must_change_password: true,
                 is_active: false,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
@@ -181,18 +169,11 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerOnboarding.companies.map((companyData: ICompany): Promise<void> =>
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
             this.createAssociations(companyData, customer.customer_id, transaction)))
             .then(async (): Promise<void> =>
             {
                 await transaction.commit();
-
-                // TODO: finalize later
-                return await EmailManager.getInstance().emailService.sendEmail({
-                    to: customer.email,
-                    subject: "Welcome to the platform",
-                    data: `Welcome, ${customer.first_name} ${customer.last_name}!`
-                });
             })
             .catch(async (err): Promise<void> =>
             {
@@ -201,7 +182,14 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 throw err;
             });
 
-        return <ICustomer> this.validateOutput(customer.dataValues);
+        // TODO: finalize later
+        //  await EmailManager.getInstance().emailService.sendEmail({
+        //     to: customer.email,
+        //     subject: "Welcome to the platform",
+        //     body: `Welcome, ${customer.first_name} ${customer.last_name}!`
+        // });
+
+        return customer;
     }
 
     /**
@@ -444,7 +432,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @param customerId - The customer ID.
      * @param transaction
      */
-    private async createAssociations(companyData: ICompany, customerId: string, transaction: Transaction): Promise<void>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, transaction: Transaction): Promise<void>
     {
         let company: ICompany;
 
@@ -463,12 +451,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.locations.map((item: ILocation) => ({
+            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.location.spots.map((item: ISpot) => ({
                 ...item,
                 customer_id: customerId,
                 company_id: company.company_id,
                 subscription: {
-                    ...item.subscription,
+                    ...companyData.location.subscription,
                     customer_id: customerId,
                     company_id: company.company_id
                 }
@@ -480,6 +468,30 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         catch (err)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
+        }
+    }
+
+    /**
+     * Uploads an image to the server.
+     *
+     * @param image - The image to upload.
+     * @returns The file path of the uploaded image.
+     * @throws ServerError if image upload fails.
+     */
+    // @ts-ignore
+    // TODO: implement the usage of this method
+    private async uploadImage(image: string): Promise<void>
+    {
+        const buffer: Buffer = Buffer.from(image, "base64");
+        const filePath: string = path.join(__dirname, "uploads", "fileName");
+
+        try
+        {
+            fs.writeFileSync(filePath, buffer);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to upload image with error: ${error.message}`);
         }
     }
 

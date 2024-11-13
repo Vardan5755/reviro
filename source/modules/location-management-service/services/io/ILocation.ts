@@ -4,8 +4,8 @@ import {
 
 export interface ILocation
 {
-    location_id: string;
-    company_id: string;
+    location_id?: string;
+    company_id?: string;
     place_id: string;
     image_url?: string;
     google_id: string;
