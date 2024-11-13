@@ -50,11 +50,6 @@ export interface ICompanyOnboarding
     nature_of_business: string;
     size: string;
     billing: IBilling;
-    location: ILocationOnboarding;
-}
-
-export interface ILocationOnboarding
-{
     spots: ISpot[];
     subscription: ISubscription;
 }

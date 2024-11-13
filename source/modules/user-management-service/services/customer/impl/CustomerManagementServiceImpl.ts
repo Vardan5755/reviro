@@ -144,7 +144,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         await this.checkEmailExists(customerOnboarding.customer.email);
 
-        const transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
+        const transaction: Transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
 
         let customer: ICustomer;
 
@@ -451,12 +451,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.location.spots.map((item: ISpot) => ({
+            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.spots.map((item: ISpot) => ({
                 ...item,
                 customer_id: customerId,
                 company_id: company.company_id,
                 subscription: {
-                    ...companyData.location.subscription,
+                    ...companyData.subscription,
                     customer_id: customerId,
                     company_id: company.company_id
                 }
