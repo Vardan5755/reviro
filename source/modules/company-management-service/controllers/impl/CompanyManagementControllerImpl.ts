@@ -176,7 +176,6 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
         }
         catch (error)
         {
-            logger.error(`Failed to get Companies with error: ${error.message}`);
             next(error);
 
             return;

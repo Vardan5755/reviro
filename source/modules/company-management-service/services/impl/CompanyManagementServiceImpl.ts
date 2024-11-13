@@ -231,7 +231,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             companyList.push(company.get({ plain: true }));
         }
 
-        return <Array<ICompany>> this.validateOutput(companyList);
+        return <Array<ICompany>> this.validateOutput(companyList, ValidationTypes.ALL);
     };
 
     /**
