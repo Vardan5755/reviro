@@ -2,6 +2,12 @@ import { authorize } from "@common/middleware/AuthorizeMiddlewate";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    CustomerPermissions
+} from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
+import {
+    JWT
+} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
+import {
     CustomerManagementController
 } from "@modules/user-management-service/controllers/customer/CustomerManagementController";
 import {
@@ -9,12 +15,6 @@ import {
 } from "@modules/user-management-service/controllers/customer/impl/CustomerManagementControllerImpl";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    CustomerPermissions
-} from "source/modules/authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "source/modules/authentication-management-service/authorization/verify/jwt/JWT";
 
 /**
  * Class representing the router for customer-related endpoints.

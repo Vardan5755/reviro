@@ -1,4 +1,10 @@
 import {
+    IGroup
+} from "@modules/authentication-management-service/authorization/authorize/io/IGroup";
+import {
+    IRole
+} from "@modules/authentication-management-service/authorization/authorize/io/IRole";
+import {
     IBilling
 } from "@modules/payment-management-service/services/io/IBilling";
 import {
@@ -7,12 +13,6 @@ import {
 import {
     ISubscription
 } from "@modules/payment-management-service/services/io/ISubscription";
-import {
-    IGroup
-} from "source/modules/authentication-management-service/authorization/authorize/io/IGroup";
-import {
-    IRole
-} from "source/modules/authentication-management-service/authorization/authorize/io/IRole";
 
 export interface ICustomer
 {

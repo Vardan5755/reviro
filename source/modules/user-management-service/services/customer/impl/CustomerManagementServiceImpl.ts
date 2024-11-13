@@ -7,6 +7,21 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    CompanyManagementServiceImpl
+} from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
+import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
+import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/LocationManagementServiceImpl";
+import {
+    CustomerManagementService
+} from "@modules/user-management-service/services/customer/CustomerManagementService";
+import {
+    CustomerDataValidator
+} from "@modules/user-management-service/services/customer/validator/CustomerDataValidator";
+import {
     ICompanyOnboarding,
     ICustomer,
     ICustomerOnboarding,
@@ -21,21 +36,6 @@ import path from "node:path";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import {
-    CompanyManagementServiceImpl
-} from "source/modules/company-management-service/services/impl/CompanyManagementServiceImpl";
-import {
-    ICompany
-} from "source/modules/company-management-service/services/io/ICompany";
-import {
-    LocationManagementServiceImpl
-} from "source/modules/location-management-service/services/LocationManagementServiceImpl";
-import {
-    CustomerManagementService
-} from "source/modules/user-management-service/services/customer/CustomerManagementService";
-import {
-    CustomerDataValidator
-} from "source/modules/user-management-service/services/customer/validator/CustomerDataValidator";
 
 const logger: pino.Logger = createLogger(module);
 

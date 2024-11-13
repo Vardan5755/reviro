@@ -1,5 +1,8 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    CustomerManagementController
+} from "@modules/user-management-service/controllers/customer/CustomerManagementController";
+import {
     CustomerManagementService
 } from "@modules/user-management-service/services/customer/CustomerManagementService";
 import {
@@ -13,9 +16,6 @@ import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    CustomerManagementController
-} from "source/modules/user-management-service/controllers/customer/CustomerManagementController";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -1,6 +1,7 @@
 import { LoginTypes } from "@common/io/LoginTypes";
 import { Service } from "@common/service/Service";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
+import { IAuthUserPayload } from "@config/auth/io/IAuth";
 import {
     CustomerLocalStrategy
 } from "@config/auth/local/strategies/CustomerLocalStrategy";
@@ -16,6 +17,7 @@ import {
 import {
     UserGoogleAuthStrategy
 } from "@config/auth/sso/strategies/UserGoogleAuthStrategy";
+import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     LoggedInUser
@@ -35,8 +37,6 @@ import { VerifyCallback } from "jsonwebtoken";
 import passport from "passport";
 
 import pino from "pino";
-import { IAuthUserPayload } from "source/config/auth/io/IAuth";
-import { ServiceManager } from "source/config/ServiceManager";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();

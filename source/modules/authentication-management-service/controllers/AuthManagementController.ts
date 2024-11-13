@@ -20,6 +20,9 @@ import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    AuthConstants
+} from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -27,9 +30,6 @@ import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import passport from "passport";
 import pino from "pino";
-import {
-    AuthConstants
-} from "source/modules/authentication-management-service/controllers/io/AuthConstants";
 import Config from "../../../config/system-config/Config";
 import {
     IVerifiedRequest

@@ -3,6 +3,9 @@ import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    AuthConstants
+} from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import {
     CustomerManagementServiceImpl
 } from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
@@ -25,9 +28,6 @@ import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
-import {
-    AuthConstants
-} from "source/modules/authentication-management-service/controllers/io/AuthConstants";
 import Group from "../../../../../config/db/models/Group";
 import Permission from "../../../../../config/db/models/Permission";
 import Role from "../../../../../config/db/models/Role";

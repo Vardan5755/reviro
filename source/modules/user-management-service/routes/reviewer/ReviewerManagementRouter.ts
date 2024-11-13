@@ -4,6 +4,10 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewerPermissions
 } from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
+
+import {
+    JWT
+} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
     ReviewerManagementControllerImpl
 } from "@modules/user-management-service/controllers/reviewer/impl/ReviewerManagementControllerImpl";
@@ -12,10 +16,6 @@ import {
 } from "@modules/user-management-service/controllers/reviewer/ReviewerManagementController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-
-import {
-    JWT
-} from "source/modules/authentication-management-service/authorization/verify/jwt/JWT";
 
 /**
  * Class representing the router for reviewer-related endpoints.

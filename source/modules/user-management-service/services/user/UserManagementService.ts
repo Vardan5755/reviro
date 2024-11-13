@@ -1,6 +1,6 @@
 import { Service } from "@common/service/Service";
+import { IUser } from "@modules/user-management-service/services/io/IUser";
 import { FindOptions } from "sequelize";
-import { IUser } from "source/modules/user-management-service/services/io/IUser";
 
 export interface UserManagementService extends Service
 {

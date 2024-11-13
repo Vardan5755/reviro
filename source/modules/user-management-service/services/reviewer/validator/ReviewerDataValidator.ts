@@ -1,11 +1,11 @@
-import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import {
     LocationDataValidator
-} from "source/modules/location-management-service/services/validator/LocationDataValidator";
+} from "@modules/location-management-service/services/validator/LocationDataValidator";
 import {
     ReviewDataValidator
-} from "source/modules/review-management-service/services/validator/ReviewDataValidator";
+} from "@modules/review-management-service/services/validator/ReviewDataValidator";
+import { setupValidator } from "@utils/validator/setupValidator";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating reviewer data using Joi schemas.

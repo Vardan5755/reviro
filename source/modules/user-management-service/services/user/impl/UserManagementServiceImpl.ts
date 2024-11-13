@@ -3,19 +3,17 @@ import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+
+import { IUser } from "@modules/user-management-service/services/io/IUser";
+import {
+    UserManagementService
+} from "@modules/user-management-service/services/user/UserManagementService";
+import {
+    UserDataValidator
+} from "@modules/user-management-service/services/user/validator/UserDataValidator";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-
-import {
-    IUser
-} from "source/modules/user-management-service/services/io/IUser";
-import {
-    UserManagementService
-} from "source/modules/user-management-service/services/user/UserManagementService";
-import {
-    UserDataValidator
-} from "source/modules/user-management-service/services/user/validator/UserDataValidator";
 
 /**
  * Service class for managing users.

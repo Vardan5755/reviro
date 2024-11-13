@@ -1,6 +1,10 @@
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    UserManagementController
+} from "@modules/user-management-service/controllers/user/UserManagementController";
+import { IUser } from "@modules/user-management-service/services/io/IUser";
+import {
     UserManagementServiceImpl
 } from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
 import {
@@ -12,12 +16,6 @@ import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    UserManagementController
-} from "source/modules/user-management-service/controllers/user/UserManagementController";
-import {
-    IUser
-} from "source/modules/user-management-service/services/io/IUser";
 
 const logger: pino.Logger = createLogger(module);
 
