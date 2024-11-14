@@ -21,7 +21,7 @@ export class PaymentDataValidator
             address: joi.object({
                 city: joi.string().required(),
                 postcode: joi.string().required(),
-                country: joi.string().required()
+                country_code: joi.string().required()
             }).required()
         }).required(),
         company: joi.object({

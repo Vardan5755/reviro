@@ -81,8 +81,8 @@ export class CustomerManagementRouter extends CustomRouter
             .post(authorize(CustomerPermissions.CREATE_CUSTOMER), this.controller.createHandler);
 
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
-            .post(authorize(CustomerPermissions.ONBOARD_CUSTOMER), this.controller.onboardHandler);
+            .all(supportedHttpMethods(HttpMethods.POST))
+            .post(this.controller.onboardHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)

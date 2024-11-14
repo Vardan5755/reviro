@@ -112,7 +112,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
                 shipping: {
                     address: {
                         city: shipping.city,
-                        country: shipping.country,
+                        country: shipping.country_code,
                         postal_code: shipping.postcode
                     },
                     name: `${customerData.first_name} ${customerData.last_name}`,

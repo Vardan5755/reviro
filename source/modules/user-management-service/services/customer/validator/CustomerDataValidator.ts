@@ -49,16 +49,16 @@ export class CustomerDataValidator
                 address: joi.string().max(255).required(),
                 street: joi.string().max(255).required(),
                 city: joi.string().max(255).required(),
-                country: joi.string().max(255).required(),
+                country_code: joi.string().max(255).required(),
                 postcode: joi.string().max(255).required(),
                 vat_number: joi.string().max(255).allow(null).allow(""),
                 payment_method: joi.string().max(255).required()
             }),
-            spots: joi.array().items(joi.object().keys({
+            locations: joi.array().items(joi.object().keys({
+                startup_box: joi.boolean(),
                 image: joi.string().allow(null).allow(""),
                 google_id: joi.string().max(255).required(),
                 place_id: joi.string().max(255).required(),
-                place: joi.string().max(255).required(),
                 address: joi.string().max(255).required(),
                 slug: joi.string().max(255).required(),
                 link: joi.string().max(255).required(),
@@ -70,11 +70,6 @@ export class CustomerDataValidator
                         otherwise: joi.string().max(255).required()
                     }),
                     city: joi.when("same_as_billing", {
-                        is: true,
-                        then: joi.string().max(255).allow(null).allow(""),
-                        otherwise: joi.string().max(255).required()
-                    }),
-                    country: joi.when("same_as_billing", {
                         is: true,
                         then: joi.string().max(255).allow(null).allow(""),
                         otherwise: joi.string().max(255).required()

@@ -2,7 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 
 module.exports = {
     async up(queryInterface, Sequelize)
@@ -21,7 +21,6 @@ module.exports = {
                 stripe_subscription_id: "123",
                 slug: "123-tech-street-silicon-valley",
                 link: "https://maps.google.com/123-tech-street-silicon-valley",
-                place: "Silicon Valley",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -34,7 +33,6 @@ module.exports = {
                 stripe_subscription_id: "123",
                 slug: "456-business-ave-new-york",
                 link: "https://maps.google.com/456-business-ave-new-york",
-                place: "New York",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

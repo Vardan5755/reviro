@@ -1,13 +1,13 @@
-import request from 'supertest';
-import dotenv from 'dotenv';
-import { Credentials } from '../../../../config/api-tests/variables.config';
-import { v4 as uuidv4 } from 'uuid';
 import { faker } from '@faker-js/faker';
+import dotenv from 'dotenv';
+import pino from 'pino';
+import request from 'supertest';
+import { v4 as uuidv4 } from 'uuid';
 import {
     JWT
 } from '../../../../../modules/authentication-management-service/authorization/verify/jwt/JWT';
-import pino from 'pino';
 import { createLogger } from '../../../../../utils/logger/Log';
+import { Credentials } from '../../../../config/api-tests/variables.config';
 
 const logger: pino.Logger = createLogger(module);
 
@@ -53,7 +53,6 @@ describe('Onboard Customer API', () =>
                         state: 'CA',
                         slug: 'main-office',
                         link: 'https://techinnovations.com/locations/main-office',
-                        place: 'test place',
                         place_id: 'test_place_id_1'
                     }
                 ],

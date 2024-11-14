@@ -2,7 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 
 module.exports = {
     async up(queryInterface, Sequelize)
@@ -25,7 +25,6 @@ module.exports = {
                     customer_id: customerRows[0].customer_id,
                     street: "Main St",
                     city: "Tech City",
-                    country: "USA",
                     country_code: "US",
                     postcode: "12345",
                     created_at: Date.now(),
@@ -38,7 +37,6 @@ module.exports = {
                     customer_id: customerRows[1].customer_id,
                     street: "Business Rd",
                     city: "Startup Town",
-                    country: "USA",
                     country_code: "US",
                     postcode: "67890",
                     created_at: Date.now(),

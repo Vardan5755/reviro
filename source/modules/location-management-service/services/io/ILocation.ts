@@ -12,7 +12,6 @@ export interface ILocation
     address: string;
     slug: string;
     link: string;
-    place: string;
     subscription?: ISubscription;
     created_at: number;
     updated_at: number;

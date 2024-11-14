@@ -44,9 +44,6 @@ export default class Location extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     link!: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-    place!: string;
-
     @Column({ type: DataType.STRING, allowNull: true })
     stripe_subscription_id!: string;
 

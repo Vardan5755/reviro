@@ -38,9 +38,6 @@ export default class Billing extends Model
     city!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    country!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
     country_code!: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

@@ -50,13 +50,14 @@ export interface ICompanyOnboarding
     nature_of_business: string;
     size: string;
     billing: IBilling;
-    spots: ISpot[];
+    locations: ISpot[];
     subscription: ISubscription;
 }
 
 export interface ISpot
 {
     image: string;
+    startup_box?: boolean;
     google_id: string;
     address: string;
     slug: string;

@@ -23,7 +23,6 @@ export class LocationDataValidator
         slug: joi.string().max(255).required(),
         place_id: joi.string().max(255).required(),
         link: joi.string().max(255).required(),
-        place: joi.string().max(255).required(),
         billing: joi.object().keys({
             company_id: joi.string().uuid({
                 version: "uuidv4",
@@ -36,7 +35,7 @@ export class LocationDataValidator
             address: joi.string().required(),
             street: joi.string().required(),
             city: joi.string().required(),
-            country: joi.string().required(),
+            country_code: joi.string().required(),
             postcode: joi.string().required(),
             vat_number: joi.string(),
             payment_method: joi.string().required(),
@@ -99,7 +98,6 @@ export class LocationDataValidator
         slug: joi.string().max(255),
         place_id: joi.string().max(255),
         link: joi.string().max(255),
-        place: joi.string().max(255),
         stripe_subscription_id: joi.string()
     });
 
@@ -119,7 +117,6 @@ export class LocationDataValidator
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         link: joi.string().max(255).required(),
-        place: joi.string().max(255).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

@@ -451,7 +451,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.spots.map((item: ISpot) => ({
+            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.locations.map((item: ISpot) => ({
                 ...item,
                 customer_id: customerId,
                 company_id: company.company_id,
