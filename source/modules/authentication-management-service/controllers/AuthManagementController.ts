@@ -21,6 +21,9 @@ import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    AuthScopes
+} from "@modules/authentication-management-service/authorization/authorize/io/AuthenticationOptions";
+import {
     AuthConstants
 } from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import { createLogger } from "@utils/logger/Log";
@@ -150,7 +153,7 @@ export class AuthManagementController
      */
     public ssoLoginAuthenticationHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
 
         if (validation.error)
         {
@@ -158,13 +161,19 @@ export class AuthManagementController
         }
 
         const strategyName: string = this.authStrategies.get(AuthConstants.SSO).get(validation.value.login_type).getStrategyName();
+        let scope: string[] = [
+            AuthScopes.PROFILE,
+            AuthScopes.EMAIL
+        ];
+
+        if (req.originalUrl.includes(AuthConstants.CALLBACK_ROUTE))
+        {
+            scope = [AuthScopes.GOOGLE];
+        }
 
         passport.authenticate(strategyName, {
             session: false,
-            scope: [
-                "profile",
-                "email"
-            ]
+            scope
         })(req, res, next);
     };
 

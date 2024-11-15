@@ -78,7 +78,7 @@ export class ReviewerGoogleAuthStrategy implements AuthStrategy
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
+            callbackURL: `${process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl}?login_type=${LoginTypes.REVIEWER_LOGIN}`
         }, async (accessToken, refreshToken, profile, done) =>
         {
             try

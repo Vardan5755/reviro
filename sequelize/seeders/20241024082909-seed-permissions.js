@@ -59,6 +59,16 @@ module.exports = {
                 description: "Permission to create a company",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                permission_id: uuidv4(),
+                group_id: groupRows[4].group_id,
+                role_id: roleRows[4].role_id,
+                name: "create:customer",
+                tag: "Customer",
+                description: "Permission to create a customer",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

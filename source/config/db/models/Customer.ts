@@ -26,6 +26,10 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     customer_id!: string;
 
+    @Index("customer_google_id_index")
+    @Column({ type: DataType.STRING, allowNull: false })
+    google_id!: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
     first_name!: string;
 

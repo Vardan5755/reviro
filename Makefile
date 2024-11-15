@@ -20,6 +20,12 @@ start:
 	echo "Starting main services..."
 	docker compose -f $(MAIN_COMPOSE_FILE) up -d
 
+run-migrations:
+	sh ./scripts/initialize_services/run-all-migrations.sh
+
+run-seeders:
+	sh ./scripts/initialize_services/run-all-seeders.sh
+
 undo-migrations:
 	sh ./scripts/clean_services/undo-all-migrations.sh
 

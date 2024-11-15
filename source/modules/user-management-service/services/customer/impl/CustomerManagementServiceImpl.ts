@@ -379,7 +379,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${validation.value.google_id}, error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with google id ${validation.value.google_id}, error: ${error.message}`);
         }
 
         if (!customer)

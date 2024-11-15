@@ -3,7 +3,7 @@
 const { v4: uuidv4 } = require("uuid");
 const bcrypt = require("bcrypt");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -41,6 +41,24 @@ module.exports = {
                 responsible_sales_agent: "responsible_sales_agent_2",
                 business_goals: ["business_goals_2"],
                 lead_id: "lead_id_2",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                customer_id: uuidv4(),
+                first_name: "Levon",
+                last_name: "Safaryan",
+                email: "levon.safaryan@reviro.co",
+                password: await bcrypt.hash("password1234", 10),
+                must_change_password: false,
+                is_active: true,
+                profile_picture: null,
+                gender: "Mr",
+                landline_number: 123457,
+                source_of_client: "source_of_client_3",
+                responsible_sales_agent: "responsible_sales_agent_3",
+                business_goals: ["business_goals_3"],
+                lead_id: "lead_id_3",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

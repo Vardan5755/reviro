@@ -158,6 +158,7 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        google_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         password: joi.string().max(255).required(),
@@ -212,6 +213,7 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
+        google_id: joi.string().max(255),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
         password: joi.string().max(255).allow(null).allow(""),

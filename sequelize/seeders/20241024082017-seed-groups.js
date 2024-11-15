@@ -47,6 +47,14 @@ module.exports = {
                 description: "Group for reviewers",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                group_id: uuidv4(),
+                customer_id: customerRows[2].customer_id,
+                name: "Super Admin Group",
+                description: "Group for customers",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

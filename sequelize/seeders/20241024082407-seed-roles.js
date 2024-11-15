@@ -51,6 +51,15 @@ module.exports = {
                 description: "Reviewer role with limited access",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                role_id: uuidv4(),
+                customer_id: customerRows[2].customer_id,
+                group_id: groupRows[4].group_id,
+                name: "Super Admin",
+                description: "Super Admin role",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

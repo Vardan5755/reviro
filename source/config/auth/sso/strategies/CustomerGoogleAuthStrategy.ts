@@ -83,7 +83,7 @@ export class CustomerGoogleAuthStrategy implements AuthStrategy
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
+            callbackURL: `${process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl}?login_type=${LoginTypes.CUSTOMER_LOGIN}`
         }, async (accessToken, refreshToken, profile, done) =>
         {
             try
@@ -104,7 +104,8 @@ export class CustomerGoogleAuthStrategy implements AuthStrategy
                     {
                         customer = await this.service.update({
                             id: customer.customer_id,
-                            google_id: profile.id
+                            google_id: profile.id,
+                            profile_picture: profile.photos?.[0].value
                         });
                     }
                 }
