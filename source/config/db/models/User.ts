@@ -49,17 +49,9 @@ export default class User extends Model
     })
     updated_at!: number;
 
-    @HasMany(() => Group, {
-        constraints: false,
-        foreignKey: "user_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Group, { foreignKey: "user_id", constraints: false })
     groups!: Group[];
 
-    @HasMany(() => Role, {
-        constraints: false,
-        foreignKey: "user_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Role, { foreignKey: "user_id", constraints: false })
     roles!: Role[];
 }

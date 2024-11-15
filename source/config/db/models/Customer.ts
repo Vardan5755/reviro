@@ -86,17 +86,9 @@ export default class Customer extends Model
     @HasMany(() => Company)
     companies!: Company[];
 
-    @HasMany(() => Group, {
-        constraints: false,
-        foreignKey: "customer_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Group, { foreignKey: "customer_id", constraints: false })
     groups!: Group[];
 
-    @HasMany(() => Role, {
-        constraints: false,
-        foreignKey: "customer_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Role, { foreignKey: "customer_id", constraints: false })
     roles!: Role[];
 }

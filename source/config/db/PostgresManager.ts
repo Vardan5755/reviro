@@ -98,7 +98,6 @@ export class PostgresManager extends ServiceManager
         }
         catch (error)
         {
-            logger.error("Unable to connect to the database:", error.message);
             throw new ServerError(ServerError.INTERNAL, `Unable to connect to the database with error: ${error.message}`);
         }
     }

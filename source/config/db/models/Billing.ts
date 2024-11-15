@@ -1,5 +1,6 @@
 import Company from "@config/db/models/Company";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -65,4 +66,7 @@ export default class Billing extends Model
         defaultValue: () => Date.now()
     })
     updated_at!: number;
+
+    @BelongsTo(() => Company)
+    company!: Company;
 }

@@ -2,7 +2,7 @@ import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
 /**
- * Class for validating customer data using Joi schemas.
+ * Class for validating customer data using joi schemas.
  */
 export class CustomerDataValidator
 {
@@ -94,7 +94,6 @@ export class CustomerDataValidator
                 licence_fee: joi.number().required(),
                 social_contribution_fee: joi.string().max(255).required(),
                 licence_billing_cycle: joi.string().max(255).required(),
-                marketing_materials: joi.string().max(255).required(),
                 periods: joi.array().items({
                     period: joi.string().max(255).required(),
                     licence_fee: joi.number().required(),
@@ -170,6 +169,37 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(255).required(),
         business_goals: joi.array().items(joi.string().max(255).required()),
         lead_id: joi.string().max(255).required(),
+        roles: joi.array().items(
+            joi.object({
+                role_id: joi.string().required(),
+                name: joi.string().required(),
+                permissions: joi.array().items(
+                    joi.object({
+                        permission_id: joi.string().required(),
+                        name: joi.string().required(),
+                        tag: joi.string().required()
+                    })
+                )
+            })
+        ),
+        groups: joi.array().items(
+            joi.object({
+                group_id: joi.string().required(),
+                name: joi.string().required(),
+                roles: joi.array().items(
+                    joi.object({
+                        role_id: joi.string().required(),
+                        name: joi.string().required(),
+                        permissions: joi.array().items(
+                            joi.object({
+                                permission_id: joi.string().required(),
+                                name: joi.string().required(),
+                                tag: joi.string().required()
+                            })
+                        )
+                    })
+                )
+            })),
         status: joi.boolean().allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()

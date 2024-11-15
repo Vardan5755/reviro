@@ -6,6 +6,7 @@ export interface IAuthConfig
 {
     clientId: string;
     clientSecret: string;
+    jwt_secret: string;
     callbackUrl: string;
     sessionSecret: string;
     frontend_url: string;

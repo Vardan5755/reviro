@@ -1,4 +1,9 @@
+import Customer from "@config/db/models/Customer";
+import Group from "@config/db/models/Group";
+import Reviewer from "@config/db/models/Reviewer";
+import User from "@config/db/models/User";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -54,10 +59,24 @@ export default class Role extends Model
     })
     updated_at!: number;
 
-    @HasMany(() => Permission, {
-        constraints: false,
-        foreignKey: "permission_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Permission, { foreignKey: "role_id", constraints: false })
     permissions!: Permission[];
+
+    @BelongsTo(() => Group, { foreignKey: "group_id", constraints: false })
+    group!: Group;
+
+    @BelongsTo(() => Customer, {
+        foreignKey: "customer_id",
+        constraints: false
+    })
+    customer!: Customer;
+
+    @BelongsTo(() => User, { foreignKey: "user_id", constraints: false })
+    user!: User;
+
+    @BelongsTo(() => Reviewer, {
+        foreignKey: "reviewer_id",
+        constraints: false
+    })
+    reviewer!: Reviewer;
 }

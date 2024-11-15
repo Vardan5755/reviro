@@ -1,4 +1,5 @@
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -64,18 +65,10 @@ export default class Location extends Model
     })
     updated_at!: number;
 
-    @HasMany(() => Review, {
-        constraints: false,
-        foreignKey: "location_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Review, { foreignKey: "location_id", constraints: false })
     reviews!: Review[];
 
-    @HasMany(() => Ngo, {
-        constraints: false,
-        foreignKey: "location_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Ngo, { foreignKey: "location_id", constraints: false })
     ngos!: Ngo[];
 
     @HasOne(() => Subscription)
@@ -83,4 +76,7 @@ export default class Location extends Model
 
     @HasOne(() => Shipping)
     shipping!: Shipping;
+
+    @BelongsTo(() => Company)
+    company!: Company;
 }

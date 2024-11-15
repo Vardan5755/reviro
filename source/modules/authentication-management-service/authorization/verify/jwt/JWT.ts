@@ -1,4 +1,5 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import Config from "@config/system-config/Config";
 import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
@@ -9,21 +10,13 @@ import {
     CustomerManagementServiceImpl
 } from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import {
-    CustomerDataValidator
-} from "@modules/user-management-service/services/customer/validator/CustomerDataValidator";
-import {
     ReviewerManagementServiceImpl
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
 import {
-    ReviewerDataValidator
-} from "@modules/user-management-service/services/reviewer/validator/ReviewerDataValidator";
-import {
     UserManagementServiceImpl
 } from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import {
-    UserDataValidator
-} from "@modules/user-management-service/services/user/validator/UserDataValidator";
 import { createLogger } from "@utils/logger/Log";
+import dotenv from "dotenv";
 import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
@@ -39,6 +32,8 @@ import { IServiceConfig } from "./io/IConfig";
 import { JWT_ERRORS, JWTError } from "./io/JwtPayload";
 import { JwtValidator } from "./validator/JwtValidator";
 
+dotenv.config();
+
 const logger: pino.Logger = createLogger(module);
 
 /**
@@ -52,18 +47,9 @@ export class JWT
      * @private
      */
     private static readonly services: Record<LoginTypes, IServiceConfig> = {
-        [LoginTypes.USER_LOGIN]: {
-            instance: UserManagementServiceImpl.getInstance(),
-            validator: UserDataValidator
-        },
-        [LoginTypes.CUSTOMER_LOGIN]: {
-            instance: CustomerManagementServiceImpl.getInstance(),
-            validator: CustomerDataValidator
-        },
-        [LoginTypes.REVIEWER_LOGIN]: {
-            instance: ReviewerManagementServiceImpl.getInstance(),
-            validator: ReviewerDataValidator
-        }
+        [LoginTypes.USER_LOGIN]: { instance: UserManagementServiceImpl.getInstance() },
+        [LoginTypes.CUSTOMER_LOGIN]: { instance: CustomerManagementServiceImpl.getInstance() },
+        [LoginTypes.REVIEWER_LOGIN]: { instance: ReviewerManagementServiceImpl.getInstance() }
     };
 
     /**
@@ -77,9 +63,9 @@ export class JWT
     {
         try
         {
-            const { sub, payload }: JwtPayload = this.verify(req);
+            const { sub, login_type }: JwtPayload = this.verify(req);
 
-            const user: LoggedInUser = await this.services[payload.login_type].instance.fetchById({ id: sub }, {
+            const user: LoggedInUser = await this.services[login_type].instance.fetchById({ id: sub }, {
                 include: [
                     {
                         model: Role,
@@ -92,16 +78,9 @@ export class JWT
                 ]
             });
 
-            const validation: ValidationResult = this.services[payload.login_type].validator.outputValidate(user);
-
-            if (validation.error)
-            {
-                next(new ValidationError(ValidationError.OUTPUT, validation.error.message));
-            }
-
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};
-            validRequest.service_data.verified_user = validation.value;
+            validRequest.service_data.verified_user = user;
 
             next();
         }
@@ -118,7 +97,7 @@ export class JWT
      */
     private static verify: (req: Request) => JwtPayload = (req: Request): JwtPayload =>
     {
-        const authHeader: string = req.cookies?.access_token;
+        const authHeader: string = req.cookies?.access_token || req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
         {
@@ -129,7 +108,7 @@ export class JWT
 
         let validation: ValidationResult;
 
-        jwt.verify(token, process.env.JWT_SECRET!, (error: VerifyErrors, decoded: JwtPayload) =>
+        jwt.verify(token, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), (error: VerifyErrors, decoded: JwtPayload) =>
         {
             if (error)
             {
@@ -179,7 +158,7 @@ export class JWT
     {
         try
         {
-            return jwt.sign({ payload }, process.env.JWT_SECRET!, {
+            return jwt.sign({ ...payload }, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), {
                 ...signOptions,
                 expiresIn: payload.expiresIn || "1h"
             });

@@ -62,6 +62,7 @@ const redisConfigSchema: ObjectSchema = joi.object().keys({
 const authConfigSchema: ObjectSchema = joi.object().keys({
     clientId: joi.string().max(255).required(),
     clientSecret: joi.string().max(255).required(),
+    jwt_secret: joi.string().max(255).required(),
     callbackUrl: joi.string().max(255).required(),
     sessionSecret: joi.string().max(255).required(),
     frontend_url: joi.string().required()

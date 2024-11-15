@@ -1,4 +1,5 @@
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -53,4 +54,7 @@ export default class Shipping extends Model
         defaultValue: () => Date.now()
     })
     updated_at!: number;
+
+    @BelongsTo(() => Location)
+    location!: Location;
 }

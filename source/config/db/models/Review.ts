@@ -1,4 +1,7 @@
+import Location from "@config/db/models/Location";
+import Reviewer from "@config/db/models/Reviewer";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -56,4 +59,16 @@ export default class Review extends Model
         defaultValue: () => Date.now()
     })
     updated_at!: number;
+
+    @BelongsTo(() => Reviewer, {
+        foreignKey: "reviewer_id",
+        constraints: false
+    })
+    reviewer!: Reviewer;
+
+    @BelongsTo(() => Location, {
+        foreignKey: "location_id",
+        constraints: false
+    })
+    location!: Location;
 }

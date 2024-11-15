@@ -1,7 +1,7 @@
 "use strict";
 
 const { v4: uuidv4 } = require("uuid");
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -27,6 +27,36 @@ module.exports = {
                 name: "onboard:customer",
                 tag: "Customer",
                 description: "Permission to onboard a customer",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                permission_id: uuidv4(),
+                group_id: groupRows[2].group_id,
+                role_id: roleRows[2].role_id,
+                name: "read:company",
+                tag: "Company",
+                description: "Permission to get a company",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                permission_id: uuidv4(),
+                group_id: groupRows[2].group_id,
+                role_id: roleRows[2].role_id,
+                name: "read:customer",
+                tag: "Customer",
+                description: "Permission to read a customer",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                permission_id: uuidv4(),
+                group_id: groupRows[3].group_id,
+                role_id: roleRows[3].role_id,
+                name: "create:company",
+                tag: "Company",
+                description: "Permission to create a company",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

@@ -308,7 +308,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${validation.value.id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.toJSON());
     }
 
     /**

@@ -1,4 +1,7 @@
+import Group from "@config/db/models/Group";
+import Role from "@config/db/models/Role";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -48,4 +51,10 @@ export default class Permission extends Model
         defaultValue: (): number => Date.now()
     })
     updated_at!: number;
+
+    @BelongsTo(() => Role, { foreignKey: "role_id", constraints: false })
+    role!: Role;
+
+    @BelongsTo(() => Group, { foreignKey: "group_id", constraints: false })
+    group!: Group;
 }

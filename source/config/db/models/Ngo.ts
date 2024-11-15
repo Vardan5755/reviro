@@ -1,4 +1,6 @@
+import Location from "@config/db/models/Location";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -42,4 +44,10 @@ export default class Ngo extends Model
         defaultValue: () => Date.now()
     })
     updated_at!: number;
+
+    @BelongsTo(() => Location, {
+        foreignKey: "location_id",
+        constraints: false
+    })
+    location!: Location;
 }

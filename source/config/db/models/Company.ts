@@ -1,5 +1,6 @@
 import Billing from "@config/db/models/Billing";
 import {
+    BelongsTo,
     Column,
     DataType,
     Default,
@@ -70,4 +71,7 @@ export default class Company extends Model
 
     @HasOne(() => Billing)
     billing!: Billing;
+
+    @BelongsTo(() => Customer)
+    customer!: Customer;
 }

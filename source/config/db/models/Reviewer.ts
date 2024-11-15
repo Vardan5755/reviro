@@ -64,24 +64,12 @@ export default class Reviewer extends Model
     })
     updated_at!: number;
 
-    @HasMany(() => Review, {
-        constraints: false,
-        foreignKey: "reviewer_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Review, { foreignKey: "reviewer_id", constraints: false })
     reviews!: Review[];
 
-    @HasMany(() => Group, {
-        constraints: false,
-        foreignKey: "reviewer_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Group, { foreignKey: "reviewer_id", constraints: false })
     groups!: Group[];
 
-    @HasMany(() => Role, {
-        constraints: false,
-        foreignKey: "reviewer_id",
-        foreignKeyConstraint: false
-    })
+    @HasMany(() => Role, { foreignKey: "reviewer_id", constraints: false })
     roles!: Role[];
 }
