@@ -110,6 +110,13 @@ export class RabbitManager extends ServiceManager
             setup: (channel: ConfirmChannel) =>
                 Promise.all([
                     channel.prefetch(5),
+
+                    channel.assertExchange(
+                        Config.getInstance().rabbitExchangeConfig.paymentChangesExchangeName,
+                        Config.getInstance().rabbitExchangeConfig.paymentChangesExchangeType,
+                        { durable: true }
+                    ),
+
                     channel.assertQueue(this._paymentCommandQueue, {
                         durable: true,
                         autoDelete: false
@@ -119,7 +126,7 @@ export class RabbitManager extends ServiceManager
                         this.config.rabbitExchangeConfig.paymentChangesExchangeName,
                         this.config.rabbitExchangeConfig.paymentChangesRoutingKey
                     ),
-                    channel.consume(this._paymentCommandQueue, this.transportLocationUpdateHandler, { noAck: false })
+                    channel.consume(this._paymentCommandQueue, this.updateHandler, { noAck: false })
                 ])
         });
     }
@@ -134,7 +141,7 @@ export class RabbitManager extends ServiceManager
         await this._amqpConnectionManager?.close();
     }
 
-    private transportLocationUpdateHandler: (message: Message) => Promise<void> = async (message: Message): Promise<void> =>
+    private updateHandler: (message: Message) => Promise<void> = async (message: Message): Promise<void> =>
     {
         const messageData = this.parseMessageToJson(message.content.toString());
 
@@ -147,7 +154,7 @@ export class RabbitManager extends ServiceManager
 
         try
         {
-            // TODO: Implement the location update handling logic here
+            // TODO: Implement the update handling logic here
             this._amqpChannelWrapper.ack(message);
         }
         catch (err)
