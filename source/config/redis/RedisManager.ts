@@ -79,7 +79,6 @@ export class RedisManager extends ServiceManager
                     return targetErrors.some((targetError: RegExp) => targetError.test(error.message));
                 }
             });
-            logger.info("Redis connection has been established successfully.");
         }
         catch (error)
         {
