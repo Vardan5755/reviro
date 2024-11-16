@@ -65,3 +65,11 @@ deploy:
       "
   only:
     - stage
+
+
+Uploading .env file
+$ sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no scp .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
+ssh: Could not resolve hostname scp: Name or service not known
+Cleaning up project directory and file based variables
+00:01
+ERROR: Job failed: exit code 1
