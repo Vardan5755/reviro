@@ -7,13 +7,13 @@
 #### SSH
 
 ``` bash
-git clone git@gitlab.com:khazaryan/reviro-backend.git  
+    git clone git@gitlab.com:khazaryan/reviro-backend.git  
 ```
 
 #### HTTPS
 
 ``` bash
-git clone https://gitlab.com/khazaryan/reviro-backend.git  
+    git clone https://gitlab.com/khazaryan/reviro-backend.git  
 ```
 
 ## Prerequisites
@@ -25,7 +25,63 @@ git clone https://gitlab.com/khazaryan/reviro-backend.git
 ##### To run project you only need to run the following command, and you are good to go
 
 ``` bash
-make start  
+    make start  
+```
+
+<br/>
+
+#### To kill the project run the following command
+
+``` bash
+    make down
+```
+
+<br/>
+
+#### To undo sequelize migrations run the following command
+
+``` bash
+    make undo-migrations
+```
+
+<br/>
+
+#### To run sequelize migrations run the following command
+
+``` bash
+    make run-migrations
+```
+
+<br/>
+
+#### To undo sequelize seeders run the following command
+
+``` bash
+    make run-seeders
+```
+
+<br/>
+
+#### To undo sequelize seeders run the following command
+
+``` bash
+    make undo-seeders
+```
+
+<br/>
+
+#### To restart the project run the following command
+
+``` bash
+    make restart  
+```
+
+<br/>
+
+#### To view the logs of the project run the following command
+
+``` bash
+    make logs
 ```
 
 ## Application Frontend
@@ -35,60 +91,6 @@ http://localhost:80
 ```
 
 <br/>
-
-#### To kill the project run the following command
-
-``` bash
-make down
-```
-
-<br/>
-
-#### To undo sequelize migrations run the following command
-
-``` bash
-make undo-migrations
-```
-
-<br/>
-
-#### To run sequelize migrations run the following command
-
-``` bash
-make run-migrations
-```
-
-<br/>
-
-#### To undo sequelize seeders run the following command
-
-``` bash
-make run-seeders
-```
-
-<br/>
-
-#### To undo sequelize seeders run the following command
-
-``` bash
-make undo-seeders
-```
-
-<br/>
-
-#### To restart the project run the following command
-
-``` bash
-make restart  
-```
-
-<br/>
-
-#### To view the logs of the project run the following command
-
-``` bash
-make logs
-```
 
 ## Postman Collection
 
