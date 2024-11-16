@@ -54,8 +54,8 @@ deploy:
     - echo "APP_NAME:$APP_NAME"
 
     # Upload .env file to the server
-    - echo "Uploading .env file"
-    - sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
+    #- echo "Uploading .env file"
+    #- sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
 
     # Deploy application
     - echo "Deploying application"
