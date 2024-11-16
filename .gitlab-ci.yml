@@ -1,0 +1,53 @@
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
+  environment:
+    name: Stage
+  before_script:
+    - apt-get update && apt-get install -y sshpass rsync
+  script:
+
+    - echo "Environment:$CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER:$SSH_USER"
+    - echo "STAGE_SERVER:$STAGE_SERVER"
+    - echo "REMOTE_PATH:$REMOTE_PATH"
+    - echo "APP_NAME:$APP_NAME"
+    - echo "STAGE_PASSWORD:$STAGE_PASSWORD"
+
+    - echo "Syncing files to server"
+    - sshpass -p "$STAGE_PASSWORD" rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$STAGE_SERVER:$REMOTE_PATH
+
+    - echo "Building application on server"
+    - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
+        cd $REMOTE_PATH &&
+        pnpm install &&
+        pnpm run build
+      "
+  only:
+    - stage
+
+deploy:
+  stage: deploy
+  environment:
+    name: Stage
+  before_script:
+    - apt-get update && apt-get install -y sshpass
+  script:
+    # Debugging: Print environment variables
+    - echo "Environment:$CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER:$SSH_USER"
+    - echo "STAGE_SERVER:$STAGE_SERVER"
+    - echo "REMOTE_PATH:$REMOTE_PATH"
+    - echo "APP_NAME:$APP_NAME"
+    - echo "STAGE_PASSWORD:$STAGE_PASSWORD"
+    # Deploy application
+    - echo "Deploying application"
+    - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
+        cd $REMOTE_PATH &&
+        pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME
+      "
+  only:
+    - stage
