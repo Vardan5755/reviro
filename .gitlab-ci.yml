@@ -19,7 +19,7 @@ build:
 
     # Create .env from env.example
     - echo "Generating .env file from env.example"
-    - envsubst < env.example > .env
+    - envsubst < .env.example > .env
 
     # Verify the .env file
     - echo "Generated .env file:"
