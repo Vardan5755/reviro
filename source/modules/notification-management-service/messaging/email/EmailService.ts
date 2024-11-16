@@ -7,8 +7,8 @@ import {
     EmailProviderFactory
 } from "@modules/notification-management-service/messaging/email/factory/EmailProviderFactory";
 import {
-    EmailProviderType
-} from "@modules/notification-management-service/messaging/email/io/EmailProviderType";
+    EmailProviderTypes
+} from "@modules/notification-management-service/messaging/email/io/EmailProviderTypes";
 import {
     EmailDataValidator
 } from "@modules/notification-management-service/messaging/email/validator/EmailDataValidator";
@@ -45,14 +45,14 @@ export class EmailService
      * @param enforce - A function to enforce the Singleton pattern.
      * @param providerTypes - The email provider types.
      */
-    constructor(enforce: () => void, providerTypes: EmailProviderType[])
+    constructor(enforce: () => void, ...providerTypes: EmailProviderTypes[])
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use EmailService.getInstance() instead of new.");
         }
 
-        this.providers = providerTypes.map((type: EmailProviderType) => EmailProviderFactory.createProvider(type));
+        this.providers = providerTypes.map((type: EmailProviderTypes) => EmailProviderFactory.createProvider(type));
     }
 
     /**
@@ -64,12 +64,7 @@ export class EmailService
     {
         if (!EmailService.instance)
         {
-            EmailService.instance = new EmailService(Enforce, [
-                EmailProviderType.GMAIL,
-                EmailProviderType.MAILGUN,
-                EmailProviderType.SENDGRID,
-                EmailProviderType.AWS_SES
-            ]);
+            EmailService.instance = new EmailService(Enforce, EmailProviderTypes.SENDGRID);
         }
 
         return EmailService.instance;

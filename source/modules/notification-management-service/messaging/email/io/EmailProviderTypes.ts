@@ -1,4 +1,4 @@
-export enum EmailProviderType
+export enum EmailProviderTypes
 {
     GMAIL = "GMAIL",
     MAILGUN = "MAILGUN",

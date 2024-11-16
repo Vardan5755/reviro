@@ -11,14 +11,21 @@ import {
 } from "@config/messaging/email/providers/SendGridProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import {
-    EmailProviderType
-} from "@modules/notification-management-service/messaging/email/io/EmailProviderType";
+    EmailProviderTypes
+} from "@modules/notification-management-service/messaging/email/io/EmailProviderTypes";
 
 /**
  * Email provider factory.
  */
 export class EmailProviderFactory
 {
+    private static readonly providerMap: Record<EmailProviderTypes, IEmailProvider> = {
+        [EmailProviderTypes.GMAIL]: GmailProvider.getInstance(),
+        [EmailProviderTypes.MAILGUN]: MailgunProvider.getInstance(),
+        [EmailProviderTypes.SENDGRID]: SendGridProvider.getInstance(),
+        [EmailProviderTypes.AWS_SES]: AwsSesProvider.getInstance()
+    };
+
     /**
      * Creates an email provider based on the provider type.
      *
@@ -26,16 +33,9 @@ export class EmailProviderFactory
      * @returns The email provider.
      * @throws {EmailProviderError} If the provider type is not supported.
      */
-    static createProvider(providerType: EmailProviderType): IEmailProvider
+    public static createProvider(providerType: EmailProviderTypes): IEmailProvider
     {
-        const providerMap: Record<EmailProviderType, IEmailProvider> = {
-            [EmailProviderType.GMAIL]: GmailProvider.getInstance(),
-            [EmailProviderType.MAILGUN]: MailgunProvider.getInstance(),
-            [EmailProviderType.SENDGRID]: SendGridProvider.getInstance(),
-            [EmailProviderType.AWS_SES]: AwsSesProvider.getInstance()
-        };
-
-        const EmailProvider = providerMap[providerType];
+        const EmailProvider: IEmailProvider = EmailProviderFactory.providerMap[providerType];
 
         if (!EmailProvider)
         {

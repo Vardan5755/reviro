@@ -1,6 +1,8 @@
 import { LoginManager } from "@config/auth/LoginManager";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
+import { EmailManager } from "@config/messaging/email/EmailManager";
+import { RedisManager } from "@config/redis/RedisManager";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { App } from "./app";
 
@@ -8,13 +10,13 @@ import { App } from "./app";
  * Entry point of the application.
  * Initializes the App with Postgres and Redis managers and starts the server.
  */
-// TODO: Turn on the managers later
+// TODO: Turn on the rabbit managers later
 new App(
     PostgresManager.getInstance(),
-    // RedisManager.getInstance(),
+    RedisManager.getInstance(),
     // RabbitManager.getInstance(),
     LoginManager.getInstance(),
     GooglePlacesManager.getInstance(),
-    StripeManager.getInstance()
-    // EmailManager.getInstance()
+    StripeManager.getInstance(),
+    EmailManager.getInstance()
 ).listen();
