@@ -42,7 +42,7 @@ deploy:
     - echo "STAGE_SERVER:$STAGE_SERVER"
     - echo "REMOTE_PATH:$REMOTE_PATH"
     - echo "APP_NAME:$APP_NAME"
-    - echo "STAGE_PASSWORD:$STAGE_PASSWORD"
+    - echo " cd $REMOTE_PATH && pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME "
     # Deploy application
     - echo "Deploying application"
     - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
