@@ -55,11 +55,11 @@ deploy:
 
     # Upload .env file to the server
     - echo "Uploading .env file"
-    - sshpass -p "$STAGE_PASSWORD" scp .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
+    - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no scp .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
 
     # Deploy application
     - echo "Deploying application"
-    - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
+    - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$STAGE_SERVER "
         cd $REMOTE_PATH &&
         pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME
       "
