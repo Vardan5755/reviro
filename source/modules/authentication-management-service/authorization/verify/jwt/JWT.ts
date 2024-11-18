@@ -1,8 +1,14 @@
 import { LoginTypes } from "@common/io/LoginTypes";
+import Group from "@config/db/models/Group";
+import Permission from "@config/db/models/Permission";
+import Role from "@config/db/models/Role";
 import Config from "@config/system-config/Config";
 import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    JwtConstants
+} from "@modules/authentication-management-service/authorization/verify/jwt/io/JwtConstants";
 import {
     AuthConstants
 } from "@modules/authentication-management-service/controllers/io/AuthConstants";
@@ -21,15 +27,15 @@ import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
-import Group from "../../../../../config/db/models/Group";
-import Permission from "../../../../../config/db/models/Permission";
-import Role from "../../../../../config/db/models/Role";
+import {
+    JWT_ERRORS,
+    JWTError
+} from "source/modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
 import {
     IVerifiedRequest,
     LoggedInUser
 } from "../../authorize/io/IVerifiedRequest";
 import { IServiceConfig } from "./io/IConfig";
-import { JWT_ERRORS, JWTError } from "./io/JwtPayload";
 import { JwtValidator } from "./validator/JwtValidator";
 
 dotenv.config();
@@ -46,6 +52,7 @@ export class JWT
      *
      * @private
      */
+    // @ts-ignore
     private static readonly services: Record<LoginTypes, IServiceConfig> = {
         [LoginTypes.USER_LOGIN]: { instance: UserManagementServiceImpl.getInstance() },
         [LoginTypes.CUSTOMER_LOGIN]: { instance: CustomerManagementServiceImpl.getInstance() },
@@ -69,11 +76,28 @@ export class JWT
                 include: [
                     {
                         model: Role,
-                        include: [Permission]
+                        include: [
+                            {
+                                model: Permission,
+                                attributes: [JwtConstants.ATTRIBUTES.NAME],
+                                through: { attributes: [] }
+                            }
+                        ]
                     },
                     {
                         model: Group,
-                        include: [{ model: Role, include: [Permission] }]
+                        include: [
+                            {
+                                model: Role,
+                                include: [
+                                    {
+                                        model: Permission,
+                                        attributes: [JwtConstants.ATTRIBUTES.NAME],
+                                        through: { attributes: [] }
+                                    }
+                                ]
+                            }
+                        ]
                     }
                 ]
             });

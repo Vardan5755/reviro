@@ -1,13 +1,15 @@
 import Customer from "@config/db/models/Customer";
-import Group from "@config/db/models/Group";
+import CustomerRole from "@config/db/models/CustomerRole";
 import Reviewer from "@config/db/models/Reviewer";
+import ReviewerRole from "@config/db/models/ReviewerRole";
+import RolePermission from "@config/db/models/RolePermission";
 import User from "@config/db/models/User";
+import UserRole from "@config/db/models/UserRole";
 import {
-    BelongsTo,
+    BelongsToMany,
     Column,
     DataType,
     Default,
-    HasMany,
     Model,
     PrimaryKey,
     Table
@@ -25,58 +27,49 @@ export default class Role extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    role_id!: string;
+    declare role_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false, unique: true })
+    declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    user_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    customer_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    reviewer_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    group_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    name!: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    description!: string;
+    declare description: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
-    @HasMany(() => Permission, { foreignKey: "role_id", constraints: false })
-    permissions!: Permission[];
-
-    @BelongsTo(() => Group, { foreignKey: "group_id", constraints: false })
-    group!: Group;
-
-    @BelongsTo(() => Customer, {
-        foreignKey: "customer_id",
+    @BelongsToMany(() => Permission, {
+        through: () => RolePermission,
         constraints: false
     })
-    customer!: Customer;
+    permissions: Permission[];
 
-    @BelongsTo(() => User, { foreignKey: "user_id", constraints: false })
-    user!: User;
-
-    @BelongsTo(() => Reviewer, {
-        foreignKey: "reviewer_id",
+    @BelongsToMany(() => Customer, {
+        through: () => CustomerRole,
         constraints: false
     })
-    reviewer!: Reviewer;
+    customer: Customer;
+
+    @BelongsToMany(() => User, {
+        through: () => UserRole,
+        constraints: false
+    })
+    user: User;
+
+    @BelongsToMany(() => Reviewer, {
+        through: () => ReviewerRole,
+        constraints: false
+    })
+    reviewer: Reviewer;
 }

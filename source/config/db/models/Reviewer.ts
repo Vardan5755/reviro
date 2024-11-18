@@ -1,4 +1,7 @@
+import ReviewerGroup from "@config/db/models/ReviewerGroup";
+import ReviewerRole from "@config/db/models/ReviewerRole";
 import {
+    BelongsToMany,
     Column,
     DataType,
     Default,
@@ -23,53 +26,59 @@ export default class Reviewer extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    reviewer_id!: string;
+    declare reviewer_id: string;
 
     @Index("reviewer_google_id_index")
     @Column({ type: DataType.STRING, allowNull: false })
-    google_id!: string;
+    declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    location_id!: string;
+    declare location_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    password!: string;
+    declare password: string;
 
-    @Column({ type: DataType.BOOLEAN, allowNull: false })
-    must_change_password!: boolean;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    first_name!: string;
+    @Column({ type: DataType.BOOLEAN, allowNull: true })
+    declare must_change_password: boolean;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    last_name!: string;
+    declare first_name: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    email!: string;
+    declare last_name: string;
+
+    @Column({ type: DataType.STRING, allowNull: false, unique: true })
+    declare email: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    profile_picture!: string;
+    declare profile_picture: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @HasMany(() => Review, { foreignKey: "reviewer_id", constraints: false })
-    reviews!: Review[];
+    reviews: Review[];
 
-    @HasMany(() => Group, { foreignKey: "reviewer_id", constraints: false })
-    groups!: Group[];
+    @BelongsToMany(() => Group, {
+        through: () => ReviewerGroup,
+        constraints: false
+    })
+    groups: Group[];
 
-    @HasMany(() => Role, { foreignKey: "reviewer_id", constraints: false })
-    roles!: Role[];
+    @BelongsToMany(() => Role, {
+        through: () => ReviewerRole,
+        constraints: false
+    })
+    roles: Role[];
 }

@@ -19,12 +19,51 @@ import {
  */
 export class EmailProviderFactory
 {
-    private static readonly providerMap: Record<EmailProviderTypes, IEmailProvider> = {
-        [EmailProviderTypes.GMAIL]: GmailProvider.getInstance(),
-        [EmailProviderTypes.MAILGUN]: MailgunProvider.getInstance(),
-        [EmailProviderTypes.SENDGRID]: SendGridProvider.getInstance(),
-        [EmailProviderTypes.AWS_SES]: AwsSesProvider.getInstance()
+    /**
+     * Provider factories.
+     *
+     * @private
+     */
+    private static readonly providerFactories: Partial<Record<EmailProviderTypes, () => IEmailProvider>> = {
+        [EmailProviderTypes.GMAIL]: (): GmailProvider => GmailProvider.getInstance(),
+        [EmailProviderTypes.MAILGUN]: (): MailgunProvider => MailgunProvider.getInstance(),
+        [EmailProviderTypes.SENDGRID]: (): SendGridProvider => SendGridProvider.getInstance(),
+        [EmailProviderTypes.AWS_SES]: (): AwsSesProvider => AwsSesProvider.getInstance()
     };
+
+    /**
+     * Provider map proxy.
+     *
+     * @private
+     */
+    private static readonly providerMap: Partial<Record<EmailProviderTypes, IEmailProvider>> = new Proxy<Partial<Record<EmailProviderTypes, IEmailProvider>>>(
+        {},
+        {
+            get(target: Partial<Record<EmailProviderTypes, IEmailProvider>>, prop: string | symbol): IEmailProvider
+            {
+                if (!Object.values(EmailProviderTypes).includes(prop as EmailProviderTypes))
+                {
+                    throw new EmailProviderError(EmailProviderError.NOT_SUPPORTED_PROVIDER, `Unsupported email provider: ${String(prop)}`);
+                }
+
+                const key = prop as EmailProviderTypes;
+
+                if (!target[key])
+                {
+                    const factory: () => IEmailProvider = EmailProviderFactory.providerFactories[key];
+
+                    if (!factory)
+                    {
+                        throw new EmailProviderError(EmailProviderError.NOT_SUPPORTED_PROVIDER, `No factory defined for email provider: ${key}`);
+                    }
+
+                    target[key] = factory();
+                }
+
+                return target[key]!;
+            }
+        }
+    );
 
     /**
      * Creates an email provider based on the provider type.

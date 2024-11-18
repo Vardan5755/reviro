@@ -17,44 +17,44 @@ export default class Shipping extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    shipping_id!: string;
+    declare shipping_id: string;
 
     @ForeignKey(() => Location)
     @Column({ type: DataType.STRING, allowNull: false })
-    location_id!: string;
+    declare location_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    company_id!: string;
+    declare company_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    customer_id!: string;
+    declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    street!: string;
+    declare street: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    city!: string;
+    declare city: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    country_code!: string;
+    declare country_code: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    postcode!: string;
+    declare postcode: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @BelongsTo(() => Location)
-    location!: Location;
+    location: Location;
 }

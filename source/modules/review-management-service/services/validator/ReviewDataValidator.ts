@@ -20,7 +20,7 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -63,7 +63,7 @@ export class ReviewDataValidator
         id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
         text: joi.string(),
         is_paid: joi.string().max(255),
-        user_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
+        reviewer_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
     });
 
     /**
@@ -78,7 +78,7 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -103,7 +103,7 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),

@@ -200,7 +200,7 @@ export class UserManagementServiceImpl implements UserManagementService
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${validation.value.id} not found.`);
         }
 
-        return <IUser> this.validateOutput(user.dataValues);
+        return <IUser> this.validateOutput(user.toJSON<IUser>());
     };
 
     /**

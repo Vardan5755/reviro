@@ -27,56 +27,56 @@ export default class Location extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    location_id!: string;
+    declare location_id: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
-    company_id!: string;
+    declare company_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    place_id!: string;
+    declare place_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    address!: string;
+    declare address: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    slug!: string;
+    declare slug: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    link!: string;
+    declare link: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    stripe_subscription_id!: string;
+    declare stripe_subscription_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    image_url!: string;
+    declare image_url: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @HasMany(() => Review, { foreignKey: "location_id", constraints: false })
-    reviews!: Review[];
+    reviews: Review[];
 
     @HasMany(() => Ngo, { foreignKey: "location_id", constraints: false })
-    ngos!: Ngo[];
+    ngos: Ngo[];
 
     @HasOne(() => Subscription)
-    subscription!: Subscription;
+    subscription: Subscription;
 
     @HasOne(() => Shipping)
-    shipping!: Shipping;
+    shipping: Shipping;
 
     @BelongsTo(() => Company)
-    company!: Company;
+    company: Company;
 }

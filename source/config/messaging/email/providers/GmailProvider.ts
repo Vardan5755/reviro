@@ -45,8 +45,8 @@ export class GmailProvider implements IEmailProvider
             port: 465,
             secure: true,
             auth: {
-                user: process.env.GMAIL_USER!,
-                pass: process.env.GMAIL_PASSWORD!
+                user: process.env.GMAIL_USER,
+                pass: process.env.GMAIL_PASSWORD
             }
         });
     }

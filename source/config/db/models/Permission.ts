@@ -1,7 +1,9 @@
 import Group from "@config/db/models/Group";
+import GroupPermission from "@config/db/models/GroupPermission";
 import Role from "@config/db/models/Role";
+import RolePermission from "@config/db/models/RolePermission";
 import {
-    BelongsTo,
+    BelongsToMany,
     Column,
     DataType,
     Default,
@@ -21,40 +23,40 @@ export default class Permission extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    permission_id!: string;
+    declare permission_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    group_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    role_id!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    name!: string;
+    declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    tag!: string;
+    declare tag: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    description!: string;
+    declare description: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
-    @BelongsTo(() => Role, { foreignKey: "role_id", constraints: false })
-    role!: Role;
+    @BelongsToMany(() => Role, {
+        through: () => RolePermission,
+        constraints: false
+    })
+    roles: Role[];
 
-    @BelongsTo(() => Group, { foreignKey: "group_id", constraints: false })
-    group!: Group;
+    @BelongsToMany(() => Group, {
+        through: () => GroupPermission,
+        constraints: false
+    })
+    groups: Group[];
 }

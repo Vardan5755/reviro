@@ -1,7 +1,7 @@
 /**
  * The permissions for the user.
  */
-export const enum UserPermissions
+export enum UserPermissions
 {
     CREATE_USER = "create:user",
     READ_USER = "read:user",
@@ -16,7 +16,7 @@ export const enum UserPermissions
 /**
  * The permissions for the customer.
  */
-export const enum CustomerPermissions
+export enum CustomerPermissions
 {
     CREATE_CUSTOMER = "create:customer",
     ONBOARD_CUSTOMER = "onboard:customer",
@@ -32,7 +32,7 @@ export const enum CustomerPermissions
 /**
  * The permissions for the company.
  */
-export const enum CompanyPermissions
+export enum CompanyPermissions
 {
     CREATE_COMPANY = "create:company",
     READ_COMPANY = "read:company",
@@ -47,7 +47,7 @@ export const enum CompanyPermissions
 /**
  * The permissions for the location.
  */
-export const enum LocationPermissions
+export enum LocationPermissions
 {
     CREATE_LOCATION = "create:location",
     READ_LOCATION = "read:location",
@@ -62,7 +62,7 @@ export const enum LocationPermissions
 /**
  * The permissions for the review.
  */
-export const enum ReviewPermissions
+export enum ReviewPermissions
 {
     CREATE_REVIEW = "create:review",
     READ_REVIEW = "read:review",
@@ -71,28 +71,28 @@ export const enum ReviewPermissions
     READ_REVIEW_SELF = "read:review:self",
     UPDATE_REVIEW_SELF = "update:review:self",
     READ_REVIEW_STRICT = "read:review:strict",
+    SYNC_REVIEWS = "sync:reviews",
     IMPERSONATE_REVIEW = "impersonate:review",
-    SYNC_REVIEWS = "sync:reviews"
 }
 
 /**
  * The permissions for the payment.
  */
-export const enum PaymentPermissions
+export enum PaymentPermissions
 {
     CREATE_STRIPE_CUSTOMER = "create:stripe:customer",
     CHARGE_STRIPE_CUSTOMER = "charge:customer",
     CREATE_STRIPE_SUBSCRIPTION = "create:stripe:subscription",
     CANCEL_STRIPE_SUBSCRIPTION = "cancel:stripe:subscription",
     ADD_PAYMENT_METHOD = "add:payment:method",
-    READ_STRIPE_CUSTOMER = "read:customer",
-    READ_STRIPE_CUSTOMER_SELF = "read:customer:self"
+    READ_STRIPE_CUSTOMER = "read:stripe:customer",
+    READ_STRIPE_CUSTOMER_SELF = "read:stripe:customer:self"
 }
 
 /**
  * The permissions for the ngo.
  */
-export const enum NgoPermissions
+export enum NgoPermissions
 {
     CREATE_NGO = "create:ngo",
     READ_NGO = "read:ngo",
@@ -107,7 +107,7 @@ export const enum NgoPermissions
 /**
  * The permissions for the subscription.
  */
-export const enum SubscriptionsPermissions
+export enum SubscriptionsPermissions
 {
     CREATE_SUBSCRIPTION = "create:subscription",
     READ_SUBSCRIPTION = "read:subscription",
@@ -122,7 +122,7 @@ export const enum SubscriptionsPermissions
 /**
  * The permissions for the billing.
  */
-export const enum BillingPermissions
+export enum BillingPermissions
 {
     CREATE_BILLING = "create:billing",
     READ_BILLING = "read:billing",
@@ -137,7 +137,7 @@ export const enum BillingPermissions
 /**
  * The permissions for the shipping.
  */
-export const enum ShippingPermissions
+export enum ShippingPermissions
 {
     CREATE_SHIPPING = "create:shipping",
     READ_SHIPPING = "read:shipping",
@@ -152,7 +152,7 @@ export const enum ShippingPermissions
 /**
  * The permissions for the reviewer.
  */
-export const enum ReviewerPermissions
+export enum ReviewerPermissions
 {
     CREATE_REVIEWER = "create:reviewer",
     READ_REVIEWER = "read:reviewer",

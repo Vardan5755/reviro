@@ -28,7 +28,7 @@ export class SendGridProvider implements IEmailProvider
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use SendGridProvider.getInstance() instead of new.");
         }
 
-        SendgridClient.setApiKey(process.env.SENDGRID_API_KEY!);
+        SendgridClient.setApiKey(process.env.SENDGRID_API_KEY);
     }
 
     /**
@@ -58,7 +58,7 @@ export class SendGridProvider implements IEmailProvider
         try
         {
             await SendgridClient.send({
-                from: process.env.SENDGRID_FROM_EMAIL!,
+                from: process.env.SENDGRID_FROM_EMAIL,
                 to,
                 subject,
                 html: body

@@ -38,8 +38,8 @@ export class MailgunProvider implements IEmailProvider
 
         this.transporter = nodemailer.createTransport(mailgun({
             auth: {
-                api_key: process.env.MAILGUN_API_KEY!,
-                domain: process.env.MAILGUN_DOMAIN!
+                api_key: process.env.MAILGUN_API_KEY,
+                domain: process.env.MAILGUN_DOMAIN
             }
         }));
     }

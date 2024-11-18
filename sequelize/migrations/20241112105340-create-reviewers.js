@@ -21,13 +21,10 @@ module.exports = {
                 allowNull: true
             },
             password: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             must_change_password: {
-                type: Sequelize.BOOLEAN,
-                allowNull: false,
-                defaultValue: false
+                type: Sequelize.BOOLEAN
             },
             first_name: {
                 type: Sequelize.STRING,

@@ -35,7 +35,7 @@ export class AwsSesProvider implements IEmailProvider
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AwsSesProvider.getInstance() instead of new.");
         }
 
-        this.ses = new SESClient({ region: process.env.AWS_REGION! });
+        this.ses = new SESClient({ region: process.env.AWS_REGION });
     }
 
     /**
@@ -65,7 +65,7 @@ export class AwsSesProvider implements IEmailProvider
         try
         {
             await this.ses.send(new SendEmailCommand({
-                Source: process.env.AWS_FROM_EMAIL!,
+                Source: process.env.AWS_FROM_EMAIL,
                 Destination: { ToAddresses: [to] },
                 Message: {
                     Subject: { Data: subject },

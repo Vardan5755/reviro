@@ -24,7 +24,7 @@ export class ReviewerDataValidator
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255).required()
+        profile_picture: joi.string().max(255)
     });
 
     /**
@@ -82,7 +82,6 @@ export class ReviewerDataValidator
             separator: "-"
         }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
-        password: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(255).required(),
@@ -108,7 +107,7 @@ export class ReviewerDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
-        password: joi.string().max(255).allow(null).allow(""),
+        password: joi.string().max(255),
         email: joi.string().email().allow(null).allow(""),
         profile_picture: joi.string().max(255).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),

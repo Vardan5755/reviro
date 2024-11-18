@@ -1,5 +1,8 @@
+import CustomerGroup from "@config/db/models/CustomerGroup";
+import CustomerRole from "@config/db/models/CustomerRole";
 import { DataTypes } from "sequelize";
 import {
+    BelongsToMany,
     Column,
     DataType,
     Default,
@@ -24,75 +27,81 @@ export default class Customer extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    customer_id!: string;
+    declare customer_id: string;
 
     @Index("customer_google_id_index")
-    @Column({ type: DataType.STRING, allowNull: false })
-    google_id!: string;
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    first_name!: string;
+    declare first_name: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    last_name!: string;
+    declare last_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    gender!: string;
+    declare gender: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    mobile_number!: string;
+    declare mobile_number: string;
 
     @Index("customer_email_index")
-    @Column({ type: DataType.STRING, allowNull: false })
-    email!: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    password!: string;
-
-    @Column({ type: DataType.BOOLEAN, allowNull: false })
-    must_change_password!: boolean;
-
-    @Column({ type: DataType.BOOLEAN, allowNull: false })
-    is_active!: boolean;
+    @Column({ type: DataType.STRING, allowNull: false, unique: true })
+    declare email: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    profile_picture!: string;
+    declare password: string;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: true })
+    declare must_change_password: boolean;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+    declare is_active: boolean;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare profile_picture: string;
 
     @Column({ type: DataType.NUMBER, allowNull: true })
-    landline_number!: number;
+    declare landline_number: number;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    source_of_client!: string;
+    declare source_of_client: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    responsible_sales_agent!: string;
+    declare responsible_sales_agent: string;
 
     @Column({ type: DataTypes.ARRAY(DataTypes.STRING), allowNull: true })
-    business_goals!: string[];
+    declare business_goals: string[];
 
     @Column({ type: DataType.STRING, allowNull: true })
-    lead_id!: string;
+    declare lead_id: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: (): number => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @HasMany(() => Company)
-    companies!: Company[];
+    companies: Company[];
 
-    @HasMany(() => Group, { foreignKey: "customer_id", constraints: false })
-    groups!: Group[];
+    @BelongsToMany(() => Group, {
+        through: () => CustomerGroup,
+        constraints: false
+    })
+    groups: Group[];
 
-    @HasMany(() => Role, { foreignKey: "customer_id", constraints: false })
-    roles!: Role[];
+    @BelongsToMany(() => Role, {
+        through: () => CustomerRole,
+        constraints: false
+    })
+    roles: Role[];
 }

@@ -52,7 +52,7 @@ export class EmailService
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use EmailService.getInstance() instead of new.");
         }
 
-        this.providers = providerTypes.map((type: EmailProviderTypes) => EmailProviderFactory.createProvider(type));
+        this.providers = providerTypes.map((type: EmailProviderTypes): IEmailProvider => EmailProviderFactory.createProvider(type));
     }
 
     /**
