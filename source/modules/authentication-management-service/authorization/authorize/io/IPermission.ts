@@ -3,12 +3,14 @@
  */
 export interface IPermission
 {
-    permission_id: string;
+    permission_id?: string;
     name: string;
     description?: string;
+    group_id?: string;
+    role_id?: string;
     tag?: string;
-    created_at: number;
-    updated_at: number;
+    created_at?: number;
+    updated_at?: number;
 }
 
 /**

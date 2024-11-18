@@ -261,7 +261,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${validation.value.id} not found.`);
         }
 
-        return <IReview> this.validateOutput(review.dataValues);
+        return <IReview> this.validateOutput(review.toJSON<IReview>());
     };
 
     /**
@@ -287,7 +287,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         for (const review of reviews)
         {
-            reviewList.push(review.get({ plain: true }));
+            reviewList.push(review.toJSON<IReview>());
         }
 
         return <Array<IReview>> this.validateOutput(reviewList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);

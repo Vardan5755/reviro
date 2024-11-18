@@ -38,6 +38,14 @@
 
 <br/>
 
+#### To run the database services run the following command
+
+``` bash
+    make db
+```
+
+<br/>
+
 #### To undo sequelize migrations run the following command
 
 ``` bash

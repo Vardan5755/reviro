@@ -20,6 +20,9 @@ start:
 	echo "Starting main services..."
 	docker compose -f $(MAIN_COMPOSE_FILE) up -d
 
+db:
+	docker compose -f $(DB_COMPOSE_FILE) up -d
+
 run-migrations:
 	sh ./scripts/initialize_services/run-all-migrations.sh
 

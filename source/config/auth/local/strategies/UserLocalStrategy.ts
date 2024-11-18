@@ -100,7 +100,7 @@ export class UserLocalStrategy implements AuthStrategy
             }
 
             this.service.fetchByEmail({ email: validation.value.email })
-                .then((user: IUser) =>
+                .then((user: IUser): void =>
                 {
                     if (!user)
                     {

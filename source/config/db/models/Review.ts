@@ -22,53 +22,53 @@ export default class Review extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    review_id!: string;
+    declare review_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    reviewer_id!: string;
+    declare reviewer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    location_id!: string;
+    declare location_id: string;
 
     @Column({ type: DataType.TEXT("long"), allowNull: false })
-    text!: string;
+    declare text: string;
 
     @Index("review_hash_index")
     @Column({ type: DataType.STRING, allowNull: false })
-    review_hash!: string;
+    declare review_hash: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    author_name!: string;
+    declare author_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    author_url!: string;
+    declare author_url: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
-    is_paid!: boolean;
+    declare is_paid: boolean;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @BelongsTo(() => Reviewer, {
         foreignKey: "reviewer_id",
         constraints: false
     })
-    reviewer!: Reviewer;
+    reviewer: Reviewer;
 
     @BelongsTo(() => Location, {
         foreignKey: "location_id",
         constraints: false
     })
-    location!: Location;
+    location: Location;
 }

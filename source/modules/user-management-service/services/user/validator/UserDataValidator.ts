@@ -16,7 +16,7 @@ export class UserDataValidator
      * Schema for validating the request body of creating a user.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255).required(),
+        google_id: joi.string().max(255),
         location_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
@@ -24,7 +24,7 @@ export class UserDataValidator
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255).required()
+        profile_picture: joi.string().max(255)
     });
 
     /**
@@ -76,20 +76,21 @@ export class UserDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        google_id: joi.string().max(255).required(),
+        google_id: joi.string().max(255),
         location_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
-        password: joi.string().max(255).required(),
+        password: joi.string().max(255),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255).required(),
+        profile_picture: joi.string().max(255),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
-        roles: joi.array().items(joi.string().max(255)),
-        groups: joi.array().items(joi.string().max(255)),
+        groups: joi.array().items(joi.object().max(255)),
+        roles: joi.array().items(joi.object().max(255)),
+        permissions: joi.array().items(joi.object().max(255)),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -108,7 +109,6 @@ export class UserDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
-        password: joi.string().max(255).allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
         profile_picture: joi.string().max(255).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),

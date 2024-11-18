@@ -1,4 +1,7 @@
 import {
+    IPermission
+} from "@modules/authentication-management-service/authorization/authorize/io/IPermission";
+import {
     IGroup
 } from "../../../authentication-management-service/authorization/authorize/io/IGroup";
 import {
@@ -16,6 +19,7 @@ export interface IUser
     email: string;
     groups?: IGroup[];
     roles?: IRole[];
+    permissions?: IPermission[];
     created_at: number;
     updated_at: number;
 }

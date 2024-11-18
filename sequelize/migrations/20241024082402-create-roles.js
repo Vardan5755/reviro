@@ -10,19 +10,6 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
-            user_id: {
-                type: Sequelize.STRING
-            },
-            customer_id: {
-                type: Sequelize.STRING
-            },
-            reviewer_id: {
-                type: Sequelize.STRING
-            },
-            group_id: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false

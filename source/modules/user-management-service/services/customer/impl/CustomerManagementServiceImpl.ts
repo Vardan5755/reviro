@@ -28,8 +28,6 @@ import {
     ISpot
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
-import { PasswordManager } from "@utils/password/PasswordManager";
 import fs from "fs";
 import { ValidationResult } from "joi";
 import path from "node:path";
@@ -97,20 +95,6 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         let customer: Customer;
 
-        let passwordPayload: PasswordPayload;
-
-        try
-        {
-            passwordPayload = await PasswordManager.generateOTP();
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error:  ${error.message}`);
-        }
-
-        validation.value.password = passwordPayload.hashedOTP;
-        validation.value.must_change_password = true;
-
         try
         {
             customer = await Customer.create(validation.value, options);
@@ -120,7 +104,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return <ICustomer> this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
     };
 
     /**
@@ -171,10 +155,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
             this.createAssociations(companyData, customer.customer_id, transaction)))
-            .then(async (): Promise<void> =>
-            {
-                await transaction.commit();
-            })
+            .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
                 logger.error(`Failed to create company or its associations: ${err.message}`);
@@ -271,7 +252,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
         }
 
-        return <ICustomer> this.validateOutput(updatedCustomer.dataValues);
+        return <ICustomer> this.validateOutput(updatedCustomer.toJSON<ICustomer>());
     }
 
     /**
@@ -308,7 +289,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${validation.value.id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON());
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
     }
 
     /**
@@ -392,7 +373,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.dataValues);
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
     };
 
     /**
@@ -419,7 +400,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         for (const customer of customers)
         {
-            customerList.push(customer.get({ plain: true }));
+            customerList.push(customer.toJSON<ICustomer>());
         }
 
         return <Array<ICustomer>> this.validateOutput(customerList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);

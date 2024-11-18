@@ -1,0 +1,131 @@
+import {
+    BillingPermissions,
+    CompanyPermissions,
+    CustomerPermissions,
+    LocationPermissions,
+    NgoPermissions,
+    PaymentPermissions,
+    ReviewerPermissions,
+    ReviewPermissions,
+    ShippingPermissions,
+    SubscriptionsPermissions,
+    UserPermissions
+} from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
+
+/**
+ * All permissions
+ */
+const AllPermissions: Record<string, Array<string>> = {
+    permissions: [
+        ...Object.values(UserPermissions),
+        ...Object.values(CustomerPermissions),
+        ...Object.values(ReviewerPermissions),
+        ...Object.values(CompanyPermissions),
+        ...Object.values(LocationPermissions),
+        ...Object.values(SubscriptionsPermissions),
+        ...Object.values(BillingPermissions),
+        ...Object.values(ShippingPermissions),
+        ...Object.values(PaymentPermissions),
+        ...Object.values(ReviewPermissions),
+        ...Object.values(NgoPermissions)
+    ]
+};
+
+/**
+ * Enum for role types
+ */
+export enum IRoleTypes
+{
+    SuperAdmin = "SuperAdmin",
+    Admin = "Admin",
+    FulfillmentAgent = "FulfillmentAgent",
+    Customer = "Customer",
+    Reviewer = "Reviewer"
+}
+
+/**
+ * Permission definitions
+ */
+export const PermissionDefinitions = {
+    UserPermissions: {
+        tag: "user",
+        values: Object.values(UserPermissions)
+    },
+    CustomerPermissions: {
+        tag: "customer",
+        values: Object.values(CustomerPermissions)
+    },
+    CompanyPermissions: {
+        tag: "company",
+        values: Object.values(CompanyPermissions)
+    },
+    LocationPermissions: {
+        tag: "location",
+        values: Object.values(LocationPermissions)
+    },
+    ReviewPermissions: {
+        tag: "review",
+        values: Object.values(ReviewPermissions)
+    },
+    PaymentPermissions: {
+        tag: "payment",
+        values: Object.values(PaymentPermissions)
+    },
+    NgoPermissions: {
+        tag: "ngo",
+        values: Object.values(NgoPermissions)
+    },
+    SubscriptionsPermissions: {
+        tag: "subscription",
+        values: Object.values(SubscriptionsPermissions)
+    },
+    BillingPermissions: {
+        tag: "billing",
+        values: Object.values(BillingPermissions)
+    },
+    ShippingPermissions: {
+        tag: "shipping",
+        values: Object.values(ShippingPermissions)
+    },
+    ReviewerPermissions: {
+        tag: "reviewer",
+        values: Object.values(ReviewerPermissions)
+    }
+};
+
+/**
+ * Role definitions
+ */
+export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
+    [IRoleTypes.SuperAdmin]: AllPermissions,
+    [IRoleTypes.Admin]: AllPermissions,
+    [IRoleTypes.FulfillmentAgent]: AllPermissions,
+    [IRoleTypes.Customer]: {
+        permissions: [
+            CustomerPermissions.READ_CUSTOMER_SELF,
+            CustomerPermissions.UPDATE_CUSTOMER_SELF,
+            CompanyPermissions.READ_COMPANY_SELF,
+            CompanyPermissions.UPDATE_COMPANY_SELF,
+            LocationPermissions.READ_LOCATION_SELF,
+            LocationPermissions.UPDATE_LOCATION_SELF,
+            SubscriptionsPermissions.READ_SUBSCRIPTION_SELF,
+            SubscriptionsPermissions.UPDATE_SUBSCRIPTION_SELF,
+            BillingPermissions.READ_BILLING_SELF,
+            BillingPermissions.UPDATE_BILLING_SELF,
+            ShippingPermissions.READ_SHIPPING_SELF,
+            ShippingPermissions.UPDATE_SHIPPING_SELF,
+            ReviewPermissions.READ_REVIEW_SELF,
+            NgoPermissions.READ_NGO_SELF,
+            PaymentPermissions.ADD_PAYMENT_METHOD,
+            PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION,
+            PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION
+        ]
+    },
+    [IRoleTypes.Reviewer]: {
+        permissions: [
+            ReviewerPermissions.READ_REVIEWER_SELF,
+            ReviewerPermissions.UPDATE_REVIEWER_SELF
+        ]
+    }
+};
+

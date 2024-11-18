@@ -1,14 +1,10 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import path from "node:path";
-import pino from "pino";
 import { Sequelize } from "sequelize-typescript";
 import { ServiceManager } from "../ServiceManager";
 import Config from "../system-config/Config";
-
-const logger: pino.Logger = createLogger(module);
 
 dotenv.config();
 
@@ -90,10 +86,9 @@ export class PostgresManager extends ServiceManager
             retry: { max: max_retry, match: match_options }
         });
 
-        this.sequelize.addModels([path.resolve(__dirname, "./models")]);
-
         try
         {
+            this.sequelize.addModels([path.resolve(__dirname, "./models")]);
             await this.sequelize.authenticate();
         }
         catch (error)
@@ -111,7 +106,6 @@ export class PostgresManager extends ServiceManager
         if (this.sequelize)
         {
             await this.sequelize.close();
-            logger.info("PostgreSQL connection has been closed.");
         }
     }
 

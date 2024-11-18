@@ -17,56 +17,56 @@ export default class Billing extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    billing_id!: string;
+    declare billing_id: string;
 
     @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
-    company_id!: string;
+    declare company_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    customer_id!: string;
+    declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    location_id!: string;
+    declare location_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    address!: string;
+    declare address: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    street!: string;
+    declare street: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    city!: string;
+    declare city: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    country_code!: string;
+    declare country_code: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    postcode!: string;
+    declare postcode: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    vat_number!: string;
+    declare vat_number: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    payment_method!: string;
+    declare payment_method: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    tax_id!: string;
+    declare tax_id: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @BelongsTo(() => Company)
-    company!: Company;
+    company: Company;
 }

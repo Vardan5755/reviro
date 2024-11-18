@@ -12,8 +12,7 @@ module.exports = {
                 primaryKey: true
             },
             google_id: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             first_name: {
                 type: Sequelize.STRING,
@@ -32,12 +31,10 @@ module.exports = {
                 unique: true
             },
             password: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             must_change_password: {
-                type: Sequelize.BOOLEAN,
-                allowNull: false
+                type: Sequelize.BOOLEAN
             },
             is_active: {
                 type: Sequelize.BOOLEAN,

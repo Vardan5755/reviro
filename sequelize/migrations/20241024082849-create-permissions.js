@@ -1,6 +1,6 @@
 "use strict";
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -9,14 +9,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false,
                 primaryKey: true
-            },
-            group_id: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
-            role_id: {
-                type: Sequelize.STRING,
-                allowNull: false
             },
             name: {
                 type: Sequelize.STRING,

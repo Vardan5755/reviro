@@ -10,9 +10,6 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
-            location_id: {
-                type: Sequelize.STRING
-            },
             first_name: {
                 type: Sequelize.STRING,
                 allowNull: false
@@ -26,7 +23,8 @@ module.exports = {
             },
             email: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
+                unique: true
             },
             created_at: {
                 type: Sequelize.BIGINT,

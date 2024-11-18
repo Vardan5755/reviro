@@ -170,7 +170,6 @@ export class RabbitManager extends ServiceManager
     private onAMQPReadyHandler = (): void =>
     {
         this._amqpConnectionManager.removeListener("connectFailed", this.onAMQPConnectFailedHandler);
-        logger.info("Connected to RabbitMQ");
     };
 
     /**

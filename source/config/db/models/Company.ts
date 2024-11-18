@@ -25,53 +25,53 @@ export default class Company extends Model
     @PrimaryKey
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
-    company_id!: string;
+    declare company_id: string;
 
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
-    customer_id!: string;
+    declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    stripe_id!: string;
+    declare stripe_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    payment_method_id!: string;
+    declare payment_method_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    name!: string;
+    declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    website!: string;
+    declare website: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    nature_of_business!: string;
+    declare nature_of_business: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    size!: string;
+    declare size: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    image_url!: string;
+    declare image_url: string;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    created_at!: number;
+    declare created_at: number;
 
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
         defaultValue: () => Date.now()
     })
-    updated_at!: number;
+    declare updated_at: number;
 
     @HasMany(() => Location)
-    locations!: Location[];
+    locations: Location[];
 
     @HasOne(() => Billing)
-    billing!: Billing;
+    billing: Billing;
 
     @BelongsTo(() => Customer)
-    customer!: Customer;
+    customer: Customer;
 }

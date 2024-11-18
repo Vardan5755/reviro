@@ -3,20 +3,20 @@
 const { v4: uuidv4 } = require("uuid");
 const crypto = require("crypto");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 module.exports = {
     async up(queryInterface, Sequelize)
     {
-        const users = await queryInterface.sequelize.query("SELECT user_id FROM users;");
+        const reviewers = await queryInterface.sequelize.query("SELECT reviewer_id FROM reviewers;");
         const locations = await queryInterface.sequelize.query("SELECT location_id FROM locations;");
 
         const locationRows = locations[0];
-        const userRows = users[0];
+        const reviewerRows = reviewers[0];
 
         await queryInterface.bulkInsert("reviews", [
             {
                 review_id: uuidv4(),
-                user_id: userRows[0].user_id,
+                reviewer_id: reviewerRows[0].reviewer_id,
                 location_id: locationRows[0].location_id,
                 text: "Great service and fast delivery!",
                 author_name: "John Doe",
@@ -28,7 +28,7 @@ module.exports = {
             },
             {
                 review_id: uuidv4(),
-                user_id: userRows[1].user_id,
+                reviewer_id: reviewerRows[1].reviewer_id,
                 location_id: locationRows[1].location_id,
                 text: "Good food, but delivery was late.",
                 author_name: "Jane Doe",
