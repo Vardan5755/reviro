@@ -65,11 +65,11 @@ export class OAuthRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/oauth")
+        this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET))
             .get(this.controller.oauthLoginHandler);
 
-        this.route("/oauth/callback")
+        this.route("/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
             .get(this.controller.oauthLoginHandler, this.controller.oauthCallbackHandler);
     }

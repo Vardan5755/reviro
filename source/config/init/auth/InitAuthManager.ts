@@ -11,7 +11,6 @@ import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { createLogger } from "@utils/logger/Log";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordManager } from "@utils/password/PasswordManager";
 import pino from "pino";
 import { Transaction } from "sequelize";
@@ -181,20 +180,10 @@ export class InitAuthManager extends ServiceManager
      */
     private async createSuperAdminUser(transaction: Transaction): Promise<void>
     {
-        let passwordPayload: PasswordPayload;
-
-        try
-        {
-            passwordPayload = await PasswordManager.generateOTP();
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error:  ${error.message}`);
-        }
         try
         {
             const superAdmin: User = await User.create({
-                password: passwordPayload.hashedOTP,
+                password: (await PasswordManager.generateOTP()).hashedOTP,
                 first_name: "Super",
                 last_name: "Admin",
                 email: "superadmin@gmail.com"
@@ -202,14 +191,14 @@ export class InitAuthManager extends ServiceManager
 
             // TODO: this are just a test users, remove them later
             const testSuperAdmin: User = await User.create({
-                password: "12345678",
+                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 email: "ernest.chakhoyan@reviro.com"
             }, { transaction });
 
             const testSuperAdmin2: User = await User.create({
-                password: "12345678",
+                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
                 first_name: "Test",
                 last_name: "User",
                 email: "test@reviro.com"
