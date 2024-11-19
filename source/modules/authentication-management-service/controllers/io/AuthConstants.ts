@@ -10,4 +10,5 @@ export class AuthConstants
     public static readonly OAUTH: string = "sso";
     public static readonly LOCAL: string = "local";
     public static readonly CALLBACK_ROUTE: string = "callback";
+    public static BACK: string = "back";
 }
