@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     NgoPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     NgoManagementControllerImpl
 } from "../controllers/impl/NgoManagementControllerImpl";
@@ -28,7 +28,7 @@ export class NgoManagementRouter extends CustomRouter
     private static instance: NgoManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling ngo-related requests.
      */
     private readonly controller: NgoManagementController;
 
@@ -73,23 +73,23 @@ export class NgoManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(NgoPermissions.CREATE_NGO), this.controller.createHandler);
 
         this.route("/company/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByCompanyIdHandler);
 
         this.route("/location/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByLocationIdHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchByIdHandler)
             .put(authorize(NgoPermissions.UPDATE_NGO, NgoPermissions.UPDATE_NGO_SELF), this.controller.updateHandler)
             .delete(authorize(NgoPermissions.DELETE_NGO), this.controller.deleteHandler);

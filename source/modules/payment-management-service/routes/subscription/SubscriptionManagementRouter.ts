@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     SubscriptionsPermissions
 } from "../../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     SubscriptionManagementControllerImpl
 } from "../../controllers/subscription/impl/SubscriptionManagementControllerImpl";
@@ -28,7 +28,7 @@ export class SubscriptionManagementRouter extends CustomRouter
     private static instance: SubscriptionManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling subscription-related requests.
      */
     private readonly controller: SubscriptionManagementController;
 
@@ -73,11 +73,11 @@ export class SubscriptionManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(SubscriptionsPermissions.CREATE_SUBSCRIPTION), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT), this.controller.fetchByIdHandler)
             .put(authorize(SubscriptionsPermissions.UPDATE_SUBSCRIPTION, SubscriptionsPermissions.UPDATE_SUBSCRIPTION_SELF), this.controller.updateHandler)
             .delete(authorize(SubscriptionsPermissions.DELETE_SUBSCRIPTION), this.controller.deleteHandler);

@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     ReviewPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     ReviewManagementControllerImpl
 } from "../controllers/impl/ReviewManagementControllerImpl";
@@ -73,21 +73,21 @@ export class ReviewManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(ReviewPermissions.CREATE_REVIEW), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT, ReviewPermissions.READ_REVIEW_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ReviewPermissions.UPDATE_REVIEW, ReviewPermissions.UPDATE_REVIEW_SELF), this.controller.updateHandler)
             .delete(authorize(ReviewPermissions.DELETE_REVIEW), this.controller.deleteHandler);
 
         this.route("/places/sync")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(ReviewPermissions.SYNC_REVIEWS), this.controller.syncPlaceDetailsHandler);
     }
 }

@@ -1,12 +1,12 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     UserPermissions
 } from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
     UserManagementControllerImpl
 } from "@modules/user-management-service/controllers/user/impl/UserManagementControllerImpl";
@@ -73,19 +73,15 @@ export class UserManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(UserPermissions.CREATE_USER), this.controller.createHandler);
 
-        this.route("/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .post(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT, UserPermissions.READ_USER_SELF), this.controller.fetchProfileHandler);
-
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT, UserPermissions.READ_USER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(UserPermissions.UPDATE_USER, UserPermissions.UPDATE_USER_SELF), this.controller.updateHandler)
             .delete(authorize(UserPermissions.DELETE_USER), this.controller.deleteHandler);

@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     ShippingPermissions
 } from "../../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     ShippingManagementControllerImpl
 } from "../../controllers/shipping/impl/ShippingManagementControllerImpl";
@@ -28,7 +28,7 @@ export class ShippingManagementRouter extends CustomRouter
     private static instance: ShippingManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling shipping-related requests.
      */
     private readonly controller: ShippingManagementController;
 
@@ -73,11 +73,11 @@ export class ShippingManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(ShippingPermissions.CREATE_SHIPPING), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(ShippingPermissions.READ_SHIPPING, ShippingPermissions.READ_SHIPPING_STRICT, ShippingPermissions.READ_SHIPPING_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ShippingPermissions.UPDATE_SHIPPING, ShippingPermissions.UPDATE_SHIPPING_SELF), this.controller.updateHandler)
             .delete(authorize(ShippingPermissions.DELETE_SHIPPING), this.controller.deleteHandler);

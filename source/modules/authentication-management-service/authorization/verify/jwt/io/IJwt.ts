@@ -1,4 +1,8 @@
 import { TokenError } from "@errors/TokenError";
+import {
+    LoggedInUser
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import { JwtPayload } from "jsonwebtoken";
 
 /**
  * Errors that can occur during JWT verification
@@ -25,4 +29,13 @@ export interface JWTError
 {
     code: string;
     message: string;
+}
+
+/**
+ * The auth jwt function return value
+ */
+export interface IAuthJwtData
+{
+    user: LoggedInUser;
+    payload: JwtPayload;
 }

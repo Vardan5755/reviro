@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     LocationPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     LocationManagementController
 } from "../controllers/LocationManagementController";
@@ -28,7 +28,7 @@ export class LocationManagementRouter extends CustomRouter
     private static instance: LocationManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling location-related requests.
      */
     private readonly controller: LocationManagementController;
 
@@ -73,15 +73,15 @@ export class LocationManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(LocationPermissions.CREATE_LOCATION), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchByIdHandler)
             .put(authorize(LocationPermissions.UPDATE_LOCATION, LocationPermissions.UPDATE_LOCATION_SELF), this.controller.updateHandler)
             .delete(authorize(LocationPermissions.DELETE_LOCATION), this.controller.deleteHandler);

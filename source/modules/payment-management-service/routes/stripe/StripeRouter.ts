@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -7,9 +10,6 @@ import express from "express";
 import {
     PaymentPermissions
 } from "../../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     StripeManagementControllerImpl
 } from "../../controllers/stripe/impl/StripeManagementControllerImpl";
@@ -74,7 +74,7 @@ export class StripeRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(PaymentPermissions.CREATE_STRIPE_CUSTOMER), this.controller.createStripeCustomer);
 
         this.route("/subscribe")
@@ -86,11 +86,11 @@ export class StripeRouter extends CustomRouter
             .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
 
         this.route("/charge")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(PaymentPermissions.CHARGE_STRIPE_CUSTOMER), this.controller.chargeCustomer);
 
         this.route("/payment-method")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethod);
 
         // TODO review later to add middleware for raw.body;
@@ -99,7 +99,7 @@ export class StripeRouter extends CustomRouter
             .post(this.controller.handleWebhook);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
     }
 }

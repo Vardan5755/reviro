@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
@@ -6,9 +9,6 @@ import {
 } from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    JWT
-} from "../../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     BillingManagementController
 } from "../../controllers/billing/BillingManagementController";
@@ -28,7 +28,7 @@ export class BillingManagementRouter extends CustomRouter
     private static instance: BillingManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling billing-related requests.
      */
     private readonly controller: BillingManagementController;
 
@@ -73,11 +73,11 @@ export class BillingManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT, BillingPermissions.READ_BILLING_SELF), this.controller.fetchByIdHandler)
             .put(authorize(BillingPermissions.UPDATE_BILLING, BillingPermissions.UPDATE_BILLING_SELF), this.controller.updateHandler)
             .delete(authorize(BillingPermissions.DELETE_BILLING), this.controller.deleteHandler);

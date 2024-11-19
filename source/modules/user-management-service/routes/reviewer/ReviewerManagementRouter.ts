@@ -1,13 +1,12 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewerPermissions
 } from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
-
-import {
-    JWT
-} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
     ReviewerManagementControllerImpl
 } from "@modules/user-management-service/controllers/reviewer/impl/ReviewerManagementControllerImpl";
@@ -74,19 +73,15 @@ export class ReviewerManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(ReviewerPermissions.READ_REVIEWER, ReviewerPermissions.READ_REVIEWER_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(ReviewerPermissions.CREATE_REVIEWER), this.controller.createHandler);
 
-        this.route("/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
-            .post(authorize(ReviewerPermissions.READ_REVIEWER, ReviewerPermissions.READ_REVIEWER_STRICT, ReviewerPermissions.READ_REVIEWER_SELF), this.controller.fetchProfileHandler);
-
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(ReviewerPermissions.READ_REVIEWER, ReviewerPermissions.READ_REVIEWER_STRICT, ReviewerPermissions.READ_REVIEWER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ReviewerPermissions.UPDATE_REVIEWER, ReviewerPermissions.UPDATE_REVIEWER_SELF), this.controller.updateHandler)
             .delete(authorize(ReviewerPermissions.DELETE_REVIEWER), this.controller.deleteHandler);

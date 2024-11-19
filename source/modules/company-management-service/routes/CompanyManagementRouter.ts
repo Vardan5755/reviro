@@ -1,4 +1,7 @@
-import { authorize } from "@common/middleware/AuthorizeMiddlewate";
+import {
+    authenticateJwtToken,
+    authorize
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
@@ -6,9 +9,6 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     CompanyPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    JWT
-} from "../../authentication-management-service/authorization/verify/jwt/JWT";
 import {
     CompanyManagementController
 } from "../controllers/CompanyManagementController";
@@ -28,7 +28,7 @@ export class CompanyManagementRouter extends CustomRouter
     private static instance: CompanyManagementRouter;
 
     /**
-     * The controller instance for handling user-related requests.
+     * The controller instance for handling company-related requests.
      */
     private readonly controller: CompanyManagementController;
 
@@ -73,15 +73,15 @@ export class CompanyManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
             .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
             .post(authorize(CompanyPermissions.CREATE_COMPANY), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), JWT.authenticateJWT)
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
             .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchByIdHandler)
             .put(authorize(CompanyPermissions.UPDATE_COMPANY, CompanyPermissions.UPDATE_COMPANY_SELF), this.controller.updateHandler)
             .delete(authorize(CompanyPermissions.DELETE_COMPANY), this.controller.deleteHandler);

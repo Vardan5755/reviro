@@ -1,0 +1,136 @@
+import Config from "@config/system-config/Config";
+import { CustomError } from "@errors/CustomError";
+import { HttpError } from "@errors/HttpError";
+import { InstantiationError } from "@errors/InstantiationError";
+import {
+    IVerifiedRequest
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    AuthController
+} from "@modules/authentication-management-service/controllers/auth/AuthController";
+import { CustomRequest } from "@utils/http/CustomRequest";
+import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
+import pino from "pino";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Controller class for handling authentication-related operations.
+ * This class provides methods to create, delete, retrieve, and assign authentication.
+ */
+export class AuthControllerImpl implements AuthController
+{
+    /**
+     * The singleton instance of `AuthController`.
+     * @private
+     */
+    private static instance: AuthController;
+
+    /**
+     * Constructs a new AuthController instance.
+     *
+     * @param enforce - A function to enforce the Singleton pattern.
+     * @throws Error if instantiated directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use AuthControllerImpl.getInstance() instead of new.");
+        }
+    }
+
+    /**
+     * Returns the singleton instance of AuthController.
+     *
+     * @returns The singleton instance of AuthController.
+     */
+    public static getInstance(): AuthController
+    {
+        if (!AuthControllerImpl.instance)
+        {
+            AuthControllerImpl.instance = new AuthControllerImpl(Enforce);
+        }
+
+        return AuthControllerImpl.instance;
+    }
+
+    /**
+     * Handles retrieving the profile of the currently authenticated user.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        if (!req.service_data?.verified_user)
+        {
+            const errMessage: string = "User not found in request object";
+            logger.error(errMessage);
+
+            next(new HttpError(HttpError.NOT_FOUND, errMessage));
+        }
+
+        this.handleSuccessResponse(res, req.service_data.verified_user);
+    };
+
+    /**
+     * Handle fetching of the user's profile based on JWT authentication
+     * @param req - The request object.
+     * @param res - The response object.
+     */
+    public afterLoginHandler: (req: IVerifiedRequest, res: Response) => Promise<void> = async (req: IVerifiedRequest, res: Response) =>
+    {
+        try
+        {
+            res.redirect(process.env.FRONTEND_HOST || Config.getInstance().authConfig.frontend_url);
+        }
+        catch (error)
+        {
+            logger.error("Error redirecting to user profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
+    };
+
+    /**
+     * Handles the service response.
+     *
+     * @param res - The response object.
+     * @param outcome - The outcome of the service operation.
+     * @param status - The HTTP status code to set.
+     */
+    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    {
+        new ServiceResponse(res)
+            .setStatus(status)
+            .setOutcome(outcome)
+            .send();
+    };
+
+    /**
+     * Handles the failure service response.
+     *
+     * @param res - The response object.
+     * @param error - The error message to send.
+     * @param status - The HTTP status code to set.
+     */
+    private handleFailResponse(res: Response, error: CustomError, status: number = HttpStatuses.HTTP_STATUS_UNAUTHORIZED): void
+    {
+        new ServiceResponse(res, false)
+            .setStatus(status)
+            .setOutcome(error)
+            .send();
+    }
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

@@ -7,7 +7,6 @@ import {
     PermissionDefinitions,
     RoleDefinitions
 } from "@config/init/auth/AuthData";
-import { EmailManager } from "@config/messaging/email/EmailManager";
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -90,9 +89,8 @@ export class InitAuthManager extends ServiceManager
             ])
                 .then(async (): Promise<void> =>
                 {
-                    console.log("Permissions and roles synced successfully.");
                     // TODO: Add the html body for the email later
-                    await EmailManager.getInstance().emailService.sendEmail({});
+                    // await EmailManager.getInstance().emailService.sendEmail({});
                 })
                 .catch(async (error): Promise<void> =>
                 {
@@ -202,12 +200,21 @@ export class InitAuthManager extends ServiceManager
                 email: "superadmin@gmail.com"
             }, { transaction });
 
+            // TODO: this is just a test user, remove it later
+            const testSuperAdmin: User = await User.create({
+                password: "12345678",
+                first_name: "Ernest",
+                last_name: "Chakhoyan",
+                email: "ernest.chakhoyan@reviro.com"
+            }, { transaction });
+
             const role: Role = await Role.findOne({
                 where: { name: IRoleTypes.SuperAdmin },
                 transaction
             });
 
             await superAdmin.$set("roles", [role], { transaction });
+            await testSuperAdmin.$set("roles", [role], { transaction });
         }
         catch (error)
         {

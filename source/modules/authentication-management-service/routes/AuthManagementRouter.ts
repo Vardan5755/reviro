@@ -1,16 +1,15 @@
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { CustomRouter } from "@utils/router/CustomRouter";
-import { JWT } from "../authorization/verify/jwt/JWT";
 import {
-    AuthManagementController
-} from "../controllers/AuthManagementController";
+    AuthRouter
+} from "@modules/authentication-management-service/routes/auth/AuthRouter";
+import {
+    LocalRouter
+} from "@modules/authentication-management-service/routes/local/LocalRouter";
+import {
+    OAuthRouter
+} from "@modules/authentication-management-service/routes/oauth/OAuthRouter";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
-/**
- * Class representing the router for authentication-related endpoints.
- * Extends the `CustomRouter` to define specific routes.
- */
 export class AuthManagementRouter extends CustomRouter
 {
     /**
@@ -18,18 +17,12 @@ export class AuthManagementRouter extends CustomRouter
      * */
     private static instance: AuthManagementRouter;
 
-    /**
-     * The controller instance for handling user-related requests.
-     */
-    private readonly controller: AuthManagementController;
-
     /** Creates an instance of `AuthManagementRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {AuthManagementController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: AuthManagementController, enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -37,7 +30,6 @@ export class AuthManagementRouter extends CustomRouter
         }
 
         super();
-        this.controller = controller;
         this.initializeRoutes();
     }
 
@@ -50,7 +42,7 @@ export class AuthManagementRouter extends CustomRouter
     {
         if (!AuthManagementRouter.instance)
         {
-            AuthManagementRouter.instance = new AuthManagementRouter(AuthManagementController.getInstance(), Enforce);
+            AuthManagementRouter.instance = new AuthManagementRouter(Enforce);
         }
 
         return AuthManagementRouter.instance;
@@ -63,31 +55,32 @@ export class AuthManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/login")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(this.controller.localLoginAuthenticationHandler, this.controller.localLoginHandler);
+        /**
+         * Use the `AuthRouter` for handling `/` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/", AuthRouter.getInstance());
 
-        this.route("/logout")
-            .all(supportedHttpMethods(HttpMethods.POST), JWT.verifyJwtToken)
-            .post(this.controller.logoutHandler);
+        /**
+         * Use the `LocalRouter` for handling `/local` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/local", LocalRouter.getInstance());
 
-        this.route("/oauth")
-            .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.ssoLoginAuthenticationHandler);
-
-        this.route("/oauth/callback")
-            .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.ssoLoginAuthenticationHandler, this.controller.googleSSOCallbackHandler);
-
-        this.route("/user/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), JWT.verifyJwtToken)
-            .get(this.controller.userProfileHandler);
+        /**
+         * Use the `OAuthRouter` for handling `/oauth` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/oauth", OAuthRouter.getInstance());
     }
 }
 
-/**
- * Function to enforce the Singleton pattern.
- */
 function Enforce(): void
 {
 }

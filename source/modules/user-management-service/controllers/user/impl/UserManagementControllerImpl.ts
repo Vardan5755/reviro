@@ -1,4 +1,3 @@
-import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     UserManagementController
@@ -10,7 +9,6 @@ import {
 import {
     UserManagementService
 } from "@modules/user-management-service/services/user/UserManagementService";
-import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -160,41 +158,6 @@ export class UserManagementControllerImpl implements UserManagementController
         }
 
         this.handleSuccessResponse(res, user);
-    };
-
-    /**
-     * Handles retrieving the profile of the currently authenticated user.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public fetchProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
-    {
-        if (!req.service_data?.verified_user)
-        {
-            const user_id: string = req.authorize_data.verified_user_id;
-
-            if (!user_id)
-            {
-                next(new HttpError(HttpError.NOT_FOUND, "User ID not found in request."));
-
-                return;
-            }
-
-            try
-            {
-                req.service_data.verified_user = await this.service.fetchById({ id: user_id });
-            }
-            catch (error)
-            {
-                next(error);
-
-                return;
-            }
-        }
-
-        this.handleSuccessResponse(res, req.service_data.verified_user);
     };
 
     /**

@@ -1,4 +1,3 @@
-import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewerManagementController
@@ -12,7 +11,6 @@ import {
 import {
     ReviewerManagementService
 } from "@modules/user-management-service/services/reviewer/ReviewerManagementService";
-import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -162,41 +160,6 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
         }
 
         this.handleSuccessResponse(res, reviewer);
-    };
-
-    /**
-     * Handles retrieving the profile of the currently authenticated reviewer.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public fetchProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
-    {
-        if (!req.service_data?.verified_user)
-        {
-            const reviewer_id: string = req.authorize_data.verified_user_id;
-
-            if (!reviewer_id)
-            {
-                next(new HttpError(HttpError.NOT_FOUND, "Reviewer ID not found in request."));
-
-                return;
-            }
-
-            try
-            {
-                req.service_data.verified_user = await this.service.fetchById({ id: reviewer_id });
-            }
-            catch (error)
-            {
-                next(error);
-
-                return;
-            }
-        }
-
-        this.handleSuccessResponse(res, req.service_data.verified_user);
     };
 
     /**

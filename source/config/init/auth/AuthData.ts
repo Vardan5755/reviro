@@ -1,4 +1,5 @@
 import {
+    AuthPermissions,
     BillingPermissions,
     CompanyPermissions,
     CustomerPermissions,
@@ -27,7 +28,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(ShippingPermissions),
         ...Object.values(PaymentPermissions),
         ...Object.values(ReviewPermissions),
-        ...Object.values(NgoPermissions)
+        ...Object.values(NgoPermissions),
+        ...Object.values(AuthPermissions)
     ]
 };
 
@@ -90,6 +92,10 @@ export const PermissionDefinitions = {
     ReviewerPermissions: {
         tag: "reviewer",
         values: Object.values(ReviewerPermissions)
+    },
+    AuthPermissions: {
+        tag: "auth",
+        values: Object.values(AuthPermissions)
     }
 };
 
@@ -118,13 +124,19 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
             NgoPermissions.READ_NGO_SELF,
             PaymentPermissions.ADD_PAYMENT_METHOD,
             PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION,
-            PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION
+            PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION,
+            AuthPermissions.READ_AUTH_USER,
+            AuthPermissions.READ_AUTH_USER_SELF,
+            AuthPermissions.READ_AUTH_USER_STRICT
         ]
     },
     [IRoleTypes.Reviewer]: {
         permissions: [
             ReviewerPermissions.READ_REVIEWER_SELF,
-            ReviewerPermissions.UPDATE_REVIEWER_SELF
+            ReviewerPermissions.UPDATE_REVIEWER_SELF,
+            AuthPermissions.READ_AUTH_USER,
+            AuthPermissions.READ_AUTH_USER_SELF,
+            AuthPermissions.READ_AUTH_USER_STRICT
         ]
     }
 };

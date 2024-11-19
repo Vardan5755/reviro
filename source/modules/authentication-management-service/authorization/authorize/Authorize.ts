@@ -52,11 +52,11 @@ export class Authorize
      * @param anyPermissions - The permissions that the user can have.
      * @param allPermissions - The permissions that the user needs to have.
      */
-    private static checkPermissions = (user: LoggedInUser, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) =>
+    private static checkPermissions: (user: LoggedInUser, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) => IAuthorizedData = (user: LoggedInUser, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) =>
     {
         const authorizedFor: IAuthorizedData = {
-            granted_all: [] as string[],
-            granted_self: [] as string[],
+            granted_all: [],
+            granted_self: [],
             verified_user_id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
             username: user.email
         };

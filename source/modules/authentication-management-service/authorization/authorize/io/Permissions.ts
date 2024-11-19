@@ -163,3 +163,13 @@ export enum ReviewerPermissions
     READ_REVIEWER_STRICT = "read:reviewer:strict",
     IMPERSONATE_REVIEWER = "impersonate:reviewer"
 }
+
+/**
+ * The permissions for the auth.
+ */
+export enum AuthPermissions
+{
+    READ_AUTH_USER = "read:auth:user",
+    READ_AUTH_USER_SELF = "read:auth:user:self",
+    READ_AUTH_USER_STRICT = "read:auth:user:strict",
+}
