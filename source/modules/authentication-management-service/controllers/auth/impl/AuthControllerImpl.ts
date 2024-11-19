@@ -7,6 +7,9 @@ import {
 import {
     AuthController
 } from "@modules/authentication-management-service/controllers/auth/AuthController";
+import {
+    AuthConstants
+} from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -86,10 +89,7 @@ export class AuthControllerImpl implements AuthController
     {
         try
         {
-            new ServiceResponse(res)
-                .setStatus(HttpStatuses.HTTP_STATUS_OK)
-                .setOutcome(req.service_data)
-                .send();
+            res.redirect(AuthConstants.BACK);
         }
         catch (error)
         {

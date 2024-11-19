@@ -6,6 +6,9 @@ import {
     IVerifiedRequest
 } from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 import {
+    IAuthJwtData
+} from "@modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
+import {
     JWT
 } from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
@@ -104,7 +107,13 @@ export class LocalControllerImpl implements LocalController
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
-            res.redirect(AuthConstants.USER_PROTECTED_ROUTE);
+
+            const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
+
+            new ServiceResponse(res)
+                .setStatus(HttpStatuses.HTTP_STATUS_OK)
+                .setOutcome(authJwtData.user)
+                .send();
         }
         catch (error)
         {
