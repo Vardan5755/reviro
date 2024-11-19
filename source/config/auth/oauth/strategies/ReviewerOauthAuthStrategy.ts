@@ -21,7 +21,7 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Strategy for authenticating reviewers using Google authentication.
  */
-export class ReviewerGoogleAuthStrategy implements AuthStrategy
+export class ReviewerOauthAuthStrategy implements AuthStrategy
 {
     /**
      * Reviewer strategy name.
@@ -33,7 +33,7 @@ export class ReviewerGoogleAuthStrategy implements AuthStrategy
      * The singleton instance of `ReviewerAuthStrategy`.
      * @private
      */
-    private static instance: ReviewerGoogleAuthStrategy;
+    private static instance: ReviewerOauthAuthStrategy;
 
     /**
      * The ReviewerManagementService instance.
@@ -55,14 +55,14 @@ export class ReviewerGoogleAuthStrategy implements AuthStrategy
         this.service = ReviewerManagementServiceImpl.getInstance();
     }
 
-    public static getInstance(): ReviewerGoogleAuthStrategy
+    public static getInstance(): ReviewerOauthAuthStrategy
     {
-        if (!ReviewerGoogleAuthStrategy.instance)
+        if (!ReviewerOauthAuthStrategy.instance)
         {
-            ReviewerGoogleAuthStrategy.instance = new ReviewerGoogleAuthStrategy(Enforce);
+            ReviewerOauthAuthStrategy.instance = new ReviewerOauthAuthStrategy(Enforce);
         }
 
-        return ReviewerGoogleAuthStrategy.instance;
+        return ReviewerOauthAuthStrategy.instance;
     }
 
     /**
@@ -129,7 +129,7 @@ export class ReviewerGoogleAuthStrategy implements AuthStrategy
      */
     public getStrategyName(): string
     {
-        return ReviewerGoogleAuthStrategy.REVIEWER_STRATEGY;
+        return ReviewerOauthAuthStrategy.REVIEWER_STRATEGY;
     }
 }
 

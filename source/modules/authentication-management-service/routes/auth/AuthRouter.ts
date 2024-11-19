@@ -1,5 +1,4 @@
 import {
-    authenticateJwtToken,
     authorize,
     verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
@@ -78,7 +77,7 @@ export class AuthRouter extends CustomRouter
             .get(AuthControllerImpl.getInstance().afterLoginHandler);
 
         this.route("/profile")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(AuthPermissions.READ_AUTH_USER, AuthPermissions.READ_AUTH_USER_SELF, AuthPermissions.READ_AUTH_USER_STRICT), this.controller.fetchProfileHandler);
     }
 }

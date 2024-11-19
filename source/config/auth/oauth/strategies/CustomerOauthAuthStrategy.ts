@@ -21,7 +21,7 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Strategy for authenticating customers using Google authentication.
  */
-export class CustomerGoogleAuthStrategy implements AuthStrategy
+export class CustomerOauthAuthStrategy implements AuthStrategy
 {
     /**
      * Login as Customer strategy name.
@@ -33,7 +33,7 @@ export class CustomerGoogleAuthStrategy implements AuthStrategy
      * The singleton instance of `UserAuthStrategy`.
      * @private
      */
-    private static instance: CustomerGoogleAuthStrategy;
+    private static instance: CustomerOauthAuthStrategy;
 
     /**
      * The CustomerManagementService instance.
@@ -60,14 +60,14 @@ export class CustomerGoogleAuthStrategy implements AuthStrategy
      *
      * @returns The singleton instance of CustomerAuthStrategy.
      */
-    public static getInstance(): CustomerGoogleAuthStrategy
+    public static getInstance(): CustomerOauthAuthStrategy
     {
-        if (!CustomerGoogleAuthStrategy.instance)
+        if (!CustomerOauthAuthStrategy.instance)
         {
-            CustomerGoogleAuthStrategy.instance = new CustomerGoogleAuthStrategy(Enforce);
+            CustomerOauthAuthStrategy.instance = new CustomerOauthAuthStrategy(Enforce);
         }
 
-        return CustomerGoogleAuthStrategy.instance;
+        return CustomerOauthAuthStrategy.instance;
     }
 
     /**
@@ -130,7 +130,7 @@ export class CustomerGoogleAuthStrategy implements AuthStrategy
      */
     public getStrategyName(): string
     {
-        return CustomerGoogleAuthStrategy.CUSTOMER_STRATEGY;
+        return CustomerOauthAuthStrategy.CUSTOMER_STRATEGY;
     }
 }
 

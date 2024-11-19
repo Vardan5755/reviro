@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -73,21 +73,21 @@ export class ReviewManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(ReviewPermissions.CREATE_REVIEW), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
             .get(authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT, ReviewPermissions.READ_REVIEW_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ReviewPermissions.UPDATE_REVIEW, ReviewPermissions.UPDATE_REVIEW_SELF), this.controller.updateHandler)
             .delete(authorize(ReviewPermissions.DELETE_REVIEW), this.controller.deleteHandler);
 
         this.route("/places/sync")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(ReviewPermissions.SYNC_REVIEWS), this.controller.syncPlaceDetailsHandler);
     }
 }

@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -73,15 +73,15 @@ export class ReviewerManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(ReviewerPermissions.READ_REVIEWER, ReviewerPermissions.READ_REVIEWER_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(ReviewerPermissions.CREATE_REVIEWER), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
             .get(authorize(ReviewerPermissions.READ_REVIEWER, ReviewerPermissions.READ_REVIEWER_STRICT, ReviewerPermissions.READ_REVIEWER_SELF), this.controller.fetchByIdHandler)
             .put(authorize(ReviewerPermissions.UPDATE_REVIEWER, ReviewerPermissions.UPDATE_REVIEWER_SELF), this.controller.updateHandler)
             .delete(authorize(ReviewerPermissions.DELETE_REVIEWER), this.controller.deleteHandler);

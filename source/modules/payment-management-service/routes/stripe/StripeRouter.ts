@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -74,7 +74,7 @@ export class StripeRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(PaymentPermissions.CREATE_STRIPE_CUSTOMER), this.controller.createStripeCustomer);
 
         this.route("/subscribe")
@@ -86,11 +86,11 @@ export class StripeRouter extends CustomRouter
             .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
 
         this.route("/charge")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(PaymentPermissions.CHARGE_STRIPE_CUSTOMER), this.controller.chargeCustomer);
 
         this.route("/payment-method")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethod);
 
         // TODO review later to add middleware for raw.body;
@@ -99,7 +99,7 @@ export class StripeRouter extends CustomRouter
             .post(this.controller.handleWebhook);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
     }
 }

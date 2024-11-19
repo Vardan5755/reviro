@@ -76,7 +76,10 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 
         if (!user)
         {
-            next(new ServerError(ServerError.INTERNAL, "Error while checking permissions: Cannot get user permissions."));
+            const errMessage: string = "Error while checking permissions: Cannot get user permissions.";
+
+            logger.error(errMessage);
+            next(new ServerError(ServerError.INTERNAL, errMessage));
 
             return;
         }
@@ -100,40 +103,9 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 }
 
 /**
- * Middleware to verify JWT token and protect routes
- *
- * @param ignoreExpire - Ignore expiration
- */
-export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, res: Response, next: NextFunction) => void
-{
-    return (req: Request, _res: Response, next: NextFunction): void =>
-    {
-        const authHeader: string = req.cookies?.access_token || req.headers.authorization;
-
-        if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
-        {
-            throw new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed");
-        }
-
-        const token: string = authHeader.split(AuthConstants.EMPTY_SPACE)[1];
-
-        try
-        {
-            JWT.verify(token, ignoreExpire);
-            next();
-        }
-        catch (error)
-        {
-            logger.error("Error verifying JWT token:", error.message);
-            next(error);
-        }
-    };
-}
-
-/**
  * Middleware to authenticate JWT token and protect routes
  */
-export function authenticateJwtToken(): (req: Request, res: Response, next: NextFunction) => void
+export function verifyJwtToken(): (req: Request, res: Response, next: NextFunction) => void
 {
     return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
     {
@@ -148,7 +120,7 @@ export function authenticateJwtToken(): (req: Request, res: Response, next: Next
 
         try
         {
-            const autData: IAuthJwtData = await JWT.authenticateJWT(token);
+            const autData: IAuthJwtData = await JWT.verifyJwt(token);
 
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};

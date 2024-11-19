@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -73,15 +73,15 @@ export class LocationManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(LocationPermissions.CREATE_LOCATION), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
             .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchByIdHandler)
             .put(authorize(LocationPermissions.UPDATE_LOCATION, LocationPermissions.UPDATE_LOCATION_SELF), this.controller.updateHandler)
             .delete(authorize(LocationPermissions.DELETE_LOCATION), this.controller.deleteHandler);

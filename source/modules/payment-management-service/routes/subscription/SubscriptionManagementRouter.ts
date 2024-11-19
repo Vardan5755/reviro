@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -73,11 +73,11 @@ export class SubscriptionManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(SubscriptionsPermissions.CREATE_SUBSCRIPTION), this.controller.createHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
             .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT), this.controller.fetchByIdHandler)
             .put(authorize(SubscriptionsPermissions.UPDATE_SUBSCRIPTION, SubscriptionsPermissions.UPDATE_SUBSCRIPTION_SELF), this.controller.updateHandler)
             .delete(authorize(SubscriptionsPermissions.DELETE_SUBSCRIPTION), this.controller.deleteHandler);

@@ -7,14 +7,14 @@ import {
     UserLocalStrategy
 } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    CustomerGoogleAuthStrategy
-} from "@config/auth/sso/strategies/CustomerGoogleAuthStrategy";
+    CustomerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
 import {
-    ReviewerGoogleAuthStrategy
-} from "@config/auth/sso/strategies/ReviewerGoogleAuthStrategy";
+    ReviewerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
 import {
-    UserGoogleAuthStrategy
-} from "@config/auth/sso/strategies/UserGoogleAuthStrategy";
+    UserOauthStrategy
+} from "@config/auth/oauth/strategies/UserOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     AuthConstants
@@ -65,16 +65,16 @@ export class AuthConfig
                 new Map<string, AuthStrategy>([
                     [
                         LoginTypes.USER_LOGIN,
-                        UserGoogleAuthStrategy.getInstance()
+                        UserOauthStrategy.getInstance()
                     ],
                     [
 
                         LoginTypes.CUSTOMER_LOGIN,
-                        CustomerGoogleAuthStrategy.getInstance()
+                        CustomerOauthAuthStrategy.getInstance()
                     ],
                     [
                         LoginTypes.REVIEWER_LOGIN,
-                        ReviewerGoogleAuthStrategy.getInstance()
+                        ReviewerOauthAuthStrategy.getInstance()
                     ]
                 ])
             ],

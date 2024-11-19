@@ -9,14 +9,14 @@ import {
     UserLocalStrategy
 } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    CustomerGoogleAuthStrategy
-} from "@config/auth/sso/strategies/CustomerGoogleAuthStrategy";
+    CustomerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
 import {
-    ReviewerGoogleAuthStrategy
-} from "@config/auth/sso/strategies/ReviewerGoogleAuthStrategy";
+    ReviewerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
 import {
-    UserGoogleAuthStrategy
-} from "@config/auth/sso/strategies/UserGoogleAuthStrategy";
+    UserOauthStrategy
+} from "@config/auth/oauth/strategies/UserOauthStrategy";
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
@@ -81,9 +81,9 @@ export class LoginManager extends ServiceManager
         }
 
         this.authStrategies = [
-            UserGoogleAuthStrategy.getInstance(),
-            CustomerGoogleAuthStrategy.getInstance(),
-            ReviewerGoogleAuthStrategy.getInstance(),
+            UserOauthStrategy.getInstance(),
+            CustomerOauthAuthStrategy.getInstance(),
+            ReviewerOauthAuthStrategy.getInstance(),
             UserLocalStrategy.getInstance(),
             CustomerLocalStrategy.getInstance()
         ];

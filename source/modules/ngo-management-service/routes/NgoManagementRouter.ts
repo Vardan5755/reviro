@@ -1,6 +1,6 @@
 import {
-    authenticateJwtToken,
-    authorize
+    authorize,
+    verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -73,23 +73,23 @@ export class NgoManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchAllHandler);
 
         this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(NgoPermissions.CREATE_NGO), this.controller.createHandler);
 
         this.route("/company/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByCompanyIdHandler);
 
         this.route("/location/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByLocationIdHandler);
 
         this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), authenticateJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
             .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchByIdHandler)
             .put(authorize(NgoPermissions.UPDATE_NGO, NgoPermissions.UPDATE_NGO_SELF), this.controller.updateHandler)
             .delete(authorize(NgoPermissions.DELETE_NGO), this.controller.deleteHandler);

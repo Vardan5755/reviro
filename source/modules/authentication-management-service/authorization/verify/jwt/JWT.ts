@@ -57,7 +57,7 @@ export class JWT
      *
      * @param token - JWT token to authenticate
      */
-    public static authenticateJWT: (token: string) => Promise<IAuthJwtData> = async (token: string): Promise<IAuthJwtData> =>
+    public static verifyJwt: (token: string) => Promise<IAuthJwtData> = async (token: string): Promise<IAuthJwtData> =>
     {
         try
         {
