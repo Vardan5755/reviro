@@ -136,7 +136,7 @@ export class ReviewerDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
-        password: joi.string().max(255),
+        password: joi.string().max(255).allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
         profile_picture: joi.string().max(255).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),

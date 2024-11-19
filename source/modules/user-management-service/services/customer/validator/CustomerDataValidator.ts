@@ -160,7 +160,7 @@ export class CustomerDataValidator
         google_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
-        password: joi.string().max(255),
+        password: joi.string().max(255).allow(null).allow(""),
         email: joi.string().email().required(),
         gender: joi.string().max(255).required(),
         landline_number: joi.number().required(),

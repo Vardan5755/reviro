@@ -5,6 +5,9 @@ import {
     IRole
 } from "@modules/authentication-management-service/authorization/authorize/io/IRole";
 import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
+import {
     IBilling
 } from "@modules/payment-management-service/services/io/IBilling";
 import {
@@ -30,6 +33,7 @@ export interface ICustomer
     responsible_sales_agent: string;
     business_goals: string[];
     lead_id: string;
+    companies?: ICompany[];
     groups?: IGroup[];
     roles?: IRole[];
     created_at?: number;
