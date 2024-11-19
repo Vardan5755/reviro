@@ -7,6 +7,11 @@ import { ServerError } from "@errors/ServerError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    IAuthJwtData,
+    JWT_ERRORS,
+    JWTError
+} from "@modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
+import {
     JwtConstants
 } from "@modules/authentication-management-service/authorization/verify/jwt/io/JwtConstants";
 import {
@@ -23,11 +28,6 @@ import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
-import {
-    IAuthJwtData,
-    JWT_ERRORS,
-    JWTError
-} from "source/modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
 import { LoggedInUser } from "../../authorize/io/IVerifiedRequest";
 import { IServiceConfig } from "./io/IConfig";
 import { JwtValidator } from "./validator/JwtValidator";

@@ -3,6 +3,12 @@ import { CustomError } from "@errors/CustomError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    IVerifiedRequest
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    JWT
+} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
+import {
     AuthConfig
 } from "@modules/authentication-management-service/controllers/io/AuthConfig";
 import {
@@ -11,20 +17,14 @@ import {
 import {
     LocalController
 } from "@modules/authentication-management-service/controllers/local/LocalController";
+import {
+    LoginDataValidator
+} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import passport from "passport";
-import {
-    IVerifiedRequest
-} from "source/modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    JWT
-} from "source/modules/authentication-management-service/authorization/verify/jwt/JWT";
-import {
-    LoginDataValidator
-} from "source/modules/authentication-management-service/controllers/validator/LoginDataValidator";
 
 /**
  * Controller class for handling authentication-related operations.
