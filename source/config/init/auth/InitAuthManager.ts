@@ -200,12 +200,19 @@ export class InitAuthManager extends ServiceManager
                 email: "superadmin@gmail.com"
             }, { transaction });
 
-            // TODO: this is just a test user, remove it later
+            // TODO: this are just a test users, remove them later
             const testSuperAdmin: User = await User.create({
                 password: "12345678",
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 email: "ernest.chakhoyan@reviro.com"
+            }, { transaction });
+
+            const testSuperAdmin2: User = await User.create({
+                password: "12345678",
+                first_name: "Test",
+                last_name: "User",
+                email: "test@reviro.com"
             }, { transaction });
 
             const role: Role = await Role.findOne({
@@ -215,6 +222,7 @@ export class InitAuthManager extends ServiceManager
 
             await superAdmin.$set("roles", [role], { transaction });
             await testSuperAdmin.$set("roles", [role], { transaction });
+            await testSuperAdmin2.$set("roles", [role], { transaction });
         }
         catch (error)
         {
