@@ -88,8 +88,37 @@ export class UserDataValidator
         profile_picture: joi.string().max(255),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
-        groups: joi.array().items(joi.object().max(255)),
-        roles: joi.array().items(joi.object().max(255)),
+        roles: joi.array().items(
+            joi.object({
+                role_id: joi.string(),
+                name: joi.string(),
+                permissions: joi.array().items(
+                    joi.object({
+                        permission_id: joi.string(),
+                        name: joi.string(),
+                        tag: joi.string()
+                    })
+                )
+            })
+        ),
+        groups: joi.array().items(
+            joi.object({
+                group_id: joi.string(),
+                name: joi.string(),
+                roles: joi.array().items(
+                    joi.object({
+                        role_id: joi.string(),
+                        name: joi.string(),
+                        permissions: joi.array().items(
+                            joi.object({
+                                permission_id: joi.string(),
+                                name: joi.string(),
+                                tag: joi.string()
+                            })
+                        )
+                    })
+                )
+            })),
         permissions: joi.array().items(joi.object().max(255)),
         created_at: joi.number().required(),
         updated_at: joi.number().required()

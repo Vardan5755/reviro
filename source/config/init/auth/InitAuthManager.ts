@@ -88,6 +88,7 @@ export class InitAuthManager extends ServiceManager
             ])
                 .then(async (): Promise<void> =>
                 {
+                    logger.info("Successfully synced permissions and roles");
                     // TODO: Add the html body for the email later
                     // await EmailManager.getInstance().emailService.sendEmail({});
                 })
@@ -194,14 +195,14 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
-                email: "ernest.chakhoyan@reviro.com"
+                email: "ernest.chakhoyan@reviro.co"
             }, { transaction });
 
             const testSuperAdmin2: User = await User.create({
                 password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
                 first_name: "Test",
                 last_name: "User",
-                email: "test@reviro.com"
+                email: "test@reviro.co"
             }, { transaction });
 
             const role: Role = await Role.findOne({

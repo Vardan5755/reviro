@@ -56,12 +56,13 @@ export class JWT
      * Middleware to authenticate JWT token
      *
      * @param token - JWT token to authenticate
+     * @param ignoreExpire - Ignore expiration
      */
-    public static verifyJwt: (token: string) => Promise<IAuthJwtData> = async (token: string): Promise<IAuthJwtData> =>
+    public static verifyJwt: (token: string, ignoreExpire: boolean) => Promise<IAuthJwtData> = async (token: string, ignoreExpire: boolean): Promise<IAuthJwtData> =>
     {
         try
         {
-            const payload: JwtPayload = this.verify(token);
+            const payload: JwtPayload = this.verify(token, ignoreExpire);
 
             const user: LoggedInUser = await this.services[payload.login_type].instance.fetchById({ id: payload.sub }, {
                 include: [

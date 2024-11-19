@@ -170,30 +170,30 @@ export class CustomerDataValidator
         lead_id: joi.string().max(255).required(),
         roles: joi.array().items(
             joi.object({
-                role_id: joi.string().required(),
-                name: joi.string().required(),
+                role_id: joi.string(),
+                name: joi.string(),
                 permissions: joi.array().items(
                     joi.object({
-                        permission_id: joi.string().required(),
-                        name: joi.string().required(),
-                        tag: joi.string().required()
+                        permission_id: joi.string(),
+                        name: joi.string(),
+                        tag: joi.string()
                     })
                 )
             })
         ),
         groups: joi.array().items(
             joi.object({
-                group_id: joi.string().required(),
-                name: joi.string().required(),
+                group_id: joi.string(),
+                name: joi.string(),
                 roles: joi.array().items(
                     joi.object({
-                        role_id: joi.string().required(),
-                        name: joi.string().required(),
+                        role_id: joi.string(),
+                        name: joi.string(),
                         permissions: joi.array().items(
                             joi.object({
-                                permission_id: joi.string().required(),
-                                name: joi.string().required(),
-                                tag: joi.string().required()
+                                permission_id: joi.string(),
+                                name: joi.string(),
+                                tag: joi.string()
                             })
                         )
                     })

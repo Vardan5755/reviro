@@ -86,10 +86,9 @@ export class UserLocalStrategy implements AuthStrategy
         return new LocalStrategy({
             usernameField: AuthConstants.EMAIL,
             passReqToCallback: true
-        }, async (req, email: string, password: string, done): Promise<void> =>
+        }, async (_req, email: string, password: string, done): Promise<void> =>
         {
             const validation: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody({
-                ...req.body,
                 email,
                 password
             });
@@ -107,7 +106,7 @@ export class UserLocalStrategy implements AuthStrategy
                         return done(null, false, { message: "Incorrect email or password" });
                     }
 
-                    bcrypt.compare(validation.value.password, user.password, (err: Error, res: boolean) =>
+                    bcrypt.compare(validation.value.password, user.password, (err: Error, res: boolean): void =>
                     {
                         if (err)
                         {

@@ -105,22 +105,23 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 /**
  * Middleware to authenticate JWT token and protect routes
  */
-export function verifyJwtToken(): (req: Request, res: Response, next: NextFunction) => void
+export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, res: Response, next: NextFunction) => void
 {
     return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
     {
+        logger.info("token  ------>  ", req.cookies?.access_token || req.headers.authorization);
         const authHeader: string = req.cookies?.access_token || req.headers.authorization;
 
         if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
         {
-            throw new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed");
+            next(new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
         }
 
         const token: string = authHeader.split(AuthConstants.EMPTY_SPACE)[1];
 
         try
         {
-            const autData: IAuthJwtData = await JWT.verifyJwt(token);
+            const autData: IAuthJwtData = await JWT.verifyJwt(token, ignoreExpire);
 
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};
