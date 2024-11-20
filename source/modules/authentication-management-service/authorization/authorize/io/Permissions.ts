@@ -86,7 +86,9 @@ export enum PaymentPermissions
     CANCEL_STRIPE_SUBSCRIPTION = "cancel:stripe:subscription",
     ADD_PAYMENT_METHOD = "add:payment:method",
     READ_STRIPE_CUSTOMER = "read:stripe:customer",
-    READ_STRIPE_CUSTOMER_SELF = "read:stripe:customer:self"
+    READ_STRIPE_CUSTOMER_SELF = "read:stripe:customer:self",
+    READ_STRIPE_PRICE = "read:stripe:price",
+    READ_STRIPE_PRICE_SELF = "read:stripe:price:self",
 }
 
 /**

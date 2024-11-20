@@ -20,7 +20,9 @@ import { Stripe } from "stripe";
 import Customer from "../../../../../config/db/models/Customer";
 import {
     ICreateSubscription,
+    IPrice,
     IStripeEntity,
+    LicenceBillingCycleMap,
     StripeEntityValidationTypes
 } from "../../io/IStripe";
 import { ISubscription } from "../../io/ISubscription";
@@ -130,7 +132,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error: ${error.message}`);
         }
 
-        return this.validateOutput(customer);
+        return <IStripeEntity> this.validate(customer);
     }
 
     /**
@@ -174,7 +176,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
                     stripe_subscription_id: subscribe.id
                 });
 
-                return this.validateOutput(subscribe, StripeEntityValidationTypes.SUBSCRIPTION);
+                return <IStripeEntity> this.validate(subscribe, StripeEntityValidationTypes.SUBSCRIPTION);
             });
         }
         catch (error)
@@ -213,7 +215,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create stripe product:  ${error.message}`);
         }
 
-        return this.validateOutput(product, StripeEntityValidationTypes.PRODUCT);
+        return <IStripeEntity> this.validate(product, StripeEntityValidationTypes.PRODUCT);
     }
 
     /**
@@ -241,7 +243,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
         {
             const invoices: IStripeEntity[] = await Promise.all(companies.map((company: ICompany) => this.createInvoice(company)));
 
-            return this.validateOutput(invoices[0], StripeEntityValidationTypes.CHARGE);
+            return <IStripeEntity> this.validate(invoices[0], StripeEntityValidationTypes.CHARGE);
         }
         catch (error)
         {
@@ -278,7 +280,38 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get stripe customer:  ${error.message}`);
         }
 
-        return this.validateOutput(customer);
+        return <IStripeEntity> this.validate(customer);
+    }
+
+    /**
+     * Get Prices from Stripe and filter based on licence billing cycle.
+     *
+     * @param body - The request body containing licence billing cycle.
+     * @returns The get prices.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if get prices fails.
+     */
+    public async getPrices(body: {}): Promise<IStripeEntity[]>
+    {
+        const validation: ValidationResult = PaymentDataValidator.validateGetPricesRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let prices: IPrice[];
+
+        try
+        {
+            prices = await this.listAllPrices();
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe prices:  ${error.message}`);
+        }
+
+        return this.filterPrices(prices, validation.value.licence_billing_cycle);
     }
 
     /**
@@ -319,7 +352,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create payment method:  ${error.message}`);
         }
 
-        return this.validateOutput(paymentMethod);
+        return <IStripeEntity> this.validate(paymentMethod);
     }
 
     /**
@@ -354,7 +387,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to cancel stripe subscription:  ${error.message}`);
         }
 
-        return this.validateOutput(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
+        return <IStripeEntity> this.validate(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
     }
 
     /**
@@ -435,7 +468,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create invoice ${company.stripe_id}:  ${error.message}`);
         }
 
-        return this.validateOutput(invoice, StripeEntityValidationTypes.CHARGE);
+        return <IStripeEntity> this.validate(invoice, StripeEntityValidationTypes.CHARGE);
     }
 
     /**
@@ -465,12 +498,86 @@ export class StripeManagementServiceImpl implements StripeManagementService
                 }))
             });
 
-            return this.validateOutput(subscriptionSchedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
+            return <IStripeEntity> this.validate(subscriptionSchedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
         }
+    }
+
+    /**
+     * List all prices.
+     *
+     * @returns The list of all prices.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if price list fails.
+     */
+    private async listAllPrices(): Promise<IPrice[]>
+    {
+        let prices: Stripe.Price[] = [];
+        let hasMore: boolean = true;
+        let startingAfter = null;
+
+        while (hasMore)
+        {
+            const request_params: Stripe.PriceListParams = {
+                limit: 100,
+                expand: ["data.recurring"]
+            };
+
+            if (startingAfter)
+            {
+                request_params.starting_after = startingAfter;
+            }
+
+            const response: Stripe.ApiList<Stripe.Price> = await this.stripeManager.stripeClient.prices.list(request_params);
+
+            prices = prices.concat(response.data);
+            hasMore = response.has_more;
+
+            if (response.data.length > 0)
+            {
+                startingAfter = response.data[response.data.length - 1].id;
+            }
+        }
+
+        return this.validate(prices, StripeEntityValidationTypes.PRICES) as IPrice[];
+    }
+
+    /**
+     * Filter prices.
+     *
+     * @param prices - The request body containing prices.
+     * @param licenceBillingCycle - The request body containing licence billing cycle.
+     * @returns The filtered prices.
+     * @throws ServerError if price filter fails.
+     */
+    private filterPrices(prices: IPrice[], licenceBillingCycle: string): IPrice[]
+    {
+        const intervalCount: number = LicenceBillingCycleMap[licenceBillingCycle];
+
+        if (!intervalCount)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Invalid billing cycle: ${licenceBillingCycle}`);
+        }
+
+        const filteredPrices: IPrice[] = prices.filter((price: IPrice): boolean =>
+        {
+            const { recurring } = price;
+
+            if (!recurring)
+            {
+                return false;
+            }
+
+            const { interval, interval_count = 1 } = recurring;
+            const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
+
+            return totalMonths === intervalCount;
+        });
+
+        return this.validate(filteredPrices, StripeEntityValidationTypes.PRICES) as IPrice[];
     }
 
     /**
@@ -481,14 +588,16 @@ export class StripeManagementServiceImpl implements StripeManagementService
      * @returns {Promise<>} - A promise that resolves to the validated model.
      * @throws {ValidationError} If output validation fails or an invalid key is provided.
      */
-    public validateOutput(model: {}, key: string = StripeEntityValidationTypes.CUSTOMER): IStripeEntity
+    public validate(model: {} | {}[], key: string = StripeEntityValidationTypes.CUSTOMER): IStripeEntity | IStripeEntity[]
     {
         const validationMethods: Record<StripeEntityValidationTypes, (data: {}) => ValidationResult> = {
             [StripeEntityValidationTypes.CUSTOMER]: PaymentDataValidator.customerOutputValidate,
             [StripeEntityValidationTypes.SUBSCRIPTION]: PaymentDataValidator.subscriptionOutputValidate,
             [StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE]: PaymentDataValidator.subscriptionScheduleOutputValidate,
             [StripeEntityValidationTypes.CHARGE]: PaymentDataValidator.chargeCustomerOutputValidate,
-            [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate
+            [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate,
+            [StripeEntityValidationTypes.PRICE]: PaymentDataValidator.priceOutputValidate,
+            [StripeEntityValidationTypes.PRICES]: PaymentDataValidator.priceListOutputValidate
         };
 
         const validation: ValidationResult = validationMethods[key](model);

@@ -30,11 +30,44 @@ export interface ICreateSubscription
     subscription: ISubscription;
 }
 
+export interface IPrice extends IStripeEntity
+{
+    product: string;
+    recurring: IRecurring;
+}
+
+export interface IRecurring
+{
+    interval: StripeInterval;
+    interval_count: number;
+}
+
+export type StripeInterval = "day" | "week" | "month" | "year";
+
+export enum LicenceBillingCycle
+{
+    MONTHLY = "monthly",
+    QUARTERLY = "quarterly",
+    SEMI_ANNUALLY = "semi-annually",
+    ANNUALLY = "annually",
+    BI_ANNUALLY = "bi-annually"
+}
+
+export const LicenceBillingCycleMap: Record<LicenceBillingCycle, number> = {
+    [LicenceBillingCycle.MONTHLY]: 1,
+    [LicenceBillingCycle.QUARTERLY]: 3,
+    [LicenceBillingCycle.SEMI_ANNUALLY]: 6,
+    [LicenceBillingCycle.ANNUALLY]: 12,
+    [LicenceBillingCycle.BI_ANNUALLY]: 24
+};
+
 export enum StripeEntityValidationTypes
 {
     CUSTOMER = "CUSTOMER",
     SUBSCRIPTION = "SUBSCRIPTION",
+    SUBSCRIPTION_SCHEDULE = "SUBSCRIPTION_SCHEDULE",
     CHARGE = "CHARGE",
     PRODUCT = "PRODUCT",
-    SUBSCRIPTION_SCHEDULE = "SUBSCRIPTION_SCHEDULE",
+    PRICE = "PRICE",
+    PRICES = "PRICES"
 }

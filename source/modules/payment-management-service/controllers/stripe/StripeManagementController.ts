@@ -15,6 +15,8 @@ export interface StripeManagementController
 
     getStripeCustomer(req: Request, res: Response, next: NextFunction): Promise<void>;
 
+    getPrices(req: Request, res: Response, next: NextFunction): Promise<void>;
+
     addPaymentMethod(req: Request, res: Response, next: NextFunction): Promise<void>;
 
     handleWebhook(req: Request, res: Response, next: NextFunction): Promise<void>;
