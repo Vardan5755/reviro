@@ -114,6 +114,8 @@ export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, re
         if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
         {
             next(new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
+
+            return;
         }
 
         const token: string = authHeader.split(AuthConstants.EMPTY_SPACE)[1];
