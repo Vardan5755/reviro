@@ -111,7 +111,6 @@ export class LocalLoginControllerImpl implements LocalLoginController
             // secure: process.env.NODE_ENV === "production",
             //                 sameSite: "none"
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, {
-                path: "/",
                 expires: new Date(expiryDate),
                 secure: false
             });
