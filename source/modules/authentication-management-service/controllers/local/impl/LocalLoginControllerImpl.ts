@@ -119,7 +119,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
             new ServiceResponse(res)
                 .setStatus(HttpStatuses.HTTP_STATUS_OK)
-                .setOutcome({ ...authJwtData.user, jwt })
+                .setOutcome({ ...authJwtData.user, access_token: jwt })
                 .send();
         }
         catch (error)
