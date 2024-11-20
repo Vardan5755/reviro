@@ -98,9 +98,13 @@ export class StripeRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.POST), express.raw({ type: "application/json" }))
             .post(this.controller.handleWebhook);
 
-        this.route("/:id")
+        this.route("/customer/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
+
+        this.route("/prices")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPrices);
     }
 }
 

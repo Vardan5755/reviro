@@ -61,6 +61,24 @@ module.exports = {
                 lead_id: "lead_id_3",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                customer_id: uuidv4(),
+                first_name: "Ernest",
+                last_name: "Chakhoyan",
+                email: "ernest.chakhoyan@reviro.co",
+                password: await bcrypt.hash("password1234", 10),
+                must_change_password: false,
+                is_active: true,
+                profile_picture: null,
+                gender: "Mr",
+                landline_number: 123457,
+                source_of_client: "source_of_client_4",
+                responsible_sales_agent: "responsible_sales_agent_4",
+                business_goals: ["business_goals_4"],
+                lead_id: "lead_id_4",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

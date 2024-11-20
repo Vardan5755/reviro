@@ -201,7 +201,7 @@ export class StripeManagementControllerImpl implements StripeManagementControlle
     };
 
     /**
-     * get Stripe customer.
+     * Get Stripe customer.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -230,6 +230,32 @@ export class StripeManagementControllerImpl implements StripeManagementControlle
         }
 
         this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * get Stripe prices based on query params.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public getPrices: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let prices: IStripeEntity[];
+
+        try
+        {
+            prices = await this.service.getPrices(req.query);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe prices with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, prices, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

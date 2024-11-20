@@ -1,5 +1,5 @@
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ObjectSchema, ValidationResult } from "joi";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { PaymentMethods } from "../../io/PaymentMethods";
 
 /**
@@ -62,6 +62,12 @@ export class PaymentDataValidator
     private static getStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required()
     });
+    /**
+     * Schema for validating the request body of getting prices.
+     */
+    private static getStripePricesRequestBodySchema: ObjectSchema = joi.object().keys({
+        licence_billing_cycle: joi.string().required()
+    });
 
     /**
      * Schema for validating the request body of creating a payment method.
@@ -91,7 +97,7 @@ export class PaymentDataValidator
     });
 
     /**
-     * Schema for validating the output of a createion customer.
+     * Schema for validating the output of a customer.
      */
     private static customerOutputSchema: ObjectSchema = joi.object().keys({
         id: joi.string(),
@@ -102,13 +108,43 @@ export class PaymentDataValidator
     });
 
     /**
-     * Schema for validating the output of a createion product.
+     * Schema for validating the output of a product.
      */
     private static productOutputSchema: ObjectSchema = joi.object().keys({
         id: joi.string(),
         object: joi.string(),
         created: joi.number()
     });
+
+    /**
+     * Schema for validating the output of a price.
+     */
+    private static priceOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required(),
+        object: joi.string().required(),
+        active: joi.boolean().required(),
+        type: joi.string().valid("one_time", "recurring").required(),
+        billing_scheme: joi.string().valid("per_unit", "tiered").required(),
+        currency: joi.string().required(),
+        unit_amount: joi.when("billing_scheme", {
+            is: "per_unit",
+            then: joi.number().required(),
+            otherwise: joi.number().allow(null)
+        }),
+        recurring: joi.when("type", {
+            is: "recurring",
+            then: joi.object({
+                interval: joi.string().valid("day", "month", "week", "year").required(),
+                interval_count: joi.number().required()
+            }),
+            otherwise: joi.string().allow(null).allow("")
+        })
+    });
+
+    /**
+     * Schema for validating the output of a list of prices.
+     */
+    private static priceListOutputSchema: ArraySchema = joi.array().items(PaymentDataValidator.priceOutputSchema).default([]);
 
     /**
      * Schema for validating the output of a charge customer.
@@ -249,6 +285,17 @@ export class PaymentDataValidator
     }
 
     /**
+     * Validates the request body for getting stripe prices.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetPricesRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.getStripePricesRequestBodySchema);
+    }
+
+    /**
      * Validates the request body for getting stripe customer.
      *
      * @param data - The data to validate.
@@ -301,6 +348,28 @@ export class PaymentDataValidator
     public static productOutputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.productOutputSchema);
+    }
+
+    /**
+     * Validates the output of a price.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static priceOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.priceOutputSchema);
+    }
+
+    /**
+     * Validates the output of list of prices.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static priceListOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.priceListOutputSchema);
     }
 
     /**

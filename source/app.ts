@@ -10,11 +10,14 @@ import { createLogger } from "@utils/logger/Log";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import cors, { CorsOptions } from "cors";
+import dotenv from "dotenv";
 import express, { Application } from "express";
 import session from "express-session";
 import passport from "passport";
 import pino from "pino";
 import Config from "./config/system-config/Config";
+
+dotenv.config();
 
 const logger: pino.Logger = createLogger(module);
 
@@ -129,7 +132,7 @@ export class App
 
         const allowCors: RegExp[] = [];
 
-        const domains: string[] = process.env.CORS_DOMAINS.split(",") || appConfig.origins.domains;
+        const domains: string[] = process.env.CORS_DOMAINS?.split(",") || appConfig.origins.domains;
 
         for (const regex of domains)
         {

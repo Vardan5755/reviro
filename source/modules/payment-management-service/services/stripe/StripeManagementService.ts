@@ -14,6 +14,8 @@ export interface StripeManagementService
 
     getStripeCustomer(body: {}): Promise<IStripeEntity>;
 
+    getPrices(body: {}): Promise<Array<IStripeEntity>>;
+
     addPaymentMethod(body: {}): Promise<IStripeEntity>;
 
     handleWebhook(data: {}): Promise<void>;
