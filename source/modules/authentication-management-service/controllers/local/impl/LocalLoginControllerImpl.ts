@@ -108,7 +108,6 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, {
                 expires: new Date(new Date().getTime() + 60 * 60 * 1000),
-                httpOnly: true,
                 secure: process.env.NODE_ENV === "production",
                 sameSite: "none"
             });
