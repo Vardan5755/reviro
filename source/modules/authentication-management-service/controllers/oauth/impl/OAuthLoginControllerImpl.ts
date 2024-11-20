@@ -3,11 +3,8 @@ import { CustomError } from "@errors/CustomError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
 import {
-    IVerifiedRequest
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    IAuthJwtData
-} from "@modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
+    AuthScopes
+} from "@modules/authentication-management-service/authorization/authorize/io/AuthenticationOptions";
 import {
     JWT
 } from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
@@ -18,8 +15,8 @@ import {
     AuthConstants
 } from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import {
-    LocalController
-} from "@modules/authentication-management-service/controllers/local/LocalController";
+    OAuthLoginController
+} from "@modules/authentication-management-service/controllers/oauth/OAuthLoginController";
 import {
     LoginDataValidator
 } from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
@@ -33,16 +30,16 @@ import passport from "passport";
  * Controller class for handling authentication-related operations.
  * This class provides methods to create, delete, retrieve, and assign authentication.
  */
-export class LocalControllerImpl implements LocalController
+export class OAuthLoginControllerImpl implements OAuthLoginController
 {
     /**
-     * The singleton instance of `LocalController`.
+     * The singleton instance of `OAuthController`.
      * @private
      */
-    private static instance: LocalController;
+    private static instance: OAuthLoginController;
 
     /**
-     * Constructs a new LocalController instance.
+     * Constructs a new OAuthController instance.
      *
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
@@ -51,23 +48,23 @@ export class LocalControllerImpl implements LocalController
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocalController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use OAuthController.getInstance() instead of new.");
         }
     }
 
     /**
-     * Returns the singleton instance of LocalController.
+     * Returns the singleton instance of OAuthController.
      *
-     * @returns The singleton instance of LocalController.
+     * @returns The singleton instance of OAuthController.
      */
-    public static getInstance(): LocalController
+    public static getInstance(): OAuthLoginController
     {
-        if (!LocalControllerImpl.instance)
+        if (!OAuthLoginControllerImpl.instance)
         {
-            LocalControllerImpl.instance = new LocalControllerImpl(Enforce);
+            OAuthLoginControllerImpl.instance = new OAuthLoginControllerImpl(Enforce);
         }
 
-        return LocalControllerImpl.instance;
+        return OAuthLoginControllerImpl.instance;
     }
 
     /**
@@ -77,28 +74,39 @@ export class LocalControllerImpl implements LocalController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public loginAuthHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
+    public oauthLoginHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
 
         if (validation.error)
         {
             return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         }
 
-        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.LOCAL).get(validation.value.login_type).getStrategyName();
+        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(validation.value.login_type).getStrategyName();
+        let scope: string[] = [
+            AuthScopes.PROFILE,
+            AuthScopes.EMAIL
+        ];
 
-        passport.authenticate(strategyName, { session: false })(req, res, next);
+        if (req.originalUrl.includes(AuthConstants.CALLBACK_ROUTE))
+        {
+            scope = [AuthScopes.GOOGLE];
+        }
+
+        passport.authenticate(strategyName, {
+            session: false,
+            scope
+        })(req, res, next);
     };
 
     /**
-     * Handles the login request.
-     *
+     * Handles Google SSO callback and generates a JWT on successful authentication.
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public loginHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public oauthCallbackHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {
@@ -108,30 +116,12 @@ export class LocalControllerImpl implements LocalController
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
 
-            const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
-
-            new ServiceResponse(res)
-                .setStatus(HttpStatuses.HTTP_STATUS_OK)
-                .setOutcome(authJwtData.user)
-                .send();
+            res.redirect(AuthConstants.USER_PROTECTED_ROUTE);
         }
         catch (error)
         {
             next(error);
         }
-    };
-
-    /**
-     * Handles the logout request.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public logoutHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void> = async (req: IVerifiedRequest, res: Response, next: NextFunction): Promise<void> =>
-    {
-        res.clearCookie(AuthConstants.ACCESS_TOKEN);
-        res.redirect(AuthConstants.LOGIN_ROUTE);
     };
 
     /**

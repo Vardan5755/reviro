@@ -1,11 +1,11 @@
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    OAuthControllerImpl
-} from "@modules/authentication-management-service/controllers/oauth/impl/OAuthControllerImpl";
+    OAuthLoginControllerImpl
+} from "@modules/authentication-management-service/controllers/oauth/impl/OAuthLoginControllerImpl";
 import {
-    OAuthController
-} from "@modules/authentication-management-service/controllers/oauth/OAuthController";
+    OAuthLoginController
+} from "@modules/authentication-management-service/controllers/oauth/OAuthLoginController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
@@ -13,25 +13,25 @@ import { CustomRouter } from "@utils/router/CustomRouter";
  * Class representing the router for authentication-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
-export class OAuthRouter extends CustomRouter
+export class OAuthLoginRouter extends CustomRouter
 {
     /**
      * The singleton instance of `OAuthRouter`.
      * */
-    private static instance: OAuthRouter;
+    private static instance: OAuthLoginRouter;
 
     /**
      * The controller instance for handling oauth login-related requests.
      */
-    private readonly controller: OAuthController;
+    private readonly controller: OAuthLoginController;
 
     /** Creates an instance of `OAuthRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {OAuthController} controller - The controller instance to use.
+     * @param {OAuthLoginController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: OAuthController, enforce: () => void)
+    constructor(controller: OAuthLoginController, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -48,14 +48,14 @@ export class OAuthRouter extends CustomRouter
      *
      * @returns The singleton instance of OAuthRouter.
      */
-    public static getInstance(): OAuthRouter
+    public static getInstance(): OAuthLoginRouter
     {
-        if (!OAuthRouter.instance)
+        if (!OAuthLoginRouter.instance)
         {
-            OAuthRouter.instance = new OAuthRouter(OAuthControllerImpl.getInstance(), Enforce);
+            OAuthLoginRouter.instance = new OAuthLoginRouter(OAuthLoginControllerImpl.getInstance(), Enforce);
         }
 
-        return OAuthRouter.instance;
+        return OAuthLoginRouter.instance;
     }
 
     /**

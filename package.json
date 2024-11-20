@@ -30,6 +30,7 @@
     }
   },
   "devDependencies": {
+    "@types/cors": "^2.8.17",
     "@biomejs/biome": "1.9.4",
     "@faker-js/faker": "9.2.0",
     "@stylistic/eslint-plugin": "2.10.1",

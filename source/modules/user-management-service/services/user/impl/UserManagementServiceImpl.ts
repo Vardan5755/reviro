@@ -271,7 +271,7 @@ export class UserManagementServiceImpl implements UserManagementService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find user with email ${validation.value.google_id}, error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to find user with google id ${validation.value.google_id}, error: ${error.message}`);
         }
 
         if (!user)

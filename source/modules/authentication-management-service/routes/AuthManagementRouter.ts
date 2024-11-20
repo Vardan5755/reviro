@@ -3,11 +3,11 @@ import {
     AuthRouter
 } from "@modules/authentication-management-service/routes/auth/AuthRouter";
 import {
-    LocalRouter
-} from "@modules/authentication-management-service/routes/local/LocalRouter";
+    LocalLoginRouter
+} from "@modules/authentication-management-service/routes/local/LocalLoginRouter";
 import {
-    OAuthRouter
-} from "@modules/authentication-management-service/routes/oauth/OAuthRouter";
+    OAuthLoginRouter
+} from "@modules/authentication-management-service/routes/oauth/OAuthLoginRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 export class AuthManagementRouter extends CustomRouter
@@ -69,7 +69,7 @@ export class AuthManagementRouter extends CustomRouter
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/local", LocalRouter.getInstance());
+        this.use("/local", LocalLoginRouter.getInstance());
 
         /**
          * Use the `OAuthRouter` for handling `/oauth` endpoint.
@@ -77,7 +77,7 @@ export class AuthManagementRouter extends CustomRouter
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/oauth", OAuthRouter.getInstance());
+        this.use("/oauth", OAuthLoginRouter.getInstance());
     }
 }
 

@@ -6,7 +6,7 @@ import { NextFunction, Request, Response } from "express";
 /**
  * Controller interface for handling local authentication operations.
  */
-export interface LocalController
+export interface LocalLoginController
 {
     loginAuthHandler: (req: Request, res: Response, next: NextFunction) => void;
 

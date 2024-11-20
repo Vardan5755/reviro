@@ -5,10 +5,11 @@ import {
 import { ApiRouter } from "@common/routes/ApiRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { ServiceManager } from "@config/ServiceManager";
+import { IAppConfig } from "@config/system-config/io/IAppConfig";
 import { createLogger } from "@utils/logger/Log";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
-import cors from "cors";
+import cors, { CorsOptions } from "cors";
 import express, { Application } from "express";
 import session from "express-session";
 import passport from "passport";
@@ -118,14 +119,19 @@ export class App
      */
     private setupCors(): void
     {
-        if (!Config.getInstance().appConfig.origins.enabled)
+        const appConfig: IAppConfig = Config.getInstance().appConfig;
+        const enabled: boolean = Boolean(process.env.CORS_ENABLED) || appConfig.origins.enabled;
+
+        if (!enabled)
         {
             return;
         }
 
         const allowCors: RegExp[] = [];
 
-        for (const regex of Config.getInstance().appConfig.origins.domains)
+        const domains: string[] = process.env.CORS_DOMAINS.split(",") || appConfig.origins.domains;
+
+        for (const regex of domains)
         {
             try
             {
@@ -137,9 +143,10 @@ export class App
             }
         }
 
-        const corsOptions = {
+        const corsOptions: CorsOptions = {
             optionsSuccessStatus: 200,
-            origin: allowCors.length > 0 ? allowCors : "*"
+            origin: allowCors.length > 0 ? allowCors : "*",
+            credentials: true
         };
 
         this.app.use(cors(corsOptions));

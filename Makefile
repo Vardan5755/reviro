@@ -22,6 +22,8 @@ start:
 
 db:
 	docker compose -f $(DB_COMPOSE_FILE) up -d
+	make run-migrations
+	make run-seeders
 
 run-migrations:
 	sh ./scripts/initialize_services/run-all-migrations.sh
