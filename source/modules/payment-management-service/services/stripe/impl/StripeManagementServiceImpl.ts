@@ -574,6 +574,8 @@ export class StripeManagementServiceImpl implements StripeManagementService
             const { interval, interval_count = 1 } = recurring;
             const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
 
+            price.unit_amount = price.unit_amount / 100;
+
             return totalMonths === intervalCount;
         });
 

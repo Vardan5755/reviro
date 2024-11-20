@@ -33,16 +33,19 @@ export interface ICreateSubscription
 export interface IPrice extends IStripeEntity
 {
     product: string;
+    unit_amount: number;
+    active: boolean;
+    type: "one_time" | "recurring";
+    billing_scheme: "per_unit" | "tiered";
+    currency: string;
     recurring: IRecurring;
 }
 
 export interface IRecurring
 {
-    interval: StripeInterval;
+    interval: "day" | "week" | "month" | "year";
     interval_count: number;
 }
-
-export type StripeInterval = "day" | "week" | "month" | "year";
 
 export enum LicenceBillingCycle
 {

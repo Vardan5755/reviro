@@ -139,6 +139,36 @@ export class PaymentDataValidator
     private static priceListOutputSchema: ArraySchema = joi.array().items(PaymentDataValidator.priceOutputSchema).default([]);
 
     /**
+     * Schema for validating the output of a price.
+     */
+    private static priceOutputSchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required(),
+        object: joi.string().required(),
+        active: joi.boolean().required(),
+        type: joi.string().valid("one_time", "recurring").required(),
+        billing_scheme: joi.string().valid("per_unit", "tiered").required(),
+        currency: joi.string().required(),
+        unit_amount: joi.when("billing_scheme", {
+            is: "per_unit",
+            then: joi.number().required(),
+            otherwise: joi.number().allow(null)
+        }),
+        recurring: joi.when("type", {
+            is: "recurring",
+            then: joi.object({
+                interval: joi.string().valid("day", "month", "week", "year").required(),
+                interval_count: joi.number().required()
+            }),
+            otherwise: joi.string().allow(null).allow("")
+        })
+    });
+
+    /**
+     * Schema for validating the output of a list of prices.
+     */
+    private static priceListOutputSchema: ArraySchema = joi.array().items(PaymentDataValidator.priceOutputSchema).default([]);
+
+    /**
      * Schema for validating the output of a charge customer.
      */
     private static chargeCustomerOutputSchema: ObjectSchema = joi.object().keys({
