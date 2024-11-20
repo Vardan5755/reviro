@@ -107,11 +107,13 @@ export class LocalLoginControllerImpl implements LocalLoginController
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
             const expiryDate: string = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
+            // FIXME: Set secure to true in production
+            // secure: process.env.NODE_ENV === "production",
+            //                 sameSite: "none"
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, {
                 path: "/",
                 expires: new Date(expiryDate),
-                secure: process.env.NODE_ENV === "production",
-                sameSite: "none"
+                secure: false
             });
 
             const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
