@@ -108,6 +108,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
             const expiryDate: string = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, {
+                path: "/",
                 expires: new Date(expiryDate),
                 secure: process.env.NODE_ENV === "production",
                 sameSite: "none"
