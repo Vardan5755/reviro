@@ -115,28 +115,6 @@ export class PaymentDataValidator
         object: joi.string(),
         created: joi.number()
     });
-    /**
-     * Schema for validating the output of a price.
-     */
-    private static priceOutputSchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required(),
-        object: joi.string().required(),
-        active: joi.boolean().required(),
-        type: joi.string().required(),
-        recurring: joi.when("type", {
-            is: "recurring",
-            then: joi.object({
-                interval: joi.string().valid("day", "month", "week", "year").required(),
-                interval_count: joi.number().required()
-            }),
-            otherwise: joi.string().allow(null).allow("")
-        })
-    });
-
-    /**
-     * Schema for validating the output of a list of prices.
-     */
-    private static priceListOutputSchema: ArraySchema = joi.array().items(PaymentDataValidator.priceOutputSchema).default([]);
 
     /**
      * Schema for validating the output of a price.
