@@ -123,7 +123,7 @@ export class App
     private setupCors(): void
     {
         const appConfig: IAppConfig = Config.getInstance().appConfig;
-        const enabled: boolean = appConfig.origins.enabled;
+        const enabled: boolean = Boolean(process.env.CORS_ENABLED) || appConfig.origins.enabled;
 
         if (!enabled)
         {
@@ -132,7 +132,7 @@ export class App
 
         const allowCors: RegExp[] = [];
 
-        const domains: string[] = appConfig.origins.domains;
+        const domains: string[] = process.env.CORS_DOMAINS ? process.env.CORS_DOMAINS.split(",") : appConfig.origins.domains;
 
         for (const regex of domains)
         {
