@@ -50,8 +50,8 @@ export class App
         this.app = express();
         this.serviceManagers = serviceManagers;
 
-        this.setupCors();
         this.setupMiddlewares();
+        this.setupCors();
         this.setupRoutes();
     }
 
@@ -69,8 +69,8 @@ export class App
             this.app.listen(port, async () =>
             {
                 await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
-                    .then(() => logger.info("Database & tables created!"))
-                    .catch((error) => logger.error("Failed to sync models:", error.message));
+                    .then((): void => logger.info("Database & tables created!"))
+                    .catch((error): void => logger.error("Failed to sync models:", error.message));
 
                 logger.info(`Server is running on port ${port}`);
             });

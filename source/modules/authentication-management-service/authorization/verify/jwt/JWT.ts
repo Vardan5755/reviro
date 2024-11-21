@@ -3,7 +3,6 @@ import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import Config from "@config/system-config/Config";
-import { ServerError } from "@errors/ServerError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -100,7 +99,7 @@ export class JWT
             const userProfile: IUserProfile = {
                 id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
                 login_type: payload.login_type,
-                access_token: token,
+                access_token: `Bearer ${token}`,
                 google_id: user.google_id,
                 first_name: user.first_name,
                 last_name: user.last_name,
@@ -115,10 +114,8 @@ export class JWT
         }
         catch (error)
         {
-            const errMessage: string = `Error authenticating JWT token: ${error.message}`;
-
-            logger.error(errMessage);
-            throw new ServerError(ServerError.INTERNAL, errMessage);
+            logger.error(error.message);
+            throw error;
         }
     };
 
