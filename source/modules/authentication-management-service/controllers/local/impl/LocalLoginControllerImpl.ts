@@ -105,13 +105,12 @@ export class LocalLoginControllerImpl implements LocalLoginController
             const user = req.user as IAuthUserPayload;
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
-            const expiryDate: string = new Date(Date.now() + 60 * 60 * 1000).toISOString();
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, {
                 path: "/",
-                expires: new Date(expiryDate),
+                maxAge: 3600000,
                 secure: process.env.NODE_ENV === "production",
-                sameSite: "none"
+                sameSite: process.env.NODE_ENV === "production" ? "none" : "lax"
             });
 
             const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
