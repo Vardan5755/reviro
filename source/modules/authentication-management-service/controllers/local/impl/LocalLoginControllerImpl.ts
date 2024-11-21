@@ -106,8 +106,6 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id });
 
-            res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });
-
             const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
 
             new ServiceResponse(res)

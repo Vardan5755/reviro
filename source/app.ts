@@ -13,6 +13,12 @@ import cors, { CorsOptions } from "cors";
 import dotenv from "dotenv";
 import express, { Application } from "express";
 import session from "express-session";
+import fs from "fs";
+import * as http from "node:http";
+import { Server as HttpServer } from "node:http";
+import * as https from "node:https";
+import { Server as HttpsServer } from "node:https";
+import path from "node:path";
 import passport from "passport";
 import pino from "pino";
 import Config from "./config/system-config/Config";
@@ -31,13 +37,29 @@ export class App
      * The Express application instance.
      * @private
      */
-    private app: Application;
+    private readonly app: Application;
+
+    /**
+     * The HTTPS server instance.
+     * @private
+     */
+    private server: HttpsServer | HttpServer;
 
     /**
      * The service managers for the application.
      * @private
      */
     private serviceManagers: ServiceManager[];
+
+    /**
+     * Paths to the SSL certificates for different environments.
+     * @private
+     */
+    private readonly paths: Record<string, string> = {
+        development: path.join(__dirname, "..", "certificates/development"),
+        staging: path.join(__dirname, "..", "certificates/staging"),
+        production: path.join(__dirname, "..", "certificates/production")
+    };
 
     /**
      * Creates an instance of `App`.
@@ -48,11 +70,9 @@ export class App
     constructor(...serviceManagers: ServiceManager[])
     {
         this.app = express();
+        this.initializeApp();
+        this.server = this.createServer();
         this.serviceManagers = serviceManagers;
-
-        this.setupMiddlewares();
-        this.setupCors();
-        this.setupRoutes();
     }
 
     /**
@@ -66,7 +86,7 @@ export class App
         {
             await this.initializeManagers();
 
-            this.app.listen(port, async () =>
+            this.server.listen(port, async (): Promise<void> =>
             {
                 await PostgresManager.getInstance().sequelizeConfig.sync({ force: false })
                     .then((): void => logger.info("Database & tables created!"))
@@ -83,6 +103,39 @@ export class App
             logger.error("Failed to initialize services or start the server:", error);
             process.exit(1);
         }
+    }
+
+    /**
+     * Creates an HTTP or HTTPS server based on the environment.
+     *
+     * @returns {http.Server | https.Server} The server instance created.
+     */
+    private createServer(): http.Server | https.Server
+    {
+        const env: string = process.env.NODE_ENV || "development";
+        const path: string = this.paths[env];
+
+        if (env === "production")
+        {
+            const options: https.ServerOptions = {
+                key: fs.readFileSync(`${path}/private-key.pem`),
+                cert: fs.readFileSync(`${path}/certificate.pem`)
+            };
+
+            return https.createServer(options, this.app);
+        }
+
+        return http.createServer(this.app);
+    }
+
+    /**
+     * Initializes the Express application.
+     */
+    private initializeApp(): void
+    {
+        this.setupMiddlewares();
+        this.setupCors();
+        this.setupRoutes();
     }
 
     /**
