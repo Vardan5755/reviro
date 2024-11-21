@@ -1,4 +1,10 @@
 import {
+    IGroup
+} from "@modules/authentication-management-service/authorization/authorize/io/IGroup";
+import {
+    IRole
+} from "@modules/authentication-management-service/authorization/authorize/io/IRole";
+import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
 import {
@@ -22,10 +28,25 @@ export interface IVerifiedRequest extends CustomRequest
  */
 export interface IServiceData
 {
-    verified_user?: LoggedInUser;
+    verified_user?: IUserProfile;
     token?: IToken;
     source?: RequestSource;
     jwtPayload?: JwtPayload;
 }
 
 export type LoggedInUser = IUser | ICustomer | IReviewer;
+
+export interface IUserProfile
+{
+    id: string;
+    access_token: string;
+    login_type: string;
+    google_id?: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    groups?: IGroup[];
+    roles?: IRole[];
+    created_at: number;
+    updated_at: number;
+}

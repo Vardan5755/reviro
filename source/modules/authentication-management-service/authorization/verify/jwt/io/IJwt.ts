@@ -1,6 +1,6 @@
 import { TokenError } from "@errors/TokenError";
 import {
-    LoggedInUser
+    IUserProfile
 } from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 import { JwtPayload } from "jsonwebtoken";
 
@@ -36,6 +36,6 @@ export interface JWTError
  */
 export interface IAuthJwtData
 {
-    user: LoggedInUser;
+    user: IUserProfile;
     payload: JwtPayload;
 }

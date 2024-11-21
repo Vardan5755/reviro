@@ -28,7 +28,10 @@ import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
-import { LoggedInUser } from "../../authorize/io/IVerifiedRequest";
+import {
+    IUserProfile,
+    LoggedInUser
+} from "../../authorize/io/IVerifiedRequest";
 import { IServiceConfig } from "./io/IConfig";
 import { JwtValidator } from "./validator/JwtValidator";
 
@@ -94,7 +97,21 @@ export class JWT
                 ]
             });
 
-            return { user, payload };
+            const userProfile: IUserProfile = {
+                id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
+                login_type: payload.login_type,
+                access_token: token,
+                google_id: user.google_id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                email: user.email,
+                groups: user.groups,
+                roles: user.roles,
+                created_at: user.created_at,
+                updated_at: user.updated_at
+            };
+
+            return { user: userProfile, payload };
         }
         catch (error)
         {

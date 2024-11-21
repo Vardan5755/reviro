@@ -4,11 +4,10 @@ import {
     AuthConstants
 } from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
-import { IUser } from "../../../user-management-service/services/io/IUser";
 import { IGroup } from "./io/IGroup";
 import { IPermission, IPermissionCheck } from "./io/IPermission";
 import { IRole } from "./io/IRole";
-import { LoggedInUser } from "./io/IVerifiedRequest";
+import { IUserProfile } from "./io/IVerifiedRequest";
 
 /**
  * Class representing the authorization service.
@@ -26,7 +25,7 @@ export class Authorize
     public static authorize({
         needAny = [],
         needAll = []
-    }: IPermissionCheck, user: LoggedInUser): IAuthorizedData
+    }: IPermissionCheck, user: IUserProfile): IAuthorizedData
     {
         let authorizedFor: IAuthorizedData;
 
@@ -52,7 +51,7 @@ export class Authorize
      * @param anyPermissions - The permissions that the user can have.
      * @param allPermissions - The permissions that the user needs to have.
      */
-    private static checkPermissions: (user: LoggedInUser, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) => IAuthorizedData = (user: LoggedInUser, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) =>
+    private static checkPermissions: (user: IUserProfile, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) => IAuthorizedData = (user: IUserProfile, grantedPermissions: string[], anyPermissions: string[], allPermissions: string[]) =>
     {
         const authorizedFor: IAuthorizedData = {
             granted_all: [],
@@ -103,7 +102,7 @@ export class Authorize
      * @param user - The user to get the permissions of.
      * @returns The permissions of the user.
      */
-    private static getUserPermissions: (user: LoggedInUser) => string[] = (user: IUser): string[] =>
+    private static getUserPermissions: (user: IUserProfile) => string[] = (user: IUserProfile): string[] =>
     {
         const userPermissions: string[] = user.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name));
         const groupPermissions: string[] = user.groups.flatMap((group: IGroup): string[] => group.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name)));

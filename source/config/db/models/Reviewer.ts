@@ -35,9 +35,6 @@ export default class Reviewer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare location_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare password: string;
-
     @Column({ type: DataType.BOOLEAN, allowNull: true })
     declare must_change_password: boolean;
 

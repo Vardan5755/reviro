@@ -5,8 +5,8 @@ import {
     Authorize
 } from "@modules/authentication-management-service/authorization/authorize/Authorize";
 import {
-    IVerifiedRequest,
-    LoggedInUser
+    IUserProfile,
+    IVerifiedRequest
 } from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
 import {
     IAuthJwtData
@@ -72,7 +72,7 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 
     return async (req: Request, res: Response, next: NextFunction) =>
     {
-        const user: LoggedInUser = (<IVerifiedRequest>req).service_data.verified_user;
+        const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
 
         if (!user)
         {
