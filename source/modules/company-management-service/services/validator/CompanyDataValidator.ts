@@ -15,7 +15,7 @@ export class CompanyDataValidator
             separator: "-"
         }).required(),
         name: joi.string().max(255).required(),
-        image_url: joi.string().uri().allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         website: joi.string().uri().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow("")
@@ -50,7 +50,7 @@ export class CompanyDataValidator
             separator: "-"
         }).required(),
         stripe_id: joi.string().max(255).allow(null).allow(""),
-        image_url: joi.string().uri().allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         name: joi.string().max(255),
         payment_method_id: joi.string(),
         website: joi.string().uri().max(255).uri(),
@@ -70,7 +70,7 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        image_url: joi.string().uri().allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         stripe_id: joi.string().max(255).allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(255).required(),
@@ -93,7 +93,7 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        image_url: joi.string().uri().allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(255).allow(null).allow(""),

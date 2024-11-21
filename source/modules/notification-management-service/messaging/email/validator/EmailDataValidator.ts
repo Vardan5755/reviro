@@ -12,9 +12,10 @@ export class EmailDataValidator
      * @private
      */
     private static sendEmailBodySchema: ObjectSchema = joi.object().keys({
+        from: joi.string().email().required(),
         to: joi.string().email().required(),
         subject: joi.string().required(),
-        body: joi.string().required()
+        body: joi.object().required()
     });
 
     /**

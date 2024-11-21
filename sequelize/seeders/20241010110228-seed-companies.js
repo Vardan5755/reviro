@@ -2,7 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 
 module.exports = {
     async up(queryInterface, Sequelize)
@@ -16,7 +16,7 @@ module.exports = {
                 company_id: uuidv4(),
                 customer_id: customerRows[0].customer_id,
                 website: "https://techcorp.com",
-                image_url: "https://techcorp.com/logo.png",
+                image: Buffer.alloc(10, "aaa"),
                 nature_of_business: "Technology",
                 size: "size1",
                 name: "Tech Corp",
@@ -27,7 +27,7 @@ module.exports = {
                 company_id: uuidv4(),
                 customer_id: customerRows[1].customer_id,
                 website: "https://businesssolutions.com",
-                image_url: "https://businesssolutions.com/logo.png",
+                image: Buffer.alloc(10, "aaa"),
                 nature_of_business: "Business",
                 size: "size2",
                 name: "Business Solutions Inc",

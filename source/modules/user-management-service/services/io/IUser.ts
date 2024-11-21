@@ -12,6 +12,7 @@ export interface IUser
     must_change_password?: boolean;
     password?: string;
     first_name: string;
+    image?: string;
     last_name: string;
     email: string;
     groups?: IGroup[];

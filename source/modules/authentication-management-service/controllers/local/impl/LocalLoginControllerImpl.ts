@@ -106,7 +106,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
-                expiresIn: "1h"
+                expiresIn: "1d"
             });
 
             const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);

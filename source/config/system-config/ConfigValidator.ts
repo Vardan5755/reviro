@@ -101,8 +101,9 @@ const rabbitConnectionConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for RabbitMQ system exchange configuration.
  */
 const rabbitSystemExchangeConfigSchema: ObjectSchema = joi.object().keys({
-    paymentChangesExchangeName: joi.string().required(),
-    paymentChangesExchangeType: joi.string().required(),
+    systemChangesExchangeName: joi.string().required(),
+    systemChangesExchangeType: joi.string().required(),
+    systemChangesRoutingKey: joi.string().required(),
     paymentChangesRoutingKey: joi.string().required()
 });
 

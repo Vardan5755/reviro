@@ -12,6 +12,7 @@ export class CustomerDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
         email: joi.string().email().required(),
         gender: joi.string().max(255).required(),
         landline_number: joi.number().required(),
@@ -30,6 +31,7 @@ export class CustomerDataValidator
             gender: joi.string().max(255).required(),
             first_name: joi.string().max(255).required(),
             last_name: joi.string().max(255).required(),
+            image: joi.binary().allow(null).allow(""),
             phone_number: joi.number().required(),
             landline_number: joi.number().required(),
             email: joi.string().email().required(),
@@ -56,7 +58,7 @@ export class CustomerDataValidator
             }),
             locations: joi.array().items(joi.object().keys({
                 startup_box: joi.boolean(),
-                image: joi.string().allow(null).allow(""),
+                image: joi.binary().allow(null).allow(""),
                 place_id: joi.string().max(255).required(),
                 address: joi.string().max(255).required(),
                 slug: joi.string().max(255).required(),
@@ -144,6 +146,7 @@ export class CustomerDataValidator
         google_id: joi.string().max(255),
         first_name: joi.string().max(255),
         last_name: joi.string().max(255),
+        image: joi.binary().allow(null).allow(""),
         password: joi.string().max(255),
         is_active: joi.boolean(),
         profile_picture: joi.string().max(255)
@@ -160,6 +163,7 @@ export class CustomerDataValidator
         google_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
         password: joi.string().max(255).allow(null).allow(""),
         email: joi.string().email().required(),
         gender: joi.string().max(255).required(),
@@ -214,6 +218,7 @@ export class CustomerDataValidator
         google_id: joi.string().max(255),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         must_change_password: joi.boolean().allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
         gender: joi.string().max(255).allow(null).allow(""),

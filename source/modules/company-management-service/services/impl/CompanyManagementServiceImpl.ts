@@ -72,7 +72,11 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
-            company = await Company.create(validation.value, options);
+            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+            company = await Company.create({
+                ...validation.value
+                // image: compressedImage
+            }, options);
         }
         catch (error)
         {
@@ -144,6 +148,11 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
+            // if (updatedValues?.image)
+            // {
+            //     updatedValues.image = await FileHelper.compressImage(validation.value.image);
+            // }
+
             [
                 updatedCount,
                 [updatedCompany]

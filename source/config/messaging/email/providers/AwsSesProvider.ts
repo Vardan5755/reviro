@@ -56,16 +56,17 @@ export class AwsSesProvider implements IEmailProvider
     /**
      * Sends an email using AWS SES.
      *
+     * @param from Email sender.
      * @param to Email recipient.
      * @param subject Email subject.
      * @param body Email body.
      */
-    async sendEmail(to: string, subject: string, body: string): Promise<void>
+    public async sendEmail(from: string, to: string, subject: string, body: string): Promise<void>
     {
         try
         {
             await this.ses.send(new SendEmailCommand({
-                Source: process.env.AWS_FROM_EMAIL,
+                Source: from,
                 Destination: { ToAddresses: [to] },
                 Message: {
                     Subject: { Data: subject },

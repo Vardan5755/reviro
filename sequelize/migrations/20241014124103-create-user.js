@@ -18,6 +18,9 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            image: {
+                type: Sequelize.STRING
+            },
             password: {
                 type: Sequelize.STRING
             },

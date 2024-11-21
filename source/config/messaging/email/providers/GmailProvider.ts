@@ -69,16 +69,17 @@ export class GmailProvider implements IEmailProvider
     /**
      * Sends an email using Gmail.
      *
+     * @param from Email sender.
      * @param to Email recipient.
      * @param subject Email subject.
      * @param body Email body.
      */
-    async sendEmail(to: string, subject: string, body: string): Promise<void>
+    public async sendEmail(from: string, to: string, subject: string, body: string): Promise<void>
     {
         try
         {
             await this.transporter.sendMail({
-                from: process.env.GMAIL_USER,
+                from,
                 to,
                 subject,
                 html: body

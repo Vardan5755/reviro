@@ -1,9 +1,12 @@
+import { ConsumerRegistry } from "@config/rabbit/ ConsumerRegistry";
+import { Consumer } from "@config/rabbit/io/Consumer";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { createLogger } from "@utils/logger/Log";
 import AmqpConnectionBuilder, {
     AmqpConnectionManager,
     ChannelWrapper
 } from "amqp-connection-manager";
-import { ConfirmChannel, Message } from "amqplib";
+import { Channel, ConsumeMessage } from "amqplib";
 import dotenv from "dotenv";
 import pino from "pino";
 import { ServiceManager } from "../ServiceManager";
@@ -28,6 +31,13 @@ export class RabbitManager extends ServiceManager
     private static instance: RabbitManager;
 
     /**
+     * The consumer registry.
+     *
+     * @private
+     */
+    private consumerRegistry: ConsumerRegistry;
+
+    /**
      * The AMQP connection manager.
      *
      * @private
@@ -49,13 +59,6 @@ export class RabbitManager extends ServiceManager
     private _isShutdown: boolean = false;
 
     /**
-     * The name of the payment command queue.
-     *
-     * @private
-     */
-    private readonly _paymentCommandQueue: string;
-
-    /**
      * Constructor for the RabbitManager class.
      *
      * @private
@@ -71,7 +74,6 @@ export class RabbitManager extends ServiceManager
     {
         super();
         this.config = Config.getInstance();
-        this._paymentCommandQueue = `${this.config.rabbitConnectionConfig.options.clientProperties.applicationName}-${this.config.rabbitQueueConfig.paymentCommandQueue}`;
     }
 
     /**
@@ -107,28 +109,10 @@ export class RabbitManager extends ServiceManager
 
         this._amqpChannelWrapper = this._amqpConnectionManager.createChannel({
             json: true,
-            setup: (channel: ConfirmChannel) =>
-                Promise.all([
-                    channel.prefetch(5),
-
-                    channel.assertExchange(
-                        Config.getInstance().rabbitExchangeConfig.paymentChangesExchangeName,
-                        Config.getInstance().rabbitExchangeConfig.paymentChangesExchangeType,
-                        { durable: true }
-                    ),
-
-                    channel.assertQueue(this._paymentCommandQueue, {
-                        durable: true,
-                        autoDelete: false
-                    }),
-                    channel.bindQueue(
-                        this._paymentCommandQueue,
-                        this.config.rabbitExchangeConfig.paymentChangesExchangeName,
-                        this.config.rabbitExchangeConfig.paymentChangesRoutingKey
-                    ),
-                    channel.consume(this._paymentCommandQueue, this.updateHandler, { noAck: false })
-                ])
+            setup: (channel: Channel): Promise<void> => this.setupQueuesAndHandlers(channel)
         });
+
+        this.consumerRegistry = ConsumerRegistry.getInstance(this._amqpChannelWrapper);
     }
 
     /**
@@ -141,33 +125,52 @@ export class RabbitManager extends ServiceManager
         await this._amqpConnectionManager?.close();
     }
 
-    private updateHandler: (message: Message) => Promise<void> = async (message: Message): Promise<void> =>
+    /**
+     * Sets up the queues and handlers for the RabbitMQ channel.
+     *
+     * @param channel - The RabbitMQ channel.
+     */
+    private async setupQueuesAndHandlers(channel: Channel): Promise<void>
     {
-        const messageData = this.parseMessageToJson(message.content.toString());
+        const { exchanges, queues } = RabbitConfig;
 
-        if (!messageData)
-        {
-            this._amqpChannelWrapper.ack(message);
+        await channel.assertExchange(exchanges.systemChangesExchange.name, exchanges.systemChangesExchange.type, { durable: true });
 
-            return;
-        }
+        for (const queueKey of Object.keys(queues))
+        {
+            const queue = queues[queueKey];
+            await channel.assertQueue(queue.name, { durable: true });
+            await channel.bindQueue(queue.name, exchanges.systemChangesExchange.name, queue.bindingKey);
 
-        try
-        {
-            // TODO: Implement the update handling logic here
-            this._amqpChannelWrapper.ack(message);
+            const handler: Consumer = this.consumerRegistry.getHandler(queueKey);
+            await channel.consume(queue.name, (msg: ConsumeMessage): Promise<void> => handler.handle(msg), { noAck: false });
         }
-        catch (err)
-        {
-            logger.error("Message handling error:", err);
-            this._amqpChannelWrapper.nack(message);
-        }
-    };
+    }
+
+    /**
+     * Publishes a message to the specified exchange and routing key.
+     *
+     * @param exchange - The exchange to publish the message to.
+     * @param routingKey - The routing key for the message.
+     * @param data - The message data.
+     * @param options - The message options.
+     */
+    public async publish(
+        data: {},
+        exchange: string = this.config.rabbitExchangeConfig.systemChangesExchangeName,
+        routingKey: string = this.config.rabbitExchangeConfig.paymentChangesRoutingKey,
+        options = {
+            persistent: true,
+            headers: { "x-delay": 5000 }
+        }): Promise<void>
+    {
+        await this.consumerRegistry.getChannel().publish(exchange, routingKey, data, options);
+    }
 
     /**
      * Handler for when the AMQP connection is ready.
      */
-    private onAMQPReadyHandler = (): void =>
+    private onAMQPReadyHandler: () => void = (): void =>
     {
         this._amqpConnectionManager.removeListener("connectFailed", this.onAMQPConnectFailedHandler);
     };
@@ -177,41 +180,25 @@ export class RabbitManager extends ServiceManager
      *
      * @param exception - The exception that caused the disconnection.
      */
-    private onAMQPDisconnectHandler = ({ err }: { err: Error }): void =>
-    {
-        if (!this._isShutdown)
+    private onAMQPDisconnectHandler: ({ err }: {
+        err: Error;
+    }) => void = ({ err }: { err: Error }): void =>
         {
-            logger.error("Disconnected from RabbitMQ:", err);
-        }
-    };
+            if (!this._isShutdown)
+            {
+                logger.error("Disconnected from RabbitMQ:", err);
+            }
+        };
 
     /**
      * Handler for when the AMQP connection fails.
      *
      * @param exception - The exception that caused the connection failure.
      */
-    private onAMQPConnectFailedHandler = ({ err }: { err: Error }): void =>
-    {
-        logger.error("Connection to RabbitMQ failed:", err);
-    };
-
-    /**
-     * Parses a raw message string to JSON.
-     *
-     * @param {string} dataRaw - The raw message string.
-     * @returns {Object|null} The parsed JSON object or null if parsing fails.
-     */
-    private parseMessageToJson(dataRaw: string): {} | null
-    {
-        try
+    private onAMQPConnectFailedHandler: ({ err }: {
+        err: Error;
+    }) => void = ({ err }: { err: Error }): void =>
         {
-            return JSON.parse(dataRaw);
-        }
-        catch (err)
-        {
-            logger.error(`Failed to parse message as JSON: '${dataRaw}'`);
-
-            return null;
-        }
-    }
+            logger.error("Connection to RabbitMQ failed:", err);
+        };
 }

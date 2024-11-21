@@ -40,8 +40,8 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            image_url: {
-                type: Sequelize.STRING
+            image: {
+                type: Sequelize.BLOB
             },
             created_at: {
                 type: Sequelize.BIGINT,

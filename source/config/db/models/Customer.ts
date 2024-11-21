@@ -36,6 +36,9 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare first_name: string;
 
+    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    declare image: string;
+
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 

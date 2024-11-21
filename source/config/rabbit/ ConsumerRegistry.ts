@@ -1,0 +1,66 @@
+import { Consumer } from "@config/rabbit/io/Consumer";
+import { ChannelWrapper } from "amqp-connection-manager";
+import { PaymentCommandHandler } from "./handlers/PaymentCommandHandler";
+
+/**
+ * The consumer registry.
+ */
+export class ConsumerRegistry
+{
+    /**
+     * Singleton instance of the ConsumerRegistry class.
+     * @private
+     */
+    private static instance: ConsumerRegistry;
+
+    /**
+     * The handlers.
+     * @private
+     */
+    private readonly handlers: Record<string, any>;
+
+    /**
+     * Constructor for the ConsumerRegistry class.
+     * @param channel The channel wrapper.
+     * @private
+     */
+    private constructor(private channel: ChannelWrapper)
+    {
+        this.handlers = {
+            paymentCommandQueue: PaymentCommandHandler.getInstance(channel)
+        };
+    }
+
+    /**
+     * Returns the singleton instance of ConsumerRegistry.
+     *
+     * @param channel The channel wrapper.
+     */
+    public static getInstance(channel: ChannelWrapper): ConsumerRegistry
+    {
+        if (!ConsumerRegistry.instance)
+        {
+            ConsumerRegistry.instance = new ConsumerRegistry(channel);
+        }
+
+        return ConsumerRegistry.instance;
+    }
+
+    /**
+     * Returns the handler for the specified queue.
+     *
+     * @param queueName The queue name.
+     */
+    public getHandler(queueName: string): Consumer
+    {
+        return this.handlers[queueName];
+    }
+
+    /**
+     * Returns the channel wrapper.
+     */
+    public getChannel(): ChannelWrapper
+    {
+        return this.channel;
+    }
+}

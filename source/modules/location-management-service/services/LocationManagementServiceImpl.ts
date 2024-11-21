@@ -66,7 +66,11 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
-            location = await Location.create(validation.value);
+            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+            location = await Location.create({
+                ...validation.value,
+                image: validation.value.image
+            });
         }
         catch (error)
         {
@@ -98,7 +102,12 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
-            locations = await Location.bulkCreate(validation.value, options);
+            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+
+            locations = await Location.bulkCreate({
+                ...validation.value
+                // image: compressedImage
+            }, options);
         }
         catch (error)
         {
@@ -139,6 +148,11 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
+            // if (updatedValues?.image)
+            // {
+            //     updatedValues.image = await FileHelper.compressImage(validation.value.image);
+            // }
+
             [
                 updatedCount,
                 [updatedLocation]
