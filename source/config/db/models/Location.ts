@@ -48,8 +48,8 @@ export default class Location extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare stripe_subscription_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare image_url: string;
+    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    declare image: string;
 
     @Column({
         type: DataType.BIGINT,

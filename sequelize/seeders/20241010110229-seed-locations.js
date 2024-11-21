@@ -15,7 +15,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[0].company_id,
-                image_url: "https://techcorp.com/logo.png",
+                image: Buffer.alloc(10, "aaa"),
                 address: "123 Tech Street, Silicon Valley",
                 place_id: "ChIJ1T-IlZiAhYAR5m-Mps4qLFk",
                 stripe_subscription_id: "123",
@@ -27,7 +27,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[1].company_id,
-                image_url: "https://businesssolutions.com/logo.png",
+                image: Buffer.alloc(10, "aaa"),
                 address: "456 Business Ave, New York",
                 place_id: "ChIJZ9s5SJeAhYARIX3Fxl6oj6c",
                 stripe_subscription_id: "123",

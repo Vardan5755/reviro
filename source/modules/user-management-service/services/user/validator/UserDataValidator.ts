@@ -22,6 +22,7 @@ export class UserDataValidator
             separator: "-"
         }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(255)
@@ -55,6 +56,7 @@ export class UserDataValidator
         id: joi.string().max(255).required(),
         google_id: joi.string().max(255),
         location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        image: joi.binary().allow(null).allow(""),
         first_name: joi.string().max(255),
         last_name: joi.string().max(255),
         email: joi.string().email(),
@@ -83,6 +85,7 @@ export class UserDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(255).required(),
         password: joi.string().max(255).allow(null).allow(""),
+        image: joi.binary().allow(null).allow(""),
         last_name: joi.string().max(255).required(),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(255),

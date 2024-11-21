@@ -1,5 +1,6 @@
 {
-  "paymentChangesExchangeName": "payment-changes",
-  "paymentChangesExchangeType": "direct",
-  "paymentChangesRoutingKey": "payment-changes"
+  "systemChangesExchangeName": "system-changes",
+  "systemChangesExchangeType": "direct",
+  "systemChangesRoutingKey": "user",
+  "paymentChangesRoutingKey": "payment"
 }

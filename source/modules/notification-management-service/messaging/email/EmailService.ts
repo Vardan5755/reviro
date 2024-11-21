@@ -75,7 +75,7 @@ export class EmailService
      *
      * @param body Email body.
      */
-    async sendEmail(body: {}): Promise<void>
+    public async sendEmail(body: {}): Promise<void>
     {
         const validation: ValidationResult = EmailDataValidator.validateSendEmailBody(body);
 
@@ -83,13 +83,14 @@ export class EmailService
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
-        const { to, subject, data } = validation.value;
+
+        const { from, to, subject, data } = validation.value;
 
         for (const provider of this.providers)
         {
             try
             {
-                await provider.sendEmail(to, subject, data);
+                await provider.sendEmail(from, to, subject, data);
                 logger.info(`Email sent successfully via ${provider.constructor.name}`);
 
                 return;

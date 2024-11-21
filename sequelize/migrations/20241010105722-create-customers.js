@@ -25,6 +25,9 @@ module.exports = {
             mobile_number: {
                 type: Sequelize.STRING
             },
+            image: {
+                type: Sequelize.BLOB
+            },
             email: {
                 type: Sequelize.STRING,
                 allowNull: false,

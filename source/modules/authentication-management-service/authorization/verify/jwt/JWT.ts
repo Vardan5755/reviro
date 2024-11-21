@@ -99,6 +99,7 @@ export class JWT
             const userProfile: IUserProfile = {
                 id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
                 login_type: payload.login_type,
+                image: user["image"],
                 access_token: `Bearer ${token}`,
                 google_id: user.google_id,
                 first_name: user.first_name,

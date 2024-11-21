@@ -1,0 +1,67 @@
+import { Consumer } from "@config/rabbit/io/Consumer";
+import { Formatter } from "@utils/formatter/Formatter";
+import { createLogger } from "@utils/logger/Log";
+import { ChannelWrapper } from "amqp-connection-manager";
+import { Message } from "amqplib";
+import pino from "pino";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Handler for payment command messages.
+ */
+export class PaymentCommandHandler implements Consumer
+{
+    /**
+     * Singleton instance of the PaymentCommandHandler class.
+     * @private
+     */
+    private static instance: PaymentCommandHandler;
+
+    /**
+     * Constructor for the PaymentCommandHandler class.
+     * @param channel The channel wrapper.
+     * @private
+     */
+    private constructor(private channel: ChannelWrapper)
+    {
+    }
+
+    /**
+     * Returns the singleton instance of PaymentCommandHandler.
+     *
+     * @param channel The channel wrapper.
+     */
+    public static getInstance(channel: ChannelWrapper): PaymentCommandHandler
+    {
+        if (!PaymentCommandHandler.instance)
+        {
+            PaymentCommandHandler.instance = new PaymentCommandHandler(channel);
+        }
+
+        return PaymentCommandHandler.instance;
+    }
+
+    /**
+     * Handles a payment command message.
+     *
+     * @param message The message.
+     */
+    public async handle(message: Message): Promise<void>
+    {
+        // @ts-ignore
+        const messageData: {} = Formatter.parseStringToJson(message.content.toString());
+
+        try
+        {
+            // TODO: complete payment handler later
+            // await EmailManager.getInstance().emailService.sendEmail(messageData);
+            this.channel.ack(message);
+        }
+        catch (error)
+        {
+            logger.error("Error handling payment command:", error);
+            this.channel.nack(message);
+        }
+    }
+}

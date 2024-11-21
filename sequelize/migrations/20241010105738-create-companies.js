@@ -1,6 +1,6 @@
 "use strict";
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 
 module.exports = {
     async up(queryInterface, Sequelize)
@@ -40,8 +40,8 @@ module.exports = {
             size: {
                 type: Sequelize.STRING
             },
-            image_url: {
-                type: Sequelize.STRING
+            image: {
+                type: Sequelize.BLOB
             },
             created_at: {
                 type: Sequelize.BIGINT,

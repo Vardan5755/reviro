@@ -3,6 +3,8 @@ import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { Actions } from "@config/rabbit/io/Actions";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -28,9 +30,7 @@ import {
     ISpot
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
-import fs from "fs";
 import { ValidationResult } from "joi";
-import path from "node:path";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
@@ -97,7 +97,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            customer = await Customer.create(validation.value, options);
+            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+
+            customer = await Customer.create({
+                ...validation.value
+                // image: compressedImage
+            }, options);
         }
         catch (error)
         {
@@ -138,6 +143,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
                 email: customerOnboarding.customer.email,
+                image: customerOnboarding.customer.image,
                 is_active: false,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
@@ -163,12 +169,13 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 throw err;
             });
 
-        // TODO: finalize later
-        //  await EmailManager.getInstance().emailService.sendEmail({
-        //     to: customer.email,
-        //     subject: "Welcome to the platform",
-        //     body: `Welcome, ${customer.first_name} ${customer.last_name}!`
-        // });
+        await RabbitManager.getInstance().publish({
+            action: Actions.ONBOARD_CUSTOMER,
+            customer_id: customer.customer_id,
+            email: customer.email,
+            first_name: customer.first_name,
+            last_name: customer.last_name
+        });
 
         return customer;
     }
@@ -233,6 +240,11 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
+            // if (updatedValues?.image)
+            // {
+            //     updatedValues.image = await FileHelper.compressImage(validation.value.image);
+            // }
+
             [
                 updatedCount,
                 [updatedCustomer]
@@ -449,30 +461,6 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         catch (err)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
-        }
-    }
-
-    /**
-     * Uploads an image to the server.
-     *
-     * @param image - The image to upload.
-     * @returns The file path of the uploaded image.
-     * @throws ServerError if image upload fails.
-     */
-    // @ts-ignore
-    // TODO: implement the usage of this method
-    private async uploadImage(image: string): Promise<void>
-    {
-        const buffer: Buffer = Buffer.from(image, "base64");
-        const filePath: string = path.join(__dirname, "uploads", "fileName");
-
-        try
-        {
-            fs.writeFileSync(filePath, buffer);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to upload image with error: ${error.message}`);
         }
     }
 

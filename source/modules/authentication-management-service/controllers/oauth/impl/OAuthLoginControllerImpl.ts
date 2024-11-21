@@ -114,7 +114,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
-                expiresIn: "1h"
+                expiresIn: "1d"
             });
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });

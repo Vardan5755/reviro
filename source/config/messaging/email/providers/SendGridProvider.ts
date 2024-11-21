@@ -1,7 +1,7 @@
 import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
-import SendgridClient from "@sendgrid/mail";
+import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -49,19 +49,20 @@ export class SendGridProvider implements IEmailProvider
     /**
      * Sends an email using SendGrid.
      *
+     * @param from Email sender.
      * @param to Email recipient.
      * @param subject Email subject.
      * @param body Email body.
      */
-    async sendEmail(to: string, subject: string, body: string): Promise<void>
+    public async sendEmail(from: string, to: string, subject: string, body: MailDataRequired): Promise<void>
     {
         try
         {
             await SendgridClient.send({
-                from: process.env.SENDGRID_FROM_EMAIL,
+                from,
                 to,
                 subject,
-                html: body
+                ...body
             });
         }
         catch (error)

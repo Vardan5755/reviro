@@ -14,7 +14,7 @@ export interface ICompany
     customer_id?: string;
     payment_method_id?: string;
     stripe_id?: string;
-    image_url?: string;
+    image?: string;
     name: string;
     website?: string;
     size?: string;

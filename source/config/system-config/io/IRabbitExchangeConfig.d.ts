@@ -3,7 +3,8 @@
  */
 export interface IRabbitExchangeConfig
 {
-    paymentChangesExchangeName: string;
-    paymentChangesExchangeType: "" | "match" | "direct" | "headers" | "topic" | "fanout";
+    systemChangesExchangeName: string;
+    systemChangesExchangeType: "" | "match" | "direct" | "headers" | "topic" | "fanout";
+    systemChangesRoutingKey: string;
     paymentChangesRoutingKey: string;
 }
