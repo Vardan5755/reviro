@@ -158,10 +158,7 @@ export class JWT
     {
         try
         {
-            return jwt.sign({ ...payload }, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), {
-                ...signOptions,
-                expiresIn: payload.expiresIn || "1h"
-            });
+            return jwt.sign({ ...payload }, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
         }
         catch (error)
         {

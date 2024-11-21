@@ -2,8 +2,12 @@ import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    IUserProfile,
     IVerifiedRequest
 } from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    JWT
+} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
     AuthController
 } from "@modules/authentication-management-service/controllers/auth/AuthController";
@@ -67,7 +71,7 @@ export class AuthControllerImpl implements AuthController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchProfileHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    public fetchProfileHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
     {
         if (!req.service_data?.verified_user)
         {
@@ -94,6 +98,34 @@ export class AuthControllerImpl implements AuthController
         catch (error)
         {
             logger.error("Error redirecting to user profile:", error.message);
+
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
+        }
+    };
+
+    /**
+     * Handles the refresh of the JWT token.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public refreshJwtTokenHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        try
+        {
+            const user: IUserProfile = req.service_data.verified_user;
+
+            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+                subject: user.id,
+                expiresIn: "7d"
+            });
+
+            this.handleSuccessResponse(res, { access_token: `Bearer ${jwt}` });
+        }
+        catch (error)
+        {
+            logger.error("Error refreshing JWT token:", error.message);
 
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         }

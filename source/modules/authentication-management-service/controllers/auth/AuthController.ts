@@ -11,4 +11,6 @@ export interface AuthController
     fetchProfileHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
     afterLoginHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void>;
+
+    refreshJwtTokenHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void>;
 }
