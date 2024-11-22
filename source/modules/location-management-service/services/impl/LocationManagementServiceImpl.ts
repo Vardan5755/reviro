@@ -3,19 +3,19 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    ILocation
+} from "@modules/location-management-service/services/io/ILocation";
+import {
+    LocationManagementService
+} from "@modules/location-management-service/services/LocationManagementService";
+import {
+    LocationDataValidator
+} from "@modules/location-management-service/services/validator/LocationDataValidator";
 import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import {
-    ILocation
-} from "source/modules/location-management-service/services/io/ILocation";
-import {
-    LocationManagementService
-} from "source/modules/location-management-service/services/LocationManagementService";
-import {
-    LocationDataValidator
-} from "source/modules/location-management-service/services/validator/LocationDataValidator";
 
 /**
  * Service class for managing locations.

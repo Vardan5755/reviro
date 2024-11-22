@@ -9,6 +9,9 @@ import {
     PlaceReview
 } from "@googlemaps/google-maps-services-js/src/common";
 import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
+import {
     ReviewerConstants
 } from "@modules/user-management-service/services/io/ReviewerConstants";
 import {
@@ -24,9 +27,6 @@ import crypto from "crypto";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
-import {
-    LocationManagementServiceImpl
-} from "source/modules/location-management-service/services/impl/LocationManagementServiceImpl";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import {
