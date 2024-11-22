@@ -1,3 +1,6 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, {
     ArraySchema,
@@ -119,12 +122,18 @@ export class ReviewDataValidator
     /**
      * Schema for validating the output of a bulk review.
      */
-    private static outputReviewSchema: ArraySchema = joi.array().items(ReviewDataValidator.outputSchema);
+    private static outputReviewSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ReviewDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all review attributes.
      */
-    private static outputReviewAttributesSchema: ArraySchema = joi.array().items(ReviewDataValidator.outputAttributesSchema);
+    private static outputReviewAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ReviewDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the request body of bulk inserting reviews

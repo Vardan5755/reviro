@@ -4,8 +4,11 @@ import {
 import {
     ReviewDataValidator
 } from "@modules/review-management-service/services/validator/ReviewDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -154,12 +157,18 @@ export class UserDataValidator
     /**
      * Schema for validating the output of a bulk user.
      */
-    private static outputUserSchema: ArraySchema = joi.array().items(UserDataValidator.outputSchema);
+    private static outputUserSchema: ObjectSchema = joi.object({
+        data: joi.array().items(UserDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all user attributes.
      */
-    private static outputUserAttributesSchema: ArraySchema = joi.array().items(UserDataValidator.outputAttributesSchema);
+    private static outputUserAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(UserDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a user.

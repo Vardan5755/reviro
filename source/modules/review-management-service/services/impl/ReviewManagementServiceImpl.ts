@@ -15,18 +15,23 @@ import {
     ReviewerManagementServiceImpl
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
+import {
+    PaginatedResult,
+    PaginationParams
+} from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import crypto from "crypto";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
+import {
+    LocationManagementServiceImpl
+} from "source/modules/location-management-service/services/impl/LocationManagementServiceImpl";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import {
     ILocation
 } from "../../../location-management-service/services/io/ILocation";
-import {
-    LocationManagementServiceImpl
-} from "../../../location-management-service/services/LocationManagementServiceImpl";
 import {
     IReviewer
 } from "../../../user-management-service/services/io/IReviewer";
@@ -136,14 +141,14 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to bulk insert review with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        const reviewList: IReview[] = [];
+        const plainReviews: IReview[] = [];
 
         for (const review of reviews)
         {
-            reviewList.push(review.get({ plain: true }));
+            plainReviews.push(review.get({ plain: true }));
         }
 
-        return <IReview[]> this.validateOutput(reviewList, ValidationTypes.ALL);
+        return <IReview[]> this.validateOutput(plainReviews, ValidationTypes.ALL);
     };
 
     /**
@@ -270,27 +275,39 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @returns An array of all reviews.
      * @throws ServerError if review retrieval fails.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<IReview[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IReview>>
     {
-        let reviews: Review[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "review_id",
+            searchFields: ["author_name"]
+        });
+
+        let reviews: PaginatedResult<Review>;
 
         try
         {
-            reviews = await Review.findAll(options);
+            reviews = await PaginationUtils.paginate(Review, paginationParams, { where: filters });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all Reviews with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all reviews with error:  ${error.message}`);
         }
 
-        const reviewList: IReview[] = [];
+        const plainReviews: IReview[] = [];
 
-        for (const review of reviews)
+        for (const review of reviews.data)
         {
-            reviewList.push(review.toJSON<IReview>());
+            plainReviews.push(review.toJSON<IReview>());
         }
 
-        return <Array<IReview>> this.validateOutput(reviewList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <PaginatedResult<IReview>> this.validateOutput({
+            data: plainReviews,
+            pages: reviews.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -308,21 +325,27 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 reviewers,
                 existingHashes
             ] = await Promise.all([
-                LocationManagementServiceImpl.getInstance().fetchAll({
-                    attributes: [
-                        ReviewConstants.PLACE_ID,
-                        ReviewConstants.LOCATION_ID
-                    ]
-                }),
-                ReviewerManagementServiceImpl.getInstance().fetchAll({
-                    attributes: [
-                        ReviewerConstants.REVIEWER_ID,
-                        ReviewerConstants.GOOGLE_ID
-                    ]
-                }),
-                this.fetchAll({
-                    attributes: [ReviewConstants.REVIEW_HASH]
-                })
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<ILocation>> =>
+                    LocationManagementServiceImpl.getInstance().fetchAll(params, {
+                        attributes: [
+                            ReviewConstants.PLACE_ID,
+                            ReviewConstants.LOCATION_ID
+                        ]
+                    })
+                ),
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<IReviewer>> =>
+                    ReviewerManagementServiceImpl.getInstance().fetchAll(params, {
+                        attributes: [
+                            ReviewerConstants.REVIEWER_ID,
+                            ReviewerConstants.GOOGLE_ID
+                        ]
+                    })
+                ),
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<IReview>> =>
+                    this.fetchAll(params, {
+                        attributes: [ReviewConstants.REVIEW_HASH]
+                    })
+                )
             ]);
 
             const reviewersMap = new Map(reviewers.map((reviewer: IReviewer) => [
@@ -336,11 +359,11 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             const reviewsList: IReview[][] = await Promise.all(uniquePlaces.map(({
                 placeId,
                 locationId
-            }: IUniquePlaces) => this.fetchAndProcessReviews(reviewersMap, placeId, locationId)));
+            }: IUniquePlaces): Promise<IReview[]> => this.fetchAndProcessReviews(reviewersMap, placeId, locationId)));
 
             const newReviews: IReview[] = reviewsList
                 .flat()
-                .filter((review: IReview) => !existingReviewHashes.has(review.review_hash));
+                .filter((review: IReview): boolean => !existingReviewHashes.has(review.review_hash));
 
             return this.bulkInsertReviews(newReviews);
         }
@@ -507,7 +530,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @param review - The review to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(review: IReview | IReview[], type: ValidationTypes = ValidationTypes.SINGLE): IReview | IReview[]
+    public validateOutput(review: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReview | IReview[] | PaginatedResult<IReview>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: ReviewDataValidator.outputValidate,

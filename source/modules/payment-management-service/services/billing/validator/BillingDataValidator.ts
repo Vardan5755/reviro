@@ -1,5 +1,8 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating billing data using Joi schemas.
@@ -120,12 +123,18 @@ export class BillingDataValidator
     /**
      * Schema for validating the output of a bulk Billings.
      */
-    private static outputBillingSchema: ArraySchema = joi.array().items(BillingDataValidator.outputSchema);
+    private static outputBillingSchema: ObjectSchema = joi.object({
+        data: joi.array().items(BillingDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all billing attributes.
      */
-    private static outputBillingAttributesSchema: ArraySchema = joi.array().items(BillingDataValidator.outputAttributesSchema);
+    private static outputBillingAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(BillingDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for get a billing by Location id.

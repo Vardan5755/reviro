@@ -1,0 +1,147 @@
+import { ValidationError } from "@errors/ValidationError";
+import {
+    FetchParams,
+    PaginatedResult,
+    PaginationParams
+} from "@utils/pagination/io/IPagination";
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
+import { ValidationResult } from "joi";
+import { FindAndCountOptions, ModelStatic, Op, WhereOptions } from "sequelize";
+import { Model } from "sequelize-typescript";
+
+/**
+ * Utility class for handling pagination.
+ */
+export class PaginationUtils
+{
+    /**
+     * Paginates a model based on the provided parameters.
+     *
+     * @param model - The model to paginate.
+     * @param params - The pagination parameters.
+     * @param options - Additional options for the query.
+     * @returns A promise that resolves to a paginated result.
+     */
+    public static paginate: <T extends Model>(model: ModelStatic<T>, params: PaginationParams, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">) => Promise<PaginatedResult<T>> = async <T extends Model>(
+        model: ModelStatic<T>,
+        params: PaginationParams,
+        options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
+    ): Promise<PaginatedResult<T>> =>
+    {
+        const {
+            page = 1,
+            limit = 10,
+            sortBy = "id",
+            sortOrder = "ASC"
+        } = params;
+
+        const validPage: number = Math.max(1, page);
+        const validLimit: number = Math.min(Math.max(1, limit), 100);
+        const offset: number = (validPage - 1) * validLimit;
+
+        const { rows, count } = await model.findAndCountAll({
+            ...options,
+            limit: validLimit,
+            offset,
+            order: [
+                [
+                    sortBy,
+                    sortOrder
+                ]
+            ]
+        });
+
+        const totalPages: number = Math.ceil(count / validLimit);
+        const hasNext: boolean = validPage < totalPages;
+        const hasPrev: boolean = validPage > 1;
+
+        return {
+            data: rows,
+            pages: {
+                current: validPage,
+                hasNext,
+                hasPrev,
+                next: hasNext ? validPage + 1 : validPage,
+                prev: hasPrev ? validPage - 1 : validPage,
+                total: totalPages
+            }
+        };
+    };
+
+    /**
+     * Prepares fetch options for a paginated fetch.
+     *
+     * @param params - The fetch parameters.
+     * @param defaultSortBy - The default field to sort by.
+     * @param searchFields - The fields to search by.
+     * @returns The pagination parameters and filters.
+     */
+    public static prepareFetchOptions = ({
+        params,
+        defaultSortBy = "id",
+        searchFields = []
+    }: FetchParams): {
+        paginationParams: PaginationParams;
+        filters: WhereOptions;
+    } =>
+    {
+        const validation: ValidationResult = PaginationValidator.validatePaginationInput(params);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const paginationParams: PaginationParams = {
+            page: parseInt(validation.value.page, 10),
+            limit: parseInt(validation.value.limit, 10),
+            sortBy: validation.value.sortBy || defaultSortBy,
+            sortOrder: validation.value.sortOrder
+        };
+
+        const filters: WhereOptions = validation.value.filters ? JSON.parse(validation.value.filters) : {};
+        const searchValue: string = validation.value.search_value || "";
+
+        if (searchValue && searchFields.length > 0)
+        {
+            filters[Op.or] = searchFields.map((field) => ({
+                [field]: { [Op.iLike]: `%${searchValue}%` }
+            }));
+        }
+
+        return { paginationParams, filters };
+    };
+
+    /**
+     * Fetches all pages of data from a paginated endpoint.
+     *
+     * @param fetchMethod - The method to fetch data from.
+     * @param limit - The number of items to fetch per page.
+     * @returns A promise that resolves to an array of all data.
+     */
+    public static fetchAllPages: <T>(fetchMethod: (params: PaginationParams) => Promise<PaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
+        fetchMethod: (params: PaginationParams) => Promise<PaginatedResult<T>>,
+        limit: number = 10
+    ): Promise<T[]> =>
+    {
+        const allData: T[] = [];
+        let currentPage: number = 1;
+        let hasNext: boolean = true;
+
+        while (hasNext)
+        {
+            const result: PaginatedResult<T> = await fetchMethod({
+                page: currentPage,
+                limit
+            });
+            allData.push(...result.data);
+            hasNext = result.pages.hasNext;
+            currentPage = result.pages.next;
+        }
+
+        return allData;
+    };
+}
+

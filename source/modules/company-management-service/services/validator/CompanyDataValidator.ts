@@ -1,5 +1,8 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating company data using Joi schemas.
@@ -107,12 +110,18 @@ export class CompanyDataValidator
     /**
      * Schema for validating the output of a bulk company.
      */
-    private static outputCompanySchema: ArraySchema = joi.array().items(CompanyDataValidator.outputSchema);
+    private static outputCompanySchema: ObjectSchema = joi.object({
+        data: joi.array().items(CompanyDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all company attributes.
      */
-    private static outputCompanyAttributesSchema: ArraySchema = joi.array().items(CompanyDataValidator.outputAttributesSchema);
+    private static outputCompanyAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(CompanyDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a company.

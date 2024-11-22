@@ -9,15 +9,14 @@ import {
     ICompany
 } from "@modules/company-management-service/services/io/ICompany";
 import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
+import {
     ILocation
 } from "@modules/location-management-service/services/io/ILocation";
-import {
-    LocationManagementServiceImpl
-} from "@modules/location-management-service/services/LocationManagementServiceImpl";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import { Stripe } from "stripe";
-import Customer from "../../../../../config/db/models/Customer";
 import {
     ICreateSubscription,
     IPrice,
@@ -110,7 +109,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
             customer = await this.stripeManager.stripeClient.customers.create({
                 email: customerData.email,
                 name: company.name,
-                phone: customerData.mobile_number,
+                phone: customerData.phone_number,
                 shipping: {
                     address: {
                         city: shipping.city,
@@ -118,7 +117,7 @@ export class StripeManagementServiceImpl implements StripeManagementService
                         postal_code: shipping.postcode
                     },
                     name: `${customerData.first_name} ${customerData.last_name}`,
-                    phone: customerData.mobile_number
+                    phone: customerData.phone_number
                 }
             });
 
@@ -232,7 +231,8 @@ export class StripeManagementServiceImpl implements StripeManagementService
 
         try
         {
-            companies = await CompanyManagementServiceImpl.getInstance().fetchAll({ include: [{ model: Customer }] });
+            // TODO: implement fetchAll later
+            // companies = await CompanyManagementServiceImpl.getInstance().fetchAll({ include: [{ model: Customer }] });
         }
         catch (error)
         {

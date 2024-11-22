@@ -23,6 +23,8 @@ export interface ICustomer
     google_id?: string;
     first_name: string;
     last_name: string;
+    phone_number?: string;
+    onboarding_status?: OnboardingStatuses;
     image?: string;
     email: string;
     is_active?: boolean;
@@ -69,4 +71,13 @@ export interface ISpot
     link: string;
     same_as_billing: boolean;
     shipping: IShipping;
+}
+
+export enum OnboardingStatuses
+{
+    CREATED = "CREATED",
+    PASSWORD_CREATED = "PASSWORD_CREATED",
+    PAYMENT_METHOD_ATTACHED = "PAYMENT_METHOD_ATTACHED",
+    ACTIVE = "ACTIVE",
+    INACTIVE = "INACTIVE",
 }

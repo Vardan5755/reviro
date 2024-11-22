@@ -36,17 +36,20 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare first_name: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare last_name: string;
+
     @Column({ type: DataType.BLOB("long"), allowNull: true })
     declare image: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare last_name: string;
+    declare phone_number: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare onboarding_status: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare gender: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare mobile_number: string;
 
     @Index("customer_email_index")
     @Column({ type: DataType.STRING, allowNull: false, unique: true })

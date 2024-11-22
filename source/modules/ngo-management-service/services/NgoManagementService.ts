@@ -1,4 +1,6 @@
 import { Service } from "@common/service/Service";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { FindOptions } from "sequelize";
 import { INgo } from "./io/INgo";
 
 export interface NgoManagementService extends Service
@@ -13,5 +15,5 @@ export interface NgoManagementService extends Service
 
     fetchByLocationId(params: {}): Promise<INgo[]>;
 
-    fetchAll(): Promise<INgo[]>;
+    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<INgo>>;
 }

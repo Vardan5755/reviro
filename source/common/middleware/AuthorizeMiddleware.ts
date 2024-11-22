@@ -70,7 +70,7 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
         throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "Can not request authorization status with empty access levels");
     }
 
-    return async (req: Request, res: Response, next: NextFunction) =>
+    return async (req: Request, _res: Response, next: NextFunction) =>
     {
         const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
 

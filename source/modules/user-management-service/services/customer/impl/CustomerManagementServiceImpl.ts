@@ -16,7 +16,7 @@ import {
 } from "@modules/company-management-service/services/io/ICompany";
 import {
     LocationManagementServiceImpl
-} from "@modules/location-management-service/services/LocationManagementServiceImpl";
+} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
 import {
     CustomerManagementService
 } from "@modules/user-management-service/services/customer/CustomerManagementService";
@@ -30,6 +30,8 @@ import {
     ISpot
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 
 import pino from "pino";
@@ -144,6 +146,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 last_name: customerOnboarding.customer.last_name,
                 email: customerOnboarding.customer.email,
                 image: customerOnboarding.customer.image,
+                phone_number: customerOnboarding.customer.phone_number,
                 is_active: false,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
@@ -391,31 +394,47 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
     /**
      * Gets all customers.
      *
+     * @param params - The pagination parameters.
      * @param options - The query options.
      * @returns An array of all customers.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<ICustomer[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<ICustomer>>
     {
-        let customers: Customer[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "customer_id",
+            searchFields: [
+                "first_name",
+                "last_name"
+            ]
+        });
+
+        let customers: PaginatedResult<Customer>;
 
         try
         {
-            customers = await Customer.findAll();
+            customers = await PaginationUtils.paginate(Customer, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
 
-        const customerList: ICustomer[] = [];
+        const plainCustomers: ICustomer[] = [];
 
-        for (const customer of customers)
+        for (const customer of customers.data)
         {
-            customerList.push(customer.toJSON<ICustomer>());
+            plainCustomers.push(customer.toJSON<ICustomer>());
         }
 
-        return <Array<ICustomer>> this.validateOutput(customerList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <PaginatedResult<ICustomer>> this.validateOutput({
+            data: plainCustomers,
+            pages: customers.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -498,7 +517,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @param customer - The customer to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(customer: ICustomer | ICustomer[], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[]
+    public validateOutput(customer: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[] | PaginatedResult<ICustomer>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,

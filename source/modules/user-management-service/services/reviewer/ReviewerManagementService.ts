@@ -2,6 +2,7 @@ import { Service } from "@common/service/Service";
 import {
     IReviewer
 } from "@modules/user-management-service/services/io/IReviewer";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface ReviewerManagementService extends Service
@@ -12,7 +13,7 @@ export interface ReviewerManagementService extends Service
 
     fetchById(params: {}, options?: FindOptions): Promise<IReviewer>;
 
-    fetchAll(options?: FindOptions): Promise<IReviewer[]>;
+    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<IReviewer>>;
 
     fetchByEmail(params: {}, shouldThrow?: boolean): Promise<IReviewer>;
 

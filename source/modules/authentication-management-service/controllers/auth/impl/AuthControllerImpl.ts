@@ -136,9 +136,10 @@ export class AuthControllerImpl implements AuthController
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
         new ServiceResponse(res)
             .setStatus(status)

@@ -1,6 +1,9 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Subscription from "../../../../../config/db/models/Subscription";
@@ -208,27 +211,38 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(options?: {}): Promise<ISubscription[]>
+    public async fetchAll(params: {}, options?: {}): Promise<PaginatedResult<ISubscription>>
     {
-        let subscriptions: Subscription[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "subscription_id"
+        });
+
+        let subscriptions: PaginatedResult<Subscription>;
 
         try
         {
-            subscriptions = await Subscription.findAll(options);
+            subscriptions = await PaginationUtils.paginate(Subscription, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all subscriptions with error:  ${error.message}`);
         }
 
-        const subscriptionsList: ISubscription[] = [];
+        const plainSubscriptions: ISubscription[] = [];
 
-        for (const customer of subscriptions)
+        for (const subscription of subscriptions.data)
         {
-            subscriptionsList.push(customer.get({ plain: true }));
+            plainSubscriptions.push(subscription.toJSON<ISubscription>());
         }
 
-        return <ISubscription[]> this.validateOutput(subscriptionsList);
+        return <PaginatedResult<ISubscription>> this.validateOutput({
+            data: plainSubscriptions,
+            pages: subscriptions.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -272,21 +286,17 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param subscription
+     * @param subscription - The subscription to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(subscription: ISubscription | ISubscription[]): ISubscription | ISubscription[]
+    public validateOutput(subscription: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ISubscription | ISubscription[] | PaginatedResult<ISubscription>
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: SubscriptionDataValidator.outputValidate,
+            [ValidationTypes.ALL]: SubscriptionDataValidator.outputArrayValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(subscription):
-                outputValidation = SubscriptionDataValidator.outputArrayValidate(<Array<ISubscription>>subscription);
-                break;
-            default:
-                outputValidation = SubscriptionDataValidator.outputValidate(subscription);
-                break;
-        }
+        const outputValidation: ValidationResult = validationMethods[type](subscription);
 
         if (outputValidation.error)
         {

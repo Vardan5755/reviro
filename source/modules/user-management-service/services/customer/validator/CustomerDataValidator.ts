@@ -1,5 +1,11 @@
+import {
+    OnboardingStatuses
+} from "@modules/user-management-service/services/io/ICustomer";
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating customer data using joi schemas.
@@ -13,6 +19,8 @@ export class CustomerDataValidator
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
         image: joi.binary().allow(null).allow(""),
+        phone_number: joi.number().required(),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).required(),
         email: joi.string().email().required(),
         gender: joi.string().max(255).required(),
         landline_number: joi.number().required(),
@@ -33,6 +41,7 @@ export class CustomerDataValidator
             last_name: joi.string().max(255).required(),
             image: joi.binary().allow(null).allow(""),
             phone_number: joi.number().required(),
+            onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).required(),
             landline_number: joi.number().required(),
             email: joi.string().email().required(),
             source_of_client: joi.string().max(255).required(),
@@ -142,11 +151,21 @@ export class CustomerDataValidator
      * Schema for validating the request body of updating a customer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        gender: joi.string().max(255),
+        landline_number: joi.number(),
+        email: joi.string().email(),
+        source_of_client: joi.string().max(255),
+        responsible_sales_agent: joi.string().max(255),
+        business_goals: joi.array().items(joi.string().max(255)),
+        lead_id: joi.string().max(255).required(),
+        payment_method: joi.string().max(255),
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
         google_id: joi.string().max(255),
         first_name: joi.string().max(255),
         last_name: joi.string().max(255),
-        image: joi.binary().allow(null).allow(""),
+        phone_number: joi.number().required(),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
+        image: joi.binary(),
         password: joi.string().max(255),
         is_active: joi.boolean(),
         profile_picture: joi.string().max(255)
@@ -160,6 +179,12 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        payment_method: joi.string().max(255),
+        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
+        phone_number: joi.number().required(),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
+        is_active: joi.boolean(),
+        profile_picture: joi.string().max(255).allow(null).allow(""),
         google_id: joi.string().max(255).allow(null).allow(""),
         first_name: joi.string().max(255).required(),
         last_name: joi.string().max(255).required(),
@@ -203,7 +228,6 @@ export class CustomerDataValidator
                     })
                 )
             })),
-        status: joi.boolean().allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -215,6 +239,11 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
+        payment_method: joi.string().max(255).allow(null).allow(""),
+        phone_number: joi.number().required(),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
+        is_active: joi.boolean(),
+        profile_picture: joi.string().max(255).allow(null).allow(""),
         google_id: joi.string().max(255),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
@@ -235,12 +264,18 @@ export class CustomerDataValidator
     /**
      * Schema for validating the output of a bulk customer.
      */
-    private static outputCustomerSchema: ArraySchema = joi.array().items(CustomerDataValidator.outputSchema);
+    private static outputCustomerSchema: ObjectSchema = joi.object({
+        data: joi.array().items(CustomerDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all customer attributes.
      */
-    private static outputCustomerAttributesSchema: ArraySchema = joi.array().items(CustomerDataValidator.outputAttributesSchema);
+    private static outputCustomerAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(CustomerDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a customer.
@@ -337,7 +372,7 @@ export class CustomerDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputArrayValidate(data: {}[]): ValidationResult
+    public static outputArrayValidate(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.outputCustomerSchema);
     }
