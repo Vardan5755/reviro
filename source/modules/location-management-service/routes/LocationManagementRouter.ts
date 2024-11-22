@@ -7,14 +7,14 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import {
+    LocationManagementControllerImpl
+} from "source/modules/location-management-service/controllers/impl/LocationManagementControllerImpl";
+import {
     LocationPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
 import {
     LocationManagementController
 } from "../controllers/LocationManagementController";
-import {
-    LocationManagementControllerImpl
-} from "../controllers/LocationManagementControllerImpl";
 
 /**
  * Class representing the router for location-related endpoints.

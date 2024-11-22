@@ -13,7 +13,7 @@ export class PaymentDataValidator
     private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         customer: joi.object({
             email: joi.string().email().required(),
-            mobile_number: joi.string().required(),
+            phone_number: joi.string().required(),
             first_name: joi.string().required(),
             last_name: joi.string().required()
         }).required(),

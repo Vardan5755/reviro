@@ -1,5 +1,8 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating shipping data using joi schemas.
@@ -81,7 +84,10 @@ export class ShippingDataValidator
     /**
      * Schema for validating the output of a bulk Shippings.
      */
-    private static outputShippingSchema: ArraySchema = joi.array().items(ShippingDataValidator.outputSchema);
+    private static outputShippingSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ShippingDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for get a shipping by Location id.

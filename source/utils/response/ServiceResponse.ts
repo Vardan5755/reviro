@@ -1,3 +1,4 @@
+import { IResponsePages } from "@utils/pagination/io/IPagination";
 import { Response } from "express";
 import pino from "pino";
 import { createLogger } from "../logger/Log";
@@ -13,7 +14,8 @@ export class ServiceResponse
     private _originalResponse: Response;
     private _status: number = 200;
     private _outcome: any = null;
-    private _success: boolean = true;
+    private _pages: IResponsePages;
+    private readonly _success: boolean = true;
     private _errors: any[] = [];
 
     /**
@@ -45,16 +47,22 @@ export class ServiceResponse
      * Sets the outcome data and optional errors for the response.
      *
      * @param {any} data - The outcome data to be sent in the response.
+     * @param pages
      * @param {any[]} [errors] - Optional array of errors.
      * @returns {ServiceResponse} The current instance for chaining.
      */
-    public setOutcome(data: any, errors?: any[]): ServiceResponse
+    public setOutcome(data: any, pages?: IResponsePages, errors?: any[]): ServiceResponse
     {
         this._outcome = data;
 
         if (errors && errors.length > 0)
         {
             this._errors = errors;
+        }
+
+        if (pages != null)
+        {
+            this._pages = pages;
         }
 
         return this;
@@ -73,12 +81,18 @@ export class ServiceResponse
             const responseData: {
                 success: boolean;
                 data?: any;
+                pages?: IResponsePages;
                 errors?: any[];
             } = {
                 success: this._success,
                 data: this._outcome || undefined,
                 errors: this._errors.length ? this._errors : undefined
             };
+
+            if (this._pages)
+            {
+                responseData.pages = this._pages;
+            }
 
             this._originalResponse.status(this._status).json(responseData);
             this.clear();

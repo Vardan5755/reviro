@@ -1,3 +1,4 @@
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 import { IDeleteBody } from "../io/ICustomService";
 
@@ -9,7 +10,7 @@ export interface Service
 
     delete(params: {}): Promise<IDeleteBody>;
 
-    fetchAll(options?: FindOptions): Promise<{}[]>;
+    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<{}>>;
 
     fetchById(params: {}, options?: FindOptions): Promise<{}>;
 

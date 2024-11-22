@@ -2,6 +2,8 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Billing from "../../../../../config/db/models/Billing";
@@ -212,31 +214,44 @@ export class BillingManagementServiceImpl implements BillingManagementService
     /**
      * Gets all billings with the specified options.
      *
+     * @param params - The query parameters.
      * @param options - The options for the query.
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<IBilling[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IBilling>>
     {
-        let billings: Billing[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "billing_id",
+            searchFields: ["address"]
+        });
+
+        let billings: PaginatedResult<Billing>;
 
         try
         {
-            billings = await Billing.findAll(options);
+            billings = await PaginationUtils.paginate(Billing, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all billings with error:  ${error.message}`);
         }
 
-        const billingsList: IBilling[] = [];
+        const plainBillings: IBilling[] = [];
 
-        for (const customer of billings)
+        for (const billing of billings.data)
         {
-            billingsList.push(customer.get({ plain: true }));
+            plainBillings.push(billing.toJSON<IBilling>());
         }
 
-        return <IBilling[]> this.validateOutput(billingsList);
+        return <PaginatedResult<IBilling>> this.validateOutput({
+            data: plainBillings,
+            pages: billings.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -284,7 +299,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
      * @param billing - The billing to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(billing: IBilling | IBilling[], type: ValidationTypes = ValidationTypes.SINGLE): IBilling | IBilling[]
+    public validateOutput(billing: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IBilling | IBilling[] | PaginatedResult<IBilling>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: BillingDataValidator.outputValidate,

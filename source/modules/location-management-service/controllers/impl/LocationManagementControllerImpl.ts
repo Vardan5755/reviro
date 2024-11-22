@@ -1,17 +1,22 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { ILocation } from "../services/io/ILocation";
+import {
+    LocationManagementController
+} from "source/modules/location-management-service/controllers/LocationManagementController";
+import {
+    ILocation
+} from "source/modules/location-management-service/services/io/ILocation";
 import {
     LocationManagementService
-} from "../services/LocationManagementService";
-import {
-    LocationManagementServiceImpl
-} from "../services/LocationManagementServiceImpl";
-import { LocationManagementController } from "./LocationManagementController";
+} from "source/modules/location-management-service/services/LocationManagementService";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -88,7 +93,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, location, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, location, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -176,11 +181,11 @@ export class LocationManagementControllerImpl implements LocationManagementContr
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let locations: ILocation[];
+        let locations: PaginatedResult<ILocation>;
 
         try
         {
-            locations = await this.service.fetchAll();
+            locations = await this.service.fetchAll(req.query);
         }
         catch (error)
         {
@@ -198,14 +203,25 @@ export class LocationManagementControllerImpl implements LocationManagementContr
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        const serviceResponse: ServiceResponse = new ServiceResponse(res)
+            .setStatus(status);
+
+        if (pagination)
+        {
+            const { data, pages } = outcome as PaginatedResult<ILocation>;
+            serviceResponse.setOutcome(data, pages);
+        }
+        else
+        {
+            serviceResponse.setOutcome(outcome);
+        }
+
+        serviceResponse.send();
     };
 }
 

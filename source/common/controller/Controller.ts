@@ -12,5 +12,5 @@ export interface Controller
 
     fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    handleSuccessResponse(res: Response, outcome: {}, status: number): void;
+    handleSuccessResponse(res: Response, outcome: {}, pagination?: boolean, status?: number): void;
 }

@@ -22,8 +22,13 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            mobile_number: {
-                type: Sequelize.STRING
+            phone_number: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            onboarding_status: {
+                type: Sequelize.STRING,
+                allowNull: false
             },
             image: {
                 type: Sequelize.BLOB

@@ -2,7 +2,10 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
+import { FindOptions } from "sequelize";
 import Ngo from "../../../../config/db/models/Ngo";
 import { INgo } from "../io/INgo";
 import { NgoManagementService } from "../NgoManagementService";
@@ -226,14 +229,14 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with company id ${validation.value.id} does not exist`);
         }
 
-        const ngoList: INgo[] = [];
+        const plainNgos: INgo[] = [];
 
         for (const ngo of ngos)
         {
-            ngoList.push(ngo.get({ plain: true }));
+            plainNgos.push(ngo.get({ plain: true }));
         }
 
-        return <Array<INgo>> this.validateOutput(ngoList, ValidationTypes.ALL);
+        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
     };
 
     /**
@@ -269,14 +272,14 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with location id ${validation.value.id} does not exist`);
         }
 
-        const ngoList: INgo[] = [];
+        const plainNgos: INgo[] = [];
 
         for (const ngo of ngos)
         {
-            ngoList.push(ngo.get({ plain: true }));
+            plainNgos.push(ngo.get({ plain: true }));
         }
 
-        return <Array<INgo>> this.validateOutput(ngoList, ValidationTypes.ALL);
+        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
     };
 
     /**
@@ -285,27 +288,38 @@ export class NgoManagementServiceImpl implements NgoManagementService
      * @returns An array of all ngos.
      * @throws ServerError if ngo retrieval fails.
      */
-    public async fetchAll(): Promise<INgo[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<INgo>>
     {
-        let ngos: Ngo[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "ngo_id"
+        });
+
+        let ngos: PaginatedResult<Ngo>;
 
         try
         {
-            ngos = await Ngo.findAll();
+            ngos = await PaginationUtils.paginate(Ngo, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all Ngos with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all ngos with error:  ${error.message}`);
         }
 
-        const ngoList: INgo[] = [];
+        const plainNgos: INgo[] = [];
 
-        for (const ngo of ngos)
+        for (const ngo of ngos.data)
         {
-            ngoList.push(ngo.get({ plain: true }));
+            plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        return <Array<INgo>> this.validateOutput(ngoList, ValidationTypes.ALL);
+        return <PaginatedResult<INgo>> this.validateOutput({
+            data: plainNgos,
+            pages: ngos.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -316,7 +330,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
      * @param ngo
      * @param type
      */
-    public validateOutput(ngo: INgo | INgo[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[]
+    public validateOutput(ngo: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[] | PaginatedResult<INgo>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: NgoDataValidator.outputValidate,

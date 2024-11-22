@@ -1,4 +1,5 @@
 import { Service } from "@common/service/Service";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 import { ILocation } from "./io/ILocation";
 
@@ -12,5 +13,5 @@ export interface LocationManagementService extends Service
 
     fetchById(params: {}): Promise<ILocation>;
 
-    fetchAll(options?: FindOptions): Promise<ILocation[]>;
+    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<ILocation>>;
 }

@@ -1,3 +1,6 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -150,12 +153,18 @@ export class LocationDataValidator
     /**
      * Schema for validating the output of a bulk location.
      */
-    private static outputLocationSchema: ArraySchema = joi.array().items(LocationDataValidator.outputSchema);
+    private static outputLocationSchema: ObjectSchema = joi.object({
+        data: joi.array().items(LocationDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all locations attributes.
      */
-    private static outputLocationAttributesSchema: ArraySchema = joi.array().items(LocationDataValidator.outputAttributesSchema);
+    private static outputLocationAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(LocationDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a location.

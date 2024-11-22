@@ -1,13 +1,21 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import Location from "../../../config/db/models/Location";
-import { ILocation } from "./io/ILocation";
-import { LocationManagementService } from "./LocationManagementService";
-import { LocationDataValidator } from "./validator/LocationDataValidator";
+import {
+    ILocation
+} from "source/modules/location-management-service/services/io/ILocation";
+import {
+    LocationManagementService
+} from "source/modules/location-management-service/services/LocationManagementService";
+import {
+    LocationDataValidator
+} from "source/modules/location-management-service/services/validator/LocationDataValidator";
 
 /**
  * Service class for managing locations.
@@ -114,14 +122,14 @@ export class LocationManagementServiceImpl implements LocationManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
         }
 
-        const locationList: ILocation[] = [];
+        const plainLocations: ILocation[] = [];
 
-        for (const customer of locations)
+        for (const location of locations)
         {
-            locationList.push(customer.get({ plain: true }));
+            plainLocations.push(location.get({ plain: true }));
         }
 
-        return <ILocation> this.validateOutput(locationList, ValidationTypes.ALL);
+        return <ILocation> this.validateOutput(plainLocations, ValidationTypes.ALL);
     }
 
     /**
@@ -252,28 +260,42 @@ export class LocationManagementServiceImpl implements LocationManagementService
      *
      * @returns An array of all locations with specified attributes.
      * @throws ServerError if location retrieval fails.
+     * @param params - The pagination parameters.
+     * @param options The options for the query.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<ILocation[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<ILocation>>
     {
-        let locations: Location[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "location_id",
+            searchFields: ["address"]
+        });
+
+        let locations: PaginatedResult<Location>;
 
         try
         {
-            locations = await Location.findAll(options);
+            locations = await PaginationUtils.paginate(Location, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all Locations with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all locations with error:  ${error.message}`);
         }
 
-        const locationList: ILocation[] = [];
+        const plainLocations: ILocation[] = [];
 
-        for (const location of locations)
+        for (const location of locations.data)
         {
-            locationList.push(location.get({ plain: true }));
+            plainLocations.push(location.toJSON<ILocation>());
         }
 
-        return <Array<ILocation>> this.validateOutput(locationList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <PaginatedResult<ILocation>> this.validateOutput({
+            data: plainLocations,
+            pages: locations.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -284,7 +306,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @param location
      * @param type
      */
-    public validateOutput(location: ILocation | ILocation[], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[]
+    public validateOutput(location: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[] | PaginatedResult<ILocation>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,

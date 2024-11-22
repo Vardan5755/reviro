@@ -11,6 +11,8 @@ import {
 import {
     UserDataValidator
 } from "@modules/user-management-service/services/user/validator/UserDataValidator";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -293,27 +295,42 @@ export class UserManagementServiceImpl implements UserManagementService
      * @returns An array of all users.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<IUser[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IUser>>
     {
-        let users: User[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "user_id",
+            searchFields: [
+                "first_name",
+                "last_name"
+            ]
+        });
+
+        let users: PaginatedResult<User>;
 
         try
         {
-            users = await User.findAll(options);
+            users = await PaginationUtils.paginate(User, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
 
-        const userList: IUser[] = [];
+        const plainUsers: IUser[] = [];
 
-        for (const user of users)
+        for (const user of users.data)
         {
-            userList.push(user.get({ plain: true }));
+            plainUsers.push(user.toJSON<IUser>());
         }
 
-        return <Array<IUser>> this.validateOutput(userList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <PaginatedResult<IUser>> this.validateOutput({
+            data: plainUsers,
+            pages: users.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -324,7 +341,7 @@ export class UserManagementServiceImpl implements UserManagementService
      * @param user - The user to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(user: IUser | IUser[], type: ValidationTypes = ValidationTypes.SINGLE): IUser | IUser[]
+    public validateOutput(user: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IUser | IUser[] | PaginatedResult<IUser>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: UserDataValidator.outputValidate,

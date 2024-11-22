@@ -1,5 +1,8 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 import { IntervalCount } from "../../io/ISubscription";
 
 /**
@@ -106,7 +109,10 @@ export class SubscriptionDataValidator
     /**
      * Schema for validating the output of a bulk Subscriptions.
      */
-    private static outputSubscriptionSchema: ArraySchema = joi.array().items(SubscriptionDataValidator.outputSchema);
+    private static outputSubscriptionSchema: ObjectSchema = joi.object({
+        data: joi.array().items(SubscriptionDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for get a subscription by Location id.

@@ -1,5 +1,8 @@
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating ngo data using Joi schemas.
@@ -114,12 +117,18 @@ export class NgoDataValidator
     /**
      * Schema for validating the output of a bulk ngo.
      */
-    private static outputNgoSchema: ArraySchema = joi.array().items(NgoDataValidator.outputSchema);
+    private static outputNgoSchema: ObjectSchema = joi.object({
+        data: joi.array().items(NgoDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all ngos attributes.
      */
-    private static outputNgoAttributesSchema: ArraySchema = joi.array().items(NgoDataValidator.outputAttributesSchema);
+    private static outputNgoAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(NgoDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a ngo.

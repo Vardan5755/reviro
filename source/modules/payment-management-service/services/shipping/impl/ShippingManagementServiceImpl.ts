@@ -1,6 +1,9 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Shipping from "../../../../../config/db/models/Shipping";
@@ -204,27 +207,38 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(options?: {}): Promise<IShipping[]>
+    public async fetchAll(params: {}, options?: {}): Promise<PaginatedResult<IShipping>>
     {
-        let shippings: Shipping[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "shipping_id"
+        });
+
+        let shippings: PaginatedResult<Shipping>;
 
         try
         {
-            shippings = await Shipping.findAll(options);
+            shippings = await PaginationUtils.paginate(Shipping, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all shippings with error:  ${error.message}`);
         }
 
-        const shippingsList: IShipping[] = [];
+        const plainShippings: IShipping[] = [];
 
-        for (const customer of shippings)
+        for (const shipping of shippings.data)
         {
-            shippingsList.push(customer.get({ plain: true }));
+            plainShippings.push(shipping.toJSON<IShipping>());
         }
 
-        return <IShipping[]> this.validateOutput(shippingsList);
+        return <PaginatedResult<IShipping>> this.validateOutput({
+            data: plainShippings,
+            pages: shippings.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -268,21 +282,17 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
      *
      * @returns The validated model.
      * @throws ValidationError if output validation fails.
-     * @param shipping
+     * @param shipping - The billing to validate.
+     * @param type - The type of validation to perform.
      */
-    public validateOutput(shipping: IShipping | IShipping[]): IShipping | IShipping[]
+    public validateOutput(shipping: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IShipping | IShipping[] | PaginatedResult<IShipping>
     {
-        let outputValidation: ValidationResult;
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: ShippingDataValidator.outputValidate,
+            [ValidationTypes.ALL]: ShippingDataValidator.outputArrayValidate
+        };
 
-        switch (true)
-        {
-            case Array.isArray(shipping):
-                outputValidation = ShippingDataValidator.outputArrayValidate(<Array<IShipping>>shipping);
-                break;
-            default:
-                outputValidation = ShippingDataValidator.outputValidate(shipping);
-                break;
-        }
+        const outputValidation: ValidationResult = validationMethods[type](shipping);
 
         if (outputValidation.error)
         {

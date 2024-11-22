@@ -4,8 +4,11 @@ import {
 import {
     ReviewDataValidator
 } from "@modules/review-management-service/services/validator/ReviewDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating reviewer data using Joi schemas.
@@ -150,12 +153,18 @@ export class ReviewerDataValidator
     /**
      * Schema for validating the output of a bulk reviewer.
      */
-    private static outputReviewerSchema: ArraySchema = joi.array().items(ReviewerDataValidator.outputSchema);
+    private static outputReviewerSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ReviewerDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Schema for validating the output of all reviewer attributes.
      */
-    private static outputReviewerAttributesSchema: ArraySchema = joi.array().items(ReviewerDataValidator.outputAttributesSchema);
+    private static outputReviewerAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ReviewerDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
 
     /**
      * Validates the request body for creating a reviewer.

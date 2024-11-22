@@ -12,6 +12,7 @@ import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -83,7 +84,7 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -109,7 +110,7 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -191,17 +192,17 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
     /**
      * Handles retrieving all customers.
      *
-     * @param _req - The request object.
+     * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (_req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customers: ICustomer[];
+        let customers: PaginatedResult<ICustomer>;
 
         try
         {
-            customers = await this.service.fetchAll();
+            customers = <PaginatedResult<ICustomer>> await this.service.fetchAll(req.query);
         }
         catch (error)
         {
@@ -211,7 +212,7 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, customers);
+        this.handleSuccessResponse(res, customers, true);
     };
 
     /**
@@ -219,14 +220,25 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        const serviceResponse: ServiceResponse = new ServiceResponse(res)
+            .setStatus(status);
+
+        if (pagination)
+        {
+            const { data, pages } = outcome as PaginatedResult<ICustomer>;
+            serviceResponse.setOutcome(data, pages);
+        }
+        else
+        {
+            serviceResponse.setOutcome(outcome);
+        }
+
+        serviceResponse.send();
     };
 }
 

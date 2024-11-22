@@ -12,6 +12,7 @@ import {
     ReviewerManagementService
 } from "@modules/user-management-service/services/reviewer/ReviewerManagementService";
 import { createLogger } from "@utils/logger/Log";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -83,7 +84,7 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, reviewer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, reviewer, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -171,11 +172,11 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let reviewers: IReviewer[];
+        let reviewers: PaginatedResult<IReviewer>;
 
         try
         {
-            reviewers = await this.service.fetchAll();
+            reviewers = await this.service.fetchAll(req.query);
         }
         catch (error)
         {
@@ -193,14 +194,25 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination - Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        const serviceResponse: ServiceResponse = new ServiceResponse(res)
+            .setStatus(status);
+
+        if (pagination)
+        {
+            const { data, pages } = outcome as PaginatedResult<IReviewer>;
+            serviceResponse.setOutcome(data, pages);
+        }
+        else
+        {
+            serviceResponse.setOutcome(outcome);
+        }
+
+        serviceResponse.send();
     };
 }
 

@@ -1,4 +1,5 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -170,11 +171,11 @@ export class BillingManagementControllerImpl implements BillingManagementControl
      */
     public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
     {
-        let billings: IBilling[];
+        let billings: PaginatedResult<IBilling>;
 
         try
         {
-            billings = await this.service.fetchAll();
+            billings = await this.service.fetchAll(req.query);
         }
         catch (error)
         {
@@ -216,14 +217,25 @@ export class BillingManagementControllerImpl implements BillingManagementControl
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        const serviceResponse: ServiceResponse = new ServiceResponse(res)
+            .setStatus(status);
+
+        if (pagination)
+        {
+            const { data, pages } = outcome as PaginatedResult<IBilling>;
+            serviceResponse.setOutcome(data, pages);
+        }
+        else
+        {
+            serviceResponse.setOutcome(outcome);
+        }
+
+        serviceResponse.send();
     };
 }
 

@@ -12,6 +12,8 @@ import {
 import {
     ReviewerDataValidator
 } from "@modules/user-management-service/services/reviewer/validator/ReviewerDataValidator";
+import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -297,27 +299,39 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
      * @returns An array of all reviewers.
      * @throws ServerError if reviewer retrieval fails.
      */
-    public async fetchAll(options: FindOptions = {}): Promise<IReviewer[]>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IReviewer>>
     {
-        let reviewers: Reviewer[];
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "reviewer_id",
+            searchFields: ["email"]
+        });
+
+        let reviewers: PaginatedResult<Reviewer>;
 
         try
         {
-            reviewers = await Reviewer.findAll(options);
+            reviewers = await PaginationUtils.paginate(Reviewer, paginationParams, { where: filters });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviewers with error:  ${error.message}`);
         }
 
-        const reviewerList: IReviewer[] = [];
+        const plainReviewers: IReviewer[] = [];
 
-        for (const reviewer of reviewers)
+        for (const reviewer of reviewers.data)
         {
-            reviewerList.push(reviewer.get({ plain: true }));
+            plainReviewers.push(reviewer.toJSON<IReviewer>());
         }
 
-        return <Array<IReviewer>> this.validateOutput(reviewerList, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <PaginatedResult<IReviewer>> this.validateOutput({
+            data: plainReviewers,
+            pages: reviewers.pages
+        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -328,7 +342,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
      * @param reviewer - The reviewer to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(reviewer: IReviewer | IReviewer[], type: ValidationTypes = ValidationTypes.SINGLE): IReviewer | IReviewer[]
+    public validateOutput(reviewer: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReviewer | IReviewer[] | PaginatedResult<IReviewer>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: ReviewerDataValidator.outputValidate,
