@@ -1,22 +1,22 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    LocationManagementController
+} from "@modules/location-management-service/controllers/LocationManagementController";
+import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
+import {
+    ILocation
+} from "@modules/location-management-service/services/io/ILocation";
+import {
+    LocationManagementService
+} from "@modules/location-management-service/services/LocationManagementService";
 import { createLogger } from "@utils/logger/Log";
 import { PaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    LocationManagementController
-} from "source/modules/location-management-service/controllers/LocationManagementController";
-import {
-    ILocation
-} from "source/modules/location-management-service/services/io/ILocation";
-import {
-    LocationManagementService
-} from "source/modules/location-management-service/services/LocationManagementService";
 
 const logger: pino.Logger = createLogger(module);
 

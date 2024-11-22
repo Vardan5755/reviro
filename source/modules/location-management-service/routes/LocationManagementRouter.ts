@@ -4,11 +4,11 @@ import {
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     LocationManagementControllerImpl
-} from "source/modules/location-management-service/controllers/impl/LocationManagementControllerImpl";
+} from "@modules/location-management-service/controllers/impl/LocationManagementControllerImpl";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     LocationPermissions
 } from "../../authentication-management-service/authorization/authorize/io/Permissions";
