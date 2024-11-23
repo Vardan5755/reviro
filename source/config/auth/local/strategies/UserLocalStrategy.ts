@@ -1,9 +1,7 @@
 import { LoginTypes } from "@common/io/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    AuthConstants
-} from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
 } from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
@@ -11,9 +9,7 @@ import { IUser } from "@modules/user-management-service/services/io/IUser";
 import {
     UserManagementServiceImpl
 } from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import {
-    UserManagementService
-} from "@modules/user-management-service/services/user/UserManagementService";
+import { UserManagementService } from "@modules/user-management-service/services/user/UserManagementService";
 
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcrypt";
