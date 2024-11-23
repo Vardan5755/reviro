@@ -195,7 +195,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, locations);
+        this.handleSuccessResponse(res, locations, true);
     };
 
     /**

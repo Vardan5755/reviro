@@ -186,7 +186,7 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, reviewers);
+        this.handleSuccessResponse(res, reviewers, true);
     };
 
     /**

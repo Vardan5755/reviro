@@ -6,6 +6,9 @@ import AmqpConnectionBuilder, {
     AmqpConnectionManager,
     ChannelWrapper
 } from "amqp-connection-manager";
+import {
+    PublishOptions
+} from "amqp-connection-manager/dist/esm/ChannelWrapper";
 import { Channel, ConsumeMessage } from "amqplib";
 import dotenv from "dotenv";
 import pino from "pino";
@@ -159,7 +162,7 @@ export class RabbitManager extends ServiceManager
         data: {},
         exchange: string = this.config.rabbitExchangeConfig.systemChangesExchangeName,
         routingKey: string = this.config.rabbitExchangeConfig.paymentChangesRoutingKey,
-        options = {
+        options: PublishOptions = {
             persistent: true,
             headers: { "x-delay": 5000 }
         }): Promise<void>

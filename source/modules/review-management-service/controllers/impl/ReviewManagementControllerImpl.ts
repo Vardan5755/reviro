@@ -182,7 +182,7 @@ export class ReviewManagementControllerImpl implements ReviewManagementControlle
             return;
         }
 
-        this.handleSuccessResponse(res, reviews);
+        this.handleSuccessResponse(res, reviews, true);
     };
 
     /**

@@ -184,7 +184,7 @@ export class UserManagementControllerImpl implements UserManagementController
             return;
         }
 
-        this.handleSuccessResponse(res, users);
+        this.handleSuccessResponse(res, users, true);
     };
 
     /**
