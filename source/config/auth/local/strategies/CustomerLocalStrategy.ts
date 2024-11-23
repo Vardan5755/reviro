@@ -108,7 +108,7 @@ export class CustomerLocalStrategy implements AuthStrategy
                         return done(null, false, { message: "Incorrect email or password" });
                     }
 
-                    bcrypt.compare(validation.value.password, customer.password, (err: Error, res: boolean) =>
+                    bcrypt.compare(validation.value.password, customer.password, (err: Error, res: boolean): void =>
                     {
                         if (err)
                         {
