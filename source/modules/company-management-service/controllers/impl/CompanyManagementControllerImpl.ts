@@ -182,7 +182,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
             return;
         }
 
-        this.handleSuccessResponse(res, companies);
+        this.handleSuccessResponse(res, companies, true);
     };
 
     /**

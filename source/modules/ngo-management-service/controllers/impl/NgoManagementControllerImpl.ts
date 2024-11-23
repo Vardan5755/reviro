@@ -230,7 +230,7 @@ export class NgoManagementControllerImpl implements NgoManagementController
             return;
         }
 
-        this.handleSuccessResponse(res, ngos);
+        this.handleSuccessResponse(res, ngos, true);
     };
 
     /**
