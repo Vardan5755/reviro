@@ -35,7 +35,6 @@ import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import { VerifyCallback } from "jsonwebtoken";
 import passport from "passport";
-
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -127,13 +126,13 @@ export class LoginManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        return await new Promise((resolve, reject) =>
+        return await new Promise((resolve): void =>
         {
             this.authStrategies.forEach((strategy: AuthStrategy) => passport.use(strategy.getStrategyName(), strategy.getStrategy()));
 
             passport.serializeUser((user: IAuthUserPayload, done: VerifyCallback) => done(null, user));
 
-            passport.deserializeUser(async (user: IAuthUserPayload, done: VerifyCallback) => await this.deserializeUser(user, done));
+            passport.deserializeUser(async (user: IAuthUserPayload, done: VerifyCallback): Promise<void> => await this.deserializeUser(user, done));
 
             resolve();
         });
@@ -147,9 +146,9 @@ export class LoginManager extends ServiceManager
      */
     public gracefulStop(): Promise<void>
     {
-        return new Promise((resolve) =>
+        return new Promise((resolve): void =>
         {
-            this.authStrategies.forEach((strategy: AuthStrategy) =>
+            this.authStrategies.forEach((strategy: AuthStrategy): void =>
             {
                 passport.unuse(strategy.getStrategyName());
             });
@@ -165,7 +164,7 @@ export class LoginManager extends ServiceManager
      * @param user - The user payload.
      * @param done - The callback function to call when deserialization is complete.
      */
-    private async deserializeUser(user: IAuthUserPayload, done: (err: any, user?: any) => void)
+    private async deserializeUser(user: IAuthUserPayload, done: (err: any, user?: any) => void): Promise<void>
     {
         try
         {

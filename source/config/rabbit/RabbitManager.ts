@@ -1,14 +1,9 @@
-import { ConsumerRegistry } from "@config/rabbit/ ConsumerRegistry";
+import { ConsumerRegistry } from "@config/rabbit/ConsumerRegistry";
 import { Consumer } from "@config/rabbit/io/Consumer";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { createLogger } from "@utils/logger/Log";
-import AmqpConnectionBuilder, {
-    AmqpConnectionManager,
-    ChannelWrapper
-} from "amqp-connection-manager";
-import {
-    PublishOptions
-} from "amqp-connection-manager/dist/esm/ChannelWrapper";
+import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
+import { PublishOptions } from "amqp-connection-manager/dist/esm/ChannelWrapper";
 import { Channel, ConsumeMessage } from "amqplib";
 import dotenv from "dotenv";
 import pino from "pino";
