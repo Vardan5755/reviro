@@ -73,7 +73,7 @@ describe("PostgresManager", (): void =>
                 await sequelizeMock.close();
                 loggerMock.info("PostgreSQL connection has been closed.");
             },
-            sequelizeConfig: sequelizeMock
+            sequelize: sequelizeMock
         } as any);
         postgresManager = PostgresManager.getInstance();
     });
@@ -105,7 +105,7 @@ describe("PostgresManager", (): void =>
     {
         it("should connect to the database successfully", async (): Promise<void> =>
         {
-            postgresManager["sequelize"] = sequelizeMock;
+            postgresManager["_sequelize"] = sequelizeMock;
 
             sequelizeMock.authenticate = jest.fn().mockResolvedValue(undefined);
 
@@ -153,7 +153,7 @@ describe("PostgresManager", (): void =>
         it("should throw an error if Sequelize instance is not initialized", (): void =>
         {
             const noSequelizeManager = Object.create(PostgresManager.prototype);
-            expect(() => noSequelizeManager.sequelizeConfig).toThrowError(ServerError);
+            expect(() => noSequelizeManager.sequelize).toThrowError(ServerError);
         });
     });
 });
