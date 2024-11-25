@@ -56,7 +56,7 @@ export class Authorize
         const authorizedFor: IAuthorizedData = {
             granted_all: [],
             granted_self: [],
-            verified_user_id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
+            verified_user_id: user.id,
             username: user.email
         };
 

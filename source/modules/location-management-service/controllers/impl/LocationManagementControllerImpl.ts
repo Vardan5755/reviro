@@ -12,7 +12,7 @@ import {
     LocationManagementService
 } from "@modules/location-management-service/services/LocationManagementService";
 import { createLogger } from "@utils/logger/Log";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -181,7 +181,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let locations: PaginatedResult<ILocation>;
+        let locations: IPaginatedResult<ILocation>;
 
         try
         {
@@ -213,7 +213,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<ILocation>;
+            const { data, pages } = outcome as IPaginatedResult<ILocation>;
             serviceResponse.setOutcome(data, pages);
         }
         else

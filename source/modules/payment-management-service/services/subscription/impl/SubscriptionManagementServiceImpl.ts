@@ -2,7 +2,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -211,7 +211,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(params: {}, options?: {}): Promise<PaginatedResult<ISubscription>>
+    public async fetchAll(params: {}, options?: {}): Promise<IPaginatedResult<ISubscription>>
     {
         const {
             paginationParams,
@@ -221,7 +221,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
             defaultSortBy: "subscription_id"
         });
 
-        let subscriptions: PaginatedResult<Subscription>;
+        let subscriptions: IPaginatedResult<Subscription>;
 
         try
         {
@@ -239,7 +239,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
             plainSubscriptions.push(subscription.toJSON<ISubscription>());
         }
 
-        return <PaginatedResult<ISubscription>> this.validateOutput({
+        return <IPaginatedResult<ISubscription>> this.validateOutput({
             data: plainSubscriptions,
             pages: subscriptions.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -289,7 +289,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
      * @param subscription - The subscription to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(subscription: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ISubscription | ISubscription[] | PaginatedResult<ISubscription>
+    public validateOutput(subscription: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ISubscription | ISubscription[] | IPaginatedResult<ISubscription>
     {
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: SubscriptionDataValidator.outputValidate,

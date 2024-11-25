@@ -25,10 +25,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            location_id: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             address: {
                 type: Sequelize.STRING,
                 allowNull: false
@@ -55,9 +51,6 @@ module.exports = {
             payment_method: {
                 type: Sequelize.STRING,
                 allowNull: false
-            },
-            tax_id: {
-                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

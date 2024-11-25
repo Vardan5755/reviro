@@ -1,4 +1,7 @@
 import {
+    ShippingDataValidator
+} from "@modules/payment-management-service/services/shipping/validator/ShippingDataValidator";
+import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -26,24 +29,7 @@ export class LocationDataValidator
         slug: joi.string().max(255).required(),
         place_id: joi.string().max(255).required(),
         link: joi.string().max(255).required(),
-        billing: joi.object().keys({
-            company_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
-            }).required(),
-            customer_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
-            }).required(),
-            address: joi.string().required(),
-            street: joi.string().required(),
-            city: joi.string().required(),
-            country_code: joi.string().required(),
-            postcode: joi.string().required(),
-            vat_number: joi.string(),
-            payment_method: joi.string().required(),
-            tax_id: joi.string().required()
-        }),
+        shipping: ShippingDataValidator.createShippingRequestBodySchema,
         subscription: joi.object().keys({
             company_id: joi.string().uuid({
                 version: "uuidv4",
@@ -145,7 +131,6 @@ export class LocationDataValidator
         address: joi.string().max(255).allow(null).allow(""),
         slug: joi.string().max(255).allow(null).allow(""),
         link: joi.string().max(255).allow(null).allow(""),
-        place: joi.string().max(255).allow(null).allow(""),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });
@@ -165,6 +150,11 @@ export class LocationDataValidator
         data: joi.array().items(LocationDataValidator.outputAttributesSchema).required(),
         pages: PaginationValidator.paginationOutputSchema.required()
     });
+
+    /**
+     * Schema for validating the output of a bulk location.
+     */
+    private static outputBulkLocationSchema: ArraySchema = joi.array().items(LocationDataValidator.outputSchema);
 
     /**
      * Validates the request body for creating a location.
@@ -253,5 +243,16 @@ export class LocationDataValidator
     public static outputAttributesValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.outputLocationAttributesSchema);
+    }
+
+    /**
+     * Validate bulk output of list of location.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputBulkValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, LocationDataValidator.outputBulkLocationSchema);
     }
 }

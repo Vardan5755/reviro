@@ -12,17 +12,14 @@ export class ShippingDataValidator
     /**
      * Schema for validating the request body of create shipping.
      */
-    private static createShippingRequestBodySchema: ObjectSchema = joi.object({
-        shipping_id: joi.string().required(),
-        location_id: joi.string().required(),
+    public static createShippingRequestBodySchema: ObjectSchema = joi.object({
+        location_id: joi.string(),
         company_id: joi.string().required(),
         customer_id: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
         country_code: joi.string().required(),
-        postcode: joi.string().required(),
-        created_at: joi.number().required(),
-        updated_at: joi.number().required()
+        postcode: joi.string().required()
     });
 
     /**

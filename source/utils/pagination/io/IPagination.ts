@@ -16,7 +16,7 @@ export interface IResponsePages
     total: number;
 }
 
-export interface PaginatedResult<T>
+export interface IPaginatedResult<T>
 {
     data: T[];
     pages: IResponsePages;

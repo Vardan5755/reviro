@@ -12,7 +12,7 @@ import {
 import {
     LocationDataValidator
 } from "@modules/location-management-service/services/validator/LocationDataValidator";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -57,11 +57,12 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * Creates a new location.
      *
      * @param body - The request body containing location data.
+     * @param options - The options for the query.
      * @returns The created location.
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async create(body: {}): Promise<ILocation>
+    public async create(body: {}, options: FindOptions = {}): Promise<ILocation>
     {
         const validation: ValidationResult = LocationDataValidator.validateCreateRequestBody(body);
 
@@ -78,7 +79,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             location = await Location.create({
                 ...validation.value,
                 image: validation.value.image
-            });
+            }, options);
         }
         catch (error)
         {
@@ -97,7 +98,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async bulkCreate(body: {}[], options: FindOptions = {}): Promise<ILocation>
+    public async bulkCreate(body: {}[], options: FindOptions = {}): Promise<ILocation[]>
     {
         const validation: ValidationResult = LocationDataValidator.validateBulkCreateRequestBody(body);
 
@@ -129,7 +130,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             plainLocations.push(location.get({ plain: true }));
         }
 
-        return <ILocation> this.validateOutput(plainLocations, ValidationTypes.ALL);
+        return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     }
 
     /**
@@ -263,7 +264,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @param params - The pagination parameters.
      * @param options The options for the query.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<ILocation>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<ILocation>>
     {
         const {
             paginationParams,
@@ -274,7 +275,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             searchFields: ["address"]
         });
 
-        let locations: PaginatedResult<Location>;
+        let locations: IPaginatedResult<Location>;
 
         try
         {
@@ -292,7 +293,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             plainLocations.push(location.toJSON<ILocation>());
         }
 
-        return <PaginatedResult<ILocation>> this.validateOutput({
+        return <IPaginatedResult<ILocation>> this.validateOutput({
             data: plainLocations,
             pages: locations.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -306,12 +307,13 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @param location
      * @param type
      */
-    public validateOutput(location: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[] | PaginatedResult<ILocation>
+    public validateOutput(location: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[] | IPaginatedResult<ILocation>
     {
         const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
             [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,
             [ValidationTypes.ALL]: LocationDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate
+            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate,
+            [ValidationTypes.BULK]: LocationDataValidator.outputBulkValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](location);

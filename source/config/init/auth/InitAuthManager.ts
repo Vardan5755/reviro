@@ -64,7 +64,7 @@ export class InitAuthManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        return await PostgresManager.getInstance().sequelizeConfig.transaction((async (transaction: Transaction) =>
+        return await PostgresManager.getInstance().sequelize.transaction((async (transaction: Transaction) =>
         {
             let permissions: number;
 

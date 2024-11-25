@@ -1,11 +1,14 @@
 import { Service } from "@common/service/Service";
 import { IDeleteBody } from "@common/io/ICustomService";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 
 const mockService: Service = {
     create: jest.fn().mockResolvedValue({ id: 1, name: "test" }),
     update: jest.fn().mockResolvedValue({ id: 1, name: "updated test" }),
-    delete: jest.fn().mockResolvedValue({ success: true, message: "Deleted successfully" }),
+    delete: jest.fn().mockResolvedValue({
+        success: true,
+        message: "Deleted successfully"
+    }),
     fetchAll: jest.fn().mockResolvedValue([]),
     fetchById: jest.fn().mockResolvedValue({ id: 1, name: "test" }),
     validateOutput: jest.fn<{} | {}[], [{} | {}[]]>()
@@ -42,13 +45,16 @@ describe("Service Interface Unit Tests", (): void =>
         const result: IDeleteBody = await mockService.delete(params);
 
         expect(mockService.delete).toHaveBeenCalledWith(params);
-        expect(result).toEqual({ success: true, message: "Deleted successfully" });
+        expect(result).toEqual({
+            success: true,
+            message: "Deleted successfully"
+        });
     });
 
     test("should call fetchAll method with correct options", async (): Promise<void> =>
     {
         const options = { where: { status: "active" } };
-        const result: PaginatedResult<{}> = await mockService.fetchAll(options);
+        const result: IPaginatedResult<{}> = await mockService.fetchAll(options);
 
         expect(mockService.fetchAll).toHaveBeenCalledWith(options);
         expect(result).toEqual([]);
@@ -77,7 +83,7 @@ describe("Service Interface Unit Tests", (): void =>
 
     test("should return an empty array when fetchAll is called with no options", async (): Promise<void> =>
     {
-        const result: PaginatedResult<{}> = await mockService.fetchAll({});
+        const result: IPaginatedResult<{}> = await mockService.fetchAll({});
 
         expect(mockService.fetchAll).toHaveBeenCalledWith({});
         expect(result).toEqual([]);

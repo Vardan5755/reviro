@@ -71,10 +71,16 @@ export default class Location extends Model
     @HasMany(() => Ngo, { foreignKey: "location_id", constraints: false })
     ngos: Ngo[];
 
-    @HasOne(() => Subscription)
+    @HasOne(() => Subscription, {
+        foreignKey: "location_id",
+        as: "subscription"
+    })
     subscription: Subscription;
 
-    @HasOne(() => Shipping)
+    @HasOne(() => Shipping, {
+        foreignKey: "location_id",
+        as: "shipping"
+    })
     shipping: Shipping;
 
     @BelongsTo(() => Company)

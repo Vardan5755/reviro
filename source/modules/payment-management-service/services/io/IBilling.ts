@@ -10,7 +10,6 @@ export interface IBilling
     postcode: string;
     vat_number?: string;
     payment_method: string;
-    tax_id: string;
     created_at?: number;
     updated_at?: number;
 }

@@ -2,7 +2,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -219,7 +219,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IBilling>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IBilling>>
     {
         const {
             paginationParams,
@@ -230,7 +230,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
             searchFields: ["address"]
         });
 
-        let billings: PaginatedResult<Billing>;
+        let billings: IPaginatedResult<Billing>;
 
         try
         {
@@ -248,7 +248,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
             plainBillings.push(billing.toJSON<IBilling>());
         }
 
-        return <PaginatedResult<IBilling>> this.validateOutput({
+        return <IPaginatedResult<IBilling>> this.validateOutput({
             data: plainBillings,
             pages: billings.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -299,9 +299,9 @@ export class BillingManagementServiceImpl implements BillingManagementService
      * @param billing - The billing to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(billing: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IBilling | IBilling[] | PaginatedResult<IBilling>
+    public validateOutput(billing: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IBilling | IBilling[] | IPaginatedResult<IBilling>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: BillingDataValidator.outputValidate,
             [ValidationTypes.ALL]: BillingDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: BillingDataValidator.outputAttributesValidate

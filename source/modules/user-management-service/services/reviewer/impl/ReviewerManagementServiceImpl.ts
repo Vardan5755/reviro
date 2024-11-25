@@ -12,7 +12,7 @@ import {
 import {
     ReviewerDataValidator
 } from "@modules/user-management-service/services/reviewer/validator/ReviewerDataValidator";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
@@ -299,7 +299,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
      * @returns An array of all reviewers.
      * @throws ServerError if reviewer retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IReviewer>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IReviewer>>
     {
         const {
             paginationParams,
@@ -310,7 +310,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
             searchFields: ["email"]
         });
 
-        let reviewers: PaginatedResult<Reviewer>;
+        let reviewers: IPaginatedResult<Reviewer>;
 
         try
         {
@@ -328,7 +328,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
             plainReviewers.push(reviewer.toJSON<IReviewer>());
         }
 
-        return <PaginatedResult<IReviewer>> this.validateOutput({
+        return <IPaginatedResult<IReviewer>> this.validateOutput({
             data: plainReviewers,
             pages: reviewers.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -342,9 +342,9 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
      * @param reviewer - The reviewer to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(reviewer: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReviewer | IReviewer[] | PaginatedResult<IReviewer>
+    public validateOutput(reviewer: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReviewer | IReviewer[] | IPaginatedResult<IReviewer>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: ReviewerDataValidator.outputValidate,
             [ValidationTypes.ALL]: ReviewerDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: ReviewerDataValidator.outputAttributesValidate

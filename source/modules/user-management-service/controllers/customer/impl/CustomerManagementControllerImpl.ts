@@ -12,7 +12,7 @@ import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -104,7 +104,6 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
         }
         catch (error)
         {
-            logger.error(`Failed to onboard customer with error: ${error.message}`);
             next(error);
 
             return;
@@ -198,11 +197,11 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customers: PaginatedResult<ICustomer>;
+        let customers: IPaginatedResult<ICustomer>;
 
         try
         {
-            customers = <PaginatedResult<ICustomer>> await this.service.fetchAll(req.query);
+            customers = <IPaginatedResult<ICustomer>> await this.service.fetchAll(req.query);
         }
         catch (error)
         {
@@ -230,7 +229,7 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<ICustomer>;
+            const { data, pages } = outcome as IPaginatedResult<ICustomer>;
             serviceResponse.setOutcome(data, pages);
         }
         else

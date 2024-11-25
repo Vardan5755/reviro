@@ -12,7 +12,7 @@ import {
     ReviewerManagementService
 } from "@modules/user-management-service/services/reviewer/ReviewerManagementService";
 import { createLogger } from "@utils/logger/Log";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -172,7 +172,7 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let reviewers: PaginatedResult<IReviewer>;
+        let reviewers: IPaginatedResult<IReviewer>;
 
         try
         {
@@ -204,7 +204,7 @@ export class ReviewerManagementControllerImpl implements ReviewerManagementContr
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<IReviewer>;
+            const { data, pages } = outcome as IPaginatedResult<IReviewer>;
             serviceResponse.setOutcome(data, pages);
         }
         else

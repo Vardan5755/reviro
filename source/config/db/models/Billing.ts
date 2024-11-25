@@ -27,9 +27,6 @@ export default class Billing extends Model
     declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare location_id: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
     declare address: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -49,9 +46,6 @@ export default class Billing extends Model
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare payment_method: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare tax_id: string;
 
     @Column({
         type: DataType.BIGINT,

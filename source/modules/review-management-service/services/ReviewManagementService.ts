@@ -1,5 +1,5 @@
 import { Service } from "@common/service/Service";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 import { IReview } from "./io/IReview";
 
@@ -11,7 +11,7 @@ export interface ReviewManagementService extends Service
 
     fetchById(params: {}): Promise<IReview>;
 
-    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<IReview>>;
+    fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReview>>;
 
     syncPlaceDetails(): Promise<IReview[]>;
 }

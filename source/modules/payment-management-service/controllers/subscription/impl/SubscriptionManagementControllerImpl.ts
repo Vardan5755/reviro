@@ -1,5 +1,5 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -173,7 +173,7 @@ export class SubscriptionManagementControllerImpl implements SubscriptionManagem
      */
     public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
     {
-        let subscriptions: PaginatedResult<ISubscription>;
+        let subscriptions: IPaginatedResult<ISubscription>;
 
         try
         {
@@ -229,7 +229,7 @@ export class SubscriptionManagementControllerImpl implements SubscriptionManagem
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<ISubscription>;
+            const { data, pages } = outcome as IPaginatedResult<ISubscription>;
             serviceResponse.setOutcome(data, pages);
         }
         else

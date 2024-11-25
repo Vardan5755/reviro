@@ -12,23 +12,22 @@ export class BillingDataValidator
     /**
      * Schema for validating the request body of create billing.
      */
-    private static createBillingRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static createBillingRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
-        }).required(),
+        }),
         customer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
-        }).required(),
+        }),
         address: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
         country_code: joi.string().required(),
         postcode: joi.string().required(),
         vat_number: joi.string(),
-        payment_method: joi.string().required(),
-        tax_id: joi.string().required()
+        payment_method: joi.string().required()
     });
 
     /**
@@ -43,8 +42,7 @@ export class BillingDataValidator
         country_code: joi.string(),
         postcode: joi.string(),
         vat_number: joi.string(),
-        payment_method: joi.string(),
-        tax_id: joi.string()
+        payment_method: joi.string()
     });
 
     /**
@@ -67,7 +65,7 @@ export class BillingDataValidator
     /**
      * Schema for validating the output of a billing.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         billing_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
@@ -87,7 +85,6 @@ export class BillingDataValidator
         postcode: joi.string().required(),
         vat_number: joi.string(),
         payment_method: joi.string().required(),
-        tax_id: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -115,7 +112,6 @@ export class BillingDataValidator
         postcode: joi.string().allow("").allow(null),
         vat_number: joi.string().allow("").allow(null),
         payment_method: joi.string().allow("").allow(null),
-        tax_id: joi.string().allow("").allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });

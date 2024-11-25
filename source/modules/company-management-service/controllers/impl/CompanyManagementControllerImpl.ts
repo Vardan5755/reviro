@@ -1,7 +1,7 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import { createLogger } from "@utils/logger/Log";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -169,7 +169,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
      */
     public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let companies: PaginatedResult<ICompany>;
+        let companies: IPaginatedResult<ICompany>;
 
         try
         {
@@ -200,7 +200,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<ICompany>;
+            const { data, pages } = outcome as IPaginatedResult<ICompany>;
             serviceResponse.setOutcome(data, pages);
         }
         else

@@ -11,7 +11,7 @@ import {
 import {
     UserDataValidator
 } from "@modules/user-management-service/services/user/validator/UserDataValidator";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
@@ -295,7 +295,7 @@ export class UserManagementServiceImpl implements UserManagementService
      * @returns An array of all users.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IUser>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IUser>>
     {
         const {
             paginationParams,
@@ -309,7 +309,7 @@ export class UserManagementServiceImpl implements UserManagementService
             ]
         });
 
-        let users: PaginatedResult<User>;
+        let users: IPaginatedResult<User>;
 
         try
         {
@@ -327,7 +327,7 @@ export class UserManagementServiceImpl implements UserManagementService
             plainUsers.push(user.toJSON<IUser>());
         }
 
-        return <PaginatedResult<IUser>> this.validateOutput({
+        return <IPaginatedResult<IUser>> this.validateOutput({
             data: plainUsers,
             pages: users.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -341,9 +341,9 @@ export class UserManagementServiceImpl implements UserManagementService
      * @param user - The user to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(user: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IUser | IUser[] | PaginatedResult<IUser>
+    public validateOutput(user: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IUser | IUser[] | IPaginatedResult<IUser>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: UserDataValidator.outputValidate,
             [ValidationTypes.ALL]: UserDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: UserDataValidator.outputAttributesValidate
