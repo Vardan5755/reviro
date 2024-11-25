@@ -1,4 +1,5 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -10,8 +11,8 @@ import {
     PlaceReview
 } from "@googlemaps/google-maps-services-js/src/common";
 import {
-    CompanyManagementServiceImpl
-} from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
+    ICompanyMetrics
+} from "@modules/company-management-service/services/io/ICompany";
 import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
@@ -43,6 +44,7 @@ import { IReview, IUniquePlaces } from "../io/IReview";
 import { ReviewConstants } from "../io/ReviewConstants";
 import { ReviewManagementService } from "../ReviewManagementService";
 import { ReviewDataValidator } from "../validator/ReviewDataValidator";
+import ISOLATION_LEVELS = Transaction.ISOLATION_LEVELS;
 
 const logger: pino.Logger = createLogger(module);
 
@@ -153,7 +155,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             plainReviews.push(review.get({ plain: true }));
         }
 
-        return <IReview[]> this.validateOutput(plainReviews, ValidationTypes.ALL);
+        return <IReview[]> this.validateOutput(plainReviews, ValidationTypes.BULK);
     };
 
     /**
@@ -323,7 +325,9 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async syncPlaceDetails(): Promise<IReview[]>
     {
-        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+        const transaction = await PostgresManager.getInstance().sequelize.transaction({
+            isolationLevel: ISOLATION_LEVELS.READ_COMMITTED
+        });
 
         try
         {
@@ -331,67 +335,19 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 locations,
                 reviewers,
                 existingHashes
-            ] = await Promise.all([
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
-                    LocationManagementServiceImpl.getInstance().fetchAll(params, {
-                        attributes: [
-                            ReviewConstants.PLACE_ID,
-                            ReviewConstants.LOCATION_ID
-                        ]
-                    })
-                ),
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReviewer>> =>
-                    ReviewerManagementServiceImpl.getInstance().fetchAll(params, {
-                        attributes: [
-                            ReviewerConstants.REVIEWER_ID,
-                            ReviewerConstants.GOOGLE_ID
-                        ]
-                    })
-                ),
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReview>> =>
-                    this.fetchAll(params, {
-                        attributes: [ReviewConstants.REVIEW_HASH]
-                    })
-                )
-            ]);
+            ] = await this.fetchInitialData(transaction);
 
-            const reviewersMap = new Map(reviewers.map((reviewer: IReviewer) => [
-                reviewer.google_id,
-                reviewer.reviewer_id
-            ]));
-            const existingReviewHashes = new Set(existingHashes.map((review: IReview) => review.review_hash));
-
+            const reviewersMap: Map<string, string> = this.mapReviewers(reviewers);
+            const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
             const uniquePlaces: IUniquePlaces[] = this.getUniquePlaces(locations);
 
-            const reviewsList: IReview[][] = await Promise.all(uniquePlaces.map(({
-                placeId,
-                locationId
-            }: IUniquePlaces): Promise<IReview[]> => this.fetchAndProcessReviews(reviewersMap, placeId, locationId)));
-
-            const newReviews: IReview[] = reviewsList
-                .flat()
-                .filter((review: IReview): boolean => !existingReviewHashes.has(review.review_hash));
+            const reviewsList: IReview[][] = await this.fetchReviewsForPlaces(uniquePlaces, reviewersMap);
+            const newReviews: IReview[] = this.filterNewReviews(reviewsList, existingReviewHashes);
 
             await this.bulkInsertReviews(newReviews, { transaction });
 
-            const companyReviewCounts = locations.reduce((acc, location) =>
-            {
-                const { company_id } = location;
-                acc[company_id] = (acc[company_id] || 0) + newReviews.filter(review => review.location_id === location.location_id).length;
-
-                return acc;
-            }, {} as Record<number, number>);
-
-            for (const [
-                companyId,
-                reviewCount
-            ] of Object.entries(companyReviewCounts))
-            {
-                await CompanyManagementServiceImpl.getInstance().update(
-                    { total_reviews: PostgresManager.getInstance().sequelize.literal(`total_reviews + ${reviewCount}`) },
-                    { where: { company_id: companyId }, transaction }
-                );
-            }
+            const companyMetrics: Record<string, Partial<ICompanyMetrics>> = this.calculateCompanyMetrics(newReviews, locations);
+            await this.updateCompanyMetrics(companyMetrics, transaction);
 
             await transaction.commit();
 
@@ -400,9 +356,215 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         catch (error)
         {
             await transaction.rollback();
-            const errorMessage = `Failed to sync place details. ${error.message}`;
-            logger.error(errorMessage);
-            throw new ServerError(ServerError.INTERNAL, errorMessage);
+            this.handleError(`Failed to sync place details. ${error.message}`);
+        }
+    }
+
+    /**
+     * Fetches initial data required for syncing place details.
+     *
+     * @param transaction
+     * @private
+     */
+    private async fetchInitialData(transaction: Transaction): Promise<[ILocation[], IReviewer[], IReview[]]>
+    {
+        return Promise.all([
+            this.fetchLocations(transaction),
+            this.fetchReviewers(transaction),
+            this.fetchExistingHashes(transaction)
+        ]);
+    }
+
+    /**
+     * Fetches all locations.
+     *
+     * @param transaction
+     * @private
+     */
+    private async fetchLocations(transaction: Transaction): Promise<ILocation[]>
+    {
+        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+            LocationManagementServiceImpl.getInstance().fetchAll(params, {
+                attributes: [
+                    ReviewConstants.PLACE_ID,
+                    ReviewConstants.COMPANY_ID,
+                    ReviewConstants.LOCATION_ID
+                ],
+                transaction
+            })
+        );
+    }
+
+    /**
+     * Fetches all reviewers.
+     *
+     * @param transaction
+     * @private
+     */
+    private async fetchReviewers(transaction: Transaction): Promise<IReviewer[]>
+    {
+        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+            ReviewerManagementServiceImpl.getInstance().fetchAll(params, {
+                attributes: [
+                    ReviewerConstants.REVIEWER_ID,
+                    ReviewerConstants.GOOGLE_ID
+                ],
+                transaction
+            })
+        );
+    }
+
+    /**
+     * Fetches all existing review hashes.
+     *
+     * @param transaction
+     * @private
+     */
+    private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
+    {
+        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+            ReviewManagementServiceImpl.getInstance().fetchAll(params, {
+                attributes: [ReviewConstants.REVIEW_HASH],
+                transaction
+            })
+        );
+    }
+
+    /**
+     * Maps reviewers to a Map object.
+     *
+     * @param reviewers
+     * @private
+     */
+    private mapReviewers(reviewers: IReviewer[]): Map<string, string>
+    {
+        return new Map(reviewers.map(reviewer => [
+            reviewer.google_id,
+            reviewer.reviewer_id
+        ]));
+    }
+
+    /**
+     * Fetches reviews for all unique places.
+     *
+     * @param uniquePlaces
+     * @param reviewersMap
+     * @private
+     */
+    private async fetchReviewsForPlaces(
+        uniquePlaces: IUniquePlaces[],
+        reviewersMap: Map<string, string>
+    ): Promise<IReview[][]>
+    {
+        return Promise.all(
+            uniquePlaces.map(({ placeId, locationId }) =>
+                this.fetchAndProcessReviews(reviewersMap, placeId, locationId)
+            )
+        );
+    }
+
+    /**
+     * Filters new reviews from the fetched reviews.
+     *
+     * @param reviewsList
+     * @param existingHashes
+     * @private
+     */
+    private filterNewReviews(reviewsList: IReview[][], existingHashes: Set<string>): IReview[]
+    {
+        return reviewsList.flat().filter(review => !existingHashes.has(review.review_hash));
+    }
+
+    /**
+     * Calculates company metrics based on the new reviews.
+     *
+     * @param newReviews
+     * @param locations
+     * @private
+     */
+    private calculateCompanyMetrics(
+        newReviews: IReview[],
+        locations: ILocation[]
+    ): Record<string, Partial<ICompanyMetrics>>
+    {
+        const locationToCompanyMap = new Map(
+            locations.map(loc => [
+                loc.location_id,
+                loc.company_id
+            ])
+        );
+
+        return newReviews.reduce((metrics, review) =>
+        {
+            const companyId = locationToCompanyMap.get(review.location_id);
+
+            if (!companyId)
+            {
+                logger.error(`No company found for location_id: ${review.location_id}`);
+
+                return metrics;
+            }
+
+            if (!metrics[companyId])
+            {
+                metrics[companyId] = { total_reviews: 0, total_good: 0 };
+            }
+
+            metrics[companyId].total_reviews += 1;
+            metrics[companyId].total_good += 1;
+
+            return metrics;
+        }, {} as Record<string, Partial<ICompanyMetrics>>);
+    }
+
+    /**
+     * Updates company metrics based on the new reviews.
+     *
+     * @param companyMetrics
+     * @param transaction
+     * @private
+     */
+    private async updateCompanyMetrics(
+        companyMetrics: Record<string, Partial<ICompanyMetrics>>,
+        transaction: Transaction
+    ): Promise<void>
+    {
+        for (const [
+            companyId,
+            {
+                total_reviews,
+                total_good
+            }
+        ] of Object.entries(companyMetrics))
+        {
+            const existingMetrics = await CompanyMetrics.findOne({
+                where: { company_id: companyId },
+                transaction
+            });
+
+            if (existingMetrics)
+            {
+                await existingMetrics.update(
+                    {
+                        total_reviews: Number(existingMetrics.total_reviews) + total_reviews,
+                        total_good: Number(existingMetrics.total_good) + total_good,
+                        updated_at: Date.now()
+                    },
+                    { transaction }
+                );
+            }
+            else
+            {
+                await CompanyMetrics.create(
+                    {
+                        company_id: companyId,
+                        total_reviews,
+                        total_good,
+                        updated_at: Date.now()
+                    },
+                    { transaction }
+                );
+            }
         }
     }
 
@@ -421,8 +583,8 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             if (location.place_id && location.location_id)
             {
                 uniquePlaces.push({
-                    placeId: location.place_id as string,
-                    locationId: location.location_id as string
+                    placeId: location.place_id,
+                    locationId: location.location_id
                 });
             }
         }
@@ -521,6 +683,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 time,
                 review_hash,
                 location_id,
+                type: ReviewConstants.GOOD,
                 text,
                 is_paid: false
             });
@@ -554,6 +717,17 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     }
 
     /**
+     * Handles errors by logging and throwing a ServerError.
+     * @param errorMessage
+     * @private
+     */
+    private handleError(errorMessage: string): never
+    {
+        logger.error(errorMessage);
+        throw new ServerError(ServerError.INTERNAL, errorMessage);
+    }
+
+    /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
      *
      * @returns The validated model.
@@ -566,7 +740,8 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: ReviewDataValidator.outputValidate,
             [ValidationTypes.ALL]: ReviewDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: ReviewDataValidator.outputAttributesValidate
+            [ValidationTypes.ATTRIBUTES]: ReviewDataValidator.outputAttributesValidate,
+            [ValidationTypes.BULK]: ReviewDataValidator.outputBulkValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](review);

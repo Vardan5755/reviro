@@ -1,4 +1,7 @@
 import {
+    ReviewConstants
+} from "@modules/review-management-service/services/io/ReviewConstants";
+import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -27,10 +30,12 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        review_hash: joi.string().required(),
+        type: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
         text: joi.string().required(),
-        time: joi.string().required(),
+        time: joi.number().required(),
         is_paid: joi.boolean().required()
     });
 
@@ -85,6 +90,7 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        type: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         author_name: joi.string().required(),
         author_url: joi.string().required(),
         text: joi.string().required(),
@@ -189,6 +195,11 @@ export class ReviewDataValidator
     }
 
     /**
+     * Schema for validating the output of a bulk review.
+     */
+    private static outputBulkReviewSchema: ArraySchema = joi.array().items(ReviewDataValidator.outputSchema);
+
+    /**
      * Validates the request body for creating a review.
      *
      * @param data - The data to validate.
@@ -264,5 +275,16 @@ export class ReviewDataValidator
     public static outputAttributesValidate(data: {}[]): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.outputReviewAttributesSchema);
+    }
+
+    /**
+     * Validate bulk output of list of reviews.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputBulkValidate(data: {}[]): ValidationResult
+    {
+        return setupValidator(data, ReviewDataValidator.outputBulkReviewSchema);
     }
 }

@@ -1,4 +1,5 @@
 import Billing from "@config/db/models/Billing";
+import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import {
     BelongsTo,
     Column,
@@ -71,6 +72,9 @@ export default class Company extends Model
 
     @HasOne(() => Billing)
     billing: Billing;
+
+    @HasOne(() => CompanyMetrics)
+    company_metrics: CompanyMetrics;
 
     @BelongsTo(() => Customer)
     customer: Customer;
