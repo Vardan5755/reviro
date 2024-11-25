@@ -66,6 +66,7 @@ export interface ISpot
     image: string;
     startup_box?: boolean;
     google_id: string;
+    place_id: string;
     address: string;
     slug: string;
     link: string;

@@ -1,7 +1,7 @@
 import { ValidationError } from "@errors/ValidationError";
 import {
     FetchParams,
-    PaginatedResult,
+    IPaginatedResult,
     PaginationParams
 } from "@utils/pagination/io/IPagination";
 import {
@@ -24,11 +24,11 @@ export class PaginationUtils
      * @param options - Additional options for the query.
      * @returns A promise that resolves to a paginated result.
      */
-    public static paginate: <T extends Model>(model: ModelStatic<T>, params: PaginationParams, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">) => Promise<PaginatedResult<T>> = async <T extends Model>(
+    public static paginate: <T extends Model>(model: ModelStatic<T>, params: PaginationParams, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">) => Promise<IPaginatedResult<T>> = async <T extends Model>(
         model: ModelStatic<T>,
         params: PaginationParams,
         options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
-    ): Promise<PaginatedResult<T>> =>
+    ): Promise<IPaginatedResult<T>> =>
     {
         const {
             page = 1,
@@ -121,9 +121,9 @@ export class PaginationUtils
      * @param limit - The number of items to fetch per page.
      * @returns A promise that resolves to an array of all data.
      */
-    public static fetchAllPages: <T>(fetchMethod: (params: PaginationParams) => Promise<PaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
-        fetchMethod: (params: PaginationParams) => Promise<PaginatedResult<T>>,
-        limit: number = 10
+    public static fetchAllPages: <T>(fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
+        fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>,
+        limit: number = 100
     ): Promise<T[]> =>
     {
         const allData: T[] = [];
@@ -132,7 +132,7 @@ export class PaginationUtils
 
         while (hasNext)
         {
-            const result: PaginatedResult<T> = await fetchMethod({
+            const result: IPaginatedResult<T> = await fetchMethod({
                 page: currentPage,
                 limit
             });

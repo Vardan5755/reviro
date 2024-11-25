@@ -1,4 +1,7 @@
 import {
+    BillingDataValidator
+} from "@modules/payment-management-service/services/billing/validator/BillingDataValidator";
+import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -18,6 +21,7 @@ export class CompanyDataValidator
             separator: "-"
         }).required(),
         name: joi.string().max(255).required(),
+        billing: BillingDataValidator.createBillingRequestBodySchema,
         image: joi.binary().allow(null).allow(""),
         website: joi.string().uri().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
@@ -80,6 +84,7 @@ export class CompanyDataValidator
         website: joi.string().uri().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow(""),
+        billing: BillingDataValidator.outputSchema.required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -103,6 +108,7 @@ export class CompanyDataValidator
         website: joi.string().uri().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255).allow(null).allow(""),
         size: joi.string().max(255).allow(null).allow(""),
+        billing: BillingDataValidator.outputSchema.allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });

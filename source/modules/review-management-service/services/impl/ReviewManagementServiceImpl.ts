@@ -1,4 +1,5 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -8,6 +9,9 @@ import {
     Place,
     PlaceReview
 } from "@googlemaps/google-maps-services-js/src/common";
+import {
+    CompanyManagementServiceImpl
+} from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
 import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
@@ -19,14 +23,14 @@ import {
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import {
-    PaginatedResult,
+    IPaginatedResult,
     PaginationParams
 } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import crypto from "crypto";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import {
@@ -117,11 +121,12 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * Bulk Creates reviews.
      *
      * @param body - The request body containing review data.
+     * @param options - The options to apply to the query.
      * @returns The created review.
      * @throws ValidationError if validation fails.
      * @throws ServerError if review creation fails.
      */
-    private async bulkInsertReviews(body: {}[]): Promise<IReview[]>
+    private async bulkInsertReviews(body: {}[], options: FindOptions = {}): Promise<IReview[]>
     {
         const validation: ValidationResult = ReviewDataValidator.validateBulkInsertReviewsRequestBody(body);
 
@@ -134,7 +139,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         try
         {
-            reviews = await Review.bulkCreate(validation.value);
+            reviews = await Review.bulkCreate(validation.value, options);
         }
         catch (error)
         {
@@ -275,7 +280,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @returns An array of all reviews.
      * @throws ServerError if review retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<IReview>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IReview>>
     {
         const {
             paginationParams,
@@ -286,7 +291,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             searchFields: ["author_name"]
         });
 
-        let reviews: PaginatedResult<Review>;
+        let reviews: IPaginatedResult<Review>;
 
         try
         {
@@ -304,7 +309,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             plainReviews.push(review.toJSON<IReview>());
         }
 
-        return <PaginatedResult<IReview>> this.validateOutput({
+        return <IPaginatedResult<IReview>> this.validateOutput({
             data: plainReviews,
             pages: reviews.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -318,6 +323,8 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async syncPlaceDetails(): Promise<IReview[]>
     {
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         try
         {
             const [
@@ -325,7 +332,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 reviewers,
                 existingHashes
             ] = await Promise.all([
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<ILocation>> =>
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
                     LocationManagementServiceImpl.getInstance().fetchAll(params, {
                         attributes: [
                             ReviewConstants.PLACE_ID,
@@ -333,7 +340,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                         ]
                     })
                 ),
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<IReviewer>> =>
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReviewer>> =>
                     ReviewerManagementServiceImpl.getInstance().fetchAll(params, {
                         attributes: [
                             ReviewerConstants.REVIEWER_ID,
@@ -341,7 +348,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                         ]
                     })
                 ),
-                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<PaginatedResult<IReview>> =>
+                PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReview>> =>
                     this.fetchAll(params, {
                         attributes: [ReviewConstants.REVIEW_HASH]
                     })
@@ -365,10 +372,34 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 .flat()
                 .filter((review: IReview): boolean => !existingReviewHashes.has(review.review_hash));
 
-            return this.bulkInsertReviews(newReviews);
+            await this.bulkInsertReviews(newReviews, { transaction });
+
+            const companyReviewCounts = locations.reduce((acc, location) =>
+            {
+                const { company_id } = location;
+                acc[company_id] = (acc[company_id] || 0) + newReviews.filter(review => review.location_id === location.location_id).length;
+
+                return acc;
+            }, {} as Record<number, number>);
+
+            for (const [
+                companyId,
+                reviewCount
+            ] of Object.entries(companyReviewCounts))
+            {
+                await CompanyManagementServiceImpl.getInstance().update(
+                    { total_reviews: PostgresManager.getInstance().sequelize.literal(`total_reviews + ${reviewCount}`) },
+                    { where: { company_id: companyId }, transaction }
+                );
+            }
+
+            await transaction.commit();
+
+            return newReviews;
         }
         catch (error)
         {
+            await transaction.rollback();
             const errorMessage = `Failed to sync place details. ${error.message}`;
             logger.error(errorMessage);
             throw new ServerError(ServerError.INTERNAL, errorMessage);
@@ -530,9 +561,9 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * @param review - The review to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(review: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReview | IReview[] | PaginatedResult<IReview>
+    public validateOutput(review: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IReview | IReview[] | IPaginatedResult<IReview>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: ReviewDataValidator.outputValidate,
             [ValidationTypes.ALL]: ReviewDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: ReviewDataValidator.outputAttributesValidate

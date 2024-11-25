@@ -2,7 +2,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -288,7 +288,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
      * @returns An array of all ngos.
      * @throws ServerError if ngo retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<INgo>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<INgo>>
     {
         const {
             paginationParams,
@@ -298,7 +298,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             defaultSortBy: "ngo_id"
         });
 
-        let ngos: PaginatedResult<Ngo>;
+        let ngos: IPaginatedResult<Ngo>;
 
         try
         {
@@ -316,7 +316,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        return <PaginatedResult<INgo>> this.validateOutput({
+        return <IPaginatedResult<INgo>> this.validateOutput({
             data: plainNgos,
             pages: ngos.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -330,9 +330,9 @@ export class NgoManagementServiceImpl implements NgoManagementService
      * @param ngo
      * @param type
      */
-    public validateOutput(ngo: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[] | PaginatedResult<INgo>
+    public validateOutput(ngo: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): INgo | INgo[] | IPaginatedResult<INgo>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: NgoDataValidator.outputValidate,
             [ValidationTypes.ALL]: NgoDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: NgoDataValidator.outputAttributesValidate

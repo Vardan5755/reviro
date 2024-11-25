@@ -1,7 +1,7 @@
 import { PostgresManager } from "@config/db/PostgresManager";
-import { Sequelize } from "sequelize-typescript";
 import { ServerError } from "@errors/ServerError";
 import pino from "pino";
+import { Sequelize } from "sequelize-typescript";
 
 jest.mock("sequelize-typescript", () => ({
     Sequelize: jest.fn().mockImplementation(() => ({
@@ -147,7 +147,7 @@ describe("PostgresManager", (): void =>
     {
         it("should return the Sequelize instance", (): void =>
         {
-            expect(postgresManager.sequelizeConfig).toBe(sequelizeMock);
+            expect(postgresManager.sequelize).toBe(sequelizeMock);
         });
 
         it("should throw an error if Sequelize instance is not initialized", (): void =>

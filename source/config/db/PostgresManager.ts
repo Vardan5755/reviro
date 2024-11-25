@@ -24,7 +24,7 @@ export class PostgresManager extends ServiceManager
      * The Sequelize client instance.
      * @private
      */
-    private sequelize: Sequelize;
+    private _sequelize: Sequelize;
 
     /**
      * Constructs a new PostgresManager instance.
@@ -74,7 +74,7 @@ export class PostgresManager extends ServiceManager
             retry: { max_retry, match_options }
         } = Config.getInstance().postgresConfig;
 
-        this.sequelize ??= new Sequelize({
+        this._sequelize ??= new Sequelize({
             host: process.env.DB_HOST || host,
             port: parseInt(process.env.DB_PORT) || port,
             database: process.env.POSTGRES_DB || database,
@@ -88,8 +88,8 @@ export class PostgresManager extends ServiceManager
 
         try
         {
-            this.sequelize.addModels([path.resolve(__dirname, "./models")]);
-            await this.sequelize.authenticate();
+            this._sequelize.addModels([path.resolve(__dirname, "./models")]);
+            await this._sequelize.authenticate();
         }
         catch (error)
         {
@@ -103,9 +103,9 @@ export class PostgresManager extends ServiceManager
      */
     public async gracefulStop(): Promise<void>
     {
-        if (this.sequelize)
+        if (this._sequelize)
         {
-            await this.sequelize.close();
+            await this._sequelize.close();
         }
     }
 
@@ -114,14 +114,14 @@ export class PostgresManager extends ServiceManager
      * @returns The Sequelize client instance.
      * @throws Will throw an error if the Sequelize client is not initialized.
      */
-    public get sequelizeConfig(): Sequelize
+    public get sequelize(): Sequelize
     {
-        if (!this.sequelize)
+        if (!this._sequelize)
         {
             throw new ServerError(ServerError.INTERNAL, "Sequelize instance not initialized.");
         }
 
-        return this.sequelize;
+        return this._sequelize;
     }
 }
 

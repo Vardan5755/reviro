@@ -2,7 +2,7 @@ import { Service } from "@common/service/Service";
 import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface CustomerManagementService extends Service
@@ -13,7 +13,7 @@ export interface CustomerManagementService extends Service
 
     fetchById(params: {}, options?: FindOptions): Promise<ICustomer>;
 
-    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<ICustomer>>;
+    fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICustomer>>;
 
     fetchByEmail(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 

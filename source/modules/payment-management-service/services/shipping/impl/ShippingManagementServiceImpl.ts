@@ -2,7 +2,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -207,7 +207,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(params: {}, options?: {}): Promise<PaginatedResult<IShipping>>
+    public async fetchAll(params: {}, options?: {}): Promise<IPaginatedResult<IShipping>>
     {
         const {
             paginationParams,
@@ -217,7 +217,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
             defaultSortBy: "shipping_id"
         });
 
-        let shippings: PaginatedResult<Shipping>;
+        let shippings: IPaginatedResult<Shipping>;
 
         try
         {
@@ -235,7 +235,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
             plainShippings.push(shipping.toJSON<IShipping>());
         }
 
-        return <PaginatedResult<IShipping>> this.validateOutput({
+        return <IPaginatedResult<IShipping>> this.validateOutput({
             data: plainShippings,
             pages: shippings.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -285,7 +285,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
      * @param shipping - The billing to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(shipping: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IShipping | IShipping[] | PaginatedResult<IShipping>
+    public validateOutput(shipping: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IShipping | IShipping[] | IPaginatedResult<IShipping>
     {
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: ShippingDataValidator.outputValidate,

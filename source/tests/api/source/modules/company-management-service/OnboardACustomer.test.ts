@@ -64,8 +64,7 @@ describe('Onboard Customer API', () =>
                         country: 'USA',
                         postcode: '94107',
                         vat_number: 'VAT-12345678',
-                        payment_method: 'credit_card',
-                        tax_id: 'TAX-987654321'
+                        payment_method: 'credit_card'
                     }
                 ],
                 subscriptions: [

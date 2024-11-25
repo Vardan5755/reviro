@@ -1,7 +1,6 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
-import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { Actions } from "@config/rabbit/io/Actions";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
@@ -18,6 +17,15 @@ import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
 import {
+    ILocation
+} from "@modules/location-management-service/services/io/ILocation";
+import {
+    ShippingManagementServiceImpl
+} from "@modules/payment-management-service/services/shipping/impl/ShippingManagementServiceImpl";
+import {
+    SubscriptionManagementServiceImpl
+} from "@modules/payment-management-service/services/subscription/impl/SubscriptionManagementServiceImpl";
+import {
     CustomerManagementService
 } from "@modules/user-management-service/services/customer/CustomerManagementService";
 import {
@@ -31,7 +39,7 @@ import {
     OnboardingStatuses
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 
@@ -136,7 +144,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         await this.checkEmailExists(customerOnboarding.customer.email);
 
-        const transaction: Transaction = await PostgresManager.getInstance().sequelizeConfig.transaction();
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         let customer: ICustomer;
 
@@ -401,7 +409,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @returns An array of all customers.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<ICustomer>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<ICustomer>>
     {
         const {
             paginationParams,
@@ -415,7 +423,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             ]
         });
 
-        let customers: PaginatedResult<Customer>;
+        let customers: IPaginatedResult<Customer>;
 
         try
         {
@@ -433,7 +441,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             plainCustomers.push(customer.toJSON<ICustomer>());
         }
 
-        return <PaginatedResult<ICustomer>> this.validateOutput({
+        return <IPaginatedResult<ICustomer>> this.validateOutput({
             data: plainCustomers,
             pages: customers.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -456,7 +464,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 ...companyData,
                 customer_id: customerId,
                 billing: { ...companyData.billing, customer_id: customerId }
-            }, { include: { model: Billing, as: "billing" }, transaction });
+            }, { include: { model: Billing }, transaction });
         }
         catch (err)
         {
@@ -465,24 +473,95 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         try
         {
-            await LocationManagementServiceImpl.getInstance().bulkCreate(companyData.locations.map((item: ISpot) => ({
-                ...item,
-                customer_id: customerId,
-                company_id: company.company_id,
-                subscription: {
-                    ...companyData.subscription,
-                    customer_id: customerId,
-                    company_id: company.company_id
-                }
-            })), {
-                include: [{ model: Subscription, as: "subscription" }],
-                transaction
-            });
+            await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction);
         }
         catch (err)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
         }
+    }
+
+    /**
+     * Bulk create locations with associated entities (subscription, shipping).
+     *
+     * @param companyData - The company data.
+     * @param companyId - The company ID.
+     * @param customerId - The customer ID.
+     * @param transaction - The transaction.
+     * @private
+     */
+    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction)
+    {
+        const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
+            ...location,
+            subscription: {
+                ...companyData.subscription,
+                customer_id: customerId,
+                company_id: companyId
+            },
+            shipping: location.same_as_billing ? {
+                ...companyData.billing,
+                customer_id: customerId,
+                company_id: companyId
+            } : {
+                ...location.shipping,
+                customer_id: customerId,
+                company_id: companyId
+            },
+            company_id: companyId,
+            customer_id: customerId
+        }));
+
+        const createdLocations: ILocation[] = [];
+
+        console.log(locations);
+
+        for (const locationData of locations)
+        {
+            const location: ILocation = await this.createLocationWithAssociations(locationData, transaction);
+            createdLocations.push(location);
+        }
+
+        return createdLocations;
+    }
+
+    /**
+     * Create location with associated entities (subscription, shipping).
+     *
+     * @param locationData - The location data.
+     * @param transaction - The transaction.
+     * @private
+     */
+    private async createLocationWithAssociations(locationData: ILocation, transaction: Transaction): Promise<ILocation>
+    {
+        const location: ILocation = await LocationManagementServiceImpl.getInstance().create({
+            ...locationData,
+            customer_id: locationData.customer_id,
+            company_id: locationData.company_id
+        }, { transaction });
+
+        if (locationData.subscription)
+        {
+            await SubscriptionManagementServiceImpl.getInstance().create(
+                {
+                    ...locationData.subscription,
+                    location_id: location.location_id,
+                    customer_id: locationData.customer_id,
+                    company_id: locationData.company_id
+                },
+                { transaction }
+            );
+        }
+
+        if (locationData.shipping)
+        {
+            await ShippingManagementServiceImpl.getInstance().create({
+                ...locationData.shipping,
+                location_id: location.location_id
+            }, { transaction });
+        }
+
+        return location;
     }
 
     /**
@@ -519,9 +598,9 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * @param customer - The customer to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(customer: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[] | PaginatedResult<ICustomer>
+    public validateOutput(customer: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[] | IPaginatedResult<ICustomer>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,
             [ValidationTypes.ALL]: CustomerDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate

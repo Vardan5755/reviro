@@ -29,8 +29,8 @@ export class ReviewDataValidator
         }).required(),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
-        review_hash: joi.string().required(),
         text: joi.string().required(),
+        time: joi.string().required(),
         is_paid: joi.boolean().required()
     });
 

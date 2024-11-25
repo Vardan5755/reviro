@@ -1,5 +1,5 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -171,7 +171,7 @@ export class BillingManagementControllerImpl implements BillingManagementControl
      */
     public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
     {
-        let billings: PaginatedResult<IBilling>;
+        let billings: IPaginatedResult<IBilling>;
 
         try
         {
@@ -227,7 +227,7 @@ export class BillingManagementControllerImpl implements BillingManagementControl
 
         if (pagination)
         {
-            const { data, pages } = outcome as PaginatedResult<IBilling>;
+            const { data, pages } = outcome as IPaginatedResult<IBilling>;
             serviceResponse.setOutcome(data, pages);
         }
         else

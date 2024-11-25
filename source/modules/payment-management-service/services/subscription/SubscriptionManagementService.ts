@@ -1,6 +1,6 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { FindOptions } from "sequelize";
 import { ISubscription } from "../io/ISubscription";
 
@@ -12,7 +12,7 @@ export interface SubscriptionManagementService extends Service
 
     delete(params: {}): Promise<IDeleteBody>;
 
-    fetchAll(params: {}, options?: FindOptions): Promise<PaginatedResult<ISubscription>>;
+    fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ISubscription>>;
 
     fetchById(params: {}): Promise<ISubscription>;
 

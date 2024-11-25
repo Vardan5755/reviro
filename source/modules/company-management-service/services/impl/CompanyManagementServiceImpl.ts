@@ -1,10 +1,11 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { PaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
@@ -223,7 +224,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * @returns An array of all companies.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<PaginatedResult<ICompany>>
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<ICompany>>
     {
         const {
             paginationParams,
@@ -234,26 +235,34 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             searchFields: ["name"]
         });
 
-        let companies: PaginatedResult<Company>;
+        let companies: IPaginatedResult<Company>;
 
         try
         {
-            companies = await PaginationUtils.paginate(Company, paginationParams, { where: filters, ...options });
+            companies = await PaginationUtils.paginate(Company, paginationParams, {
+                where: filters, ...options,
+                include: [
+                    {
+                        model: Billing,
+                        as: "billing"
+                    }
+                ]
+            });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all companies with error:  ${error.message}`);
         }
 
-        const plainReviews: ICompany[] = [];
+        const plainCompanies: ICompany[] = [];
 
         for (const company of companies.data)
         {
-            plainReviews.push(company.toJSON<ICompany>());
+            plainCompanies.push(company.toJSON<ICompany>());
         }
 
-        return <PaginatedResult<ICompany>> this.validateOutput({
-            data: plainReviews,
+        return <IPaginatedResult<ICompany>> this.validateOutput({
+            data: plainCompanies,
             pages: companies.pages
         }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
@@ -266,9 +275,9 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
      * @param company - The company to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(company: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ICompany | ICompany[] | PaginatedResult<ICompany>
+    public validateOutput(company: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ICompany | ICompany[] | IPaginatedResult<ICompany>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: CompanyDataValidator.outputValidate,
             [ValidationTypes.ALL]: CompanyDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: CompanyDataValidator.outputAttributesValidate
