@@ -20,6 +20,7 @@ export class CustomerDataValidator
         last_name: joi.string().max(255).required(),
         image: joi.binary().allow(null).allow(""),
         phone_number: joi.number().required(),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         email: joi.string().email().required(),
         gender: joi.string().max(255).required(),
         landline_number: joi.number().required(),
