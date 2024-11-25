@@ -11,7 +11,9 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     CompanyManagementServiceImpl
 } from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
-import { ICompany } from "@modules/company-management-service/services/io/ICompany";
+import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
 import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
@@ -25,7 +27,8 @@ import {
     ICompanyOnboarding,
     ICustomer,
     ICustomerOnboarding,
-    ISpot
+    ISpot,
+    OnboardingStatuses
 } from "@modules/user-management-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { PaginatedResult } from "@utils/pagination/io/IPagination";
@@ -145,6 +148,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 email: customerOnboarding.customer.email,
                 image: customerOnboarding.customer.image,
                 phone_number: customerOnboarding.customer.phone_number,
+                onboarding_status: OnboardingStatuses.CREATED,
                 is_active: false,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
