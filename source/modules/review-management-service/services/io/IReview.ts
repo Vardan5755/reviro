@@ -8,6 +8,7 @@ export interface IReview
     author_name: string;
     author_url: string;
     time: number;
+    type: "good" | "bad";
     is_paid: boolean;
     updated_at?: number;
     created_at?: number;

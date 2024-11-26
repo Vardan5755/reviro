@@ -10,8 +10,8 @@ export class PaginationValidator
      * The schema for validating pagination input.
      */
     private static paginationInputSchema: ObjectSchema = joi.object({
-        page: joi.string().allow("").default("1"),
-        limit: joi.string().allow("").default("10"),
+        page: joi.number().allow("").default(1),
+        limit: joi.number().allow("").default("10"),
         sortBy: joi.string().allow(""),
         filters: joi.string().allow(""),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),

@@ -514,8 +514,6 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         const createdLocations: ILocation[] = [];
 
-        console.log(locations);
-
         for (const locationData of locations)
         {
             const location: ILocation = await this.createLocationWithAssociations(locationData, transaction);
