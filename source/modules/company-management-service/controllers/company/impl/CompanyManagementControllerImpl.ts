@@ -1,5 +1,14 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    CompanyManagementController
+} from "@modules/company-management-service/controllers/company/CompanyManagementController";
+import {
+    CompanyManagementService
+} from "@modules/company-management-service/services/company/CompanyManagementService";
+import {
+    CompanyManagementServiceImpl
+} from "@modules/company-management-service/services/company/impl/CompanyManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -7,13 +16,8 @@ import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 import {
-    CompanyManagementService
-} from "../../services/CompanyManagementService";
-import {
-    CompanyManagementServiceImpl
-} from "../../services/impl/CompanyManagementServiceImpl";
-import { ICompany } from "../../services/io/ICompany";
-import { CompanyManagementController } from "../CompanyManagementController";
+    ICompany
+} from "source/modules/company-management-service/services/io/ICompany";
 
 const logger: pino.Logger = createLogger(module);
 

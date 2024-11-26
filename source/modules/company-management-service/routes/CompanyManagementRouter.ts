@@ -1,20 +1,11 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import { HttpMethods } from "@utils/http/HttpMethods";
+import {
+    CompanyRouter
+} from "@modules/company-management-service/routes/company/CompanyRouter";
+import {
+    CompanyMetricsRouter
+} from "@modules/company-management-service/routes/metrics/CompanyMetricsRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    CompanyPermissions
-} from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    CompanyManagementController
-} from "../controllers/CompanyManagementController";
-import {
-    CompanyManagementControllerImpl
-} from "../controllers/impl/CompanyManagementControllerImpl";
 
 /**
  * Class representing the router for company-related endpoints.
@@ -27,18 +18,12 @@ export class CompanyManagementRouter extends CustomRouter
      * */
     private static instance: CompanyManagementRouter;
 
-    /**
-     * The controller instance for handling company-related requests.
-     */
-    private readonly controller: CompanyManagementController;
-
     /** Creates an instance of `CompanyManagementRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {CompanyManagementController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: CompanyManagementController, enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -46,7 +31,6 @@ export class CompanyManagementRouter extends CustomRouter
         }
 
         super();
-        this.controller = controller;
         this.initializeRoutes();
     }
 
@@ -59,7 +43,7 @@ export class CompanyManagementRouter extends CustomRouter
     {
         if (!CompanyManagementRouter.instance)
         {
-            CompanyManagementRouter.instance = new CompanyManagementRouter(CompanyManagementControllerImpl.getInstance(), Enforce);
+            CompanyManagementRouter.instance = new CompanyManagementRouter(Enforce);
         }
 
         return CompanyManagementRouter.instance;
@@ -72,19 +56,21 @@ export class CompanyManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT), this.controller.fetchAllHandler);
+        /**
+         * Use the `CompanyRouter` for handling `/` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/", CompanyRouter.getInstance());
 
-        this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(CompanyPermissions.CREATE_COMPANY), this.controller.createHandler);
-
-        this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
-            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchByIdHandler)
-            .put(authorize(CompanyPermissions.UPDATE_COMPANY, CompanyPermissions.UPDATE_COMPANY_SELF), this.controller.updateHandler)
-            .delete(authorize(CompanyPermissions.DELETE_COMPANY), this.controller.deleteHandler);
+        /**
+         * Use the `CompanyMetricsRouter` for handling `/metrics` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/metrics", CompanyMetricsRouter.getInstance());
     }
 }
 

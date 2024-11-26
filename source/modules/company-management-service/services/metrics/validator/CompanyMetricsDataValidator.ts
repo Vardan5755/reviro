@@ -1,0 +1,128 @@
+import { setupValidator } from "@utils/validator/setupValidator";
+import joi, { ObjectSchema, ValidationResult } from "joi";
+
+/**
+ * Class for validating company data using Joi schemas.
+ */
+export class CompanyMetricsDataValidator
+{
+    /**
+     * Schema for validating the request body of creating a company metrics.
+     *
+     * @private
+     */
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the output of a company metrics.
+     *
+     * @private
+     */
+    public static outputSchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        total_subscription_amount: joi.number(),
+        created_at: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the company metrics update body.
+     *
+     * @private
+     */
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        total_subscription_amount: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the request body of get company metrics by id.
+     */
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get company metrics by id.
+     */
+    private static fetchByCustomerIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        customer_id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
+    });
+
+    /**
+     * Validates the request body for creating a company metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.createRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a company metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the input of get customer by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a company metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.outputSchema);
+    }
+
+    public static validateFetchCompanyMetricsForCustomer(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestBodySchema);
+    }
+}

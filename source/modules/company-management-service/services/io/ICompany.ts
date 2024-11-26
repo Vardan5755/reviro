@@ -1,4 +1,7 @@
 import {
+    ICompanyMetrics
+} from "@modules/company-management-service/services/io/ICompanyMetrics";
+import {
     IBilling
 } from "@modules/payment-management-service/services/io/IBilling";
 import {
@@ -22,17 +25,7 @@ export interface ICompany
     customer?: ICustomer;
     locations?: ILocation[];
     billing?: IBilling;
-    created_at: number;
-    updated_at: number;
-}
-
-export interface ICompanyMetrics
-{
-    company_id: string;
-    total_reviews: number;
-    total_good: number;
-    total_bad: number;
-    total_subscription_amount: number;
+    company_metrics?: ICompanyMetrics;
     created_at: number;
     updated_at: number;
 }

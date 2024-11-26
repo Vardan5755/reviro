@@ -33,6 +33,17 @@ module.exports = {
                 name: "Business Solutions Inc",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                company_id: uuidv4(),
+                customer_id: customerRows[1].customer_id,
+                website: "https://businesssolutions22222.com",
+                image: Buffer.alloc(10, "aaa"),
+                nature_of_business: "Business22222",
+                size: "size222222",
+                name: "Business Solutions Inc 22222",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ]);
     },

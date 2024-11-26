@@ -1,5 +1,4 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
-import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -12,7 +11,11 @@ import {
 } from "@googlemaps/google-maps-services-js/src/common";
 import {
     ICompanyMetrics
-} from "@modules/company-management-service/services/io/ICompany";
+} from "@modules/company-management-service/services/io/ICompanyMetrics";
+
+import {
+    CompanyMetricsManagementServiceImpl
+} from "@modules/company-management-service/services/metrics/impl/CompanyMetricsManagementServiceImpl";
 import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
@@ -98,6 +101,8 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async create(body: {}): Promise<IReview>
     {
+        // const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         const validation: ValidationResult = ReviewDataValidator.validateCreateRequestBody(body);
 
         if (validation.error)
@@ -109,7 +114,16 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         try
         {
-            review = await Review.create(validation.value);
+            review = await Review.create(validation.value
+                // , { transaction }
+            );
+
+            // TODO: Update company metrics based on review type.
+            // await CompanyMetricsManagementServiceImpl.getInstance().updateOrCreate({
+            //     company_id: companyId,
+            //     total_reviews: 1,
+            //     total_bad: 1
+            // }, { transaction });
         }
         catch (error)
         {
@@ -529,34 +543,11 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             }
         ] of Object.entries(companyMetrics))
         {
-            const existingMetrics: CompanyMetrics = await CompanyMetrics.findOne({
-                where: { company_id: companyId },
-                transaction
-            });
-
-            if (existingMetrics)
-            {
-                await existingMetrics.update(
-                    {
-                        total_reviews: Number(existingMetrics.total_reviews) + total_reviews,
-                        total_good: Number(existingMetrics.total_good) + total_good,
-                        updated_at: Date.now()
-                    },
-                    { transaction }
-                );
-            }
-            else
-            {
-                await CompanyMetrics.create(
-                    {
-                        company_id: companyId,
-                        total_reviews,
-                        total_good,
-                        updated_at: Date.now()
-                    },
-                    { transaction }
-                );
-            }
+            await CompanyMetricsManagementServiceImpl.getInstance().updateOrCreate({
+                company_id: companyId,
+                total_reviews,
+                total_good
+            }, { transaction });
         }
     }
 

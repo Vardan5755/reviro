@@ -2,16 +2,23 @@ import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
+import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    CompanyManagementService
+} from "@modules/company-management-service/services/company/CompanyManagementService";
+import {
+    CompanyDataValidator
+} from "@modules/company-management-service/services/company/validator/CompanyDataValidator";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import { CompanyManagementService } from "../CompanyManagementService";
-import { ICompany } from "../io/ICompany";
-import { CompanyDataValidator } from "../validator/CompanyDataValidator";
+import {
+    ICompany
+} from "source/modules/company-management-service/services/io/ICompany";
 
 /**
  * Service class for managing companies.
@@ -19,7 +26,7 @@ import { CompanyDataValidator } from "../validator/CompanyDataValidator";
 export class CompanyManagementServiceImpl implements CompanyManagementService
 {
     /**
-     * Singleton instance of CompanyManagementRouter.
+     * Singleton instance of CompanyManagementService.
      * @private
      */
     private static instance: CompanyManagementService;
@@ -39,9 +46,9 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
     }
 
     /**
-     * Gets the singleton instance of CompanyManagementRouter.
+     * Gets the singleton instance of CompanyManagementService.
      *
-     * @returns The singleton instance of CompanyManagementRouter.
+     * @returns The singleton instance of CompanyManagementService.
      */
     public static getInstance(): CompanyManagementService
     {
@@ -201,7 +208,13 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
-            company = await Company.findByPk(validation.value.id, options);
+            company = await Company.findByPk(validation.value.id, {
+                ...options,
+                include: [
+                    { model: Billing },
+                    { model: CompanyMetrics }
+                ]
+            });
         }
         catch (error)
         {
@@ -242,10 +255,8 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             companies = await PaginationUtils.paginate(Company, paginationParams, {
                 where: filters, ...options,
                 include: [
-                    {
-                        model: Billing,
-                        as: "billing"
-                    }
+                    { model: Billing },
+                    { model: CompanyMetrics }
                 ]
             });
         }

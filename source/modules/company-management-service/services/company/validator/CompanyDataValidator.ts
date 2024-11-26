@@ -1,4 +1,7 @@
 import {
+    CompanyMetricsDataValidator
+} from "@modules/company-management-service/services/metrics/validator/CompanyMetricsDataValidator";
+import {
     BillingDataValidator
 } from "@modules/payment-management-service/services/billing/validator/BillingDataValidator";
 import {
@@ -84,7 +87,8 @@ export class CompanyDataValidator
         website: joi.string().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow(""),
-        billing: BillingDataValidator.outputSchema.required(),
+        billing: BillingDataValidator.outputSchema,
+        company_metrics: CompanyMetricsDataValidator.outputSchema,
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

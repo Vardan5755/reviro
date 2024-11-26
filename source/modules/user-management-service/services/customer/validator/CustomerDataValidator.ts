@@ -100,7 +100,7 @@ export class CustomerDataValidator
                 billing_start_date: joi.number().required(),
                 trial_duration: joi.number().allow(null),
                 licence_fee: joi.string().required(),
-                social_contribution_fee: joi.string().max(255).required(),
+                social_contribution_fee: joi.string().allow(null).allow(""),
                 licence_billing_cycle: joi.string().max(255).required(),
                 periods: joi.array().items({
                     period: joi.string().max(255).required(),

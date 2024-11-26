@@ -4,7 +4,7 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     CompanyManagementServiceImpl
-} from "@modules/company-management-service/services/impl/CompanyManagementServiceImpl";
+} from "@modules/company-management-service/services/company/impl/CompanyManagementServiceImpl";
 import {
     ICompany
 } from "@modules/company-management-service/services/io/ICompany";

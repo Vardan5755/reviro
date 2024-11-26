@@ -23,9 +23,20 @@ module.exports = {
             {
                 company_metrics_id: uuidv4(),
                 company_id: companyRows[1].company_id,
-                total_reviews: 1,
-                total_good: 0,
-                total_bad: 1,
+                total_reviews: 2222,
+                total_good: 2200,
+                total_bad: 22,
+                total_subscription_amount: 0,
+                total_trees: 0,
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                company_metrics_id: uuidv4(),
+                company_id: companyRows[2].company_id,
+                total_reviews: 3333,
+                total_good: 3300,
+                total_bad: 33,
                 total_subscription_amount: 0,
                 total_trees: 0,
                 created_at: Date.now(),

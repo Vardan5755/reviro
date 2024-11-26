@@ -39,12 +39,12 @@ export class LocationDataValidator
                 version: "uuidv4",
                 separator: "-"
             }).required(),
-            trial_duration: joi.number(),
+            trial_duration: joi.number().allow(null),
             duration: joi.string().required(),
             start_date: joi.number().required(),
             billing_start_date: joi.number().required(),
             licence_fee: joi.string().required(),
-            social_contribution_fee: joi.string().required(),
+            social_contribution_fee: joi.string().allow(null).allow(""),
             licence_billing_cycle: joi.string().required()
         })
     });
