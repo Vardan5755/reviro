@@ -1,0 +1,66 @@
+"use strict";
+
+/** @type {import("sequelize-cli").Migration} */
+module.exports = {
+    async up(queryInterface, Sequelize)
+    {
+        await queryInterface.createTable("location_metrics", {
+            location_metrics_id: {
+                type: Sequelize.STRING,
+                allowNull: false,
+                primaryKey: true
+            },
+            location_id: {
+                type: Sequelize.STRING,
+                unique: true,
+                allowNull: false,
+                references: {
+                    model: "locations",
+                    key: "location_id"
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE"
+            },
+            total_reviews: {
+                type: Sequelize.BIGINT,
+                defaultValue: 0,
+                allowNull: false
+            },
+            total_good: {
+                type: Sequelize.BIGINT,
+                defaultValue: 0,
+                allowNull: false
+            },
+            total_bad: {
+                type: Sequelize.BIGINT,
+                defaultValue: 0,
+                allowNull: false
+            },
+            rating: {
+                type: Sequelize.FLOAT,
+                defaultValue: 0,
+                allowNull: false
+            },
+            total_trees: {
+                type: Sequelize.BIGINT,
+                defaultValue: 0,
+                allowNull: false
+            },
+            created_at: {
+                type: Sequelize.BIGINT,
+                allowNull: false,
+                defaultValue: Date.now()
+            },
+            updated_at: {
+                type: Sequelize.BIGINT,
+                allowNull: false,
+                defaultValue: Date.now()
+            }
+        });
+    },
+
+    async down(queryInterface, Sequelize)
+    {
+        await queryInterface.dropTable("location_metrics");
+    }
+};

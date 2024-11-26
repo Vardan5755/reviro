@@ -9,7 +9,7 @@ import {
 } from "@modules/company-management-service/services/io/ICompany";
 import {
     ICompanyMetrics
-} from "@modules/company-management-service/services/io/ICompanyMetrics";
+} from "@modules/company-management-service/services/io/IMetrics";
 import {
     CompanyMetricsManagementService
 } from "@modules/company-management-service/services/metrics/CompanyMetricsManagementService";
@@ -206,6 +206,7 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
         {
             const companies: Company[] = await Company.findAll({
                 where: { customer_id },
+                ...options,
                 include: [
                     {
                         model: CompanyMetrics

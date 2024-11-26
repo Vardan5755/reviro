@@ -1,4 +1,7 @@
 import {
+    IPlaceResponse
+} from "@modules/review-management-service/services/io/IReview";
+import {
     ReviewConstants
 } from "@modules/review-management-service/services/io/ReviewConstants";
 import {
@@ -11,7 +14,6 @@ import joi, {
     ValidationErrorItem,
     ValidationResult
 } from "joi";
-import { IReview } from "../io/IReview";
 
 /**
  * Class for validating review data using Joi schemas.
@@ -94,6 +96,8 @@ export class ReviewDataValidator
         author_name: joi.string().required(),
         author_url: joi.string().required(),
         text: joi.string().required(),
+        time: joi.number(),
+        rating: joi.number(),
         review_hash: joi.string().required(),
         is_paid: joi.boolean().required(),
         created_at: joi.number().required(),
@@ -163,14 +167,14 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGoogleReviewsRequestBody(data: {}[]): {
-        value: IReview[];
+    public static validateGoogleReviewsRequestBody(data: {}): {
+        value: IPlaceResponse;
         errors: ValidationErrorItem[] | null;
     }
     {
         const errors: ValidationErrorItem[] = [];
 
-        const validatedData = data
+        const validatedData = data["reviews"]
             .map((item: {}) =>
             {
                 const {
@@ -188,8 +192,13 @@ export class ReviewDataValidator
                 return value;
             }).filter(Boolean);
 
+        const validatedRating: ValidationResult<number> = joi.number().validate(data["rating"]);
+
         return {
-            value: validatedData,
+            value: {
+                reviews: validatedData,
+                rating: validatedRating.value
+            },
             errors: errors.length ? errors : null
         };
     }

@@ -9,5 +9,6 @@ export enum ReviewConstants
     HEX = "hex",
     REVIEW_HASH = "review_hash",
     GOOD = "good",
-    BAD = "bad"
+    BAD = "bad",
+    RATING = "rating"
 }

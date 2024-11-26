@@ -14,11 +14,11 @@ import {
     ICompany
 } from "@modules/company-management-service/services/io/ICompany";
 import {
-    LocationManagementServiceImpl
-} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
-import {
     ILocation
 } from "@modules/location-management-service/services/io/ILocation";
+import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/location/impl/LocationManagementServiceImpl";
 import {
     ShippingManagementServiceImpl
 } from "@modules/payment-management-service/services/shipping/impl/ShippingManagementServiceImpl";

@@ -1,6 +1,6 @@
 import {
     LocationDataValidator
-} from "@modules/location-management-service/services/validator/LocationDataValidator";
+} from "@modules/location-management-service/services/location/validator/LocationDataValidator";
 import {
     ReviewDataValidator
 } from "@modules/review-management-service/services/validator/ReviewDataValidator";
