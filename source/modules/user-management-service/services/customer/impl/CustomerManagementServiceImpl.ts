@@ -499,15 +499,26 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 customer_id: customerId,
                 company_id: companyId
             },
-            shipping: location.same_as_billing ? {
-                ...companyData.billing,
-                customer_id: customerId,
-                company_id: companyId
-            } : {
-                ...location.shipping,
-                customer_id: customerId,
-                company_id: companyId
-            },
+            shipping: location.same_as_billing
+                ? {
+                    ...companyData.billing,
+                    customer_id: customerId,
+                    company_id: companyId
+                }
+                : location.startup_box === false
+                    ? {
+                        customer_id: customerId,
+                        company_id: companyId,
+                        street: null,
+                        city: null,
+                        country: null,
+                        postcode: null
+                    }
+                    : {
+                        ...location.shipping,
+                        customer_id: customerId,
+                        company_id: companyId
+                    },
             company_id: companyId,
             customer_id: customerId
         }));
