@@ -68,7 +68,7 @@ export default class Customer extends Model
     declare profile_picture: string;
 
     @Column({ type: DataType.NUMBER, allowNull: true })
-    declare landline_number: number;
+    declare landline_number: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare source_of_client: string;
