@@ -41,6 +41,18 @@ module.exports = {
                     postcode: "67890",
                     created_at: Date.now(),
                     updated_at: Date.now()
+                },
+                {
+                    shipping_id: uuidv4(),
+                    location_id: locationsRow[2].location_id,
+                    company_id: companyRows[2].company_id,
+                    customer_id: customerRows[1].customer_id,
+                    street: "Business Rd 2222",
+                    city: "Startup Town 2222",
+                    country: "US",
+                    postcode: "22222",
+                    created_at: Date.now(),
+                    updated_at: Date.now()
                 }
             ]);
         }
