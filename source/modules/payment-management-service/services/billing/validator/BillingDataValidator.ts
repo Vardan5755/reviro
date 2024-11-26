@@ -26,8 +26,7 @@ export class BillingDataValidator
         city: joi.string().required(),
         country_code: joi.string().required(),
         postcode: joi.string().required(),
-        vat_number: joi.string(),
-        payment_method: joi.string().required()
+        vat_number: joi.string()
     });
 
     /**
@@ -41,8 +40,7 @@ export class BillingDataValidator
         city: joi.string(),
         country_code: joi.string(),
         postcode: joi.string(),
-        vat_number: joi.string(),
-        payment_method: joi.string()
+        vat_number: joi.string()
     });
 
     /**
@@ -84,7 +82,6 @@ export class BillingDataValidator
         country_code: joi.string().required(),
         postcode: joi.string().required(),
         vat_number: joi.string(),
-        payment_method: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -111,7 +108,6 @@ export class BillingDataValidator
         country_code: joi.string().allow("").allow(null),
         postcode: joi.string().allow("").allow(null),
         vat_number: joi.string().allow("").allow(null),
-        payment_method: joi.string().allow("").allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });

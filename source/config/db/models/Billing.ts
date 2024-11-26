@@ -44,9 +44,6 @@ export default class Billing extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare vat_number: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-    declare payment_method: string;
-
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

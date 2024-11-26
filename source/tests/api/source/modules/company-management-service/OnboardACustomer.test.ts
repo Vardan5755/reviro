@@ -63,8 +63,7 @@ describe('Onboard Customer API', () =>
                         city: 'San Francisco',
                         country: 'USA',
                         postcode: '94107',
-                        vat_number: 'VAT-12345678',
-                        payment_method: 'credit_card'
+                        vat_number: 'VAT-12345678'
                     }
                 ],
                 subscriptions: [
