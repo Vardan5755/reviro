@@ -42,7 +42,7 @@ export default class Location extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare slug: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare link: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

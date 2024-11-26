@@ -27,16 +27,13 @@ export default class Billing extends Model
     declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare address: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
     declare street: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare city: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare country_code: string;
+    declare country: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare postcode: string;

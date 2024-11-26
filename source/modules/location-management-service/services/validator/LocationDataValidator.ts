@@ -28,7 +28,7 @@ export class LocationDataValidator
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         place_id: joi.string().max(255).required(),
-        link: joi.string().max(255).required(),
+        link: joi.string().max(255).allow(null).allow(""),
         shipping: ShippingDataValidator.createShippingRequestBodySchema,
         subscription: joi.object().keys({
             company_id: joi.string().uuid({
@@ -43,7 +43,7 @@ export class LocationDataValidator
             duration: joi.string().required(),
             start_date: joi.number().required(),
             billing_start_date: joi.number().required(),
-            licence_fee: joi.number().required(),
+            licence_fee: joi.string().required(),
             social_contribution_fee: joi.string().required(),
             licence_billing_cycle: joi.string().required()
         })
@@ -105,7 +105,7 @@ export class LocationDataValidator
         image: joi.binary().allow(null).allow(""),
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
-        link: joi.string().max(255).required(),
+        link: joi.string().max(255).allow(null).allow(""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

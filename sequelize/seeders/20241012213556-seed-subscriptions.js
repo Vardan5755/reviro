@@ -2,7 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -24,7 +24,7 @@ module.exports = {
                 duration: "12 months",
                 start_date: Date.now(),
                 billing_start_date: Date.now() + 2592000000,
-                licence_fee: 1000,
+                licence_fee: "1000",
                 social_contribution_fee: "200",
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()
@@ -38,7 +38,7 @@ module.exports = {
                 duration: "6 months",
                 start_date: Date.now(),
                 billing_start_date: Date.now() + 2592000000,
-                licence_fee: 500,
+                licence_fee: "500",
                 social_contribution_fee: "100",
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()

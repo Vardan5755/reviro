@@ -46,7 +46,7 @@ export default class Subscription extends Model
     declare billing_start_date: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
-    declare licence_fee: number;
+    declare licence_fee: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare social_contribution_fee: string;

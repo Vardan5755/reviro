@@ -25,7 +25,7 @@ module.exports = {
                     customer_id: customerRows[0].customer_id,
                     street: "Main St",
                     city: "Tech City",
-                    country_code: "US",
+                    country: "US",
                     postcode: "12345",
                     created_at: Date.now(),
                     updated_at: Date.now()
@@ -37,7 +37,7 @@ module.exports = {
                     customer_id: customerRows[1].customer_id,
                     street: "Business Rd",
                     city: "Startup Town",
-                    country_code: "US",
+                    country: "US",
                     postcode: "67890",
                     created_at: Date.now(),
                     updated_at: Date.now()

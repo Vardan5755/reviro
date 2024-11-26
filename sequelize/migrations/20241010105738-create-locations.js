@@ -37,8 +37,7 @@ module.exports = {
                 allowNull: false
             },
             link: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             image: {
                 type: Sequelize.BLOB

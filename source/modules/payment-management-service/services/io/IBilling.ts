@@ -3,10 +3,9 @@ export interface IBilling
     billing_id: string;
     company_id: string;
     customer_id: string;
-    address: string;
     street: string;
     city: string;
-    country_code: string;
+    country: string;
     postcode: string;
     vat_number?: string;
     created_at?: number;

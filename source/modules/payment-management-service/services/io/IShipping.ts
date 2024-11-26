@@ -6,7 +6,7 @@ export interface IShipping
     customer_id?: string;
     street: string;
     city: string;
-    country_code: string;
+    country: string;
     postcode: string;
     created_at?: number;
     updated_at?: number;

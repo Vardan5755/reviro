@@ -15,7 +15,7 @@ export interface ILocation
     google_id: string;
     address: string;
     slug: string;
-    link: string;
+    link?: string;
     subscription?: ISubscription;
     shipping?: IShipping;
     created_at?: number;
