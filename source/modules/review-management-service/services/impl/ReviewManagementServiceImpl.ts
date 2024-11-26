@@ -478,25 +478,20 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Calculates company metrics based on the new reviews.
      *
-     * @param newReviews
-     * @param locations
+     * @param newReviews - The new reviews to use for mapping.
+     * @param locations - The locations to use for mapping.
      * @private
      */
-    private calculateCompanyMetrics(
-        newReviews: IReview[],
-        locations: ILocation[]
-    ): Record<string, Partial<ICompanyMetrics>>
+    private calculateCompanyMetrics(newReviews: IReview[], locations: ILocation[]): Record<string, Partial<ICompanyMetrics>>
     {
-        const locationToCompanyMap = new Map(
-            locations.map(loc => [
-                loc.location_id,
-                loc.company_id
-            ])
-        );
+        const locationToCompanyMap = new Map(locations.map((loc: ILocation): [string, string] => [
+            loc.location_id,
+            loc.company_id
+        ]));
 
-        return newReviews.reduce((metrics, review) =>
+        return newReviews.reduce((metrics: Record<string, Partial<ICompanyMetrics>>, review: IReview): Record<string, Partial<ICompanyMetrics>> =>
         {
-            const companyId = locationToCompanyMap.get(review.location_id);
+            const companyId: string = locationToCompanyMap.get(review.location_id);
 
             if (!companyId)
             {
@@ -520,14 +515,11 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Updates company metrics based on the new reviews.
      *
-     * @param companyMetrics
-     * @param transaction
+     * @param companyMetrics - The company metrics to update.
+     * @param transaction - The transaction to use for the update.
      * @private
      */
-    private async updateCompanyMetrics(
-        companyMetrics: Record<string, Partial<ICompanyMetrics>>,
-        transaction: Transaction
-    ): Promise<void>
+    private async updateCompanyMetrics(companyMetrics: Record<string, Partial<ICompanyMetrics>>, transaction: Transaction): Promise<void>
     {
         for (const [
             companyId,
@@ -537,7 +529,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             }
         ] of Object.entries(companyMetrics))
         {
-            const existingMetrics = await CompanyMetrics.findOne({
+            const existingMetrics: CompanyMetrics = await CompanyMetrics.findOne({
                 where: { company_id: companyId },
                 transaction
             });
@@ -571,7 +563,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Extracts unique places with placeId and locationId from locations.
      *
-     * @param locations
+     * @param locations - The locations to extract unique places from.
      * @private
      */
     private getUniquePlaces(locations: Partial<ILocation>[]): IUniquePlaces[]
@@ -595,9 +587,9 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     /**
      * Fetch and process reviews for a specific place and location.
      *
-     * @param reviewers
-     * @param placeId
-     * @param locationId
+     * @param reviewers - The reviewers to process.
+     * @param placeId - The place ID.
+     * @param locationId - The location ID.
      * @private
      */
     private async fetchAndProcessReviews(reviewers: Map<string, string>, placeId: string, locationId: string): Promise<IReview[]>
