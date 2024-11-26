@@ -26,7 +26,6 @@ module.exports = {
                     country_code: "US",
                     postcode: "12345",
                     vat_number: "VAT123456789",
-                    payment_method: "Credit Card",
                     created_at: Date.now(),
                     updated_at: Date.now()
                 },
@@ -40,7 +39,6 @@ module.exports = {
                     country_code: "US",
                     postcode: "67890",
                     vat_number: "VAT987654321",
-                    payment_method: "PayPal",
                     created_at: Date.now(),
                     updated_at: Date.now()
                 }

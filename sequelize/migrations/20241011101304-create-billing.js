@@ -48,10 +48,6 @@ module.exports = {
             vat_number: {
                 type: Sequelize.STRING
             },
-            payment_method: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

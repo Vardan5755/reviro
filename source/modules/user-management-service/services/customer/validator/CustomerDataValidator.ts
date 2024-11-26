@@ -46,8 +46,7 @@ export class CustomerDataValidator
             source_of_client: joi.string().max(255).required(),
             responsible_sales_agent: joi.string().max(255).required(),
             business_goals: joi.array().items(joi.string().max(255).required()),
-            lead_id: joi.string().max(255).required(),
-            payment_method: joi.string().max(255).required()
+            lead_id: joi.string().max(255).required()
         }),
         companies: joi.array().items(joi.object().keys({
             name: joi.string().max(255).required(),
@@ -61,8 +60,7 @@ export class CustomerDataValidator
                 city: joi.string().max(255).required(),
                 country_code: joi.string().max(255).required(),
                 postcode: joi.string().max(255).required(),
-                vat_number: joi.string().max(255).allow(null).allow(""),
-                payment_method: joi.string().max(255).required()
+                vat_number: joi.string().max(255).allow(null).allow("")
             }),
             locations: joi.array().items(joi.object().keys({
                 startup_box: joi.boolean(),
@@ -156,7 +154,6 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(255),
         business_goals: joi.array().items(joi.string().max(255)),
         lead_id: joi.string().max(255),
-        payment_method: joi.string().max(255),
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
         google_id: joi.string().max(255),
         first_name: joi.string().max(255),
@@ -177,7 +174,6 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        payment_method: joi.string().max(255),
         id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
@@ -237,7 +233,6 @@ export class CustomerDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
-        payment_method: joi.string().max(255).allow(null).allow(""),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         is_active: joi.boolean(),
