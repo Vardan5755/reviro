@@ -51,7 +51,7 @@ export class CustomerDataValidator
         companies: joi.array().items(joi.object().keys({
             name: joi.string().max(255).required(),
             image: joi.binary().allow(null).allow(""),
-            website: joi.string().uri().max(255).allow(null).allow(""),
+            website: joi.string().max(255).allow(null).allow(""),
             nature_of_business: joi.string().max(255).allow(null).allow(""),
             size: joi.string().max(255).allow(null).allow(""),
             billing: joi.object().keys({
@@ -69,29 +69,31 @@ export class CustomerDataValidator
                 slug: joi.string().max(255).required(),
                 link: joi.string().max(255).allow(null).allow(""),
                 same_as_billing: joi.boolean(),
-                shipping: joi.object().keys({
-                    street: joi.when("same_as_billing", {
-                        is: true,
-                        then: joi.string().max(255).allow(null).allow(""),
-                        otherwise: joi.string().max(255).required()
-                    }),
-                    city: joi.when("same_as_billing", {
-                        is: true,
-                        then: joi.string().max(255).allow(null).allow(""),
-                        otherwise: joi.string().max(255).required()
-                    }),
-                    country: joi.when("same_as_billing", {
-                        is: true,
-                        then: joi.string().max(255).allow(null).allow(""),
-                        otherwise: joi.string().max(255).required()
-                    }),
-                    postcode: joi.when("same_as_billing", {
-                        is: true,
-                        then: joi.string().max(255).allow(null).allow(""),
-                        otherwise: joi.string().max(255).required()
+                shipping: joi.when("same_as_billing", {
+                    is: true,
+                    then: joi.object({
+                        street: joi.string().allow(null).allow(""),
+                        city: joi.string().allow(null).allow(""),
+                        country: joi.string().allow(null).allow(""),
+                        postcode: joi.string().allow(null).allow("")
+                    }).default({}),
+                    otherwise: joi.when("startup_box", {
+                        is: false,
+                        then: joi.object({
+                            street: joi.string().allow(null).allow(""),
+                            city: joi.string().allow(null).allow(""),
+                            country: joi.string().allow(null).allow(""),
+                            postcode: joi.string().allow(null).allow("")
+                        }).default({}),
+                        otherwise: joi.object({
+                            street: joi.string().max(255).required(),
+                            city: joi.string().max(255).required(),
+                            country: joi.string().max(255).required(),
+                            postcode: joi.string().max(255).required()
+                        }).required()
                     })
                 })
-            })).required(),
+            })),
             subscription: joi.object().keys({
                 duration: joi.string().max(255).required(),
                 start_date: joi.number().required(),
