@@ -9,15 +9,15 @@ import {
 import {
     CompanyManagementServiceImpl
 } from "@modules/company-management-service/services/company/impl/CompanyManagementServiceImpl";
+import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    ICompany
-} from "source/modules/company-management-service/services/io/ICompany";
 
 const logger: pino.Logger = createLogger(module);
 

@@ -12,13 +12,13 @@ import {
 import {
     CompanyDataValidator
 } from "@modules/company-management-service/services/company/validator/CompanyDataValidator";
+import {
+    ICompany
+} from "@modules/company-management-service/services/io/ICompany";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import {
-    ICompany
-} from "source/modules/company-management-service/services/io/ICompany";
 
 /**
  * Service class for managing companies.

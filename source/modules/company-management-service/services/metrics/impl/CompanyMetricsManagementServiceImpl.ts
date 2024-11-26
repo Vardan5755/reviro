@@ -8,6 +8,9 @@ import {
     ICompany
 } from "@modules/company-management-service/services/io/ICompany";
 import {
+    ICompanyMetrics
+} from "@modules/company-management-service/services/io/ICompanyMetrics";
+import {
     CompanyMetricsManagementService
 } from "@modules/company-management-service/services/metrics/CompanyMetricsManagementService";
 import {
@@ -18,9 +21,6 @@ import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
-import {
-    ICompanyMetrics
-} from "source/modules/company-management-service/services/io/ICompanyMetrics";
 
 const logger: pino.Logger = createLogger(module);
 

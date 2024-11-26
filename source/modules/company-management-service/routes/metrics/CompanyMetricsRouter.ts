@@ -5,6 +5,9 @@ import {
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    CompanyPermissions
+} from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
+import {
     CompanyMetricsController
 } from "@modules/company-management-service/controllers/metrics/CompanyMetricsController";
 import {
@@ -12,9 +15,6 @@ import {
 } from "@modules/company-management-service/controllers/metrics/impl/CompanyMetricsControllerImpl";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    CompanyPermissions
-} from "source/modules/authentication-management-service/authorization/authorize/io/Permissions";
 
 /**
  * Class representing the router for company metrics-related endpoints.
