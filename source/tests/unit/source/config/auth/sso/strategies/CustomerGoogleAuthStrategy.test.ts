@@ -1,11 +1,13 @@
-import { CustomerOauthAuthStrategy } from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+import {
+    CustomerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerManagementServiceImpl
 } from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
-import { InstantiationError } from "@errors/InstantiationError";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { Request } from "express";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 jest.mock("@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl", () =>
 {
@@ -82,7 +84,10 @@ describe("CustomerGoogleAuthStrategy", (): void =>
 
     test("should fetch customer by google_id and update if needed", async (): Promise<void> =>
     {
-        const mockProfile = { id: "google-id", emails: [{ value: "test@example.com" }] };
+        const mockProfile = {
+            id: "google-id",
+            emails: [{ value: "test@example.com" }]
+        };
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
@@ -93,7 +98,7 @@ describe("CustomerGoogleAuthStrategy", (): void =>
             last_name: "Doe",
             email: "test@example.com",
             gender: "male",
-            landline_number: 1213,
+            landline_number: "1213",
             source_of_client: "asda",
             responsible_sales_agent: "asdasd",
             business_goals: ["asdasd"],
@@ -107,7 +112,7 @@ describe("CustomerGoogleAuthStrategy", (): void =>
             last_name: "Doe",
             email: "test@example.com",
             gender: "male",
-            landline_number: 1213,
+            landline_number: "1213",
             source_of_client: "asda",
             responsible_sales_agent: "asdasd",
             business_goals: ["asdasd"],
@@ -119,7 +124,10 @@ describe("CustomerGoogleAuthStrategy", (): void =>
         strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
         {
             mockService.fetchByGoogleId({ google_id: "google-id" }, false);
-            options.done(null, { id: "customer-id", login_type: "CUSTOMER_LOGIN" });
+            options.done(null, {
+                id: "customer-id",
+                login_type: "CUSTOMER_LOGIN"
+            });
         });
 
         strategyInstance.authenticate({} as Request, {

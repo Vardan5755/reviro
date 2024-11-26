@@ -31,7 +31,7 @@ export interface ICustomer
     password?: string;
     profile_picture?: string;
     gender: string;
-    landline_number: number;
+    landline_number: string;
     source_of_client: string;
     responsible_sales_agent: string;
     business_goals: string[];

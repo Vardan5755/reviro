@@ -52,7 +52,7 @@ module.exports = {
                 type: Sequelize.STRING
             },
             landline_number: {
-                type: Sequelize.BIGINT
+                type: Sequelize.STRING
             },
             source_of_client: {
                 type: Sequelize.STRING,

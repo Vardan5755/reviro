@@ -35,7 +35,7 @@ describe('Onboard Customer API', () =>
         last_name: 'Doe',
         email: faker.internet.email(),
         gender: 'male',
-        landline_number: 1234567890,
+        landline_number: '1234567890',
         source_of_client: 'online',
         responsible_sales_agent: 'agent007',
         business_goals: 'Increase market share and customer engagement.',
@@ -119,7 +119,7 @@ describe('Onboard Customer API', () =>
     {
         const invalidData = {
             ...validCustomerData,
-            landline_number: 'not-a-number'
+            landline_number: 123455
         };
         const response = await onboardCustomer(invalidData);
         logger.info('Test case 4: Invalid Data Types Response:', response.body, 'Status: ', response.statusCode);
@@ -191,11 +191,11 @@ describe('Onboard Customer API', () =>
         expect(response.body.errors[0]).toHaveProperty('message');
     });
 
-    test('case 11: should return 400 when \'landline_number\' is not a number', async () =>
+    test('case 11: should return 400 when \'landline_number\' is not a string', async () =>
     {
         const invalidData = {
             ...validCustomerData,
-            landline_number: 'invalid_number'
+            landline_number: 12345
         };
         const response = await onboardCustomer(invalidData);
         logger.info('Test case 11: Invalid \'landline_number\' Response:', response.body, 'Status: ', response.statusCode);
