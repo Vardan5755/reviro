@@ -1,9 +1,9 @@
 import { Service } from "@common/service/Service";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { FindOptions } from "sequelize";
 import {
     ICompany
-} from "source/modules/company-management-service/services/io/ICompany";
+} from "@modules/company-management-service/services/io/ICompany";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { FindOptions } from "sequelize";
 
 export interface CompanyManagementService extends Service
 {

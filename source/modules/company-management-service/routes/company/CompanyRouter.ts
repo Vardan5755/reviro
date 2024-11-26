@@ -5,13 +5,13 @@ import {
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    CompanyManagementController
+} from "@modules/company-management-service/controllers/company/CompanyManagementController";
+import {
     CompanyManagementControllerImpl
 } from "@modules/company-management-service/controllers/company/impl/CompanyManagementControllerImpl";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    CompanyManagementController
-} from "source/modules/company-management-service/controllers/company/CompanyManagementController";
 import {
     CompanyPermissions
 } from "../../../authentication-management-service/authorization/authorize/io/Permissions";
