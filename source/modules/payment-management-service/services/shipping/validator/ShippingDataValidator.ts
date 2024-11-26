@@ -16,10 +16,10 @@ export class ShippingDataValidator
         location_id: joi.string(),
         company_id: joi.string().required(),
         customer_id: joi.string().required(),
-        street: joi.string().required(),
-        city: joi.string().required(),
-        country: joi.string().required(),
-        postcode: joi.string().required()
+        street: joi.string().allow(null).allow(""),
+        city: joi.string().allow(null).allow(""),
+        country: joi.string().allow(null).allow(""),
+        postcode: joi.string().allow(null).allow("")
     });
 
     /**
@@ -70,10 +70,10 @@ export class ShippingDataValidator
         location_id: joi.string().required(),
         company_id: joi.string().required(),
         customer_id: joi.string().required(),
-        street: joi.string().required(),
-        city: joi.string().required(),
-        country: joi.string().required(),
-        postcode: joi.string().required(),
+        street: joi.string().allow(null).allow(""),
+        city: joi.string().allow(null).allow(""),
+        country: joi.string().allow(null).allow(""),
+        postcode: joi.string().allow(null).allow(""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
