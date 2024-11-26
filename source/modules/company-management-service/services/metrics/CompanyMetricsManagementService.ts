@@ -1,6 +1,6 @@
 import {
     ICompanyMetrics
-} from "@modules/company-management-service/services/io/ICompanyMetrics";
+} from "@modules/company-management-service/services/io/IMetrics";
 import { FindOptions } from "sequelize";
 
 export interface CompanyMetricsManagementService

@@ -1,3 +1,4 @@
+import LocationMetrics from "@config/db/models/LocationMetrics";
 import {
     BelongsTo,
     Column,
@@ -82,6 +83,9 @@ export default class Location extends Model
         as: "shipping"
     })
     shipping: Shipping;
+
+    @HasOne(() => LocationMetrics)
+    location_metrics: LocationMetrics;
 
     @BelongsTo(() => Company)
     company: Company;

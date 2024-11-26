@@ -41,7 +41,7 @@ module.exports = {
                 company_id: companyRows[2].company_id,
                 image: Buffer.alloc(10, "aaa"),
                 address: "222 Business Ave, New York",
-                place_id: "CehIJZ9s5SJeAhYARIX3Fxl6oj6c",
+                place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
                 stripe_subscription_id: "2222",
                 slug: "222-business-ave-new-york",
                 link: "https://maps.google.com/222-business-ave-new-york",

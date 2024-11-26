@@ -1,6 +1,15 @@
 import {
+    LocationMetricsDataValidator
+} from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
+import {
     ShippingDataValidator
 } from "@modules/payment-management-service/services/shipping/validator/ShippingDataValidator";
+import {
+    SubscriptionDataValidator
+} from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
+import {
+    ReviewDataValidator
+} from "@modules/review-management-service/services/validator/ReviewDataValidator";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -106,6 +115,9 @@ export class LocationDataValidator
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
         link: joi.string().max(255).allow(null).allow(""),
+        subscription: SubscriptionDataValidator.outputSchema.allow(null),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
+        location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

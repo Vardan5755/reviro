@@ -1,6 +1,6 @@
 import {
     ICompanyMetrics
-} from "@modules/company-management-service/services/io/ICompanyMetrics";
+} from "@modules/company-management-service/services/io/IMetrics";
 import {
     IBilling
 } from "@modules/payment-management-service/services/io/IBilling";

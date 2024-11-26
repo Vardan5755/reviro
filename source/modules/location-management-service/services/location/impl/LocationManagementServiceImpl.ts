@@ -1,5 +1,8 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
+import LocationMetrics from "@config/db/models/LocationMetrics";
+import Review from "@config/db/models/Review";
+import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -8,10 +11,10 @@ import {
 } from "@modules/location-management-service/services/io/ILocation";
 import {
     LocationManagementService
-} from "@modules/location-management-service/services/LocationManagementService";
+} from "@modules/location-management-service/services/location/LocationManagementService";
 import {
     LocationDataValidator
-} from "@modules/location-management-service/services/validator/LocationDataValidator";
+} from "@modules/location-management-service/services/location/validator/LocationDataValidator";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -241,7 +244,12 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
-            location = await Location.findByPk(validation.value.id);
+            location = await Location.findByPk(validation.value.id, {
+                include: [
+                    { model: Review },
+                    { model: Subscription }
+                ]
+            });
         }
         catch (error)
         {
@@ -279,7 +287,13 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
-            locations = await PaginationUtils.paginate(Location, paginationParams, { where: filters, ...options });
+            locations = await PaginationUtils.paginate(Location, paginationParams, {
+                where: filters, ...options, include: [
+                    { model: Review },
+                    { model: Subscription },
+                    { model: LocationMetrics }
+                ]
+            });
         }
         catch (error)
         {

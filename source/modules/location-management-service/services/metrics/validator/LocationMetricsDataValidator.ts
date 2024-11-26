@@ -1,0 +1,131 @@
+import { setupValidator } from "@utils/validator/setupValidator";
+import joi, { ObjectSchema, ValidationResult } from "joi";
+
+/**
+ * Class for validating location data using Joi schemas.
+ */
+export class LocationMetricsDataValidator
+{
+    /**
+     * Schema for validating the request body of creating a location metrics.
+     *
+     * @private
+     */
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        rating: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the output of a location metrics.
+     *
+     * @private
+     */
+    public static outputSchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        rating: joi.number(),
+        total_subscription_amount: joi.number(),
+        created_at: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the location metrics update body.
+     *
+     * @private
+     */
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        rating: joi.number(),
+        total_subscription_amount: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the request body of get location metrics by id.
+     */
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get location metrics by id.
+     */
+    private static fetchByCompanyIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required()
+    });
+
+    /**
+     * Validates the request body for creating a location metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.createRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a location metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the input of get customer by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a location metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.outputSchema);
+    }
+
+    public static validateFetchLocationMetricsForCompany(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.fetchByCompanyIdRequestBodySchema);
+    }
+}

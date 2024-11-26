@@ -3,14 +3,14 @@ import {
     LocationManagementController
 } from "@modules/location-management-service/controllers/LocationManagementController";
 import {
-    LocationManagementServiceImpl
-} from "@modules/location-management-service/services/impl/LocationManagementServiceImpl";
-import {
     ILocation
 } from "@modules/location-management-service/services/io/ILocation";
 import {
+    LocationManagementServiceImpl
+} from "@modules/location-management-service/services/location/impl/LocationManagementServiceImpl";
+import {
     LocationManagementService
-} from "@modules/location-management-service/services/LocationManagementService";
+} from "@modules/location-management-service/services/location/LocationManagementService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";

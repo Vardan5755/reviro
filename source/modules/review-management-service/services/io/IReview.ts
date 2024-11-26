@@ -7,6 +7,7 @@ export interface IReview
     text?: string;
     author_name: string;
     author_url: string;
+    rating: number;
     time: number;
     type: "good" | "bad";
     is_paid: boolean;
@@ -18,4 +19,11 @@ export interface IUniquePlaces
 {
     placeId: string;
     locationId: string;
+}
+
+export interface IPlaceResponse
+{
+    location_id?: string;
+    rating?: number;
+    reviews?: IReview[];
 }

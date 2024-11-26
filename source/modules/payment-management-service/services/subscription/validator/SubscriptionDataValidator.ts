@@ -78,7 +78,7 @@ export class SubscriptionDataValidator
     /**
      * Schema for validating the output of a subscription.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         subscription_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"

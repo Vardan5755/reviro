@@ -4,7 +4,7 @@ import {
 } from "@modules/company-management-service/controllers/metrics/CompanyMetricsController";
 import {
     ICompanyMetrics
-} from "@modules/company-management-service/services/io/ICompanyMetrics";
+} from "@modules/company-management-service/services/io/IMetrics";
 import {
     CompanyMetricsManagementService
 } from "@modules/company-management-service/services/metrics/CompanyMetricsManagementService";
