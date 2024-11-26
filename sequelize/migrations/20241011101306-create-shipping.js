@@ -37,7 +37,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            country_code: {
+            country: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

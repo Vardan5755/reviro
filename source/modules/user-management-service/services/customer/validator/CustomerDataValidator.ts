@@ -55,10 +55,9 @@ export class CustomerDataValidator
             nature_of_business: joi.string().max(255).allow(null).allow(""),
             size: joi.string().max(255).allow(null).allow(""),
             billing: joi.object().keys({
-                address: joi.string().max(255).required(),
                 street: joi.string().max(255).required(),
                 city: joi.string().max(255).required(),
-                country_code: joi.string().max(255).required(),
+                country: joi.string().max(255).required(),
                 postcode: joi.string().max(255).required(),
                 vat_number: joi.string().max(255).allow(null).allow("")
             }),
@@ -68,7 +67,7 @@ export class CustomerDataValidator
                 place_id: joi.string().max(255).required(),
                 address: joi.string().max(255).required(),
                 slug: joi.string().max(255).required(),
-                link: joi.string().max(255).required(),
+                link: joi.string().max(255).allow(null).allow(""),
                 same_as_billing: joi.boolean(),
                 shipping: joi.object().keys({
                     street: joi.when("same_as_billing", {
@@ -81,7 +80,7 @@ export class CustomerDataValidator
                         then: joi.string().max(255).allow(null).allow(""),
                         otherwise: joi.string().max(255).required()
                     }),
-                    country_code: joi.when("same_as_billing", {
+                    country: joi.when("same_as_billing", {
                         is: true,
                         then: joi.string().max(255).allow(null).allow(""),
                         otherwise: joi.string().max(255).required()

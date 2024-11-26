@@ -36,7 +36,7 @@ export default class Shipping extends Model
     declare city: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare country_code: string;
+    declare country: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare postcode: string;

@@ -1,6 +1,6 @@
 "use strict";
 
-/** @type {import('sequelize-cli').Migration} */
+/** @type {import("sequelize-cli").Migration} */
 
 module.exports = {
     async up(queryInterface, Sequelize)
@@ -45,7 +45,7 @@ module.exports = {
                 allowNull: false
             },
             licence_fee: {
-                type: Sequelize.BIGINT,
+                type: Sequelize.STRING,
                 allowNull: false
             },
             social_contribution_fee: {

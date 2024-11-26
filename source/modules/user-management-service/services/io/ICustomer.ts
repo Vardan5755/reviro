@@ -69,7 +69,7 @@ export interface ISpot
     place_id: string;
     address: string;
     slug: string;
-    link: string;
+    link?: string;
     same_as_billing: boolean;
     shipping: IShipping;
 }

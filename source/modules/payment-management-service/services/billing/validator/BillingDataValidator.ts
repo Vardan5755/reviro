@@ -21,12 +21,11 @@ export class BillingDataValidator
             version: "uuidv4",
             separator: "-"
         }),
-        address: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
-        country_code: joi.string().required(),
+        country: joi.string().required(),
         postcode: joi.string().required(),
-        vat_number: joi.string()
+        vat_number: joi.string().allow("").allow(null)
     });
 
     /**
@@ -35,10 +34,9 @@ export class BillingDataValidator
     private static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
         customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
-        address: joi.string(),
         street: joi.string(),
         city: joi.string(),
-        country_code: joi.string(),
+        country: joi.string(),
         postcode: joi.string(),
         vat_number: joi.string()
     });
@@ -76,12 +74,11 @@ export class BillingDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        address: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
-        country_code: joi.string().required(),
+        country: joi.string().required(),
         postcode: joi.string().required(),
-        vat_number: joi.string(),
+        vat_number: joi.string().allow("").allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -102,10 +99,9 @@ export class BillingDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),
-        address: joi.string().allow("").allow(null),
         street: joi.string().allow("").allow(null),
         city: joi.string().allow("").allow(null),
-        country_code: joi.string().allow("").allow(null),
+        country: joi.string().allow("").allow(null),
         postcode: joi.string().allow("").allow(null),
         vat_number: joi.string().allow("").allow(null),
         created_at: joi.number().allow(null),

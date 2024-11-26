@@ -58,7 +58,6 @@ describe('Onboard Customer API', () =>
                 ],
                 billings: [
                     {
-                        address: '123 Tech Lane',
                         street: '123 Tech Lane',
                         city: 'San Francisco',
                         country: 'USA',

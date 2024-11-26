@@ -30,7 +30,7 @@ export class SubscriptionDataValidator
         duration: joi.string().required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
-        licence_fee: joi.number().required(),
+        licence_fee: joi.string().required(),
         social_contribution_fee: joi.string().required(),
         licence_billing_cycle: joi.string().required()
     });
@@ -52,7 +52,7 @@ export class SubscriptionDataValidator
         duration: joi.string(),
         start_date: joi.number(),
         billing_start_date: joi.number(),
-        licence_fee: joi.number(),
+        licence_fee: joi.string(),
         social_contribution_fee: joi.string(),
         licence_billing_cycle: joi.string()
 
@@ -98,7 +98,7 @@ export class SubscriptionDataValidator
         duration: joi.string().required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
-        licence_fee: joi.number().required(),
+        licence_fee: joi.string().required(),
         trial_duration: joi.number(),
         social_contribution_fee: joi.string().required(),
         licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),

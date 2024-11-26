@@ -25,10 +25,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            address: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             street: {
                 type: Sequelize.STRING,
                 allowNull: false
@@ -37,7 +33,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            country_code: {
+            country: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

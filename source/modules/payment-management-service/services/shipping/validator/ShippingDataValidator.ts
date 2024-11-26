@@ -18,7 +18,7 @@ export class ShippingDataValidator
         customer_id: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
-        country_code: joi.string().required(),
+        country: joi.string().required(),
         postcode: joi.string().required()
     });
 
@@ -39,7 +39,7 @@ export class ShippingDataValidator
         customer_id: joi.string(),
         street: joi.string(),
         city: joi.string(),
-        country_code: joi.string(),
+        country: joi.string(),
         postcode: joi.string(),
         created_at: joi.number(),
         updated_at: joi.number()
@@ -72,7 +72,7 @@ export class ShippingDataValidator
         customer_id: joi.string().required(),
         street: joi.string().required(),
         city: joi.string().required(),
-        country_code: joi.string().required(),
+        country: joi.string().required(),
         postcode: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
