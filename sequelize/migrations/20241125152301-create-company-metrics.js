@@ -46,6 +46,11 @@ module.exports = {
                 defaultValue: 0,
                 allowNull: false
             },
+            rating: {
+                type: Sequelize.FLOAT,
+                defaultValue: 0,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
