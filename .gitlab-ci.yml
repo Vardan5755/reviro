@@ -1,5 +1,7 @@
 stages:
   - build
+  - unit_test
+  - api_test
   - deploy
 
 build:
@@ -32,12 +34,52 @@ build:
     # Build application on the server
     - echo "Building application on server"
     - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
-        cd $REMOTE_PATH &&
-        pnpm install &&
-        pnpm run build
+      cd $REMOTE_PATH &&
+      pnpm install &&
+      pnpm run build
       "
   only:
     - stage
+
+unit-tests:
+  image: node:latest
+  stage: unit_test
+  environment:
+    name: Stage
+  before_script:
+    - npm i -g jest
+    - npm i --save-dev jest-junit
+  script:
+    - echo "Running Unit Tests..."
+    - npm install
+    - npm run test:unit
+  only:
+    - merge_requests
+    - stage
+    - development
+    - master
+    - main
+
+
+#api-tests:
+#  stage: api_test
+#  script:
+#    - echo "Running API Tests..."
+#    - npm install
+#    - npm run test:api
+#  dependencies:
+#    - run-unit-tests
+#  artifacts:
+#    when: always
+#    reports:
+#      junit:
+#        - junit.xml
+#  only:
+#    - merge_requests
+#    - stage
+#    - development
+#    - master
+#    - main
 
 deploy:
   stage: deploy
@@ -60,8 +102,8 @@ deploy:
     # Deploy application
     - echo "Deploying application"
     - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$STAGE_SERVER "
-        cd $REMOTE_PATH &&
-        pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME
+      cd $REMOTE_PATH &&
+      pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME
       "
   only:
     - stage

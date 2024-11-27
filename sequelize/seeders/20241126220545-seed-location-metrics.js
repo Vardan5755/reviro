@@ -66,6 +66,6 @@ module.exports = {
 
     async down(queryInterface, Sequelize)
     {
-        await queryInterface.bulkDelete("company_metrics", null, {});
+        await queryInterface.bulkDelete("location_metrics", null, {});
     }
 };

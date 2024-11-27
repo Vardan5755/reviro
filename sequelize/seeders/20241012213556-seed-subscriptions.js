@@ -14,7 +14,7 @@ module.exports = {
         const companyRows = companies[0];
         const locationRows = locations[0];
 
-        const existing = await queryInterface.sequelize.query("SELECT location_id FROM shippings;");
+        const existing = await queryInterface.sequelize.query("SELECT location_id FROM subscriptions;");
         const existingIds = existing[0].map((row) => row.location_id);
 
         const subscriptions = [

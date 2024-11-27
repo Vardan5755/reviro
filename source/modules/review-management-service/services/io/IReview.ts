@@ -1,3 +1,7 @@
+import {
+    IReviewer
+} from "@modules/user-management-service/services/io/IReviewer";
+
 export interface IReview
 {
     review_id?: string;
@@ -10,6 +14,7 @@ export interface IReview
     rating: number;
     time: number;
     type: "good" | "bad";
+    reviewer?: Partial<IReviewer>;
     is_paid: boolean;
     updated_at?: number;
     created_at?: number;
