@@ -13,7 +13,8 @@ export interface IResponsePages
     hasPrev: boolean;
     next: number;
     prev: number;
-    total: number;
+    total_pages: number;
+    total_items: number;
 }
 
 export interface IPaginatedResult<T>
