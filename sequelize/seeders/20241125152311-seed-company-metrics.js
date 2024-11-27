@@ -8,7 +8,10 @@ module.exports = {
         const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
         const companyRows = companies[0];
 
-        await queryInterface.bulkInsert("company_metrics", [
+        const existingMetrics = await queryInterface.sequelize.query("SELECT company_id FROM company_metrics;");
+        const existingCompanyIds = existingMetrics[0].map((row) => row.company_id);
+
+        const newMetrics = [
             {
                 company_metrics_id: uuidv4(),
                 company_id: companyRows[0].company_id,
@@ -17,6 +20,7 @@ module.exports = {
                 total_bad: 0,
                 total_subscription_amount: 0,
                 total_trees: 0,
+                rating: 4.9,
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -28,6 +32,7 @@ module.exports = {
                 total_bad: 22,
                 total_subscription_amount: 0,
                 total_trees: 0,
+                rating: 3.5,
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -39,10 +44,16 @@ module.exports = {
                 total_bad: 33,
                 total_subscription_amount: 0,
                 total_trees: 0,
+                rating: 2.4,
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
-        ]);
+        ].filter((metric) => !existingCompanyIds.includes(metric.company_id));
+
+        if (newMetrics.length > 0)
+        {
+            await queryInterface.bulkInsert("company_metrics", newMetrics);
+        }
     },
 
     async down(queryInterface, Sequelize)

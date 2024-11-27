@@ -568,10 +568,11 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         };
 
         const companyMetrics: Record<string, Partial<ICompanyMetrics>> =
-            MetricUtils.calculateMetrics(newReviews, locationToCompanyMap, defaultMetrics, (metrics: Partial<ICompanyMetrics & ILocationMetrics>): void =>
+            MetricUtils.calculateMetrics(newReviews, locationToCompanyMap, defaultMetrics, (metrics: Partial<ICompanyMetrics & ILocationMetrics>, review: IReview): void =>
             {
                 metrics.total_reviews += 1;
                 metrics.total_good += 1;
+                metrics.rating = ((metrics.rating ?? 0) * (metrics.total_reviews - 1) + review.rating) / metrics.total_reviews;
             });
 
         const locationMetrics: Record<string, Partial<ILocationMetrics>> =
@@ -598,14 +599,16 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             companyId,
             {
                 total_reviews,
-                total_good
+                total_good,
+                rating
             }
         ] of Object.entries(companyMetrics))
         {
             await CompanyMetricsManagementServiceImpl.getInstance().updateOrCreate({
                 company_id: companyId,
                 total_reviews,
-                total_good
+                total_good,
+                rating
             }, { transaction });
         }
     }

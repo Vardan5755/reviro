@@ -7,7 +7,10 @@ const bcrypt = require("bcrypt");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
-        await queryInterface.bulkInsert("customers", [
+        const existingCustomers = await queryInterface.sequelize.query("SELECT email FROM customers;");
+        const existingCustomerEmails = existingCustomers[0].map((row) => row.email);
+
+        const newCustomers = [
             {
                 customer_id: uuidv4(),
                 first_name: "John",
@@ -90,7 +93,12 @@ module.exports = {
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
-        ]);
+        ].filter((customer) => !existingCustomerEmails.includes(customer.email));
+
+        if (newCustomers.length > 0)
+        {
+            await queryInterface.bulkInsert("customers", newCustomers);
+        }
     },
 
     async down(queryInterface, Sequelize)

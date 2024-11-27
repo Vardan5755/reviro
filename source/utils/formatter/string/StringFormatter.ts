@@ -3,7 +3,7 @@ import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
 
-export class Formatter
+export class StringFormatter
 {
     /**
      * Parses a raw message string to JSON.
@@ -11,7 +11,7 @@ export class Formatter
      * @param {string} dataRaw - The raw message string.
      * @returns {Object|null} The parsed JSON object or null if parsing fails.
      */
-    public static parseStringToJson(dataRaw: string): {} | null
+    public static toJson(dataRaw: string): {} | null
     {
         try
         {

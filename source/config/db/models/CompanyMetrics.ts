@@ -38,6 +38,9 @@ export default class CompanyMetrics extends Model
     @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
     declare total_trees: number;
 
+    @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
+    declare rating: number;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

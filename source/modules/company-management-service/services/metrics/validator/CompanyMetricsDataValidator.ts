@@ -19,6 +19,7 @@ export class CompanyMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        rating: joi.number(),
         updated_at: joi.number()
     });
 
@@ -36,6 +37,7 @@ export class CompanyMetricsDataValidator
         total_good: joi.number(),
         total_bad: joi.number(),
         total_subscription_amount: joi.number(),
+        rating: joi.number(),
         created_at: joi.number(),
         updated_at: joi.number()
     });
@@ -53,6 +55,7 @@ export class CompanyMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        rating: joi.number(),
         total_subscription_amount: joi.number(),
         updated_at: joi.number()
     });

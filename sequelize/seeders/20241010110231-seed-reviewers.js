@@ -6,10 +6,13 @@ module.exports = {
     async up(queryInterface, Sequelize)
     {
         const locations = await queryInterface.sequelize.query("SELECT location_id FROM locations;");
-
         const locationRows = locations[0];
 
-        return queryInterface.bulkInsert("reviewers", [
+        const existingCustomers = await queryInterface.sequelize.query("SELECT email FROM reviewers;");
+
+        const existingEmails = existingCustomers[0].map((row) => row.email);
+
+        const reviewers = [
             {
                 reviewer_id: uuidv4(),
                 google_id: "108059019103779694176",
@@ -36,7 +39,12 @@ module.exports = {
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
-        ]);
+        ].filter(entity => !existingEmails.includes(entity.email));
+
+        if (reviewers.length > 0)
+        {
+            await queryInterface.bulkInsert("reviewers", reviewers);
+        }
     },
 
     async down(queryInterface, Sequelize)

@@ -227,11 +227,12 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * Gets a location by ID.
      *
      * @param body - The request body containing location ID.
+     * @param options - The options for the query.
      * @returns The location with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if location retrieval fails.
      */
-    public async fetchById(body: {}): Promise<ILocation>
+    public async fetchById(body: {}, options: FindOptions = {}): Promise<ILocation>
     {
         const validation: ValidationResult = LocationDataValidator.validateFetchByIdRequestBody(body);
 
@@ -245,9 +246,10 @@ export class LocationManagementServiceImpl implements LocationManagementService
         try
         {
             location = await Location.findByPk(validation.value.id, {
+                ...options,
                 include: [
-                    { model: Review },
-                    { model: Subscription }
+                    Review,
+                    Subscription
                 ]
             });
         }
@@ -261,7 +263,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${validation.value.id} does not exist`);
         }
 
-        return <ILocation> this.validateOutput(location.dataValues);
+        return <ILocation> this.validateOutput(location.toJSON<ILocation>());
     };
 
     /**

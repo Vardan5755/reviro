@@ -8,7 +8,10 @@ module.exports = {
         const locations = await queryInterface.sequelize.query("SELECT location_id FROM locations;");
         const locationRows = locations[0];
 
-        await queryInterface.bulkInsert("location_metrics", [
+        const existingMetrics = await queryInterface.sequelize.query("SELECT location_id FROM location_metrics;");
+        const existingCompanyIds = existingMetrics[0].map((row) => row.location_id);
+
+        const newMetrics = [
             {
                 location_metrics_id: uuidv4(),
                 location_id: locationRows[0].location_id,
@@ -41,12 +44,28 @@ module.exports = {
                 total_trees: 0,
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                location_metrics_id: uuidv4(),
+                location_id: locationRows[3].location_id,
+                total_reviews: 5555,
+                total_good: 5500,
+                total_bad: 55,
+                rating: 4.4,
+                total_trees: 23,
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
-        ]);
+        ].filter((metric) => !existingCompanyIds.includes(metric.location_id));
+
+        if (newMetrics.length > 0)
+        {
+            await queryInterface.bulkInsert("location_metrics", newMetrics);
+        }
     },
 
     async down(queryInterface, Sequelize)
     {
-        await queryInterface.bulkDelete("location_metrics", null, {});
+        await queryInterface.bulkDelete("company_metrics", null, {});
     }
 };

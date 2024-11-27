@@ -2,6 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 const crypto = require("crypto");
+const { length } = require("express-session");
 
 /** @type {import("sequelize-cli").Migration} */
 module.exports = {
@@ -13,7 +14,10 @@ module.exports = {
         const locationRows = locations[0];
         const reviewerRows = reviewers[0];
 
-        await queryInterface.bulkInsert("reviews", [
+        const existingCustomers = await queryInterface.sequelize.query("SELECT review_hash FROM reviews;");
+        const existingHashes = existingCustomers[0].map((row) => row.review_hash);
+
+        const reviews = [
             {
                 review_id: uuidv4(),
                 reviewer_id: reviewerRows[0].reviewer_id,
@@ -40,7 +44,12 @@ module.exports = {
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
-        ]);
+        ].filter(entity => !existingHashes.includes(entity.review_hash));
+
+        if (reviews.length > 0)
+        {
+            await queryInterface.bulkInsert("reviews", reviews);
+        }
     },
 
     async down(queryInterface, Sequelize)
