@@ -27,7 +27,8 @@ export class PaginationValidator
         hasPrev: joi.boolean().required(),
         next: joi.number().required(),
         prev: joi.number().required(),
-        total: joi.number().required()
+        total_pages: joi.number().required(),
+        total_items: joi.number().required()
     });
 
     /**
