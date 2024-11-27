@@ -51,7 +51,7 @@ export class CustomerDataValidator
         companies: joi.array().items(joi.object().keys({
             name: joi.string().max(255).required(),
             image: joi.binary().allow(null).allow(""),
-            website: joi.string().max(255).allow(null).allow(""),
+            website: joi.string().uri().allow(null).allow(""),
             nature_of_business: joi.string().max(255).allow(null).allow(""),
             size: joi.string().max(255).allow(null).allow(""),
             billing: joi.object().keys({
