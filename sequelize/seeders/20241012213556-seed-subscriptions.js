@@ -14,7 +14,10 @@ module.exports = {
         const companyRows = companies[0];
         const locationRows = locations[0];
 
-        await queryInterface.bulkInsert("subscriptions", [
+        const existing = await queryInterface.sequelize.query("SELECT location_id FROM shippings;");
+        const existingIds = existing[0].map((row) => row.location_id);
+
+        const subscriptions = [
             {
                 subscription_id: uuidv4(),
                 location_id: locationRows[0].location_id,
@@ -57,7 +60,12 @@ module.exports = {
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()
             }
-        ]);
+        ].filter(entity => !existingIds.includes(entity.location_id));
+
+        if (subscriptions.length > 0)
+        {
+            await queryInterface.bulkInsert("subscriptions", subscriptions);
+        }
     },
 
     async down(queryInterface, Sequelize)

@@ -3,6 +3,7 @@ import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import Config from "@config/system-config/Config";
+import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -116,7 +117,7 @@ export class JWT
         catch (error)
         {
             logger.error(error.message);
-            throw error;
+            throw new HttpError(HttpError.NOT_AUTHORIZED, error.message);
         }
     };
 

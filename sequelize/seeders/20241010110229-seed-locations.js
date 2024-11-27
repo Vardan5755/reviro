@@ -8,10 +8,12 @@ module.exports = {
     async up(queryInterface, Sequelize)
     {
         const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
-
         const companyRows = companies[0];
 
-        await queryInterface.bulkInsert("locations", [
+        const existing = await queryInterface.sequelize.query("SELECT place_id FROM locations;");
+        const existingIds = existing[0].map((row) => row.place_id);
+
+        const locations = [
             {
                 location_id: uuidv4(),
                 company_id: companyRows[0].company_id,
@@ -47,8 +49,25 @@ module.exports = {
                 link: "https://maps.google.com/222-business-ave-new-york",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                location_id: uuidv4(),
+                company_id: companyRows[2].company_id,
+                image: Buffer.alloc(10, "aaa"),
+                address: "3333 Business Ave, New York",
+                place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
+                stripe_subscription_id: "33333",
+                slug: "333-business-ave-new-york",
+                link: "https://maps.google.com/333-business-ave-new-york",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
-        ]);
+        ].filter((entity) => !existingIds.includes(entity.place_id));
+
+        if (locations.length > 0)
+        {
+            await queryInterface.bulkInsert("locations", locations);
+        }
     },
 
     async down(queryInterface, Sequelize)

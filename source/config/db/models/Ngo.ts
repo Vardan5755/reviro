@@ -23,7 +23,7 @@ export default class Ngo extends Model
     declare ngo_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare user_id: string;
+    declare reviewer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare location_id: string;

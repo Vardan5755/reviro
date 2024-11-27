@@ -1,20 +1,11 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    LocationManagementControllerImpl
-} from "@modules/location-management-service/controllers/impl/LocationManagementControllerImpl";
-import { HttpMethods } from "@utils/http/HttpMethods";
+    LocationRouter
+} from "@modules/location-management-service/routes/location/LocationRouter";
+import {
+    LocationMetricsRouter
+} from "@modules/location-management-service/routes/metrics/LocationMetricsRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    LocationPermissions
-} from "../../authentication-management-service/authorization/authorize/io/Permissions";
-import {
-    LocationManagementController
-} from "../controllers/LocationManagementController";
 
 /**
  * Class representing the router for location-related endpoints.
@@ -27,18 +18,12 @@ export class LocationManagementRouter extends CustomRouter
      * */
     private static instance: LocationManagementRouter;
 
-    /**
-     * The controller instance for handling location-related requests.
-     */
-    private readonly controller: LocationManagementController;
-
     /** Creates an instance of `LocationManagementRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {LocationManagementController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: LocationManagementController, enforce: () => void)
+    constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -46,7 +31,6 @@ export class LocationManagementRouter extends CustomRouter
         }
 
         super();
-        this.controller = controller;
         this.initializeRoutes();
     }
 
@@ -59,7 +43,7 @@ export class LocationManagementRouter extends CustomRouter
     {
         if (!LocationManagementRouter.instance)
         {
-            LocationManagementRouter.instance = new LocationManagementRouter(LocationManagementControllerImpl.getInstance(), Enforce);
+            LocationManagementRouter.instance = new LocationManagementRouter(Enforce);
         }
 
         return LocationManagementRouter.instance;
@@ -72,19 +56,21 @@ export class LocationManagementRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT), this.controller.fetchAllHandler);
+        /**
+         * Use the `CompanyRouter` for handling `/` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/", LocationRouter.getInstance());
 
-        this.route("/create")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(LocationPermissions.CREATE_LOCATION), this.controller.createHandler);
-
-        this.route("/:id")
-            .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())
-            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchByIdHandler)
-            .put(authorize(LocationPermissions.UPDATE_LOCATION, LocationPermissions.UPDATE_LOCATION_SELF), this.controller.updateHandler)
-            .delete(authorize(LocationPermissions.DELETE_LOCATION), this.controller.deleteHandler);
+        /**
+         * Use the `CompanyMetricsRouter` for handling `/metrics` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/metrics", LocationMetricsRouter.getInstance());
     }
 }
 

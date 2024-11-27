@@ -1,5 +1,5 @@
 import { Consumer } from "@config/rabbit/io/Consumer";
-import { Formatter } from "@utils/formatter/Formatter";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
 import { Message } from "amqplib";
@@ -50,7 +50,7 @@ export class PaymentCommandHandler implements Consumer
     public async handle(message: Message): Promise<void>
     {
         // @ts-ignore
-        const messageData: {} = Formatter.parseStringToJson(message.content.toString());
+        const messageData: {} = StringFormatter.toJson(message.content.toString());
 
         try
         {

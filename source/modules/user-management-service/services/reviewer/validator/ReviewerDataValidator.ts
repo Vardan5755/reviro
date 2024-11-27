@@ -124,6 +124,7 @@ export class ReviewerDataValidator
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
+
     /**
      * Schema for validating the output of a reviewer attributes.
      */
@@ -139,7 +140,6 @@ export class ReviewerDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(255).allow(null).allow(""),
         last_name: joi.string().max(255).allow(null).allow(""),
-        password: joi.string().max(255).allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
         profile_picture: joi.string().max(255).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),

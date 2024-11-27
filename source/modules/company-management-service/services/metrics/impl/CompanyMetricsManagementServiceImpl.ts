@@ -307,7 +307,14 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
         {
             if (value !== undefined && key in existingMetrics)
             {
-                updates[key] = Number(existingMetrics[key]) + Number(value);
+                if (key === "rating")
+                {
+                    updates[key] = Number(value);
+                }
+                else
+                {
+                    updates[key] = Number(existingMetrics[key]) + Number(value);
+                }
             }
         }
 

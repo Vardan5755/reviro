@@ -17,7 +17,7 @@ export class NgoDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -63,7 +63,7 @@ export class NgoDataValidator
             version: "uuidv4",
             separator: "-"
         }),
-        user_id: joi.string().max(255).uuid({
+        reviewer_id: joi.string().max(255).uuid({
             version: "uuidv4",
             separator: "-"
         })
@@ -85,7 +85,7 @@ export class NgoDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        user_id: joi.string().uuid({
+        reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -101,7 +101,7 @@ export class NgoDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
-        user_id: joi.string().max(255).allow(null).allow(""),
+        reviewer_id: joi.string().max(255).allow(null).allow(""),
         company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"

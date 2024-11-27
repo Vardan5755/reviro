@@ -16,6 +16,7 @@ import {
 import {
     LocationMetricsDataValidator
 } from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
+import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
@@ -239,16 +240,7 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
                 rating: 0
             });
 
-            if (calculatedMetrics.total_reviews > 0)
-            {
-                calculatedMetrics.rating = calculatedMetrics.rating / calculatedMetrics.total_reviews;
-            }
-            else
-            {
-                calculatedMetrics.rating = 0;
-            }
-
-            calculatedMetrics.rating = calculatedMetrics.total_reviews > 0 ? calculatedMetrics.rating / calculatedMetrics.total_reviews : 0;
+            calculatedMetrics.rating = calculatedMetrics.total_reviews > 0 ? NumberFormatter.toDecimal(calculatedMetrics.rating / calculatedMetrics.total_reviews) : 0;
 
             return calculatedMetrics;
         }

@@ -211,8 +211,8 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             company = await Company.findByPk(validation.value.id, {
                 ...options,
                 include: [
-                    { model: Billing },
-                    { model: CompanyMetrics }
+                    Billing,
+                    CompanyMetrics
                 ]
             });
         }
@@ -226,7 +226,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${validation.value.id} `);
         }
 
-        return <ICompany> this.validateOutput(company.dataValues);
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
 
     /**

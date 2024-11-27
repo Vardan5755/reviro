@@ -14,7 +14,6 @@ import {
 } from "@modules/user-management-service/services/reviewer/validator/ReviewerDataValidator";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
-import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 
@@ -73,11 +72,6 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
 
         let reviewer: Reviewer;
 
-        if (validation.value.password)
-        {
-            validation.value.password = await bcrypt.hash(validation.value.password, 10);
-        }
-
         try
         {
             reviewer = await Reviewer.create(validation.value);
@@ -111,7 +105,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
 
         try
         {
-            deleteCount = await Reviewer.destroy({ where: { user_id: validation.value.id } });
+            deleteCount = await Reviewer.destroy({ where: { reviewer_id: validation.value.id } });
         }
         catch (error)
         {
@@ -154,7 +148,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
                 updatedCount,
                 [updatedReviewer]
             ] = await Reviewer.update(updatedValues, {
-                where: { user_id: id },
+                where: { reviewer_id: id },
                 returning: true,
                 individualHooks: true
             });

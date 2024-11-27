@@ -1,7 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationManagementController
-} from "@modules/location-management-service/controllers/LocationManagementController";
+} from "@modules/location-management-service/controllers/location/LocationManagementController";
 import {
     ILocation
 } from "@modules/location-management-service/services/io/ILocation";
