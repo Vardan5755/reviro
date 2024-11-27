@@ -99,6 +99,13 @@ export class ReviewDataValidator
         time: joi.number(),
         rating: joi.number(),
         review_hash: joi.string().required(),
+        reviewer: joi.object().keys({
+            reviewer_id: joi.string().uuid({
+                version: "uuidv4",
+                separator: "-"
+            }).allow(null).allow(""),
+            email: joi.string().email().allow(null).allow("")
+        }).allow(null),
         is_paid: joi.boolean().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
