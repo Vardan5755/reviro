@@ -47,10 +47,23 @@ describe("ServiceResponse", (): void =>
 
     it("should set errors when provided using setOutcome", (): void =>
     {
-        const errors: { code: string; message: string }[] = [{ code: "error1", message: "Something went wrong" }];
+        const errors: { code: string; message: string }[] = [
+            {
+                code: "error1",
+                message: "Something went wrong"
+            }
+        ];
         serviceResponse.setOutcome(
             { message: "Test" },
-            { current: 1, hasNext: true, hasPrev: false, next: 1, prev: 0, total: 3 },
+            {
+                current: 1,
+                hasNext: true,
+                hasPrev: false,
+                next: 1,
+                prev: 0,
+                total_pages: 3,
+                total_items: 10
+            },
             errors
         );
         expect(serviceResponse["_errors"]).toEqual(errors);
@@ -68,10 +81,23 @@ describe("ServiceResponse", (): void =>
 
     it("should send response with errors if present", (): void =>
     {
-        const errors: { code: string; message: string }[] = [{ code: "error1", message: "Something went wrong" }];
+        const errors: { code: string; message: string }[] = [
+            {
+                code: "error1",
+                message: "Something went wrong"
+            }
+        ];
         serviceResponse.setOutcome(
             { message: "Test" },
-            { current: 1, hasNext: true, hasPrev: false, next: 1, prev: 0, total: 3 },
+            {
+                current: 1,
+                hasNext: true,
+                hasPrev: false,
+                next: 1,
+                prev: 0,
+                total_pages: 3,
+                total_items: 10
+            },
             errors
         ).send();
 
@@ -80,7 +106,15 @@ describe("ServiceResponse", (): void =>
             success: true,
             errors,
             data: { message: "Test" },
-            pages: { current: 1, hasNext: true, hasPrev: false, next: 1, prev: 0, total: 3 }
+            pages: {
+                current: 1,
+                hasNext: true,
+                hasPrev: false,
+                next: 1,
+                prev: 0,
+                total_pages: 3,
+                total_items: 10
+            }
         });
     });
 
