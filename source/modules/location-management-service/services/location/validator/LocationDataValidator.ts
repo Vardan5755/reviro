@@ -116,7 +116,7 @@ export class LocationDataValidator
         slug: joi.string().max(255).required(),
         link: joi.string().max(255).allow(null).allow(""),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
-        reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()

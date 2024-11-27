@@ -10,11 +10,11 @@ import {
 import {
     LocationManagementControllerImpl
 } from "@modules/location-management-service/controllers/location/impl/LocationManagementControllerImpl";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     LocationManagementController
-} from "source/modules/location-management-service/controllers/location/LocationManagementController";
+} from "@modules/location-management-service/controllers/location/LocationManagementController";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
  * Class representing the router for location-related endpoints.

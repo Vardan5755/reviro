@@ -1,9 +1,9 @@
 import { Service } from "@common/service/Service";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { FindOptions } from "sequelize";
 import {
     ILocation
-} from "source/modules/location-management-service/services/io/ILocation";
+} from "@modules/location-management-service/services/io/ILocation";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { FindOptions } from "sequelize";
 
 export interface LocationManagementService extends Service
 {

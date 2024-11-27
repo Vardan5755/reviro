@@ -74,7 +74,7 @@ export class ReviewerDataValidator
     /**
      * Schema for validating the output of a reviewer.
      */
-    public static outputSchema: ObjectSchema = joi.object().keys({
+    private static outputSchema: ObjectSchema = joi.object().keys({
         reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
@@ -128,7 +128,7 @@ export class ReviewerDataValidator
     /**
      * Schema for validating the output of a reviewer attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         reviewer_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
