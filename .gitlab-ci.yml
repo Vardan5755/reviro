@@ -42,23 +42,30 @@ build:
     - stage
 
 unit-tests:
-  image: node:latest
+  image: node:22-alpine
   stage: unit_test
   environment:
     name: Stage
   before_script:
-    - npm i -g jest
-    - npm i --save-dev jest-junit
+    - echo "Installing pnpm..."
+    - npm install -g pnpm
+    - echo "Installing dependencies with pnpm..."
+    - pnpm install
   script:
     - echo "Running Unit Tests..."
-    - npm install
-    - npm run test:unit
+    - pnpm run test:unit
+  cache:
+    paths:
+      - node_modules/
+      - ~/.pnpm-store
   only:
     - merge_requests
     - stage
     - development
     - master
     - main
+
+
 
 
 #api-tests:
