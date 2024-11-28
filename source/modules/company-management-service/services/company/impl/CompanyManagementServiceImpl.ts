@@ -265,17 +265,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all companies with error:  ${error.message}`);
         }
 
-        const plainCompanies: ICompany[] = [];
-
-        for (const company of companies.data)
-        {
-            plainCompanies.push(company.toJSON<ICompany>());
-        }
-
-        return <IPaginatedResult<ICompany>> this.validateOutput({
-            data: plainCompanies,
-            pages: companies.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ICompany>> this.validateOutput(companies, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

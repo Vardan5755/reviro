@@ -320,17 +320,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviews with error:  ${error.message}`);
         }
 
-        const plainReviews: IReview[] = [];
-
-        for (const review of reviews.data)
-        {
-            plainReviews.push(review.toJSON<IReview>());
-        }
-
-        return <IPaginatedResult<IReview>> this.validateOutput({
-            data: plainReviews,
-            pages: reviews.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IReview>> this.validateOutput(reviews, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

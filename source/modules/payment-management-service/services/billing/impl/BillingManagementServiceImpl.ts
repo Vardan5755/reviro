@@ -241,17 +241,7 @@ export class BillingManagementServiceImpl implements BillingManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all billings with error:  ${error.message}`);
         }
 
-        const plainBillings: IBilling[] = [];
-
-        for (const billing of billings.data)
-        {
-            plainBillings.push(billing.toJSON<IBilling>());
-        }
-
-        return <IPaginatedResult<IBilling>> this.validateOutput({
-            data: plainBillings,
-            pages: billings.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IBilling>> this.validateOutput(billings, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

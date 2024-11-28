@@ -309,17 +309,7 @@ export class NgoManagementServiceImpl implements NgoManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all ngos with error:  ${error.message}`);
         }
 
-        const plainNgos: INgo[] = [];
-
-        for (const ngo of ngos.data)
-        {
-            plainNgos.push(ngo.toJSON<INgo>());
-        }
-
-        return <IPaginatedResult<INgo>> this.validateOutput({
-            data: plainNgos,
-            pages: ngos.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<INgo>> this.validateOutput(ngos, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

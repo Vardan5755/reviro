@@ -16,7 +16,7 @@ module.exports = {
                 user_id: uuidv4(),
                 password: await bcrypt.hash("user-password-123", 10),
                 first_name: "John",
-                image: Buffer.alloc(10, "aaa"),
+                image: "bbb",
                 last_name: "Doe",
                 email: "johndoe@example.com",
                 created_at: Date.now(),

@@ -40,7 +40,7 @@ export interface IUserProfile
 {
     id: string;
     access_token: string;
-    image: Buffer;
+    image: string;
     login_type: string;
     google_id?: string;
     first_name: string;

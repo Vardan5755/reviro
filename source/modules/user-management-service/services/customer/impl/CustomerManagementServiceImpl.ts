@@ -437,17 +437,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
 
-        const plainCustomers: ICustomer[] = [];
-
-        for (const customer of customers.data)
-        {
-            plainCustomers.push(customer.toJSON<ICustomer>());
-        }
-
-        return <IPaginatedResult<ICustomer>> this.validateOutput({
-            data: plainCustomers,
-            pages: customers.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ICustomer>> this.validateOutput(customers, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

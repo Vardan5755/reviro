@@ -232,17 +232,7 @@ export class SubscriptionManagementServiceImpl implements SubscriptionManagement
             throw new ServerError(ServerError.INTERNAL, `Failed to get all subscriptions with error:  ${error.message}`);
         }
 
-        const plainSubscriptions: ISubscription[] = [];
-
-        for (const subscription of subscriptions.data)
-        {
-            plainSubscriptions.push(subscription.toJSON<ISubscription>());
-        }
-
-        return <IPaginatedResult<ISubscription>> this.validateOutput({
-            data: plainSubscriptions,
-            pages: subscriptions.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ISubscription>> this.validateOutput(subscriptions, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

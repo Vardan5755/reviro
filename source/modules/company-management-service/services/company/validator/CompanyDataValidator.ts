@@ -2,8 +2,14 @@ import {
     CompanyMetricsDataValidator
 } from "@modules/company-management-service/services/metrics/validator/CompanyMetricsDataValidator";
 import {
+    LocationDataValidator
+} from "@modules/location-management-service/services/location/validator/LocationDataValidator";
+import {
     BillingDataValidator
 } from "@modules/payment-management-service/services/billing/validator/BillingDataValidator";
+import {
+    SubscriptionDataValidator
+} from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -29,6 +35,28 @@ export class CompanyDataValidator
         website: joi.string().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow("")
+    });
+
+    /**
+     * Schema for validating the request body of companies when onboarding a customer.
+     *
+     * @private
+     */
+    public static companyOnboardingSchema: ObjectSchema = joi.object().keys({
+        name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
+        website: joi.string().uri().allow(null).allow(""),
+        nature_of_business: joi.string().max(255).allow(null).allow(""),
+        size: joi.string().max(255).allow(null).allow(""),
+        billing: joi.object().keys({
+            street: joi.string().max(255).required(),
+            city: joi.string().max(255).required(),
+            country: joi.string().max(255).required(),
+            postcode: joi.string().max(255).required(),
+            vat_number: joi.string().max(255).allow(null).allow("")
+        }).required(),
+        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
+        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
 
     /**

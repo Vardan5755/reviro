@@ -228,17 +228,7 @@ export class ShippingManagementServiceImpl implements ShippingManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all shippings with error:  ${error.message}`);
         }
 
-        const plainShippings: IShipping[] = [];
-
-        for (const shipping of shippings.data)
-        {
-            plainShippings.push(shipping.toJSON<IShipping>());
-        }
-
-        return <IPaginatedResult<IShipping>> this.validateOutput({
-            data: plainShippings,
-            pages: shippings.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IShipping>> this.validateOutput(shippings, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

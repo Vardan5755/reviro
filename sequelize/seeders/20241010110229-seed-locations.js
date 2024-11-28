@@ -17,7 +17,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[0].company_id,
-                image: Buffer.alloc(10, "aaa"),
+                image: "bbb",
                 address: "123 Tech Street, Silicon Valley",
                 place_id: "ChIJ1T-IlZiAhYAR5m-Mps4qLFk",
                 stripe_subscription_id: "123",
@@ -29,7 +29,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[1].company_id,
-                image: Buffer.alloc(10, "aaa"),
+                image: "bbb",
                 address: "456 Business Ave, New York",
                 place_id: "ChIJZ9s5SJeAhYARIX3Fxl6oj6c",
                 stripe_subscription_id: "123",
@@ -41,7 +41,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[2].company_id,
-                image: Buffer.alloc(10, "aaa"),
+                image: "bbb",
                 address: "222 Business Ave, New York",
                 place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
                 stripe_subscription_id: "2222",
@@ -53,7 +53,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[2].company_id,
-                image: Buffer.alloc(10, "aaa"),
+                image: "bbb",
                 address: "3333 Business Ave, New York",
                 place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
                 stripe_subscription_id: "33333",

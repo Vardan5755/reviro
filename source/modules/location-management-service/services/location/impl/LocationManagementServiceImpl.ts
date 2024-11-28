@@ -318,17 +318,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all locations with error:  ${error.message}`);
         }
 
-        const plainLocations: ILocation[] = [];
-
-        for (const location of locations.data)
-        {
-            plainLocations.push(location.toJSON<ILocation>());
-        }
-
-        return <IPaginatedResult<ILocation>> this.validateOutput({
-            data: plainLocations,
-            pages: locations.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ILocation>> this.validateOutput(locations, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

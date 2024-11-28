@@ -315,17 +315,7 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviewers with error:  ${error.message}`);
         }
 
-        const plainReviewers: IReviewer[] = [];
-
-        for (const reviewer of reviewers.data)
-        {
-            plainReviewers.push(reviewer.toJSON<IReviewer>());
-        }
-
-        return <IPaginatedResult<IReviewer>> this.validateOutput({
-            data: plainReviewers,
-            pages: reviewers.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IReviewer>> this.validateOutput(reviewers, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

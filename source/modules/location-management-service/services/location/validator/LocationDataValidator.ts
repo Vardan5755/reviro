@@ -43,6 +43,45 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request body of locations when onboarding a customer.
+     *
+     * @private
+     */
+    public static locationOnboardingSchema: ObjectSchema = joi.object().keys({
+        startup_box: joi.boolean(),
+        image: joi.binary().allow(null).allow(""),
+        place_id: joi.string().max(255).required(),
+        address: joi.string().max(255).required(),
+        slug: joi.string().max(255).required(),
+        link: joi.string().max(255).allow(null).allow(""),
+        same_as_billing: joi.boolean(),
+        shipping: joi.when("same_as_billing", {
+            is: true,
+            then: joi.object({
+                street: joi.string().allow(null).allow(""),
+                city: joi.string().allow(null).allow(""),
+                country: joi.string().allow(null).allow(""),
+                postcode: joi.string().allow(null).allow("")
+            }).default({}),
+            otherwise: joi.when("startup_box", {
+                is: false,
+                then: joi.object({
+                    street: joi.string().allow(null).allow(""),
+                    city: joi.string().allow(null).allow(""),
+                    country: joi.string().allow(null).allow(""),
+                    postcode: joi.string().allow(null).allow("")
+                }).default({}),
+                otherwise: joi.object({
+                    street: joi.string().max(255).required(),
+                    city: joi.string().max(255).required(),
+                    country: joi.string().max(255).required(),
+                    postcode: joi.string().max(255).required()
+                }).required()
+            })
+        })
+    });
+
+    /**
      * Schema for validating the request body of creating a location.
      */
     public static bulkCreateRequestBodySchema: ArraySchema = joi.array().items(LocationDataValidator.createRequestBodySchema);

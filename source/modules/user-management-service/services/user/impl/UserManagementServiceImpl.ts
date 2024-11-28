@@ -320,17 +320,7 @@ export class UserManagementServiceImpl implements UserManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
 
-        const plainUsers: IUser[] = [];
-
-        for (const user of users.data)
-        {
-            plainUsers.push(user.toJSON<IUser>());
-        }
-
-        return <IPaginatedResult<IUser>> this.validateOutput({
-            data: plainUsers,
-            pages: users.pages
-        }, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IUser>> this.validateOutput(users, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

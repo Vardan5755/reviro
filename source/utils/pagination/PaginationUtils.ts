@@ -43,7 +43,7 @@ export class PaginationUtils
             sortOrder = "ASC"
         } = params;
 
-        const cacheKey: string = `items:page=${page}:limit=${limit}`;
+        const cacheKey: string = `${model.name}items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
         const cachedData: IPaginatedResult<T> = await this.cacheUtils.get<IPaginatedResult<T>>(cacheKey);
 
         if (cachedData)
@@ -72,8 +72,15 @@ export class PaginationUtils
         const hasNext: boolean = validPage < totalPages;
         const hasPrev: boolean = validPage > 1;
 
+        const plainRows: [] = [];
+
+        for (const row of rows)
+        {
+            plainRows.push(row.toJSON());
+        }
+
         const paginateResult: IPaginatedResult<T> = {
-            data: rows,
+            data: plainRows,
             pages: {
                 current: validPage,
                 hasNext,
