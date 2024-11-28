@@ -106,7 +106,7 @@ export class CompanyMetricsControllerImpl implements CompanyMetricsController
 
         try
         {
-            companyMetrics = await this.service.calculateCustomerMetrics(req.params);
+            companyMetrics = await this.service.calculateCustomerMetrics({ ...req.params, ...req.query });
         }
         catch (error)
         {

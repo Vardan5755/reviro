@@ -1,6 +1,8 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Company from "@config/db/models/Company";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
+import Location from "@config/db/models/Location";
+import Review from "@config/db/models/Review";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -8,6 +10,7 @@ import {
     ICompany
 } from "@modules/company-management-service/services/io/ICompany";
 import {
+    IChartData,
     ICompanyMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import {
@@ -16,11 +19,18 @@ import {
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-management-service/services/metrics/validator/CompanyMetricsDataValidator";
+import {
+    ILocation
+} from "@modules/location-management-service/services/io/ILocation";
+import {
+    IReview
+} from "@modules/review-management-service/services/io/IReview";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Op } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -191,6 +201,7 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
      * @throws ValidationError if validation fails.
      * @throws ServerError if company retrieval fails.
      */
+    // TODO: Optimize this function later
     public async calculateCustomerMetrics(params: {}, options: FindOptions = {}): Promise<ICompanyMetrics>
     {
         const validation: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsForCustomer(params);
@@ -200,41 +211,144 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { customer_id } = validation.value;
+        const { customer_id, days } = validation.value;
+
+        const isDaysFilterExists: boolean = !!days;
+        const endDate: number = new Date().setHours(23, 59, 59, 999);
+        const startDate: number = isDaysFilterExists ? endDate - days * 86400000 : undefined;
+
+        const cacheKey = `customer_metrics:${customer_id}:${days || "all"}`;
 
         try
         {
+            const cachedMetrics: ICompanyMetrics = await RedisCacheUtils.getInstance().get<ICompanyMetrics>(cacheKey);
+
+            if (cachedMetrics)
+            {
+                return cachedMetrics;
+            }
+
             const companies: Company[] = await Company.findAll({
                 where: { customer_id },
                 ...options,
                 include: [
                     {
-                        model: CompanyMetrics
+                        model: Location,
+                        include: [
+                            {
+                                model: Review,
+                                attributes: [
+                                    "type",
+                                    "time"
+                                ],
+                                where: startDate
+                                    ? {
+                                        time: {
+                                            [Op.between]: [
+                                                startDate,
+                                                endDate
+                                            ]
+                                        }
+                                    } : undefined
+                            }
+                        ]
+                    },
+                    {
+                        model: CompanyMetrics,
+                        where: startDate ? {
+                            updated_at: {
+                                [Op.between]: [
+                                    startDate,
+                                    endDate
+                                ]
+                            }
+                        } : undefined
                     }
                 ]
             });
 
-            return companies.reduce((acc: ICompanyMetrics, company: Company): ICompanyMetrics =>
-            {
-                const companyMetrics: ICompanyMetrics = company.toJSON<ICompany>().company_metrics;
-
-                if (companyMetrics)
-                {
-                    acc.total_reviews += Number(companyMetrics.total_reviews || 0);
-                    acc.total_good += Number(companyMetrics.total_good || 0);
-                    acc.total_bad += Number(companyMetrics.total_bad || 0);
-                    acc.total_subscription_amount += Number(companyMetrics.total_subscription_amount || 0);
-                }
-
-                return acc;
-            },
-            {
+            const calculatedMetrics: ICompanyMetrics = {
                 total_reviews: 0,
                 total_good: 0,
                 total_bad: 0,
-                total_subscription_amount: 0
+                total_subscription_amount: 0,
+                chart_data: []
+            };
+
+            const dailyMetrics = new Map<number, {
+                start: number;
+                end: number;
+                good: number;
+                bad: number;
+            }>();
+
+            for (let day = startDate; day < endDate; day += 86400000)
+            {
+                const dayStart: number = new Date(day).setUTCHours(0, 0, 0, 0);
+                const dayEnd: number = new Date(day).setUTCHours(23, 59, 59, 999);
+
+                dailyMetrics.set(dayStart, {
+                    start: dayStart,
+                    end: dayEnd,
+                    good: 0,
+                    bad: 0
+                });
             }
-            );
+
+            companies.forEach((company: Company): void =>
+            {
+                const rowCompany: ICompany = company.toJSON<ICompany>();
+                const companyMetrics: ICompanyMetrics = rowCompany.company_metrics;
+
+                if (companyMetrics)
+                {
+                    calculatedMetrics.total_reviews += Number(companyMetrics.total_reviews || 0);
+                    calculatedMetrics.total_good += Number(companyMetrics.total_good || 0);
+                    calculatedMetrics.total_bad += Number(companyMetrics.total_bad || 0);
+                    calculatedMetrics.total_subscription_amount += Number(companyMetrics.total_subscription_amount || 0);
+                }
+
+                isDaysFilterExists ? rowCompany.locations?.forEach((location: ILocation): void =>
+                {
+                    location.reviews?.forEach((review: IReview): void =>
+                    {
+                        const reviewTime: number = Number(review.time);
+
+                        for (const [
+                            , dayData
+                        ] of dailyMetrics)
+                        {
+                            if (reviewTime >= dayData.start && reviewTime <= dayData.end)
+                            {
+                                if (review.type === "good")
+                                {
+                                    dayData.good++;
+                                }
+                                else if (review.type === "bad")
+                                {
+                                    dayData.bad++;
+                                }
+                                break;
+                            }
+                        }
+                    });
+                }) : undefined;
+            });
+
+            isDaysFilterExists ? calculatedMetrics.chart_data = Array.from(dailyMetrics.entries())
+                .sort(([dateA], [dateB]): number => dateA - dateB)
+                .map(([
+                    timestamp,
+                    data
+                ]): IChartData => ({
+                    timestamp,
+                    good: data.good,
+                    bad: data.bad
+                })) : undefined;
+
+            await RedisCacheUtils.getInstance().put(cacheKey, calculatedMetrics);
+
+            return <ICompanyMetrics> this.validateOutput(calculatedMetrics);
         }
         catch (error)
         {

@@ -106,7 +106,7 @@ export class LocationMetricsControllerImpl implements LocationMetricsController
 
         try
         {
-            locationMetrics = await this.service.calculateCompanyMetrics(req.params);
+            locationMetrics = await this.service.calculateCompanyMetrics({ ...req.params, ...req.query });
         }
         catch (error)
         {

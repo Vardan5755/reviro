@@ -37,6 +37,11 @@ export class CompanyMetricsDataValidator
         total_good: joi.number(),
         total_bad: joi.number(),
         total_subscription_amount: joi.number(),
+        chart_data: joi.array().items(joi.object().keys({
+            timestamp: joi.number(),
+            good: joi.number(),
+            bad: joi.number()
+        })),
         rating: joi.number(),
         created_at: joi.number(),
         updated_at: joi.number()
@@ -77,7 +82,8 @@ export class CompanyMetricsDataValidator
         customer_id: joi.string().max(255).uuid({
             version: "uuidv4",
             separator: "-"
-        }).required()
+        }).required(),
+        days: joi.number().allow(null)
     });
 
     /**

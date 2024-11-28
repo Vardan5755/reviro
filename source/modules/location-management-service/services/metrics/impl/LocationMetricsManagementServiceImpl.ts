@@ -248,7 +248,7 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
                     {
                         model: LocationMetrics,
                         where: startDate ? {
-                            created_at: {
+                            updated_at: {
                                 [Op.between]: [
                                     startDate,
                                     endDate
@@ -268,14 +268,23 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
             };
 
             const dailyMetrics = new Map<number, {
+                start: number;
+                end: number;
                 good: number;
                 bad: number;
             }>();
 
-            for (let i = 0; i < days; i++)
+            for (let day = startDate; day < endDate; day += 86400000)
             {
-                const day: number = new Date(startDate! + i * 86400000).setHours(0, 0, 0, 0);
-                dailyMetrics.set(day, { good: 0, bad: 0 });
+                const dayStart: number = new Date(day).setUTCHours(0, 0, 0, 0);
+                const dayEnd: number = new Date(day).setUTCHours(23, 59, 59, 999);
+
+                dailyMetrics.set(dayStart, {
+                    start: dayStart,
+                    end: dayEnd,
+                    good: 0,
+                    bad: 0
+                });
             }
 
             locations.forEach((location: Location): void =>
@@ -296,22 +305,24 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
 
                 isDaysFilterExists ? rowLocation.reviews?.forEach((review: IReview): void =>
                 {
-                    const reviewDate: number = new Date(Number(review.time)).setHours(0, 0, 0, 0);
+                    const reviewTime: number = Number(review.time);
 
-                    if (!dailyMetrics.has(reviewDate))
+                    for (const [
+                        , dayData
+                    ] of dailyMetrics)
                     {
-                        dailyMetrics.set(reviewDate, { good: 0, bad: 0 });
-                    }
-
-                    const dailyData = dailyMetrics.get(reviewDate)!;
-
-                    if (review.type === "good")
-                    {
-                        dailyData.good++;
-                    }
-                    else if (review.type === "bad")
-                    {
-                        dailyData.bad++;
+                        if (reviewTime >= dayData.start && reviewTime <= dayData.end)
+                        {
+                            if (review.type === "good")
+                            {
+                                dayData.good++;
+                            }
+                            else if (review.type === "bad")
+                            {
+                                dayData.bad++;
+                            }
+                            break;
+                        }
                     }
                 }) : undefined;
             });
