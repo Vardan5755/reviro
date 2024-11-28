@@ -313,7 +313,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         try
         {
-            reviews = await PaginationUtils.paginate(Review, paginationParams, { where: filters });
+            reviews = await PaginationUtils.paginate(Review, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
@@ -331,9 +331,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     public async syncPlaceDetails(): Promise<IReview[]>
     {
-        const transaction = await PostgresManager.getInstance().sequelize.transaction({
-            isolationLevel: ISOLATION_LEVELS.READ_COMMITTED
-        });
+        const transaction = await PostgresManager.getInstance().sequelize.transaction({ isolationLevel: ISOLATION_LEVELS.READ_COMMITTED });
 
         try
         {
@@ -394,7 +392,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     private async fetchLocations(transaction: Transaction): Promise<ILocation[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationManagementServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewConstants.PLACE_ID,
@@ -414,7 +412,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     private async fetchReviewers(transaction: Transaction): Promise<IReviewer[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReviewer>> =>
             ReviewerManagementServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewerConstants.REVIEWER_ID,
@@ -433,7 +431,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      */
     private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams) =>
+        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReview>> =>
             ReviewManagementServiceImpl.getInstance().fetchAll(params, {
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction
@@ -486,43 +484,6 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         return reviews.flat().filter((review: IReview): boolean => !existingHashes.has(review.review_hash));
     }
-
-    // /**
-    //  * Calculates company metrics based on the new reviews.
-    //  *
-    //  * @param newReviews - The new reviews to use for mapping.
-    //  * @param locations - The locations to use for mapping.
-    //  * @private
-    //  */
-    // private calculateCompanyMetrics(newReviews: IReview[], locations: ILocation[]): Record<string, Partial<ICompanyMetrics>>
-    // {
-    //     const locationToCompanyMap = new Map(locations.map((location: ILocation): [string, string] => [
-    //         location.location_id,
-    //         location.company_id
-    //     ]));
-    //
-    //     return newReviews.reduce((metrics: Record<string, Partial<ICompanyMetrics>>, review: IReview): Record<string, Partial<ICompanyMetrics>> =>
-    //     {
-    //         const companyId: string = locationToCompanyMap.get(review.location_id);
-    //
-    //         if (!companyId)
-    //         {
-    //             logger.error(`No company found for location_id: ${review.location_id}`);
-    //
-    //             return metrics;
-    //         }
-    //
-    //         if (!metrics[companyId])
-    //         {
-    //             metrics[companyId] = { total_reviews: 0, total_good: 0 };
-    //         }
-    //
-    //         metrics[companyId].total_reviews += 1;
-    //         metrics[companyId].total_good += 1;
-    //
-    //         return metrics;
-    //     }, {} as Record<string, Partial<ICompanyMetrics>>);
-    // }
 
     /**
      * Calculates company and location metrics dynamically based on reviews and locations.
@@ -749,7 +710,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                 reviewer_id,
                 author_url,
                 author_name,
-                time,
+                time: time * 1000,
                 rating,
                 review_hash,
                 location_id,

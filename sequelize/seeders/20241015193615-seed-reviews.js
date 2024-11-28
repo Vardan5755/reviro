@@ -27,6 +27,7 @@ module.exports = {
                 author_url: "https://example.com",
                 review_hash: crypto.createHash("sha256").update(`John Doe-https://example.com-${Date.now()}-Great service and fast delivery!`).digest("hex"),
                 is_paid: true,
+                time: Date.now(),
                 type: "good",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -40,6 +41,7 @@ module.exports = {
                 author_url: "https://example2.com",
                 review_hash: crypto.createHash("sha256").update(`Jane Doe-https://example2.com-${Date.now()}-Good food, but delivery was late.`).digest("hex"),
                 is_paid: false,
+                time: Date.now(),
                 type: "bad",
                 created_at: Date.now(),
                 updated_at: Date.now()

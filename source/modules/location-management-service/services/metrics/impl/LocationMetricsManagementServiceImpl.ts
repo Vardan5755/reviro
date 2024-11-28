@@ -1,10 +1,12 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
+import Review from "@config/db/models/Review";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    IChartData,
     ILocationMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import {
@@ -16,13 +18,17 @@ import {
 import {
     LocationMetricsDataValidator
 } from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
+import {
+    IReview
+} from "@modules/review-management-service/services/io/IReview";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Op } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -193,6 +199,7 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
      * @throws ValidationError if validation fails.
      * @throws ServerError if location retrieval fails.
      */
+    // TODO: Optimize this function later
     public async calculateCompanyMetrics(params: {}, options: FindOptions = {}): Promise<ILocationMetrics>
     {
         const validation: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsForCompany(params);
@@ -202,47 +209,129 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { company_id } = validation.value;
+        const { company_id, days } = validation.value;
+
+        const isDaysFilterExists: boolean = !!days;
+
+        const endDate: number = Date.now();
+        const startDate: number = isDaysFilterExists ? endDate - days * 86400000 : undefined;
+
+        const cacheKey = `company_metrics:${company_id}:${days || "all"}`;
 
         try
         {
+            const cachedMetrics: ILocationMetrics = await RedisCacheUtils.getInstance().get<ILocationMetrics>(cacheKey);
+
+            if (cachedMetrics)
+            {
+                return cachedMetrics;
+            }
+
             const locations: Location[] = await Location.findAll({
-                where: { company_id },
-                ...options,
+                where: { company_id }, ...options,
                 include: [
                     {
-                        model: LocationMetrics
+                        model: Review,
+                        attributes: [
+                            "type",
+                            "time"
+                        ],
+                        where: startDate ? {
+                            time: {
+                                [Op.between]: [
+                                    startDate,
+                                    endDate
+                                ]
+                            }
+                        } : undefined
+                    },
+                    {
+                        model: LocationMetrics,
+                        where: startDate ? {
+                            created_at: {
+                                [Op.between]: [
+                                    startDate,
+                                    endDate
+                                ]
+                            }
+                        } : undefined
                     }
                 ]
             });
 
-            const calculatedMetrics: ILocationMetrics = locations.reduce((acc: ILocationMetrics, location: Location): ILocationMetrics =>
+            const calculatedMetrics: ILocationMetrics = {
+                total_reviews: 0,
+                total_good: 0,
+                total_bad: 0,
+                rating: 0,
+                chart_data: []
+            };
+
+            const dailyMetrics = new Map<number, {
+                good: number;
+                bad: number;
+            }>();
+
+            for (let i = 0; i < days; i++)
             {
-                const locationMetrics: ILocationMetrics = location.toJSON<ILocation>().location_metrics;
+                const day: number = new Date(startDate! + i * 86400000).setHours(0, 0, 0, 0);
+                dailyMetrics.set(day, { good: 0, bad: 0 });
+            }
+
+            locations.forEach((location: Location): void =>
+            {
+                const rowLocation: ILocation = location.toJSON<ILocation>();
+                const locationMetrics: ILocationMetrics = rowLocation.location_metrics;
 
                 if (locationMetrics)
                 {
                     const locationReviews: number = Number(locationMetrics.total_reviews || 0);
                     const locationRating: number = Number(locationMetrics.rating || 0);
 
-                    acc.total_reviews += locationReviews;
-                    acc.total_good += Number(locationMetrics.total_good || 0);
-                    acc.total_bad += Number(locationMetrics.total_bad || 0);
-                    acc.rating += locationRating * locationReviews;
+                    calculatedMetrics.total_reviews += locationReviews;
+                    calculatedMetrics.total_good += Number(locationMetrics.total_good || 0);
+                    calculatedMetrics.total_bad += Number(locationMetrics.total_bad || 0);
+                    calculatedMetrics.rating += locationRating * locationReviews;
                 }
 
-                return acc;
-            },
-            {
-                total_reviews: 0,
-                total_good: 0,
-                total_bad: 0,
-                rating: 0
+                isDaysFilterExists ? rowLocation.reviews?.forEach((review: IReview): void =>
+                {
+                    const reviewDate: number = new Date(Number(review.time)).setHours(0, 0, 0, 0);
+
+                    if (!dailyMetrics.has(reviewDate))
+                    {
+                        dailyMetrics.set(reviewDate, { good: 0, bad: 0 });
+                    }
+
+                    const dailyData = dailyMetrics.get(reviewDate)!;
+
+                    if (review.type === "good")
+                    {
+                        dailyData.good++;
+                    }
+                    else if (review.type === "bad")
+                    {
+                        dailyData.bad++;
+                    }
+                }) : undefined;
             });
+
+            isDaysFilterExists ? calculatedMetrics.chart_data = Array.from(dailyMetrics.entries())
+                .sort(([dateA], [dateB]): number => dateA - dateB)
+                .map(([
+                    timestamp,
+                    data
+                ]): IChartData => ({
+                    timestamp,
+                    good: data.good,
+                    bad: data.bad
+                })) : undefined;
 
             calculatedMetrics.rating = calculatedMetrics.total_reviews > 0 ? NumberFormatter.toDecimal(calculatedMetrics.rating / calculatedMetrics.total_reviews) : 0;
 
-            return calculatedMetrics;
+            await RedisCacheUtils.getInstance().put(cacheKey, calculatedMetrics);
+
+            return <ILocationMetrics> this.validateOutput(calculatedMetrics);
         }
         catch (error)
         {
@@ -289,7 +378,7 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
                 updated_at: Date.now()
             }, options);
 
-            return <ILocationMetrics> this.validateOutput(newMetrics.dataValues);
+            return <ILocationMetrics> this.validateOutput(newMetrics.toJSON<ILocationMetrics>());
         }
         catch (error)
         {

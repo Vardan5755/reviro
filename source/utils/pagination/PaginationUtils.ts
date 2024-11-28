@@ -40,22 +40,27 @@ export class PaginationUtils
             page = 1,
             limit = 10,
             sortBy = "id",
-            sortOrder = "ASC"
+            sortOrder = "ASC",
+            fromCache = true
         } = params;
 
-        const cacheKey: string = `${model.name}items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
-        const cachedData: IPaginatedResult<T> = await this.cacheUtils.get<IPaginatedResult<T>>(cacheKey);
+        const cacheKey: string = `${model.name}:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
 
-        if (cachedData)
+        if (fromCache)
         {
-            return cachedData;
+            const cachedData: IPaginatedResult<T> = await this.cacheUtils.get<IPaginatedResult<T>>(cacheKey);
+
+            if (cachedData)
+            {
+                return cachedData;
+            }
         }
 
         const validPage: number = Math.max(1, page);
         const validLimit: number = Math.min(Math.max(1, limit), 100);
         const offset: number = (validPage - 1) * validLimit;
 
-        const total_items: number = await model.count(options);
+        const total_items: number = await model.count(Object.keys(options.where).length > 0 ? { where: options.where } : undefined);
         const { rows, count } = await model.findAndCountAll({
             ...options,
             limit: validLimit,
@@ -125,6 +130,7 @@ export class PaginationUtils
             page: parseInt(validation.value.page, 10),
             limit: parseInt(validation.value.limit, 10),
             sortBy: validation.value.sortBy || defaultSortBy,
+            fromCache: validation.value.fromCache,
             sortOrder: validation.value.sortOrder
         };
 
@@ -146,11 +152,13 @@ export class PaginationUtils
      *
      * @param fetchMethod - The method to fetch data from.
      * @param limit - The number of items to fetch per page.
+     * @param fromCache - Whether to fetch from cache.
      * @returns A promise that resolves to an array of all data.
      */
     public static fetchAllPages: <T>(fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
         fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>,
-        limit: number = 100
+        limit: number = 100,
+        fromCache: boolean = false
     ): Promise<T[]> =>
     {
         const allData: T[] = [];
@@ -161,7 +169,8 @@ export class PaginationUtils
         {
             const result: IPaginatedResult<T> = await fetchMethod({
                 page: currentPage,
-                limit
+                limit,
+                fromCache
             });
             allData.push(...result.data);
             hasNext = result.pages.hasNext;

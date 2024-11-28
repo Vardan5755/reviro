@@ -17,6 +17,14 @@ export interface IMetric
     total_bad?: number;
     total_subscription_amount?: number;
     rating?: number;
+    chart_data?: IChartData[];
     created_at?: number;
     updated_at?: number;
+}
+
+export interface IChartData
+{
+    timestamp: number;
+    good: number;
+    bad: number;
 }

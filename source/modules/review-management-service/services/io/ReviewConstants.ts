@@ -8,6 +8,7 @@ export enum ReviewConstants
     SHA_256 = "sha256",
     HEX = "hex",
     REVIEW_HASH = "review_hash",
+    REVIEW_ID = "review_id",
     GOOD = "good",
     BAD = "bad",
     RATING = "rating"

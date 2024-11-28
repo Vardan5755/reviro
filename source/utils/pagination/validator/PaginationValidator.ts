@@ -13,6 +13,7 @@ export class PaginationValidator
         page: joi.number().allow("").default(1),
         limit: joi.number().allow("").default("10"),
         sortBy: joi.string().allow(""),
+        fromCache: joi.boolean().allow(null).default(true),
         filters: joi.string().allow(""),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),
         search_value: joi.string().max(255)

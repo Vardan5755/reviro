@@ -294,7 +294,8 @@ export class LocationManagementServiceImpl implements LocationManagementService
         try
         {
             locations = await PaginationUtils.paginate(Location, paginationParams, {
-                where: filters, ...options,
+                where: filters,
+                ...options,
                 include: [
                     {
                         model: Review,

@@ -46,6 +46,9 @@ export default class Review extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare type: string;
 
+    @Column({ type: DataType.NUMBER, allowNull: false })
+    declare time: number;
+
     @Column({ type: DataType.BOOLEAN, allowNull: false })
     declare is_paid: boolean;
 
