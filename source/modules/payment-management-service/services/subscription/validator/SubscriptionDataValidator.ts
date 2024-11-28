@@ -13,11 +13,11 @@ export class SubscriptionDataValidator
     /**
      * Schema for validating the request body of create subscription.
      */
-    private static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
-        }).required(),
+        }).allow(null).allow(""),
         company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
@@ -30,7 +30,9 @@ export class SubscriptionDataValidator
         duration: joi.string().required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
-        licence_fee: joi.string().required(),
+        licence_fee: joi.number().required(),
+        currency: joi.string().required(),
+        price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(null).allow(""),
         licence_billing_cycle: joi.string().required()
     });
@@ -52,7 +54,9 @@ export class SubscriptionDataValidator
         duration: joi.string(),
         start_date: joi.number(),
         billing_start_date: joi.number(),
-        licence_fee: joi.string(),
+        licence_fee: joi.number(),
+        currency: joi.string(),
+        price_id: joi.string(),
         social_contribution_fee: joi.string(),
         licence_billing_cycle: joi.string()
 
@@ -98,7 +102,9 @@ export class SubscriptionDataValidator
         duration: joi.string().required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
-        licence_fee: joi.string().required(),
+        licence_fee: joi.number().required(),
+        currency: joi.string().required(),
+        price_id: joi.string().required(),
         trial_duration: joi.number().allow(null),
         social_contribution_fee: joi.string().allow(null).allow(""),
         licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),

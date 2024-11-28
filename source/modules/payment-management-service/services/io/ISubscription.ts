@@ -6,7 +6,9 @@ export interface ISubscription
     trial_duration: number;
     start_date: number;
     billing_start_date: number;
-    licence_fee: string;
+    licence_fee: number;
+    price_id: string;
+    currency: string;
     social_contribution_fee: string;
     licence_billing_cycle: string;
     periods?: IPeriod[];
@@ -17,7 +19,7 @@ export interface ISubscription
 export interface IPeriod
 {
     period: string;
-    licence_fee: string;
+    licence_fee: number;
     price_id: string;
 }
 

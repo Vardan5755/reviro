@@ -38,24 +38,8 @@ export class LocationDataValidator
         slug: joi.string().max(255).required(),
         place_id: joi.string().max(255).required(),
         link: joi.string().max(255).allow(null).allow(""),
-        shipping: ShippingDataValidator.createShippingRequestBodySchema,
-        subscription: joi.object().keys({
-            company_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
-            }).required(),
-            customer_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
-            }).required(),
-            trial_duration: joi.number().allow(null),
-            duration: joi.string().required(),
-            start_date: joi.number().required(),
-            billing_start_date: joi.number().required(),
-            licence_fee: joi.string().required(),
-            social_contribution_fee: joi.string().allow(null).allow(""),
-            licence_billing_cycle: joi.string().required()
-        })
+        shipping: ShippingDataValidator.createShippingRequestBodySchema.allow(null),
+        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.allow(null)
     });
 
     /**
@@ -130,7 +114,6 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
-        place_id: joi.string().max(255).allow(null).allow(""),
         company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
@@ -139,6 +122,9 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow(null).allow(""),
+        licence_fee: joi.number().allow(null).allow(""),
+        currency: joi.string().allow(null).allow(""),
+        place_id: joi.string().max(255).allow(null).allow(""),
         image: joi.binary().allow(null).allow(""),
         address: joi.string().max(255).allow(null).allow(""),
         slug: joi.string().max(255).allow(null).allow(""),

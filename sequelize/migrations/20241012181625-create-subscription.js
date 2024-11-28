@@ -45,6 +45,14 @@ module.exports = {
                 allowNull: false
             },
             licence_fee: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            price_id: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            currency: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
