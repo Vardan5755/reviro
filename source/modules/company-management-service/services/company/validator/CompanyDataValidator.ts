@@ -30,11 +30,19 @@ export class CompanyDataValidator
             separator: "-"
         }).required(),
         name: joi.string().max(255).required(),
-        billing: BillingDataValidator.createBillingRequestBodySchema,
         image: joi.binary().allow(null).allow(""),
-        website: joi.string().max(255).allow(null).allow(""),
-        nature_of_business: joi.string().max(255),
-        size: joi.string().max(255).allow(null).allow("")
+        website: joi.string().uri().allow(null).allow(""),
+        nature_of_business: joi.string().max(255).allow(null).allow(""),
+        size: joi.string().max(255).allow(null).allow(""),
+        billing: joi.object().keys({
+            street: joi.string().max(255).required(),
+            city: joi.string().max(255).required(),
+            country: joi.string().max(255).required(),
+            postcode: joi.string().max(255).required(),
+            vat_number: joi.string().max(255).allow(null).allow("")
+        }).required(),
+        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
+        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
 
     /**
@@ -87,11 +95,9 @@ export class CompanyDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        stripe_id: joi.string().max(255).allow(null).allow(""),
         image: joi.binary().allow(null).allow(""),
         name: joi.string().max(255),
-        payment_method_id: joi.string(),
-        website: joi.string().max(255),
+        website: joi.string().uri(),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255)
     });

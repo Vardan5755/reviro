@@ -2,9 +2,6 @@ import {
     LocationMetricsDataValidator
 } from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
 import {
-    ShippingDataValidator
-} from "@modules/payment-management-service/services/shipping/validator/ShippingDataValidator";
-import {
     SubscriptionDataValidator
 } from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
 import {
@@ -29,17 +26,37 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
-        }).required(),
+        startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
+        place_id: joi.string().max(255).required(),
         address: joi.string().max(255).required(),
         slug: joi.string().max(255).required(),
-        place_id: joi.string().max(255).required(),
         link: joi.string().max(255).allow(null).allow(""),
-        shipping: ShippingDataValidator.createShippingRequestBodySchema.allow(null),
-        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.allow(null)
+        same_as_billing: joi.boolean(),
+        shipping: joi.when("same_as_billing", {
+            is: true,
+            then: joi.object({
+                street: joi.string().allow(null).allow(""),
+                city: joi.string().allow(null).allow(""),
+                country: joi.string().allow(null).allow(""),
+                postcode: joi.string().allow(null).allow("")
+            }).default({}),
+            otherwise: joi.when("startup_box", {
+                is: false,
+                then: joi.object({
+                    street: joi.string().allow(null).allow(""),
+                    city: joi.string().allow(null).allow(""),
+                    country: joi.string().allow(null).allow(""),
+                    postcode: joi.string().allow(null).allow("")
+                }).default({}),
+                otherwise: joi.object({
+                    street: joi.string().max(255).required(),
+                    city: joi.string().max(255).required(),
+                    country: joi.string().max(255).required(),
+                    postcode: joi.string().max(255).required()
+                }).required()
+            })
+        })
     });
 
     /**
@@ -114,6 +131,7 @@ export class LocationDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
         address: joi.string().max(255),
         slug: joi.string().max(255),
