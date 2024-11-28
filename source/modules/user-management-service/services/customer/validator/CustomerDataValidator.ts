@@ -14,6 +14,8 @@ export class CustomerDataValidator
 {
     /**
      * Schema for validating the request body of creating a customer.
+     *
+     * @private
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         first_name: joi.string().max(255).required(),
@@ -33,83 +35,111 @@ export class CustomerDataValidator
 
     /**
      * Schema for validating the request body of onboarding a customer.
+     *
+     * @private
+     */
+    private static customerOnboardingSchema: ObjectSchema = joi.object().keys({
+        gender: joi.string().max(255).required(),
+        first_name: joi.string().max(255).required(),
+        last_name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
+        phone_number: joi.string().required(),
+        landline_number: joi.string().required(),
+        email: joi.string().email().required(),
+        source_of_client: joi.string().max(255).required(),
+        responsible_sales_agent: joi.string().max(255).required(),
+        business_goals: joi.array().items(joi.string().max(255).required()),
+        lead_id: joi.string().max(255).required()
+    });
+
+    /**
+     * Schema for validating the request body of locations when onboarding a customer.
+     *
+     * @private
+     */
+    private static locationOnboardingSchema: ObjectSchema = joi.object().keys({
+        startup_box: joi.boolean(),
+        image: joi.binary().allow(null).allow(""),
+        place_id: joi.string().max(255).required(),
+        address: joi.string().max(255).required(),
+        slug: joi.string().max(255).required(),
+        link: joi.string().max(255).allow(null).allow(""),
+        same_as_billing: joi.boolean(),
+        shipping: joi.when("same_as_billing", {
+            is: true,
+            then: joi.object({
+                street: joi.string().allow(null).allow(""),
+                city: joi.string().allow(null).allow(""),
+                country: joi.string().allow(null).allow(""),
+                postcode: joi.string().allow(null).allow("")
+            }).default({}),
+            otherwise: joi.when("startup_box", {
+                is: false,
+                then: joi.object({
+                    street: joi.string().allow(null).allow(""),
+                    city: joi.string().allow(null).allow(""),
+                    country: joi.string().allow(null).allow(""),
+                    postcode: joi.string().allow(null).allow("")
+                }).default({}),
+                otherwise: joi.object({
+                    street: joi.string().max(255).required(),
+                    city: joi.string().max(255).required(),
+                    country: joi.string().max(255).required(),
+                    postcode: joi.string().max(255).required()
+                }).required()
+            })
+        })
+    });
+
+    /**
+     * Schema for validating the request body of subscription when onboarding a customer.
+     *
+     * @private
+     */
+    private static subscriptionOnboardingSchema: ObjectSchema = joi.object().keys({
+        duration: joi.string().max(255).required(),
+        start_date: joi.number().required(),
+        billing_start_date: joi.number().required(),
+        trial_duration: joi.number().allow(null),
+        licence_fee: joi.number().required(),
+        currency: joi.string().required(),
+        price_id: joi.string().required(),
+        social_contribution_fee: joi.string().allow(null).allow(""),
+        licence_billing_cycle: joi.string().max(255).required(),
+        periods: joi.array().items({
+            period: joi.string().max(255).required(),
+            price_id: joi.string().required()
+        }).default([])
+    });
+
+    /**
+     * Schema for validating the request body of companies when onboarding a customer.
+     *
+     * @private
+     */
+    private static companyOnboardingSchema: ObjectSchema = joi.object().keys({
+        name: joi.string().max(255).required(),
+        image: joi.binary().allow(null).allow(""),
+        website: joi.string().uri().allow(null).allow(""),
+        nature_of_business: joi.string().max(255).allow(null).allow(""),
+        size: joi.string().max(255).allow(null).allow(""),
+        billing: joi.object().keys({
+            street: joi.string().max(255).required(),
+            city: joi.string().max(255).required(),
+            country: joi.string().max(255).required(),
+            postcode: joi.string().max(255).required(),
+            vat_number: joi.string().max(255).allow(null).allow("")
+        }).required(),
+        locations: joi.array().items(CustomerDataValidator.locationOnboardingSchema).min(1).required(),
+        subscription: CustomerDataValidator.subscriptionOnboardingSchema.required()
+    });
+
+    /**
+     * Schema for validating the request body of onboarding a customer.
      */
     private static onboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer: joi.object().keys({
-            gender: joi.string().max(255).required(),
-            first_name: joi.string().max(255).required(),
-            last_name: joi.string().max(255).required(),
-            image: joi.binary().allow(null).allow(""),
-            phone_number: joi.string().required(),
-            landline_number: joi.string().required(),
-            email: joi.string().email().required(),
-            source_of_client: joi.string().max(255).required(),
-            responsible_sales_agent: joi.string().max(255).required(),
-            business_goals: joi.array().items(joi.string().max(255).required()),
-            lead_id: joi.string().max(255).required()
-        }),
-        companies: joi.array().items(joi.object().keys({
-            name: joi.string().max(255).required(),
-            image: joi.binary().allow(null).allow(""),
-            website: joi.string().uri().allow(null).allow(""),
-            nature_of_business: joi.string().max(255).allow(null).allow(""),
-            size: joi.string().max(255).allow(null).allow(""),
-            billing: joi.object().keys({
-                street: joi.string().max(255).required(),
-                city: joi.string().max(255).required(),
-                country: joi.string().max(255).required(),
-                postcode: joi.string().max(255).required(),
-                vat_number: joi.string().max(255).allow(null).allow("")
-            }),
-            locations: joi.array().items(joi.object().keys({
-                startup_box: joi.boolean(),
-                image: joi.binary().allow(null).allow(""),
-                place_id: joi.string().max(255).required(),
-                address: joi.string().max(255).required(),
-                slug: joi.string().max(255).required(),
-                link: joi.string().max(255).allow(null).allow(""),
-                same_as_billing: joi.boolean(),
-                shipping: joi.when("same_as_billing", {
-                    is: true,
-                    then: joi.object({
-                        street: joi.string().allow(null).allow(""),
-                        city: joi.string().allow(null).allow(""),
-                        country: joi.string().allow(null).allow(""),
-                        postcode: joi.string().allow(null).allow("")
-                    }).default({}),
-                    otherwise: joi.when("startup_box", {
-                        is: false,
-                        then: joi.object({
-                            street: joi.string().allow(null).allow(""),
-                            city: joi.string().allow(null).allow(""),
-                            country: joi.string().allow(null).allow(""),
-                            postcode: joi.string().allow(null).allow("")
-                        }).default({}),
-                        otherwise: joi.object({
-                            street: joi.string().max(255).required(),
-                            city: joi.string().max(255).required(),
-                            country: joi.string().max(255).required(),
-                            postcode: joi.string().max(255).required()
-                        }).required()
-                    })
-                })
-            })),
-            subscription: joi.object().keys({
-                duration: joi.string().max(255).required(),
-                start_date: joi.number().required(),
-                billing_start_date: joi.number().required(),
-                trial_duration: joi.number().allow(null),
-                licence_fee: joi.number().required(),
-                currency: joi.string().required(),
-                price_id: joi.string().required(),
-                social_contribution_fee: joi.string().allow(null).allow(""),
-                licence_billing_cycle: joi.string().max(255).required(),
-                periods: joi.array().items({
-                    period: joi.string().max(255).required(),
-                    price_id: joi.string().required()
-                }).default([])
-            })
-        })).required()
+        customer: CustomerDataValidator.customerOnboardingSchema,
+        companies: joi.array().items(CustomerDataValidator.companyOnboardingSchema).min(1).required()
     });
 
     /**

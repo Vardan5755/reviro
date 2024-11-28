@@ -1,0 +1,150 @@
+import { RedisManager } from "@config/redis/RedisManager";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
+import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+
+const logger: pino.Logger = createLogger(module);
+
+export class RedisCacheUtils
+{
+    /**
+     * The singleton instance of the RedisCacheUtils class.
+     * @private
+     */
+    private static instance: RedisCacheUtils;
+
+    /**
+     * Constructor for the RedisCacheUtils class.
+     * Initializes the Redis client.
+     * @private
+     */
+    private constructor()
+    {
+    }
+
+    /**
+     * Singleton instance getter
+     * @returns {RedisCacheUtils} The single instance of RedisCacheUtils.
+     */
+    public static getInstance(): RedisCacheUtils
+    {
+        if (!RedisCacheUtils.instance)
+        {
+            RedisCacheUtils.instance = new RedisCacheUtils();
+        }
+
+        return RedisCacheUtils.instance;
+    }
+
+    /**
+     * Stores a key-value pair in Redis with an optional expiration time.
+     *
+     * @param key The key under which the value is stored.
+     * @param value The value to store. It will be stringified if it's an object.
+     * @param ttl Optional time-to-live (in seconds) for the key.
+     * @returns A promise resolving to true if the operation is successful.
+     */
+    public async put(key: string, value: unknown, ttl: number = 3600): Promise<boolean>
+    {
+        const serializedValue: string = typeof value === "string" ? value : JSON.stringify(value);
+
+        try
+        {
+            await RedisManager.getInstance().getRedisClient.set(key, serializedValue, "EX", ttl);
+
+            return true;
+        }
+        catch (error)
+        {
+            logger.error(`Error setting key "${key}" in Redis:`, error);
+
+            return false;
+        }
+    }
+
+    /**
+     * Retrieves a value by its key from Redis.
+     *
+     * @param key The key to retrieve.
+     * @returns A promise resolving to the value or null if not found.
+     */
+    public async get<T>(key: string): Promise<T | null>
+    {
+        try
+        {
+            const value: string = await RedisManager.getInstance().getRedisClient.get(key);
+
+            return value ? (StringFormatter.toJson(value) as T) : null;
+        }
+        catch (error)
+        {
+            logger.error(`Error retrieving key "${key}" from Redis:`, error.message);
+
+            return null;
+        }
+    }
+
+    /**
+     * Deletes a key from Redis.
+     *
+     * @param key The key to delete.
+     * @returns A promise resolving to true if the key was deleted.
+     */
+    public async delete(key: string): Promise<boolean>
+    {
+        try
+        {
+            const result: number = await RedisManager.getInstance().getRedisClient.del(key);
+
+            return result > 0;
+        }
+        catch (error)
+        {
+            logger.error(`Error deleting key "${key}" from Redis:`, error.message);
+
+            return false;
+        }
+    }
+
+    /**
+     * Checks if a key exists in Redis.
+     *
+     * @param key The key to check.
+     * @returns A promise resolving to true if the key exists, false otherwise.
+     */
+    public async exists(key: string): Promise<boolean>
+    {
+        try
+        {
+            const result: number = await RedisManager.getInstance().getRedisClient.exists(key);
+
+            return result > 0;
+        }
+        catch (error)
+        {
+            logger.error(`Error checking existence of key "${key}" in Redis:`, error.message);
+
+            return false;
+        }
+    }
+
+    /**
+     * Clears all keys in Redis (use with caution in production).
+     * @returns A promise resolving to true if the operation is successful.
+     */
+    public async clear(): Promise<boolean>
+    {
+        try
+        {
+            await RedisManager.getInstance().getRedisClient.flushdb();
+
+            return true;
+        }
+        catch (error)
+        {
+            logger.error("Error clearing Redis database:", error.message);
+
+            return false;
+        }
+    }
+}

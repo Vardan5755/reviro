@@ -16,9 +16,24 @@ dotenv.config();
  */
 export class RedisManager extends ServiceManager
 {
+    /**
+     * Singleton instance of the RedisManager class.
+     * @private
+     */
     private static instance: RedisManager;
+
+    /**
+     * The Redis client instance.
+     *
+     * @private
+     */
     private redisClient: RedisClientType;
 
+    /**
+     * Constructor for the RedisManager class.
+     *
+     * @param enforce - Enforces the Singleton pattern.
+     */
     constructor(enforce: () => void)
     {
         super();
@@ -96,7 +111,6 @@ export class RedisManager extends ServiceManager
         if (this.redisClient)
         {
             await this.redisClient.quit();
-            logger.info("Redis connection has been closed.");
         }
     }
 

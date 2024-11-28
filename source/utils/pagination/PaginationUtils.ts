@@ -1,4 +1,5 @@
 import { ValidationError } from "@errors/ValidationError";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import {
     FetchParams,
     IPaginatedResult,
@@ -16,6 +17,11 @@ import { Model } from "sequelize-typescript";
  */
 export class PaginationUtils
 {
+    /**
+     * Singleton instance of RedisCacheUtils.
+     */
+    private static readonly cacheUtils: RedisCacheUtils = RedisCacheUtils.getInstance();
+
     /**
      * Paginates a model based on the provided parameters.
      *
@@ -36,6 +42,14 @@ export class PaginationUtils
             sortBy = "id",
             sortOrder = "ASC"
         } = params;
+
+        const cacheKey: string = `items:page=${page}:limit=${limit}`;
+        const cachedData: IPaginatedResult<T> = await this.cacheUtils.get<IPaginatedResult<T>>(cacheKey);
+
+        if (cachedData)
+        {
+            return cachedData;
+        }
 
         const validPage: number = Math.max(1, page);
         const validLimit: number = Math.min(Math.max(1, limit), 100);
@@ -58,7 +72,7 @@ export class PaginationUtils
         const hasNext: boolean = validPage < totalPages;
         const hasPrev: boolean = validPage > 1;
 
-        return {
+        const paginateResult: IPaginatedResult<T> = {
             data: rows,
             pages: {
                 current: validPage,
@@ -70,6 +84,10 @@ export class PaginationUtils
                 total_items
             }
         };
+
+        await this.cacheUtils.put(cacheKey, paginateResult);
+
+        return paginateResult;
     };
 
     /**

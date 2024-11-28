@@ -53,6 +53,9 @@ const logger: pino.Logger = createLogger(module);
  */
 export class CustomerManagementServiceImpl implements CustomerManagementService
 {
+    /**
+     * Singleton instance of CustomerManagementRouter.
+     */
     private static instance: CustomerManagementService;
 
     /**
