@@ -42,7 +42,7 @@ build:
     - stage
 
 unit-tests:
-  image: node:22-alpine
+  #  image: node:22-alpine
   stage: unit_test
   environment:
     name: Stage
