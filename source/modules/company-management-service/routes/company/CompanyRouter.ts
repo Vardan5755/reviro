@@ -74,7 +74,7 @@ export class CompanyRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT), this.controller.fetchAllHandler);
+            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())

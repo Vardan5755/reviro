@@ -73,8 +73,12 @@ export class BillingManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT, BillingPermissions.READ_BILLING_SELF), this.controller.fetchAllHandler);
+
+        this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .get(authorize(BillingPermissions.READ_BILLING, BillingPermissions.READ_BILLING_STRICT), this.controller.createHandler);
+            .get(authorize(BillingPermissions.CREATE_BILLING), this.controller.createHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())

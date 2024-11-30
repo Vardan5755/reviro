@@ -74,7 +74,7 @@ export class LocationRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT), this.controller.fetchAllHandler);
+            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())

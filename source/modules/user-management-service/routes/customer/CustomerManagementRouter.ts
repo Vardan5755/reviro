@@ -74,7 +74,7 @@ export class CustomerManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT), this.controller.fetchAllHandler);
+            .get(authorize(CustomerPermissions.READ_CUSTOMER, CustomerPermissions.READ_CUSTOMER_STRICT, CustomerPermissions.READ_CUSTOMER_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())

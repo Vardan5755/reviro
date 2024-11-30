@@ -74,7 +74,7 @@ export class UserManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT), this.controller.fetchAllHandler);
+            .get(authorize(UserPermissions.READ_USER, UserPermissions.READ_USER_STRICT, UserPermissions.READ_USER_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())

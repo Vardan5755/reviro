@@ -74,7 +74,7 @@ export class NgoManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchAllHandler);
+            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
@@ -82,11 +82,11 @@ export class NgoManagementRouter extends CustomRouter
 
         this.route("/company/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByCompanyIdHandler);
+            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchByCompanyIdHandler);
 
         this.route("/location/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT), this.controller.fetchByLocationIdHandler);
+            .get(authorize(NgoPermissions.READ_NGO, NgoPermissions.READ_NGO_STRICT, NgoPermissions.READ_NGO_SELF), this.controller.fetchByLocationIdHandler);
 
         this.route("/:id")
             .all(supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT), verifyJwtToken())

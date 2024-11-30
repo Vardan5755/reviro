@@ -74,6 +74,10 @@ export class SubscriptionManagementRouter extends CustomRouter
     {
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
+            .post(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF), this.controller.fetchAllHandler);
+
+        this.route("/create")
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(SubscriptionsPermissions.CREATE_SUBSCRIPTION), this.controller.createHandler);
 
         this.route("/:id")

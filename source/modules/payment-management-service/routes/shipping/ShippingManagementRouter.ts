@@ -73,6 +73,10 @@ export class ShippingManagementRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(ShippingPermissions.READ_SHIPPING, ShippingPermissions.READ_SHIPPING_STRICT, ShippingPermissions.READ_SHIPPING_SELF), this.controller.fetchAllHandler);
+
+        this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(authorize(ShippingPermissions.CREATE_SHIPPING), this.controller.createHandler);
 
