@@ -1,3 +1,4 @@
+import Customer from "@config/db/models/Customer";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
@@ -205,14 +206,24 @@ export class InitAuthManager extends ServiceManager
                 email: "test@reviro.co"
             }, { transaction });
 
+            const customer: Customer = await Customer.findOne({
+                where: { email: "ernest.chakhoyan@reviro.co" }
+            });
+
             const role: Role = await Role.findOne({
                 where: { name: IRoleTypes.SuperAdmin },
+                transaction
+            });
+
+            const roleCustomer: Role = await Role.findOne({
+                where: { name: IRoleTypes.Customer },
                 transaction
             });
 
             await superAdmin.$set("roles", [role], { transaction });
             await testSuperAdmin.$set("roles", [role], { transaction });
             await testSuperAdmin2.$set("roles", [role], { transaction });
+            await customer.$set("roles", [roleCustomer], { transaction });
         }
         catch (error)
         {
