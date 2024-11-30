@@ -34,13 +34,7 @@ export class CompanyDataValidator
         website: joi.string().uri().allow(null).allow(""),
         nature_of_business: joi.string().max(255).allow(null).allow(""),
         size: joi.string().max(255).allow(null).allow(""),
-        billing: joi.object().keys({
-            street: joi.string().max(255).required(),
-            city: joi.string().max(255).required(),
-            country: joi.string().max(255).required(),
-            postcode: joi.string().max(255).required(),
-            vat_number: joi.string().max(255).allow(null).allow("")
-        }).required(),
+        billing: BillingDataValidator.createBillingRequestBodySchema.allow(null),
         locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
         subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
