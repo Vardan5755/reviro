@@ -115,7 +115,7 @@ export class CompanyDataValidator
         website: joi.string().max(255).allow(null).allow(""),
         nature_of_business: joi.string().max(255),
         size: joi.string().max(255).allow(null).allow(""),
-        billing: BillingDataValidator.outputSchema,
+        billing: BillingDataValidator.outputSchema.allow(null),
         company_metrics: CompanyMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
