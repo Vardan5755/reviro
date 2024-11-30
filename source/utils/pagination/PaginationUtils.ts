@@ -41,7 +41,7 @@ export class PaginationUtils
             limit = 10,
             sortBy = "id",
             sortOrder = "ASC",
-            fromCache = true
+            fromCache = false
         } = params;
 
         const cacheKey: string = `${model.name}:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
