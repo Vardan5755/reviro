@@ -65,6 +65,22 @@ module.exports = {
                 social_contribution_fee: "100",
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()
+            },
+            {
+                subscription_id: uuidv4(),
+                location_id: locationRows[4].location_id,
+                company_id: companyRows[4].company_id,
+                customer_id: customerRows[3].customer_id,
+                trial_duration: 7,
+                duration: "6 months",
+                start_date: Date.now(),
+                billing_start_date: Date.now() + 2592000000,
+                licence_fee: 69.9,
+                currency: "eur",
+                price_id: "price_1PskcjEnVgHngFo4WV0M3Pfu",
+                social_contribution_fee: "100",
+                licence_billing_cycle: "monthly",
+                updated_at: Date.now()
             }
         ].filter(entity => !existingIds.includes(entity.location_id));
 

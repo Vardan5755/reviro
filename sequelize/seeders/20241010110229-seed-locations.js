@@ -61,6 +61,18 @@ module.exports = {
                 link: "https://maps.google.com/333-business-ave-new-york",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                location_id: uuidv4(),
+                company_id: companyRows[4].company_id,
+                image: "bbb",
+                address: "3333 Business Ave, New York",
+                place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
+                stripe_subscription_id: "33333",
+                slug: "333-business-ave-new-york",
+                link: "https://maps.google.com/333-business-ave-new-york",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((entity) => !existingIds.includes(entity.place_id));
 

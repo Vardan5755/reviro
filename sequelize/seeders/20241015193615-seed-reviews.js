@@ -45,6 +45,20 @@ module.exports = {
                 type: "bad",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                review_id: uuidv4(),
+                reviewer_id: reviewerRows[1].reviewer_id,
+                location_id: locationRows[4].location_id,
+                text: "Good food, but delivery was late.",
+                author_name: "Jane Doe",
+                author_url: "https://example2.com",
+                review_hash: crypto.createHash("sha256").update(`Jane Doe-https://example4.com-${Date.now()}-Good food, but delivery was late.`).digest("hex"),
+                is_paid: false,
+                time: Date.now(),
+                type: "bad",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter(entity => !existingHashes.includes(entity.review_hash));
 

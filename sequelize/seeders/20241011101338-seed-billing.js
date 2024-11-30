@@ -52,6 +52,18 @@ module.exports = {
                 vat_number: "VAT98227654321",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                billing_id: uuidv4(),
+                company_id: companyRows[4].company_id,
+                customer_id: customerRows[3].customer_id,
+                street: "Business Rd 2222",
+                city: "Startup Town 2222",
+                country: "US",
+                postcode: "222222",
+                vat_number: "VAT98227654321",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter(entity => !existingIds.includes(entity.company_id));
 

@@ -55,6 +55,17 @@ module.exports = {
                 total_trees: 23,
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                location_metrics_id: uuidv4(),
+                location_id: locationRows[4].location_id,
+                total_reviews: 5555,
+                total_good: 55500,
+                total_bad: 55,
+                rating: 4.4,
+                total_trees: 23,
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((metric) => !existingCompanyIds.includes(metric.location_id));
 
