@@ -46,6 +46,11 @@ module.exports = {
                 defaultValue: 0,
                 allowNull: false
             },
+            chart_data: {
+                type: Sequelize.JSONB,
+                defaultValue: [],
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

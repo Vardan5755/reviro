@@ -4,5 +4,5 @@ export interface LocationMetricsController
 {
     fetchByIdHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    calculateCompanyMetricsHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
+    fetchWithFiltersHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

@@ -1,17 +1,13 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
-import Company from "@config/db/models/Company";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
-import Location from "@config/db/models/Location";
-import Review from "@config/db/models/Review";
+import CustomerMetrics from "@config/db/models/CustomerMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
-    ICompany
-} from "@modules/company-management-service/services/io/ICompany";
-import {
     IChartData,
-    ICompanyMetrics
+    ICompanyMetrics,
+    ICustomerMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import {
     CompanyMetricsManagementService
@@ -19,20 +15,9 @@ import {
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-management-service/services/metrics/validator/CompanyMetricsDataValidator";
-import {
-    ILocation
-} from "@modules/location-management-service/services/io/ILocation";
-import {
-    IReview
-} from "@modules/review-management-service/services/io/IReview";
-import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
-import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ValidationResult } from "joi";
-import pino from "pino";
-import { FindOptions, Op } from "sequelize";
-
-const logger: pino.Logger = createLogger(module);
+import { FindOptions } from "sequelize";
 
 /**
  * Service class for managing companies.
@@ -193,246 +178,139 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
     };
 
     /**
-     * Calculates the metrics for a customer.
+     * Fetches the company metrics with filters.
      *
      * @param params - The request parameters.
      * @param options - The options for the query.
-     * @returns The companies.
+     * @returns The company metrics.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if company retrieval fails.
+     * @throws ServerError if metrics retrieval fails.
      */
-    // TODO: Optimize this function later
-    public async calculateCustomerMetrics(params: {}, options: FindOptions = {}): Promise<ICompanyMetrics>
+    public async fetchWithFilters(params: {}, options: FindOptions = {}): Promise<ICompanyMetrics>
     {
-        const validation: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsForCustomer(params);
+        const validation: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter(params);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
-
-        const { customer_id, days } = validation.value;
+        const { id, days } = validation.value;
 
         const isDaysFilterExists: boolean = !!days;
-        const endDate: number = new Date().setHours(23, 59, 59, 999);
-        const startDate: number = isDaysFilterExists ? endDate - days * 86400000 : undefined;
-
-        const cacheKey = `customer_metrics:${customer_id}:${days || "all"}`;
 
         try
         {
-            const cachedMetrics: ICompanyMetrics = await RedisCacheUtils.getInstance().get<ICompanyMetrics>(cacheKey);
+            const currentTime: number = Date.now();
+            const cutoffTime: number = isDaysFilterExists ? currentTime - Number(days) * 24 * 60 * 60 * 1000 : undefined;
 
-            if (cachedMetrics)
+            const metric: CompanyMetrics = await CompanyMetrics.findOne({ where: { company_id: id }, ...options });
+
+            if (!metric)
             {
-                return cachedMetrics;
+                return {};
             }
 
-            const companies: Company[] = await Company.findAll({
-                where: { customer_id },
-                ...options,
-                include: [
-                    {
-                        model: Location,
-                        include: [
-                            {
-                                model: Review,
-                                attributes: [
-                                    "type",
-                                    "time"
-                                ],
-                                where: startDate
-                                    ? {
-                                        time: {
-                                            [Op.between]: [
-                                                startDate,
-                                                endDate
-                                            ]
-                                        }
-                                    } : undefined
-                            }
-                        ]
-                    },
-                    {
-                        model: CompanyMetrics,
-                        where: startDate ? {
-                            updated_at: {
-                                [Op.between]: [
-                                    startDate,
-                                    endDate
-                                ]
-                            }
-                        } : undefined
-                    }
-                ]
-            });
+            const metricsData: ICompanyMetrics = metric.toJSON<ICompanyMetrics>();
+            const filteredChartData: IChartData[] = isDaysFilterExists ? (metricsData.chart_data || []).filter((data: IChartData): boolean => data.timestamp >= cutoffTime) : metricsData.chart_data;
+            metricsData.chart_data = isDaysFilterExists ? this.fillMissingDays(filteredChartData, cutoffTime, days) : filteredChartData;
 
-            const calculatedMetrics: ICompanyMetrics = {
-                total_reviews: 0,
-                total_good: 0,
-                total_bad: 0,
-                total_subscription_amount: 0,
-                chart_data: []
-            };
-
-            const dailyMetrics = new Map<number, {
-                start: number;
-                end: number;
-                good: number;
-                bad: number;
-            }>();
-
-            for (let day = startDate; day < endDate; day += 86400000)
-            {
-                const dayStart: number = new Date(day).setUTCHours(0, 0, 0, 0);
-                const dayEnd: number = new Date(day).setUTCHours(23, 59, 59, 999);
-
-                dailyMetrics.set(dayStart, {
-                    start: dayStart,
-                    end: dayEnd,
-                    good: 0,
-                    bad: 0
-                });
-            }
-
-            companies.forEach((company: Company): void =>
-            {
-                const rowCompany: ICompany = company.toJSON<ICompany>();
-                const companyMetrics: ICompanyMetrics = rowCompany.company_metrics;
-
-                if (companyMetrics)
-                {
-                    calculatedMetrics.total_reviews += Number(companyMetrics.total_reviews || 0);
-                    calculatedMetrics.total_good += Number(companyMetrics.total_good || 0);
-                    calculatedMetrics.total_bad += Number(companyMetrics.total_bad || 0);
-                    calculatedMetrics.total_subscription_amount += Number(companyMetrics.total_subscription_amount || 0);
-                }
-
-                isDaysFilterExists ? rowCompany.locations?.forEach((location: ILocation): void =>
-                {
-                    location.reviews?.forEach((review: IReview): void =>
-                    {
-                        const reviewTime: number = Number(review.time);
-
-                        for (const [
-                            , dayData
-                        ] of dailyMetrics)
-                        {
-                            if (reviewTime >= dayData.start && reviewTime <= dayData.end)
-                            {
-                                if (review.type === "good")
-                                {
-                                    dayData.good++;
-                                }
-                                else if (review.type === "bad")
-                                {
-                                    dayData.bad++;
-                                }
-                                break;
-                            }
-                        }
-                    });
-                }) : undefined;
-            });
-
-            isDaysFilterExists ? calculatedMetrics.chart_data = Array.from(dailyMetrics.entries())
-                .sort(([dateA], [dateB]): number => dateA - dateB)
-                .map(([
-                    timestamp,
-                    data
-                ]): IChartData => ({
-                    timestamp,
-                    good: data.good,
-                    bad: data.bad
-                })) : undefined;
-
-            await RedisCacheUtils.getInstance().put(cacheKey, calculatedMetrics);
-
-            return <ICompanyMetrics> this.validateOutput(calculatedMetrics);
+            return <ICompanyMetrics> this.validateOutput(metricsData);
         }
         catch (error)
         {
-            const errorMessage = `Failed to calculate metrics for customer ${customer_id}. ${error.message}`;
-            logger.error(errorMessage);
-            throw new ServerError(ServerError.INTERNAL, errorMessage);
+            throw new ServerError(ServerError.INTERNAL, `Error fetching metrics ${error.message}`);
         }
     }
 
     /**
-     * Updates or creates a company metrics.
+     * Fetches the customer metrics with filters.
      *
-     * @param body - The request body containing company data.
+     * @param params - The request parameters.
      * @param options - The options for the query.
-     * @returns The updated or created company.
+     * @returns The customer metrics.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if company update or creation fails.
+     * @throws ServerError if metrics retrieval fails.
      */
-    public async updateOrCreate(body: {}, options: FindOptions = {}): Promise<ICompanyMetrics>
+    public async fetchCustomerMetrics(params: {}, options: FindOptions = {}): Promise<ICustomerMetrics>
     {
-        const validation: ValidationResult = CompanyMetricsDataValidator.validateUpdateRequestBody(body);
+        const validation: ValidationResult = CompanyMetricsDataValidator.validateCustomerMetricsRequestBody(params);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
+        const { id, days } = validation.value;
 
-        const { company_id, ...fieldsToUpdate } = validation.value;
+        const isDaysFilterExists: boolean = !!days;
 
         try
         {
-            const existingMetrics: CompanyMetrics = await CompanyMetrics.findOne({ where: { company_id }, ...options });
+            const currentTime: number = Date.now();
+            const cutoffTime: number = isDaysFilterExists ? currentTime - Number(days) * 24 * 60 * 60 * 1000 : undefined;
 
-            if (existingMetrics)
+            const metric: CustomerMetrics = await CustomerMetrics.findOne({ where: { customer_id: id }, ...options });
+
+            if (!metric)
             {
-                const updates: Partial<ICompanyMetrics> = this.prepareUpdates(existingMetrics, fieldsToUpdate);
-                await existingMetrics.update(updates, options);
-
-                return <ICompanyMetrics> this.validateOutput(existingMetrics.dataValues);
+                return {};
             }
 
-            const newMetrics: CompanyMetrics = await CompanyMetrics.create({
-                company_id, ...fieldsToUpdate,
-                updated_at: Date.now()
-            }, options);
+            const metricsData: ICustomerMetrics = metric.toJSON<ICustomerMetrics>();
+            const filteredChartData: IChartData[] = isDaysFilterExists ? (metricsData.chart_data || []).filter((data: IChartData): boolean => data.timestamp >= cutoffTime) : metricsData.chart_data;
+            metricsData.chart_data = isDaysFilterExists ? this.fillMissingDays(filteredChartData, cutoffTime, days) : filteredChartData;
 
-            return <ICompanyMetrics> this.validateOutput(newMetrics.dataValues);
+            return <ICustomerMetrics> this.validateOutput(metricsData, ValidationTypes.CUSTOMER_METRICS_SINGLE);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update or create company metrics: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Error fetching metrics ${error.message}`);
         }
     }
 
     /**
-     * Prepares updates for a company metrics.
-     *
-     * @param existingMetrics - The existing company metrics.
-     * @param fieldsToUpdate - The fields to update.
-     * @returns The updates to apply.
+     * Fills missing days in the `chart_data` with zeroed values.
+     * @param chartData - The chart data.
+     * @param cutoffTime - The cutoff time.
+     * @param days - The number of days to fill.
+     * @private
      */
-    private prepareUpdates(existingMetrics: CompanyMetrics, fieldsToUpdate: Partial<ICompanyMetrics>): Partial<ICompanyMetrics>
+    private fillMissingDays(chartData: IChartData[], cutoffTime: number, days: number): any[]
     {
-        const updates: Partial<ICompanyMetrics> = { updated_at: Date.now() };
+        const dayInMs: number = 24 * 60 * 60 * 1000;
+        const filledData: IChartData[] = [];
+        const timestamps = chartData.map(
+            (data: IChartData) => ({
+                ...data,
+                day: Math.floor(data.timestamp / dayInMs)
+            }));
 
-        for (const [
-            key,
-            value
-        ] of Object.entries(fieldsToUpdate))
+        for (let i = 0; i < days; i++)
         {
-            if (value !== undefined && key in existingMetrics)
+            const dayTimestamp: number = cutoffTime + i * dayInMs;
+
+            const existingData = timestamps.find(
+                data => Math.floor(data.timestamp / dayInMs) === Math.floor(dayTimestamp / dayInMs)
+            );
+
+            let dayData: IChartData = {
+                timestamp: dayTimestamp,
+                good: 0,
+                bad: 0
+            };
+
+            if (existingData)
             {
-                if (key === "rating")
-                {
-                    updates[key] = Number(value);
-                }
-                else
-                {
-                    updates[key] = Number(existingMetrics[key]) + Number(value);
-                }
+                dayData = {
+                    timestamp: existingData.timestamp,
+                    good: existingData.good,
+                    bad: existingData.bad
+                };
             }
+
+            filledData.push(dayData);
         }
 
-        return updates;
+        return filledData;
     }
 
     /**
@@ -446,7 +324,8 @@ export class CompanyMetricsManagementServiceImpl implements CompanyMetricsManage
     public validateOutput(company: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): ICompanyMetrics | ICompanyMetrics[] | IPaginatedResult<ICompanyMetrics>
     {
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
-            [ValidationTypes.SINGLE]: CompanyMetricsDataValidator.outputValidate
+            [ValidationTypes.SINGLE]: CompanyMetricsDataValidator.outputValidate,
+            [ValidationTypes.CUSTOMER_METRICS_SINGLE]: CompanyMetricsDataValidator.outputCustomerMetricsValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](company);

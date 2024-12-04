@@ -94,19 +94,19 @@ export class LocationMetricsControllerImpl implements LocationMetricsController
     };
 
     /**
-     * Handles retrieving all locationMetrics.
+     * Handles retrieving locationMetrics with filters.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public calculateCompanyMetricsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchWithFiltersHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let locationMetrics: ILocationMetrics;
 
         try
         {
-            locationMetrics = await this.service.calculateCompanyMetrics({ ...req.params, ...req.query });
+            locationMetrics = await this.service.fetchWithFilters({ ...req.query, ...req.params });
         }
         catch (error)
         {

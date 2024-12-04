@@ -1,7 +1,7 @@
 export interface ICompanyMetrics extends IMetric
 {
     company_id?: string;
-    total_subscription_amount: number;
+    total_subscription_amount?: number;
 }
 
 export interface ILocationMetrics extends IMetric
@@ -10,13 +10,18 @@ export interface ILocationMetrics extends IMetric
     rating?: number;
 }
 
+export interface ICustomerMetrics extends IMetric
+{
+    customer_id?: string;
+}
+
 export interface IMetric
 {
     total_reviews?: number;
     total_good?: number;
     total_bad?: number;
-    total_subscription_amount?: number;
     rating?: number;
+    rating_sum?: number;
     chart_data?: IChartData[];
     created_at?: number;
     updated_at?: number;

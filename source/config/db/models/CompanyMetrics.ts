@@ -1,5 +1,8 @@
 import Company from "@config/db/models/Company";
 import {
+    IChartData
+} from "@modules/company-management-service/services/io/IMetrics";
+import {
     BelongsTo,
     Column,
     DataType,
@@ -40,6 +43,9 @@ export default class CompanyMetrics extends Model
 
     @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
     declare rating: number;
+
+    @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] })
+    declare chart_data: IChartData[];
 
     @Column({
         type: DataType.BIGINT,

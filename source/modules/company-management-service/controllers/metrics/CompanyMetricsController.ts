@@ -4,5 +4,7 @@ export interface CompanyMetricsController
 {
     fetchByIdHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    calculateCustomerMetricsHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
+    fetchWithFiltersHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
+
+    fetchCustomerMetricsHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

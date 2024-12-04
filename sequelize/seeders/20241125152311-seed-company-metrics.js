@@ -17,9 +17,9 @@ module.exports = {
                 company_id: companyRows[0].company_id,
                 total_reviews: 1,
                 total_good: 1,
-                total_bad: 675,
+                total_bad: 0,
                 total_subscription_amount: 4343,
-                total_trees: 43434,
+                total_trees: 1,
                 rating: 4.9,
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -27,11 +27,11 @@ module.exports = {
             {
                 company_metrics_id: uuidv4(),
                 company_id: companyRows[1].company_id,
-                total_reviews: 2222,
-                total_good: 2200,
-                total_bad: 22,
+                total_reviews: 1,
+                total_good: 1,
+                total_bad: 0,
                 total_subscription_amount: 53434,
-                total_trees: 434,
+                total_trees: 1,
                 rating: 3.5,
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -39,11 +39,11 @@ module.exports = {
             {
                 company_metrics_id: uuidv4(),
                 company_id: companyRows[2].company_id,
-                total_reviews: 3333,
-                total_good: 3300,
-                total_bad: 33,
+                total_reviews: 1,
+                total_good: 0,
+                total_bad: 1,
                 total_subscription_amount: 4343,
-                total_trees: 2000,
+                total_trees: 1,
                 rating: 2.4,
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -51,12 +51,12 @@ module.exports = {
             {
                 company_metrics_id: uuidv4(),
                 company_id: companyRows[4].company_id,
-                total_reviews: 43443,
-                total_good: 3300,
-                total_bad: 3434,
+                total_reviews: 1,
+                total_good: 0,
+                total_bad: 1,
                 total_subscription_amount: 3400,
-                total_trees: 100,
-                rating: 2.4,
+                total_trees: 1,
+                rating: 2.7,
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

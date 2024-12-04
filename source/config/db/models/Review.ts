@@ -1,3 +1,4 @@
+import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
 import {
@@ -30,6 +31,9 @@ export default class Review extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare location_id: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare company_id: string;
+
     @Column({ type: DataType.TEXT("long"), allowNull: false })
     declare text: string;
 
@@ -44,7 +48,10 @@ export default class Review extends Model
     declare author_url: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare type: string;
+    declare sentiment: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare source: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
     declare time: number;
@@ -77,4 +84,10 @@ export default class Review extends Model
         constraints: false
     })
     location: Location;
+
+    @BelongsTo(() => Company, {
+        foreignKey: "company_id",
+        constraints: false
+    })
+    company: Company;
 }

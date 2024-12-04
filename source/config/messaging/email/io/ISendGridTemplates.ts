@@ -1,4 +1,6 @@
-import { Actions } from "@config/rabbit/io/Actions";
+import {
+    Actions
+} from "@modules/notification-management-service/messaging/rabbit/io/Actions";
 
 export const SendGridTemplates: Record<any, any> = {
     [Actions.ONBOARD_CUSTOMER]: {

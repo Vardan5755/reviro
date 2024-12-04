@@ -1,12 +1,16 @@
-import { UserOauthStrategy } from "@config/auth/oauth/strategies/UserOauthStrategy";
+import {
+    CustomerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+import {
+    UserOauthStrategy
+} from "@config/auth/oauth/strategies/UserOauthStrategy";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     UserManagementServiceImpl
 } from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
 import { createLogger } from "@utils/logger/Log";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
-import { InstantiationError } from "@errors/InstantiationError";
-import { CustomerOauthAuthStrategy } from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
 import { Request } from "express";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 jest.mock("@modules/user-management-service/services/user/impl/UserManagementServiceImpl", () => ({
     UserManagementServiceImpl: {
@@ -33,8 +37,10 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
         },
         rabbitExchangeConfig: {
             systemChangesExchangeName: "mockSystemChangesExchange",
-            systemChangesExchangeType: "direct",
-            paymentChangesRoutingKey: "mockRoutingKey"
+            metricsChangesExchangeName: "mockMetricsChangesExchangeName",
+            exchangeType: "direct",
+            paymentChangesRoutingKey: "mockRoutingKey",
+            metricsChangesRoutingKey: "mockRoutingKey"
         },
         rabbitConnectionConfig: {
             options: {
@@ -44,7 +50,8 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
             }
         },
         rabbitQueueConfig: {
-            paymentCommandQueue: "mockPaymentCommandQueue"
+            paymentCommandQueue: "mockPaymentCommandQueue",
+            metricsCommandQueue: "mockMetricsCommandQueue"
         }
     }))
 }));
@@ -100,7 +107,10 @@ describe("UserOauthStrategy", (): void =>
 
     test("should fetch customer by google_id and update if needed", async (): Promise<void> =>
     {
-        const mockProfile = { id: "google-id", emails: [{ value: "test@example.com" }] };
+        const mockProfile = {
+            id: "google-id",
+            emails: [{ value: "test@example.com" }]
+        };
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
@@ -129,7 +139,10 @@ describe("UserOauthStrategy", (): void =>
         strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
         {
             mockService.fetchByGoogleId({ google_id: "google-id" }, false);
-            options.done(null, { id: "customer-id", login_type: "CUSTOMER_LOGIN" });
+            options.done(null, {
+                id: "customer-id",
+                login_type: "CUSTOMER_LOGIN"
+            });
         });
 
         strategyInstance.authenticate({} as Request, {

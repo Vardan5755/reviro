@@ -1,4 +1,6 @@
-import { Consumer } from "@config/rabbit/io/Consumer";
+import {
+    Consumer
+} from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";

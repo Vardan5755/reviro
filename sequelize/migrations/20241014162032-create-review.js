@@ -14,6 +14,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            company_id: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             reviewer_id: {
                 type: Sequelize.STRING,
                 allowNull: false
@@ -41,7 +45,11 @@ module.exports = {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },
-            type: {
+            sentiment: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            source: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

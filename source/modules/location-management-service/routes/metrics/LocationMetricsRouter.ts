@@ -72,13 +72,13 @@ export class LocationMetricsRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/:company_id")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.calculateCompanyMetricsHandler);
-
         this.route("/single/:location_id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchByIdHandler);
+
+        this.route("/:id")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(LocationPermissions.READ_LOCATION, LocationPermissions.READ_LOCATION_STRICT, LocationPermissions.READ_LOCATION_SELF), this.controller.fetchWithFiltersHandler);
     }
 }
 

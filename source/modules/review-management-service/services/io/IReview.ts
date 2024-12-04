@@ -6,6 +6,7 @@ export interface IReview
 {
     review_id?: string;
     location_id: string;
+    company_id: string;
     reviewer_id: string;
     review_hash: string;
     text?: string;
@@ -13,17 +14,23 @@ export interface IReview
     author_url: string;
     rating: number;
     time: number;
-    type: "good" | "bad";
+    sentiment: ReviewSentiment;
+    source: ReviewSource;
     reviewer?: Partial<IReviewer>;
     is_paid: boolean;
     updated_at?: number;
     created_at?: number;
 }
 
-export interface IUniquePlaces
+export type ReviewSentiment = "good" | "bad";
+
+export type ReviewSource = "google" | "reviro";
+
+export interface IUniquePlace
 {
     placeId: string;
     locationId: string;
+    companyId: string;
 }
 
 export interface IPlaceResponse

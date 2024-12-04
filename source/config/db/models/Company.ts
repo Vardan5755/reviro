@@ -1,5 +1,6 @@
 import Billing from "@config/db/models/Billing";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
+import Review from "@config/db/models/Review";
 import {
     BelongsTo,
     Column,
@@ -66,6 +67,9 @@ export default class Company extends Model
         defaultValue: () => Date.now()
     })
     declare updated_at: number;
+
+    @HasMany(() => Review, { foreignKey: "company_id", constraints: false })
+    reviews: Review[];
 
     @HasMany(() => Location)
     locations: Location[];

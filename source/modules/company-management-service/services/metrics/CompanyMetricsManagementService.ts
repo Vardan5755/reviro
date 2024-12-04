@@ -1,5 +1,6 @@
 import {
-    ICompanyMetrics
+    ICompanyMetrics,
+    ICustomerMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import { FindOptions } from "sequelize";
 
@@ -11,7 +12,7 @@ export interface CompanyMetricsManagementService
 
     fetchById(body: {}, options?: FindOptions): Promise<ICompanyMetrics>;
 
-    updateOrCreate(body: {}, options?: FindOptions): Promise<ICompanyMetrics>;
+    fetchWithFilters(body: {}, options?: FindOptions): Promise<ICompanyMetrics>;
 
-    calculateCustomerMetrics(body: {}, options?: FindOptions): Promise<ICompanyMetrics>;
+    fetchCustomerMetrics(body: {}, options?: FindOptions): Promise<ICustomerMetrics>;
 }

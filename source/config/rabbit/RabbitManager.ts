@@ -1,9 +1,18 @@
-import { ConsumerRegistry } from "@config/rabbit/ConsumerRegistry";
-import { Consumer } from "@config/rabbit/io/Consumer";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import {
+    ConsumerRegistry
+} from "@modules/notification-management-service/messaging/rabbit/ConsumerRegistry";
+import {
+    Consumer
+} from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
 import { createLogger } from "@utils/logger/Log";
-import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
-import { PublishOptions } from "amqp-connection-manager/dist/esm/ChannelWrapper";
+import AmqpConnectionBuilder, {
+    AmqpConnectionManager,
+    ChannelWrapper
+} from "amqp-connection-manager";
+import {
+    PublishOptions
+} from "amqp-connection-manager/dist/esm/ChannelWrapper";
 import { Channel, ConsumeMessage } from "amqplib";
 import dotenv from "dotenv";
 import pino from "pino";
@@ -133,16 +142,17 @@ export class RabbitManager extends ServiceManager
         const { exchanges, queues } = RabbitConfig;
 
         await channel.assertExchange(exchanges.systemChangesExchange.name, exchanges.systemChangesExchange.type, { durable: true });
+        await channel.assertExchange(exchanges.metricsChangesExchange.name, exchanges.metricsChangesExchange.type, { durable: true });
 
-        for (const queueKey of Object.keys(queues))
+        await Promise.all(Object.keys(queues).map(async (queueKey: string): Promise<void> =>
         {
             const queue = queues[queueKey];
             await channel.assertQueue(queue.name, { durable: true });
-            await channel.bindQueue(queue.name, exchanges.systemChangesExchange.name, queue.bindingKey);
+            await channel.bindQueue(queue.name, queue.exchange, queue.bindingKey);
 
             const handler: Consumer = this.consumerRegistry.getHandler(queueKey);
             await channel.consume(queue.name, (msg: ConsumeMessage): Promise<void> => handler.handle(msg), { noAck: false });
-        }
+        }));
     }
 
     /**

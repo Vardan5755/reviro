@@ -3,7 +3,8 @@ import {
     CompanyMetricsController
 } from "@modules/company-management-service/controllers/metrics/CompanyMetricsController";
 import {
-    ICompanyMetrics
+    ICompanyMetrics,
+    ICustomerMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import {
     CompanyMetricsManagementService
@@ -94,19 +95,37 @@ export class CompanyMetricsControllerImpl implements CompanyMetricsController
     };
 
     /**
-     * Handles retrieving all companyMetrics.
+     * Handles retrieving companyMetrics with filters.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public calculateCustomerMetricsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchWithFiltersHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let companyMetrics: ICompanyMetrics;
 
         try
         {
-            companyMetrics = await this.service.calculateCustomerMetrics({ ...req.params, ...req.query });
+            companyMetrics = await this.service.fetchWithFilters({ ...req.query, ...req.params });
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, companyMetrics);
+    };
+
+    public fetchCustomerMetricsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let companyMetrics: ICustomerMetrics;
+
+        try
+        {
+            companyMetrics = await this.service.fetchCustomerMetrics({ ...req.params, ...req.query });
         }
         catch (error)
         {

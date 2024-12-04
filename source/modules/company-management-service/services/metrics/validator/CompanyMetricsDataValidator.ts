@@ -19,6 +19,7 @@ export class CompanyMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
         rating: joi.number(),
         updated_at: joi.number()
     });
@@ -36,6 +37,32 @@ export class CompanyMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
+        total_subscription_amount: joi.number(),
+        chart_data: joi.array().items(joi.object().keys({
+            timestamp: joi.number(),
+            good: joi.number(),
+            bad: joi.number()
+        })),
+        rating: joi.number(),
+        created_at: joi.number(),
+        updated_at: joi.number()
+    });
+
+    /**
+     * Schema for validating the output of a customer metrics.
+     *
+     * @private
+     */
+    public static outputCustomerMetricsSchema: ObjectSchema = joi.object().keys({
+        customer_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }),
+        total_reviews: joi.number(),
+        total_good: joi.number(),
+        total_bad: joi.number(),
+        total_trees: joi.number(),
         total_subscription_amount: joi.number(),
         chart_data: joi.array().items(joi.object().keys({
             timestamp: joi.number(),
@@ -60,6 +87,7 @@ export class CompanyMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
         rating: joi.number(),
         total_subscription_amount: joi.number(),
         updated_at: joi.number()
@@ -76,10 +104,23 @@ export class CompanyMetricsDataValidator
     });
 
     /**
-     * Schema for validating the request body of get company metrics by id.
+     * Schema for validating the request body of get location metrics by id.
+     * @private
+     */
+    private static fetchCompanyMetricsWithFilterSchema: ObjectSchema = joi.object().keys({
+        id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        days: joi.number().allow(null)
+    });
+
+    /**
+     * Schema for validating the request body of get customer metrics by id.
+     * @private
      */
     private static fetchByCustomerIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer_id: joi.string().max(255).uuid({
+        id: joi.string().max(255).uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -120,6 +161,17 @@ export class CompanyMetricsDataValidator
     }
 
     /**
+     * Validates the input of get location metrics by id and filter.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCustomerMetricsRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestBodySchema);
+    }
+
+    /**
      * Validates the output of a company metrics.
      *
      * @param data - The data to validate.
@@ -130,8 +182,25 @@ export class CompanyMetricsDataValidator
         return setupValidator(data, CompanyMetricsDataValidator.outputSchema);
     }
 
-    public static validateFetchCompanyMetricsForCustomer(data: {}): ValidationResult
+    /**
+     * Validates the output of a customer metrics.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputCustomerMetricsValidate(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestBodySchema);
+        return setupValidator(data, CompanyMetricsDataValidator.outputCustomerMetricsSchema);
+    }
+
+    /**
+     * Validates the input of get location metrics by id and filter.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchCompanyMetricsWithFilter(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchCompanyMetricsWithFilterSchema);
     }
 }

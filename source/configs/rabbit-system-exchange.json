@@ -1,6 +1,8 @@
 {
   "systemChangesExchangeName": "system-changes",
-  "systemChangesExchangeType": "direct",
+  "metricsChangesExchangeName": "metric-changes",
+  "exchangeType": "direct",
   "systemChangesRoutingKey": "user",
-  "paymentChangesRoutingKey": "payment"
+  "paymentChangesRoutingKey": "payment",
+  "metricsChangesRoutingKey": "metrics"
 }
