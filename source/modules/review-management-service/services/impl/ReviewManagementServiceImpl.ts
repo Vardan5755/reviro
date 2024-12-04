@@ -124,7 +124,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
         if (!ReviewManagementServiceImpl.cronJobInitialized)
         {
             ReviewManagementServiceImpl.cronJobInitialized = true;
-            cron.schedule("*/1 * * * *", (): void =>
+            cron.schedule("*/15 * * * *", (): void =>
             {
                 const workerPath: string = path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
                 const child: ChildProcess = fork(workerPath, [
