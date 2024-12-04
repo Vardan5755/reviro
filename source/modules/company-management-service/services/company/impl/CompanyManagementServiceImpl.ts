@@ -2,6 +2,7 @@ import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
+import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -209,7 +210,20 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
         {
             company = await Company.findByPk(validation.value.id, {
                 ...options,
-                include: [Billing]
+                include: [
+                    Billing,
+                    {
+                        model: CompanyMetrics,
+                        attributes: [
+                            "company_id",
+                            "total_reviews",
+                            "total_good",
+                            "total_bad",
+                            "rating",
+                            "total_trees"
+                        ]
+                    }
+                ]
             });
         }
         catch (error)
@@ -250,7 +264,20 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
         {
             companies = await PaginationUtils.paginate(Company, paginationParams, {
                 where: filters, ...options,
-                include: [{ model: Billing }]
+                include: [
+                    { model: Billing },
+                    {
+                        model: CompanyMetrics,
+                        attributes: [
+                            "company_id",
+                            "total_reviews",
+                            "total_good",
+                            "total_bad",
+                            "rating",
+                            "total_trees"
+                        ]
+                    }
+                ]
             });
         }
         catch (error)

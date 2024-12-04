@@ -1,5 +1,6 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
+import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -248,7 +249,18 @@ export class LocationManagementServiceImpl implements LocationManagementService
                 ...options,
                 include: [
                     Review,
-                    Subscription
+                    Subscription,
+                    {
+                        model: LocationMetrics,
+                        attributes: [
+                            "location_id",
+                            "total_reviews",
+                            "total_good",
+                            "total_bad",
+                            "rating",
+                            "total_trees"
+                        ]
+                    }
                 ]
             });
         }
@@ -291,7 +303,20 @@ export class LocationManagementServiceImpl implements LocationManagementService
             locations = await PaginationUtils.paginate(Location, paginationParams, {
                 where: filters,
                 ...options,
-                include: [{ model: Subscription }]
+                include: [
+                    { model: Subscription },
+                    {
+                        model: LocationMetrics,
+                        attributes: [
+                            "location_id",
+                            "total_reviews",
+                            "total_good",
+                            "total_bad",
+                            "rating",
+                            "total_trees"
+                        ]
+                    }
+                ]
             });
         }
         catch (error)

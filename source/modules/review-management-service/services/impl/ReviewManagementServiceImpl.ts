@@ -126,7 +126,9 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             ReviewManagementServiceImpl.cronJobInitialized = true;
             cron.schedule("*/15 * * * *", (): void =>
             {
-                const workerPath: string = path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
+                const workerPath: string = process.env.NODE_ENV !== "development"
+                    ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
+                    : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
                 const child: ChildProcess = fork(workerPath, [
                     "-r",
                     "ts-node/register"
