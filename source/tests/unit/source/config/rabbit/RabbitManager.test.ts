@@ -1,11 +1,16 @@
 import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { ConsumerRegistry } from "@config/rabbit/ConsumerRegistry";
-import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
-import dotenv from "dotenv";
-import { createLogger } from "@utils/logger/Log";
 import Config from "@config/system-config/Config";
+import {
+    ConsumerRegistry
+} from "@modules/notification-management-service/messaging/rabbit/ConsumerRegistry";
+import { createLogger } from "@utils/logger/Log";
+import AmqpConnectionBuilder, {
+    AmqpConnectionManager,
+    ChannelWrapper
+} from "amqp-connection-manager";
+import dotenv from "dotenv";
 
-jest.mock("@config/rabbit/ConsumerRegistry");
+jest.mock("@modules/notification-management-service/messaging/rabbit/ConsumerRegistry");
 
 jest.mock("amqp-connection-manager", () => ({
     AmqpConnectionManager: {
@@ -42,11 +47,14 @@ jest.mock("@config/system-config/Config", () => ({
         },
         rabbitExchangeConfig: {
             systemChangesExchangeName: "systemChangesExchange",
-            systemChangesExchangeType: "topic",
-            paymentChangesRoutingKey: "paymentChangesRoutingKey"
+            metricsChangesExchangeName: "metricsChangesExchangeName",
+            exchangeType: "topic",
+            paymentChangesRoutingKey: "paymentChangesRoutingKey",
+            metricsChangesRoutingKey: "metricChangesRoutingKey"
         },
         rabbitQueueConfig: {
-            paymentCommandQueue: "paymentCommandQueue"
+            paymentCommandQueue: "paymentCommandQueue",
+            metricsCommandQueue: "metricsCommandQueue"
         }
     })
 }));

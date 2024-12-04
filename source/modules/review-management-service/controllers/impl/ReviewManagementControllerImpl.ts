@@ -202,7 +202,6 @@ export class ReviewManagementControllerImpl implements ReviewManagementControlle
         }
         catch (error)
         {
-            logger.error(`Failed to get Reviews with error: ${error.message}`);
             next(error);
 
             return;

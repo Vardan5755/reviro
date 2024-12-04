@@ -1,15 +1,24 @@
-export enum ReviewConstants
+import {
+    ReviewSentiment,
+    ReviewSource
+} from "@modules/review-management-service/services/io/IReview";
+import { BinaryToTextEncoding } from "crypto";
+
+export class ReviewConstants
 {
-    PLACE_ID = "place_id",
-    LOCATION_ID = "location_id",
-    COMPANY_ID = "company_id",
-    REVIEWS = "reviews",
-    SEPARATOR = "/",
-    SHA_256 = "sha256",
-    HEX = "hex",
-    REVIEW_HASH = "review_hash",
-    REVIEW_ID = "review_id",
-    GOOD = "good",
-    BAD = "bad",
-    RATING = "rating"
+    public static readonly PLACE_ID: string = "place_id";
+    public static readonly LOCATION_ID: string = "location_id";
+    public static readonly COMPANY_ID: string = "company_id";
+    public static readonly REVIEWS: string = "reviews";
+    public static readonly SEPARATOR: string = "/";
+    public static readonly SHA_256: string = "sha256";
+    public static readonly HEX: BinaryToTextEncoding = "hex";
+    public static readonly REVIEW_HASH: string = "review_hash";
+    public static readonly REVIEW_ID: string = "review_id";
+    public static readonly RATING: string = "rating";
+    public static readonly BAD: ReviewSentiment = "bad";
+    public static readonly GOOD: ReviewSentiment = "good";
+    public static readonly GOOGLE: ReviewSource = "google";
+    public static readonly REVIRO: ReviewSource = "reviro";
+    public static readonly RATING_THRESHOLD: number = 3.5;
 }

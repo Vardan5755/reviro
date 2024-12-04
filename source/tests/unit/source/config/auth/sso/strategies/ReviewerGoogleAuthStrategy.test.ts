@@ -1,12 +1,16 @@
-import { ReviewerOauthAuthStrategy } from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
+import {
+    CustomerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+import {
+    ReviewerOauthAuthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewerManagementServiceImpl
 } from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import { createLogger } from "@utils/logger/Log";
-import { CustomerOauthAuthStrategy } from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
 import { Request } from "express";
+import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 jest.mock("@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl", () =>
 {
@@ -34,8 +38,10 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
         },
         rabbitExchangeConfig: {
             systemChangesExchangeName: "mockSystemChangesExchange",
-            systemChangesExchangeType: "direct",
-            paymentChangesRoutingKey: "mockRoutingKey"
+            metricsChangesExchangeName: "mockMetricsChangesExchangeName",
+            exchangeType: "direct",
+            paymentChangesRoutingKey: "mockRoutingKey",
+            metricsChangesRoutingKey: "mockRoutingKey"
         },
         rabbitConnectionConfig: {
             options: {
@@ -45,7 +51,8 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
             }
         },
         rabbitQueueConfig: {
-            paymentCommandQueue: "mockPaymentCommandQueue"
+            paymentCommandQueue: "mockPaymentCommandQueue",
+            metricsCommandQueue: "mockMetricsCommandQueue"
         }
     }))
 }));
@@ -98,7 +105,10 @@ describe("ReviewerOauthAuthStrategy", (): void =>
 
     test("should fetch customer by google_id and update if needed", async (): Promise<void> =>
     {
-        const mockProfile = { id: "google-id", emails: [{ value: "test@example.com" }] };
+        const mockProfile = {
+            id: "google-id",
+            emails: [{ value: "test@example.com" }]
+        };
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
@@ -131,7 +141,10 @@ describe("ReviewerOauthAuthStrategy", (): void =>
         strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
         {
             mockService.fetchByGoogleId({ google_id: "google-id" }, false);
-            options.done(null, { id: "customer-id", login_type: "CUSTOMER_LOGIN" });
+            options.done(null, {
+                id: "customer-id",
+                login_type: "CUSTOMER_LOGIN"
+            });
         });
 
         strategyInstance.authenticate({} as Request, {

@@ -72,13 +72,17 @@ export class CompanyMetricsRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/:customer_id")
+        this.route("/customer/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.calculateCustomerMetricsHandler);
+            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchCustomerMetricsHandler);
 
         this.route("/single/:company_id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchByIdHandler);
+
+        this.route("/:id")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(CompanyPermissions.READ_COMPANY, CompanyPermissions.READ_COMPANY_STRICT, CompanyPermissions.READ_COMPANY_SELF), this.controller.fetchWithFiltersHandler);
     }
 }
 

@@ -1,5 +1,8 @@
 import Location from "@config/db/models/Location";
 import {
+    IChartData
+} from "@modules/company-management-service/services/io/IMetrics";
+import {
     BelongsTo,
     Column,
     DataType,
@@ -37,6 +40,9 @@ export default class LocationMetrics extends Model
 
     @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
     declare total_trees: number;
+
+    @Column({ type: DataType.JSONB, allowNull: false, defaultValue: [] })
+    declare chart_data: IChartData[];
 
     @Column({
         type: DataType.BIGINT,

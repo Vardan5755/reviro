@@ -19,6 +19,7 @@ export class LocationMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
         rating: joi.number(),
         updated_at: joi.number()
     });
@@ -36,6 +37,7 @@ export class LocationMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
         rating: joi.number(),
         total_subscription_amount: joi.number(),
         chart_data: joi.array().items(joi.object().keys({
@@ -60,6 +62,7 @@ export class LocationMetricsDataValidator
         total_reviews: joi.number(),
         total_good: joi.number(),
         total_bad: joi.number(),
+        total_trees: joi.number(),
         rating: joi.number(),
         total_subscription_amount: joi.number(),
         updated_at: joi.number()
@@ -80,6 +83,18 @@ export class LocationMetricsDataValidator
      */
     private static fetchByCompanyIdRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().max(255).uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        days: joi.number().allow(null)
+    });
+
+    /**
+     * Schema for validating the request body of get location metrics by id.
+     * @private
+     */
+    private static fetchLocationMetricsWithFilterSchema: ObjectSchema = joi.object().keys({
+        id: joi.string().max(255).uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -130,8 +145,25 @@ export class LocationMetricsDataValidator
         return setupValidator(data, LocationMetricsDataValidator.outputSchema);
     }
 
+    /**
+     * Validates the input of get location metrics for company.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
     public static validateFetchLocationMetricsForCompany(data: {}): ValidationResult
     {
         return setupValidator(data, LocationMetricsDataValidator.fetchByCompanyIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the input of get location metrics by id and filter.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchLocationMetricsWithFilter(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.fetchLocationMetricsWithFilterSchema);
     }
 }

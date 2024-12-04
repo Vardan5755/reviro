@@ -1,9 +1,15 @@
-import { ConsumerRegistry } from "@config/rabbit/ConsumerRegistry";
+import {
+    ConsumerRegistry
+} from "@modules/notification-management-service/messaging/rabbit/ConsumerRegistry";
+import {
+    PaymentCommandHandler
+} from "@modules/notification-management-service/messaging/rabbit/handlers/PaymentCommandHandler";
+import {
+    Consumer
+} from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
 import { ChannelWrapper } from "amqp-connection-manager";
-import { PaymentCommandHandler } from "@config/rabbit/handlers/PaymentCommandHandler";
-import { Consumer } from "@config/rabbit/io/Consumer";
 
-jest.mock("@config/rabbit/handlers/PaymentCommandHandler", () => ({
+jest.mock("@modules/notification-management-service/messaging/rabbit/handlers/PaymentCommandHandler", () => ({
     PaymentCommandHandler: {
         getInstance: jest.fn().mockReturnValue({})
     }

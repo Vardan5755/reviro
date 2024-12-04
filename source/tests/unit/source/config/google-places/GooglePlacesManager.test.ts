@@ -1,6 +1,6 @@
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
-import { Client } from "@googlemaps/google-maps-services-js";
 import { ServerError } from "@errors/ServerError";
+import { Client } from "@googlemaps/google-maps-services-js";
 
 jest.mock("@googlemaps/google-maps-services-js", () =>
 {

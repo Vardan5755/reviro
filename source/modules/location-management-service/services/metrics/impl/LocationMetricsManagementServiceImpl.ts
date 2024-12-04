@@ -1,7 +1,5 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
-import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
-import Review from "@config/db/models/Review";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -10,27 +8,14 @@ import {
     ILocationMetrics
 } from "@modules/company-management-service/services/io/IMetrics";
 import {
-    ILocation
-} from "@modules/location-management-service/services/io/ILocation";
-import {
     LocationMetricsManagementService
 } from "@modules/location-management-service/services/metrics/LocationMetricsManagementService";
 import {
     LocationMetricsDataValidator
 } from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
-import {
-    IReview
-} from "@modules/review-management-service/services/io/IReview";
-import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
-import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
-
-import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ValidationResult } from "joi";
-import pino from "pino";
-import { FindOptions, Op } from "sequelize";
-
-const logger: pino.Logger = createLogger(module);
+import { FindOptions } from "sequelize";
 
 /**
  * Service class for managing companies.
@@ -191,242 +176,94 @@ export class LocationMetricsManagementServiceImpl implements LocationMetricsMana
     };
 
     /**
-     * Calculates the metrics for a customer.
+     * Fetches the location metrics with filters.
      *
      * @param params - The request parameters.
      * @param options - The options for the query.
-     * @returns The companies.
+     * @returns The location metrics.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if location retrieval fails.
+     * @throws ServerError if metrics retrieval fails.
      */
-    // TODO: Optimize this function later
-    public async calculateCompanyMetrics(params: {}, options: FindOptions = {}): Promise<ILocationMetrics>
+    public async fetchWithFilters(params: {}, options: FindOptions = {}): Promise<ILocationMetrics>
     {
-        const validation: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsForCompany(params);
+        const validation: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilter(params);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
-
-        const { company_id, days } = validation.value;
+        const { id, days } = validation.value;
 
         const isDaysFilterExists: boolean = !!days;
 
-        const endDate: number = Date.now();
-        const startDate: number = isDaysFilterExists ? endDate - days * 86400000 : undefined;
-
-        const cacheKey = `company_metrics:${company_id}:${days || "all"}`;
-
         try
         {
-            const cachedMetrics: ILocationMetrics = await RedisCacheUtils.getInstance().get<ILocationMetrics>(cacheKey);
+            const currentTime: number = Date.now();
+            const cutoffTime: number = isDaysFilterExists ? currentTime - Number(days) * 24 * 60 * 60 * 1000 : undefined;
 
-            if (cachedMetrics)
+            const metric: LocationMetrics = await LocationMetrics.findOne({ where: { location_id: id }, ...options });
+
+            if (!metric)
             {
-                return cachedMetrics;
+                return {};
             }
 
-            const locations: Location[] = await Location.findAll({
-                where: { company_id }, ...options,
-                include: [
-                    {
-                        model: Review,
-                        attributes: [
-                            "type",
-                            "time"
-                        ],
-                        where: startDate ? {
-                            time: {
-                                [Op.between]: [
-                                    startDate,
-                                    endDate
-                                ]
-                            }
-                        } : undefined
-                    },
-                    {
-                        model: LocationMetrics,
-                        where: startDate ? {
-                            updated_at: {
-                                [Op.between]: [
-                                    startDate,
-                                    endDate
-                                ]
-                            }
-                        } : undefined
-                    }
-                ]
-            });
+            const metricsData: ILocationMetrics = metric.toJSON<ILocationMetrics>();
+            const filteredChartData: IChartData[] = isDaysFilterExists ? (metricsData.chart_data || []).filter((data: IChartData): boolean => data.timestamp >= cutoffTime) : metricsData.chart_data;
+            metricsData.chart_data = isDaysFilterExists ? this.fillMissingDays(filteredChartData, cutoffTime, days) : filteredChartData;
 
-            const calculatedMetrics: ILocationMetrics = {
-                total_reviews: 0,
-                total_good: 0,
-                total_bad: 0,
-                rating: 0,
-                chart_data: []
+            return <ILocationMetrics> this.validateOutput(metricsData);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Error fetching metrics ${error.message}`);
+        }
+    }
+
+    /**
+     * Fills missing days in the `chart_data` with zeroed values.
+     * @param chartData - The chart data.
+     * @param cutoffTime - The cutoff time.
+     * @param days - The number of days to fill.
+     * @private
+     */
+    private fillMissingDays(chartData: IChartData[], cutoffTime: number, days: number): any[]
+    {
+        const dayInMs: number = 24 * 60 * 60 * 1000;
+        const filledData: IChartData[] = [];
+        const timestamps = chartData.map(
+            (data: IChartData) => ({
+                ...data,
+                day: Math.floor(data.timestamp / dayInMs)
+            }));
+
+        for (let i = 0; i < days; i++)
+        {
+            const dayTimestamp: number = cutoffTime + i * dayInMs;
+
+            const existingData = timestamps.find(
+                data => Math.floor(data.timestamp / dayInMs) === Math.floor(dayTimestamp / dayInMs)
+            );
+
+            let dayData: IChartData = {
+                timestamp: dayTimestamp,
+                good: 0,
+                bad: 0
             };
 
-            const dailyMetrics = new Map<number, {
-                start: number;
-                end: number;
-                good: number;
-                bad: number;
-            }>();
-
-            for (let day = startDate; day < endDate; day += 86400000)
+            if (existingData)
             {
-                const dayStart: number = new Date(day).setUTCHours(0, 0, 0, 0);
-                const dayEnd: number = new Date(day).setUTCHours(23, 59, 59, 999);
-
-                dailyMetrics.set(dayStart, {
-                    start: dayStart,
-                    end: dayEnd,
-                    good: 0,
-                    bad: 0
-                });
+                dayData = {
+                    timestamp: existingData.timestamp,
+                    good: existingData.good,
+                    bad: existingData.bad
+                };
             }
 
-            locations.forEach((location: Location): void =>
-            {
-                const rowLocation: ILocation = location.toJSON<ILocation>();
-                const locationMetrics: ILocationMetrics = rowLocation.location_metrics;
-
-                if (locationMetrics)
-                {
-                    const locationReviews: number = Number(locationMetrics.total_reviews || 0);
-                    const locationRating: number = Number(locationMetrics.rating || 0);
-
-                    calculatedMetrics.total_reviews += locationReviews;
-                    calculatedMetrics.total_good += Number(locationMetrics.total_good || 0);
-                    calculatedMetrics.total_bad += Number(locationMetrics.total_bad || 0);
-                    calculatedMetrics.rating += locationRating * locationReviews;
-                }
-
-                isDaysFilterExists ? rowLocation.reviews?.forEach((review: IReview): void =>
-                {
-                    const reviewTime: number = Number(review.time);
-
-                    for (const [
-                        , dayData
-                    ] of dailyMetrics)
-                    {
-                        if (reviewTime >= dayData.start && reviewTime <= dayData.end)
-                        {
-                            if (review.type === "good")
-                            {
-                                dayData.good++;
-                            }
-                            else if (review.type === "bad")
-                            {
-                                dayData.bad++;
-                            }
-                            break;
-                        }
-                    }
-                }) : undefined;
-            });
-
-            isDaysFilterExists ? calculatedMetrics.chart_data = Array.from(dailyMetrics.entries())
-                .sort(([dateA], [dateB]): number => dateA - dateB)
-                .map(([
-                    timestamp,
-                    data
-                ]): IChartData => ({
-                    timestamp,
-                    good: data.good,
-                    bad: data.bad
-                })) : undefined;
-
-            calculatedMetrics.rating = calculatedMetrics.total_reviews > 0 ? NumberFormatter.toDecimal(calculatedMetrics.rating / calculatedMetrics.total_reviews) : 0;
-
-            await RedisCacheUtils.getInstance().put(cacheKey, calculatedMetrics);
-
-            return <ILocationMetrics> this.validateOutput(calculatedMetrics);
-        }
-        catch (error)
-        {
-            const errorMessage = `Failed to calculate metrics for location ${company_id}. ${error.message}`;
-            logger.error(errorMessage);
-            throw new ServerError(ServerError.INTERNAL, errorMessage);
-        }
-    }
-
-    /**
-     * Updates or creates a location metrics.
-     *
-     * @param body - The request body containing location data.
-     * @param options - The options for the query.
-     * @returns The updated or created location.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if location update or creation fails.
-     */
-    public async updateOrCreate(body: {}, options: FindOptions = {}): Promise<ILocationMetrics>
-    {
-        const validation: ValidationResult = LocationMetricsDataValidator.validateUpdateRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+            filledData.push(dayData);
         }
 
-        const { location_id, ...fieldsToUpdate } = validation.value;
-
-        try
-        {
-            const existingMetrics: LocationMetrics = await LocationMetrics.findOne({ where: { location_id }, ...options });
-
-            if (existingMetrics)
-            {
-                const updates: Partial<ILocationMetrics> = this.prepareUpdates(existingMetrics, fieldsToUpdate);
-                await existingMetrics.update(updates, options);
-
-                return <ILocationMetrics> this.validateOutput(existingMetrics.dataValues);
-            }
-
-            const newMetrics: LocationMetrics = await LocationMetrics.create({
-                LocationMetrics, ...fieldsToUpdate,
-                updated_at: Date.now()
-            }, options);
-
-            return <ILocationMetrics> this.validateOutput(newMetrics.toJSON<ILocationMetrics>());
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update or create location metrics: ${error.message}`);
-        }
-    }
-
-    /**
-     * Prepares updates for a location metrics.
-     *
-     * @param existingMetrics - The existing location metrics.
-     * @param fieldsToUpdate - The fields to update.
-     * @returns The updates to apply.
-     */
-    private prepareUpdates(existingMetrics: LocationMetrics, fieldsToUpdate: Partial<ILocationMetrics>): Partial<ILocationMetrics>
-    {
-        const updates: Partial<ILocationMetrics> = { updated_at: Date.now() };
-
-        for (const [
-            key,
-            value
-        ] of Object.entries(fieldsToUpdate))
-        {
-            if (value !== undefined && key in existingMetrics)
-            {
-                if (key === "rating")
-                {
-                    updates[key] = Number(value);
-                }
-                else
-                {
-                    updates[key] = Number(existingMetrics[key]) + Number(value);
-                }
-            }
-        }
-
-        return updates;
+        return filledData;
     }
 
     /**

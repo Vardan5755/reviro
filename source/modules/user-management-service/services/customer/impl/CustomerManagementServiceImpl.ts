@@ -2,7 +2,6 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { Actions } from "@config/rabbit/io/Actions";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -19,6 +18,9 @@ import {
 import {
     LocationManagementServiceImpl
 } from "@modules/location-management-service/services/location/impl/LocationManagementServiceImpl";
+import {
+    Actions
+} from "@modules/notification-management-service/messaging/rabbit/io/Actions";
 import {
     ShippingManagementServiceImpl
 } from "@modules/payment-management-service/services/shipping/impl/ShippingManagementServiceImpl";

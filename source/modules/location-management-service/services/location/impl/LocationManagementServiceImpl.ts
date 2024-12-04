@@ -1,8 +1,6 @@
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
-import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
-import Reviewer from "@config/db/models/Reviewer";
 import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -16,9 +14,6 @@ import {
 import {
     LocationDataValidator
 } from "@modules/location-management-service/services/location/validator/LocationDataValidator";
-import {
-    ReviewerConstants
-} from "@modules/user-management-service/services/io/ReviewerConstants";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -296,22 +291,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
             locations = await PaginationUtils.paginate(Location, paginationParams, {
                 where: filters,
                 ...options,
-                include: [
-                    {
-                        model: Review,
-                        include: [
-                            {
-                                model: Reviewer,
-                                attributes: [
-                                    ReviewerConstants.REVIEWER_ID,
-                                    ReviewerConstants.EMAIL
-                                ]
-                            }
-                        ]
-                    },
-                    { model: Subscription },
-                    { model: LocationMetrics }
-                ]
+                include: [{ model: Subscription }]
             });
         }
         catch (error)
@@ -332,7 +312,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      */
     public validateOutput(location: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[] | IPaginatedResult<ILocation>
     {
-        const validationMethods: Record<ValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,
             [ValidationTypes.ALL]: LocationDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate,

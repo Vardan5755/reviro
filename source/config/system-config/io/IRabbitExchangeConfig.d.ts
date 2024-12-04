@@ -4,7 +4,9 @@
 export interface IRabbitExchangeConfig
 {
     systemChangesExchangeName: string;
-    systemChangesExchangeType: "" | "match" | "direct" | "headers" | "topic" | "fanout";
+    metricsChangesExchangeName: string;
+    exchangeType: "" | "match" | "direct" | "headers" | "topic" | "fanout";
     systemChangesRoutingKey: string;
     paymentChangesRoutingKey: string;
+    metricsChangesRoutingKey: string;
 }

@@ -2,7 +2,6 @@ import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
-import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -210,10 +209,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
         {
             company = await Company.findByPk(validation.value.id, {
                 ...options,
-                include: [
-                    Billing,
-                    CompanyMetrics
-                ]
+                include: [Billing]
             });
         }
         catch (error)
@@ -254,10 +250,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
         {
             companies = await PaginationUtils.paginate(Company, paginationParams, {
                 where: filters, ...options,
-                include: [
-                    { model: Billing },
-                    { model: CompanyMetrics }
-                ]
+                include: [{ model: Billing }]
             });
         }
         catch (error)

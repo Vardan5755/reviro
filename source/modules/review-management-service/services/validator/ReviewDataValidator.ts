@@ -32,8 +32,13 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
+        company_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
         review_hash: joi.string().required(),
-        type: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
         text: joi.string().required(),
@@ -83,8 +88,12 @@ export class ReviewDataValidator
         review_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
-        }).required(),
+        }).allow("").allow(null),
         location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).required(),
+        company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).required(),
@@ -92,7 +101,8 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).required(),
-        type: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
         author_name: joi.string().required(),
         author_url: joi.string().required(),
         text: joi.string().required(),
@@ -120,6 +130,10 @@ export class ReviewDataValidator
             separator: "-"
         }).allow("").allow(null),
         location_id: joi.string().uuid({
+            version: "uuidv4",
+            separator: "-"
+        }).allow("").allow(null),
+        company_id: joi.string().uuid({
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),

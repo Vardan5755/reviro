@@ -11,7 +11,5 @@ export interface LocationMetricsManagementService
 
     fetchById(body: {}, options?: FindOptions): Promise<ILocationMetrics>;
 
-    updateOrCreate(body: {}, options?: FindOptions): Promise<ILocationMetrics>;
-
-    calculateCompanyMetrics(body: {}, options?: FindOptions): Promise<ILocationMetrics>;
+    fetchWithFilters(body: {}, options?: FindOptions): Promise<ILocationMetrics>;
 }

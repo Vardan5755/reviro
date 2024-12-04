@@ -308,7 +308,10 @@ export class ReviewerManagementServiceImpl implements ReviewerManagementService
 
         try
         {
-            reviewers = await PaginationUtils.paginate(Reviewer, paginationParams, { where: filters });
+            reviewers = await PaginationUtils.paginate(Reviewer, paginationParams, {
+                where: filters,
+                ...options
+            });
         }
         catch (error)
         {

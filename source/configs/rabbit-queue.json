@@ -1,3 +1,4 @@
 {
-  "paymentCommandQueue": "payment-command-queue"
+  "paymentCommandQueue": "payment-command-queue",
+  "metricsCommandQueue": "metrics-command-queue"
 }

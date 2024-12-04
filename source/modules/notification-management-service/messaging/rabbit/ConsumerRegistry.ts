@@ -1,6 +1,13 @@
-import { Consumer } from "@config/rabbit/io/Consumer";
+import {
+    MetricsCommandHandler
+} from "@modules/notification-management-service/messaging/rabbit/handlers/MetricsCommandHandler";
+import {
+    PaymentCommandHandler
+} from "@modules/notification-management-service/messaging/rabbit/handlers/PaymentCommandHandler";
+import {
+    Consumer
+} from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
 import { ChannelWrapper } from "amqp-connection-manager";
-import { PaymentCommandHandler } from "./handlers/PaymentCommandHandler";
 
 /**
  * The consumer registry.
@@ -27,7 +34,8 @@ export class ConsumerRegistry
     private constructor(private channel: ChannelWrapper)
     {
         this.handlers = {
-            paymentCommandQueue: PaymentCommandHandler.getInstance(channel)
+            paymentCommandQueue: PaymentCommandHandler.getInstance(channel),
+            metricsCommandQueue: MetricsCommandHandler.getInstance(channel)
         };
     }
 
