@@ -547,6 +547,11 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
     {
         const reviews: IReview[][] = placeResponses.map((placeResponse: IPlaceResponse): IReview[] => placeResponse?.reviews || []);
 
+        if (!reviews.length)
+        {
+            return [];
+        }
+
         const seenHashes: Set<string> = new Set<string>();
 
         return reviews.flat().filter((review: IReview): boolean =>
