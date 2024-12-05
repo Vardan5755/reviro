@@ -35,7 +35,6 @@ import path from "node:path";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
 import { v4 as uuidv4 } from "uuid";
-import { parentPort } from "worker_threads";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import {
@@ -651,7 +650,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
 
         if (this.accumulatedReviews.length <= 0)
         {
-            parentPort?.postMessage(`No new reviews to process for place_id: ${uniquePlace.placeId}`);
+            logger.info(`No new reviews to process for place_id: ${uniquePlace.placeId}`);
 
             return {};
         }
@@ -661,9 +660,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             rating: placeRating
         };
 
-        parentPort?.postMessage(
-            `Processed ${this.accumulatedReviews.length} reviews for place_id: ${uniquePlace.placeId}`
-        );
+        logger.info(`Processed ${this.accumulatedReviews.length} reviews for place_id: ${uniquePlace.placeId}`);
 
         return await this.processReviews(placeDetails, reviewers, uniquePlace);
     }

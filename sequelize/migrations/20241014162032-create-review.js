@@ -37,6 +37,11 @@ module.exports = {
             author_url: {
                 type: Sequelize.STRING
             },
+            rating: {
+                type: Sequelize.FLOAT,
+                defaultValue: 0,
+                allowNull: false
+            },
             is_paid: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false

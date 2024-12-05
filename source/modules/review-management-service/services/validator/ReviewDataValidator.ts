@@ -39,6 +39,7 @@ export class ReviewDataValidator
         review_hash: joi.string().required(),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
+        rating: joi.number().required(),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
         text: joi.string().required(),
@@ -141,11 +142,21 @@ export class ReviewDataValidator
             version: "uuidv4",
             separator: "-"
         }).allow("").allow(null),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
         text: joi.string().allow("").allow(null),
         review_hash: joi.string().allow("").allow(null),
         is_paid: joi.boolean().allow("").allow(null),
+        rating: joi.number(),
+        reviewer: joi.object().keys({
+            reviewer_id: joi.string().uuid({
+                version: "uuidv4",
+                separator: "-"
+            }).allow(null).allow(""),
+            email: joi.string().email().allow(null).allow("")
+        }).allow(null),
         created_at: joi.number().allow("").allow(null),
         updated_at: joi.number().allow("").allow(null)
     });
