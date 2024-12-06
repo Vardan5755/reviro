@@ -55,7 +55,7 @@ describe("authorize middleware", (): void =>
         });
         (Authorize.authorize as jest.Mock) = mockAuthorize;
 
-        await authorize("PERMISSION_A")(req, res, next);
+        authorize("PERMISSION_A")(req, res, next);
 
         expect(mockAuthorize).toHaveBeenCalledWith(
             { needAny: ["PERMISSION_A"], needAll: [] },
@@ -71,7 +71,7 @@ describe("authorize middleware", (): void =>
         });
         (Authorize.authorize as jest.Mock) = mockAuthorize;
 
-        await authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
+        authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
 
         expect(mockAuthorize).toHaveBeenCalledWith(
             { needAny: ["PERMISSION_B"], needAll: ["PERMISSION_A"] },
@@ -86,7 +86,7 @@ describe("authorize middleware", (): void =>
 
         try
         {
-            await middleware(req, res, next);
+            middleware(req, res, next);
         }
         catch (error)
         {
@@ -98,7 +98,7 @@ describe("authorize middleware", (): void =>
     {
         req.service_data = {};
 
-        await authorize("PERMISSION_A")(req, res, next);
+        authorize("PERMISSION_A")(req, res, next);
 
         expect(next).toHaveBeenCalledWith(
             new ServerError(ServerError.INTERNAL, "Error while checking permissions: Cannot get user permissions.")
@@ -107,13 +107,12 @@ describe("authorize middleware", (): void =>
 
     it("should call next with an error if authorization fails", async (): Promise<void> =>
     {
-        const mockAuthorize = jest.fn().mockImplementation((): never =>
+        (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never =>
         {
             throw new Error("Authorization failed");
         });
-        (Authorize.authorize as jest.Mock) = mockAuthorize;
 
-        await authorize("PERMISSION_A")(req, res, next);
+        authorize("PERMISSION_A")(req, res, next);
 
         expect(next).toHaveBeenCalledWith(new Error("Authorization failed"));
     });

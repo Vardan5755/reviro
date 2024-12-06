@@ -30,7 +30,7 @@ describe("AwsSesProvider - Integration Tests", (): void =>
                 new AwsSesProvider((): void =>
                 {
                 });
-            }).toThrowError(InstantiationError);
+            }).toThrow(InstantiationError);
         });
 
         it("should return the same instance when getInstance() is called multiple times", (): void =>
@@ -73,7 +73,7 @@ describe("AwsSesProvider - Integration Tests", (): void =>
 
             await expect(instance.sendEmail("invalid1-email", "invalid-email", "Test Subject", "Test Body"))
                 .rejects
-                .toThrowError(
+                .toThrow(
                     new EmailProviderError(
                         EmailProviderError.FAILED_TO_SEND_EMAIL,
                         "Failed to send email with error: InvalidParameterValue: Invalid email address"

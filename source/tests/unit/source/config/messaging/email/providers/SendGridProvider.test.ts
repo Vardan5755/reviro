@@ -31,12 +31,13 @@ describe("SendGridProvider", (): void =>
         {
             expect((): SendGridProvider => new SendGridProvider((): void =>
             {
-            })).toThrowError(InstantiationError);
+            }))
+                .toThrow(InstantiationError);
+
             expect((): SendGridProvider => new SendGridProvider((): void =>
             {
-            })).toThrowError(
-                "Error: Instantiation failed: Use SendGridProvider.getInstance() instead of new."
-            );
+            }))
+                .toThrow("Error: Instantiation failed: Use SendGridProvider.getInstance() instead of new.");
         });
 
         it("should return the same instance on multiple calls to getInstance()", (): void =>

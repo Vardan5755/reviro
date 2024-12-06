@@ -1,8 +1,6 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { ServerError } from "@errors/ServerError";
-import {
-    AuthConstants
-} from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 import { IGroup } from "./io/IGroup";
 import { IPermission, IPermissionCheck } from "./io/IPermission";

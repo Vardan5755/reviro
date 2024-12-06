@@ -5,6 +5,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     UserManagementServiceImpl
 } from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+import { UserManagementService } from "@modules/user-management-service/services/user/UserManagementService";
 
 jest.mock("passport", () => ({
     use: jest.fn(),
@@ -82,9 +83,9 @@ describe("LoginManager", (): void =>
     {
         const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
         const error = new Error("Deserialization error");
-        const fetchByIdMock = jest.fn().mockRejectedValue(error);
 
-        (UserManagementServiceImpl.getInstance().fetchById as jest.Mock) = fetchByIdMock;
+        const instance: UserManagementService = UserManagementServiceImpl.getInstance();
+        instance.fetchById = jest.fn().mockRejectedValue(error);
 
         const doneMock = jest.fn();
         await (loginManager as any).deserializeUser(userPayload, doneMock);
