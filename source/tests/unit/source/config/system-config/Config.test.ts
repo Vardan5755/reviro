@@ -6,8 +6,6 @@ import { validateAppConfig } from "@config/system-config/ConfigValidator";
 jest.mock("fs", () => ({
     existsSync: jest.fn((path) =>
     {
-        console.log("fs.existsSync called with path:", path);
-
         return path.includes("app.json");
     }),
     readFileSync: jest.fn((): string => "{\"key\": \"value\"}"),

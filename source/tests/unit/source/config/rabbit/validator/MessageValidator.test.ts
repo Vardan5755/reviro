@@ -1,9 +1,7 @@
-import {
-    MessageValidator
-} from "@modules/notification-management-service/messaging/rabbit/validator/MessageValidator";
+import { MessageValidator } from "@modules/notification-management-service/messaging/rabbit/validator/MessageValidator";
 import { ValidationResult } from "joi";
 
-describe.skip("MessageValidator", (): void =>
+describe("MessageValidator", (): void =>
 {
     const validData = [
         {
@@ -58,96 +56,180 @@ describe.skip("MessageValidator", (): void =>
         expect(result.value).toEqual(validData);
     });
 
-    it("should return error for missing transport_id", (): void =>
+    it("should return error for missing location_id", (): void =>
     {
         const invalidData = {
-            route_id: "67890",
-            lat: 37.7749,
-            lon: -122.4194,
-            timestamp: 1633024800
+            review_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            company_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "good",
+            source: "google",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "98765",
+                email: "johndoe@example.com"
+            },
+            is_paid: false,
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"transport_id" is required/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].location_id" is required/);
     });
 
-    it("should return error for missing route_id", (): void =>
+    it("should return error for missing company_id", (): void =>
     {
         const invalidData = {
-            transport_id: "12345",
-            lat: 37.7749,
-            lon: -122.4194,
-            timestamp: 1633024800
+            review_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            location_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "good",
+            source: "google",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "98765",
+                email: "johndoe@example.com"
+            },
+            is_paid: false,
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"route_id" is required/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].company_id" is required/);
     });
 
-    it("should return error for invalid lat type", (): void =>
+    it("should return error for invalid sentiment value", (): void =>
     {
         const invalidData = {
-            transport_id: "12345",
-            route_id: "67890",
-            lat: "invalid_lat",
-            lon: -122.4194,
-            timestamp: 1633024800
+            review_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            location_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            company_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "excellent",
+            source: "google",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "98765",
+                email: "johndoe@example.com"
+            },
+            is_paid: false,
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"lat" must be a number/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].sentiment" must be one of/);
     });
 
-    it("should return error for invalid lon type", (): void =>
+    it("should return error for invalid source value", (): void =>
     {
         const invalidData = {
-            transport_id: "12345",
-            route_id: "67890",
-            lat: 37.7749,
-            lon: "invalid_lon",
-            timestamp: 1633024800
+            review_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            location_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            company_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "good",
+            source: "invalidsource",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "98765",
+                email: "johndoe@example.com"
+            },
+            is_paid: false,
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"lon" must be a number/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].source" must be one of/);
     });
 
-    it("should return error for missing timestamp", (): void =>
+    it("should return error for missing is_paid", (): void =>
     {
         const invalidData = {
-            transport_id: "12345",
-            route_id: "67890",
-            lat: 37.7749,
-            lon: -122.4194
+            review_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            location_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            company_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "good",
+            source: "google",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+                email: "johndoe@example.com"
+            },
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"timestamp" is required/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].is_paid" is required/);
     });
 
-    it("should return error for invalid timestamp type", (): void =>
+    it("should return error for invalid review_id type", (): void =>
     {
         const invalidData = {
-            transport_id: "12345",
-            route_id: "67890",
-            lat: 37.7749,
-            lon: -122.4194,
-            timestamp: "invalid_timestamp"
+            review_id: 12345,
+            location_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            company_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            reviewer_id: "0fbd3393-5b97-45bc-9d4f-e50c085ff3ef",
+            sentiment: "good",
+            source: "google",
+            author_name: "John Doe",
+            author_url: "https://example.com/johndoe",
+            text: "This is a great service. Highly recommended!",
+            time: 1733030400000,
+            rating: 5,
+            review_hash: "abc123hash",
+            reviewer: {
+                reviewer_id: "98765",
+                email: "johndoe@example.com"
+            },
+            is_paid: false,
+            created_at: 1733030400000,
+            updated_at: 1733030400000
         };
 
-        const result: ValidationResult = MessageValidator.validateUpdateMetrics(invalidData);
+        const result: ValidationResult = MessageValidator.validateUpdateMetrics([invalidData]);
 
         expect(result.error).toBeDefined();
-        expect(result.error?.details[0].message).toMatch(/"timestamp" must be a number/);
+        expect(result.error?.details[0].message).toMatch(/"\[0].review_id" must be a string/);
     });
 });

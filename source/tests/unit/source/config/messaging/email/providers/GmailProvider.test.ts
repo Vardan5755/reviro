@@ -112,10 +112,12 @@ describe("sendEmail", (): void =>
 
         await expect(provider.sendEmail(from, to, subject, body))
             .rejects
-            .toThrowError(new EmailProviderError(
-                EmailProviderError.FAILED_TO_SEND_EMAIL,
-                `Failed to send email with error: ${errorMessage}`
-            ));
+            .toThrow(
+                new EmailProviderError(
+                    EmailProviderError.FAILED_TO_SEND_EMAIL,
+                    `Failed to send email with error: ${errorMessage}`
+                )
+            );
     });
 });
 

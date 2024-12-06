@@ -59,7 +59,8 @@ describe("StripeManager", (): void =>
     {
         expect((): StripeManager => new StripeManager((): void =>
         {
-        })).toThrowError("Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
+        }))
+            .toThrow("Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
     });
 
     it("should connect to Stripe and initialize the client", async (): Promise<void> =>
@@ -89,7 +90,8 @@ describe("StripeManager", (): void =>
     {
         stripeManager = StripeManager.getInstance();
 
-        expect(() => stripeManager.stripeClient).toThrowError(new ServerError(ServerError.INTERNAL, "Stripe instance not initialized."));
+        expect(() => stripeManager.stripeClient)
+            .toThrow(new ServerError(ServerError.INTERNAL, "Stripe instance not initialized."));
     });
 
     it("should gracefully stop the Stripe client", async (): Promise<void> =>

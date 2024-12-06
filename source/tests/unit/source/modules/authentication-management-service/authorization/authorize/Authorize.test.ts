@@ -1,0 +1,183 @@
+import { AuthorizationError } from "@errors/AuthorizationError";
+import {
+    Authorize
+} from "@modules/authentication-management-service/authorization/authorize/Authorize";
+import {
+    IUserProfile
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
+
+describe("Authorize", (): void =>
+{
+    let mockUser: IUserProfile;
+
+    beforeEach((): void =>
+    {
+        mockUser = {
+            id: "123",
+            access_token: "access_token_123",
+            image: "image",
+            login_type: "google",
+            first_name: "John",
+            last_name: "Doe",
+            email: "testuser@example.com",
+            groups: [
+                {
+                    roles: [
+                        {
+                            role_id: "role_1",
+                            name: "admin",
+                            permissions: [{ name: "delete:data" }],
+                            created_at: 1609459200000,
+                            updated_at: 1609459200000
+                        }
+                    ],
+                    group_id: "",
+                    name: "",
+                    created_at: 0,
+                    updated_at: 0
+                }
+            ],
+            roles: [
+                {
+                    role_id: "role_2",
+                    name: "user",
+                    permissions: [
+                        { name: "read:data" },
+                        { name: "write:data" }
+                    ],
+                    created_at: 1609459200000,
+                    updated_at: 1609459200000
+                }
+            ],
+            created_at: 1609459200000,
+            updated_at: 1609459200000
+        };
+    });
+
+    describe("authorize method", (): void =>
+    {
+        it("should return authorized data when user has all needed permissions", (): void =>
+        {
+            const result: IAuthorizedData = Authorize.authorize({
+                needAny: [
+                    "read:data",
+                    "write:data"
+                ],
+                needAll: ["read:data"]
+            }, mockUser);
+
+            expect(result).toEqual({
+                granted_all: [
+                    "read:data",
+                    "write:data"
+                ],
+                verified_user_id: "123",
+                granted_self: [],
+                username: "testuser@example.com"
+            });
+        });
+
+        it("should throw ServerError when user is missing required permissions", (): void =>
+        {
+            const needAll: string[] = [
+                "read:data",
+                "delete:data"
+            ];
+            const needAny: string[] = ["create:customer"];
+
+            expect((): void =>
+            {
+                Authorize.authorize({ needAny, needAll }, mockUser);
+            }).toThrowErrorMatchingInlineSnapshot(
+                "\"Error while checking permissions: Not authorized for this actions [create:customer].\""
+            );
+        });
+
+        it("should throw ServerError if there is an error in getting user permissions", (): void =>
+        {
+            jest.spyOn(Authorize as any, "getUserPermissions").mockImplementationOnce((): never =>
+            {
+                throw new Error("Error fetching user permissions");
+            });
+
+            expect((): void =>
+            {
+                Authorize.authorize({ needAny: [], needAll: [] }, mockUser);
+            }).toThrow("Error while checking permissions: Error fetching user permissions");
+        });
+    });
+
+    describe("checkPermissions method", (): void =>
+    {
+        it("should return authorized data when user has all required permissions", (): void =>
+        {
+            const grantedPermissions: string[] = [
+                "read:data",
+                "write:data"
+            ];
+            const needAll: string[] = ["read:data"];
+            const needAny: string[] = ["write:data"];
+
+            const result: IAuthorizedData = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+
+            expect(result).toEqual({
+                granted_all: ["write:data"],
+                granted_self: [],
+                username: "testuser@example.com",
+                verified_user_id: "123"
+            });
+        });
+
+        it("should throw AuthorizationError if user is missing required 'all' permissions", (): void =>
+        {
+            const grantedPermissions: string[] = ["read:data"];
+            const needAll: string[] = [
+                "read:data",
+                "write:data"
+            ];
+            const needAny: string[] = ["write:data"];
+
+            expect((): void =>
+            {
+                Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            }).toThrow(expect.any(AuthorizationError));
+        });
+
+        it("should throw AuthorizationError if no permissions are granted", (): void =>
+        {
+            const grantedPermissions: string[] = [];
+            const needAll: string[] = ["read:data"];
+            const needAny: string[] = ["write:data"];
+
+            expect((): void =>
+            {
+                Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            }).toThrow(expect.any(AuthorizationError));
+        });
+    });
+
+    describe("getUserPermissions method", (): void =>
+    {
+        it("should return the correct set of unique permissions from roles and groups", (): void =>
+        {
+            const result: string[] = Authorize["getUserPermissions"](mockUser);
+
+            expect(result).toEqual(expect.arrayContaining([
+                "read:data",
+                "write:data",
+                "delete:data"
+            ]));
+            expect(result.length).toBe(3);
+        });
+
+        it("should return an empty array if the user has no roles or groups", (): void =>
+        {
+            mockUser.roles = [];
+            mockUser.groups = [];
+
+            const result: string[] = Authorize["getUserPermissions"](mockUser);
+            expect(result).toEqual([]);
+        });
+    });
+});

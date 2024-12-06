@@ -76,7 +76,8 @@ describe("RedisManager", (): void =>
         {
             expect((): RedisManager => new RedisManager((): void =>
             {
-            })).toThrowError(InstantiationError);
+            }))
+                .toThrow(InstantiationError);
         });
 
         it("should return the same instance on subsequent calls to getInstance", (): void =>

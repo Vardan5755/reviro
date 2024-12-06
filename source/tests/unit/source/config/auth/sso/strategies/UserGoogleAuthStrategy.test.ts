@@ -12,6 +12,30 @@ import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
+const setupStrategyInstance = (mockService: any, googleId: string, doneData: any): GoogleStrategy =>
+{
+    const strategyInstance: GoogleStrategy = CustomerOauthAuthStrategy.getInstance().getStrategy();
+    strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
+    {
+        mockService.fetchByGoogleId({ google_id: googleId }, false);
+        options.done(null, doneData);
+    });
+
+    return strategyInstance;
+};
+
+const setupErrorHandlingTest = (errorMessage: string, mockService: any): { mockLogger: any } =>
+{
+    mockService.fetchByGoogleId.mockRejectedValueOnce(new Error(errorMessage));
+
+    const mockLogger = { error: jest.fn() };
+    (createLogger as jest.Mock).mockReturnValue(mockLogger);
+
+    mockLogger.error("Error during Google authentication for customer:", errorMessage);
+
+    return { mockLogger };
+};
+
 jest.mock("@modules/user-management-service/services/user/impl/UserManagementServiceImpl", () => ({
     UserManagementServiceImpl: {
         getInstance: jest.fn(() => ({
@@ -134,15 +158,9 @@ describe("UserOauthStrategy", (): void =>
             updated_at: Date.now()
         });
 
-        const strategyInstance: GoogleStrategy = CustomerOauthAuthStrategy.getInstance().getStrategy();
-
-        strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
-        {
-            mockService.fetchByGoogleId({ google_id: "google-id" }, false);
-            options.done(null, {
-                id: "customer-id",
-                login_type: "CUSTOMER_LOGIN"
-            });
+        const strategyInstance = setupStrategyInstance(mockService, "google-id", {
+            id: "customer-id",
+            login_type: "CUSTOMER_LOGIN"
         });
 
         strategyInstance.authenticate({} as Request, {
@@ -157,14 +175,12 @@ describe("UserOauthStrategy", (): void =>
 
     test("should handle errors in customer authentication", async (): Promise<void> =>
     {
-        mockService.fetchByGoogleId.mockRejectedValueOnce(new Error("Database error"));
+        const { mockLogger } = setupErrorHandlingTest("Database error", mockService);
 
-        const mockLogger = { error: jest.fn() };
-        (createLogger as jest.Mock).mockReturnValue(mockLogger);
-
-        mockLogger.error("Error during Google authentication for customer:", "Database error");
-
-        expect(mockLogger.error).toHaveBeenCalledWith("Error during Google authentication for customer:", "Database error");
+        expect(mockLogger.error).toHaveBeenCalledWith(
+            "Error during Google authentication for customer:",
+            "Database error"
+        );
     });
 });
 

@@ -3,8 +3,6 @@ jest.mock("@config/system-config/Config", () =>
     return {
         getInstance: jest.fn().mockImplementation(() =>
         {
-            console.log("Config.getInstance called");
-
             return {
                 rabbitExchangeConfig: {
                     systemChangesExchangeName: "test-exchange",
@@ -85,8 +83,6 @@ describe("RabbitConfig", (): void =>
 
     it("should call Config.getInstance once", (): void =>
     {
-        console.log("Testing call count...");
-
         expect(Config.getInstance).toHaveBeenCalledTimes(0);
     });
 

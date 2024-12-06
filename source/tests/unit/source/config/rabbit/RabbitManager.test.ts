@@ -158,7 +158,6 @@ describe("RabbitManager", (): void =>
 
             if (connectHandler)
             {
-                console.log("Triggering connect handler...");
                 await connectHandler();
             }
 
