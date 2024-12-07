@@ -619,7 +619,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
                     placeRating = response.data.result.rating;
                 }
 
-                const newReviews: PlaceReview[] = response.data.result.reviews.filter((review: PlaceReview): boolean =>
+                const newReviews: PlaceReview[] = response.data?.result?.reviews?.filter((review: PlaceReview): boolean =>
                 {
                     const identifier: string = this.generateReviewHash(review);
 
