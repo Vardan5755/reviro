@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 60s
+  external_labels:
+    origin_prometheus: prometheus01
+remote_write:
+  - url: https://prometheus-prod-36-prod-us-west-0.grafana.net/api/prom/push
+    basic_auth:
+      username: 1947356
+      password: glc_eyJvIjoiMTI5NDk1NCIsIm4iOiJzdGFjay0xMTE1MTUzLWFsbG95LXJldmlybyIsImsiOiI0MmQ2NEtMN2Fkd2EwUlIyUjhLNHg3U3kiLCJtIjp7InIiOiJwcm9kLXVzLXdlc3QtMCJ9fQ==
+scrape_configs:
+  - job_name: node
+    static_configs:
+      - targets: [ "localhost:9090" ]

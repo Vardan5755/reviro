@@ -185,7 +185,7 @@ export class InitAuthManager extends ServiceManager
         try
         {
             const superAdmin: User = await User.create({
-                password: (await PasswordManager.generateOTP()).hashedOTP,
+                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
                 first_name: "Super",
                 last_name: "Admin",
                 email: "superadmin@gmail.com"

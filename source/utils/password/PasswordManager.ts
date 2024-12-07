@@ -13,7 +13,7 @@ export class PasswordManager
      *
      * @returns The hashed password
      */
-    public static async generateOTP(otp: string = "12345678"): Promise<PasswordPayload>
+    public static async generateOTP(otp: string): Promise<PasswordPayload>
     {
         try
         {

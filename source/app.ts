@@ -1,7 +1,12 @@
+import { Constants } from "@common/io/Constants";
+import { CustomServer } from "@common/io/IServer";
 import {
     error404Handler,
     errorPageHandler
 } from "@common/middleware/CommonMiddleware";
+import {
+    setupPrometheusMonitoring
+} from "@common/middleware/PrometheusMiddleware";
 import { ApiRouter } from "@common/routes/ApiRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { ServiceManager } from "@config/ServiceManager";
@@ -11,7 +16,7 @@ import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import cors, { CorsOptions } from "cors";
 import dotenv from "dotenv";
-import express, { Application } from "express";
+import express, { Express } from "express";
 import session from "express-session";
 import fs from "fs";
 import * as http from "node:http";
@@ -37,7 +42,7 @@ export class App
      * The Express application instance.
      * @private
      */
-    private readonly app: Application;
+    private readonly app: Express;
 
     /**
      * The HTTPS server instance.
@@ -95,8 +100,8 @@ export class App
                 logger.info(`Server is running on port ${port}`);
             });
 
-            process.on("SIGINT", this.shutdown.bind(this));
-            process.on("SIGTERM", this.shutdown.bind(this));
+            process.on(Constants.SIGINT, this.shutdown.bind(this));
+            process.on(Constants.SIGTERM, this.shutdown.bind(this));
         }
         catch (error)
         {
@@ -108,14 +113,14 @@ export class App
     /**
      * Creates an HTTP or HTTPS server based on the environment.
      *
-     * @returns {http.Server | https.Server} The server instance created.
+     * @returns {CustomServer} The server instance created.
      */
-    private createServer(): http.Server | https.Server
+    private createServer(): CustomServer
     {
-        const env: string = process.env.NODE_ENV || "development";
+        const env: string = process.env.NODE_ENV || Constants.DEVELOPMENT;
         const path: string = this.paths[env];
 
-        if (env === "production")
+        if (env === Constants.PRODUCTION)
         {
             const options: https.ServerOptions = {
                 key: fs.readFileSync(`${path}/private-key.pem`),
@@ -165,6 +170,8 @@ export class App
     {
         const apiRouter: ApiRouter = new ApiRouter();
         this.app.use("/api/v1", apiRouter.getRouter());
+
+        setupPrometheusMonitoring(this.app);
 
         this.app.use(error404Handler);
         this.app.use(errorPageHandler);

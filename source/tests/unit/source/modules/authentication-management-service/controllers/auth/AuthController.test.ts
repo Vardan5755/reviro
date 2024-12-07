@@ -1,4 +1,6 @@
-import { AuthController } from "@modules/authentication-management-service/controllers/auth/AuthController";
+import {
+    AuthController
+} from "@modules/authentication-management-service/controllers/auth/AuthController";
 
 describe("AuthController Interface", (): void =>
 {
@@ -9,7 +11,8 @@ describe("AuthController Interface", (): void =>
         authController = {
             fetchProfileHandler: jest.fn(),
             afterLoginHandler: jest.fn(),
-            refreshJwtTokenHandler: jest.fn()
+            refreshJwtTokenHandler: jest.fn(),
+            createHandler: jest.fn()
         };
     });
 

@@ -8,9 +8,6 @@ import {
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    AuthConstants
-} from "@modules/authentication-management-service/controllers/io/AuthConstants";
 import SendgridClient from "@sendgrid/mail";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
@@ -79,15 +76,13 @@ export class SendGridProvider implements IEmailProvider
 
         try
         {
-            const token: string = data.access_token.split(AuthConstants.EMPTY_SPACE)[1];
-
             await SendgridClient.send({
                 from,
                 to,
                 subject,
                 templateId: SendGridTemplates[data.action].templateId,
                 dynamicTemplateData: {
-                    url: `${process.env.APP_HOST}/create-password?access_token=${token}`
+                    url: `${process.env.APP_HOST}/create-password?access_token=${data.access_token}`
                 }
             });
         }

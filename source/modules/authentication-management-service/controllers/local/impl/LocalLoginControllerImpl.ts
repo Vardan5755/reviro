@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { IAuthUserPayload } from "@config/auth/io/IAuth";
 import { CustomError } from "@errors/CustomError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -106,7 +107,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
-                expiresIn: "1d"
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
 
             const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);

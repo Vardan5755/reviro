@@ -2,7 +2,13 @@ import { GuidVersions } from "joi";
 
 export class Constants
 {
+    public static readonly PRODUCTION: string = "production";
+    public static readonly STAGING: string = "staging";
+    public static readonly SIGINT: string = "SIGINT";
+    public static readonly SIGTERM: string = "SIGTERM";
+    public static readonly DEVELOPMENT: string = "development";
     public static readonly UUIDV4: GuidVersions | GuidVersions[] = "uuidv4";
     public static readonly MAX_STRING_LENGTH: number = 255;
     public static readonly SEPARATOR: boolean | "-" | ":" = "-";
+    public static readonly DEFAULT_JWT_EXPIRATION: string = "1d";
 }

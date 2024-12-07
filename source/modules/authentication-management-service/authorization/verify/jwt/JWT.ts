@@ -45,16 +45,35 @@ const logger: pino.Logger = createLogger(module);
 export class JWT
 {
     /**
-     * Services for different login types
-     *
-     * @private
+     * Lazy services for different login types
      */
-    private static readonly services: Record<LoginTypes, IServiceConfig> = {
-        [LoginTypes.USER_LOGIN]: { instance: UserManagementServiceImpl.getInstance() },
-        [LoginTypes.CUSTOMER_LOGIN]: { instance: CustomerManagementServiceImpl.getInstance() },
-        [LoginTypes.REVIEWER_LOGIN]: { instance: ReviewerManagementServiceImpl.getInstance() }
+    private static readonly services: Record<LoginTypes, () => IServiceConfig> = {
+        [LoginTypes.USER_LOGIN]: (): IServiceConfig => ({ instance: UserManagementServiceImpl.getInstance() }),
+        [LoginTypes.CUSTOMER_LOGIN]: (): IServiceConfig => ({ instance: CustomerManagementServiceImpl.getInstance() }),
+        [LoginTypes.REVIEWER_LOGIN]: (): IServiceConfig => ({ instance: ReviewerManagementServiceImpl.getInstance() })
     };
 
+    /**
+     * Proxy to lazily instantiate and cache the services
+     */
+    public static readonly lazyServices: Record<LoginTypes, IServiceConfig> = new Proxy<Record<LoginTypes, IServiceConfig>>({} as Record<LoginTypes, IServiceConfig>, {
+        get: (target: Record<LoginTypes, IServiceConfig>, prop: LoginTypes) =>
+        {
+            if (!(prop in target))
+            {
+                const serviceFactory: () => IServiceConfig = JWT.services[prop];
+
+                if (!serviceFactory)
+                {
+                    throw new Error(`Service not found for login type: ${prop}`);
+                }
+
+                target[prop] = serviceFactory();
+            }
+
+            return target[prop];
+        }
+    });
     /**
      * Middleware to authenticate JWT token
      *
@@ -67,7 +86,7 @@ export class JWT
         {
             const payload: JwtPayload = this.verify(token, ignoreExpire);
 
-            const user: LoggedInUser = await this.services[payload.login_type].instance.fetchById({ id: payload.sub }, {
+            const user: LoggedInUser = await this.lazyServices[payload.login_type].instance.fetchById({ id: payload.sub }, {
                 include: [
                     {
                         model: Role,
@@ -160,7 +179,7 @@ export class JWT
     {
         try
         {
-            return jwt.sign({ ...payload }, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
+            return jwt.sign(payload, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
         }
         catch (error)
         {

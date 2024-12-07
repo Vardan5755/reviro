@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { IAuthUserPayload } from "@config/auth/io/IAuth";
 import { CustomError } from "@errors/CustomError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -114,7 +115,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
-                expiresIn: "1d"
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });

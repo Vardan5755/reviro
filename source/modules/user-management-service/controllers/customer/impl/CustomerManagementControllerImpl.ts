@@ -101,7 +101,7 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
 
         try
         {
-            customer = await this.service.onboard(req.body, req.service_data);
+            customer = await this.service.onboard(req.body);
         }
         catch (error)
         {

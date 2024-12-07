@@ -1,3 +1,5 @@
+import { Constants } from "@common/io/Constants";
+import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
@@ -7,8 +9,8 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
-    IServiceData
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+    JWT
+} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
 import {
     CompanyManagementServiceImpl
 } from "@modules/company-management-service/services/company/impl/CompanyManagementServiceImpl";
@@ -129,12 +131,11 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * Onboard a new customer.
      *
      * @param body - The request body containing customer data.
-     * @param service_data - The service data of request.
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async onboard(body: {}, service_data?: IServiceData): Promise<ICustomer>
+    public async onboard(body: {}): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
@@ -161,6 +162,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 phone_number: customerOnboarding.customer.phone_number,
                 onboarding_status: OnboardingStatuses.CREATED,
                 is_active: false,
+                must_change_password: true,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
                 source_of_client: customerOnboarding.customer.source_of_client,
@@ -185,16 +187,21 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
                 throw err;
             });
 
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        });
+
         await RabbitManager.getInstance().publish({
             from: "mail@reviro.co",
-            to: customerOnboarding.customer.email,
+            to: "levon.safaryan@reviro.co",
             subject: "New Customer Onboarded",
             data: {
                 action: Actions.ONBOARD_CUSTOMER,
-                access_token: service_data.verified_user.access_token,
                 customer_id: customer.customer_id,
                 first_name: customer.first_name,
-                last_name: customer.last_name
+                last_name: customer.last_name,
+                access_token: access_token
             }
         });
 

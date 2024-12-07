@@ -1,6 +1,7 @@
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ValidationError } from "@errors/ValidationError";
 import {
     IUserProfile,
     IVerifiedRequest
@@ -14,10 +15,22 @@ import {
 import {
     AuthConstants
 } from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import {
+    PasswordValidator
+} from "@modules/authentication-management-service/controllers/validator/PasswordValidator";
+import {
+    CustomerManagementServiceImpl
+} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
+import {
+    OnboardingStatuses
+} from "@modules/user-management-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
+import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { PasswordManager } from "@utils/password/PasswordManager";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Response } from "express";
+import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 
@@ -129,6 +142,36 @@ export class AuthControllerImpl implements AuthController
 
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         }
+    };
+
+    public createHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        const validation: ValidationResult = PasswordValidator.validateCreatePasswordRequestBody(req.body);
+
+        if (validation.error)
+        {
+            next(new ValidationError(ValidationError.INPUT, validation.error.message));
+        }
+
+        try
+        {
+            const hashedPassword: PasswordPayload = await PasswordManager.generateOTP(validation.value.password);
+
+            await CustomerManagementServiceImpl.getInstance().update({
+                id: req.service_data.verified_user.id,
+                onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
+                password: hashedPassword.hashedOTP
+            });
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create password with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, req.service_data.verified_user, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
