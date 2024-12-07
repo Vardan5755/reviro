@@ -1,9 +1,14 @@
 import { SendEmailCommand, SESClient } from "@aws-sdk/client-ses";
 import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
+import {
+    AwsSeSDataValidator
+} from "@config/messaging/email/validator/AwsSeSDataValidator";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ValidationError } from "@errors/ValidationError";
 
 import dotenv from "dotenv";
+import { ValidationResult } from "joi";
 
 dotenv.config();
 
@@ -56,13 +61,19 @@ export class AwsSesProvider implements IEmailProvider
     /**
      * Sends an email using AWS SES.
      *
-     * @param from Email sender.
-     * @param to Email recipient.
-     * @param subject Email subject.
      * @param body Email body.
      */
-    public async sendEmail(from: string, to: string, subject: string, body: string): Promise<void>
+    public async sendEmail(body: {}): Promise<void>
     {
+        const validation: ValidationResult = AwsSeSDataValidator.validateSendOnboardingEmailBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const { from, to, subject, data } = validation.value;
+
         try
         {
             await this.ses.send(new SendEmailCommand({
@@ -70,7 +81,7 @@ export class AwsSesProvider implements IEmailProvider
                 Destination: { ToAddresses: [to] },
                 Message: {
                     Subject: { Data: subject },
-                    Body: { Html: { Data: body } }
+                    Body: { Html: { Data: data } }
                 }
             }));
         }

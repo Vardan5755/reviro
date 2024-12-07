@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-management-service/services/metrics/validator/CompanyMetricsDataValidator";
@@ -7,9 +8,6 @@ import {
 import {
     BillingDataValidator
 } from "@modules/payment-management-service/services/billing/validator/BillingDataValidator";
-import {
-    SubscriptionDataValidator
-} from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -26,17 +24,15 @@ export class CompanyDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
-        }).required(),
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         name: joi.string().max(255).required(),
         image: joi.binary().allow(null).allow(""),
         website: joi.string().uri().allow(null).allow(""),
-        nature_of_business: joi.string().max(255).allow(null).allow(""),
-        size: joi.string().max(255).allow(null).allow(""),
-        billing: BillingDataValidator.createBillingRequestBodySchema.allow(null),
-        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
-        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        billing: BillingDataValidator.createBillingRequestBodySchema.required()
     });
 
     /**
@@ -45,29 +41,22 @@ export class CompanyDataValidator
      * @private
      */
     public static companyOnboardingSchema: ObjectSchema = joi.object().keys({
-        name: joi.string().max(255).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.binary().allow(null).allow(""),
         website: joi.string().uri().allow(null).allow(""),
-        nature_of_business: joi.string().max(255).allow(null).allow(""),
-        size: joi.string().max(255).allow(null).allow(""),
-        billing: joi.object().keys({
-            street: joi.string().max(255).required(),
-            city: joi.string().max(255).required(),
-            country: joi.string().max(255).required(),
-            postcode: joi.string().max(255).required(),
-            vat_number: joi.string().max(255).allow(null).allow("")
-        }).required(),
-        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
-        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        billing: BillingDataValidator.onboardBillingSchema.required(),
+        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required()
     });
 
     /**
      * Schema for validating the request body of deleting a company by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -75,9 +64,9 @@ export class CompanyDataValidator
      * Schema for validating the request body of get  company by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -85,15 +74,15 @@ export class CompanyDataValidator
      * Schema for validating the request body of updating a company.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         image: joi.binary().allow(null).allow(""),
-        name: joi.string().max(255),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH),
         website: joi.string().uri(),
-        nature_of_business: joi.string().max(255),
-        size: joi.string().max(255)
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
@@ -101,20 +90,20 @@ export class CompanyDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         image: joi.binary().allow(null).allow(""),
-        stripe_id: joi.string().max(255).allow(null).allow(""),
+        stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
-        name: joi.string().max(255).required(),
-        website: joi.string().max(255).allow(null).allow(""),
-        nature_of_business: joi.string().max(255),
-        size: joi.string().max(255).allow(null).allow(""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         billing: BillingDataValidator.outputSchema.allow(null),
         company_metrics: CompanyMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
@@ -126,20 +115,20 @@ export class CompanyDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         image: joi.binary().allow(null).allow(""),
         stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
-        name: joi.string().max(255).allow(null).allow(""),
-        website: joi.string().max(255).allow(null).allow(""),
-        nature_of_business: joi.string().max(255).allow(null).allow(""),
-        size: joi.string().max(255).allow(null).allow(""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         billing: BillingDataValidator.outputSchema.allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)

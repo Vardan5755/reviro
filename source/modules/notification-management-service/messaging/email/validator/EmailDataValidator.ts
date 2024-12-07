@@ -15,7 +15,7 @@ export class EmailDataValidator
         from: joi.string().email().required(),
         to: joi.string().email().required(),
         subject: joi.string().required(),
-        body: joi.object().required()
+        data: joi.object().required()
     });
 
     /**

@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     LocationDataValidator
 } from "@modules/location-management-service/services/location/validator/LocationDataValidator";
@@ -19,15 +20,15 @@ export class ReviewerDataValidator
      * Schema for validating the request body of creating a reviewer.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255).required(),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).required(),
-        last_name: joi.string().max(255).required(),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255)
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
@@ -41,34 +42,37 @@ export class ReviewerDataValidator
      * Schema for validating the request body of deleting a reviewer by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required()
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
      * Schema for validating the request body of get  reviewer by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required()
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
      * Schema for validating the request body of updating a reviewer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required(),
-        google_id: joi.string().max(255),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
-        first_name: joi.string().max(255),
-        last_name: joi.string().max(255),
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email(),
-        profile_picture: joi.string().max(255)
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
      * Schema for validating the request body of getting a reviewer by Google ID.
      */
     private static getReviewerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255).required()
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -76,18 +80,18 @@ export class ReviewerDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(255).required(),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).required(),
-        last_name: joi.string().max(255).required(),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255).required(),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(
@@ -130,22 +134,22 @@ export class ReviewerDataValidator
      */
     public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        google_id: joi.string().max(255).allow(null).allow(""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).allow(null).allow(""),
-        last_name: joi.string().max(255).allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
-        profile_picture: joi.string().max(255).allow(null).allow(""),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
-        roles: joi.array().items(joi.string().max(255)).allow(null),
-        groups: joi.array().items(joi.string().max(255)).allow(null),
+        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
+        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });

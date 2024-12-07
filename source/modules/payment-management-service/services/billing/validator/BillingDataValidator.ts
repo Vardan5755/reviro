@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -14,12 +15,12 @@ export class BillingDataValidator
      */
     public static createBillingRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
         street: joi.string().required(),
         city: joi.string().required(),
@@ -29,11 +30,24 @@ export class BillingDataValidator
     });
 
     /**
+     * Schema for validating the request body of onboarding billing.
+     */
+    public static onboardBillingSchema: ObjectSchema = joi.object().keys({
+        street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        city: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        country: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+    }).required();
+
+    /**
      * Schema for validating the request body of update billing.
      */
     private static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
-        customer_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         street: joi.string(),
         city: joi.string(),
         country: joi.string(),
@@ -46,8 +60,8 @@ export class BillingDataValidator
      */
     private static getBillingByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -55,7 +69,10 @@ export class BillingDataValidator
      * Schema for validating the request body of get  billing by id.
      */
     private static billingByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
@@ -63,16 +80,16 @@ export class BillingDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         billing_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         street: joi.string().required(),
         city: joi.string().required(),
@@ -88,16 +105,16 @@ export class BillingDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         billing_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         street: joi.string().allow("").allow(null),
         city: joi.string().allow("").allow(null),

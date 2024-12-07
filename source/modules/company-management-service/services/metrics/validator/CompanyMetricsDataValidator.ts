@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -13,8 +14,8 @@ export class CompanyMetricsDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -31,8 +32,8 @@ export class CompanyMetricsDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -56,8 +57,8 @@ export class CompanyMetricsDataValidator
      */
     public static outputCustomerMetricsSchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -81,8 +82,8 @@ export class CompanyMetricsDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -97,9 +98,9 @@ export class CompanyMetricsDataValidator
      * Schema for validating the request body of get company metrics by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        company_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -108,9 +109,9 @@ export class CompanyMetricsDataValidator
      * @private
      */
     private static fetchCompanyMetricsWithFilterSchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         days: joi.number().allow(null)
     });
@@ -120,9 +121,9 @@ export class CompanyMetricsDataValidator
      * @private
      */
     private static fetchByCustomerIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         days: joi.number().allow(null)
     });

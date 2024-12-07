@@ -1,5 +1,8 @@
 import { Service } from "@common/service/Service";
 import {
+    IServiceData
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
@@ -19,5 +22,5 @@ export interface CustomerManagementService extends Service
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
-    onboard(params: {}): Promise<ICustomer>;
+    onboard(params: {}, service_data?: IServiceData): Promise<ICustomer>;
 }

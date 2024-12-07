@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/LoginTypes";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
@@ -13,7 +14,7 @@ export class LoginDataValidator
      */
     private static basicLoginRequestBodySchema: ObjectSchema = joi.object().keys({
         email: joi.string().email().required(),
-        password: joi.string().max(255).required()
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**

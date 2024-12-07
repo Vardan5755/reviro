@@ -7,9 +7,7 @@ import { FindOptions } from "sequelize";
 
 export interface LocationManagementService extends Service
 {
-    create(body: {}, options?: FindOptions): Promise<ILocation>;
-
-    bulkCreate(body: {}[], options?: FindOptions): Promise<ILocation[]>;
+    create(body: {}, options?: FindOptions): Promise<ILocation[]>;
 
     update(body: {}): Promise<ILocation>;
 

@@ -84,13 +84,11 @@ export class EmailService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { from, to, subject, data } = validation.value;
-
         for (const provider of this.providers)
         {
             try
             {
-                await provider.sendEmail(from, to, subject, data);
+                await provider.sendEmail(validation.value);
                 logger.info(`Email sent successfully via ${provider.constructor.name}`);
 
                 return;

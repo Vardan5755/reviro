@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     CompanyDataValidator
 } from "@modules/company-management-service/services/company/validator/CompanyDataValidator";
@@ -21,18 +22,18 @@ export class CustomerDataValidator
      * @private
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        first_name: joi.string().max(255).required(),
-        last_name: joi.string().max(255).required(),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.binary().allow(null).allow(""),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         email: joi.string().email().required(),
-        gender: joi.string().max(255).required(),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
-        source_of_client: joi.string().max(255).required(),
-        responsible_sales_agent: joi.string().max(255).required(),
-        business_goals: joi.array().items(joi.string().max(255).required()),
-        lead_id: joi.string().max(255).required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         is_active: joi.boolean().allow(null)
     });
 
@@ -42,17 +43,17 @@ export class CustomerDataValidator
      * @private
      */
     private static customerOnboardingSchema: ObjectSchema = joi.object().keys({
-        gender: joi.string().max(255).required(),
-        first_name: joi.string().max(255).required(),
-        last_name: joi.string().max(255).required(),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.binary().allow(null).allow(""),
         phone_number: joi.string().required(),
         landline_number: joi.string().required(),
         email: joi.string().email().required(),
-        source_of_client: joi.string().max(255).required(),
-        responsible_sales_agent: joi.string().max(255).required(),
-        business_goals: joi.array().items(joi.string().max(255).required()),
-        lead_id: joi.string().max(255).required()
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -74,9 +75,9 @@ export class CustomerDataValidator
      * Schema for validating the request body of deleting a customer by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -84,9 +85,9 @@ export class CustomerDataValidator
      * Schema for validating the request body of get  customer by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -94,30 +95,33 @@ export class CustomerDataValidator
      * Schema for validating the request body of getting a customer by Google ID.
      */
     private static getCustomerByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255).required()
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
      * Schema for validating the request body of updating a customer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        gender: joi.string().max(255),
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string(),
         email: joi.string().email(),
-        source_of_client: joi.string().max(255),
-        responsible_sales_agent: joi.string().max(255),
-        business_goals: joi.array().items(joi.string().max(255)),
-        lead_id: joi.string().max(255),
-        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
-        google_id: joi.string().max(255),
-        first_name: joi.string().max(255),
-        last_name: joi.string().max(255),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         phone_number: joi.string(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         image: joi.binary(),
-        password: joi.string().max(255),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_active: joi.boolean(),
-        profile_picture: joi.string().max(255)
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
@@ -125,26 +129,29 @@ export class CustomerDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        id: joi.string().max(255).uuid({ version: "uuidv4", separator: "-" }),
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         is_active: joi.boolean(),
-        profile_picture: joi.string().max(255).allow(null).allow(""),
-        google_id: joi.string().max(255).allow(null).allow(""),
-        first_name: joi.string().max(255).required(),
-        last_name: joi.string().max(255).required(),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.binary().allow(null).allow(""),
-        password: joi.string().max(255).allow(null).allow(""),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         email: joi.string().email().required(),
-        gender: joi.string().max(255).required(),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
-        source_of_client: joi.string().max(255).required(),
-        responsible_sales_agent: joi.string().max(255).required(),
-        business_goals: joi.array().items(joi.string().max(255).required()),
-        lead_id: joi.string().max(255).required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         roles: joi.array().items(
             joi.object({
                 role_id: joi.string(),
@@ -184,25 +191,25 @@ export class CustomerDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         is_active: joi.boolean(),
-        profile_picture: joi.string().max(255).allow(null).allow(""),
-        google_id: joi.string().max(255),
-        first_name: joi.string().max(255).allow(null).allow(""),
-        last_name: joi.string().max(255).allow(null).allow(""),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         image: joi.binary().allow(null).allow(""),
         must_change_password: joi.boolean().allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
-        gender: joi.string().max(255).allow(null).allow(""),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         landline_number: joi.string().allow(null),
-        source_of_client: joi.string().max(255).allow(null).allow(""),
-        responsible_sales_agent: joi.string().max(255).allow(null).allow(""),
-        business_goals: joi.string().max(255).allow(null).allow(""),
-        lead_id: joi.string().max(255).allow(null).allow(""),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        business_goals: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         status: joi.boolean().allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)

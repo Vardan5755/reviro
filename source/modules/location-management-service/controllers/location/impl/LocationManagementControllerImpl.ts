@@ -79,11 +79,11 @@ export class LocationManagementControllerImpl implements LocationManagementContr
      */
     public createHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let location: ILocation;
+        let locations: ILocation[];
 
         try
         {
-            location = await this.service.create(req.body);
+            locations = await this.service.create(req.body);
         }
         catch (error)
         {
@@ -93,7 +93,7 @@ export class LocationManagementControllerImpl implements LocationManagementContr
             return;
         }
 
-        this.handleSuccessResponse(res, location, false, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, locations, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

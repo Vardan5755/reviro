@@ -21,6 +21,10 @@ module.exports = {
                 onUpdate: "CASCADE",
                 onDelete: "CASCADE"
             },
+            customer_id: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             place_id: {
                 type: Sequelize.STRING,
                 allowNull: false

@@ -3,5 +3,5 @@
  */
 export interface IEmailProvider
 {
-    sendEmail(from: string, to: string, subject: string, body: {}): Promise<void>;
+    sendEmail(body: {}): Promise<void>;
 }

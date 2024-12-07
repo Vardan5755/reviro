@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -16,7 +17,7 @@ export class PaginationValidator
         fromCache: joi.boolean().allow(null).default(false),
         filters: joi.string().allow(""),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),
-        search_value: joi.string().max(255)
+        search_value: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**

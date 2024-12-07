@@ -20,7 +20,7 @@ start:
 	echo "Starting main services..."
 	docker compose -f $(MAIN_COMPOSE_FILE) up -d
 
-db:
+db: down
 	docker compose -f $(DB_COMPOSE_FILE) up -d
 	make run-migrations
 	make run-seeders

@@ -2,6 +2,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
+import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -65,43 +66,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async create(body: {}, options: FindOptions = {}): Promise<ILocation>
-    {
-        const validation: ValidationResult = LocationDataValidator.validateCreateRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        let location: Location;
-
-        try
-        {
-            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
-            location = await Location.create({
-                ...validation.value,
-                image: validation.value.image
-            }, options);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${JSON.stringify(error.errors) || error.message}`);
-        }
-
-        return <ILocation> this.validateOutput(location.dataValues);
-    };
-
-    /**
-     * Creates multiple locations.
-     *
-     * @param body - The request body containing location data.
-     * @param options - The options for the query.
-     * @returns The created locations.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if location creation fails.
-     */
-    public async bulkCreate(body: {}[], options: FindOptions = {}): Promise<ILocation[]>
+    public async create(body: {}[], options: FindOptions = {}): Promise<ILocation[]>
     {
         const validation: ValidationResult = LocationDataValidator.validateBulkCreateRequestBody(body);
 
@@ -114,27 +79,31 @@ export class LocationManagementServiceImpl implements LocationManagementService
 
         try
         {
-            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+            if (!options.include || !Object.keys(options.include).length)
+            {
+                options.include = [
+                    { model: Subscription, as: "subscription" },
+                    { model: Shipping, as: "shipping" }
+                ];
+            }
 
-            locations = await Location.bulkCreate({
-                ...validation.value
-                // image: compressedImage
-            }, options);
+            // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
+            locations = await Location.bulkCreate(validation.value, options);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
         const plainLocations: ILocation[] = [];
 
         for (const location of locations)
         {
-            plainLocations.push(location.get({ plain: true }));
+            plainLocations.push(location.toJSON<ILocation>());
         }
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
-    }
+    };
 
     /**
      * Updates a location.

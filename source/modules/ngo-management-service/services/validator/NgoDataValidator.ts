@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -14,16 +15,16 @@ export class NgoDataValidator
      */
     private static createNgoRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -31,9 +32,9 @@ export class NgoDataValidator
      * Schema for validating the request body of deleting a ngo by id.
      */
     private static deleteNgoRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -41,9 +42,9 @@ export class NgoDataValidator
      * Schema for validating the request body of get  ngo by id.
      */
     private static getNgoByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -51,21 +52,21 @@ export class NgoDataValidator
      * Schema for validating the request body of updating a ngo.
      */
     private static updateNgoRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        location_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        location_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
-        company_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        company_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
-        reviewer_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        reviewer_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         })
     });
 
@@ -74,20 +75,20 @@ export class NgoDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         ngo_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -98,17 +99,17 @@ export class NgoDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         ngo_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        reviewer_id: joi.string().max(255).allow(null).allow(""),
+        reviewer_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")

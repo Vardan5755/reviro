@@ -82,11 +82,18 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
 
         try
         {
+            if (!options.include || !Object.keys(options.include).length)
+            {
+                options.include = [{ model: Billing, as: "billing" }];
+            }
+
             // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
-            company = await Company.create({
-                ...validation.value
-                // image: compressedImage
-            }, options);
+            {
+                company = await Company.create({
+                    ...validation.value
+                    // image: compressedImage
+                }, { ...options });
+            }
         }
         catch (error)
         {

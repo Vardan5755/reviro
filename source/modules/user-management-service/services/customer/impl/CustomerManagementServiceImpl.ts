@@ -7,6 +7,9 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
+    IServiceData
+} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+import {
     CompanyManagementServiceImpl
 } from "@modules/company-management-service/services/company/impl/CompanyManagementServiceImpl";
 import {
@@ -21,12 +24,6 @@ import {
 import {
     Actions
 } from "@modules/notification-management-service/messaging/rabbit/io/Actions";
-import {
-    ShippingManagementServiceImpl
-} from "@modules/payment-management-service/services/shipping/impl/ShippingManagementServiceImpl";
-import {
-    SubscriptionManagementServiceImpl
-} from "@modules/payment-management-service/services/subscription/impl/SubscriptionManagementServiceImpl";
 import {
     CustomerManagementService
 } from "@modules/user-management-service/services/customer/CustomerManagementService";
@@ -132,11 +129,12 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
      * Onboard a new customer.
      *
      * @param body - The request body containing customer data.
+     * @param service_data - The service data of request.
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async onboard(body: {}): Promise<ICustomer>
+    public async onboard(body: {}, service_data?: IServiceData): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(body);
 
@@ -188,11 +186,16 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             });
 
         await RabbitManager.getInstance().publish({
-            action: Actions.ONBOARD_CUSTOMER,
-            customer_id: customer.customer_id,
-            email: customer.email,
-            first_name: customer.first_name,
-            last_name: customer.last_name
+            from: "mail@reviro.co",
+            to: customerOnboarding.customer.email,
+            subject: "New Customer Onboarded",
+            data: {
+                action: Actions.ONBOARD_CUSTOMER,
+                access_token: service_data.verified_user.access_token,
+                customer_id: customer.customer_id,
+                first_name: customer.first_name,
+                last_name: customer.last_name
+            }
         });
 
         return customer;
@@ -490,7 +493,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
             subscription: {
-                ...companyData.subscription,
+                ...location.subscription,
                 customer_id: customerId,
                 company_id: companyId
             },
@@ -518,54 +521,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
             customer_id: customerId
         }));
 
-        const createdLocations: ILocation[] = [];
-
-        for (const locationData of locations)
-        {
-            const location: ILocation = await this.createLocationWithAssociations(locationData, transaction);
-            createdLocations.push(location);
-        }
-
-        return createdLocations;
-    }
-
-    /**
-     * Create location with associated entities (subscription, shipping).
-     *
-     * @param locationData - The location data.
-     * @param transaction - The transaction.
-     * @private
-     */
-    private async createLocationWithAssociations(locationData: ILocation, transaction: Transaction): Promise<ILocation>
-    {
-        const location: ILocation = await LocationManagementServiceImpl.getInstance().create({
-            ...locationData,
-            customer_id: locationData.customer_id,
-            company_id: locationData.company_id
-        }, { transaction });
-
-        if (locationData.subscription)
-        {
-            await SubscriptionManagementServiceImpl.getInstance().create(
-                {
-                    ...locationData.subscription,
-                    location_id: location.location_id,
-                    customer_id: locationData.customer_id,
-                    company_id: locationData.company_id
-                },
-                { transaction }
-            );
-        }
-
-        if (locationData.shipping)
-        {
-            await ShippingManagementServiceImpl.getInstance().create({
-                ...locationData.shipping,
-                location_id: location.location_id
-            }, { transaction });
-        }
-
-        return location;
+        return await LocationManagementServiceImpl.getInstance().create(locations, { transaction });
     }
 
     /**

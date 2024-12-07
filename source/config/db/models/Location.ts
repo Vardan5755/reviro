@@ -35,6 +35,9 @@ export default class Location extends Model
     declare company_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
+    declare customer_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
     declare place_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

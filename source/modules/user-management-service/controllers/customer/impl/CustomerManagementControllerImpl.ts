@@ -11,6 +11,7 @@ import {
 import {
     ICustomer
 } from "@modules/user-management-service/services/io/ICustomer";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -94,13 +95,13 @@ export class CustomerManagementControllerImpl implements CustomerManagementContr
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public onboardHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public onboardHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
     {
         let customer: ICustomer;
 
         try
         {
-            customer = await this.service.onboard(req.body);
+            customer = await this.service.onboard(req.body, req.service_data);
         }
         catch (error)
         {

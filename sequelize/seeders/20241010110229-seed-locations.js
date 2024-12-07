@@ -7,7 +7,10 @@ const { v4: uuidv4 } = require("uuid");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
+        const customers = await queryInterface.sequelize.query("SELECT customer_id FROM customers;");
         const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
+
+        const customerRows = customers[0];
         const companyRows = companies[0];
 
         const existing = await queryInterface.sequelize.query("SELECT place_id FROM locations;");
@@ -17,6 +20,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[0].company_id,
+                customer_id: customerRows[0].customer_id,
                 image: "bbb",
                 address: "123 Tech Street, Silicon Valley",
                 place_id: "ChIJqTQzIehv5kcRaF3hD1SzX5A",
@@ -29,6 +33,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[1].company_id,
+                customer_id: customerRows[1].customer_id,
                 image: "bbb",
                 address: "456 Business Ave, New York",
                 place_id: "ChIJfVRJpmxv5kcRKRSzTg1U5i8",
@@ -41,6 +46,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[1].company_id,
+                customer_id: customerRows[1].customer_id,
                 image: "bbb",
                 address: "222 Business Ave, New York",
                 place_id: "ChIJs5ydyTiuEmsR0fRSlU0C7k0",
@@ -53,6 +59,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[2].company_id,
+                customer_id: customerRows[2].customer_id,
                 image: "bbb",
                 address: "3333 Business Ave, New York",
                 place_id: "ChIJzwAKy8WxEmsRh-SqQrC5mnk",
@@ -65,6 +72,7 @@ module.exports = {
             {
                 location_id: uuidv4(),
                 company_id: companyRows[4].company_id,
+                customer_id: customerRows[3].customer_id,
                 image: "bbb",
                 address: "3333 Business Ave, New York",
                 place_id: "ChIJveJ6yhkd5kcRYOYQY8v4-lc",

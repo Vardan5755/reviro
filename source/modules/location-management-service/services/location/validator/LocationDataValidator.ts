@@ -1,6 +1,10 @@
+import { Constants } from "@common/io/Constants";
 import {
     LocationMetricsDataValidator
 } from "@modules/location-management-service/services/metrics/validator/LocationMetricsDataValidator";
+import {
+    ShippingDataValidator
+} from "@modules/payment-management-service/services/shipping/validator/ShippingDataValidator";
 import {
     SubscriptionDataValidator
 } from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
@@ -20,40 +24,22 @@ export class LocationDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
-        place_id: joi.string().max(255).required(),
-        address: joi.string().max(255).required(),
-        slug: joi.string().max(255).required(),
-        link: joi.string().max(255).allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
-        shipping: joi.when("same_as_billing", {
-            is: true,
-            then: joi.object({
-                street: joi.string().allow(null).allow(""),
-                city: joi.string().allow(null).allow(""),
-                country: joi.string().allow(null).allow(""),
-                postcode: joi.string().allow(null).allow("")
-            }).default({}),
-            otherwise: joi.when("startup_box", {
-                is: false,
-                then: joi.object({
-                    street: joi.string().allow(null).allow(""),
-                    city: joi.string().allow(null).allow(""),
-                    country: joi.string().allow(null).allow(""),
-                    postcode: joi.string().allow(null).allow("")
-                }).default({}),
-                otherwise: joi.object({
-                    street: joi.string().max(255).required(),
-                    city: joi.string().max(255).required(),
-                    country: joi.string().max(255).required(),
-                    postcode: joi.string().max(255).required()
-                }).required()
-            })
-        })
+        shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema,
+        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.allow(null)
     });
 
     /**
@@ -64,49 +50,27 @@ export class LocationDataValidator
     public static locationOnboardingSchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
-        place_id: joi.string().max(255).required(),
-        address: joi.string().max(255).required(),
-        slug: joi.string().max(255).required(),
-        link: joi.string().max(255).allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
-        shipping: joi.when("same_as_billing", {
-            is: true,
-            then: joi.object({
-                street: joi.string().allow(null).allow(""),
-                city: joi.string().allow(null).allow(""),
-                country: joi.string().allow(null).allow(""),
-                postcode: joi.string().allow(null).allow("")
-            }).default({}),
-            otherwise: joi.when("startup_box", {
-                is: false,
-                then: joi.object({
-                    street: joi.string().allow(null).allow(""),
-                    city: joi.string().allow(null).allow(""),
-                    country: joi.string().allow(null).allow(""),
-                    postcode: joi.string().allow(null).allow("")
-                }).default({}),
-                otherwise: joi.object({
-                    street: joi.string().max(255).required(),
-                    city: joi.string().max(255).required(),
-                    country: joi.string().max(255).required(),
-                    postcode: joi.string().max(255).required()
-                }).required()
-            })
-        })
+        shipping: ShippingDataValidator.onboardShippingRequestBodySchema,
+        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
 
     /**
      * Schema for validating the request body of creating a location.
      */
-    public static bulkCreateRequestBodySchema: ArraySchema = joi.array().items(LocationDataValidator.createRequestBodySchema);
+    public static bulkCreateRequestBodySchema: ArraySchema = joi.array().items(LocationDataValidator.createRequestBodySchema).min(1);
 
     /**
      * Schema for validating the request body of deleting a location by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -114,9 +78,9 @@ export class LocationDataValidator
      * Schema for validating the request body of get  location by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -124,16 +88,16 @@ export class LocationDataValidator
      * Schema for validating the request body of updating a location.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
-        address: joi.string().max(255),
-        slug: joi.string().max(255),
-        place_id: joi.string().max(255),
-        link: joi.string().max(255),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH),
         stripe_subscription_id: joi.string()
     });
 
@@ -142,17 +106,17 @@ export class LocationDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         image: joi.binary().allow(null).allow(""),
-        address: joi.string().max(255).required(),
-        slug: joi.string().max(255).required(),
-        link: joi.string().max(255).allow(null).allow(""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
@@ -164,24 +128,24 @@ export class LocationDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         licence_fee: joi.number().allow(null).allow(""),
         currency: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(255).allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         image: joi.binary().allow(null).allow(""),
-        address: joi.string().max(255).allow(null).allow(""),
-        slug: joi.string().max(255).allow(null).allow(""),
-        link: joi.string().max(255).allow(null).allow(""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });
@@ -215,7 +179,7 @@ export class LocationDataValidator
      */
     public static validateCreateRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.createRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.locationOnboardingSchema);
     }
 
     /**

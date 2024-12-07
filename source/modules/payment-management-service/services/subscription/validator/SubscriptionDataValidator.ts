@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
@@ -15,18 +16,18 @@ export class SubscriptionDataValidator
      */
     public static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        duration: joi.string().max(255).required(),
+        duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
@@ -34,11 +35,7 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(null).allow(""),
-        licence_billing_cycle: joi.string().max(255).required(),
-        periods: joi.array().items({
-            period: joi.string().max(255).required(),
-            price_id: joi.string().required()
-        }).default([])
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -47,7 +44,7 @@ export class SubscriptionDataValidator
      * @private
      */
     public static subscriptionOnboardingSchema: ObjectSchema = joi.object().keys({
-        duration: joi.string().max(255).required(),
+        duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
@@ -55,9 +52,9 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(null).allow(""),
-        licence_billing_cycle: joi.string().max(255).required(),
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         periods: joi.array().items({
-            period: joi.string().max(255).required(),
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             price_id: joi.string().required()
         }).default([])
     });
@@ -66,24 +63,29 @@ export class SubscriptionDataValidator
      * Schema for validating the request body of delete subscription.
      */
     private static deleteSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
      * Schema for validating the request body of update subscription.
      */
     private static updateSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
         trial_duration: joi.number(),
-        duration: joi.string(),
+        duration: joi.string().max(Constants.MAX_STRING_LENGTH),
         start_date: joi.number(),
         billing_start_date: joi.number(),
         licence_fee: joi.number(),
         currency: joi.string(),
         price_id: joi.string(),
         social_contribution_fee: joi.string(),
-        licence_billing_cycle: joi.string()
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
@@ -91,8 +93,8 @@ export class SubscriptionDataValidator
      */
     private static getSubscriptionByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -100,7 +102,10 @@ export class SubscriptionDataValidator
      * Schema for validating the request body of get  subscription by id.
      */
     private static getSubscriptionByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
@@ -108,20 +113,20 @@ export class SubscriptionDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         subscription_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         customer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         duration: joi.string().required(),
         start_date: joi.number().required(),

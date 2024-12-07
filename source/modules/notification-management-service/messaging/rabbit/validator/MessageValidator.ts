@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     ReviewConstants
 } from "@modules/review-management-service/services/io/ReviewConstants";
@@ -16,20 +17,20 @@ export class MessageValidator
     private static updateMetricsArraySchema: ArraySchema = joi.array().items(
         joi.object().keys({
             review_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).allow("").allow(null),
             location_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).required(),
             company_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).required(),
             reviewer_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).required(),
             sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
             source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
@@ -41,8 +42,8 @@ export class MessageValidator
             review_hash: joi.string().required(),
             reviewer: joi.object().keys({
                 reviewer_id: joi.string().uuid({
-                    version: "uuidv4",
-                    separator: "-"
+                    version: Constants.UUIDV4,
+                    separator: Constants.SEPARATOR
                 }).allow(null).allow(""),
                 email: joi.string().email().allow(null).allow("")
             }).allow(null),

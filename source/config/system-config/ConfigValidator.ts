@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -8,10 +9,10 @@ const appConfigSchema: ObjectSchema = joi.object().keys({
     port: joi.number().greater(0).required(),
     debug: joi.boolean().default(false),
     start_delay: joi.number().integer().min(0).required(),
-    name: joi.string().max(255).required(),
+    name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
     origins: joi.object().keys({
         enabled: joi.boolean().default(false),
-        domains: joi.array().items(joi.string().max(255)).default([])
+        domains: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).default([])
     }).required(),
     k8s: joi.object().keys({
         readiness: joi.object().keys({
@@ -29,12 +30,12 @@ const appConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for the Postgres configuration.
  */
 const postgresConfigSchema: ObjectSchema = joi.object().keys({
-    host: joi.string().max(255).hostname().required(),
+    host: joi.string().max(Constants.MAX_STRING_LENGTH).hostname().required(),
     port: joi.number().integer().min(1).max(65535).required(),
-    username: joi.string().max(255).min(1).required(),
-    password: joi.string().max(255).min(1).required(),
-    database: joi.string().max(255).min(1).required(),
-    dialect: joi.string().max(255).required(),
+    username: joi.string().max(Constants.MAX_STRING_LENGTH).min(1).required(),
+    password: joi.string().max(Constants.MAX_STRING_LENGTH).min(1).required(),
+    database: joi.string().max(Constants.MAX_STRING_LENGTH).min(1).required(),
+    dialect: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
     logging: joi.boolean().required(),
     pool: joi.object().keys({
         max: joi.number().integer().min(1).required(),
@@ -44,7 +45,7 @@ const postgresConfigSchema: ObjectSchema = joi.object().keys({
     }).required(),
     retry: joi.object().keys({
         max_retry: joi.number().integer().min(1).required(),
-        match_options: joi.array().items(joi.string().max(255)).required()
+        match_options: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).required()
     }).required()
 });
 
@@ -52,19 +53,19 @@ const postgresConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for Redis configuration.
  */
 const redisConfigSchema: ObjectSchema = joi.object().keys({
-    host: joi.string().max(255).hostname().required(),
+    host: joi.string().max(Constants.MAX_STRING_LENGTH).hostname().required(),
     port: joi.number().integer().min(1).max(65535).required(),
-    password: joi.string().max(255).min(1).required(),
+    password: joi.string().max(Constants.MAX_STRING_LENGTH).min(1).required(),
     timeout: joi.number().integer().min(1).required(),
     isLazyConnect: joi.boolean().required()
 });
 
 const authConfigSchema: ObjectSchema = joi.object().keys({
-    clientId: joi.string().max(255).required(),
-    clientSecret: joi.string().max(255).required(),
-    jwt_secret: joi.string().max(255).required(),
-    callbackUrl: joi.string().max(255).required(),
-    sessionSecret: joi.string().max(255).required(),
+    clientId: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    clientSecret: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    jwt_secret: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    callbackUrl: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    sessionSecret: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
     frontend_url: joi.string().required()
 });
 
@@ -72,7 +73,7 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for reviews configuration.
  */
 const placesConfigSchema: ObjectSchema = joi.object().keys({
-    apiKey: joi.string().max(255).required()
+    apiKey: joi.string().max(Constants.MAX_STRING_LENGTH).required()
 });
 
 /**

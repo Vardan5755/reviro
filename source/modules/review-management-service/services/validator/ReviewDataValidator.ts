@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     IPlaceResponse
 } from "@modules/review-management-service/services/io/IReview";
@@ -25,16 +26,16 @@ export class ReviewDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         review_hash: joi.string().required(),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
@@ -51,8 +52,8 @@ export class ReviewDataValidator
      * Schema for validating the request body of Google a reviews.
      */
     private static getGoogleReviewRequestBody: ObjectSchema = joi.object().keys({
-        author_name: joi.string().max(255).required(),
-        author_url: joi.string().max(255).required(),
+        author_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        author_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         text: joi.string().allow("").allow(null).required(),
         time: joi.number().required(),
         rating: joi.number()
@@ -62,24 +63,36 @@ export class ReviewDataValidator
      * Schema for validating the request body of deleting a review by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
      * Schema for validating the request body of get  review by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
      * Schema for validating the request body of updating a review.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({ version: "uuidv4", separator: "-" }).required(),
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
         text: joi.string(),
-        is_paid: joi.string().max(255),
-        reviewer_id: joi.string().uuid({ version: "uuidv4", separator: "-" })
+        is_paid: joi.string().max(Constants.MAX_STRING_LENGTH),
+        reviewer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        })
     });
 
     /**
@@ -87,20 +100,20 @@ export class ReviewDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         review_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
@@ -112,8 +125,8 @@ export class ReviewDataValidator
         review_hash: joi.string().required(),
         reviewer: joi.object().keys({
             reviewer_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).allow(null).allow(""),
             email: joi.string().email().allow(null).allow("")
         }).allow(null),
@@ -127,20 +140,20 @@ export class ReviewDataValidator
      */
     public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         review_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         company_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         reviewer_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO),
@@ -152,8 +165,8 @@ export class ReviewDataValidator
         rating: joi.number(),
         reviewer: joi.object().keys({
             reviewer_id: joi.string().uuid({
-                version: "uuidv4",
-                separator: "-"
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
             }).allow(null).allow(""),
             email: joi.string().email().allow(null).allow("")
         }).allow(null),

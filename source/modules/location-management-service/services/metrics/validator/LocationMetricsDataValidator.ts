@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -13,8 +14,8 @@ export class LocationMetricsDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -31,8 +32,8 @@ export class LocationMetricsDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -56,8 +57,8 @@ export class LocationMetricsDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         total_reviews: joi.number(),
         total_good: joi.number(),
@@ -72,9 +73,9 @@ export class LocationMetricsDataValidator
      * Schema for validating the request body of get location metrics by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        location_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required()
     });
 
@@ -82,9 +83,9 @@ export class LocationMetricsDataValidator
      * Schema for validating the request body of get location metrics by id.
      */
     private static fetchByCompanyIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        company_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         days: joi.number().allow(null)
     });
@@ -94,9 +95,9 @@ export class LocationMetricsDataValidator
      * @private
      */
     private static fetchLocationMetricsWithFilterSchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).uuid({
-            version: "uuidv4",
-            separator: "-"
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
         days: joi.number().allow(null)
     });

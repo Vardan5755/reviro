@@ -1,7 +1,12 @@
 import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
+import {
+    GmailDataValidator
+} from "@config/messaging/email/validator/GmailDataValidator";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ValidationError } from "@errors/ValidationError";
 import dotenv from "dotenv";
+import { ValidationResult } from "joi";
 import nodemailer, { Transporter } from "nodemailer";
 
 dotenv.config();
@@ -69,20 +74,26 @@ export class GmailProvider implements IEmailProvider
     /**
      * Sends an email using Gmail.
      *
-     * @param from Email sender.
-     * @param to Email recipient.
-     * @param subject Email subject.
      * @param body Email body.
      */
-    public async sendEmail(from: string, to: string, subject: string, body: string): Promise<void>
+    public async sendEmail(body: {}): Promise<void>
     {
+        const validation: ValidationResult = GmailDataValidator.validateSendOnboardingEmailBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const { from, to, subject, data } = validation.value;
+
         try
         {
             await this.transporter.sendMail({
                 from,
                 to,
                 subject,
-                html: body
+                html: data
             });
         }
         catch (error)

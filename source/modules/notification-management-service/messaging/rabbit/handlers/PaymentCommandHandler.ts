@@ -1,3 +1,4 @@
+import { EmailManager } from "@config/messaging/email/EmailManager";
 import {
     Consumer
 } from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
@@ -51,18 +52,16 @@ export class PaymentCommandHandler implements Consumer
      */
     public async handle(message: Message): Promise<void>
     {
-        // @ts-ignore
         const messageData: {} = StringFormatter.toJson(message.content.toString());
 
         try
         {
-            // TODO: complete payment handler later
-            // await EmailManager.getInstance().emailService.sendEmail(messageData);
+            await EmailManager.getInstance().emailService.sendEmail(messageData);
             this.channel.ack(message);
         }
         catch (error)
         {
-            logger.error("Error handling payment command:", error);
+            logger.error("Error handling payment command:", error.message);
             this.channel.nack(message);
         }
     }

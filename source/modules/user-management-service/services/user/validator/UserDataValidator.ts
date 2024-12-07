@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import {
     LocationDataValidator
 } from "@modules/location-management-service/services/location/validator/LocationDataValidator";
@@ -19,16 +20,16 @@ export class UserDataValidator
      * Schema for validating the request body of creating a user.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).required(),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.binary().allow(null).allow(""),
-        last_name: joi.string().max(255).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255)
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
@@ -42,35 +43,38 @@ export class UserDataValidator
      * Schema for validating the request body of deleting a user by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required()
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
      * Schema for validating the request body of get  user by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required()
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
      * Schema for validating the request body of updating a user.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(255).required(),
-        google_id: joi.string().max(255),
-        location_id: joi.string().uuid({ version: "uuidv4", separator: "-" }),
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         image: joi.binary().allow(null).allow(""),
-        first_name: joi.string().max(255),
-        last_name: joi.string().max(255),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email(),
-        profile_picture: joi.string().max(255)
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
     /**
      * Schema for validating the request body of getting a user by Google ID.
      */
     private static getUserByGoogleIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        google_id: joi.string().max(255).required()
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -78,20 +82,20 @@ export class UserDataValidator
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
         user_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(255),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).required(),
-        password: joi.string().max(255).allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         image: joi.binary().allow(null).allow(""),
-        last_name: joi.string().max(255).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(255),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(
@@ -125,7 +129,7 @@ export class UserDataValidator
                     })
                 )
             })),
-        permissions: joi.array().items(joi.object().max(255)),
+        permissions: joi.array().items(joi.object().max(Constants.MAX_STRING_LENGTH)),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -134,22 +138,22 @@ export class UserDataValidator
      */
     private static outputAttributesSchema: ObjectSchema = joi.object().keys({
         user_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        google_id: joi.string().max(255).allow(null).allow(""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         location_id: joi.string().uuid({
-            version: "uuidv4",
-            separator: "-"
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        first_name: joi.string().max(255).allow(null).allow(""),
-        last_name: joi.string().max(255).allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
-        profile_picture: joi.string().max(255).allow(null).allow(""),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
-        roles: joi.array().items(joi.string().max(255)).allow(null),
-        groups: joi.array().items(joi.string().max(255)).allow(null),
+        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
+        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });
