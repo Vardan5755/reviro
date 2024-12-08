@@ -88,7 +88,7 @@ export class SendGridProvider implements IEmailProvider
         }
         catch (error)
         {
-            const errMessage: string = `Failed to send email with error: ${error.message}`;
+            const errMessage: string = `Failed to send email with error: ${error.response?.body?.errors[0]?.message || error.message}`;
             logger.error(errMessage);
             throw new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL, errMessage);
         }

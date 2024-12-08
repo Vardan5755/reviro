@@ -61,7 +61,7 @@ export class PaymentCommandHandler implements Consumer
         }
         catch (error)
         {
-            logger.error("Error handling payment command:", error.message);
+            logger.error(error.message);
             this.channel.nack(message);
         }
     }

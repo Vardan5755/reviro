@@ -84,22 +84,25 @@ export class EmailService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        for (const provider of this.providers)
+        // TODO: Implement sending email using multiple providers later if there is a need.
+        // for (const provider of this.providers)
+        // {
+        const sendGridProvider: IEmailProvider = this.providers[0];
+
+        try
         {
-            try
-            {
-                await provider.sendEmail(validation.value);
-                logger.info(`Email sent successfully via ${provider.constructor.name}`);
+            await sendGridProvider.sendEmail(validation.value);
+            logger.info(`Email sent successfully via ${sendGridProvider.constructor.name}`);
 
-                return;
-            }
-            catch (error)
-            {
-                logger.error(`Failed to send email via ${provider.constructor.name}: ${error}`);
-            }
+            return;
         }
-
-        throw new EmailProviderError(EmailProviderError.ALL_PROVIDERS_FAILED, "All email providers failed to send the email");
+        catch (error)
+        {
+            const errMessage: string = `Failed to send email via ${sendGridProvider.constructor.name}: ${error.message}`;
+            logger.error(errMessage);
+            throw new EmailProviderError(EmailProviderError.ALL_PROVIDERS_FAILED, errMessage);
+        }
+        // }
     }
 }
 
