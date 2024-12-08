@@ -29,9 +29,6 @@ import {
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import crypto from "crypto";
 import { ValidationResult } from "joi";
-import cron from "node-cron";
-import { ChildProcess, fork, Serializable } from "node:child_process";
-import path from "node:path";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
 import { v4 as uuidv4 } from "uuid";
@@ -72,6 +69,7 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
      * Indicates if the cron job has been initialized.
      * @private
      */
+    // @ts-ignore
     private static cronJobInitialized: boolean = false;
 
     /**
@@ -120,38 +118,39 @@ export class ReviewManagementServiceImpl implements ReviewManagementService
             ReviewManagementServiceImpl.instance = new ReviewManagementServiceImpl(Enforce);
         }
 
-        if (!ReviewManagementServiceImpl.cronJobInitialized)
-        {
-            ReviewManagementServiceImpl.cronJobInitialized = true;
-            cron.schedule("*/15 * * * *", (): void =>
-            {
-                const workerPath: string = process.env.NODE_ENV !== "development"
-                    ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
-                    : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
-                const child: ChildProcess = fork(workerPath, [
-                    "-r",
-                    "ts-node/register"
-                ]);
-
-                child.on("message", (message: Serializable): void =>
-                {
-                    logger.info(`Child Process message: ${message}`);
-                });
-
-                child.on("error", (error: Error): void =>
-                {
-                    logger.error(`Child Process error: ${error.message}`);
-                });
-
-                child.on("exit", (code: number): void =>
-                {
-                    if (code !== 0)
-                    {
-                        logger.error(`Child Process stopped with exit code ${code}`);
-                    }
-                });
-            });
-        }
+        // TODO: Uncomment after changing the review provider.
+        // if (!ReviewManagementServiceImpl.cronJobInitialized)
+        // {
+        //     ReviewManagementServiceImpl.cronJobInitialized = true;
+        //     cron.schedule("*/15 * * * *", (): void =>
+        //     {
+        //         const workerPath: string = process.env.NODE_ENV !== "development"
+        //             ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
+        //             : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
+        //         const child: ChildProcess = fork(workerPath, [
+        //             "-r",
+        //             "ts-node/register"
+        //         ]);
+        //
+        //         child.on("message", (message: Serializable): void =>
+        //         {
+        //             logger.info(`Child Process message: ${message}`);
+        //         });
+        //
+        //         child.on("error", (error: Error): void =>
+        //         {
+        //             logger.error(`Child Process error: ${error.message}`);
+        //         });
+        //
+        //         child.on("exit", (code: number): void =>
+        //         {
+        //             if (code !== 0)
+        //             {
+        //                 logger.error(`Child Process stopped with exit code ${code}`);
+        //             }
+        //         });
+        //     });
+        // }
 
         return ReviewManagementServiceImpl.instance;
     }
