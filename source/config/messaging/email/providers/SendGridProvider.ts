@@ -82,7 +82,7 @@ export class SendGridProvider implements IEmailProvider
                 subject,
                 templateId: SendGridTemplates[data.action].templateId,
                 dynamicTemplateData: {
-                    url: `${process.env.APP_HOST}/create-password?access_token=${data.access_token}`
+                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
                 }
             });
         }
