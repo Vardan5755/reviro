@@ -87,12 +87,23 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
                 options.include = [{ model: Billing, as: "billing" }];
             }
 
+            const { customer_id, ...validData } = validation.value;
+
+            const companyData: Omit<ICompany, string> = {
+                customer_id,
+                ...validData,
+                billing: {
+                    customer_id,
+                    ...validData.billing
+                }
+            };
+
             // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
             {
-                company = await Company.create({
-                    ...validation.value
+                company = await Company.create(
+                    companyData
                     // image: compressedImage
-                }, { ...options });
+                    , { ...options });
             }
         }
         catch (error)
@@ -100,7 +111,7 @@ export class CompanyManagementServiceImpl implements CompanyManagementService
             throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return <ICompany> this.validateOutput(company.dataValues);
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
 
     /**

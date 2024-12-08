@@ -66,7 +66,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async create(body: {}[], options: FindOptions = {}): Promise<ILocation[]>
+    public async create(body: {}, options: FindOptions = {}): Promise<ILocation[]>
     {
         const validation: ValidationResult = LocationDataValidator.validateBulkCreateRequestBody(body);
 
@@ -87,8 +87,30 @@ export class LocationManagementServiceImpl implements LocationManagementService
                 ];
             }
 
+            const {
+                customer_id,
+                company_id,
+                ...validLocations
+            } = validation.value;
+
+            const locationData: Omit<ILocation, string>[] = validLocations.locations.map((location: ILocation): ILocation => ({
+                ...location,
+                shipping: {
+                    ...location.shipping,
+                    company_id,
+                    customer_id
+                },
+                subscription: {
+                    ...location.subscription,
+                    company_id,
+                    customer_id
+                },
+                company_id,
+                customer_id
+            }));
+
             // const compressedImage: Buffer = await FileHelper.compressImage(validation.value.image);
-            locations = await Location.bulkCreate(validation.value, options);
+            locations = await Location.bulkCreate(locationData, options);
         }
         catch (error)
         {

@@ -58,6 +58,7 @@ export interface ICompanyOnboarding
     size: string;
     billing: IBilling;
     locations: ISpot[];
+    subscription: ISubscription;
 }
 
 export interface ISpot
@@ -71,7 +72,6 @@ export interface ISpot
     link?: string;
     same_as_billing: boolean;
     shipping: IShipping;
-    subscription: ISubscription;
 }
 
 export enum OnboardingStatuses

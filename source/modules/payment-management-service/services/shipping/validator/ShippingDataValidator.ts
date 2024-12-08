@@ -29,14 +29,6 @@ export class ShippingDataValidator
     public static createShippingWithConditionsRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
         then: joi.object({
-            company_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            }).required(),
-            customer_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            }).required(),
             street: joi.string().allow(null).allow(""),
             city: joi.string().allow(null).allow(""),
             country: joi.string().allow(null).allow(""),
@@ -45,28 +37,12 @@ export class ShippingDataValidator
         otherwise: joi.when("startup_box", {
             is: false,
             then: joi.object({
-                company_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }).required(),
-                customer_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }).required(),
                 street: joi.string().allow(null).allow(""),
                 city: joi.string().allow(null).allow(""),
                 country: joi.string().allow(null).allow(""),
                 postcode: joi.string().allow(null).allow("")
             }).default({}),
             otherwise: joi.object({
-                company_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }).required(),
-                customer_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }).required(),
                 street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
                 city: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
                 country: joi.string().max(Constants.MAX_STRING_LENGTH).required(),

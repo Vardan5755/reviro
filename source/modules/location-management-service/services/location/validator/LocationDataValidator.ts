@@ -23,14 +23,6 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         startup_box: joi.boolean(),
         image: joi.binary().allow(null).allow(""),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -38,8 +30,8 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
-        shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema,
-        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.allow(null)
+        shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required(),
+        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
     });
 
     /**
@@ -55,14 +47,23 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
-        shipping: ShippingDataValidator.onboardShippingRequestBodySchema,
-        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
+        shipping: ShippingDataValidator.onboardShippingRequestBodySchema
     });
 
     /**
      * Schema for validating the request body of creating a location.
      */
-    public static bulkCreateRequestBodySchema: ArraySchema = joi.array().items(LocationDataValidator.createRequestBodySchema).min(1);
+    public static bulkCreateRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1)
+    });
 
     /**
      * Schema for validating the request body of deleting a location by id.
@@ -110,6 +111,10 @@ export class LocationDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
@@ -188,7 +193,7 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateBulkCreateRequestBody(data: {}[]): ValidationResult
+    public static validateBulkCreateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.bulkCreateRequestBodySchema);
     }

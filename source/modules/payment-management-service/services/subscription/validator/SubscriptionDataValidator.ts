@@ -19,14 +19,6 @@ export class SubscriptionDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         start_date: joi.number().required(),
         billing_start_date: joi.number().required(),
@@ -35,7 +27,11 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(null).allow(""),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        periods: joi.array().items({
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            price_id: joi.string().required()
+        }).default([])
     });
 
     /**

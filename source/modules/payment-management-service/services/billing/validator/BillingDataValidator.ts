@@ -14,14 +14,6 @@ export class BillingDataValidator
      * Schema for validating the request body of create billing.
      */
     public static createBillingRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }),
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }),
         street: joi.string().required(),
         city: joi.string().required(),
         country: joi.string().required(),

@@ -42,10 +42,13 @@ import {
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
+
+dotenv.config();
 
 const logger: pino.Logger = createLogger(module);
 
@@ -193,8 +196,8 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
         });
 
         await RabbitManager.getInstance().publish({
-            from: "mail@reviro.co",
-            to: "levon.safaryan@reviro.co",
+            from: process.env.FROM_MAIL,
+            to: customer.email,
             subject: "New Customer Onboarded",
             data: {
                 action: Actions.ONBOARD_CUSTOMER,
@@ -499,36 +502,25 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
-            subscription: {
-                ...location.subscription,
-                customer_id: customerId,
-                company_id: companyId
-            },
+            subscription: companyData.subscription,
             shipping: location.same_as_billing
-                ? {
-                    ...companyData.billing,
-                    customer_id: customerId,
-                    company_id: companyId
-                }
+                ? companyData.billing
                 : location.startup_box === false
                     ? {
-                        customer_id: customerId,
-                        company_id: companyId,
                         street: null,
                         city: null,
                         country: null,
                         postcode: null
-                    }
-                    : {
-                        ...location.shipping,
-                        customer_id: customerId,
-                        company_id: companyId
-                    },
+                    } : location.shipping,
             company_id: companyId,
             customer_id: customerId
         }));
 
-        return await LocationManagementServiceImpl.getInstance().create(locations, { transaction });
+        return await LocationManagementServiceImpl.getInstance().create({
+            locations,
+            customer_id: customerId,
+            company_id: companyId
+        }, { transaction });
     }
 
     /**

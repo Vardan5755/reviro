@@ -9,6 +9,9 @@ import {
     BillingDataValidator
 } from "@modules/payment-management-service/services/billing/validator/BillingDataValidator";
 import {
+    SubscriptionDataValidator
+} from "@modules/payment-management-service/services/subscription/validator/SubscriptionDataValidator";
+import {
     PaginationValidator
 } from "@utils/pagination/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -47,7 +50,8 @@ export class CompanyDataValidator
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         billing: BillingDataValidator.onboardBillingSchema.required(),
-        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required()
+        locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
+        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
 
     /**
