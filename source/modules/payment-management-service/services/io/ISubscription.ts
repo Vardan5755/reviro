@@ -7,7 +7,6 @@ export interface ISubscription
     duration: string;
     trial_duration: number;
     start_date: number;
-    billing_start_date: number;
     licence_fee: number;
     price_id: string;
     currency: string;

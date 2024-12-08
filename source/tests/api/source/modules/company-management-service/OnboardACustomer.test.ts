@@ -69,7 +69,6 @@ describe('Onboard Customer API', () =>
                     {
                         duration: '12 months',
                         start_date: 1690000000000,
-                        billing_start_date: 1690000000000,
                         licence_fee: '1000',
                         social_contribution_fee: '50',
                         licence_billing_cycle: 'monthly'

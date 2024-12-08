@@ -40,10 +40,6 @@ module.exports = {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },
-            billing_start_date: {
-                type: Sequelize.BIGINT,
-                allowNull: false
-            },
             licence_fee: {
                 type: Sequelize.FLOAT,
                 allowNull: false

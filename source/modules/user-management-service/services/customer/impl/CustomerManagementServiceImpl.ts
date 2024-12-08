@@ -502,7 +502,6 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
-            subscription: companyData.subscription,
             shipping: location.same_as_billing
                 ? companyData.billing
                 : location.startup_box === false
@@ -518,6 +517,7 @@ export class CustomerManagementServiceImpl implements CustomerManagementService
 
         return await LocationManagementServiceImpl.getInstance().create({
             locations,
+            subscription: companyData.subscription,
             customer_id: customerId,
             company_id: companyId
         }, { transaction });

@@ -146,7 +146,7 @@ export class CompanyManagementControllerImpl implements CompanyManagementControl
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchByIdHandler = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchByIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let company: ICompany;
 
