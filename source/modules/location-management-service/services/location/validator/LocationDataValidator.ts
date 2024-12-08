@@ -30,8 +30,7 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
-        shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required(),
-        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
+        shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required()
     });
 
     /**
@@ -62,7 +61,8 @@ export class LocationDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1)
+        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1),
+        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
     });
 
     /**

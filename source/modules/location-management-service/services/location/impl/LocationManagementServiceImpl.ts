@@ -90,10 +90,10 @@ export class LocationManagementServiceImpl implements LocationManagementService
             const {
                 customer_id,
                 company_id,
-                ...validLocations
+                ...validData
             } = validation.value;
 
-            const locationData: Omit<ILocation, string>[] = validLocations.locations.map((location: ILocation): ILocation => ({
+            const locationData: Omit<ILocation, string>[] = validData.locations.map((location: ILocation): ILocation => ({
                 ...location,
                 shipping: {
                     ...location.shipping,
@@ -101,7 +101,7 @@ export class LocationManagementServiceImpl implements LocationManagementService
                     customer_id
                 },
                 subscription: {
-                    ...location.subscription,
+                    ...validData.subscription,
                     company_id,
                     customer_id
                 },
