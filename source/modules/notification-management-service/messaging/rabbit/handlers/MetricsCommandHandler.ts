@@ -73,6 +73,13 @@ export class MetricsCommandHandler implements Consumer
      */
     public async handle(message: Message): Promise<void>
     {
+        if (!message)
+        {
+            this.channel.ack(message);
+
+            return;
+        }
+
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
