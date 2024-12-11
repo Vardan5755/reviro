@@ -1,0 +1,317 @@
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Location from "@config/db/models/Location";
+import LocationMetrics from "@config/db/models/LocationMetrics";
+import Review from "@config/db/models/Review";
+import Shipping from "@config/db/models/Shipping";
+import Subscription from "@config/db/models/Subscription";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    ILocation,
+    ILocationBulk
+} from "@modules/location-service/services/io/ILocation";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { FileUtils } from "@utils/file/FileUtils";
+import { createLogger } from "@utils/logger/Log";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { ValidationResult } from "joi";
+import pino from "pino";
+import { FindOptions } from "sequelize";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Service class for managing locations.
+ */
+export class LocationServiceImpl implements LocationService
+{
+    private static instance: LocationService;
+
+    /**
+     * Private constructor to enforce Singleton pattern.
+     *
+     * @param enforce - Function to enforce Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocationBaseRouter.getInstance() instead of new.");
+        }
+    }
+
+    /**
+     * Gets the singleton instance of LocationBaseRouter.
+     *
+     * @returns The singleton instance of LocationBaseRouter.
+     */
+    public static getInstance(): LocationService
+    {
+        if (!LocationServiceImpl.instance)
+        {
+            LocationServiceImpl.instance = new LocationServiceImpl(Enforce);
+        }
+
+        return LocationServiceImpl.instance;
+    }
+
+    /**
+     * Creates a new location.
+     *
+     * @param body - The request body containing location data.
+     * @param options - The options for the query.
+     * @returns The created location.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location creation fails.
+     */
+    public async create(body: Partial<ILocationBulk>, options: FindOptions = {}): Promise<ILocation[]>
+    {
+        let locations: Location[];
+
+        try
+        {
+            if (!options.include || !Object.keys(options.include).length)
+            {
+                options.include = [
+                    { model: Subscription, as: "subscription" },
+                    { model: Shipping, as: "shipping" }
+                ];
+            }
+
+            const {
+                customer_id,
+                company_id,
+                ...validData
+            } = body;
+
+            const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
+                ...location,
+                shipping: {
+                    ...location.shipping,
+                    company_id,
+                    customer_id
+                },
+                subscription: {
+                    ...validData.subscription,
+                    company_id,
+                    customer_id
+                },
+                company_id,
+                customer_id
+            }));
+
+            locations = await Location.bulkCreate(locationData, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${JSON.stringify(error.errors) || error.message}`);
+        }
+
+        const plainLocations: ILocation[] = [];
+
+        for (const location of locations)
+        {
+            plainLocations.push(location.toJSON<ILocation>());
+        }
+
+        return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
+    };
+
+    /**
+     * Updates a location.
+     *
+     * @param body - The request body containing location data.
+     * @returns The updated location.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location update fails.
+     */
+    public async update(body: Partial<ILocation>): Promise<ILocation>
+    {
+        const { id, ...updatedValues } = body;
+
+        let updatedLocation: Location;
+
+        try
+        {
+            updatedLocation = await Location.findByPk(id);
+
+            if (updatedValues.image)
+            {
+                updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
+            }
+
+            await updatedLocation.update(updatedValues);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
+        }
+
+        return <ILocation> this.validateOutput(updatedLocation.toJSON<ILocation>());
+    }
+
+    /**
+     * Deletes a location by ID.
+     *
+     * @param body - The request body containing location ID.
+     * @returns An object containing the ID and delete count.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location deletion fails.
+     */
+    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    {
+        const { id } = body;
+        let location: Location;
+
+        try
+        {
+            location = await Location.findByPk(id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete location with error:  ${error.message}`);
+        }
+
+        if (!location)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
+        }
+
+        try
+        {
+            await FileUtils.deleteImage(location.image);
+            await location.destroy({ force: true });
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to delete customer images with error:  ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
+
+        return { id };
+    };
+
+    /**
+     * Gets a location by ID.
+     *
+     * @param body - The request body containing location ID.
+     * @param options - The options for the query.
+     * @returns The location with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location retrieval fails.
+     */
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ILocation>
+    {
+        const { id } = body;
+        let location: Location;
+
+        try
+        {
+            location = await Location.findByPk(id, {
+                ...options,
+                include: [
+                    Review,
+                    Subscription,
+                    LocationMetrics
+                ]
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get location by id with error:  ${error.message}`);
+        }
+
+        if (!location)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${id} does not exist`);
+        }
+
+        return <ILocation> this.validateOutput(location.toJSON<ILocation>());
+    };
+
+    /**
+     * Gets all locations.
+     *
+     * @returns An array of all locations with specified attributes.
+     * @throws ServerError if location retrieval fails.
+     * @param params - The pagination parameters.
+     * @param options The options for the query.
+     */
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<ILocation>>
+    {
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "location_id",
+            searchFields: ["address"]
+        });
+
+        let locations: IPaginatedResult<Location>;
+
+        try
+        {
+            locations = await PaginationUtils.paginate(Location, paginationParams, {
+                where: filters,
+                ...options,
+                include: [
+                    { model: Subscription },
+                    {
+                        model: LocationMetrics
+                    }
+                ]
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all locations with error:  ${error.message}`);
+        }
+
+        return <IPaginatedResult<ILocation>> this.validateOutput(locations, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param location
+     * @param type
+     */
+    public validateOutput(location: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ILocation | ILocation[] | IPaginatedResult<ILocation>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,
+            [ValidationTypes.ALL]: LocationDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate,
+            [ValidationTypes.BULK]: LocationDataValidator.outputBulkValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](location);
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    }
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

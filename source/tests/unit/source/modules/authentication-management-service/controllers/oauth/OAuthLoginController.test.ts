@@ -1,6 +1,6 @@
 import {
     OAuthLoginController
-} from "@modules/authentication-management-service/controllers/oauth/OAuthLoginController";
+} from "@modules/auth-service/controllers/oauth/OAuthLoginController";
 import { NextFunction, Request, Response } from "express";
 
 jest.mock("express", () => ({

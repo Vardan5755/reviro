@@ -1,5 +1,6 @@
 import UserGroup from "@config/db/models/UserGroup";
 import UserRole from "@config/db/models/UserRole";
+import { IUser } from "@modules/user-service/services/io/IUser";
 import {
     BelongsToMany,
     Column,
@@ -13,12 +14,16 @@ import { v4 as uuidv4 } from "uuid";
 import Group from "./Group";
 import Role from "./Role";
 
+interface UserCreationAttributes extends Omit<IUser, "user_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a User.
  * Each user has a unique ID, first name, last name, email, location, and timestamps.
  */
 @Table({ tableName: "users", timestamps: false })
-export default class User extends Model
+export default class User extends Model<IUser, UserCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -34,7 +39,7 @@ export default class User extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 
-    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
@@ -58,11 +63,11 @@ export default class User extends Model
         through: () => UserGroup,
         constraints: false
     })
-    groups: Group[];
+    declare groups: Group[];
 
     @BelongsToMany(() => Role, {
         through: () => UserRole,
         constraints: false
     })
-    roles: Role[];
+    declare roles: Role[];
 }

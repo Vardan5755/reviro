@@ -1,10 +1,10 @@
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import {
     ConsumerRegistry
-} from "@modules/notification-management-service/messaging/rabbit/ConsumerRegistry";
+} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
 import {
     Consumer
-} from "@modules/notification-management-service/messaging/rabbit/io/Consumer";
+} from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { createLogger } from "@utils/logger/Log";
 import AmqpConnectionBuilder, {
     AmqpConnectionManager,

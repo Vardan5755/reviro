@@ -1,11 +1,11 @@
-import { OAuthLoginRouter } from "@modules/authentication-management-service/routes/oauth/OAuthLoginRouter";
+import { OAuthLoginRouter } from "@modules/auth-service/routes/oauth/OAuthLoginRouter";
 import {
     OAuthLoginControllerImpl
-} from "@modules/authentication-management-service/controllers/oauth/impl/OAuthLoginControllerImpl";
+} from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import { InstantiationError } from "@errors/InstantiationError";
 
-jest.mock("@modules/authentication-management-service/controllers/oauth/impl/OAuthLoginControllerImpl");
+jest.mock("@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl");
 jest.mock("@utils/router/CustomRouter");
 
 describe("OAuthLoginRouter", (): void =>

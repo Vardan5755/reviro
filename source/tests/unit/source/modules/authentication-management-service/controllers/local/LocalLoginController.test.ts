@@ -1,10 +1,10 @@
 import { NextFunction, Request, Response } from "express";
 import {
     LocalLoginController
-} from "@modules/authentication-management-service/controllers/local/LocalLoginController";
+} from "@modules/auth-service/controllers/local/LocalLoginController";
 import {
     IVerifiedRequest
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("express", () => ({
     Request: jest.fn(),

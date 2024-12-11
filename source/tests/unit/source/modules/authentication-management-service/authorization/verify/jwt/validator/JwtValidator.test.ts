@@ -1,6 +1,6 @@
 import {
     JwtValidator
-} from "@modules/authentication-management-service/authorization/verify/jwt/validator/JwtValidator";
+} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
 import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationResult } from "joi";
 

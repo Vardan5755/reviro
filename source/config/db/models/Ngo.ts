@@ -1,4 +1,5 @@
 import Location from "@config/db/models/Location";
+import { INgo } from "@modules/ngo-service/services/io/INgo";
 import {
     BelongsTo,
     Column,
@@ -10,12 +11,16 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface NgoCreationAttributes extends Omit<INgo, "ngo_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Ngo.
  * Each ngo is associated with a user, location, and company.
  */
 @Table({ tableName: "ngos", timestamps: false })
-export default class Ngo extends Model
+export default class Ngo extends Model<INgo, NgoCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -49,5 +54,5 @@ export default class Ngo extends Model
         foreignKey: "location_id",
         constraints: false
     })
-    location: Location;
+    declare location: Location;
 }

@@ -3,19 +3,17 @@ import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     AuthConstants
-} from "@modules/authentication-management-service/controllers/io/AuthConstants";
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
-} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import {
-    CustomerManagementService
-} from "@modules/user-management-service/services/customer/CustomerManagementService";
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
 import {
-    CustomerManagementServiceImpl
-} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
-import {
-    ICustomer
-} from "@modules/user-management-service/services/io/ICustomer";
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
@@ -42,10 +40,10 @@ export class CustomerLocalStrategy implements AuthStrategy
     private static instance: CustomerLocalStrategy;
 
     /**
-     * The CustomerManagementService instance.
+     * The CustomerService instance.
      * @private
      */
-    private service: CustomerManagementService;
+    private service: CustomerService;
 
     /**
      * Constructs a new CustomerLocalStrategy instance.
@@ -58,7 +56,7 @@ export class CustomerLocalStrategy implements AuthStrategy
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerLocalStrategy.getInstance() instead of new.");
         }
 
-        this.service = CustomerManagementServiceImpl.getInstance();
+        this.service = CustomerServiceImpl.getInstance();
     }
 
     /**

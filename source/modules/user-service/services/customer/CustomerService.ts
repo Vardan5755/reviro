@@ -1,0 +1,22 @@
+import { IById } from "@common/io/ICustomService";
+import { Service } from "@common/service/Service";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { FindOptions } from "sequelize";
+
+export interface CustomerService extends Service
+{
+    create(body: Partial<ICustomer>, options?: FindOptions): Promise<ICustomer>;
+
+    update(body: Partial<ICustomer>): Promise<ICustomer>;
+
+    fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
+
+    fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICustomer>>;
+
+    fetchByEmail(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
+
+    fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
+
+    onboard(params: {}): Promise<ICustomer>;
+}

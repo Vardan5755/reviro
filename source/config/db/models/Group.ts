@@ -7,6 +7,9 @@ import ReviewerGroup from "@config/db/models/ReviewerGroup";
 import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
 import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
     BelongsToMany,
     Column,
     DataType,
@@ -19,12 +22,16 @@ import { v4 as uuidv4 } from "uuid";
 import Permission from "./Permission";
 import Role from "./Role";
 
+interface GroupCreationAttributes extends Omit<IGroup, "group_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Group.
  * Each group can have multiple roles and permissions.
  */
 @Table({ tableName: "groups", timestamps: false })
-export default class Group extends Model
+export default class Group extends Model<IGroup, GroupCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -73,11 +80,11 @@ export default class Group extends Model
         through: () => UserGroup,
         constraints: false
     })
-    user: User;
+    declare user: User;
 
     @BelongsToMany(() => Reviewer, {
         through: () => ReviewerGroup,
         constraints: false
     })
-    reviewer: Reviewer;
+    declare reviewer: Reviewer;
 }

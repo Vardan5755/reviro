@@ -1,6 +1,6 @@
 import {
     Actions
-} from "@modules/notification-management-service/messaging/rabbit/io/Actions";
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 
 export const SendGridTemplates: Record<any, any> = {
     [Actions.ONBOARD_CUSTOMER]: {

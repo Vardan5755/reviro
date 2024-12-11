@@ -1,6 +1,7 @@
 import Billing from "@config/db/models/Billing";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import Review from "@config/db/models/Review";
+import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     BelongsTo,
     Column,
@@ -17,12 +18,16 @@ import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 import Location from "./Location";
 
+interface CompanyCreationAttributes extends Omit<ICompany, "company_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Company.
  * Each company is associated with a Customer and has a unique ID, name, and timestamps.
  */
 @Table({ tableName: "companies", timestamps: false })
-export default class Company extends Model
+export default class Company extends Model<ICompany, CompanyCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -51,7 +56,7 @@ export default class Company extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare size: string;
 
-    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({
@@ -69,17 +74,17 @@ export default class Company extends Model
     declare updated_at: number;
 
     @HasMany(() => Review, { foreignKey: "company_id", constraints: false })
-    reviews: Review[];
+    declare reviews: Review[];
 
     @HasMany(() => Location)
-    locations: Location[];
+    declare locations: Location[];
 
     @HasOne(() => Billing)
-    billing: Billing;
+    declare billing: Billing;
 
     @HasOne(() => CompanyMetrics)
-    company_metrics: CompanyMetrics;
+    declare company_metrics: CompanyMetrics;
 
     @BelongsTo(() => Customer)
-    customer: Customer;
+    declare customer: Customer;
 }

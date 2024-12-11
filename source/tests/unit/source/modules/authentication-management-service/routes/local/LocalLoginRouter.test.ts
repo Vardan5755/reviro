@@ -1,11 +1,11 @@
-import { LocalLoginRouter } from "@modules/authentication-management-service/routes/local/LocalLoginRouter";
+import { LocalLoginRouter } from "@modules/auth-service/routes/local/LocalLoginRouter";
 import {
     LocalLoginControllerImpl
-} from "@modules/authentication-management-service/controllers/local/impl/LocalLoginControllerImpl";
+} from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
-jest.mock("@modules/authentication-management-service/controllers/local/impl/LocalLoginControllerImpl");
+jest.mock("@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl");
 jest.mock("@utils/router/CustomRouter");
 jest.mock("@common/middleware/CommonMiddleware");
 jest.mock("@common/middleware/AuthorizeMiddleware");

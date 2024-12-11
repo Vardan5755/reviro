@@ -44,7 +44,7 @@ module.exports = {
                 type: Sequelize.STRING
             },
             image: {
-                type: Sequelize.TEXT("long")
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

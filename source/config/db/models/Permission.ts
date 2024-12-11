@@ -3,6 +3,9 @@ import GroupPermission from "@config/db/models/GroupPermission";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
     BelongsToMany,
     Column,
     DataType,
@@ -13,12 +16,16 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface PermissionCreationAttributes extends Omit<IPermission, "permission_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Permission.
  * Each permission is associated with a Role and has a unique ID, name, and timestamps.
  */
 @Table({ tableName: "permissions", timestamps: false })
-export default class Permission extends Model
+export default class Permission extends Model<IPermission, PermissionCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -52,11 +59,11 @@ export default class Permission extends Model
         through: () => RolePermission,
         constraints: false
     })
-    roles: Role[];
+    declare roles: Role[];
 
     @BelongsToMany(() => Group, {
         through: () => GroupPermission,
         constraints: false
     })
-    groups: Group[];
+    declare groups: Group[];
 }

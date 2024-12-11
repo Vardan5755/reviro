@@ -161,6 +161,7 @@ export class App
         );
         this.app.use(passport.initialize());
         this.app.use(passport.session());
+        this.app.use("/images", express.static(path.join(__dirname, "../public/images")));
     }
 
     /**
@@ -168,8 +169,7 @@ export class App
      */
     private setupRoutes(): void
     {
-        const apiRouter: ApiRouter = new ApiRouter();
-        this.app.use("/api/v1", apiRouter.getRouter());
+        this.app.use("/api/v1", ApiRouter.getInstance().getRouter());
 
         setupPrometheusMonitoring(this.app);
 

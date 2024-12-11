@@ -11,6 +11,9 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+/**
+ * Model representing a ReviewerGroup.
+ */
 @Table({ tableName: "reviewer_roles", timestamps: false })
 export default class ReviewerRole extends Model
 {

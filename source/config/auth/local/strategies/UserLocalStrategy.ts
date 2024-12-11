@@ -1,15 +1,17 @@
 import { LoginTypes } from "@common/io/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
-} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
-import { IUser } from "@modules/user-management-service/services/io/IUser";
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { IUser } from "@modules/user-service/services/io/IUser";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import { UserManagementService } from "@modules/user-management-service/services/user/UserManagementService";
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserService } from "@modules/user-service/services/user/UserService";
 
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcrypt";
@@ -37,10 +39,10 @@ export class UserLocalStrategy implements AuthStrategy
     private static instance: UserLocalStrategy;
 
     /**
-     * The UserManagementService instance.
+     * The UserService instance.
      * @private
      */
-    private service: UserManagementService;
+    private service: UserService;
 
     /**
      * Constructs a new UserLocalStrategy instance.
@@ -53,7 +55,7 @@ export class UserLocalStrategy implements AuthStrategy
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserLocalStrategy.getInstance() instead of new.");
         }
 
-        this.service = UserManagementServiceImpl.getInstance();
+        this.service = UserServiceImpl.getInstance();
     }
 
     /**

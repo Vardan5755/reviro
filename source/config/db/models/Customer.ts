@@ -1,6 +1,6 @@
 import CustomerGroup from "@config/db/models/CustomerGroup";
 import CustomerRole from "@config/db/models/CustomerRole";
-import { DataTypes } from "sequelize";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import {
     BelongsToMany,
     Column,
@@ -17,12 +17,16 @@ import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
 
+interface CustomerCreationAttributes extends Omit<ICustomer, "customer_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Customer.
  * Each customer has a unique ID, first name, last name, email, password, role, status, and timestamps.
  */
 @Table({ tableName: "customers", timestamps: false })
-export default class Customer extends Model
+export default class Customer extends Model<ICustomer, CustomerCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -39,7 +43,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 
-    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -67,7 +71,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare profile_picture: string;
 
-    @Column({ type: DataType.NUMBER, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare landline_number: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -76,7 +80,7 @@ export default class Customer extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare responsible_sales_agent: string;
 
-    @Column({ type: DataTypes.ARRAY(DataTypes.STRING), allowNull: true })
+    @Column({ type: DataType.ARRAY(DataType.STRING), allowNull: true })
     declare business_goals: string[];
 
     @Column({ type: DataType.STRING, allowNull: true })
@@ -97,17 +101,17 @@ export default class Customer extends Model
     declare updated_at: number;
 
     @HasMany(() => Company)
-    companies: Company[];
+    declare companies: Company[];
 
     @BelongsToMany(() => Group, {
         through: () => CustomerGroup,
         constraints: false
     })
-    groups: Group[];
+    declare groups: Group[];
 
     @BelongsToMany(() => Role, {
         through: () => CustomerRole,
         constraints: false
     })
-    roles: Role[];
+    declare roles: Role[];
 }

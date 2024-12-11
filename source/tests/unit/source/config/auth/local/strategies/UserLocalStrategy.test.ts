@@ -1,8 +1,10 @@
-import { UserLocalStrategy } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+    UserLocalStrategy
+} from "@config/auth/local/strategies/UserLocalStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import bcrypt from "bcrypt";
 import { Strategy as LocalStrategy } from "passport-local";
 
@@ -18,15 +20,15 @@ jest.mock("bcrypt", () => ({
 }));
 
 jest.mock("passport-local", () => ({
-    Strategy: jest.fn().mockImplementation(function (): void
+    Strategy: jest.fn().mockImplementation(function(): void
     {
         this.name = "local";
         this.authenticate = jest.fn();
     })
 }));
 
-jest.mock("@modules/user-management-service/services/user/impl/UserManagementServiceImpl", () => ({
-    UserManagementServiceImpl: {
+jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
+    UserServiceImpl: {
         getInstance: jest.fn()
     }
 }));
@@ -42,7 +44,7 @@ describe("UserLocalStrategy", (): void =>
         mockService = { fetchByEmail: jest.fn() };
         mockCompare = bcrypt.compare as jest.Mock;
         mockCompare.mockResolvedValueOnce(true);
-        (UserManagementServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (UserServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         strategy = UserLocalStrategy.getInstance();
     });
 

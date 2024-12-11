@@ -3,7 +3,7 @@ import {
 } from "@config/messaging/email/io/ISendGridTemplates";
 import {
     Actions
-} from "@modules/notification-management-service/messaging/rabbit/io/Actions";
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 
 describe("SendGridTemplates", (): void =>
 {

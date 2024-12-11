@@ -1,19 +1,21 @@
-import { JWT } from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
-import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import { createLogger } from "@utils/logger/Log";
-import jwt, { JwtPayload } from "jsonwebtoken";
-import { IAuthJwtData } from "@modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
 import { HttpError } from "@errors/HttpError";
-import { ValidationResult } from "joi";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IAuthJwtData
+} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     JwtValidator
-} from "@modules/authentication-management-service/authorization/verify/jwt/validator/JwtValidator";
-import { ValidationError } from "@errors/ValidationError";
+} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { createLogger } from "@utils/logger/Log";
+import { ValidationResult } from "joi";
+import jwt, { JwtPayload } from "jsonwebtoken";
 
-jest.mock("@modules/user-management-service/services/user/impl/UserManagementServiceImpl", () => ({
-    UserManagementServiceImpl: {
+jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
+    UserServiceImpl: {
         getInstance: jest.fn().mockReturnValue({
             fetchById: jest.fn().mockResolvedValue({ value: "some value" })
         })
@@ -33,7 +35,12 @@ jest.mock("jsonwebtoken", () => ({
     {
         if (token === "mocked_token_value")
         {
-            callback(null, { sub: "123", login_type: "USER_LOGIN", iat: Date.now(), exp: Date.now() + 3600 });
+            callback(null, {
+                sub: "123",
+                login_type: "USER_LOGIN",
+                iat: Date.now(),
+                exp: Date.now() + 3600
+            });
         }
         else
         {
@@ -49,7 +56,7 @@ describe("JWT Class", (): void =>
 
     beforeEach((): void =>
     {
-        mockFetchById = UserManagementServiceImpl.getInstance().fetchById as jest.Mock;
+        mockFetchById = UserServiceImpl.getInstance().fetchById as jest.Mock;
         mockLogger = createLogger(module);
         jest.clearAllMocks();
     });
@@ -101,7 +108,10 @@ describe("JWT Class", (): void =>
         it("should throw ValidationError when JWT payload validation fails", async (): Promise<void> =>
         {
             const token = "valid.token";
-            const decodedPayload: JwtPayload = { sub: "123", login_type: "USER_LOGIN" };
+            const decodedPayload: JwtPayload = {
+                sub: "123",
+                login_type: "USER_LOGIN"
+            };
 
             (jwt.verify as jest.Mock).mockImplementation((token, secret, options, callback): void =>
             {

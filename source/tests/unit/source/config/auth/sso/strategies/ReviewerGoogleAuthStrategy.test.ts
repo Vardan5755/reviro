@@ -6,16 +6,16 @@ import {
 } from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    ReviewerManagementServiceImpl
-} from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
+    ReviewerServiceImpl
+} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
-jest.mock("@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl", () =>
+jest.mock("@modules/user-service/services/reviewer/impl/ReviewerServiceImpl", () =>
 {
     return {
-        ReviewerManagementServiceImpl: {
+        ReviewerServiceImpl: {
             getInstance: jest.fn(() => ({
                 fetchByGoogleId: jest.fn(),
                 fetchByEmail: jest.fn(),
@@ -59,7 +59,7 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
 
 describe("ReviewerOauthAuthStrategy", (): void =>
 {
-    let mockService: jest.Mocked<ReviewerManagementServiceImpl>;
+    let mockService: jest.Mocked<ReviewerServiceImpl>;
 
     beforeEach((): void =>
     {
@@ -67,9 +67,9 @@ describe("ReviewerOauthAuthStrategy", (): void =>
             fetchByGoogleId: jest.fn(),
             fetchByEmail: jest.fn(),
             update: jest.fn()
-        } as unknown as jest.Mocked<ReviewerManagementServiceImpl>;
+        } as unknown as jest.Mocked<ReviewerServiceImpl>;
 
-        (ReviewerManagementServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (ReviewerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
     });
 
     afterEach((): void =>

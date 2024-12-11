@@ -1,3 +1,4 @@
+import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
     BelongsTo,
     Column,
@@ -11,8 +12,15 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import Location from "./Location";
 
+interface ShippingCreationAttributes extends Omit<IShipping, "shipping_id" | "created_at" | "updated_at">
+{
+}
+
+/**
+ * Model representing a Shipping.
+ */
 @Table({ tableName: "shippings", timestamps: false })
-export default class Shipping extends Model
+export default class Shipping extends Model<IShipping, ShippingCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -56,5 +64,5 @@ export default class Shipping extends Model
     declare updated_at: number;
 
     @BelongsTo(() => Location)
-    location: Location;
+    declare location: Location;
 }

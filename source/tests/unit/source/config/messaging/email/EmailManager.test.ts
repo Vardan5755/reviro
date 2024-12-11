@@ -1,9 +1,11 @@
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { EmailService } from "@modules/notification-management-service/messaging/email/EmailService";
+import {
+    EmailService
+} from "@modules/notification-service/messaging/email/EmailService";
 
-jest.mock("@modules/notification-management-service/messaging/email/EmailService", () => ({
+jest.mock("@modules/notification-service/messaging/email/EmailService", () => ({
     EmailService: {
         getInstance: jest.fn()
     }
@@ -16,7 +18,7 @@ describe("EmailManager", (): void =>
 
     beforeEach((): void =>
     {
-        mockedGetInstance = require("@modules/notification-management-service/messaging/email/EmailService").EmailService.getInstance;
+        mockedGetInstance = require("@modules/notification-service/messaging/email/EmailService").EmailService.getInstance;
         mockedGetInstance.mockClear();
         mockedGetInstance.mockReturnValue({});
 

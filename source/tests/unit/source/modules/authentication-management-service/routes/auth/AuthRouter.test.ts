@@ -1,16 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     AuthController
-} from "@modules/authentication-management-service/controllers/auth/AuthController";
+} from "@modules/auth-service/controllers/auth/AuthController";
 import {
     AuthControllerImpl
-} from "@modules/authentication-management-service/controllers/auth/impl/AuthControllerImpl";
-import {
-    AuthRouter
-} from "@modules/authentication-management-service/routes/auth/AuthRouter";
+} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import { AuthRouter } from "@modules/auth-service/routes/auth/AuthRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
-jest.mock("@modules/authentication-management-service/controllers/auth/AuthController", () => ({
+jest.mock("@modules/auth-service/controllers/auth/AuthController", () => ({
     mockController: {
         fetchProfileHandler: jest.fn()
     }
@@ -93,7 +91,7 @@ describe("AuthRouter", (): void =>
             verifyJwtToken: mockVerifyJwtToken
         }));
 
-        const { AuthRouter } = require("@modules/authentication-management-service/routes/auth/AuthRouter");
+        const { AuthRouter } = require("@modules/auth-service/routes/auth/AuthRouter");
         AuthRouter.getInstance();
 
         expect(allMock).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));

@@ -21,16 +21,16 @@ import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     LoggedInUser
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
-    CustomerManagementServiceImpl
-} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
-    ReviewerManagementServiceImpl
-} from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
+    ReviewerServiceImpl
+} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import { VerifyCallback } from "jsonwebtoken";
@@ -90,15 +90,15 @@ export class LoginManager extends ServiceManager
         this.services = new Map<LoginTypes, Service>([
             [
                 LoginTypes.USER_LOGIN,
-                UserManagementServiceImpl.getInstance()
+                UserServiceImpl.getInstance()
             ],
             [
                 LoginTypes.CUSTOMER_LOGIN,
-                CustomerManagementServiceImpl.getInstance()
+                CustomerServiceImpl.getInstance()
             ],
             [
                 LoginTypes.REVIEWER_LOGIN,
-                ReviewerManagementServiceImpl.getInstance()
+                ReviewerServiceImpl.getInstance()
             ]
         ]);
     }

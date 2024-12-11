@@ -1,7 +1,8 @@
 import Customer from "@config/db/models/Customer";
 import {
-    IChartData
-} from "@modules/company-management-service/services/io/IMetrics";
+    IChartData,
+    ICustomerMetrics
+} from "@modules/company-service/services/io/IMetrics";
 import {
     BelongsTo,
     Column,
@@ -14,8 +15,15 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface CustomerMetricsCreationAttributes extends Omit<ICustomerMetrics, "customer_metrics_id" | "created_at" | "updated_at">
+{
+}
+
+/**
+ * Model representing a CustomerMetrics.
+ */
 @Table({ tableName: "customer_metrics", timestamps: false })
-export default class CustomerMetrics extends Model
+export default class CustomerMetrics extends Model<ICustomerMetrics, CustomerMetricsCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -62,5 +70,5 @@ export default class CustomerMetrics extends Model
     declare updated_at: number;
 
     @BelongsTo(() => Customer)
-    customer: Customer;
+    declare customer: Customer;
 }

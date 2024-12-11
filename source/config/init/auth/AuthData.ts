@@ -11,7 +11,7 @@ import {
     ShippingPermissions,
     SubscriptionsPermissions,
     UserPermissions
-} from "@modules/authentication-management-service/authorization/authorize/io/Permissions";
+} from "@modules/auth-service/authorization/authorize/io/Permissions";
 
 /**
  * All permissions

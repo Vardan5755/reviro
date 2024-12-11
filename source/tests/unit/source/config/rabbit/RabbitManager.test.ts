@@ -2,7 +2,7 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
 import {
     ConsumerRegistry
-} from "@modules/notification-management-service/messaging/rabbit/ConsumerRegistry";
+} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
 import { createLogger } from "@utils/logger/Log";
 import AmqpConnectionBuilder, {
     AmqpConnectionManager,
@@ -10,7 +10,7 @@ import AmqpConnectionBuilder, {
 } from "amqp-connection-manager";
 import dotenv from "dotenv";
 
-jest.mock("@modules/notification-management-service/messaging/rabbit/ConsumerRegistry");
+jest.mock("@modules/notification-service/messaging/rabbit/ConsumerRegistry");
 
 jest.mock("amqp-connection-manager", () => ({
     AmqpConnectionManager: {

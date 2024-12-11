@@ -1,27 +1,21 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { AuthBaseRouter } from "@modules/auth-service/routes/AuthBaseRouter";
 import {
-    AuthManagementRouter
-} from "@modules/authentication-management-service/routes/AuthManagementRouter";
+    CompanyBaseRouter
+} from "@modules/company-service/routes/CompanyBaseRouter";
 import {
-    CompanyManagementRouter
-} from "@modules/company-management-service/routes/CompanyManagementRouter";
+    LocationBaseRouter
+} from "@modules/location-service/routes/LocationBaseRouter";
+import { NgoRouter } from "@modules/ngo-service/routes/NgoRouter";
+import { PaymentRouter } from "@modules/payment-service/routes/PaymentRouter";
+import { ReviewRouter } from "@modules/review-service/routes/ReviewRouter";
 import {
-    LocationManagementRouter
-} from "@modules/location-management-service/routes/LocationManagementRouter";
+    CustomerRouter
+} from "@modules/user-service/routes/customer/CustomerRouter";
 import {
-    NgoManagementRouter
-} from "@modules/ngo-management-service/routes/NgoManagementRouter";
-import {
-    PaymentManagementRouter
-} from "@modules/payment-management-service/routes/PaymentManagementRouter";
-import {
-    ReviewManagementRouter
-} from "@modules/review-management-service/routes/ReviewManagementRouter";
-import {
-    CustomerManagementRouter
-} from "@modules/user-management-service/routes/customer/CustomerManagementRouter";
-import {
-    UserManagementRouter
-} from "@modules/user-management-service/routes/user/UserManagementRouter";
+    ReviewerRouter
+} from "@modules/user-service/routes/reviewer/ReviewerRouter";
+import { UserRouter } from "@modules/user-service/routes/user/UserRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -31,68 +25,103 @@ import { CustomRouter } from "@utils/router/CustomRouter";
 export class ApiRouter extends CustomRouter
 {
     /**
+     * The singleton instance of `ApiRouter`.
+     */
+    private static instance: ApiRouter;
+
+    /**
      * Creates an instance of `ApiRouter`.
      * Initializes the router wit all endpoint.
      */
-    constructor()
+    constructor(enforce: () => void)
     {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerLocalStrategy.getInstance() instead of new.");
+        }
+
         super();
 
         /**
-         * Use the `CustomerManagementRouter` for handling `/customer` endpoint.
+         * Use the `CustomerRouter` for handling `/customer` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/customer", CustomerManagementRouter.getInstance());
+        this.use("/customer", CustomerRouter.getInstance());
 
         /**
-         * Use the `UserManagementRouter` for handling `/user` endpoint.
+         * Use the `UserRouter` for handling `/user` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/user", UserManagementRouter.getInstance());
+        this.use("/user", UserRouter.getInstance());
 
         /**
-         * Use the `PaymentManagementRouter` for handling `/payment` endpoint.
+         * Use the `ReviewRouter` for handling `/reviewer` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/payment", PaymentManagementRouter.getInstance());
+        this.use("/reviewer", ReviewerRouter.getInstance());
 
         /**
-         * Use the `AuthManagementRouter` for handling `/auth` endpoint.
+         * Use the `PaymentRouter` for handling `/payment` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/auth", AuthManagementRouter.getInstance());
+        this.use("/payment", PaymentRouter.getInstance());
 
         /**
-         * Use the `CompanyManagementRouter` for handling `/company` endpoint.
+         * Use the `AuthBaseRouter` for handling `/auth` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/company", CompanyManagementRouter.getInstance());
+        this.use("/auth", AuthBaseRouter.getInstance());
 
         /**
-         * Use the `LocationManagementRouter` for handling `/location` endpoint.
+         * Use the `CompanyBaseRouter` for handling `/company` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/location", LocationManagementRouter.getInstance());
+        this.use("/company", CompanyBaseRouter.getInstance());
 
         /**
-         * Use the `ReviewManagementRouter` for handling `/review` endpoint.
+         * Use the `LocationBaseRouter` for handling `/location` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/review", ReviewManagementRouter.getInstance());
+        this.use("/location", LocationBaseRouter.getInstance());
 
         /**
-         * Use the `NgoManagementRouter` for handling `/ngo` endpoint.
+         * Use the `ReviewRouter` for handling `/review` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/review", ReviewRouter.getInstance());
+
+        /**
+         * Use the `NgoRouter` for handling `/ngo` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
 
-        this.use("/ngo", NgoManagementRouter.getInstance());
+        this.use("/ngo", NgoRouter.getInstance());
     }
+
+    /**
+     * Returns the singleton instance of `ApiRouter`.
+     * If the instance does not exist, it creates one.
+     */
+    public static getInstance(): ApiRouter
+    {
+        if (!ApiRouter.instance)
+        {
+            ApiRouter.instance = new ApiRouter(Enforce);
+        }
+
+        return ApiRouter.instance;
+    }
+}
+
+function Enforce(): void
+{
 }

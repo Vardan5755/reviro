@@ -1,4 +1,7 @@
 import {
+    ISubscription
+} from "@modules/payment-service/services/io/ISubscription";
+import {
     BelongsTo,
     Column,
     DataType,
@@ -11,12 +14,16 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import Location from "./Location";
 
+interface SubscriptionCreationAttributes extends Omit<ISubscription, "subscription_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Subscription.
  * Each Subscription is associated with a Company and has a unique ID, address, and timestamps.
  */
 @Table({ tableName: "subscriptions", timestamps: false })
-export default class Subscription extends Model
+export default class Subscription extends Model<ISubscription, SubscriptionCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -72,5 +79,5 @@ export default class Subscription extends Model
     declare updated_at: number;
 
     @BelongsTo(() => Location)
-    location: Location;
+    declare location: Location;
 }

@@ -2,15 +2,13 @@ import { LoginTypes } from "@common/io/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
+import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
-    IReviewer
-} from "@modules/user-management-service/services/io/IReviewer";
+    ReviewerServiceImpl
+} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import {
-    ReviewerManagementServiceImpl
-} from "@modules/user-management-service/services/reviewer/impl/ReviewerManagementServiceImpl";
-import {
-    ReviewerManagementService
-} from "@modules/user-management-service/services/reviewer/ReviewerManagementService";
+    ReviewerService
+} from "@modules/user-service/services/reviewer/ReviewerService";
 import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
@@ -36,10 +34,10 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
     private static instance: ReviewerOauthAuthStrategy;
 
     /**
-     * The ReviewerManagementService instance.
+     * The ReviewerService instance.
      * @private
      */
-    private service: ReviewerManagementService;
+    private service: ReviewerService;
 
     /**
      * Constructs a new ReviewerAuthStrategy instance.
@@ -52,7 +50,7 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ReviewerAuthStrategy.getInstance() instead of new.");
         }
 
-        this.service = ReviewerManagementServiceImpl.getInstance();
+        this.service = ReviewerServiceImpl.getInstance();
     }
 
     public static getInstance(): ReviewerOauthAuthStrategy

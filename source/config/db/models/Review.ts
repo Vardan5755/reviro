@@ -1,6 +1,7 @@
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
+import { IReview } from "@modules/review-service/services/io/IReview";
 import {
     BelongsTo,
     Column,
@@ -13,12 +14,16 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface ReviewCreationAttributes extends Omit<IReview, "review_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Review.
  * Each review is associated with a Customer and Location and has a unique ID, comment, platform, timestamps, etc.
  */
 @Table({ tableName: "reviews", timestamps: false })
-export default class Review extends Model
+export default class Review extends Model<IReview, ReviewCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -80,17 +85,17 @@ export default class Review extends Model
         foreignKey: "reviewer_id",
         constraints: false
     })
-    reviewer: Reviewer;
+    declare reviewer: Reviewer;
 
     @BelongsTo(() => Location, {
         foreignKey: "location_id",
         constraints: false
     })
-    location: Location;
+    declare location: Location;
 
     @BelongsTo(() => Company, {
         foreignKey: "company_id",
         constraints: false
     })
-    company: Company;
+    declare company: Company;
 }

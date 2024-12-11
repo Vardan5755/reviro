@@ -1,10 +1,10 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import {
     Authorize
-} from "@modules/authentication-management-service/authorization/authorize/Authorize";
+} from "@modules/auth-service/authorization/authorize/Authorize";
 import {
     IUserProfile
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 
 describe("Authorize", (): void =>

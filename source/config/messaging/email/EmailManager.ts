@@ -3,7 +3,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import {
     EmailService
-} from "@modules/notification-management-service/messaging/email/EmailService";
+} from "@modules/notification-service/messaging/email/EmailService";
 
 export class EmailManager extends ServiceManager
 {

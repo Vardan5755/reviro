@@ -1,6 +1,6 @@
-import { AuthConfig } from "@modules/authentication-management-service/controllers/io/AuthConfig";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
-import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import { LoginTypes } from "@common/io/LoginTypes";
 import { UserLocalStrategy } from "@config/auth/local/strategies/UserLocalStrategy";
 import { CustomerLocalStrategy } from "@config/auth/local/strategies/CustomerLocalStrategy";

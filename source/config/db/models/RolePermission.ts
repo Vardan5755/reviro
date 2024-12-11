@@ -11,6 +11,9 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+/**
+ * Model representing a RolePermission.
+ */
 @Table({ tableName: "role_permissions", timestamps: false })
 export default class RolePermission extends Model
 {
