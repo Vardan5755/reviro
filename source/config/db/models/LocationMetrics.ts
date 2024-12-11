@@ -1,7 +1,8 @@
 import Location from "@config/db/models/Location";
 import {
-    IChartData
-} from "@modules/company-management-service/services/io/IMetrics";
+    IChartData,
+    ILocationMetrics
+} from "@modules/company-service/services/io/IMetrics";
 import {
     BelongsTo,
     Column,
@@ -14,8 +15,15 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface LocationMetricsCreationAttributes extends Omit<ILocationMetrics, "location_metrics_id" | "created_at" | "updated_at">
+{
+}
+
+/**
+ * Model representing a LocationMetrics.
+ */
 @Table({ tableName: "location_metrics", timestamps: false })
-export default class LocationMetrics extends Model
+export default class LocationMetrics extends Model<ILocationMetrics, LocationMetricsCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -59,5 +67,5 @@ export default class LocationMetrics extends Model
     declare updated_at: number;
 
     @BelongsTo(() => Location)
-    location: Location;
+    declare location: Location;
 }

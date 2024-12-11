@@ -1,6 +1,6 @@
 import request from "supertest";
 import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "../../../../../modules/authentication-management-service/authorization/verify/jwt/JWT";
+import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
 import { v4 as uuidv4 } from "uuid";
 import { faker } from "@faker-js/faker";
 import dotenv from "dotenv";

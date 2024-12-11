@@ -1,4 +1,6 @@
-import { MessageValidator } from "@modules/notification-management-service/messaging/rabbit/validator/MessageValidator";
+import {
+    MessageValidator
+} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
 import { ValidationResult } from "joi";
 
 describe("MessageValidator", (): void =>

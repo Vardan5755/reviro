@@ -1,6 +1,6 @@
 import {
     LoginDataValidator
-} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationResult } from "joi";
 

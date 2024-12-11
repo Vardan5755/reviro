@@ -3,14 +3,12 @@ import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    CustomerManagementService
-} from "@modules/user-management-service/services/customer/CustomerManagementService";
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
 import {
-    CustomerManagementServiceImpl
-} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
-import {
-    ICustomer
-} from "@modules/user-management-service/services/io/ICustomer";
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
@@ -36,10 +34,10 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
     private static instance: CustomerOauthAuthStrategy;
 
     /**
-     * The CustomerManagementService instance.
+     * The CustomerService instance.
      * @private
      */
-    private service: CustomerManagementService;
+    private service: CustomerService;
 
     /**
      * Constructs a new CustomerAuthStrategy instance.
@@ -52,7 +50,7 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.");
         }
 
-        this.service = CustomerManagementServiceImpl.getInstance();
+        this.service = CustomerServiceImpl.getInstance();
     }
 
     /**

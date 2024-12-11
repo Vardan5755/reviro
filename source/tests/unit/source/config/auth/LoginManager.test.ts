@@ -1,11 +1,11 @@
-import { LoginManager } from "@config/auth/LoginManager";
-import passport from "passport";
 import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginManager } from "@config/auth/LoginManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import { UserManagementService } from "@modules/user-management-service/services/user/UserManagementService";
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserService } from "@modules/user-service/services/user/UserService";
+import passport from "passport";
 
 jest.mock("passport", () => ({
     use: jest.fn(),
@@ -70,7 +70,7 @@ describe("LoginManager", (): void =>
         const mockedEntity = { id: "123", name: "Test User" };
         const fetchByIdMock = jest.fn().mockResolvedValue(mockedEntity);
 
-        (UserManagementServiceImpl.getInstance().fetchById as jest.Mock) = fetchByIdMock;
+        (UserServiceImpl.getInstance().fetchById as jest.Mock) = fetchByIdMock;
 
         const doneMock = jest.fn();
         await (loginManager as any).deserializeUser(userPayload, doneMock);
@@ -84,7 +84,7 @@ describe("LoginManager", (): void =>
         const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
         const error = new Error("Deserialization error");
 
-        const instance: UserManagementService = UserManagementServiceImpl.getInstance();
+        const instance: UserService = UserServiceImpl.getInstance();
         instance.fetchById = jest.fn().mockRejectedValue(error);
 
         const doneMock = jest.fn();

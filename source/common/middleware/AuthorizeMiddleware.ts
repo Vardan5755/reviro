@@ -3,20 +3,20 @@ import { HttpError } from "@errors/HttpError";
 import { ServerError } from "@errors/ServerError";
 import {
     Authorize
-} from "@modules/authentication-management-service/authorization/authorize/Authorize";
+} from "@modules/auth-service/authorization/authorize/Authorize";
 import {
     IUserProfile,
     IVerifiedRequest
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
     IAuthJwtData
-} from "@modules/authentication-management-service/authorization/verify/jwt/io/IJwt";
+} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
 import {
     JWT
-} from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
+} from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     AuthConstants
-} from "@modules/authentication-management-service/controllers/io/AuthConstants";
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 import { createLogger } from "@utils/logger/Log";

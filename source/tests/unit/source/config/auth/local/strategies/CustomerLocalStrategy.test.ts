@@ -1,11 +1,13 @@
-import { CustomerLocalStrategy } from "@config/auth/local/strategies/CustomerLocalStrategy";
 import {
-    CustomerManagementServiceImpl
-} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
+    CustomerLocalStrategy
+} from "@config/auth/local/strategies/CustomerLocalStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import bcrypt from "bcrypt";
-import { Strategy as LocalStrategy } from "passport-local";
 import { Profile } from "passport-google-oauth20";
+import { Strategy as LocalStrategy } from "passport-local";
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -48,20 +50,23 @@ jest.mock("passport-google-oauth20", () => ({
             };
             verify("accessToken", "refreshToken", mockProfile, (err: Error | null): void =>
             {
-                if (err) options.done(err, null);
+                if (err)
+                {
+                    options.done(err, null);
+                }
             });
         })
     }))
 }));
 
-jest.mock("@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl", () => ({
-    CustomerManagementServiceImpl: {
+jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", () => ({
+    CustomerServiceImpl: {
         getInstance: jest.fn()
     }
 }));
 
 jest.mock("passport-local", () => ({
-    Strategy: jest.fn().mockImplementation(function (): void
+    Strategy: jest.fn().mockImplementation(function(): void
     {
         this.name = "local";
         this.authenticate = jest.fn();
@@ -79,7 +84,7 @@ describe("CustomerLocalStrategy", (): void =>
         mockService = { fetchByEmail: jest.fn() };
         mockCompare = bcrypt.compare as jest.Mock;
         mockCompare.mockResolvedValueOnce(true);
-        (CustomerManagementServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (CustomerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         strategy = CustomerLocalStrategy.getInstance();
     });
 

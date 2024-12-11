@@ -1,0 +1,37 @@
+import {
+    ILocationMetrics
+} from "@modules/company-service/services/io/IMetrics";
+import { IShipping } from "@modules/payment-service/services/io/IShipping";
+import {
+    ISubscription
+} from "@modules/payment-service/services/io/ISubscription";
+import { IReview } from "@modules/review-service/services/io/IReview";
+
+export interface ILocation
+{
+    id?: string;
+    location_id?: string;
+    company_id?: string;
+    stripe_subscription_id?: string;
+    customer_id?: string;
+    place_id: string;
+    image?: string;
+    google_id: string;
+    address?: string;
+    slug: string;
+    link?: string;
+    reviews?: IReview[];
+    subscription?: ISubscription;
+    shipping?: IShipping;
+    location_metrics?: ILocationMetrics;
+    created_at?: number;
+    updated_at?: number;
+}
+
+export interface ILocationBulk
+{
+    company_id: string;
+    customer_id: string;
+    locations: ILocation[];
+    subscription: ISubscription;
+}

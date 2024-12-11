@@ -31,7 +31,7 @@ module.exports = {
                 allowNull: false
             },
             image: {
-                type: Sequelize.TEXT("long")
+                type: Sequelize.STRING
             },
             email: {
                 type: Sequelize.STRING,

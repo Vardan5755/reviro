@@ -6,8 +6,8 @@ import {
 } from "@config/auth/oauth/strategies/UserOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
@@ -24,7 +24,9 @@ const setupStrategyInstance = (mockService: any, googleId: string, doneData: any
     return strategyInstance;
 };
 
-const setupErrorHandlingTest = (errorMessage: string, mockService: any): { mockLogger: any } =>
+const setupErrorHandlingTest = (errorMessage: string, mockService: any): {
+    mockLogger: any;
+} =>
 {
     mockService.fetchByGoogleId.mockRejectedValueOnce(new Error(errorMessage));
 
@@ -36,8 +38,8 @@ const setupErrorHandlingTest = (errorMessage: string, mockService: any): { mockL
     return { mockLogger };
 };
 
-jest.mock("@modules/user-management-service/services/user/impl/UserManagementServiceImpl", () => ({
-    UserManagementServiceImpl: {
+jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
+    UserServiceImpl: {
         getInstance: jest.fn(() => ({
             fetchByGoogleId: jest.fn(),
             fetchByEmail: jest.fn(),
@@ -82,7 +84,7 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
 
 describe("UserOauthStrategy", (): void =>
 {
-    let mockService: jest.Mocked<UserManagementServiceImpl>;
+    let mockService: jest.Mocked<UserServiceImpl>;
     let mockLogger: jest.Mocked<any>;
 
     beforeEach((): void =>
@@ -91,12 +93,12 @@ describe("UserOauthStrategy", (): void =>
             fetchByGoogleId: jest.fn(),
             fetchByEmail: jest.fn(),
             update: jest.fn()
-        } as unknown as jest.Mocked<UserManagementServiceImpl>;
+        } as unknown as jest.Mocked<UserServiceImpl>;
 
         mockLogger = { error: jest.fn() };
         (createLogger as jest.Mock).mockReturnValue(mockLogger);
 
-        (UserManagementServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (UserServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
     });
 
     afterEach((): void =>

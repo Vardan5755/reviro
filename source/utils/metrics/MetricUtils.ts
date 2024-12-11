@@ -1,6 +1,4 @@
-import {
-    IReview
-} from "@modules/review-management-service/services/io/IReview";
+import { IReview } from "@modules/review-service/services/io/IReview";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 

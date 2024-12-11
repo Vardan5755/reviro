@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import {
     Actions
-} from "@modules/notification-management-service/messaging/rabbit/io/Actions";
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 

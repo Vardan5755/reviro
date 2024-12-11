@@ -1,6 +1,6 @@
 import {
     AuthController
-} from "@modules/authentication-management-service/controllers/auth/AuthController";
+} from "@modules/auth-service/controllers/auth/AuthController";
 
 describe("AuthController Interface", (): void =>
 {

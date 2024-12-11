@@ -11,6 +11,9 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+/**
+ * Model representing a CustomerGroup.
+ */
 @Table({ tableName: "customer_groups", timestamps: false })
 export default class CustomerGroup extends Model
 {

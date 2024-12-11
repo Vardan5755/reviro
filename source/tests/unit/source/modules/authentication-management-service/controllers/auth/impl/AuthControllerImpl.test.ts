@@ -1,19 +1,19 @@
 import {
     AuthControllerImpl
-} from "@modules/authentication-management-service/controllers/auth/impl/AuthControllerImpl";
+} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
-import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import { AuthController } from "@modules/authentication-management-service/controllers/auth/AuthController";
+import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn(() => ({ error: jest.fn() }))
 }));
 
-jest.mock("@modules/authentication-management-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     JWT: {
         generateJWT: jest.fn().mockReturnValue("new.jwt.token")
     }
@@ -37,8 +37,8 @@ jest.mock("@errors/HttpError", () => ({
     })
 }));
 
-jest.mock("@modules/authentication-management-service/controllers/auth/impl/AuthControllerImpl", () => ({
-    ...jest.requireActual("@modules/authentication-management-service/controllers/auth/impl/AuthControllerImpl")
+jest.mock("@modules/auth-service/controllers/auth/impl/AuthControllerImpl", () => ({
+    ...jest.requireActual("@modules/auth-service/controllers/auth/impl/AuthControllerImpl")
 }));
 
 const setupMockResAndHandleFailResponse = (mockError: Error, statusCode: number) =>

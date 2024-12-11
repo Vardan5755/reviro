@@ -1,17 +1,17 @@
 import {
     OAuthLoginControllerImpl
-} from "@modules/authentication-management-service/controllers/oauth/impl/OAuthLoginControllerImpl";
+} from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/authentication-management-service/authorization/verify/jwt/JWT";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { NextFunction, Request, Response } from "express";
 import {
     LoginDataValidator
-} from "@modules/authentication-management-service/controllers/validator/LoginDataValidator";
-import { AuthConstants } from "@modules/authentication-management-service/controllers/io/AuthConstants";
-import { AuthConfig } from "@modules/authentication-management-service/controllers/io/AuthConfig";
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     OAuthLoginController
-} from "@modules/authentication-management-service/controllers/oauth/OAuthLoginController";
+} from "@modules/auth-service/controllers/oauth/OAuthLoginController";
 
 jest.mock("@utils/response/ServiceResponse", () => ({
     ServiceResponse: jest.fn().mockImplementation(() => ({
@@ -21,7 +21,7 @@ jest.mock("@utils/response/ServiceResponse", () => ({
     }))
 }));
 
-jest.mock("@modules/authentication-management-service/controllers/io/AuthConfig", () => ({
+jest.mock("@modules/auth-service/controllers/io/AuthConfig", () => ({
     AuthConfig: {
         getInstance: jest.fn().mockReturnValue({
             authConfig: jest.fn().mockReturnValue(

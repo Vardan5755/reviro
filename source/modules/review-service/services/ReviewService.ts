@@ -1,0 +1,18 @@
+import { IById } from "@common/io/ICustomService";
+import { Service } from "@common/service/Service";
+import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { FindOptions } from "sequelize";
+import { IReview } from "./io/IReview";
+
+export interface ReviewService extends Service
+{
+    create(body: Partial<IReview>): Promise<IReview>;
+
+    update(body: Partial<IReview>): Promise<IReview>;
+
+    fetchById(params: Partial<IById>): Promise<IReview>;
+
+    fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReview>>;
+
+    syncPlaceDetails(): Promise<IReview[]>;
+}

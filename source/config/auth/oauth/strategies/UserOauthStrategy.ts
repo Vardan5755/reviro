@@ -2,13 +2,11 @@ import { LoginTypes } from "@common/io/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
-import { IUser } from "@modules/user-management-service/services/io/IUser";
+import { IUser } from "@modules/user-service/services/io/IUser";
 import {
-    UserManagementServiceImpl
-} from "@modules/user-management-service/services/user/impl/UserManagementServiceImpl";
-import {
-    UserManagementService
-} from "@modules/user-management-service/services/user/UserManagementService";
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserService } from "@modules/user-service/services/user/UserService";
 import { createLogger } from "@utils/logger/Log";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 import pino from "pino";
@@ -34,10 +32,10 @@ export class UserOauthStrategy implements AuthStrategy
     private static instance: UserOauthStrategy;
 
     /**
-     * The UserManagementService instance.
+     * The UserService instance.
      * @private
      */
-    private service: UserManagementService;
+    private service: UserService;
 
     /**
      * Constructs a new UserAuthStrategy instance.
@@ -50,7 +48,7 @@ export class UserOauthStrategy implements AuthStrategy
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserAuthStrategy.getInstance() instead of new.");
         }
 
-        this.service = UserManagementServiceImpl.getInstance();
+        this.service = UserServiceImpl.getInstance();
     }
 
     /**

@@ -5,6 +5,7 @@ import ReviewerRole from "@config/db/models/ReviewerRole";
 import RolePermission from "@config/db/models/RolePermission";
 import User from "@config/db/models/User";
 import UserRole from "@config/db/models/UserRole";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
     BelongsToMany,
     Column,
@@ -17,12 +18,16 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import Permission from "./Permission";
 
+interface RoleCreationAttributes extends Omit<IRole, "role_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Role.
  * Each role is associated with a Group, User and Permission and has a unique ID, name, description and timestamps.
  */
 @Table({ tableName: "roles", timestamps: false })
-export default class Role extends Model
+export default class Role extends Model<IRole, RoleCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -53,23 +58,23 @@ export default class Role extends Model
         through: () => RolePermission,
         constraints: false
     })
-    permissions: Permission[];
+    declare permissions: Permission[];
 
     @BelongsToMany(() => Customer, {
         through: () => CustomerRole,
         constraints: false
     })
-    customer: Customer;
+    declare customer: Customer;
 
     @BelongsToMany(() => User, {
         through: () => UserRole,
         constraints: false
     })
-    user: User;
+    declare user: User;
 
     @BelongsToMany(() => Reviewer, {
         through: () => ReviewerRole,
         constraints: false
     })
-    reviewer: Reviewer;
+    declare reviewer: Reviewer;
 }

@@ -3,8 +3,8 @@ import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { RedisManager } from "@config/redis/RedisManager";
 import {
-    ReviewManagementServiceImpl
-} from "@modules/review-management-service/services/impl/ReviewManagementServiceImpl";
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
 
 (async (): Promise<void> =>
 {
@@ -15,7 +15,7 @@ import {
         await RabbitManager.getInstance().connect();
         await RedisManager.getInstance().connect();
 
-        await ReviewManagementServiceImpl.getInstance().syncPlaceDetails();
+        await ReviewServiceImpl.getInstance().syncPlaceDetails();
         process.send("syncPlaceDetails completed successfully");
     }
     catch (error)

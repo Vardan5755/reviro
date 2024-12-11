@@ -1,5 +1,23 @@
 export interface IDeleteBody
 {
     id: string;
-    deleteCount: number;
+    deleteCount?: number;
+}
+
+export interface IById
+{
+    id: string;
+    customer_id: string;
+    reviewer_id: string;
+    user_id: string;
+    company_id: string;
+    location_id: string;
+    review_id: string;
+    ngo_id: string;
+}
+
+export interface IMetricParams
+{
+    id: string;
+    days: number;
 }

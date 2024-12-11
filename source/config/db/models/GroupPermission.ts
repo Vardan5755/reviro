@@ -11,6 +11,9 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+/**
+ * Model representing a GroupPermission.
+ */
 @Table({ tableName: "group_permissions", timestamps: false })
 export default class GroupPermission extends Model
 {

@@ -1,13 +1,15 @@
 import { authorize } from "@common/middleware/AuthorizeMiddleware";
-import { NextFunction, Response } from "express";
 import { ServerError } from "@errors/ServerError";
-import { Authorize } from "@modules/authentication-management-service/authorization/authorize/Authorize";
-import { IUser } from "@modules/user-management-service/services/io/IUser";
+import {
+    Authorize
+} from "@modules/auth-service/authorization/authorize/Authorize";
 import {
     IVerifiedRequest
-} from "@modules/authentication-management-service/authorization/authorize/io/IVerifiedRequest";
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUser } from "@modules/user-service/services/io/IUser";
+import { NextFunction, Response } from "express";
 
-jest.mock("@modules/authentication-management-service/authorization/authorize/Authorize");
+jest.mock("@modules/auth-service/authorization/authorize/Authorize");
 
 describe("authorize middleware", (): void =>
 {

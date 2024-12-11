@@ -3,16 +3,16 @@ import {
 } from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    CustomerManagementServiceImpl
-} from "@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl";
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
-jest.mock("@modules/user-management-service/services/customer/impl/CustomerManagementServiceImpl", () =>
+jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", () =>
 {
     return {
-        CustomerManagementServiceImpl: {
+        CustomerServiceImpl: {
             getInstance: jest.fn(() => ({
                 fetchByGoogleId: jest.fn(),
                 fetchByEmail: jest.fn(),
@@ -38,7 +38,7 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
 
 describe("CustomerGoogleAuthStrategy", (): void =>
 {
-    let mockService: jest.Mocked<CustomerManagementServiceImpl>;
+    let mockService: jest.Mocked<CustomerServiceImpl>;
 
     beforeEach((): void =>
     {
@@ -46,9 +46,9 @@ describe("CustomerGoogleAuthStrategy", (): void =>
             fetchByGoogleId: jest.fn(),
             fetchByEmail: jest.fn(),
             update: jest.fn()
-        } as unknown as jest.Mocked<CustomerManagementServiceImpl>;
+        } as unknown as jest.Mocked<CustomerServiceImpl>;
 
-        (CustomerManagementServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (CustomerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
     });
 
     afterEach((): void =>

@@ -5,7 +5,7 @@ import request from 'supertest';
 import { v4 as uuidv4 } from 'uuid';
 import {
     JWT
-} from '../../../../../modules/authentication-management-service/authorization/verify/jwt/JWT';
+} from 'source/modules/auth-service/authorization/verify/jwt/JWT';
 import { createLogger } from '../../../../../utils/logger/Log';
 import { Credentials } from '../../../../config/api-tests/variables.config';
 

@@ -1,4 +1,5 @@
 import LocationMetrics from "@config/db/models/LocationMetrics";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     BelongsTo,
     Column,
@@ -18,12 +19,16 @@ import Review from "./Review";
 import Shipping from "./Shipping";
 import Subscription from "./Subscription";
 
+interface LocationCreationAttributes extends Omit<ILocation, "location_id" | "created_at" | "updated_at">
+{
+}
+
 /**
  * Model representing a Location.
  * Each location is associated with a Company and has a unique ID, address, and timestamps.
  */
 @Table({ tableName: "locations", timestamps: false })
-export default class Location extends Model
+export default class Location extends Model<ILocation, LocationCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -40,7 +45,7 @@ export default class Location extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare place_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare address: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -52,7 +57,7 @@ export default class Location extends Model
     @Column({ type: DataType.STRING, allowNull: true })
     declare stripe_subscription_id: string;
 
-    @Column({ type: DataType.BLOB("long"), allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({
@@ -70,26 +75,26 @@ export default class Location extends Model
     declare updated_at: number;
 
     @HasMany(() => Review, { foreignKey: "location_id", constraints: false })
-    reviews: Review[];
+    declare reviews: Review[];
 
     @HasMany(() => Ngo, { foreignKey: "location_id", constraints: false })
-    ngos: Ngo[];
+    declare ngos: Ngo[];
 
     @HasOne(() => Subscription, {
         foreignKey: "location_id",
         as: "subscription"
     })
-    subscription: Subscription;
+    declare subscription: Subscription;
 
     @HasOne(() => Shipping, {
         foreignKey: "location_id",
         as: "shipping"
     })
-    shipping: Shipping;
+    declare shipping: Shipping;
 
     @HasOne(() => LocationMetrics)
-    location_metrics: LocationMetrics;
+    declare location_metrics: LocationMetrics;
 
     @BelongsTo(() => Company)
-    company: Company;
+    declare company: Company;
 }
