@@ -1,14 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    ReviewControllerImpl
+} from "@modules/review-service/controllers/impl/ReviewControllerImpl";
+import {
+    ReviewController
+} from "@modules/review-service/controllers/ReviewController";
+import {
     ReviewMiddlewares
 } from "@modules/review-service/routes/io/ReviewMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    ReviewControllerImpl
-} from "source/modules/review-service/controllers/impl/ReviewControllerImpl";
-import {
-    ReviewController
-} from "source/modules/review-service/controllers/ReviewController";
 
 /**
  * Class representing the router for review-related endpoints.

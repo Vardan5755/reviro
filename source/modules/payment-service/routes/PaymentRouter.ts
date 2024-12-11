@@ -1,14 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    BillingRouter
+} from "@modules/payment-service/routes/billing/BillingRouter";
+import {
     ShippingRouter
 } from "@modules/payment-service/routes/shipping/ShippingRouter";
-import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    BillingRouter
-} from "source/modules/payment-service/routes/billing/BillingRouter";
 import {
     SubscriptionRouter
-} from "source/modules/payment-service/routes/subscription/SubscriptionRouter";
+} from "@modules/payment-service/routes/subscription/SubscriptionRouter";
+import { CustomRouter } from "@utils/router/CustomRouter";
 import { StripeRouter } from "./stripe/StripeRouter";
 
 /**

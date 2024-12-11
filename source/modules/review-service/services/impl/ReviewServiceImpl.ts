@@ -17,6 +17,7 @@ import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
     ReviewerConstants
@@ -34,9 +35,6 @@ import crypto from "crypto";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import {
-    ReviewService
-} from "source/modules/review-service/services/ReviewService";
 import { v4 as uuidv4 } from "uuid";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";

@@ -1,14 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    BillingController
+} from "@modules/payment-service/controllers/billing/BillingController";
+import {
+    BillingControllerImpl
+} from "@modules/payment-service/controllers/billing/impl/BillingControllerImpl";
+import {
     BillingMiddlewares
 } from "@modules/payment-service/routes/billing/io/BillingMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    BillingController
-} from "source/modules/payment-service/controllers/billing/BillingController";
-import {
-    BillingControllerImpl
-} from "source/modules/payment-service/controllers/billing/impl/BillingControllerImpl";
 
 /**
  * Class representing the router for billing-related endpoints.

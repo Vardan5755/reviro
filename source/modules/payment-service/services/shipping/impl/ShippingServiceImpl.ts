@@ -3,13 +3,13 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    ShippingService
+} from "@modules/payment-service/services/shipping/ShippingService";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import {
-    ShippingService
-} from "source/modules/payment-service/services/shipping/ShippingService";
 import Shipping from "../../../../../config/db/models/Shipping";
 import { IShipping } from "../../io/IShipping";
 import { ShippingDataValidator } from "../validator/ShippingDataValidator";

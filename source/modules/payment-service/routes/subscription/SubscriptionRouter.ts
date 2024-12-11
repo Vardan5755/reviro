@@ -7,14 +7,14 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     SubscriptionsPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     SubscriptionControllerImpl
-} from "source/modules/payment-service/controllers/subscription/impl/SubscriptionControllerImpl";
+} from "@modules/payment-service/controllers/subscription/impl/SubscriptionControllerImpl";
 import {
     SubscriptionController
-} from "source/modules/payment-service/controllers/subscription/SubscriptionController";
+} from "@modules/payment-service/controllers/subscription/SubscriptionController";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
  * Class representing the router for subscription-related endpoints.

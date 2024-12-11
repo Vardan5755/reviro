@@ -7,15 +7,15 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     PaymentPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {
+    StripeControllerImpl
+} from "@modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
+import {
+    StripeController
+} from "@modules/payment-service/controllers/stripe/StripeController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import express from "express";
-import {
-    StripeControllerImpl
-} from "source/modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
-import {
-    StripeController
-} from "source/modules/payment-service/controllers/stripe/StripeController";
 
 /**
  * Class representing the router for payment-related endpoints.

@@ -10,14 +10,14 @@ import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import dotenv from "dotenv";
-import { ValidationResult } from "joi";
 import {
     StripeService
-} from "source/modules/payment-service/services/stripe/StripeService";
+} from "@modules/payment-service/services/stripe/StripeService";
 import {
     SubscriptionServiceImpl
-} from "source/modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+import dotenv from "dotenv";
+import { ValidationResult } from "joi";
 import { Stripe } from "stripe";
 import {
     ICreateSubscription,

@@ -1,12 +1,10 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { NgoMiddlewares } from "@modules/ngo-service/routes/io/NgoMiddlewares";
-import { CustomRouter } from "@utils/router/CustomRouter";
 import {
     NgoControllerImpl
-} from "source/modules/ngo-service/controllers/impl/NgoControllerImpl";
-import {
-    NgoController
-} from "source/modules/ngo-service/controllers/NgoController";
+} from "@modules/ngo-service/controllers/impl/NgoControllerImpl";
+import { NgoController } from "@modules/ngo-service/controllers/NgoController";
+import { NgoMiddlewares } from "@modules/ngo-service/routes/io/NgoMiddlewares";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
  * Class representing the router for ngo-related endpoints.

@@ -1,14 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    ShippingControllerImpl
+} from "@modules/payment-service/controllers/shipping/impl/ShippingControllerImpl";
+import {
+    ShippingController
+} from "@modules/payment-service/controllers/shipping/ShippingController";
+import {
     ShippingMiddlewares
 } from "@modules/payment-service/routes/shipping/io/ShippingMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {
-    ShippingControllerImpl
-} from "source/modules/payment-service/controllers/shipping/impl/ShippingControllerImpl";
-import {
-    ShippingController
-} from "source/modules/payment-service/controllers/shipping/ShippingController";
 
 /**
  * Class representing the router for shipping-related endpoints.

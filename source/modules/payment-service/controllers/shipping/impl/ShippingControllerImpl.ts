@@ -1,18 +1,18 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ShippingController
+} from "@modules/payment-service/controllers/shipping/ShippingController";
+import {
+    ShippingServiceImpl
+} from "@modules/payment-service/services/shipping/impl/ShippingServiceImpl";
+import {
+    ShippingService
+} from "@modules/payment-service/services/shipping/ShippingService";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import {
-    ShippingController
-} from "source/modules/payment-service/controllers/shipping/ShippingController";
-import {
-    ShippingServiceImpl
-} from "source/modules/payment-service/services/shipping/impl/ShippingServiceImpl";
-import {
-    ShippingService
-} from "source/modules/payment-service/services/shipping/ShippingService";
 import { IShipping } from "../../../services/io/IShipping";
 
 /**

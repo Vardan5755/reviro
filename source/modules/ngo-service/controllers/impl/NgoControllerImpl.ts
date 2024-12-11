@@ -1,18 +1,16 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
+import { NgoController } from "@modules/ngo-service/controllers/NgoController";
+import {
+    NgoServiceImpl
+} from "@modules/ngo-service/services/impl/NgoServiceImpl";
+import { NgoService } from "@modules/ngo-service/services/NgoService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    NgoController
-} from "source/modules/ngo-service/controllers/NgoController";
-import {
-    NgoServiceImpl
-} from "source/modules/ngo-service/services/impl/NgoServiceImpl";
-import { NgoService } from "source/modules/ngo-service/services/NgoService";
 import { INgo } from "../../services/io/INgo";
 
 const logger: pino.Logger = createLogger(module);

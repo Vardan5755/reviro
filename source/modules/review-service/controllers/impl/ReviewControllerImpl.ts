@@ -1,20 +1,18 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ReviewController
+} from "@modules/review-service/controllers/ReviewController";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {
-    ReviewController
-} from "source/modules/review-service/controllers/ReviewController";
-import {
-    ReviewServiceImpl
-} from "source/modules/review-service/services/impl/ReviewServiceImpl";
-import {
-    ReviewService
-} from "source/modules/review-service/services/ReviewService";
 import { IReview } from "../../services/io/IReview";
 
 const logger: pino.Logger = createLogger(module);
