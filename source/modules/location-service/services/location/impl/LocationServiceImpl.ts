@@ -145,7 +145,11 @@ export class LocationServiceImpl implements LocationService
         {
             updatedLocation = await Location.findByPk(id, {
                 ...options,
-                include: [LocationMetrics]
+                include: [
+                    LocationMetrics,
+                    Shipping,
+                    Subscription
+                ]
             });
         }
         catch (error)
@@ -230,6 +234,7 @@ export class LocationServiceImpl implements LocationService
                 ...options,
                 include: [
                     Review,
+                    Shipping,
                     Subscription,
                     LocationMetrics
                 ]
@@ -275,10 +280,9 @@ export class LocationServiceImpl implements LocationService
                 where: filters,
                 ...options,
                 include: [
-                    { model: Subscription },
-                    {
-                        model: LocationMetrics
-                    }
+                    Subscription,
+                    Shipping,
+                    LocationMetrics
                 ]
             });
         }

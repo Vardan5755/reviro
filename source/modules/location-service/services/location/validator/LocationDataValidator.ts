@@ -123,6 +123,7 @@ export class LocationDataValidator
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),

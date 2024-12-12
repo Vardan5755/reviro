@@ -126,7 +126,7 @@ export class ShippingDataValidator
     /**
      * Schema for validating the output of a shipping.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         shipping_id: joi.string().required(),
         location_id: joi.string().required(),
         company_id: joi.string().required(),
