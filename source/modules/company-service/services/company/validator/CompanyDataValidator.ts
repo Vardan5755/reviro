@@ -86,6 +86,7 @@ export class CompanyDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         website: joi.string().uri(),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
+        billing: BillingDataValidator.updateBillingRequestBodySchema.allow(null),
         size: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 

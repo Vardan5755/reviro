@@ -99,6 +99,8 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH),
+        shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
+        subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),
         stripe_subscription_id: joi.string()
     });
 

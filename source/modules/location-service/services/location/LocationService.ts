@@ -11,7 +11,7 @@ export interface LocationService extends Service
 {
     create(body: Partial<ILocationBulk>, options?: FindOptions): Promise<ILocation[]>;
 
-    update(body: Partial<ILocation>): Promise<ILocation>;
+    update(body: Partial<ILocation>, options?: FindOptions): Promise<ILocation>;
 
     fetchById(params: Partial<IById>): Promise<ILocation>;
 

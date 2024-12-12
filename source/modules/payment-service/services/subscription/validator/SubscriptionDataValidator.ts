@@ -19,6 +19,14 @@ export class SubscriptionDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null).allow(""),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null).allow(""),
         duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
@@ -66,11 +74,11 @@ export class SubscriptionDataValidator
     /**
      * Schema for validating the request body of update subscription.
      */
-    private static updateSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static updateSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).allow(null).allow(""),
         trial_duration: joi.number(),
         duration: joi.string().max(Constants.MAX_STRING_LENGTH),
         start_date: joi.number(),

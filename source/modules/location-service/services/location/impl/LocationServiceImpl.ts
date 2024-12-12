@@ -18,6 +18,10 @@ import {
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { IShipping } from "@modules/payment-service/services/io/IShipping";
+import {
+    ISubscription
+} from "@modules/payment-service/services/io/ISubscription";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
@@ -137,7 +141,7 @@ export class LocationServiceImpl implements LocationService
      */
     public async update(body: Partial<ILocation>, options: FindOptions = {}): Promise<ILocation>
     {
-        const { id, ...updatedValues } = body;
+        const { id, shipping, subscription, ...updatedValues } = body;
 
         let updatedLocation: Location;
 
@@ -162,14 +166,11 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
         }
 
-        if (updatedValues.image)
-        {
-            updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
-        }
-
         await updatedLocation.update(updatedValues);
 
-        return <ILocation> this.validateOutput(updatedLocation.toJSON<ILocation>());
+        await this.updateAssociatedEntities(updatedLocation, subscription, shipping, updatedValues, options);
+
+        return <ILocation>updatedLocation.toJSON<ILocation>();
     }
 
     /**
@@ -319,6 +320,79 @@ export class LocationServiceImpl implements LocationService
         }
 
         return outputValidation.value;
+    }
+
+    /**
+     * Updates the associated entities of a location.
+     *
+     * @param updatedLocation - The updated location.
+     * @param subscription - The updated subscription.
+     * @param shipping - The updated shipping.
+     * @param options - The options for the query.
+     * @param updatedValues - The updated values.
+     */
+    private async updateAssociatedEntities(updatedLocation: Location, subscription: ISubscription, shipping: IShipping, updatedValues: Partial<ILocation>, options: FindOptions): Promise<void>
+    {
+        try
+        {
+            if (subscription)
+            {
+                if (updatedLocation.subscription)
+                {
+                    await updatedLocation.subscription.update(subscription, options);
+                }
+                else
+                {
+                    await updatedLocation.$create("subscription", {
+                        location_id: updatedLocation.location_id,
+                        company_id: updatedLocation.company_id,
+                        customer_id: updatedLocation.customer_id,
+                        ...subscription
+                    }, {
+                        ...options,
+                        returning: true
+                    });
+                }
+            }
+
+            if (shipping)
+            {
+                if (updatedLocation.shipping)
+                {
+                    await updatedLocation.shipping.update(shipping, options);
+                }
+                else
+                {
+                    await updatedLocation.$create("shipping", {
+                        location_id: updatedLocation.location_id,
+                        company_id: updatedLocation.company_id,
+                        customer_id: updatedLocation.customer_id,
+                        ...shipping
+                    }, {
+                        ...options,
+                        returning: true
+                    });
+                }
+            }
+
+            await updatedLocation.reload({
+                include: [
+                    Shipping,
+                    Subscription,
+                    LocationMetrics
+                ],
+                transaction: options.transaction
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update location associated entities with error:  ${error.message}`);
+        }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
+        }
     }
 }
 

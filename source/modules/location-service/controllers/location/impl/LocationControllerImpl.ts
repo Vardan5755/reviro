@@ -1,4 +1,5 @@
 import { IDeleteBody } from "@common/io/ICustomService";
+import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationController
@@ -133,14 +134,17 @@ export class LocationControllerImpl implements LocationController
     public updateHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let location: ILocation;
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
         {
-            location = await this.service.update({ ...req.body, ...req.params });
+            location = await this.service.update({ ...req.body, ...req.params }, { transaction });
+            await transaction.commit();
         }
         catch (error)
         {
             logger.error(`Failed to update location with error: ${error.message}`);
+            await transaction.rollback();
             next(error);
 
             return;

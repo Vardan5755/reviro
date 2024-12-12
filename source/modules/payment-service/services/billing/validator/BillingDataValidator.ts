@@ -35,11 +35,11 @@ export class BillingDataValidator
     /**
      * Schema for validating the request body of update billing.
      */
-    private static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }),
+        }).allow("").allow(null),
         street: joi.string(),
         city: joi.string(),
         country: joi.string(),

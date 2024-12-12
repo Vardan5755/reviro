@@ -13,6 +13,7 @@ import {
     CompanyDataValidator
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
+import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
@@ -159,7 +160,7 @@ export class CompanyServiceImpl implements CompanyService
      */
     public async update(body: Partial<ICompany>, options: FindOptions = {}): Promise<ICompany>
     {
-        const { id, ...updatedValues } = body;
+        const { id, billing, ...updatedValues } = body;
 
         let updatedCompany: Company;
 
@@ -167,7 +168,10 @@ export class CompanyServiceImpl implements CompanyService
         {
             updatedCompany = await Company.findByPk(id, {
                 ...options,
-                include: [CompanyMetrics]
+                include: [
+                    CompanyMetrics,
+                    Billing
+                ]
             });
         }
         catch (error)
@@ -180,12 +184,9 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }
 
-        if (updatedValues.image)
-        {
-            updatedValues.image = await FileUtils.updateImage(updatedCompany.image, updatedValues.image);
-        }
-
         await updatedCompany.update(updatedValues);
+
+        await this.updateAssociatedEntities(updatedCompany, billing, updatedValues, options);
 
         return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }
@@ -300,6 +301,54 @@ export class CompanyServiceImpl implements CompanyService
         }
 
         return outputValidation.value;
+    }
+
+    /**
+     * Function to update associated entities of a company.
+     *
+     * @param updatedCompany - The updated company.
+     * @param billing - The billing data.
+     * @param updatedValues - The updated values.
+     * @param options - The options for the query.
+     * @throws ServerError if update fails.
+     */
+    private async updateAssociatedEntities(updatedCompany: Company, billing: IBilling, updatedValues: Partial<ICompany>, options: FindOptions): Promise<void>
+    {
+        try
+        {
+            if (billing)
+            {
+                if (updatedCompany.billing)
+                {
+                    await updatedCompany.billing.update(billing, options);
+                }
+                else
+                {
+                    await updatedCompany.$create("billing", {
+                        company_id: updatedCompany.company_id,
+                        customer_id: updatedCompany.customer_id,
+                        ...billing
+                    }, {
+                        ...options,
+                        returning: true
+                    });
+                }
+            }
+
+            await updatedCompany.reload({
+                include: [Billing],
+                transaction: options.transaction
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update company associated entities with error:  ${error.message}`);
+        }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedCompany.image, updatedValues.image);
+        }
     }
 }
 

@@ -14,9 +14,18 @@ export class ShippingDataValidator
      * Schema for validating the request body of create shipping.
      */
     public static createShippingRequestBodySchema: ObjectSchema = joi.object({
-        location_id: joi.string(),
-        company_id: joi.string().required(),
-        customer_id: joi.string().required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
         street: joi.string().allow(null).allow(""),
         city: joi.string().allow(null).allow(""),
         country: joi.string().allow(null).allow(""),
@@ -92,11 +101,11 @@ export class ShippingDataValidator
     /**
      * Schema for validating the request body of update shipping.
      */
-    private static updateShippingRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static updateShippingRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }),
+        }).allow(null).allow(""),
         street: joi.string(),
         city: joi.string(),
         country: joi.string(),
@@ -127,10 +136,22 @@ export class ShippingDataValidator
      * Schema for validating the output of a shipping.
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
-        shipping_id: joi.string().required(),
-        location_id: joi.string().required(),
-        company_id: joi.string().required(),
-        customer_id: joi.string().required(),
+        shipping_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
         street: joi.string().allow(null).allow(""),
         city: joi.string().allow(null).allow(""),
         country: joi.string().allow(null).allow(""),
