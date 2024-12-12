@@ -166,9 +166,9 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
         }
 
-        await updatedLocation.update(updatedValues);
-
         await this.updateAssociatedEntities(updatedLocation, subscription, shipping, updatedValues, options);
+
+        await updatedLocation.update(updatedValues);
 
         return <ILocation>updatedLocation.toJSON<ILocation>();
     }

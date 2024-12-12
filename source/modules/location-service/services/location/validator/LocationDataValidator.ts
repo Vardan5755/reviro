@@ -94,10 +94,10 @@ export class LocationDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         startup_box: joi.boolean(),
-        image: joi.string().allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string(),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         link: joi.string().max(Constants.MAX_STRING_LENGTH),
         shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
         subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),

@@ -184,9 +184,9 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }
 
-        await updatedCompany.update(updatedValues);
-
         await this.updateAssociatedEntities(updatedCompany, billing, updatedValues, options);
+
+        await updatedCompany.update(updatedValues);
 
         return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }

@@ -108,7 +108,6 @@ export class CustomerDataValidator
         }),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string(),
-        email: joi.string().email(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)),

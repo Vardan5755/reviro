@@ -82,7 +82,7 @@ export class CompanyDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        image: joi.string().allow(null).allow(""),
+        image: joi.string(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         website: joi.string().uri(),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),

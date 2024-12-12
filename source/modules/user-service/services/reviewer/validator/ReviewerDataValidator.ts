@@ -64,7 +64,6 @@ export class ReviewerDataValidator
         }),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
-        email: joi.string().email(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 

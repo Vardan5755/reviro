@@ -63,7 +63,7 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }),
-        image: joi.string().allow(null).allow(""),
+        image: joi.string(),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email(),
