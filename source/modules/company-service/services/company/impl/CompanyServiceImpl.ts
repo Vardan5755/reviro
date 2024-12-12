@@ -165,21 +165,29 @@ export class CompanyServiceImpl implements CompanyService
 
         try
         {
-            updatedCompany = await Company.findByPk(id);
-
-            if (updatedValues.image)
-            {
-                updatedValues.image = await FileUtils.updateImage(updatedCompany.image, updatedValues.image);
-            }
-
-            await updatedCompany.update(updatedValues);
+            updatedCompany = await Company.findByPk(id, {
+                ...options,
+                include: [CompanyMetrics]
+            });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update company with error:  ${error.message}`);
         }
 
-        return await this.fetchById({ id });
+        if (!updatedCompany)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
+        }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedCompany.image, updatedValues.image);
+        }
+
+        await updatedCompany.update(updatedValues);
+
+        return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }
 
     /**

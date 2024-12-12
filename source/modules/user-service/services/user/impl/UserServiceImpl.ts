@@ -142,18 +142,23 @@ export class UserServiceImpl implements UserService
         try
         {
             updatedUser = await User.findByPk(id);
-
-            if (updatedValues.image)
-            {
-                updatedValues.image = await FileUtils.updateImage(updatedUser.image, updatedValues.image);
-            }
-
-            await updatedUser.update(updatedValues);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create user with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update user with error:  ${error.message}`);
         }
+
+        if (!updatedUser)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
+        }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedUser.image, updatedValues.image);
+        }
+
+        await updatedUser.update(updatedValues);
 
         return <IUser> this.validateOutput(updatedUser.toJSON<IUser>());
     }

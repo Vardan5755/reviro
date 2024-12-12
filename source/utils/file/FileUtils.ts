@@ -116,7 +116,7 @@ export class FileUtils
     {
         try
         {
-            const absolutePath: string = path.join(folder.replace("/images", ""), imagePath);
+            const absolutePath: string = path.join(folder.replace("/images", ""), imagePath || "");
 
             if (fs.existsSync(absolutePath))
             {

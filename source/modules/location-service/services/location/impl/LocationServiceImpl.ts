@@ -130,11 +130,12 @@ export class LocationServiceImpl implements LocationService
      * Updates a location.
      *
      * @param body - The request body containing location data.
+     * @param options - The options for the query.
      * @returns The updated location.
      * @throws ValidationError if validation fails.
      * @throws ServerError if location update fails.
      */
-    public async update(body: Partial<ILocation>): Promise<ILocation>
+    public async update(body: Partial<ILocation>, options: FindOptions = {}): Promise<ILocation>
     {
         const { id, ...updatedValues } = body;
 
@@ -142,19 +143,27 @@ export class LocationServiceImpl implements LocationService
 
         try
         {
-            updatedLocation = await Location.findByPk(id);
-
-            if (updatedValues.image)
-            {
-                updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
-            }
-
-            await updatedLocation.update(updatedValues);
+            updatedLocation = await Location.findByPk(id, {
+                ...options,
+                include: [LocationMetrics]
+            });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update location with error:  ${error.message}`);
         }
+
+        if (!updatedLocation)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
+        }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
+        }
+
+        await updatedLocation.update(updatedValues);
 
         return <ILocation> this.validateOutput(updatedLocation.toJSON<ILocation>());
     }

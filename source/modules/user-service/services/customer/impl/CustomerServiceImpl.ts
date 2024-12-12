@@ -246,13 +246,6 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             updatedCustomer = await Customer.findByPk(id);
-
-            if (updatedValues.image)
-            {
-                updatedValues.image = await FileUtils.updateImage(updatedCustomer.image, updatedValues.image);
-            }
-
-            await updatedCustomer.update(updatedValues);
         }
         catch (error)
         {
@@ -263,6 +256,13 @@ export class CustomerServiceImpl implements CustomerService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
         }
+
+        if (updatedValues.image)
+        {
+            updatedValues.image = await FileUtils.updateImage(updatedCustomer.image, updatedValues.image);
+        }
+
+        await updatedCustomer.update(updatedValues);
 
         return <ICustomer> this.validateOutput(updatedCustomer.toJSON<ICustomer>());
     }
