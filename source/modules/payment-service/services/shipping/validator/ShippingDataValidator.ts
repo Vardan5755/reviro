@@ -106,10 +106,10 @@ export class ShippingDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        street: joi.string(),
-        city: joi.string(),
-        country: joi.string(),
-        postcode: joi.string()
+        street: joi.string().allow(null).allow(""),
+        city: joi.string().allow(null).allow(""),
+        country: joi.string().allow(null).allow(""),
+        postcode: joi.string().allow(null).allow("")
     });
 
     /**
