@@ -40,11 +40,11 @@ export class BillingDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow("").allow(null),
-        street: joi.string(),
-        city: joi.string(),
-        country: joi.string(),
-        postcode: joi.string(),
-        vat_number: joi.string()
+        street: joi.string().allow("").allow(null),
+        city: joi.string().allow("").allow(null),
+        country: joi.string().allow("").allow(null),
+        postcode: joi.string().allow("").allow(null),
+        vat_number: joi.string().allow("").allow(null)
     });
 
     /**
