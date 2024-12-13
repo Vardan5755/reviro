@@ -82,12 +82,12 @@ export class CompanyDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        image: joi.string(),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH),
-        website: joi.string().uri(),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
+        image: joi.string().allow(null).allow(""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        website: joi.string().uri().allow(null).allow(""),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         billing: BillingDataValidator.updateBillingRequestBodySchema.allow(null),
-        size: joi.string().max(Constants.MAX_STRING_LENGTH)
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
     });
 
     /**

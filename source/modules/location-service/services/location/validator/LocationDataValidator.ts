@@ -30,6 +30,7 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
+        is_heroboard_active: joi.boolean().default(true),
         shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required()
     });
 
@@ -46,6 +47,7 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
+        is_heroboard_active: joi.boolean().default(true),
         shipping: ShippingDataValidator.onboardShippingRequestBodySchema
     });
 
@@ -94,14 +96,15 @@ export class LocationDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         startup_box: joi.boolean(),
-        image: joi.string(),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH),
-        slug: joi.string().max(Constants.MAX_STRING_LENGTH),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH),
+        image: joi.string().allow(null).allow(""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        is_heroboard_active: joi.boolean().allow(null),
         shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
         subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),
-        stripe_subscription_id: joi.string()
+        stripe_subscription_id: joi.string().allow(null).allow("")
     });
 
     /**
@@ -127,6 +130,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
+        is_heroboard_active: joi.boolean().allow(null),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -155,6 +159,7 @@ export class LocationDataValidator
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        is_heroboard_active: joi.boolean().allow(null),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });
