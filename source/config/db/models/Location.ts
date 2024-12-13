@@ -60,6 +60,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
+    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
+    declare is_heroboard_active: boolean;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

@@ -20,6 +20,7 @@ export interface ILocation
     address?: string;
     slug: string;
     link?: string;
+    is_heroboard_active: boolean;
     reviews?: IReview[];
     subscription?: ISubscription;
     shipping?: IShipping;

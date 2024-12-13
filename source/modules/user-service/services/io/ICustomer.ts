@@ -65,6 +65,7 @@ export interface ISpot
     slug: string;
     link?: string;
     same_as_billing: boolean;
+    is_heroboard_active: boolean;
     shipping: IShipping;
 }
 

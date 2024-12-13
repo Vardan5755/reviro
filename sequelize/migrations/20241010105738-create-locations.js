@@ -46,6 +46,10 @@ module.exports = {
             image: {
                 type: Sequelize.STRING
             },
+            is_heroboard_active: {
+                type: Sequelize.BOOLEAN,
+                defaultValue: true
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
