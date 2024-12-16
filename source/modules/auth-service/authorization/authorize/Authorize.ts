@@ -1,6 +1,7 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
-import { ServerError } from "@errors/ServerError";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 import { IGroup } from "./io/IGroup";
 import { IPermission, IPermissionCheck } from "./io/IPermission";
@@ -35,7 +36,7 @@ export class Authorize
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Error while checking permissions: ${error.message}`);
+            throw error;
         }
 
         return authorizedFor;

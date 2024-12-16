@@ -90,7 +90,7 @@ describe("Authorize", (): void =>
             {
                 Authorize.authorize({ needAny, needAll }, mockUser);
             }).toThrowErrorMatchingInlineSnapshot(
-                "\"Error while checking permissions: Not authorized for this actions [create:customer].\""
+                "\"Not authorized for this actions [create:customer].\""
             );
         });
 
@@ -104,7 +104,7 @@ describe("Authorize", (): void =>
             expect((): void =>
             {
                 Authorize.authorize({ needAny: [], needAll: [] }, mockUser);
-            }).toThrow("Error while checking permissions: Error fetching user permissions");
+            }).toThrow("Error fetching user permissions");
         });
     });
 

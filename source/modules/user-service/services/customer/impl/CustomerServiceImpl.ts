@@ -4,7 +4,9 @@ import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
+import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { IRoleTypes } from "@config/init/auth/AuthData";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -105,6 +107,13 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             customer = await Customer.create(body, options);
+
+            const roleCustomer: Role = await Role.findOne({
+                where: { name: IRoleTypes.Customer },
+                transaction: options.transaction
+            });
+
+            await customer.$set("roles", [roleCustomer], { transaction: options.transaction });
         }
         catch (error)
         {
