@@ -11,9 +11,11 @@ export interface IUser
     must_change_password?: boolean;
     password?: string;
     first_name: string;
+    last_name: string;
+    phone_number?: string;
+    landline_number?: string;
     image?: string;
     profile_picture?: string;
-    last_name: string;
     email: string;
     groups?: IGroup[];
     roles?: IRole[];

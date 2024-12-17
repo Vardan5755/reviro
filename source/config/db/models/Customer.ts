@@ -46,7 +46,7 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare phone_number: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

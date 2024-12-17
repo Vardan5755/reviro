@@ -23,8 +23,7 @@ module.exports = {
                 allowNull: false
             },
             phone_number: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             onboarding_status: {
                 type: Sequelize.STRING,

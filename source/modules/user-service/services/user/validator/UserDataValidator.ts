@@ -28,6 +28,8 @@ export class UserDataValidator
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
+        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
@@ -58,16 +60,14 @@ export class UserDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }),
-        image: joi.string(),
-        first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
-        email: joi.string().email(),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
+        image: joi.string().allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        email: joi.string().email().allow(null).allow(""),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
     });
 
     /**
@@ -96,6 +96,8 @@ export class UserDataValidator
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
+        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(

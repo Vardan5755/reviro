@@ -25,7 +25,7 @@ import {
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
-import { PasswordManager } from "@utils/password/PasswordManager";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Response } from "express";
 import { ValidationResult } from "joi";
@@ -153,12 +153,12 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const hashedPassword: PasswordPayload = await PasswordManager.generateOTP(validation.value.password);
+            const hashedPassword: PasswordPayload = await PasswordUtils.generatePassword(validation.value.password);
 
             await CustomerServiceImpl.getInstance().update({
                 id: req.service_data.verified_user.id,
                 onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
-                password: hashedPassword.hashedOTP
+                password: hashedPassword.hashedPassword
             });
         }
         catch (error)

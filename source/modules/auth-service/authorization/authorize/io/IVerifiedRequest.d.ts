@@ -39,6 +39,8 @@ export interface IUserProfile
     google_id?: string;
     first_name: string;
     last_name: string;
+    phone_number?: string;
+    landline_number?: string;
     email: string;
     groups?: IGroup[];
     roles?: IRole[];

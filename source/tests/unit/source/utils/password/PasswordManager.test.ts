@@ -1,7 +1,7 @@
-import { PasswordManager } from "@utils/password/PasswordManager";
+import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 
 jest.mock("bcrypt", () => ({
     ...jest.requireActual("bcrypt"),
@@ -27,13 +27,16 @@ describe("PasswordManager", (): void =>
 
             console.log("Before generateOTP - Calls to randomBytes:", mockRandomBytes.mock.calls);
 
-            const result: PasswordPayload = await PasswordManager.generateOTP("");
+            const result: PasswordPayload = await PasswordUtils.generatePassword("");
 
             console.log("After generateOTP - Calls to randomBytes:", mockRandomBytes.mock.calls);
 
             expect(mockRandomBytes).toHaveBeenCalledWith(6);
             expect(mockHash).toHaveBeenCalledWith("abcdef", 10);
-            expect(result).toEqual({ otp: "abcdef", hashedOTP: mockHashedOTP });
+            expect(result).toEqual({
+                password: "abcdef",
+                hashedPassword: mockHashedOTP
+            });
         });
     });
 });

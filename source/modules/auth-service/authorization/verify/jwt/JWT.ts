@@ -124,6 +124,8 @@ export class JWT
                 google_id: user.google_id,
                 first_name: user.first_name,
                 last_name: user.last_name,
+                phone_number: user["phone_number"] || "",
+                landline_number: user["landline_number"] || "",
                 email: user.email,
                 groups: user.groups,
                 roles: user.roles,

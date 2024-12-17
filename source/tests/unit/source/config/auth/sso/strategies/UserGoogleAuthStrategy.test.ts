@@ -145,6 +145,8 @@ describe("UserOauthStrategy", (): void =>
             google_id: "google-id",
             first_name: "John",
             last_name: "Doe",
+            landline_number: "1234567890",
+            phone_number: "1234567890",
             email: "test@example.com",
             created_at: Date.now(),
             updated_at: Date.now()
@@ -155,6 +157,8 @@ describe("UserOauthStrategy", (): void =>
             google_id: "google-id",
             first_name: "John",
             last_name: "Doe",
+            landline_number: "1234567890",
+            phone_number: "1234567890",
             email: "test@example.com",
             created_at: Date.now(),
             updated_at: Date.now()

@@ -18,6 +18,12 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            phone_number: {
+                type: Sequelize.STRING
+            },
+            landline_number: {
+                type: Sequelize.STRING
+            },
             image: {
                 type: Sequelize.STRING
             },

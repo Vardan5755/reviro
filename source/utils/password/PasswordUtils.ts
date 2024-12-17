@@ -6,21 +6,21 @@ import { PasswordPayload } from "./io/PasswordPayload";
 /**
  * Class to handle password management
  */
-export class PasswordManager
+export class PasswordUtils
 {
     /**
      * Generate a one time password (OTP) for the user
      *
      * @returns The hashed password
      */
-    public static async generateOTP(otp: string): Promise<PasswordPayload>
+    public static async generatePassword(otp: string): Promise<PasswordPayload>
     {
         try
         {
             otp = otp ? otp : crypto.randomBytes(6).toString("hex");
             const hashedOTP: string = await bcrypt.hash(otp, 10);
 
-            return { otp, hashedOTP };
+            return { password: otp, hashedPassword: hashedOTP };
         }
         catch (error)
         {

@@ -1,5 +1,5 @@
 export interface PasswordPayload
 {
-    otp: string;
-    hashedOTP: string;
+    password: string;
+    hashedPassword: string;
 }

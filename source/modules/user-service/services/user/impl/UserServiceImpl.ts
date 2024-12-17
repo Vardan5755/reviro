@@ -14,6 +14,8 @@ import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
 import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -151,6 +153,19 @@ export class UserServiceImpl implements UserService
         if (!updatedUser)
         {
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
+        }
+
+        if (updatedValues.password)
+        {
+            try
+            {
+                const hashedPassword: PasswordPayload = await PasswordUtils.generatePassword(updatedValues.password);
+                updatedValues.password = hashedPassword.hashedPassword;
+            }
+            catch (error)
+            {
+                throw new ServerError(ServerError.INTERNAL, `Failed to create password with error: ${error.message}`);
+            }
         }
 
         if (updatedValues.image)

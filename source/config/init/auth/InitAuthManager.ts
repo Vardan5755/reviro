@@ -12,7 +12,7 @@ import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { createLogger } from "@utils/logger/Log";
-import { PasswordManager } from "@utils/password/PasswordManager";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
 import pino from "pino";
 import { Transaction } from "sequelize";
 
@@ -185,7 +185,7 @@ export class InitAuthManager extends ServiceManager
         try
         {
             const superAdmin: User = await User.create({
-                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Super",
                 last_name: "Admin",
                 email: "superadmin@gmail.com"
@@ -193,14 +193,14 @@ export class InitAuthManager extends ServiceManager
 
             // TODO: this are just a test users, remove them later
             const testSuperAdmin: User = await User.create({
-                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 email: "ernest.chakhoyan@reviro.co"
             }, { transaction });
 
             const testSuperAdmin2: User = await User.create({
-                password: (await PasswordManager.generateOTP("12345678")).hashedOTP,
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Test",
                 last_name: "User",
                 email: "test@reviro.co"
