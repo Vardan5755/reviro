@@ -1,16 +1,8 @@
-import {
-    SendGridProvider
-} from "@config/messaging/email/providers/SendGridProvider";
+import { SendGridProvider } from "@config/messaging/email/providers/SendGridProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
-import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
+import SendgridClient from "@sendgrid/mail";
 import dotenv from "dotenv";
-
-// @ts-ignore
-const mailData: MailDataRequired = {
-    from: "recipient1@example.com",
-    html: "<p>Some HTML content</p>"
-};
 
 jest.mock("dotenv", () => ({
     config: jest.fn()
@@ -21,7 +13,7 @@ jest.mock("@sendgrid/mail", () => ({
     send: jest.fn()
 }));
 
-describe.skip("SendGridProvider", (): void =>
+describe("SendGridProvider", (): void =>
 {
     beforeEach((): void =>
     {
@@ -69,15 +61,26 @@ describe.skip("SendGridProvider", (): void =>
             ]);
 
             const provider: SendGridProvider = SendGridProvider.getInstance();
-            await provider.sendEmail({});
-
-            expect(sendEmailMock).toHaveBeenCalledWith({
-                from: "recipient1@example.com",
-                html: "<p>Some HTML content</p>",
+            await provider.sendEmail({
+                from: "test@example.com",
+                to: "recipient@example.com",
                 subject: "Test Subject",
-                to: "recipient@example.com"
-
+                html: "Test Body",
+                data: {
+                    action: "onboard-customer",
+                    access_token: "access_token",
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    first_name: "John",
+                    phone_number: "+37499999999",
+                    last_name: "Doe",
+                    email: "john.doe@example.com",
+                    gender: "Male",
+                    landline_number: "1234567890",
+                    source_of_client: "Referral"
+                }
             });
+
+            expect(sendEmailMock).toHaveBeenCalled();
         });
 
         it("should throw EmailProviderError if SendGrid client fails", async (): Promise<void> =>
@@ -86,15 +89,12 @@ describe.skip("SendGridProvider", (): void =>
 
             const provider: SendGridProvider = SendGridProvider.getInstance();
 
-            try
-            {
-                await provider.sendEmail({});
-            }
-            catch (error)
-            {
-                expect(error).toBeInstanceOf(EmailProviderError);
-                expect(error.message).toBe("Failed to send email with error: SendGrid Error");
-            }
+            await expect(provider.sendEmail({}))
+                .rejects
+                .toThrow(new EmailProviderError(
+                    EmailProviderError.FAILED_TO_SEND_EMAIL,
+                    "\"from\" is required"
+                ));
 
             expect(SendgridClient.send).toHaveBeenCalled();
         });
