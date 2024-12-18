@@ -1,94 +1,95 @@
 import { ApiRouter } from "@common/routes/ApiRouter";
-
-jest.mock("@utils/router/CustomRouter", () =>
-{
-    return {
-        CustomRouter: class
-        {
-            use = jest.fn();
-            route = jest.fn();
-        }
-    };
-});
+import { InstantiationError } from "@errors/InstantiationError";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 jest.mock("@modules/user-service/routes/customer/CustomerRouter", () => ({
-    CustomerRouter: { getInstance: jest.fn().mockReturnValue("CustomerRouterInstance") }
+    CustomerRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/user-service/routes/user/UserRouter", () => ({
-    UserRouter: { getInstance: jest.fn().mockReturnValue("UserRouterInstance") }
+    UserRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
+jest.mock("@modules/user-service/routes/reviewer/ReviewerRouter", () => ({
+    ReviewerRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
 jest.mock("@modules/payment-service/routes/PaymentRouter", () => ({
-    PaymentRouter: { getInstance: jest.fn().mockReturnValue("PaymentRouterInstance") }
+    PaymentRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/auth-service/routes/AuthBaseRouter", () => ({
-    AuthBaseRouter: { getInstance: jest.fn().mockReturnValue("AuthRouterInstance") }
+    AuthBaseRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/company-service/routes/CompanyBaseRouter", () => ({
-    CompanyBaseRouter: { getInstance: jest.fn().mockReturnValue("CompanyRouterInstance") }
+    CompanyBaseRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/location-service/routes/LocationBaseRouter", () => ({
-    LocationBaseRouter: { getInstance: jest.fn().mockReturnValue("LocationRouterInstance") }
+    LocationBaseRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/review-service/routes/ReviewRouter", () => ({
-    ReviewRouter: { getInstance: jest.fn().mockReturnValue("ReviewRouterInstance") }
+    ReviewRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
-
 jest.mock("@modules/ngo-service/routes/NgoRouter", () => ({
-    NgoRouter: { getInstance: jest.fn().mockReturnValue("NgoRouterInstance") }
+    NgoRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
 }));
 
-describe.skip("ApiRouter", (): void =>
+jest.mock("@utils/router/CustomRouter", () => ({
+    CustomRouter: jest.fn().mockImplementation(() => ({
+        use: jest.fn()
+    }))
+}));
+
+describe("ApiRouter", (): void =>
 {
-    let apiRouter: ApiRouter;
-
-    beforeAll((): void =>
+    beforeEach((): void =>
     {
-        apiRouter = ApiRouter.getInstance();
+        jest.clearAllMocks();
     });
 
-    it("should use the CustomerRouter for /customer endpoint", (): void =>
+    it("should throw an error if instantiated directly", (): void =>
     {
-        expect(apiRouter.use).toHaveBeenCalledWith("/customer", "CustomerRouterInstance");
+        expect((): void =>
+        {
+            new ApiRouter((): void =>
+            {
+            });
+        }).toThrow(InstantiationError);
     });
 
-    it("should use the UserRouter for /user endpoint", (): void =>
+    it("should initialize routes in the constructor", (): void =>
     {
-        expect(apiRouter.use).toHaveBeenCalledWith("/user", "UserRouterInstance");
+        const instance: ApiRouter = ApiRouter.getInstance();
+
+        expect(CustomRouter).toHaveBeenCalledTimes(1);
+        expect(instance.use).toHaveBeenCalledWith("/customer", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/user", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/reviewer", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/payment", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/auth", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/company", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/location", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/review", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/ngo", expect.any(Object));
     });
 
-    it("should use the PaymentRouter for /payment endpoint", (): void =>
+    it("should create an instance via getInstance method", (): void =>
     {
-        expect(apiRouter.use).toHaveBeenCalledWith("/payment", "PaymentRouterInstance");
-    });
-
-    it("should use the AuthBaseRouter for /auth endpoint", (): void =>
-    {
-        expect(apiRouter.use).toHaveBeenCalledWith("/auth", "AuthRouterInstance");
-    });
-
-    it("should use the CompanyBaseRouter for /company endpoint", (): void =>
-    {
-        expect(apiRouter.use).toHaveBeenCalledWith("/company", "CompanyRouterInstance");
-    });
-
-    it("should use the LocationBaseRouter for /location endpoint", (): void =>
-    {
-        expect(apiRouter.use).toHaveBeenCalledWith("/location", "LocationRouterInstance");
-    });
-
-    it("should use the ReviewRouter for /review endpoint", (): void =>
-    {
-        expect(apiRouter.use).toHaveBeenCalledWith("/review", "ReviewRouterInstance");
-    });
-
-    it("should use the NgoRouter for /ngo endpoint", (): void =>
-    {
-        expect(apiRouter.use).toHaveBeenCalledWith("/ngo", "NgoRouterInstance");
+        const instance: ApiRouter = ApiRouter.getInstance();
+        expect(instance).toBeInstanceOf(Object);
     });
 });

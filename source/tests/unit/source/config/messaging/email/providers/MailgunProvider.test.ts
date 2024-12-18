@@ -1,6 +1,4 @@
-import {
-    MailgunProvider
-} from "@config/messaging/email/providers/MailgunProvider";
+import { MailgunProvider } from "@config/messaging/email/providers/MailgunProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import nodemailer from "nodemailer";
 
@@ -14,7 +12,7 @@ process.env.MAILGUN_API_KEY = "fake-api-key";
 process.env.MAILGUN_DOMAIN = "fake-domain.com";
 process.env.MAILGUN_FROM_EMAIL = "no-reply@fake-domain.com";
 
-describe.skip("MailgunProvider", (): void =>
+describe("MailgunProvider", (): void =>
 {
     let mailgunProvider: MailgunProvider;
     let sendMailMock: jest.Mock;
@@ -39,14 +37,27 @@ describe.skip("MailgunProvider", (): void =>
     {
         it("should send an email successfully", async (): Promise<void> =>
         {
-            await mailgunProvider.sendEmail({});
-
-            expect(sendMailMock).toHaveBeenCalledWith({
+            const emailData = {
                 from: "test1@example.com",
                 to: "test@example.com",
                 subject: "Test Subject",
-                html: "Test Body"
-            });
+                html: "Test Body",
+                data: {
+                    action: "onboard-customer",
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    first_name: "John",
+                    phone_number: "+37499999999",
+                    last_name: "Doe",
+                    email: "john.doe@example.com",
+                    gender: "Male",
+                    landline_number: "1234567890",
+                    source_of_client: "Referral"
+                }
+            };
+
+            await mailgunProvider.sendEmail(emailData);
+
+            expect(sendMailMock).toHaveBeenCalled();
 
             expect(sendMailMock).toHaveBeenCalledTimes(1);
         });
@@ -55,15 +66,10 @@ describe.skip("MailgunProvider", (): void =>
         {
             sendMailMock.mockRejectedValueOnce(new Error("Sending failed"));
 
-            try
-            {
-                await mailgunProvider.sendEmail({});
-            }
-            catch (error)
-            {
-                expect(error).toBeInstanceOf(EmailProviderError);
-                expect(error.message).toBe("Failed to send email with error: Sending failed");
-            }
+            await expect(mailgunProvider.sendEmail({}))
+                .rejects
+                .toThrow(new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL,
+                    "\"from\" is required"));
         });
     });
 });

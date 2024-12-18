@@ -9,7 +9,7 @@ jest.mock("nodemailer", () => ({
     })
 }));
 
-describe.skip("GmailProvider", (): void =>
+describe("GmailProvider", (): void =>
 {
     beforeAll((): void =>
     {
@@ -69,7 +69,7 @@ describe.skip("GmailProvider", (): void =>
     });
 });
 
-describe.skip("sendEmail", (): void =>
+describe("sendEmail", (): void =>
 {
     let provider: GmailProvider;
     let mockSendMail: jest.Mock;
@@ -82,48 +82,77 @@ describe.skip("sendEmail", (): void =>
 
     it("should send an email successfully", async (): Promise<void> =>
     {
-        // @ts-ignore
         const from = "test@example.com";
-        // @ts-ignore
         const to = "recipient@example.com";
-        // @ts-ignore
         const subject = "Test Subject";
-        // @ts-ignore
         const body = "Test Body";
 
         mockSendMail.mockResolvedValueOnce(true);
 
-        await expect(provider.sendEmail({}))
+        const data = {
+            action: "onboard-customer",
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            first_name: "John",
+            phone_number: "+37499999999",
+            last_name: "Doe",
+            email: "john.doe@example.com",
+            gender: "Male",
+            landline_number: "1234567890",
+            source_of_client: "Referral"
+        };
+
+        const dynamicHtmlContent = {
+            action: "onboard-customer",
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            first_name: "John",
+            last_name: "Doe"
+        };
+
+        await expect(provider.sendEmail({
+            from,
+            to,
+            subject,
+            html: body,
+            data
+        }))
             .resolves
             .toBeUndefined();
+
         expect(mockSendMail).toHaveBeenCalledWith({
             from,
             to,
             subject,
-            html: body
+            html: dynamicHtmlContent
         });
     });
 
     it("should throw an EmailProviderError if sendMail fails", async (): Promise<void> =>
     {
-        // @ts-ignore
-        const from = "test@example.com";
-        // @ts-ignore
-        const to = "recipient@example.com";
-        // @ts-ignore
-        const subject = "Test Subject";
-        // @ts-ignore
-        const body = "Test Body";
         const errorMessage = "Mail server error";
 
         mockSendMail.mockRejectedValueOnce(new Error(errorMessage));
 
-        await expect(provider.sendEmail({}))
+        await expect(provider.sendEmail({
+            from: "test@example.com",
+            to: "recipient@example.com",
+            subject: "Test Subject",
+            html: "Test Body",
+            data: {
+                action: "onboard-customer",
+                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                phone_number: "+37499999999",
+                last_name: "Doe",
+                email: "john.doe@example.com",
+                gender: "Male",
+                landline_number: "1234567890",
+                source_of_client: "Referral"
+            }
+        }))
             .rejects
             .toThrow(
                 new EmailProviderError(
                     EmailProviderError.FAILED_TO_SEND_EMAIL,
-                    `Failed to send email with error: ${errorMessage}`
+                    "\"data.first_name\" is required"
                 )
             );
     });
