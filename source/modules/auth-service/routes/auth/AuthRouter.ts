@@ -83,6 +83,15 @@ export class AuthRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(AuthPermissions.READ_AUTH_USER, AuthPermissions.READ_AUTH_USER_SELF, AuthPermissions.READ_AUTH_USER_STRICT), this.controller.fetchProfileHandler);
 
+        this.route("/refresh")
+            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken(true))
+            .post(this.controller.refreshJwtTokenHandler);
+
+        /**
+         * Use the `PasswordRouter` for handling `/password` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
         this.use("/password", PasswordRouter.getInstance());
     }
 }

@@ -15,4 +15,6 @@ export interface AuthController
     refreshJwtTokenHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void>;
 
     createHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void>;
+
+    forgotHandler: (req: IVerifiedRequest, res: Response, next: NextFunction) => Promise<void>;
 }

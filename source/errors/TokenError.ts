@@ -43,6 +43,11 @@ export class TokenError extends CustomError
     public static TOKEN_GENERATION_FAILED: string = "TOKEN_GENERATION_FAILED";
 
     /**
+     * Error code for token decode failed errors.
+     */
+    public static TOKEN_DECODE_FAILED: string = "TOKEN_DECODE_FAILED";
+
+    /**
      * Constructs a new instance of the TokenError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -67,7 +72,8 @@ export class TokenError extends CustomError
             [TokenError.TOKEN_INVALID]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
             [TokenError.TOKEN_EXPIRED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
             [TokenError.TOKEN_WRONG_AUTH_ID]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
-            [TokenError.TOKEN_NOT_UPDATABLE]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+            [TokenError.TOKEN_NOT_UPDATABLE]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
+            [TokenError.TOKEN_DECODE_FAILED]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
         };
 
         const retStatus: number = statusMap[this.code];

@@ -125,6 +125,7 @@ describe("AuthRouter", (): void =>
             refreshJwtTokenHandler: mockRefreshJwtTokenHandler,
             fetchProfileHandler: jest.fn(),
             afterLoginHandler: jest.fn(),
+            forgotHandler: jest.fn(),
             createHandler: jest.fn()
         };
 

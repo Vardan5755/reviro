@@ -11,9 +11,7 @@ import {
 import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import {
-    JWT
-} from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
@@ -122,12 +120,55 @@ export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, re
 
         try
         {
-            const autData: IAuthJwtData = await JWT.verifyJwt(token, ignoreExpire);
+            const authData: IAuthJwtData = await JWT.verifyJwt(token, ignoreExpire);
 
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};
-            validRequest.service_data.verified_user = autData.user;
-            validRequest.service_data.jwtPayload = autData.payload;
+            validRequest.service_data.verified_user = authData.user;
+            validRequest.service_data.jwtPayload = authData.payload;
+
+            next();
+        }
+        catch (error)
+        {
+            next(error);
+        }
+    };
+}
+
+/**
+ * Middleware to authenticate JWT token and check if it is the first attempt
+ */
+export function verifyIfFirstAttempt(): (req: Request, res: Response, next: NextFunction) => void
+{
+    return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    {
+        const authHeader: string = req.headers.authorization;
+
+        if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
+        {
+            next(new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
+
+            return;
+        }
+
+        const token: string = authHeader.split(AuthConstants.EMPTY_SPACE)[1];
+
+        try
+        {
+            const authData: Partial<IAuthJwtData> = await JWT.verifyIsFirstAttempt(token);
+
+            if (!Object.keys(authData).length)
+            {
+                next(new HttpError(HttpError.NOT_FIRST_ATTEMPT, "Token has already been used or password has been changed."));
+
+                return;
+            }
+
+            const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
+            validRequest.service_data = validRequest.service_data || {};
+            validRequest.service_data.verified_user = authData.user;
+            validRequest.service_data.jwtPayload = authData.payload;
 
             next();
         }

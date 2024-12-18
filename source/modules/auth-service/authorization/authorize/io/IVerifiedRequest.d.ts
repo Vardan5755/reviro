@@ -41,6 +41,7 @@ export interface IUserProfile
     last_name: string;
     phone_number?: string;
     landline_number?: string;
+    password?: string;
     email: string;
     groups?: IGroup[];
     roles?: IRole[];

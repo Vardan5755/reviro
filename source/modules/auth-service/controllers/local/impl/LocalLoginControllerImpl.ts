@@ -9,12 +9,8 @@ import {
 import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import {
-    JWT
-} from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {
-    AuthConfig
-} from "@modules/auth-service/controllers/io/AuthConfig";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";

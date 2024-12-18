@@ -27,6 +27,11 @@ export class HttpError extends CustomError
     public static NOT_AUTHORIZED: string = "NOT_AUTHORIZED";
 
     /**
+     * Error code for not first attempt errors.
+     */
+    public static NOT_FIRST_ATTEMPT: string = "NOT_FIRST_ATTEMPT";
+
+    /**
      * Constructs a new instance of the HttpError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,7 +53,8 @@ export class HttpError extends CustomError
         const statusMap: Record<string, number> = {
             [HttpError.NOT_SUPPORTED_METHOD]: HttpStatuses.HTTP_STATUS_METHOD_NOT_ALLOWED,
             [HttpError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
-            [HttpError.NOT_AUTHORIZED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED
+            [HttpError.NOT_AUTHORIZED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED,
+            [HttpError.NOT_FIRST_ATTEMPT]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED
         };
 
         const status: number = statusMap[this.code];

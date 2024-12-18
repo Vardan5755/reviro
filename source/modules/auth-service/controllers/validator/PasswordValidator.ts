@@ -16,6 +16,14 @@ export class PasswordValidator
     });
 
     /**
+     * Schema for validating the request body of create password.
+     * @private
+     */
+    private static forgotPasswordRequestBodySchema: ObjectSchema = joi.object().keys({
+        email: joi.string().email().max(Constants.MAX_STRING_LENGTH).required()
+    });
+
+    /**
      * Validates the request body for creating a password.
      *
      * @param data - The data to validate.
@@ -24,5 +32,16 @@ export class PasswordValidator
     public static validateCreatePasswordRequestBody(data: any): ValidationResult
     {
         return setupValidator(data, PasswordValidator.createPasswordRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for forgot ] password.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateForgotPasswordRequestBody(data: any): ValidationResult
+    {
+        return setupValidator(data, PasswordValidator.forgotPasswordRequestBodySchema);
     }
 }

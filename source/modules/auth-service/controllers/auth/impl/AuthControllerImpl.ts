@@ -1,3 +1,5 @@
+import { Constants } from "@common/io/Constants";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -16,6 +18,9 @@ import {
 import {
     PasswordValidator
 } from "@modules/auth-service/controllers/validator/PasswordValidator";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
@@ -142,6 +147,13 @@ export class AuthControllerImpl implements AuthController
         }
     };
 
+    /**
+     * Handles the create password request.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
     public createHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
     {
         const validation: ValidationResult = PasswordValidator.validateCreatePasswordRequestBody(req.body);
@@ -153,12 +165,12 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const hashedPassword: PasswordPayload = await PasswordUtils.generatePassword(validation.value.password);
+            const passwordPayload: PasswordPayload = await PasswordUtils.generatePassword(validation.value.password);
 
             await CustomerServiceImpl.getInstance().update({
                 id: req.service_data.verified_user.id,
                 onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
-                password: hashedPassword.hashedPassword
+                password: passwordPayload.hashedPassword
             });
         }
         catch (error)
@@ -170,6 +182,41 @@ export class AuthControllerImpl implements AuthController
         }
 
         this.handleSuccessResponse(res, req.service_data.verified_user, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Handles the forgot password request.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public forgotHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        const validation: ValidationResult = PasswordValidator.validateForgotPasswordRequestBody(req.body);
+
+        if (validation.error)
+        {
+            next(new ValidationError(ValidationError.INPUT, validation.error.message));
+        }
+
+        const userProfile: IUserProfile = req.service_data.verified_user;
+
+        const access_token: string = JWT.generateJWT({ login_type: userProfile.login_type }, {
+            subject: userProfile.id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        }, userProfile.password);
+
+        await RabbitManager.getInstance().publish({
+            from: process.env.FROM_MAIL,
+            to: validation.value.email,
+            subject: "Forgot Password",
+            data: {
+                action: Actions.FORGOT_PASSWORD,
+                customer_id: userProfile.id,
+                access_token: access_token
+            }
+        });
     };
 
     /**

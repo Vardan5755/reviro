@@ -12,6 +12,7 @@ describe("AuthController Interface", (): void =>
             fetchProfileHandler: jest.fn(),
             afterLoginHandler: jest.fn(),
             refreshJwtTokenHandler: jest.fn(),
+            forgotHandler: jest.fn(),
             createHandler: jest.fn()
         };
     });

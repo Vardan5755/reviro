@@ -116,24 +116,7 @@ export class JWT
                 ]
             });
 
-            const userProfile: IUserProfile = {
-                id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
-                login_type: payload.login_type,
-                image: user["image"],
-                access_token: `Bearer ${token}`,
-                google_id: user.google_id,
-                first_name: user.first_name,
-                last_name: user.last_name,
-                phone_number: user["phone_number"] || "",
-                landline_number: user["landline_number"] || "",
-                email: user.email,
-                groups: user.groups,
-                roles: user.roles,
-                created_at: user.created_at,
-                updated_at: user.updated_at
-            };
-
-            return { user: userProfile, payload };
+            return this.constructUserProfile(user, payload, token);
         }
         catch (error)
         {
@@ -146,13 +129,14 @@ export class JWT
      * Verify JWT token
      *
      * @param token - JWT token to verify
+     * @param secret - Secret to verify the token
      * @param ignoreExpiration - Ignore expiration
      */
-    public static verify: (token: string, ignoreExpiration?: boolean) => JwtPayload = (token: string, ignoreExpiration: boolean = false): JwtPayload =>
+    public static verify: (token: string, ignoreExpiration?: boolean, secret?: string) => JwtPayload = (token: string, ignoreExpiration: boolean = false, secret: string = process.env.JWT_SECRET): JwtPayload =>
     {
         let validation: ValidationResult;
 
-        jwt.verify(token, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), { ignoreExpiration }, (error: VerifyErrors, decoded: JwtPayload) =>
+        jwt.verify(token, (secret || Config.getInstance().authConfig.jwt_secret), { ignoreExpiration }, (error: VerifyErrors, decoded: JwtPayload) =>
         {
             if (error)
             {
@@ -171,17 +155,40 @@ export class JWT
     };
 
     /**
+     * Verify if the token is the first attempt
+     *
+     * @param token - JWT token to verify
+     */
+    public static verifyIsFirstAttempt: (token: string) => Promise<Partial<IAuthJwtData>> = async (token: string): Promise<Partial<IAuthJwtData>> =>
+    {
+        const payload: JwtPayload = this.decode(token);
+        const user: LoggedInUser = await this.lazyServices[payload.login_type].instance.fetchById({ id: payload.sub });
+
+        try
+        {
+            this.verify(token, false, user["password"]);
+
+            return this.constructUserProfile(user, payload, token);
+        }
+        catch (error)
+        {
+            return {};
+        }
+    };
+
+    /**
      * Generate a JWT token for the authentication
      *
      * @returns A signed JWT token
      * @param payload - Payload to sign
      * @param signOptions - Sign options
+     * @param secret - Secret to sign the token
      */
-    public static generateJWT: (payload: JwtPayload, signOptions: SignOptions) => string = (payload: JwtPayload, signOptions: SignOptions): string =>
+    public static generateJWT: (payload: JwtPayload, signOptions: SignOptions, secret?: string) => string = (payload: JwtPayload, signOptions: SignOptions, secret: string = process.env.JWT_SECRET): string =>
     {
         try
         {
-            return jwt.sign(payload, (process.env.JWT_SECRET || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
+            return jwt.sign(payload, (secret || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
         }
         catch (error)
         {
@@ -191,6 +198,56 @@ export class JWT
             throw new TokenError(TokenError.TOKEN_GENERATION_FAILED, errMessage);
         }
     };
+
+    /**
+     * Decode a JWT token
+     *
+     * @param token - JWT token to decode
+     */
+    private static decode: (token: string) => JwtPayload = (token: string): JwtPayload =>
+    {
+        try
+        {
+            return jwt.decode(token) as JwtPayload;
+        }
+        catch (error)
+        {
+            const errMessage: string = `Error decoding JWT token: ${error.message}`;
+
+            logger.error(errMessage);
+            throw new TokenError(TokenError.TOKEN_DECODE_FAILED, errMessage);
+        }
+    };
+
+    /**
+     * Construct the user profile
+     *
+     * @param user - The user
+     * @param payload - The JWT payload
+     * @param token - The JWT token
+     */
+    private static constructUserProfile(user: LoggedInUser, payload: JwtPayload, token: string): IAuthJwtData
+    {
+        const userProfile: IUserProfile = {
+            id: user["user_id"] || user["customer_id"] || user["reviewer_id"],
+            login_type: payload.login_type,
+            image: user["image"],
+            access_token: `Bearer ${token}`,
+            password: user["password"] || "",
+            google_id: user.google_id,
+            first_name: user.first_name,
+            last_name: user.last_name,
+            phone_number: user["phone_number"] || "",
+            landline_number: user["landline_number"] || "",
+            email: user.email,
+            groups: user.groups,
+            roles: user.roles,
+            created_at: user.created_at,
+            updated_at: user.updated_at
+        };
+
+        return { user: userProfile, payload };
+    }
 
     /**
      * Handle JWT verification errors

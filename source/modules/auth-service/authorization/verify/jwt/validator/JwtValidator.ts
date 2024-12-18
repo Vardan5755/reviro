@@ -13,6 +13,7 @@ export class JwtValidator
      */
     private static tokenPayloadSchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
+        password: joi.string().allow(null).allow(""),
         aud: joi.string(),
         sub: joi.string().required(),
         iat: joi.number().required(),

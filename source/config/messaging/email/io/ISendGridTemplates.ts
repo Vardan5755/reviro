@@ -5,5 +5,8 @@ import {
 export const SendGridTemplates: Record<any, any> = {
     [Actions.ONBOARD_CUSTOMER]: {
         templateId: "d-b2449ed44fee42779068a038f6436986"
+    },
+    [Actions.FORGOT_PASSWORD]: {
+        templateId: ""
     }
 };

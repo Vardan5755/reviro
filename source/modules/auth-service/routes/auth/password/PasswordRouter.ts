@@ -1,4 +1,7 @@
-import { verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import {
+    verifyIfFirstAttempt,
+    verifyJwtToken
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
@@ -66,11 +69,11 @@ export class PasswordRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/refresh")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken(true))
-            .post(this.controller.refreshJwtTokenHandler);
-
         this.route("/create")
+            .all(supportedHttpMethods(HttpMethods.POST), verifyIfFirstAttempt())
+            .post(this.controller.createHandler);
+
+        this.route("/forgot")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
             .post(this.controller.createHandler);
     }
