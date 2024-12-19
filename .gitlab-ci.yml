@@ -1,8 +1,19 @@
 stages:
+  - eslint
   - build
   - unit_test
   - api_test
   - deploy
+
+eslint:
+  stage: lint
+  before_script:
+    - echo "Installing pnpm..."
+    - npm install -g pnpm
+    - pnpm install -g eslint
+  script:
+    - echo "Running ESLint..."
+    - pnpm run lint
 
 build:
   stage: build
