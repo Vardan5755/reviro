@@ -1,11 +1,7 @@
 import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserControllerImpl
-} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
+import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
@@ -91,7 +87,7 @@ const mockUser: IUser = {
     updated_at: Date.now()
 };
 
-describe.skip("UserControllerImpl", (): void =>
+describe("UserControllerImpl", (): void =>
 {
     let controller: UserControllerImpl;
     let serviceMock: jest.Mocked<UserService>;

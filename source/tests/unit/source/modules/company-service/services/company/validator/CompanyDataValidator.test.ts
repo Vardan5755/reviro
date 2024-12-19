@@ -120,7 +120,7 @@ describe("CompanyDataValidator", (): void =>
 
         it("returns an error for invalid array data", (): void =>
         {
-            const invalidData = [{ company_id: "invalid-uuid", name: "John" }];
+            const invalidData: { company_id: string; name: string }[] = [{ company_id: "invalid-uuid", name: "John" }];
             const result: ValidationResult = CompanyDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
@@ -137,16 +137,16 @@ describe("CompanyDataValidator", (): void =>
         expect(validationResult).toBeDefined();
     });
 
-    it("should invalidate fetchByIdRequestBodySchema with invalid UUID", () =>
+    it("should invalidate fetchByIdRequestBodySchema with invalid UUID", (): void =>
     {
         const invalidData = { id: "invalid-uuid" };
 
-        const validationResult = CompanyDataValidator.validateFetchByIdRequestBody(invalidData);
+        const validationResult: ValidationResult = CompanyDataValidator.validateFetchByIdRequestBody(invalidData);
         expect(validationResult.error).not.toBeNull();
         expect(validationResult.error.details[0].message).toContain("\"id\" must be a valid GUID");
     });
 
-    it("should validate updateRequestBodySchema with valid data", () =>
+    it("should validate updateRequestBodySchema with valid data", (): void =>
     {
         const validData = {
             id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -158,7 +158,7 @@ describe("CompanyDataValidator", (): void =>
             billing: {}
         };
 
-        const validationResult = CompanyDataValidator.validateUpdateRequestBody(validData);
+        const validationResult: ValidationResult = CompanyDataValidator.validateUpdateRequestBody(validData);
         expect(validationResult).toBeDefined();
     });
 });

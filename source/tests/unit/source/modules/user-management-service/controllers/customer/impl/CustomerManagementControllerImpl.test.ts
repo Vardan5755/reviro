@@ -2,22 +2,18 @@ import Customer from "@config/db/models/Customer";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerController
-} from "@modules/user-service/controllers/customer/CustomerController";
-import {
-    CustomerControllerImpl
-} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
+import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
+import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { NextFunction, Request, Response } from "express";
+import { IRoleTypes } from "@config/init/auth/AuthData";
+import Role from "@config/db/models/Role";
 
 const mockCustomer: ICustomer = {
-    customer_id: "123",
+    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     first_name: "John",
     phone_number: "+37499999999",
     last_name: "Doe",
@@ -27,7 +23,9 @@ const mockCustomer: ICustomer = {
     source_of_client: "Referral",
     responsible_sales_agent: "Agent Smith",
     business_goals: ["Increase Revenue"],
-    lead_id: "lead_456"
+    lead_id: "lead_456",
+    created_at: Date.now(),
+    updated_at: Date.now()
 };
 
 jest.mock("@config/db/PostgresManager");
@@ -172,10 +170,16 @@ jest.mock("@config/db/models/Location", () =>
             place_id: "place_123",
             slug: "456-business-ave-new-york",
             shipping: {
+                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 street: "123 Main St",
                 city: "Yerevan",
                 country: "Armenia",
-                postcode: "0001"
+                postcode: "0001",
+                created_at: 1733555396353,
+                updated_at: 1733555396353
             },
             location_id: "location_123",
             address: "456 Secondary St",
@@ -188,10 +192,16 @@ jest.mock("@config/db/models/Location", () =>
                 place_id: "place_123",
                 slug: "456-business-ave-new-york",
                 shipping: {
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     street: "123 Main St",
                     city: "Yerevan",
                     country: "Armenia",
-                    postcode: "0001"
+                    postcode: "0001",
+                    created_at: 1733555396353,
+                    updated_at: 1733555396353
                 },
                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
                 address: "456 Secondary St",
@@ -205,10 +215,16 @@ jest.mock("@config/db/models/Location", () =>
                 place_id: "place_123",
                 slug: "456-business-ave-new-york",
                 shipping: {
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    shipping_id: "421efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     street: "123 Main St",
                     city: "Yerevan",
                     country: "Armenia",
-                    postcode: "0001"
+                    postcode: "0001",
+                    created_at: 1733555396353,
+                    updated_at: 1733555396353
                 },
                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
                 address: "456 Secondary St",
@@ -224,10 +240,16 @@ jest.mock("@config/db/models/Location", () =>
                 place_id: "place_123",
                 slug: "456-business-ave-new-york",
                 shipping: {
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     street: "123 Main St",
                     city: "Yerevan",
                     country: "Armenia",
-                    postcode: "0001"
+                    postcode: "0001",
+                    created_at: 1733555396353,
+                    updated_at: 1733555396353
                 },
                 customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
@@ -241,10 +263,16 @@ jest.mock("@config/db/models/Location", () =>
                     place_id: "place_123",
                     slug: "456-business-ave-new-york",
                     shipping: {
+                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
                         street: "123 Main St",
                         city: "Yerevan",
                         country: "Armenia",
-                        postcode: "0001"
+                        postcode: "0001",
+                        created_at: 1733555396353,
+                        updated_at: 1733555396353
                     },
                     customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
@@ -321,6 +349,7 @@ jest.mock("@config/db/models/Shipping", () =>
 {
     return {
         create: jest.fn().mockResolvedValue({
+            shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
             location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
             customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -346,7 +375,15 @@ jest.mock("@config/db/models/Shipping", () =>
     };
 });
 
-describe.skip("CustomerControllerImpl", (): void =>
+jest.mock("@config/db/models/Role", () =>
+{
+    return {
+        findOne: jest.fn()
+
+    };
+});
+
+describe("CustomerControllerImpl", (): void =>
 {
     let serviceMock: jest.Mocked<CustomerService>;
     let req: Partial<Request>;
@@ -399,21 +436,32 @@ describe.skip("CustomerControllerImpl", (): void =>
     {
         it("should handle successful customer creation", async (): Promise<void> =>
         {
+            const mockCustomerInstance = {
+                toJSON: jest.fn().mockReturnValue(mockCustomer),
+                $set: jest.fn().mockResolvedValue(undefined)
+            };
+
             serviceMock.create.mockResolvedValue(mockCustomer);
 
             req.body = mockCustomer;
 
             jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
-
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(201).send(mockCustomer);
                 });
 
+            const mockRoleInstance = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: IRoleTypes.Customer };
+
+            (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
+
+            jest.spyOn(Customer, "create").mockResolvedValue(mockCustomerInstance as any);
+
             await controller.createHandler(req as Request, res as unknown as Response, next);
 
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalledWith(mockCustomer);
+            expect(mockCustomerInstance.$set).toHaveBeenCalledWith("roles", [mockRoleInstance], { transaction: undefined });
         });
     });
 
@@ -421,10 +469,16 @@ describe.skip("CustomerControllerImpl", (): void =>
     {
         it("should handle successful customer onboarding", async (): Promise<void> =>
         {
-            const mockCustomerWithCompanies: {
-                customer: ICustomer;
-                companies: any[];
-            } = {
+            const mockCustomerInstance = {
+                toJSON: jest.fn().mockReturnValue(mockCustomer),
+                $set: jest.fn().mockResolvedValue(undefined),
+                setDataValue: jest.fn(),
+                get: jest.fn().mockReturnValue(mockCustomer)
+            };
+
+            jest.spyOn(Customer, "create").mockResolvedValue(mockCustomerInstance as any);
+
+            const mockCustomerWithCompanies = {
                 customer: mockCustomer,
                 companies: [
                     {
@@ -446,6 +500,7 @@ describe.skip("CustomerControllerImpl", (): void =>
                                 place_id: "place_123",
                                 slug: "456-business-ave-new-york",
                                 shipping: {
+                                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
                                     street: "123 Main St",
                                     city: "Yerevan",
                                     country: "Armenia",
@@ -454,7 +509,8 @@ describe.skip("CustomerControllerImpl", (): void =>
                                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
                                 address: "456 Secondary St",
                                 city: "Yerevan",
-                                country: "Armenia"
+                                country: "Armenia",
+                                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd"
                             }
                         ],
                         subscription: {
@@ -479,6 +535,9 @@ describe.skip("CustomerControllerImpl", (): void =>
 
             serviceMock.onboard.mockResolvedValue(mockCustomerWithCompanies.customer);
 
+            const mockRoleInstance = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: IRoleTypes.Customer };
+            (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
+
             jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue({
@@ -502,6 +561,7 @@ describe.skip("CustomerControllerImpl", (): void =>
 
             await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
 
+            expect(mockCustomerInstance.$set).toHaveBeenCalled();
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalled();
         });
