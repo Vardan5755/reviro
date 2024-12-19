@@ -191,7 +191,7 @@ describe("CompanyServiceImpl", (): void =>
             const body = { id: "1" };
             Company.findByPk = jest.fn().mockResolvedValue(null);
 
-            await expect(companyService.delete(body)).rejects.toThrowError(ServerError);
+            await expect(companyService.delete(body)).rejects.toThrow(ServerError);
         });
 
         it("should throw an error if image deletion fails", async (): Promise<void> =>

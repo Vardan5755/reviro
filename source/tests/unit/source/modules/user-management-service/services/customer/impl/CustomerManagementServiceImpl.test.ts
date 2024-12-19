@@ -4,17 +4,15 @@ import { PostgresManager } from "@config/db/PostgresManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/PaginationUtils";
 import { ValidationResult } from "joi";
+import Role from "@config/db/models/Role";
+import { IRoleTypes } from "@config/init/auth/AuthData";
 
 jest.mock("@config/db/models/Customer");
 jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator");
@@ -125,6 +123,14 @@ jest.mock("@config/db/models/Customer", () =>
     };
 });
 
+jest.mock("@config/db/models/Role", () =>
+{
+    return {
+        findOne: jest.fn()
+
+    };
+});
+
 const customer = {
     first_name: "John",
     phone_number: "+37499999999",
@@ -154,7 +160,7 @@ const createdCustomer = {
     updated_at: Date.now()
 } as ICustomer;
 
-describe.skip("CustomerServiceImpl", (): void =>
+describe("CustomerServiceImpl", (): void =>
 {
     let service: CustomerServiceImpl;
 
@@ -181,11 +187,16 @@ describe.skip("CustomerServiceImpl", (): void =>
 
         it("should return the created customer on success", async (): Promise<void> =>
         {
-            (CustomerDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: customer });
+            const mockCustomerInstance = {
+                toJSON: jest.fn().mockReturnValue(createdCustomer),
+                $set: jest.fn().mockResolvedValue(undefined)
+            };
 
-            (Customer.create as jest.Mock).mockResolvedValue({
-                toJSON: jest.fn().mockReturnValue(createdCustomer)
-            });
+            (CustomerDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: customer });
+            (Customer.create as jest.Mock).mockResolvedValue(mockCustomerInstance);
+
+            const mockRoleInstance = { id: 1, name: IRoleTypes.Customer };
+            (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
 
             jest.spyOn(service, "validateOutput").mockReturnValue(createdCustomer);
 
@@ -193,6 +204,7 @@ describe.skip("CustomerServiceImpl", (): void =>
 
             expect(result).toEqual(createdCustomer);
             expect(Customer.create).toHaveBeenCalled();
+            expect(mockCustomerInstance.$set).toHaveBeenCalledWith("roles", [mockRoleInstance], { transaction: undefined });
         });
     });
 
