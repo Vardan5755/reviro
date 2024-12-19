@@ -14,7 +14,9 @@ export default [
             "build/**",
             "dist/**",
             "node_modules/**",
-            "coverage/**"
+            "coverage/**",
+            "source/tests/api/**",
+            "source/**/*.js"
         ]
     },
     {
