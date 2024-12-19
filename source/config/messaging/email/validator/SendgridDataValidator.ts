@@ -17,14 +17,22 @@ export class SendgridDataValidator
         to: joi.string().email().required(),
         subject: joi.string().required(),
         data: joi.object({
-            action: joi.string().valid(Actions.ONBOARD_CUSTOMER).required(),
+            action: joi.string().valid(Actions.ONBOARD_CUSTOMER, Actions.FORGOT_PASSWORD).required(),
             access_token: joi.string().required(),
             customer_id: joi.string().uuid({
                 version: Constants.UUIDV4,
                 separator: Constants.SEPARATOR
             }).required(),
-            first_name: joi.string().required(),
-            last_name: joi.string().required()
+            first_name: joi.when("action", {
+                is: Actions.ONBOARD_CUSTOMER,
+                then: joi.string().required(),
+                otherwise: joi.string().allow("").allow(null)
+            }),
+            last_name: joi.when("action", {
+                is: Actions.ONBOARD_CUSTOMER,
+                then: joi.string().required(),
+                otherwise: joi.string().allow("").allow(null)
+            })
         }).required()
     });
 

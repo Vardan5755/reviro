@@ -1,4 +1,5 @@
 import { Constants } from "@common/io/Constants";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
@@ -207,6 +208,8 @@ export class AuthControllerImpl implements AuthController
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         }, userProfile.password);
 
+        const { queues } = RabbitConfig;
+
         await RabbitManager.getInstance().publish({
             from: process.env.FROM_MAIL,
             to: validation.value.email,
@@ -216,7 +219,10 @@ export class AuthControllerImpl implements AuthController
                 customer_id: userProfile.id,
                 access_token: access_token
             }
-        });
+        },
+        queues.notificationCommand.exchange,
+        queues.notificationCommand.bindingKey
+        );
     };
 
     /**

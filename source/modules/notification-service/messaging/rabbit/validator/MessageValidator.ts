@@ -1,5 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
     ShippingDataValidator
 } from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
 import {
@@ -63,7 +66,7 @@ export class MessageValidator
      * @private
      */
     private static createPaymentSchema: ArraySchema = joi.array().items(joi.object().keys({
-        action: joi.string().valid("create-payment").required(),
+        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

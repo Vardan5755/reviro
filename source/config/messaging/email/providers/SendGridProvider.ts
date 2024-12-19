@@ -8,7 +8,10 @@ import {
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import SendgridClient from "@sendgrid/mail";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
@@ -76,15 +79,31 @@ export class SendGridProvider implements IEmailProvider
 
         try
         {
-            await SendgridClient.send({
+            const emailBody: MailDataRequired = {
                 from,
                 to,
                 subject,
-                templateId: SendGridTemplates[data.action].templateId,
-                dynamicTemplateData: {
-                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
-                }
-            });
+                templateId: SendGridTemplates[data.action].templateId
+            };
+
+            switch (data.action)
+            {
+                case Actions.ONBOARD_CUSTOMER:
+                    emailBody.dynamicTemplateData = {
+                        url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
+                    };
+                    break;
+                case Actions.FORGOT_PASSWORD:
+                    emailBody.dynamicTemplateData = {
+                        url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
+                    };
+                    break;
+                default:
+                    logger.warn(`Not supported action: ${data.action}`);
+                    break;
+            }
+
+            await SendgridClient.send(emailBody);
         }
         catch (error)
         {

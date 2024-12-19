@@ -4,7 +4,8 @@
   "description": "reviro-backend",
   "private": true,
   "scripts": {
-    "lint": "eslint --fix",
+    "lint": "eslint source",
+    "lint:fix": "npm run lint -- --fix",
     "lint-staged": "lint-staged --allow-empty",
     "build-ci": "pnpm tsc -p ./tsconfig.json",
     "build": "tsc -p ./tsconfig.json && tsc-alias",

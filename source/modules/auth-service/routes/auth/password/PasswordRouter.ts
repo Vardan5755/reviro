@@ -75,7 +75,7 @@ export class PasswordRouter extends CustomRouter
 
         this.route("/forgot")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(this.controller.createHandler);
+            .post(this.controller.forgotHandler);
     }
 }
 
