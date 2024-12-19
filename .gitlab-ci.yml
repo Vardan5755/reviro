@@ -16,6 +16,8 @@ eslint:
     - pnpm run lint
   only:
     - merge_requests
+    - development
+    - stage
 
 build:
   stage: build
