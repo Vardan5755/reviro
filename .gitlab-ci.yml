@@ -7,13 +7,15 @@ stages:
 
 eslint:
   stage: lint
-  before_script:
-    - echo "Installing pnpm..."
-    - npm install -g pnpm
-    - pnpm install -g eslint
+  image: node:22-alpine
   script:
-    - echo "Running ESLint..."
+    - npm install -g pnpm
+    - pnpm install
     - pnpm run lint
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules/
 
 build:
   stage: build
