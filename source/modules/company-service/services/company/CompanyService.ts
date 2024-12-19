@@ -1,7 +1,7 @@
 import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface CompanyService extends Service
@@ -13,4 +13,6 @@ export interface CompanyService extends Service
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICompany>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICompany>>;
+
+    addPaymentMethod(params: Partial<ICompany>, options?: FindOptions): Promise<ICompany>;
 }

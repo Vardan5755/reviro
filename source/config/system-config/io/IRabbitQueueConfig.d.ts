@@ -3,6 +3,7 @@
  */
 export interface IRabbitQueueConfig
 {
+    notificationCommandQueue: string;
     paymentCommandQueue: string;
     metricsCommandQueue: string;
 }

@@ -78,7 +78,7 @@ export class RedisCacheUtils
         }
         catch (error)
         {
-            logger.error(`Error retrieving key "${key}" from Redis:`, error.message);
+            logger.error(`Error retrieving key "${key}" from Redis: ${error.message}`);
 
             return null;
         }
@@ -100,7 +100,7 @@ export class RedisCacheUtils
         }
         catch (error)
         {
-            logger.error(`Error deleting key "${key}" from Redis:`, error.message);
+            logger.error(`Error deleting key "${key}" from Redis: ${error.message}`);
 
             return false;
         }
@@ -122,7 +122,7 @@ export class RedisCacheUtils
         }
         catch (error)
         {
-            logger.error(`Error checking existence of key "${key}" in Redis:`, error.message);
+            logger.error(`Error checking existence of key "${key}" in Redis: ${error.message}`);
 
             return false;
         }
@@ -142,7 +142,7 @@ export class RedisCacheUtils
         }
         catch (error)
         {
-            logger.error("Error clearing Redis database:", error.message);
+            logger.error(`Error clearing Redis database: ${error.message}`);
 
             return false;
         }

@@ -7,7 +7,7 @@ import {
 } from "@modules/review-service/services/validator/ReviewDataValidator";
 import {
     PaginationValidator
-} from "@utils/pagination/validator/PaginationValidator";
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 

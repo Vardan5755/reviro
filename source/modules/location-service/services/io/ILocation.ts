@@ -12,8 +12,10 @@ export interface ILocation
     id?: string;
     location_id?: string;
     company_id?: string;
-    stripe_subscription_id?: string;
     customer_id?: string;
+    company_name?: string;
+    stripe_id?: string;
+    stripe_subscription_id?: string;
     place_id: string;
     image?: string;
     google_id: string;

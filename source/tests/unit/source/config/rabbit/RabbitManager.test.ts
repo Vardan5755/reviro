@@ -33,6 +33,7 @@ jest.mock("@utils/logger/Log", () => ({
         error: jest.fn()
     })
 }));
+
 jest.mock("@config/system-config/Config", () => ({
     getInstance: jest.fn().mockReturnValue({
         rabbitConnectionConfig: {
@@ -49,12 +50,14 @@ jest.mock("@config/system-config/Config", () => ({
             systemChangesExchangeName: "systemChangesExchange",
             metricsChangesExchangeName: "metricsChangesExchangeName",
             exchangeType: "topic",
+            notificationChangesRoutingKey: "notificationChangesRoutingKey",
             paymentChangesRoutingKey: "paymentChangesRoutingKey",
             metricsChangesRoutingKey: "metricChangesRoutingKey"
         },
         rabbitQueueConfig: {
-            paymentCommandQueue: "paymentCommandQueue",
-            metricsCommandQueue: "metricsCommandQueue"
+            notificationCommand: "notificationCommand",
+            paymentCommand: "paymentCommand",
+            metricsCommand: "metricsCommand"
         }
     })
 }));
@@ -109,7 +112,7 @@ describe("RabbitManager", (): void =>
 
             rabbitManager["onAMQPDisconnectHandler"]({ err: error });
 
-            expect(logSpy).toHaveBeenCalledWith("Disconnected from RabbitMQ:", error);
+            expect(logSpy).toHaveBeenCalledWith(`Disconnected from RabbitMQ: ${error.message}`);
         });
 
         it("should not log error if shutdown", (): void =>
@@ -211,7 +214,7 @@ describe("RabbitManager", (): void =>
 
             rabbitManager["onAMQPConnectFailedHandler"]({ err: error });
 
-            expect(logSpy).toHaveBeenCalledWith("Connection to RabbitMQ failed:", error);
+            expect(logSpy).toHaveBeenCalledWith(`Connection to RabbitMQ failed: ${error.message}`);
         });
     });
 });

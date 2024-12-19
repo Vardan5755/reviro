@@ -174,7 +174,7 @@ export class LoginManager extends ServiceManager
         }
         catch (error)
         {
-            logger.error("Error during deserialization:", error);
+            logger.error(`Error during deserialization: ${error.message}`);
             done(error, null);
         }
     }

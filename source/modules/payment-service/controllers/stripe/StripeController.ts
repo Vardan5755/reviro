@@ -5,19 +5,17 @@ import { NextFunction, Request, Response } from "express";
  */
 export interface StripeController
 {
-    createStripeCustomer(req: Request, res: Response, next: NextFunction): Promise<void>;
+    createStripeCustomerHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    createStripeSubscription(req: Request, res: Response, next: NextFunction): Promise<void>;
+    createStripeSubscriptionHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    cancelStripeSubscription(req: Request, res: Response, next: NextFunction): Promise<void>;
+    cancelStripeSubscriptionHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    chargeCustomer(req: Request, res: Response, next: NextFunction): Promise<void>;
+    getStripeCustomerHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    getStripeCustomer(req: Request, res: Response, next: NextFunction): Promise<void>;
+    getPricesHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    getPrices(req: Request, res: Response, next: NextFunction): Promise<void>;
+    addPaymentMethodHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
-    addPaymentMethod(req: Request, res: Response, next: NextFunction): Promise<void>;
-
-    handleWebhook(req: Request, res: Response, next: NextFunction): Promise<void>;
+    fetchInvoicesHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

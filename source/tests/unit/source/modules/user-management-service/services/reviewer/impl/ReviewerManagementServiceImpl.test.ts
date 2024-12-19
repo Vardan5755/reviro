@@ -1,18 +1,22 @@
-import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ValidationError } from "@errors/ValidationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationResult } from "joi";
-import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
-import Reviewer from "@config/db/models/Reviewer";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import { IDeleteBody } from "@common/io/ICustomService";
+import Reviewer from "@config/db/models/Reviewer";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import { IReviewer } from "@modules/user-service/services/io/IReviewer";
+import {
+    ReviewerServiceImpl
+} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import {
+    ReviewerDataValidator
+} from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
 
 jest.mock("@config/db/models/Reviewer");
 jest.mock("@modules/user-service/services/reviewer/validator/ReviewerDataValidator");
-jest.mock("@utils/pagination/PaginationUtils", () => ({
+jest.mock("@utils/pagination/app/PaginationUtils", () => ({
     PaginationUtils: {
         paginate: jest.fn(),
         prepareFetchOptions: jest.fn()

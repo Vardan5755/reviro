@@ -8,5 +8,6 @@ export interface IRabbitExchangeConfig
     exchangeType: "" | "match" | "direct" | "headers" | "topic" | "fanout";
     systemChangesRoutingKey: string;
     paymentChangesRoutingKey: string;
+    notificationChangesRoutingKey: string;
     metricsChangesRoutingKey: string;
 }

@@ -7,6 +7,7 @@ import Customer from "@config/db/models/Customer";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -24,6 +25,9 @@ import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
+    ICreatePayment
+} from "@modules/notification-service/messaging/rabbit/io/IMessage";
+import {
     CustomerService
 } from "@modules/user-service/services/customer/CustomerService";
 import {
@@ -38,8 +42,8 @@ import {
 } from "@modules/user-service/services/io/ICustomer";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
@@ -47,6 +51,7 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
+import { v4 as uuidv4 } from "uuid";
 
 dotenv.config();
 
@@ -166,8 +171,9 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ILocation[]> =>
             this.createAssociations(companyData, customer.customer_id, transaction)))
+            .then(async (allLocations: ILocation[][]): Promise<void> => await this.publishEvents(customer, allLocations))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -175,24 +181,6 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.rollback();
                 throw err;
             });
-
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
-            subject: customer.customer_id,
-            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-        });
-
-        await RabbitManager.getInstance().publish({
-            from: process.env.FROM_MAIL,
-            to: customer.email,
-            subject: "New Customer Onboarded",
-            data: {
-                action: Actions.ONBOARD_CUSTOMER,
-                customer_id: customer.customer_id,
-                first_name: customer.first_name,
-                last_name: customer.last_name,
-                access_token: access_token
-            }
-        });
 
         return customer;
     }
@@ -429,11 +417,11 @@ export class CustomerServiceImpl implements CustomerService
             ]
         });
 
-        let customers: IPaginatedResult<Customer>;
+        let customers: IPaginatedResult<ICustomer>;
 
         try
         {
-            customers = await PaginationUtils.paginate(Customer, paginationParams, { where: filters, ...options });
+            customers = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {
@@ -450,7 +438,7 @@ export class CustomerServiceImpl implements CustomerService
      * @param customerId - The customer ID.
      * @param transaction
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, transaction: Transaction): Promise<void>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, transaction: Transaction): Promise<ILocation[]>
     {
         let company: ICompany;
 
@@ -469,7 +457,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction);
+            return this.bulkCreateLocationsWithAssociations(companyData, company.company_id, company.stripe_id, customerId, transaction);
         }
         catch (err)
         {
@@ -482,11 +470,12 @@ export class CustomerServiceImpl implements CustomerService
      *
      * @param companyData - The company data.
      * @param companyId - The company ID.
+     * @param stripeId - The stripe ID.
      * @param customerId - The customer ID.
      * @param transaction - The transaction.
      * @private
      */
-    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction)
+    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, stripeId: string, customerId: string, transaction: Transaction): Promise<ILocation[]>
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
@@ -503,12 +492,23 @@ export class CustomerServiceImpl implements CustomerService
             customer_id: customerId
         }));
 
-        return await LocationServiceImpl.getInstance().create({
+        const createdLocations: ILocation[] = await LocationServiceImpl.getInstance().create({
             locations,
             subscription: companyData.subscription,
             customer_id: customerId,
             company_id: companyId
         }, { transaction });
+
+        return createdLocations.map((location: ILocation): ILocation =>
+        {
+            location.subscription.periods = companyData.subscription.periods;
+
+            return {
+                ...location,
+                stripe_id: stripeId,
+                company_name: companyData.name
+            };
+        });
     }
 
     /**
@@ -561,6 +561,68 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         return outputValidation.value;
+    }
+
+    /**
+     * Publishes events for the customer and its locations.
+     *
+     * @param customer - The customer.
+     * @param allLocations - The locations.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishEvents(customer: ICustomer, allLocations: ILocation[][]): Promise<void>
+    {
+        try
+        {
+            const locations: ILocation[] = allLocations.flat();
+            const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+                subject: customer.customer_id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            });
+
+            const { queues } = RabbitConfig;
+
+            // TODO: Adjust data after templates completed
+            await RabbitManager.getInstance().publish({
+                from: process.env.FROM_MAIL,
+                to: customer.email,
+                subject: "New Customer Onboarded",
+                data: {
+                    messageId: uuidv4(),
+                    action: Actions.ONBOARD_CUSTOMER,
+                    customer_id: customer.customer_id,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    access_token: access_token
+                }
+            },
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
+            );
+
+            const data: ICreatePayment[] = locations.map((location: ILocation): ICreatePayment => ({
+                action: Actions.CREATE_PAYMENT,
+                company_id: location.company_id,
+                customer_id: location.customer_id,
+                location_id: location.location_id,
+                stripe_id: location.stripe_id,
+                name: location.company_name,
+                first_name: customer.first_name,
+                last_name: customer.last_name,
+                phone: customer.phone_number,
+                email: customer.email,
+                shipping: location.shipping,
+                periods: location.subscription.periods,
+                subscription: location.subscription
+            }));
+
+            await RabbitManager.getInstance().publish(data, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish events: ${error.message}`);
+        }
     }
 }
 

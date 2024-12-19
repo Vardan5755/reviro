@@ -1,16 +1,20 @@
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { IDeleteBody } from "@common/io/ICustomService";
 import User from "@config/db/models/User";
 import { ServerError } from "@errors/ServerError";
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
-import { UserService } from "@modules/user-service/services/user/UserService";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { IDeleteBody } from "@common/io/ICustomService";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserService } from "@modules/user-service/services/user/UserService";
+import {
+    UserDataValidator
+} from "@modules/user-service/services/user/validator/UserDataValidator";
 import { FileUtils } from "@utils/file/FileUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
-jest.mock("@utils/pagination/PaginationUtils");
+jest.mock("@utils/pagination/app/PaginationUtils");
 
 jest.mock("bcrypt", () => ({
     hash: jest.fn()
@@ -206,7 +210,10 @@ describe("UserManagementServiceImpl", (): void =>
     {
         it("should throw ServerError if user is not found", async (): Promise<void> =>
         {
-            const body = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe" };
+            const body = {
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                name: "John Doe"
+            };
 
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
@@ -217,7 +224,10 @@ describe("UserManagementServiceImpl", (): void =>
 
         it("should throw ServerError if update fails after finding user", async (): Promise<void> =>
         {
-            const body = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe" };
+            const body = {
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                name: "John Doe"
+            };
 
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
@@ -225,7 +235,10 @@ describe("UserManagementServiceImpl", (): void =>
                 id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 image: "old-image.jpg",
                 update: jest.fn().mockRejectedValue(new Error("DB error")),
-                toJSON: jest.fn().mockReturnValue({ id: body.id, name: body.name })
+                toJSON: jest.fn().mockReturnValue({
+                    id: body.id,
+                    name: body.name
+                })
             };
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
@@ -236,12 +249,20 @@ describe("UserManagementServiceImpl", (): void =>
 
         it("should successfully update the user and return updated data", async (): Promise<void> =>
         {
-            const body = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", image: "new-image.jpg" };
+            const body = {
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                name: "John Doe",
+                image: "new-image.jpg"
+            };
             const mockUser = {
                 id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 image: "old-image.jpg",
                 update: jest.fn().mockResolvedValue([1]),
-                toJSON: jest.fn().mockReturnValue({ id: body.id, name: body.name, image: "new-image.jpg" })
+                toJSON: jest.fn().mockReturnValue({
+                    id: body.id,
+                    name: body.name,
+                    image: "new-image.jpg"
+                })
             };
 
             jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
@@ -252,7 +273,10 @@ describe("UserManagementServiceImpl", (): void =>
 
             await service.update(body);
 
-            expect(mockUser.update).toHaveBeenCalledWith({ name: body.name, image: "new-image.jpg" });
+            expect(mockUser.update).toHaveBeenCalledWith({
+                name: body.name,
+                image: "new-image.jpg"
+            });
             expect(mockUser.toJSON).toHaveBeenCalled();
             expect(FileUtils.updateImage).toHaveBeenCalledWith(mockUser.image, body.image);
         });

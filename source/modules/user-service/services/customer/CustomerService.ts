@@ -1,7 +1,7 @@
 import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface CustomerService extends Service

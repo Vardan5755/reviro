@@ -14,6 +14,7 @@ export interface IById
     location_id: string;
     review_id: string;
     ngo_id: string;
+    stripe_id: string;
 }
 
 export interface IMetricParams

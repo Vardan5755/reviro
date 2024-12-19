@@ -13,9 +13,11 @@ import {
 import {
     StripeController
 } from "@modules/payment-service/controllers/stripe/StripeController";
+import {
+    WebhookRouter
+} from "@modules/payment-service/routes/stripe/WebhookRouter";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import express from "express";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -73,38 +75,32 @@ export class StripeRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        this.route("/onboard")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(PaymentPermissions.CREATE_STRIPE_CUSTOMER), this.controller.createStripeCustomer);
-
-        this.route("/subscribe")
-            .all(supportedHttpMethods(HttpMethods.POST))
-            .post(authorize(PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION), this.controller.createStripeSubscription);
-
         this.route("/unsubscribe")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscription);
-
-        this.route("/charge")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(PaymentPermissions.CHARGE_STRIPE_CUSTOMER), this.controller.chargeCustomer);
-
-        this.route("/payment-method")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethod);
-
-        // TODO review later to add middleware for raw.body;
-        this.route("/webhook")
-            .all(supportedHttpMethods(HttpMethods.POST), express.raw({ type: "application/json" }))
-            .post(this.controller.handleWebhook);
-
-        this.route("/customer/:id")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomer);
+            .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscriptionHandler);
 
         this.route("/prices")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPrices);
+            .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
+
+        this.route("/invoices")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(PaymentPermissions.READ_STRIPE_INVOICE, PaymentPermissions.READ_STRIPE_INVOICE_SELF), this.controller.fetchInvoicesHandler);
+
+        this.route("/payment-method/:id")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethodHandler);
+
+        this.route("/customer/:id")
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomerHandler);
+
+        /**
+         * Use the `WebhookRouter` for handling `/webhook` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/webhook", WebhookRouter.getInstance());
     }
 }
 

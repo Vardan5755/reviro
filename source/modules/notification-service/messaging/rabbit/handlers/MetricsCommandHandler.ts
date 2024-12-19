@@ -84,7 +84,7 @@ export class MetricsCommandHandler implements Consumer
 
         if (validation.error)
         {
-            logger.error("Invalid message data:", validation.error);
+            logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.nack(message);
 
             return;

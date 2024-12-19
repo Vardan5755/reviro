@@ -114,7 +114,7 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
             }
             catch (error)
             {
-                logger.error("Error during Google authentication:", error.message);
+                logger.error(`Error during Google authentication: ${error.message}`);
                 done(error);
             }
         });

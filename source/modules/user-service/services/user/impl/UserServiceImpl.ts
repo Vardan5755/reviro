@@ -12,8 +12,8 @@ import {
 } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import bcrypt from "bcrypt";
@@ -313,11 +313,11 @@ export class UserServiceImpl implements UserService
             ]
         });
 
-        let users: IPaginatedResult<User>;
+        let users: IPaginatedResult<IUser>;
 
         try
         {
-            users = await PaginationUtils.paginate(User, paginationParams, { where: filters, ...options });
+            users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

@@ -2,12 +2,24 @@ import {
     ConsumerRegistry
 } from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
 import {
-    PaymentCommandHandler
-} from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
+    NotificationCommandHandler
+} from "@modules/notification-service/messaging/rabbit/handlers/NotificationCommandHandler";
 import {
     Consumer
 } from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { ChannelWrapper } from "amqp-connection-manager";
+
+jest.mock("@modules/notification-service/messaging/rabbit/handlers/NotificationCommandHandler", () => ({
+    NotificationCommandHandler: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
+
+jest.mock("@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler", () => ({
+    MetricsCommandHandler: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
 
 jest.mock("@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler", () => ({
     PaymentCommandHandler: {
@@ -34,12 +46,12 @@ describe("ConsumerRegistry", (): void =>
     {
         const consumerRegistry: ConsumerRegistry = ConsumerRegistry.getInstance(mockChannel);
 
-        const handler: Consumer = consumerRegistry.getHandler("paymentCommandQueue");
+        const handler: Consumer = consumerRegistry.getHandler("paymentCommand");
 
         expect(handler).toEqual({});
 
-        expect(PaymentCommandHandler.getInstance).toHaveBeenCalledTimes(1);
-        expect(PaymentCommandHandler.getInstance).toHaveBeenCalledWith(mockChannel);
+        expect(NotificationCommandHandler.getInstance).toHaveBeenCalledTimes(1);
+        expect(NotificationCommandHandler.getInstance).toHaveBeenCalledWith(mockChannel);
     });
 
     it("should return the correct channel", (): void =>

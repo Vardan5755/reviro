@@ -1,6 +1,6 @@
-import { Service } from "@common/service/Service";
 import { IDeleteBody } from "@common/io/ICustomService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { Service } from "@common/service/Service";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 
 const mockService: Service = {
     create: jest.fn().mockResolvedValue({ id: 1, name: "test" }),

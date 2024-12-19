@@ -1,6 +1,8 @@
-import { ReviewerService } from "@modules/user-service/services/reviewer/ReviewerService";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import {
+    ReviewerService
+} from "@modules/user-service/services/reviewer/ReviewerService";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 const mockReviewer: IReviewer = {

@@ -79,7 +79,7 @@ export default class Config
         }
         catch (error)
         {
-            logger.error("Error reading config file", error.message);
+            logger.error(`Error reading config file ${error.message}`);
         }
     }
 
@@ -210,7 +210,7 @@ export default class Config
 
         if (validationResult.error)
         {
-            logger.error(`Error validating config file '${fileName}'`, validationResult.error.message);
+            logger.error(`Error validating config file '${fileName}' ${validationResult.error.message}`);
             throw validationResult.error;
         }
 

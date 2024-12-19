@@ -10,7 +10,7 @@ import {
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
 import {
     PaginationValidator
-} from "@utils/pagination/validator/PaginationValidator";
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -132,6 +132,7 @@ export class LocationDataValidator
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
+        stripe_subscription_id: joi.string().allow(null).allow(""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -159,6 +160,7 @@ export class LocationDataValidator
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        stripe_subscription_id: joi.string().allow(null).allow(""),
         is_heroboard_active: joi.boolean().allow(null),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
@@ -269,9 +271,20 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputAttributesValidate(data: {}): ValidationResult
+    public static outputArrayAttributesValidate(data: {}): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.outputLocationAttributesSchema);
+    }
+
+    /**
+     * Validates the output of list of location attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationDataValidator.outputAttributesSchema);
     }
 
     /**

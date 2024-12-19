@@ -7,7 +7,7 @@ import { CustomerControllerImpl } from "@modules/user-service/controllers/custom
 import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { NextFunction, Request, Response } from "express";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import Role from "@config/db/models/Role";

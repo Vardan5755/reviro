@@ -194,7 +194,7 @@ export class RabbitManager extends ServiceManager
         {
             if (!this._isShutdown)
             {
-                logger.error("Disconnected from RabbitMQ:", err);
+                logger.error(`Disconnected from RabbitMQ: ${err.message}`);
             }
         };
 
@@ -207,6 +207,6 @@ export class RabbitManager extends ServiceManager
         err: Error;
     }) => void = ({ err }: { err: Error }): void =>
         {
-            logger.error("Connection to RabbitMQ failed:", err);
+            logger.error(`Connection to RabbitMQ failed: ${err.message}`);
         };
 }

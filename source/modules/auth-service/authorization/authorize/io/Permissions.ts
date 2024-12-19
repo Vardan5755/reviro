@@ -89,6 +89,8 @@ export enum PaymentPermissions
     READ_STRIPE_CUSTOMER_SELF = "read:stripe:customer:self",
     READ_STRIPE_PRICE = "read:stripe:price",
     READ_STRIPE_PRICE_SELF = "read:stripe:price:self",
+    READ_STRIPE_INVOICE = "read:stripe:invoice",
+    READ_STRIPE_INVOICE_SELF = "read:stripe:invoice:self",
 }
 
 /**

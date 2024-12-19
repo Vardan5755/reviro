@@ -1,13 +1,13 @@
+import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
-    ICompany
-} from "@modules/company-service/services/io/ICompany";
-import { ISubscription } from "./ISubscription";
+    ISubscription
+} from "@modules/payment-service/services/io/ISubscription";
 
 export interface IStripeEntity
 {
     id: string;
-    object: string;
-    created: string;
+    object?: string;
+    created?: number;
 }
 
 export interface ICreateSubscription
@@ -47,6 +47,29 @@ export interface IRecurring
     interval_count: number;
 }
 
+export interface ICreateSubscriptionScheduleParams
+{
+    stripeCustomerId: string;
+    locationId: string;
+    startDate: number;
+    trialDurationDays: number;
+    phases: IPhase[];
+}
+
+export interface IPhase
+{
+    durationOfMonths: number;
+    priceId: string;
+}
+
+export interface ICompanyCharge
+{
+    id: string;
+    name: string;
+    stripeCustomerId: string;
+    totalCharge: number;
+}
+
 export enum LicenceBillingCycle
 {
     MONTHLY = "monthly",
@@ -72,5 +95,6 @@ export enum StripeEntityValidationTypes
     CHARGE = "CHARGE",
     PRODUCT = "PRODUCT",
     PRICE = "PRICE",
-    PRICES = "PRICES"
+    PRICES = "PRICES",
+    ALL_INVOICES = "ALL_INVOICES",
 }

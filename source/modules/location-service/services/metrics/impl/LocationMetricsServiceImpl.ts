@@ -14,7 +14,7 @@ import {
 import {
     LocationMetricsDataValidator
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 

@@ -1,5 +1,6 @@
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     StripeController
 } from "@modules/payment-service/controllers/stripe/StripeController";
@@ -7,14 +8,17 @@ import {
     StripeServiceImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import {
+    IStripeEntity
+} from "@modules/payment-service/services/stripe/io/IStripe";
+import {
     StripeService
 } from "@modules/payment-service/services/stripe/StripeService";
 import { createLogger } from "@utils/logger/Log";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { IStripeEntity } from "../../../services/io/IStripe";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -75,7 +79,7 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public createStripeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public createStripeCustomerHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let customer: IStripeEntity;
 
@@ -91,7 +95,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -101,13 +105,11 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public createStripeSubscription: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public createStripeSubscriptionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let subscription: IStripeEntity;
-
         try
         {
-            subscription = await this.service.createStripeSubscription(req.body);
+            await this.service.createCustomerSubscriptions(req.body);
         }
         catch (error)
         {
@@ -117,7 +119,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, {}, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -127,7 +129,7 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public cancelStripeSubscription: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public cancelStripeSubscriptionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let subscription: IStripeEntity;
 
@@ -143,33 +145,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, subscription, HttpStatuses.HTTP_STATUS_CREATED);
-    };
-
-    /**
-     * Create charge stripe customer.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public chargeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        let chargeCustomer: IStripeEntity;
-
-        try
-        {
-            chargeCustomer = await this.service.chargeCustomer(req.body);
-        }
-        catch (error)
-        {
-            logger.error(`Failed to create stripe charge customer with error: ${error.message}`);
-            next(error);
-
-            return;
-        }
-
-        this.handleSuccessResponse(res, chargeCustomer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, subscription, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -179,17 +155,13 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public addPaymentMethod: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public addPaymentMethodHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let paymentMethod: IStripeEntity;
+        let portalUrl: string;
 
         try
         {
-            paymentMethod = await this.service.addPaymentMethod({
-                stripe_id: req.body.stripe_id,
-                card_data: req.body.card_data,
-                company_id: req.body.company_id
-            });
+            portalUrl = await this.service.addPaymentMethod(req.params);
         }
         catch (error)
         {
@@ -199,7 +171,33 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, paymentMethod, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, { url: portalUrl }, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Fetch Invoices.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchInvoicesHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let invoices: IPaginatedResult<IStripeEntity>;
+
+        try
+        {
+            invoices = await this.service.fetchInvoices(req.query);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe invoices with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, invoices, true, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -209,7 +207,7 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public getStripeCustomer: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public getStripeCustomerHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let customer: IStripeEntity;
 
@@ -231,7 +229,7 @@ export class StripeControllerImpl implements StripeController
             this.handleNotFound(res, req.params.id);
         }
 
-        this.handleSuccessResponse(res, customer, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -241,7 +239,7 @@ export class StripeControllerImpl implements StripeController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public getPrices: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public getPricesHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let prices: IStripeEntity[];
 
@@ -257,31 +255,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, prices, HttpStatuses.HTTP_STATUS_CREATED);
-    };
-
-    /**
-     * Handles the webhook from the payment service.
-     * @param req
-     * @param res
-     * @param next
-     */
-    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        try
-        {
-            await this.service.handleWebhook({
-                body: req.body,
-                signature: req.headers["stripe-signature"]
-            });
-        }
-        catch (error)
-        {
-            logger.error(error.message);
-            next(error);
-
-            return;
-        }
+        this.handleSuccessResponse(res, prices, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**
@@ -289,14 +263,25 @@ export class StripeControllerImpl implements StripeController
      *
      * @param res - The response object.
      * @param outcome - The outcome of the service operation.
+     * @param pagination - Whether the outcome is paginated.
      * @param status - The HTTP status code to set.
      */
-    private handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        new ServiceResponse(res)
-            .setStatus(status)
-            .setOutcome(outcome)
-            .send();
+        const serviceResponse: ServiceResponse = new ServiceResponse(res)
+            .setStatus(status);
+
+        if (pagination)
+        {
+            const { data, pages } = outcome as IPaginatedResult<ICompany>;
+            serviceResponse.setOutcome(data, pages);
+        }
+        else
+        {
+            serviceResponse.setOutcome(outcome);
+        }
+
+        serviceResponse.send();
     };
 
     /**

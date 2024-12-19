@@ -1,5 +1,11 @@
 import { Constants } from "@common/io/Constants";
 import {
+    ShippingDataValidator
+} from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
+import {
+    SubscriptionDataValidator
+} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
+import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -53,6 +59,38 @@ export class MessageValidator
         })).required();
 
     /**
+     * Schema for validating a create payment message.
+     * @private
+     */
+    private static createPaymentSchema: ArraySchema = joi.array().items(joi.object().keys({
+        action: joi.string().valid("create-payment").required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().required(),
+        stripe_id: joi.string().allow("").allow(null).required(),
+        phone: joi.string().required(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
+        periods: joi.array().items({
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            price_id: joi.string().required()
+        }).default([]),
+        subscription: SubscriptionDataValidator.outputSchema.required(),
+        shipping: ShippingDataValidator.outputSchema.required()
+    })).min(1).required();
+
+    /**
      * Validates an update metrics message.
      *
      * @param data
@@ -60,5 +98,15 @@ export class MessageValidator
     public static validateUpdateMetrics(data: {} | {}[]): ValidationResult
     {
         return setupValidator(data, MessageValidator.updateMetricsArraySchema);
+    }
+
+    /**
+     * Validates a create payment message.
+     *
+     * @param data
+     */
+    public static validateCreatePayment(data: {} | {}[]): ValidationResult
+    {
+        return setupValidator(data, MessageValidator.createPaymentSchema);
     }
 }

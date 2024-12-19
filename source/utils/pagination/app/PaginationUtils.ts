@@ -4,10 +4,10 @@ import {
     FetchParams,
     IPaginatedResult,
     PaginationParams
-} from "@utils/pagination/io/IPagination";
+} from "@utils/pagination/app/io/IPagination";
 import {
     PaginationValidator
-} from "@utils/pagination/validator/PaginationValidator";
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { ValidationResult } from "joi";
 import { FindAndCountOptions, ModelStatic, Op, WhereOptions } from "sequelize";
 import { Model } from "sequelize-typescript";
@@ -30,77 +30,81 @@ export class PaginationUtils
      * @param options - Additional options for the query.
      * @returns A promise that resolves to a paginated result.
      */
-    public static paginate: <T extends Model>(model: ModelStatic<T>, params: PaginationParams, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">) => Promise<IPaginatedResult<T>> = async <T extends Model>(
+    public static paginate: <T extends Model, R>(
         model: ModelStatic<T>,
         params: PaginationParams,
-        options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
-    ): Promise<IPaginatedResult<T>> =>
-    {
-        const {
-            page = 1,
-            limit = 10,
-            sortBy = "id",
-            sortOrder = "ASC",
-            fromCache = false
-        } = params;
-
-        const cacheKey: string = `${model.name}:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
-
-        if (fromCache)
+        options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">
+    ) => Promise<IPaginatedResult<R>> = async <T extends Model, R>(
+            model: ModelStatic<T>,
+            params: PaginationParams,
+            options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
+        ): Promise<IPaginatedResult<R>> =>
         {
-            const cachedData: IPaginatedResult<T> = await this.cacheUtils.get<IPaginatedResult<T>>(cacheKey);
+            const {
+                page = 1,
+                limit = 10,
+                sortBy = "id",
+                sortOrder = "ASC",
+                fromCache = false
+            } = params;
 
-            if (cachedData)
+            const cacheKey: string = `${model.name}:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
+
+            if (fromCache)
             {
-                return cachedData;
+                const cachedData: IPaginatedResult<R> = await this.cacheUtils.get<IPaginatedResult<R>>(cacheKey);
+
+                if (cachedData)
+                {
+                    return cachedData;
+                }
             }
-        }
 
-        const validPage: number = Math.max(1, page);
-        const validLimit: number = Math.min(Math.max(1, limit), 100);
-        const offset: number = (validPage - 1) * validLimit;
+            const validPage: number = Math.max(1, page);
+            const validLimit: number = Math.min(Math.max(1, limit), 100);
+            const offset: number = (validPage - 1) * validLimit;
 
-        const total_items: number = await model.count(Object.keys(options.where).length > 0 ? { where: options.where } : undefined);
-        const { rows, count } = await model.findAndCountAll({
-            ...options,
-            limit: validLimit,
-            offset,
-            order: [
-                [
-                    sortBy,
-                    sortOrder
+            const total_items: number = await model.count(Object.keys(options.where || {}).length > 0 ? { where: options.where } : undefined);
+            const { rows, count } = await model.findAndCountAll({
+                ...options,
+                limit: validLimit,
+                offset,
+                order: [
+                    [
+                        sortBy,
+                        sortOrder
+                    ]
                 ]
-            ]
-        });
+            });
 
-        const totalPages: number = Math.ceil(count / validLimit);
-        const hasNext: boolean = validPage < totalPages;
-        const hasPrev: boolean = validPage > 1;
+            const totalPages: number = Math.ceil(count / validLimit);
+            const hasNext: boolean = validPage < totalPages;
+            const hasPrev: boolean = validPage > 1;
 
-        const plainRows: [] = [];
+            const plainRows: R[] = [];
 
-        for (const row of rows)
-        {
-            plainRows.push(row.toJSON());
-        }
-
-        const paginateResult: IPaginatedResult<T> = {
-            data: plainRows,
-            pages: {
-                current: validPage,
-                hasNext,
-                hasPrev,
-                next: hasNext ? validPage + 1 : validPage,
-                prev: hasPrev ? validPage - 1 : validPage,
-                total_pages: totalPages,
-                total_items
+            for (const row of rows)
+            {
+                plainRows.push(row.toJSON<R>());
             }
+
+            const paginateResult: IPaginatedResult<R> = {
+                data: plainRows,
+                pages: {
+                    current: validPage,
+                    hasNext,
+                    hasPrev,
+                    next: hasNext ? validPage + 1 : validPage,
+                    prev: hasPrev ? validPage - 1 : validPage,
+                    total_pages: totalPages,
+                    total_items
+                }
+            };
+
+            await this.cacheUtils.put(cacheKey, paginateResult);
+
+            return paginateResult;
         };
-
-        await this.cacheUtils.put(cacheKey, paginateResult);
-
-        return paginateResult;
-    };
 
     /**
      * Prepares fetch options for a paginated fetch.

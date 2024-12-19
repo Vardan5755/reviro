@@ -40,6 +40,7 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
             systemChangesExchangeName: "mockSystemChangesExchange",
             metricsChangesExchangeName: "mockMetricsChangesExchangeName",
             exchangeType: "direct",
+            notificationChangesRoutingKey: "mockRoutingKey",
             paymentChangesRoutingKey: "mockRoutingKey",
             metricsChangesRoutingKey: "mockRoutingKey"
         },
@@ -51,6 +52,7 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
             }
         },
         rabbitQueueConfig: {
+            notificationCommandQueue: "mockNotificationCommandQueue",
             paymentCommandQueue: "mockPaymentCommandQueue",
             metricsCommandQueue: "mockMetricsCommandQueue"
         }

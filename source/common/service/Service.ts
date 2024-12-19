@@ -1,4 +1,4 @@
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 import { IDeleteBody } from "../io/ICustomService";
 

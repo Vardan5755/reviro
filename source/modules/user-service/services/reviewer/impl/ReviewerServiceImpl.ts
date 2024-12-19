@@ -11,8 +11,8 @@ import {
 import {
     ReviewerDataValidator
 } from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 
@@ -284,11 +284,11 @@ export class ReviewerServiceImpl implements ReviewerService
             searchFields: ["email"]
         });
 
-        let reviewers: IPaginatedResult<Reviewer>;
+        let reviewers: IPaginatedResult<IReviewer>;
 
         try
         {
-            reviewers = await PaginationUtils.paginate(Reviewer, paginationParams, { where: filters, ...options });
+            reviewers = await PaginationUtils.paginate<Reviewer, IReviewer>(Reviewer, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

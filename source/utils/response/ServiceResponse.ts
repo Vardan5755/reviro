@@ -1,4 +1,4 @@
-import { IResponsePages } from "@utils/pagination/io/IPagination";
+import { IResponsePages } from "@utils/pagination/app/io/IPagination";
 import { Response } from "express";
 import pino from "pino";
 import { createLogger } from "../logger/Log";

@@ -45,6 +45,8 @@ export interface ICustomerOnboarding
 
 export interface ICompanyOnboarding
 {
+    company_id?: string;
+    customer_id?: string;
     name: string;
     image: string;
     website: string;

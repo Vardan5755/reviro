@@ -124,7 +124,7 @@ export class UserLocalStrategy implements AuthStrategy
                 })
                 .catch((error) =>
                 {
-                    logger.error("Error during login:", error.message);
+                    logger.error(`Error during login: ${error.message}`);
 
                     return done(error);
                 });

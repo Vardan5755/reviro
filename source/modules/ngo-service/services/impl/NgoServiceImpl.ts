@@ -4,8 +4,8 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { NgoService } from "@modules/ngo-service/services/NgoService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Ngo from "../../../../config/db/models/Ngo";
@@ -263,11 +263,11 @@ export class NgoServiceImpl implements NgoService
             defaultSortBy: "ngo_id"
         });
 
-        let ngos: IPaginatedResult<Ngo>;
+        let ngos: IPaginatedResult<INgo>;
 
         try
         {
-            ngos = await PaginationUtils.paginate(Ngo, paginationParams, { where: filters, ...options });
+            ngos = await PaginationUtils.paginate<Ngo, INgo>(Ngo, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

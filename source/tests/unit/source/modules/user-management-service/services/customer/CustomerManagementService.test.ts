@@ -1,6 +1,8 @@
-import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import {
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 const mockCustomer: ICustomer = {

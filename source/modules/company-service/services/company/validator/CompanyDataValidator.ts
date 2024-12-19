@@ -13,7 +13,7 @@ import {
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
 import {
     PaginationValidator
-} from "@utils/pagination/validator/PaginationValidator";
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -91,6 +91,14 @@ export class CompanyDataValidator
     });
 
     /**
+     * Schema for validating the request body of adding a payment method.
+     */
+    private static addPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
+        stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    });
+
+    /**
      * Schema for validating the output of a company.
      */
     private static outputSchema: ObjectSchema = joi.object().keys({
@@ -122,11 +130,11 @@ export class CompanyDataValidator
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).allow(null).allow(""),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).allow(null).allow(""),
         image: joi.string().allow(null).allow(""),
         stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
@@ -201,6 +209,17 @@ export class CompanyDataValidator
     }
 
     /**
+     * Validates the output of adding a payment method.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateAddPaymentMethod(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyDataValidator.addPaymentMethodRequestBodySchema);
+    }
+
+    /**
      * Validates the output of a company.
      *
      * @param data - The data to validate.
@@ -228,8 +247,19 @@ export class CompanyDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputAttributesValidate(data: {}): ValidationResult
+    public static outputAttributesArrayValidate(data: {}): ValidationResult
     {
         return setupValidator(data, CompanyDataValidator.outputCompanyAttributesSchema);
+    }
+
+    /**
+     * Validates the output of company attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyDataValidator.outputAttributesSchema);
     }
 }

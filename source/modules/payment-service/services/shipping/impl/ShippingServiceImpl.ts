@@ -6,8 +6,8 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     ShippingService
 } from "@modules/payment-service/services/shipping/ShippingService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Shipping from "../../../../../config/db/models/Shipping";
@@ -194,11 +194,11 @@ export class ShippingServiceImpl implements ShippingService
             defaultSortBy: "shipping_id"
         });
 
-        let shippings: IPaginatedResult<Shipping>;
+        let shippings: IPaginatedResult<IShipping>;
 
         try
         {
-            shippings = await PaginationUtils.paginate(Shipping, paginationParams, { where: filters, ...options });
+            shippings = await PaginationUtils.paginate<Shipping, IShipping>(Shipping, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

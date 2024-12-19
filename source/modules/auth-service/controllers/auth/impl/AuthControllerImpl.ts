@@ -113,7 +113,7 @@ export class AuthControllerImpl implements AuthController
         }
         catch (error)
         {
-            logger.error("Error redirecting to user profile:", error.message);
+            logger.error(`Error redirecting to user profile: ${error.message}`);
 
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         }
@@ -141,7 +141,7 @@ export class AuthControllerImpl implements AuthController
         }
         catch (error)
         {
-            logger.error("Error refreshing JWT token:", error.message);
+            logger.error(`Error refreshing JWT token: ${error.message}`);
 
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"), HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         }

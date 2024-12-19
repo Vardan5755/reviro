@@ -1,6 +1,6 @@
-import { UserService } from "@modules/user-service/services/user/UserService";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { UserService } from "@modules/user-service/services/user/UserService";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 const mockUser: IUser = {

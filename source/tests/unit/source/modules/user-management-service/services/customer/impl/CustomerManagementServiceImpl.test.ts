@@ -8,8 +8,8 @@ import { CustomerServiceImpl } from "@modules/user-service/services/customer/imp
 import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { FileUtils } from "@utils/file/FileUtils";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import Role from "@config/db/models/Role";
 import { IRoleTypes } from "@config/init/auth/AuthData";
@@ -26,7 +26,7 @@ jest.mock("../../../../../../../../utils/file/FileUtils", () => ({
     }
 }));
 
-jest.mock("@utils/pagination/PaginationUtils", () => ({
+jest.mock("@utils/pagination/app/PaginationUtils", () => ({
     PaginationUtils: {
         paginate: jest.fn(),
         prepareFetchOptions: jest.fn()

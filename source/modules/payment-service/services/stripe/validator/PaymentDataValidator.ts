@@ -1,6 +1,17 @@
+import { Constants } from "@common/io/Constants";
+import {
+    ShippingDataValidator
+} from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
-import { PaymentMethods } from "../../io/PaymentMethods";
+import joi, {
+    ArraySchema,
+    CustomHelpers,
+    ObjectSchema,
+    ValidationResult
+} from "joi";
 
 /**
  * Class for validating payment data using joi schemas.
@@ -11,40 +22,22 @@ export class PaymentDataValidator
      * Schema for validating the request body of creating a customer.
      */
     private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer: joi.object({
-            email: joi.string().email().required(),
-            phone_number: joi.string().required(),
-            first_name: joi.string().required(),
-            last_name: joi.string().required()
+        action: joi.string().valid("create-payment").required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        shipping: joi.object({
-            address: joi.object({
-                city: joi.string().required(),
-                postcode: joi.string().required(),
-                country_code: joi.string().required()
-            }).required()
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
-        company: joi.object({
-            name: joi.string().required()
-        }).required()
-    });
-
-    /**
-     * Schema for validating the request body of creating a customer.
-     */
-    private static createStripeSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().required(),
-        company_id: joi.string().required(),
-        currency: joi.string().required(),
-        recurring: joi.object().keys({
-            interval: joi.string().required(),
-            interval_count: joi.number().required()
-        }),
-        phases: joi.array().items({
-            trial: joi.string().required(),
-            price_id: joi.string().required(),
-            iterations: joi.number().required()
-        }).required()
+        name: joi.string().required(),
+        phone: joi.string().required(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        stripe_id: joi.string().allow("").allow(null).required(),
+        email: joi.string().email().required(),
+        shipping: ShippingDataValidator.outputSchema.required()
     });
 
     /**
@@ -73,12 +66,7 @@ export class PaymentDataValidator
      * Schema for validating the request body of creating a payment method.
      */
     private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
-        stripe_id: joi.string().required(),
-        card_data: {
-            payment_method: joi.string().valid(...PaymentMethods).required(),
-            token: joi.string().required()
-        },
-        company_id: joi.string().required()
+        id: joi.string().required()
     });
 
     /**
@@ -94,6 +82,46 @@ export class PaymentDataValidator
     private static webhookRequestBodySchema: ObjectSchema = joi.object().keys({
         body: joi.object(),
         signature: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of invoice.
+     */
+    private static invoiceRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required(),
+        object: joi.string().required(),
+        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null).required(),
+        amount_due: joi.number().required(),
+        amount_paid: joi.number().required(),
+        amount_remaining: joi.number().required(),
+        amount_shipping: joi.number().required(),
+        due_date: joi.number().allow(null).required(),
+        default_payment_method: joi.custom((value: any, helpers: CustomHelpers): any =>
+        {
+            if (typeof value === "string")
+            {
+                return value;
+            }
+
+            if (typeof value === "object" && value !== null && "id" in value)
+            {
+                return value.id;
+            }
+
+            return helpers.error("any.invalid", { value });
+        }).allow(null),
+        customer_email: joi.string().email().allow(null).required(),
+        customer_name: joi.string().allow(null).required(),
+        customer_phone: joi.string().allow(null).required(),
+        created: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the request body of all invoices.
+     */
+    private static allInvoiceRequestBodySchema: ObjectSchema = joi.object().keys({
+        data: joi.array().items(PaymentDataValidator.invoiceRequestBodySchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
     });
 
     /**
@@ -172,72 +200,8 @@ export class PaymentDataValidator
 
     public static subscriptionScheduleOutputSchema: ObjectSchema = joi.object({
         id: joi.string().required(),
-        object: joi.string().required(),
-        application: joi.string().allow(null),
-        canceled_at: joi.number().allow(null),
-        completed_at: joi.number().allow(null),
-        created: joi.number().required(),
-        current_phase: joi.string().allow(null),
-        customer: joi.string().required(),
-        default_settings: joi.object({
-            application_fee_percent: joi.number().allow(null),
-            automatic_tax: joi.object({
-                enabled: joi.boolean().required(),
-                liability: joi.string().allow(null)
-            }).required(),
-            billing_cycle_anchor: joi.string().required(),
-            billing_thresholds: joi.object().allow(null),
-            collection_method: joi.string().required(),
-            default_payment_method: joi.string().allow(null),
-            default_source: joi.string().allow(null),
-            description: joi.string().allow(null),
-            invoice_settings: joi.object({
-                issuer: joi.object({
-                    type: joi.string().required()
-                }).required()
-            }).required(),
-            on_behalf_of: joi.string().allow(null),
-            transfer_data: joi.object().allow(null)
-        }).required(),
-        end_behavior: joi.string().required(),
-        livemode: joi.boolean().required(),
-        metadata: joi.object().required(),
-        phases: joi.array().items(joi.object({
-            add_invoice_items: joi.array().items(joi.object()).required(),
-            application_fee_percent: joi.number().allow(null),
-            billing_cycle_anchor: joi.string().allow(null),
-            billing_thresholds: joi.object().allow(null),
-            collection_method: joi.string().allow(null),
-            coupon: joi.string().allow(null),
-            currency: joi.string().required(),
-            default_payment_method: joi.string().allow(null),
-            default_tax_rates: joi.array().items(joi.string()).required(),
-            description: joi.string().allow(null),
-            discounts: joi.array().items(joi.object()).allow(null),
-            end_date: joi.number().required(),
-            invoice_settings: joi.object().allow(null),
-            items: joi.array().items(joi.object({
-                billing_thresholds: joi.object().allow(null),
-                discounts: joi.array().items(joi.object()).allow(null),
-                metadata: joi.object().allow(null),
-                plan: joi.string().required(),
-                price: joi.string().required(),
-                quantity: joi.number().required(),
-                tax_rates: joi.array().items(joi.string()).allow(null)
-            }).required()).required(),
-            metadata: joi.object().allow(null),
-            on_behalf_of: joi.string().allow(null),
-            proration_behavior: joi.string().required(),
-            start_date: joi.number().required(),
-            transfer_data: joi.object().allow(null),
-            trial_end: joi.number().allow(null)
-        }).required()).required(),
-        released_at: joi.number().allow(null),
-        released_subscription: joi.string().allow(null),
-        renewal_interval: joi.string().allow(null),
-        status: joi.string().required(),
-        subscription: joi.string().allow(null),
-        test_clock: joi.string().allow(null)
+        object: joi.string().allow(null).allow(""),
+        subscription: joi.string().allow(null)
     });
 
     /**
@@ -249,17 +213,6 @@ export class PaymentDataValidator
     public static validateCreateCustomerRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.createStripeCustomerRequestBodySchema);
-    }
-
-    /**
-     * Validates the request body for creating a stripe subscription.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateCreateSubscriptionRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, PaymentDataValidator.createStripeSubscriptionRequestBodySchema);
     }
 
     /**
@@ -359,6 +312,17 @@ export class PaymentDataValidator
     public static priceOutputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.priceOutputSchema);
+    }
+
+    /**
+     * Validates the output of an invoice.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static invoiceOutputArrayValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.allInvoiceRequestBodySchema);
     }
 
     /**
