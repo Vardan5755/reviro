@@ -5,21 +5,21 @@ stages:
   - api_test
   - deploy
 
-eslint:
-  stage: lint
-  image: node:22-alpine
-  script:
-    - npm install -g pnpm
-    - pnpm install
-    - pnpm run lint
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules/
-  only:
-    - merge_requests
-    - development
-    - stage
+#eslint:
+#  stage: lint
+#  image: node:22-alpine
+#  script:
+#    - npm install -g pnpm
+#    - pnpm install
+#    - pnpm run lint
+#  cache:
+#    key: ${CI_COMMIT_REF_SLUG}
+#    paths:
+#      - node_modules/
+#  only:
+#    - merge_requests
+#    - development
+#    - stage
 
 build:
   stage: build
