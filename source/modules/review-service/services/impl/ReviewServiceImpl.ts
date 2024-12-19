@@ -29,8 +29,8 @@ import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
     PaginationParams
-} from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+} from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import crypto from "crypto";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -170,7 +170,7 @@ export class ReviewServiceImpl implements ReviewService
         {
             review = await Review.create(body);
             plainReview = review.toJSON<IReview>();
-            await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommandQueue.bindingKey);
+            await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
         }
         catch (error)
         {
@@ -336,11 +336,11 @@ export class ReviewServiceImpl implements ReviewService
             searchFields: ["author_name"]
         });
 
-        let reviews: IPaginatedResult<Review>;
+        let reviews: IPaginatedResult<IReview>;
 
         try
         {
-            reviews = await PaginationUtils.paginate(Review, paginationParams, {
+            reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
                 where: filters,
                 ...options,
                 include: [
@@ -766,7 +766,7 @@ export class ReviewServiceImpl implements ReviewService
         for (let i = 0; i < totalBatches; i++)
         {
             const batch: IReview[] = reviews.slice(i * this.BATCH_SIZE, (i + 1) * this.BATCH_SIZE);
-            await RabbitManager.getInstance().publish(batch, exchanges.metricsChangesExchange.name, queues.metricsCommandQueue.bindingKey);
+            await RabbitManager.getInstance().publish(batch, exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
         }
     }
 

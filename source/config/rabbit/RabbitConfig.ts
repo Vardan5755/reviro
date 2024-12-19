@@ -14,12 +14,17 @@ export const RabbitConfig = {
         }
     },
     queues: {
-        paymentCommandQueue: {
+        notificationCommand: {
+            name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.notificationCommandQueue}`,
+            bindingKey: config.rabbitExchangeConfig.notificationChangesRoutingKey,
+            exchange: config.rabbitExchangeConfig.systemChangesExchangeName
+        },
+        paymentCommand: {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.paymentCommandQueue}`,
             bindingKey: config.rabbitExchangeConfig.paymentChangesRoutingKey,
             exchange: config.rabbitExchangeConfig.systemChangesExchangeName
         },
-        metricsCommandQueue: {
+        metricsCommand: {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.metricsCommandQueue}`,
             bindingKey: config.rabbitExchangeConfig.metricsChangesRoutingKey,
             exchange: config.rabbitExchangeConfig.metricsChangesExchangeName

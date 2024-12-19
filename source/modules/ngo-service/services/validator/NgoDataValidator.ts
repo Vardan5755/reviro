@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import {
     PaginationValidator
-} from "@utils/pagination/validator/PaginationValidator";
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 

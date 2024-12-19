@@ -21,7 +21,6 @@ export interface ISubscription
 export interface IPeriod
 {
     period: string;
-    licence_fee: number;
     price_id: string;
 }
 

@@ -95,7 +95,7 @@ export class App
             {
                 await PostgresManager.getInstance().sequelize.sync({ force: false })
                     .then((): void => logger.info("Database & tables created!"))
-                    .catch((error): void => logger.error("Failed to sync models:", error.message));
+                    .catch((error): void => logger.error(`Failed to sync models: ${error.message}`));
 
                 logger.info(`Server is running on port ${port}`);
             });
@@ -105,7 +105,7 @@ export class App
         }
         catch (error)
         {
-            logger.error("Failed to initialize services or start the server:", error);
+            logger.error(`Failed to initialize services or start the server: ${error.message}`);
             process.exit(1);
         }
     }

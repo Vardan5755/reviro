@@ -97,7 +97,7 @@ export class RedisManager extends ServiceManager
         }
         catch (error)
         {
-            logger.error("Unable to connect to the redis:", error.message);
+            logger.error(`Unable to connect to the redis: ${error.message}`);
             throw error;
         }
     }

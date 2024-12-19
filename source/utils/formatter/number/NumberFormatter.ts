@@ -18,4 +18,17 @@ export class NumberFormatter
     {
         return new Decimal(value).toDecimalPlaces(decimalPlaces, rounding).toNumber();
     }
+
+    /**
+     * Extracts the numeric value from a string.
+     *
+     * @param fee The string containing the numeric value.
+     * @returns The numeric value.
+     */
+    public static extractNumericValue(fee: string): number
+    {
+        const match: RegExpMatchArray = fee.match(/\d+(\.\d+)?/);
+
+        return match ? parseFloat(match[0]) : 0;
+    }
 }

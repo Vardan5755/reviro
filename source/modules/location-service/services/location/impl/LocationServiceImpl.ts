@@ -24,8 +24,8 @@ import {
 } from "@modules/payment-service/services/io/ISubscription";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
@@ -168,7 +168,10 @@ export class LocationServiceImpl implements LocationService
 
         await this.updateAssociatedEntities(updatedLocation, subscription, shipping, updatedValues, options);
 
-        await updatedLocation.update(updatedValues);
+        await updatedLocation.update(updatedValues, {
+            transaction: options.transaction,
+            returning: true
+        });
 
         return <ILocation>updatedLocation.toJSON<ILocation>();
     }
@@ -251,7 +254,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${id} does not exist`);
         }
 
-        return <ILocation> this.validateOutput(location.toJSON<ILocation>());
+        return <ILocation> this.validateOutput(location.toJSON<ILocation>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -273,11 +276,11 @@ export class LocationServiceImpl implements LocationService
             searchFields: ["address"]
         });
 
-        let locations: IPaginatedResult<Location>;
+        let locations: IPaginatedResult<ILocation>;
 
         try
         {
-            locations = await PaginationUtils.paginate(Location, paginationParams, {
+            locations = await PaginationUtils.paginate<Location, ILocation>(Location, paginationParams, {
                 where: filters,
                 ...options,
                 include: [
@@ -308,7 +311,8 @@ export class LocationServiceImpl implements LocationService
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: LocationDataValidator.outputValidate,
             [ValidationTypes.ALL]: LocationDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputAttributesValidate,
+            [ValidationTypes.ATTRIBUTES]: LocationDataValidator.outputArrayAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: LocationDataValidator.outputAttributesValidate,
             [ValidationTypes.BULK]: LocationDataValidator.outputBulkValidate
         };
 
@@ -339,7 +343,10 @@ export class LocationServiceImpl implements LocationService
             {
                 if (updatedLocation.subscription)
                 {
-                    await updatedLocation.subscription.update(subscription, options);
+                    await updatedLocation.subscription.update(subscription, {
+                        transaction: options.transaction,
+                        returning: true
+                    });
                 }
                 else
                 {
@@ -349,7 +356,7 @@ export class LocationServiceImpl implements LocationService
                         customer_id: updatedLocation.customer_id,
                         ...subscription
                     }, {
-                        ...options,
+                        transaction: options.transaction,
                         returning: true
                     });
                 }
@@ -369,20 +376,23 @@ export class LocationServiceImpl implements LocationService
                         customer_id: updatedLocation.customer_id,
                         ...shipping
                     }, {
-                        ...options,
+                        transaction: options.transaction,
                         returning: true
                     });
                 }
             }
 
-            await updatedLocation.reload({
-                include: [
-                    Shipping,
-                    Subscription,
-                    LocationMetrics
-                ],
-                transaction: options.transaction
-            });
+            if (subscription || shipping)
+            {
+                await updatedLocation.reload({
+                    include: [
+                        Shipping,
+                        Subscription,
+                        LocationMetrics
+                    ],
+                    transaction: options.transaction
+                });
+            }
         }
         catch (error)
         {

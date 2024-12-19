@@ -6,7 +6,7 @@ import {
 } from "@modules/ngo-service/services/impl/NgoServiceImpl";
 import { NgoService } from "@modules/ngo-service/services/NgoService";
 import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";

@@ -13,7 +13,7 @@ import {
 } from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { NextFunction, Request, Response } from "express";
 
 const mockCustomer: ICustomer = {

@@ -6,8 +6,8 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     BillingService
 } from "@modules/payment-service/services/billing/BillingService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Billing from "../../../../../config/db/models/Billing";
@@ -201,11 +201,11 @@ export class BillingServiceImpl implements BillingService
             searchFields: ["address"]
         });
 
-        let billings: IPaginatedResult<Billing>;
+        let billings: IPaginatedResult<IBilling>;
 
         try
         {
-            billings = await PaginationUtils.paginate(Billing, paginationParams, { where: filters, ...options });
+            billings = await PaginationUtils.paginate<Billing, IBilling>(Billing, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

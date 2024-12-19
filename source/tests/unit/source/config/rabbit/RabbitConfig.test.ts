@@ -8,6 +8,7 @@ jest.mock("@config/system-config/Config", () =>
                     systemChangesExchangeName: "test-exchange",
                     metricsChangesExchangeName: "test-metrics-exchange",
                     exchangeType: "direct",
+                    notificationChangesRoutingKey: "test-routing-key",
                     paymentChangesRoutingKey: "test-routing-key",
                     metricsChangesRoutingKey: "test-routing-key",
                     systemChangesRoutingKey: "test-routing-key"
@@ -25,6 +26,7 @@ jest.mock("@config/system-config/Config", () =>
                     }
                 },
                 rabbitQueueConfig: {
+                    notificationCommandQueue: "email-queue",
                     paymentCommandQueue: "payment-queue",
                     metricsCommandQueue: "metrics-queue"
                 }
@@ -65,12 +67,17 @@ describe("RabbitConfig", (): void =>
                 }
             },
             queues: {
-                paymentCommandQueue: {
+                notificationCommand: {
+                    name: "test-app-email-queue",
+                    exchange: "test-exchange",
+                    bindingKey: "test-routing-key"
+                },
+                paymentCommand: {
                     name: "test-app-payment-queue",
                     exchange: "test-exchange",
                     bindingKey: "test-routing-key"
                 },
-                metricsCommandQueue: {
+                metricsCommand: {
                     name: "test-app-metrics-queue",
                     exchange: "test-metrics-exchange",
                     bindingKey: "test-routing-key"
@@ -88,8 +95,9 @@ describe("RabbitConfig", (): void =>
 
     it("should use the correct application name in the queue name", (): void =>
     {
-        expect(RabbitConfig.queues.paymentCommandQueue.name).toBe("test-app-payment-queue");
-        expect(RabbitConfig.queues.metricsCommandQueue.name).toBe("test-app-metrics-queue");
+        expect(RabbitConfig.queues.notificationCommand.name).toBe("test-app-email-queue");
+        expect(RabbitConfig.queues.paymentCommand.name).toBe("test-app-payment-queue");
+        expect(RabbitConfig.queues.metricsCommand.name).toBe("test-app-metrics-queue");
     });
 
     it("should use the correct exchange name and type", (): void =>
@@ -100,7 +108,8 @@ describe("RabbitConfig", (): void =>
 
     it("should use the correct routing key for bindingKey", (): void =>
     {
-        expect(RabbitConfig.queues.paymentCommandQueue.bindingKey).toBe("test-routing-key");
-        expect(RabbitConfig.queues.metricsCommandQueue.bindingKey).toBe("test-routing-key");
+        expect(RabbitConfig.queues.notificationCommand.bindingKey).toBe("test-routing-key");
+        expect(RabbitConfig.queues.paymentCommand.bindingKey).toBe("test-routing-key");
+        expect(RabbitConfig.queues.metricsCommand.bindingKey).toBe("test-routing-key");
     });
 });

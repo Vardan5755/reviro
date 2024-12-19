@@ -6,8 +6,8 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     SubscriptionService
 } from "@modules/payment-service/services/subscription/SubscriptionService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Subscription from "../../../../../config/db/models/Subscription";
@@ -196,11 +196,11 @@ export class SubscriptionServiceImpl implements SubscriptionService
             defaultSortBy: "subscription_id"
         });
 
-        let subscriptions: IPaginatedResult<Subscription>;
+        let subscriptions: IPaginatedResult<ISubscription>;
 
         try
         {
-            subscriptions = await PaginationUtils.paginate(Subscription, paginationParams, { where: filters, ...options });
+            subscriptions = await PaginationUtils.paginate<Subscription, ISubscription>(Subscription, paginationParams, { where: filters, ...options });
         }
         catch (error)
         {

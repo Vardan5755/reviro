@@ -1,3 +1,7 @@
+import Company from "@config/db/models/Company";
+import Location from "@config/db/models/Location";
+import Review from "@config/db/models/Review";
+import Subscription from "@config/db/models/Subscription";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -11,29 +15,51 @@ import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import {
-    StripeService
-} from "@modules/payment-service/services/stripe/StripeService";
+    ICreatePayment
+} from "@modules/notification-service/messaging/rabbit/io/IMessage";
 import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
-import dotenv from "dotenv";
-import { ValidationResult } from "joi";
-import { Stripe } from "stripe";
+    IPeriod,
+    SubscriptionDuration
+} from "@modules/payment-service/services/io/ISubscription";
 import {
-    ICreateSubscription,
+    ICreateSubscriptionScheduleParams,
+    IPhase,
     IPrice,
     IStripeEntity,
     LicenceBillingCycleMap,
     StripeEntityValidationTypes
-} from "../../io/IStripe";
-import { ISubscription } from "../../io/ISubscription";
-import { PaymentConstants } from "../../io/PaymentConstants";
+} from "@modules/payment-service/services/stripe/io/IStripe";
+import {
+    StripeService
+} from "@modules/payment-service/services/stripe/StripeService";
+import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
+import { createLogger } from "@utils/logger/Log";
+import {
+    IPaginatedResult,
+    PaginationParams
+} from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import {
+    StripePaginationParams
+} from "@utils/pagination/stripe/io/IStripePagination";
+import {
+    StripePaginationUtils
+} from "@utils/pagination/stripe/StripePaginationUtils";
+import dotenv from "dotenv";
+import { ValidationResult } from "joi";
+import cron from "node-cron";
+import pino from "pino";
+import { Op } from "sequelize";
+import { Sequelize } from "sequelize-typescript";
+import { Stripe } from "stripe";
 import { PaymentDataValidator } from "../validator/PaymentDataValidator";
+
+const logger: pino.Logger = createLogger(module);
 
 dotenv.config();
 
 /**
- * Service class for managing stripe payment.
+ * Service class for managing stripeManager payment.
  */
 export class StripeServiceImpl implements StripeService
 {
@@ -52,7 +78,6 @@ export class StripeServiceImpl implements StripeService
     /**
      * Private constructor to enforce Singleton pattern.
      *
-     *
      * @param enforce - Function to enforce Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
@@ -64,6 +89,13 @@ export class StripeServiceImpl implements StripeService
         }
 
         this.stripeManager = StripeManager.getInstance();
+
+        cron.schedule("0 0 1 * *", async (): Promise<void> =>
+        {
+            logger.info("Running monthly review charge process...");
+            await this.processMonthlyInvoices();
+            logger.info("Monthly review charge process completed.");
+        });
     }
 
     /**
@@ -82,10 +114,10 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Creates a new stripe customer.
+     * Creates a new stripeManager customer.
      *
      * @param body - The request body containing payment data.
-     * @returns The created stripe customer.
+     * @returns The created stripeManager customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
@@ -93,34 +125,55 @@ export class StripeServiceImpl implements StripeService
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateCustomerRequestBody(body);
 
-        const { customerData, company, shipping } = validation.value;
+        const {
+            company_id,
+            name,
+            first_name,
+            last_name,
+            email,
+            phone,
+            stripe_id,
+            shipping
+        } = validation.value;
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        if (stripe_id)
+        {
+            return { id: stripe_id };
+        }
+
         let customer: Stripe.Customer;
 
         try
         {
+            const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_id"] });
+
+            if (existingRecord.stripe_id)
+            {
+                return { id: existingRecord.stripe_id };
+            }
+
             customer = await this.stripeManager.stripeClient.customers.create({
-                email: customerData.email,
-                name: company.name,
-                phone: customerData.phone_number,
+                email: email,
+                name: name,
+                phone: phone,
                 shipping: {
                     address: {
                         city: shipping.city,
-                        country: shipping.country_code,
+                        country: shipping.country,
                         postal_code: shipping.postcode
                     },
-                    name: `${customerData.first_name} ${customerData.last_name}`,
-                    phone: customerData.phone_number
+                    name: `${first_name} ${last_name}`,
+                    phone: phone
                 }
             });
 
             await CompanyServiceImpl.getInstance().update({
-                id: validation.value.company_id,
+                id: company_id,
                 stripe_id: customer.id
             });
         }
@@ -135,46 +188,26 @@ export class StripeServiceImpl implements StripeService
     /**
      * Creates a new subscription.
      *
-     * @param body - The request body containing subscription data.
-     * @returns The created stripe subscription.
+     * @param paymentData - The request body containing payment data.
+     * @returns The created stripeManager subscription.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription creation fails.
      */
-    public async createStripeSubscription(body: {}): Promise<IStripeEntity>
+    public async createCustomerSubscriptions(paymentData: ICreatePayment[]): Promise<void>
     {
-        const validation: ValidationResult = PaymentDataValidator.validateCreateSubscriptionRequestBody(body);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
         try
         {
-            return Promise.all([
-                CompanyServiceImpl.getInstance().fetchById({ id: validation.value.company_id }),
-                SubscriptionServiceImpl.getInstance().fetchByLocationId({ location_id: validation.value.location_id })
-            ]).then(async ([
-                company,
-                subscription
-            ]: [
-                ICompany,
-                ISubscription
-            ]): Promise<IStripeEntity> =>
+            for (const payment of paymentData)
             {
-                const subscribe: IStripeEntity = await this.createSubscriptionSchedule({
-                    subscription_body: validation.value,
-                    subscription,
-                    company
-                });
+                const existingRecord: Partial<ILocation> = await LocationServiceImpl.getInstance().fetchById({ id: payment.location_id }, { attributes: ["stripe_subscription_id"] });
 
-                await LocationServiceImpl.getInstance().update({
-                    id: validation.value.location_id,
-                    stripe_subscription_id: subscribe.id
-                });
+                if (existingRecord.stripe_subscription_id)
+                {
+                    continue;
+                }
 
-                return <IStripeEntity> this.validate(subscribe, StripeEntityValidationTypes.SUBSCRIPTION);
-            });
+                await this.createSubscription(payment);
+            }
         }
         catch (error)
         {
@@ -183,10 +216,10 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Create stripe product.
+     * Create stripeManager product.
      *
      * @param body - The request body containing payment data.
-     * @returns The created stripe product.
+     * @returns The created stripeManager product.
      * @throws ValidationError if validation fails.
      * @throws ServerError if product creation fails.
      */
@@ -216,44 +249,10 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Create charge customer.
-     *
-     * @param body - The request body containing payment data.
-     * @returns The created charge customer.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if charge creation fails.
-     */
-    public async chargeCustomer(body: {}): Promise<IStripeEntity>
-    {
-        let companies: ICompany[];
-
-        try
-        {
-            // TODO: implement fetchAll later
-            // companies = await CompanyServiceImpl.getInstance().fetchAll({ include: [{ model: Customer }] });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get companies: ${error.message}`);
-        }
-
-        try
-        {
-            const invoices: IStripeEntity[] = await Promise.all(companies.map((company: ICompany) => this.createInvoice(company)));
-
-            return <IStripeEntity> this.validate(invoices[0], StripeEntityValidationTypes.CHARGE);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create invoices: ${error.message}`);
-        }
-    }
-
-    /**
      * Get Stripe Customer.
      *
      * @param body - The request body containing customer id .
-     * @returns The get stripe customer.
+     * @returns The get stripeManager customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer get fails.
      */
@@ -313,14 +312,12 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Add Payment Method.
-     *
-     * @param body - The request body containing payment method data.
-     * @returns The add card.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if add payment method fails.
+     * Creates a Stripe Customer Portal session URL for the given company
+     * @param body - The request body
+     * @returns {Promise<string>} - The URL to redirect the user to the Stripe Customer Portal
+     * @param body
      */
-    public async addPaymentMethod(body: {}): Promise<IStripeEntity>
+    public async addPaymentMethod(body: {}): Promise<string>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreatePaymentMethodRequestBody(body);
 
@@ -329,35 +326,72 @@ export class StripeServiceImpl implements StripeService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        let paymentMethod: Stripe.PaymentMethod;
+        const { id } = validation.value;
+
+        let company: ICompany;
 
         try
         {
-            paymentMethod = await this.stripeManager.stripeClient.paymentMethods.create({
-                type: validation.value.card_data.payment_method,
-                card: { token: validation.value.card_data.token }
-            });
-
-            await this.stripeManager.stripeClient.paymentMethods.attach(paymentMethod.id, { customer: validation.value.stripe_id });
-
-            await CompanyServiceImpl.getInstance().update({
-                id: validation.value.company_id,
-                payment_method_id: paymentMethod.id
-            });
+            company = await CompanyServiceImpl.getInstance().fetchById({ id });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create payment method:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `${error.message}`);
         }
 
-        return <IStripeEntity> this.validate(paymentMethod);
+        if (!company.stripe_id)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Company ${id} does not have a stripe customer id.`);
+        }
+
+        try
+        {
+            const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient.billingPortal.sessions.create({
+                customer: company.stripe_id,
+                return_url: process.env.STRIPE_WEBHOOK_URL
+            });
+
+            return session.url;
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to create portal session:  ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
+    }
+
+    /**
+     * Fetch invoices.
+     *
+     * @param params - The request body containing pagination data.
+     * @returns The fetch invoices.
+     * @throws ServerError if invoice fetch fails.
+     */
+    public async fetchInvoices(params: StripePaginationParams): Promise<IPaginatedResult<IStripeEntity>>
+    {
+        try
+        {
+            const paginationParams: StripePaginationParams = StripePaginationUtils.prepareStripeFetchOptions(params);
+
+            const paginatedResult: IPaginatedResult<Stripe.Invoice> = await StripePaginationUtils.paginate<Stripe.Invoice>(
+                this.stripeManager.stripeClient.invoices.list.bind(this.stripeManager.stripeClient.invoices),
+                paginationParams
+            );
+
+            return <IPaginatedResult<IStripeEntity>> this.validate(paginatedResult, StripeEntityValidationTypes.ALL_INVOICES);
+        }
+        catch (error)
+        {
+            console.error("Error during invoice fetching:", error);
+        }
     }
 
     /**
      * Cancel a subscription.
      *
      * @param body - The request body containing payment data.
-     * @returns The cancel stripe subscription.
+     * @returns The cancel stripeManager subscription.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription cancel fails.
      */
@@ -389,114 +423,203 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Webhook.
+     * Process monthly invoices.
      *
-     * @param data - The request body containing webhook data.
-     * @returns The void.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if webhook fails.
+     * @returns The process monthly invoices.
+     * @throws ServerError if process monthly invoices fails.
      */
-    public async handleWebhook(data: {}): Promise<void>
+    public async processChunk(company: ICompany, totalCharge: number): Promise<void>
     {
-        const validation: ValidationResult = PaymentDataValidator.validateWebhookRequestBody(data);
-
-        if (validation.error)
+        if (totalCharge > 0)
         {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
+            logger.info(`No charge for ${company.name}, skipping.`);
 
-        let event: Stripe.Event;
+            return;
+        }
 
         try
         {
-            event = await this.stripeManager.stripeClient.webhooks.constructEventAsync(validation.value.body, validation.value.signature, process.env.WEBHOOK_SECRET);
+            await this.stripeManager.stripeClient.invoiceItems.create({
+                customer: company.stripe_id,
+                amount: totalCharge,
+                currency: "eur",
+                description: "Charges for reviews across locations for last month"
+            });
+
+            const invoice: Stripe.Invoice = await this.stripeManager.stripeClient.invoices.create({
+                customer: company.customer_id,
+                auto_advance: true
+            });
+
+            logger.info(`Invoice created for ${company.name}: ${invoice.id}`);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe webhook: ${error.type || ""}  ${error.message}`);
-        }
-
-        switch (event.type)
-        {
-            case "invoice.payment_succeeded":
-                console.log("invoice.payment_succeeded");
-                break;
-            case "invoice.payment_failed":
-                console.log("invoice.payment_failed");
-                break;
-            default:
-                console.log(`Unhandled event type: ${event.type}`);
+            logger.error(`Failed to create invoice for ${company.name} with error: ${error.message}`);
         }
     }
 
     /**
-     * Create invoice.
+     * Get charges for all companies.
      *
-     * @param company - The request company containing payment data.
-     * @returns The created invoice.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if invoice creation fails.
+     * @returns The get charges for all companies.
+     * @throws ServerError if get charges fails.
      */
-    private async createInvoice(company: ICompany): Promise<IStripeEntity>
+    private async processMonthlyInvoices(): Promise<void>
     {
-        let invoice: Stripe.Invoice;
+        const paginationParams: PaginationParams = {
+            page: 1,
+            limit: 500,
+            sortBy: "company_id",
+            sortOrder: "ASC"
+        };
 
-        try
+        let hasMore: boolean = true;
+        const startOfMonth: number = new Date(new Date().setDate(1)).getTime();
+        const now: number = Date.now();
+
+        while (hasMore)
         {
-            invoice = await this.stripeManager.stripeClient.invoices.create({
-                customer: company.stripe_id,
-                default_payment_method: company.payment_method_id,
-                currency: "EUR"
-            });
-            // TODO: change amount description currency
-            await this.stripeManager.stripeClient.invoiceItems.create({
-                invoice: invoice.id,
-                customer: company.stripe_id,
-                amount: 100,
-                currency: "EUR",
-                description: `Charge for service: 100 from company ${company.name}`
-            });
+            try
+            {
+                const paginatedCompanies: IPaginatedResult<ICompany> = await PaginationUtils.paginate<Company, ICompany>(Company, paginationParams,
+                    {
+                        include: [
+                            {
+                                model: Location,
+                                as: "locations",
+                                required: true,
+                                duplicating: false,
+                                include: [
+                                    {
+                                        model: Review,
+                                        as: "reviews",
+                                        required: true,
+                                        duplicating: false,
+                                        attributes: [],
+                                        where: {
+                                            created_at: {
+                                                [Op.gte]: startOfMonth,
+                                                [Op.lt]: now
+                                            }
+                                        }
+                                    },
+                                    {
+                                        model: Subscription,
+                                        required: true,
+                                        duplicating: false,
+                                        as: "subscription",
+                                        attributes: ["social_contribution_fee"]
+                                    }
+                                ],
+                                attributes: [
+                                    "location_id",
+                                    [
+                                        Sequelize.fn("COUNT", Sequelize.col("locations.reviews.review_id")),
+                                        "reviewCount"
+                                    ]
+                                ]
+                            }
+                        ],
+                        attributes: [
+                            "company_id",
+                            "name",
+                            "stripe_id"
+                        ],
+                        group: [
+                            "Company.company_id",
+                            "locations.location_id",
+                            "locations->subscription.subscription_id"
+                        ]
+                    });
 
-            await this.stripeManager.stripeClient.invoices.finalizeInvoice(invoice.id);
+                for (const company of paginatedCompanies.data)
+                {
+                    const totalCharge: number = company.locations.reduce((total: number, location: ILocation): number =>
+                    {
+                        const reviewCount: number = parseInt(location["reviewCount"] || 0, 10);
+                        const fee: number = NumberFormatter.extractNumericValue(location.subscription?.social_contribution_fee) || 0;
 
-            await this.stripeManager.stripeClient.invoices.pay(invoice.id);
+                        return total + reviewCount * fee * 100;
+                    }, 0);
+
+                    try
+                    {
+                        await this.processChunk(company, totalCharge);
+                    }
+                    catch (error)
+                    {
+                        logger.error(`Failed to create invoice for ${company.name} with error: ${error.message}`);
+                    }
+                }
+
+                hasMore = paginatedCompanies.pages.hasNext;
+                paginationParams.page = paginatedCompanies.pages.next;
+            }
+            catch (error)
+            {
+                const errMessage: string = `Failed to process monthly invoices:  ${error.message}`;
+                logger.error(errMessage);
+                hasMore = false;
+                throw new ServerError(ServerError.INTERNAL, errMessage);
+            }
         }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create invoice ${company.stripe_id}:  ${error.message}`);
-        }
-
-        return <IStripeEntity> this.validate(invoice, StripeEntityValidationTypes.CHARGE);
     }
 
     /**
      * Create subscription schedule.
      *
-     * @param subscriptionData - The request body containing subscription data.
      * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails
+     * @param payment - The request body containing payment data.
      */
-    private async createSubscriptionSchedule(subscriptionData: ICreateSubscription): Promise<IStripeEntity>
+    private async createSubscription(payment: ICreatePayment): Promise<IStripeEntity>
     {
+        const stripeCustomer: IStripeEntity = await this.createStripeCustomer(payment);
+
+        let phases: IPhase[] = payment.periods.map((period: IPeriod): IPhase => ({
+            durationOfMonths: parseInt(period.period),
+            priceId: period.price_id
+        }));
+
+        if (!phases || phases.length === 0)
+        {
+            phases = [
+                {
+                    durationOfMonths: SubscriptionDuration[payment.subscription.duration],
+                    priceId: payment.subscription.price_id
+                }
+            ];
+        }
+
+        const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
+        const remainder: number = SubscriptionDuration[payment.subscription.duration] - sumOfProvidedPhases;
+
+        if (!remainder || remainder < 0)
+        {
+            throw new Error("The sum of provided phases exceeds the total subscription duration.");
+        }
+
+        if (remainder > 0)
+        {
+            phases.push({
+                durationOfMonths: remainder,
+                priceId: payment.subscription.price_id
+            });
+        }
+
         try
         {
-            const subscriptionSchedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient.subscriptionSchedules.create({
-                customer: subscriptionData.company.stripe_id,
-                start_date: PaymentConstants.SUB_SCHEDULE_START_DATE,
-                end_behavior: PaymentConstants.SUB_SCHEDULE_END_BEHAVIOR,
-                phases: subscriptionData.subscription_body.phases.map((phase: {
-                    price_id: string;
-                    iterations: number;
-                }) => ({
-                    items: [{ price: phase.price_id }],
-                    iterations: phase.iterations
-                    // TODO: handle trial logic later
-                    // trial: phase.trial
-                }))
+            const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
+                stripeCustomerId: stripeCustomer.id,
+                locationId: payment.location_id,
+                startDate: payment.subscription.start_date,
+                trialDurationDays: payment.subscription.trial_duration,
+                phases
             });
 
-            return <IStripeEntity> this.validate(subscriptionSchedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
+            return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
         }
         catch (error)
         {
@@ -581,6 +704,106 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
+     * Create a subscription schedule.
+     *
+     * @param params - The request body containing subscription schedule data.
+     * @returns The created subscription schedule.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if subscription schedule creation fails.
+     */
+    public async createSubscriptionSchedule(params: ICreateSubscriptionScheduleParams): Promise<Partial<Stripe.SubscriptionSchedule>>
+    {
+        const {
+            locationId,
+            stripeCustomerId,
+            startDate,
+            trialDurationDays,
+            phases
+        } = params;
+
+        const startDateSec: number = Math.floor(startDate / 1000);
+
+        const phasesConfigs: Stripe.SubscriptionScheduleCreateParams.Phase[] = [];
+        let currentPhaseStart: number = startDateSec;
+
+        let trialPhaseData: {
+            trial_days: number;
+            unit_amount: number;
+            interval_count: number;
+        } | null = null;
+
+        for (let i = 0; i < phases.length; i++)
+        {
+            const phase: IPhase = phases[i];
+
+            const price: Stripe.Price = await this.stripeManager.stripeClient.prices.retrieve(phase.priceId);
+
+            if (!price.recurring || !price.unit_amount)
+            {
+                throw new Error(`Price ${phase.priceId} is not a recurring price or has no unit_amount.`);
+            }
+
+            const intervalCount: number = price.recurring.interval_count;
+            const unitAmount: number = price.unit_amount;
+            const phaseSeconds: number = phase.durationOfMonths * 30 * 24 * 60 * 60;
+            const isLastPhase: boolean = (i === phases.length - 1);
+            const phaseEnd: number = !isLastPhase && phase.durationOfMonths > 0 ? currentPhaseStart + phaseSeconds : undefined;
+
+            const phaseConfig: Stripe.SubscriptionScheduleCreateParams.Phase = {
+                end_date: phaseEnd,
+                items: [{ price: phase.priceId, quantity: 1 }]
+            };
+
+            if (i === 0 && trialDurationDays && trialDurationDays > 0)
+            {
+                phaseConfig.trial_end = startDateSec + trialDurationDays * 24 * 60 * 60;
+
+                trialPhaseData = {
+                    trial_days: trialDurationDays,
+                    unit_amount: unitAmount,
+                    interval_count: intervalCount
+                };
+            }
+
+            phasesConfigs.push(phaseConfig);
+
+            if (phaseEnd)
+            {
+                currentPhaseStart = phaseEnd + 1;
+            }
+        }
+
+        const schedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient.subscriptionSchedules.create({
+            customer: stripeCustomerId,
+            start_date: startDateSec,
+            end_behavior: "release",
+            phases: phasesConfigs
+        });
+
+        let subscriptionId: string;
+
+        if (trialPhaseData && schedule.subscription)
+        {
+            subscriptionId = typeof schedule.subscription === "string" ? schedule.subscription : schedule.subscription.id;
+            await this.stripeManager.stripeClient.subscriptions.update(subscriptionId, {
+                metadata: {
+                    needs_trial_backcharge: "true",
+                    trial_days: trialPhaseData.trial_days.toString(),
+                    unit_amount: trialPhaseData.unit_amount.toString(),
+                    interval_count: trialPhaseData.interval_count.toString()
+                }
+            });
+        }
+
+        await LocationServiceImpl.getInstance().update({
+            id: locationId,
+            stripe_subscription_id: subscriptionId || schedule.id
+        });
+
+        return schedule;
+    }
+
+    /**
      * Validates the output model based on the provided key and returns the validated model or throws an error if validation fails.
      *
      * @param {string} key - The key representing the validation function to call.
@@ -588,16 +811,17 @@ export class StripeServiceImpl implements StripeService
      * @returns {Promise<>} - A promise that resolves to the validated model.
      * @throws {ValidationError} If output validation fails or an invalid key is provided.
      */
-    public validate(model: {} | {}[], key: string = StripeEntityValidationTypes.CUSTOMER): IStripeEntity | IStripeEntity[]
+    public validate(model: {} | {}[], key: string = StripeEntityValidationTypes.CUSTOMER): IStripeEntity | IStripeEntity[] | IPaginatedResult<IStripeEntity>
     {
-        const validationMethods: Record<StripeEntityValidationTypes, (data: {}) => ValidationResult> = {
+        const validationMethods: Partial<Record<StripeEntityValidationTypes, (data: {}) => ValidationResult>> = {
             [StripeEntityValidationTypes.CUSTOMER]: PaymentDataValidator.customerOutputValidate,
             [StripeEntityValidationTypes.SUBSCRIPTION]: PaymentDataValidator.subscriptionOutputValidate,
             [StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE]: PaymentDataValidator.subscriptionScheduleOutputValidate,
             [StripeEntityValidationTypes.CHARGE]: PaymentDataValidator.chargeCustomerOutputValidate,
             [StripeEntityValidationTypes.PRODUCT]: PaymentDataValidator.productOutputValidate,
             [StripeEntityValidationTypes.PRICE]: PaymentDataValidator.priceOutputValidate,
-            [StripeEntityValidationTypes.PRICES]: PaymentDataValidator.priceListOutputValidate
+            [StripeEntityValidationTypes.PRICES]: PaymentDataValidator.priceListOutputValidate,
+            [StripeEntityValidationTypes.ALL_INVOICES]: PaymentDataValidator.invoiceOutputArrayValidate
         };
 
         const validation: ValidationResult = validationMethods[key](model);

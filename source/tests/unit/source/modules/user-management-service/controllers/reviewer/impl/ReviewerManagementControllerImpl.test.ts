@@ -1,11 +1,17 @@
-import { ReviewerControllerImpl } from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
-import { ReviewerService } from "@modules/user-service/services/reviewer/ReviewerService";
-import { InstantiationError } from "@errors/InstantiationError";
-import { NextFunction, Request, Response } from "express";
-import { ReviewerController } from "@modules/user-service/controllers/reviewer/ReviewerController";
-import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
 import Reviewer from "@config/db/models/Reviewer";
+import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ReviewerControllerImpl
+} from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
+import {
+    ReviewerController
+} from "@modules/user-service/controllers/reviewer/ReviewerController";
+import { IReviewer } from "@modules/user-service/services/io/IReviewer";
+import {
+    ReviewerService
+} from "@modules/user-service/services/reviewer/ReviewerService";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { NextFunction, Request, Response } from "express";
 
 jest.mock("@modules/user-service/services/reviewer/ReviewerService");
 
@@ -184,7 +190,10 @@ describe("ReviewerManagementControllerImpl", (): void =>
     {
         it("should handle successful deletion", async (): Promise<void> =>
         {
-            const mockResponse = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd", deleteCount: 1 };
+            const mockResponse = {
+                id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                deleteCount: 1
+            };
 
             req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 

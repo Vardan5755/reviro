@@ -8,7 +8,7 @@ import {
 } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { NextFunction, Request, Response } from "express";
 
 jest.mock("bcrypt", () => ({

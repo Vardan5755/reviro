@@ -4,5 +4,6 @@
   "exchangeType": "direct",
   "systemChangesRoutingKey": "user",
   "paymentChangesRoutingKey": "payment",
+  "notificationChangesRoutingKey": "notification",
   "metricsChangesRoutingKey": "metrics"
 }

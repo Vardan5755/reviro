@@ -115,7 +115,7 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
             }
             catch (error)
             {
-                logger.error("Error during Google authentication for customer:", error.message);
+                logger.error(`Error during Google authentication for customer: ${error.message}`);
                 done(error);
             }
         });

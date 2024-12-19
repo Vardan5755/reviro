@@ -2,6 +2,9 @@ import {
     MetricsCommandHandler
 } from "@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler";
 import {
+    NotificationCommandHandler
+} from "@modules/notification-service/messaging/rabbit/handlers/NotificationCommandHandler";
+import {
     PaymentCommandHandler
 } from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
 import {
@@ -34,8 +37,9 @@ export class ConsumerRegistry
     private constructor(private channel: ChannelWrapper)
     {
         this.handlers = {
-            paymentCommandQueue: PaymentCommandHandler.getInstance(channel),
-            metricsCommandQueue: MetricsCommandHandler.getInstance(channel)
+            paymentCommand: PaymentCommandHandler.getInstance(channel),
+            notificationCommand: NotificationCommandHandler.getInstance(channel),
+            metricsCommand: MetricsCommandHandler.getInstance(channel)
         };
     }
 

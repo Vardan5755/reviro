@@ -16,7 +16,7 @@ import {
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 

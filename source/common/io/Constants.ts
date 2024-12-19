@@ -11,4 +11,5 @@ export class Constants
     public static readonly MAX_STRING_LENGTH: number = 255;
     public static readonly SEPARATOR: boolean | "-" | ":" = "-";
     public static readonly DEFAULT_JWT_EXPIRATION: string = "1d";
+    public static readonly DAY_IN_HOURS: number = 24 * 60 * 60;
 }

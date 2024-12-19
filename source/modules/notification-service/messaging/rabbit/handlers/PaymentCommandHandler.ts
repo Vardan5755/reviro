@@ -1,11 +1,17 @@
-import { EmailManager } from "@config/messaging/email/EmailManager";
 import {
     Consumer
 } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import {
+    MessageValidator
+} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
 import { Message } from "amqplib";
+import { ValidationResult } from "joi";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -60,9 +66,20 @@ export class PaymentCommandHandler implements Consumer
 
             return;
         }
+
+        const validation: ValidationResult = MessageValidator.validateCreatePayment(messageData);
+
+        if (validation.error)
+        {
+            logger.error(`PaymentCommandHandler: Invalid message data: ${validation.error.message}`);
+            this.channel.ack(message);
+
+            return;
+        }
+
         try
         {
-            await EmailManager.getInstance().emailService.sendEmail(messageData);
+            await StripeServiceImpl.getInstance().createCustomerSubscriptions(validation.value);
             this.channel.ack(message);
         }
         catch (error)

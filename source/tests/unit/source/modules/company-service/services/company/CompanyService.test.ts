@@ -1,8 +1,10 @@
-import { CompanyService } from "@modules/company-service/services/company/CompanyService";
-import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { FindOptions } from "sequelize";
 import { IById } from "@common/io/ICustomService";
+import {
+    CompanyService
+} from "@modules/company-service/services/company/CompanyService";
+import { ICompany } from "@modules/company-service/services/io/ICompany";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { FindOptions } from "sequelize";
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -135,7 +137,15 @@ describe("CompanyService", (): void =>
                         updated_at: Date.now()
                     }
                 ],
-                pages: { current: 1, next: 1, prev: 1, hasNext: true, hasPrev: true, total_pages: 3, total_items: 3 }
+                pages: {
+                    current: 1,
+                    next: 1,
+                    prev: 1,
+                    hasNext: true,
+                    hasPrev: true,
+                    total_pages: 3,
+                    total_items: 3
+                }
             };
 
             mockFetchAll.mockResolvedValue(paginatedResult);

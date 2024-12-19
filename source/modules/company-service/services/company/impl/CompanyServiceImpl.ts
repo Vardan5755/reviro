@@ -16,8 +16,8 @@ import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import { FileUtils } from "@utils/file/FileUtils";
 import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/PaginationUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
@@ -186,7 +186,57 @@ export class CompanyServiceImpl implements CompanyService
 
         await this.updateAssociatedEntities(updatedCompany, billing, updatedValues, options);
 
-        await updatedCompany.update(updatedValues);
+        await updatedCompany.update(updatedValues, {
+            returning: true,
+            transaction: options.transaction
+        });
+
+        return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
+    }
+
+    /**
+     * Adds a payment method to a company.
+     *
+     * @param body - The request body containing company data.
+     * @param options - The options for the query.
+     * @returns The updated company.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if company update fails.
+     */
+    public async addPaymentMethod(body: Partial<ICompany>, options: FindOptions = {}): Promise<ICompany>
+    {
+        const validation: ValidationResult = CompanyDataValidator.validateAddPaymentMethod(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const { stripe_id, ...updatedValues } = validation.value;
+
+        let updatedCompany: Company;
+
+        try
+        {
+            updatedCompany = await Company.findOne({
+                where: { stripe_id },
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${error.message}`);
+        }
+
+        if (!updatedCompany)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_id} not found.`);
+        }
+
+        await updatedCompany.update(updatedValues, {
+            returning: true,
+            transaction: options.transaction
+        });
 
         return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }
@@ -225,7 +275,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${id} `);
         }
 
-        return <ICompany> this.validateOutput(company.toJSON<ICompany>());
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -247,25 +297,15 @@ export class CompanyServiceImpl implements CompanyService
             searchFields: ["name"]
         });
 
-        let companies: IPaginatedResult<Company>;
+        let companies: IPaginatedResult<ICompany>;
 
         try
         {
-            companies = await PaginationUtils.paginate(Company, paginationParams, {
+            companies = await PaginationUtils.paginate<Company, ICompany>(Company, paginationParams, {
                 where: filters, ...options,
                 include: [
                     { model: Billing },
-                    {
-                        model: CompanyMetrics,
-                        attributes: [
-                            "company_id",
-                            "total_reviews",
-                            "total_good",
-                            "total_bad",
-                            "rating",
-                            "total_trees"
-                        ]
-                    }
+                    { model: CompanyMetrics }
                 ]
             });
         }
@@ -290,7 +330,8 @@ export class CompanyServiceImpl implements CompanyService
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: CompanyDataValidator.outputValidate,
             [ValidationTypes.ALL]: CompanyDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: CompanyDataValidator.outputAttributesValidate
+            [ValidationTypes.ATTRIBUTES]: CompanyDataValidator.outputAttributesArrayValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: CompanyDataValidator.outputAttributesValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](company);
@@ -320,7 +361,7 @@ export class CompanyServiceImpl implements CompanyService
             {
                 if (updatedCompany.billing)
                 {
-                    await updatedCompany.billing.update(billing, options);
+                    await updatedCompany.billing.update(billing, { transaction: options.transaction });
                 }
                 else
                 {
@@ -329,16 +370,16 @@ export class CompanyServiceImpl implements CompanyService
                         customer_id: updatedCompany.customer_id,
                         ...billing
                     }, {
-                        ...options,
+                        transaction: options.transaction,
                         returning: true
                     });
                 }
-            }
 
-            await updatedCompany.reload({
-                include: [Billing],
-                transaction: options.transaction
-            });
+                await updatedCompany.reload({
+                    include: [Billing],
+                    transaction: options.transaction
+                });
+            }
         }
         catch (error)
         {

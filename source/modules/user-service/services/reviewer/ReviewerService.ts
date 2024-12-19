@@ -1,7 +1,7 @@
 import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface ReviewerService extends Service

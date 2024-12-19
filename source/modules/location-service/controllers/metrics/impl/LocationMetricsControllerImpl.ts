@@ -11,7 +11,7 @@ import {
 import {
     LocationMetricsService
 } from "@modules/location-service/services/metrics/LocationMetricsService";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";

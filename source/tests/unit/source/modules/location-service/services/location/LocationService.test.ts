@@ -1,8 +1,10 @@
-import { LocationService } from "@modules/location-service/services/location/LocationService";
-import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { IPaginatedResult } from "@utils/pagination/io/IPagination";
-import { FindOptions } from "sequelize";
 import { IById } from "@common/io/ICustomService";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { FindOptions } from "sequelize";
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -144,7 +146,15 @@ describe("LocationService", (): void =>
                         updated_at: Date.now()
                     }
                 ],
-                pages: { current: 1, next: 1, prev: 1, hasNext: true, hasPrev: true, total_pages: 3, total_items: 3 }
+                pages: {
+                    current: 1,
+                    next: 1,
+                    prev: 1,
+                    hasNext: true,
+                    hasPrev: true,
+                    total_pages: 3,
+                    total_items: 3
+                }
             };
 
             mockFetchAll.mockResolvedValue(paginatedResult);
