@@ -1,10 +1,12 @@
+import { PaginationParams } from "@utils/pagination/app/io/IPagination";
+
 export interface IDeleteBody
 {
     id: string;
     deleteCount?: number;
 }
 
-export interface IById
+export interface IById extends Partial<PaginationParams>
 {
     id: string;
     customer_id: string;

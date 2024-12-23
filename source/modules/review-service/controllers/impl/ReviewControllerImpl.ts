@@ -208,7 +208,7 @@ export class ReviewControllerImpl implements ReviewController
 
         try
         {
-            reviews = await this.service.fetchByHeroboardId(req.params);
+            reviews = await this.service.fetchByHeroboardId({ ...req.params, ...req.query });
         }
         catch (error)
         {
