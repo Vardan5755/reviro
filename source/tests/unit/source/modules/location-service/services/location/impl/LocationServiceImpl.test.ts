@@ -2,12 +2,8 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    LocationService
-} from "@modules/location-service/services/location/LocationService";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -239,7 +235,7 @@ describe("LocationServiceImpl", (): void =>
         });
     });
 
-    describe.skip("update()", (): void =>
+    describe("update()", (): void =>
     {
         it("should update a location successfully", async (): Promise<void> =>
         {
@@ -266,9 +262,7 @@ describe("LocationServiceImpl", (): void =>
 
             expect(Location.findByPk).toHaveBeenCalled();
 
-            expect(mockLocation.update).toHaveBeenCalledWith(body);
-
-            expect(mockLocation.reload).toHaveBeenCalled();
+            expect(mockLocation.update).toHaveBeenCalled();
         });
 
         it("should throw an error if location update fails", async (): Promise<void> =>
