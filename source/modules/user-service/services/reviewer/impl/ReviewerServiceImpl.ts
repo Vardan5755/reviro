@@ -251,7 +251,7 @@ export class ReviewerServiceImpl implements ReviewerService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find reviewer with email ${validation.value.google_id}, error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to find reviewer with google id ${validation.value.google_id}, error: ${error.message}`);
         }
 
         if (!reviewer)

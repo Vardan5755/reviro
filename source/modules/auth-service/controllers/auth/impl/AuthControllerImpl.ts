@@ -1,6 +1,8 @@
 import { Constants } from "@common/io/Constants";
+import { LoginTypes } from "@common/io/LoginTypes";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
+import Config from "@config/system-config/Config";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -17,8 +19,15 @@ import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
 import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import {
     PasswordValidator
 } from "@modules/auth-service/controllers/validator/PasswordValidator";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -108,8 +117,38 @@ export class AuthControllerImpl implements AuthController
      */
     public afterLoginHandler: (req: IVerifiedRequest, res: Response) => Promise<void> = async (req: IVerifiedRequest, res: Response) =>
     {
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
+
+        if (validation.error)
+        {
+            this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+        }
+
         try
         {
+            const { login_type, heroboard_id } = validation.value;
+
+            if (login_type === LoginTypes.REVIEWER_LOGIN)
+            {
+                let location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: null }, { where: { location_id: heroboard_id } }, false);
+
+                if (!location)
+                {
+                    location = await LocationServiceImpl.getInstance().fetchById({ id: null }, { where: { slug: heroboard_id } }, false);
+                }
+
+                if (!location)
+                {
+                    this.handleFailResponse(res, new HttpError(HttpError.NOT_FOUND, "Location not found"), HttpStatuses.HTTP_STATUS_NOT_FOUND);
+
+                    return;
+                }
+
+                const baseUrl: string = process.env.GOOGLE_REVIEWS_URL || Config.getInstance().reviewsConfig.review_page_url;
+
+                res.redirect(`${baseUrl}?placeid=${location.place_id}`);
+            }
+
             res.redirect(AuthConstants.BACK);
         }
         catch (error)

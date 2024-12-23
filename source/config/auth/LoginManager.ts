@@ -9,11 +9,11 @@ import {
     UserLocalStrategy
 } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    CustomerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import {
-    ReviewerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
+    ReviewerOauthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
 import {
     UserOauthStrategy
 } from "@config/auth/oauth/strategies/UserOauthStrategy";
@@ -34,7 +34,7 @@ import {
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import { VerifyCallback } from "jsonwebtoken";
-import passport from "passport";
+import passport, { PassportStatic } from "passport";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -81,8 +81,8 @@ export class LoginManager extends ServiceManager
 
         this.authStrategies = [
             UserOauthStrategy.getInstance(),
-            CustomerOauthAuthStrategy.getInstance(),
-            ReviewerOauthAuthStrategy.getInstance(),
+            CustomerOauthStrategy.getInstance(),
+            ReviewerOauthStrategy.getInstance(),
             UserLocalStrategy.getInstance(),
             CustomerLocalStrategy.getInstance()
         ];
@@ -126,11 +126,11 @@ export class LoginManager extends ServiceManager
      */
     public async connect(): Promise<void>
     {
-        return await new Promise((resolve): void =>
+        return await new Promise((resolve: (value: (PromiseLike<void> | void)) => void): void =>
         {
-            this.authStrategies.forEach((strategy: AuthStrategy) => passport.use(strategy.getStrategyName(), strategy.getStrategy()));
+            this.authStrategies.forEach((strategy: AuthStrategy): PassportStatic => passport.use(strategy.getStrategyName(), strategy.getStrategy()));
 
-            passport.serializeUser((user: IAuthUserPayload, done: VerifyCallback) => done(null, user));
+            passport.serializeUser((user: IAuthUserPayload, done: VerifyCallback): void => done(null, user));
 
             passport.deserializeUser(async (user: IAuthUserPayload, done: VerifyCallback): Promise<void> => await this.deserializeUser(user, done));
 
@@ -146,7 +146,7 @@ export class LoginManager extends ServiceManager
      */
     public gracefulStop(): Promise<void>
     {
-        return new Promise((resolve): void =>
+        return new Promise((resolve: (value: (PromiseLike<void> | void)) => void): void =>
         {
             this.authStrategies.forEach((strategy: AuthStrategy): void =>
             {

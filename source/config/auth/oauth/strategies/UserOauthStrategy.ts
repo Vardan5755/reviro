@@ -79,7 +79,7 @@ export class UserOauthStrategy implements AuthStrategy
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: `${process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl}?login_type=${LoginTypes.USER_LOGIN}`
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
         }, async (accessToken, refreshToken, profile, done) =>
         {
             try

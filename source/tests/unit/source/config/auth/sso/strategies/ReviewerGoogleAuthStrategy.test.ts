@@ -1,9 +1,9 @@
 import {
-    CustomerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import {
-    ReviewerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
+    ReviewerOauthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewerServiceImpl
@@ -81,28 +81,28 @@ describe("ReviewerOauthAuthStrategy", (): void =>
 
     test("should throw error if instantiated directly", (): void =>
     {
-        expect((): CustomerOauthAuthStrategy => new CustomerOauthAuthStrategy(Enforce)).toThrowError(
+        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrowError(
             new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.")
         );
     });
 
     test("should return the singleton instance", (): void =>
     {
-        const instance1: ReviewerOauthAuthStrategy = ReviewerOauthAuthStrategy.getInstance();
-        const instance2: ReviewerOauthAuthStrategy = ReviewerOauthAuthStrategy.getInstance();
+        const instance1: ReviewerOauthStrategy = ReviewerOauthStrategy.getInstance();
+        const instance2: ReviewerOauthStrategy = ReviewerOauthStrategy.getInstance();
         expect(instance1).toBe(instance2);
     });
 
     test("should return the GoogleStrategy instance when getStrategy is called", (): void =>
     {
-        const strategyInstance: GoogleStrategy = ReviewerOauthAuthStrategy.getInstance().getStrategy();
+        const strategyInstance: GoogleStrategy = ReviewerOauthStrategy.getInstance().getStrategy();
 
         expect(strategyInstance).toBeInstanceOf(GoogleStrategy);
     });
 
     test("should return correct strategy name", (): void =>
     {
-        expect(ReviewerOauthAuthStrategy.getInstance().getStrategyName()).toBe("REVIEWER_STRATEGY");
+        expect(ReviewerOauthStrategy.getInstance().getStrategyName()).toBe("REVIEWER_STRATEGY");
     });
 
     test("should fetch customer by google_id and update if needed", async (): Promise<void> =>
@@ -138,7 +138,7 @@ describe("ReviewerOauthAuthStrategy", (): void =>
             updated_at: Date.now()
         });
 
-        const strategyInstance: GoogleStrategy = ReviewerOauthAuthStrategy.getInstance().getStrategy();
+        const strategyInstance: GoogleStrategy = ReviewerOauthStrategy.getInstance().getStrategy();
 
         strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
         {

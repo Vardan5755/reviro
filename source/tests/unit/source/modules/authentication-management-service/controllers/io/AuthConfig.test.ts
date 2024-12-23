@@ -1,13 +1,25 @@
-import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
-import { InstantiationError } from "@errors/InstantiationError";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import { LoginTypes } from "@common/io/LoginTypes";
-import { UserLocalStrategy } from "@config/auth/local/strategies/UserLocalStrategy";
-import { CustomerLocalStrategy } from "@config/auth/local/strategies/CustomerLocalStrategy";
-import { UserOauthStrategy } from "@config/auth/oauth/strategies/UserOauthStrategy";
-import { CustomerOauthAuthStrategy } from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
-import { ReviewerOauthAuthStrategy } from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
+import {
+    CustomerLocalStrategy
+} from "@config/auth/local/strategies/CustomerLocalStrategy";
+import {
+    UserLocalStrategy
+} from "@config/auth/local/strategies/UserLocalStrategy";
+import {
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
+import {
+    ReviewerOauthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
+import {
+    UserOauthStrategy
+} from "@config/auth/oauth/strategies/UserOauthStrategy";
+import { InstantiationError } from "@errors/InstantiationError";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 
 describe("AuthConfig", (): void =>
 {
@@ -68,11 +80,11 @@ describe("AuthConfig", (): void =>
             }
             else if (loginType === LoginTypes.CUSTOMER_LOGIN)
             {
-                expectedOauthStrategy = CustomerOauthAuthStrategy;
+                expectedOauthStrategy = CustomerOauthStrategy;
             }
             else if (loginType === LoginTypes.REVIEWER_LOGIN)
             {
-                expectedOauthStrategy = ReviewerOauthAuthStrategy;
+                expectedOauthStrategy = ReviewerOauthStrategy;
             }
 
             expect(oauthStrategies.get(loginType)).toBeInstanceOf(expectedOauthStrategy);

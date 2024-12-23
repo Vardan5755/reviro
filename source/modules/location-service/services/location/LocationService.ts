@@ -13,7 +13,7 @@ export interface LocationService extends Service
 
     update(body: Partial<ILocation>, options?: FindOptions): Promise<ILocation>;
 
-    fetchById(params: Partial<IById>, options?: FindOptions): Promise<ILocation>;
+    fetchById(params: Partial<IById>, options?: FindOptions, shouldThrow?: boolean): Promise<ILocation>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ILocation>>;
 }

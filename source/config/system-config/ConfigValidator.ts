@@ -73,7 +73,8 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for reviews configuration.
  */
 const placesConfigSchema: ObjectSchema = joi.object().keys({
-    apiKey: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    apiKey: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    review_page_url: joi.string().max(Constants.MAX_STRING_LENGTH).required()
 });
 
 /**
@@ -162,7 +163,7 @@ export function validateAuthConfig(data: {}): ValidationResult
 }
 
 /**
- * Schema for the reviwes configuration.
+ * Schema for the reviews configuration.
  */
 export function validateReviewsConfig(data: {}): ValidationResult
 {

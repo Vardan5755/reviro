@@ -1,6 +1,6 @@
 import {
-    CustomerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import {
     UserOauthStrategy
 } from "@config/auth/oauth/strategies/UserOauthStrategy";
@@ -14,7 +14,7 @@ import { Strategy as GoogleStrategy } from "passport-google-oauth20";
 
 const setupStrategyInstance = (mockService: any, googleId: string, doneData: any): GoogleStrategy =>
 {
-    const strategyInstance: GoogleStrategy = CustomerOauthAuthStrategy.getInstance().getStrategy();
+    const strategyInstance: GoogleStrategy = CustomerOauthStrategy.getInstance().getStrategy();
     strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
     {
         mockService.fetchByGoogleId({ google_id: googleId }, false);

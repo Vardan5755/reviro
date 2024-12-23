@@ -320,6 +320,61 @@ export class ReviewServiceImpl implements ReviewService
     };
 
     /**
+     * Gets all reviews by Heroboard ID.
+     *
+     * @param params - The request body containing Heroboard ID.
+     * @param options - The options to apply to the query.
+     * @returns An array of all reviews by Heroboard ID.
+     * @throws ServerError if review retrieval fails.
+     */
+    public async fetchByHeroboardId(params: Partial<IById>, options: FindOptions = {}): Promise<IPaginatedResult<IReview>>
+    {
+        const { heroboard_id } = params;
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "review_id"
+        });
+
+        let reviews: IPaginatedResult<IReview>;
+
+        try
+        {
+            reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
+                where: {
+                    ...filters,
+                    location_id: heroboard_id
+                },
+                ...options
+            });
+
+            if (!reviews || reviews.pages.total_items === 0)
+            {
+                reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
+                    where: {
+                        ...filters,
+                        slug: heroboard_id
+                    },
+                    ...options
+                });
+            }
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all reviews with error:  ${error.message}`);
+        }
+
+        if (!reviews || reviews.pages.total_items === 0)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${heroboard_id} not found.`);
+        }
+
+        return <IPaginatedResult<IReview>> this.validateOutput(reviews, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    }
+
+    /**
      * Gets all reviews.
      *
      * @returns An array of all reviews.

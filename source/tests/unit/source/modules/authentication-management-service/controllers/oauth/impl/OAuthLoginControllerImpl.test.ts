@@ -1,17 +1,19 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     OAuthLoginControllerImpl
 } from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { NextFunction, Request, Response } from "express";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
-import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     OAuthLoginController
 } from "@modules/auth-service/controllers/oauth/OAuthLoginController";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { NextFunction, Request, Response } from "express";
 
 jest.mock("@utils/response/ServiceResponse", () => ({
     ServiceResponse: jest.fn().mockImplementation(() => ({
@@ -95,7 +97,9 @@ describe("OAuthLoginControllerImpl", (): void =>
         {
             jest.spyOn(LoginDataValidator, "validateLoginRequestBody").mockReturnValue({ error: { message: "Invalid Request" } } as any);
 
-            const controllerWithMethod = controller as unknown as { handleFailResponse: jest.Mock };
+            const controllerWithMethod = controller as unknown as {
+                handleFailResponse: jest.Mock;
+            };
             jest.spyOn(controllerWithMethod, "handleFailResponse").mockImplementation((res, error, statusCode): void =>
             {
                 res.status(statusCode).setOutcome(error).send();
@@ -159,15 +163,27 @@ describe("OAuthLoginControllerImpl", (): void =>
     {
         it("should generate JWT and redirect if user is authenticated", async (): Promise<void> =>
         {
-            const user = { id: "123", login_type: "google" };
+            const user = {
+                id: "123",
+                login_type: "google",
+                heroboard_id: "456-business-ave-new-york"
+            };
             mockRequest.user = user;
-
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, { subject: user.id, expiresIn: "1d" });
+            mockRequest.query = {
+                state: JSON.stringify({
+                    login_type: user.login_type,
+                    heroboard_id: user.heroboard_id
+                })
+            };
+            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+                subject: user.id,
+                expiresIn: "1d"
+            });
 
             await controller.oauthCallbackHandler(mockRequest as Request, mockResponse as Response, mockNext);
 
             expect(mockResponse.cookie).toHaveBeenCalledWith(AuthConstants.ACCESS_TOKEN, `Bearer ${jwt}`, { maxAge: 3600000 });
-            expect(mockResponse.redirect).toHaveBeenCalledWith(AuthConstants.USER_PROTECTED_ROUTE);
+            expect(mockResponse.redirect).toHaveBeenCalledWith(`${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${user.login_type}&heroboard_id=${user.heroboard_id}`);
         });
 
         it("should call next with error if JWT generation fails", async (): Promise<void> =>

@@ -7,11 +7,11 @@ import {
     UserLocalStrategy
 } from "@config/auth/local/strategies/UserLocalStrategy";
 import {
-    CustomerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import {
-    ReviewerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/ReviewerOauthAuthStrategy";
+    ReviewerOauthStrategy
+} from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
 import {
     UserOauthStrategy
 } from "@config/auth/oauth/strategies/UserOauthStrategy";
@@ -70,11 +70,11 @@ export class AuthConfig
                     [
 
                         LoginTypes.CUSTOMER_LOGIN,
-                        CustomerOauthAuthStrategy.getInstance()
+                        CustomerOauthStrategy.getInstance()
                     ],
                     [
                         LoginTypes.REVIEWER_LOGIN,
-                        ReviewerOauthAuthStrategy.getInstance()
+                        ReviewerOauthStrategy.getInstance()
                     ]
                 ])
             ],

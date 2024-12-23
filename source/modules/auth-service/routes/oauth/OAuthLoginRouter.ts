@@ -71,7 +71,7 @@ export class OAuthLoginRouter extends CustomRouter
 
         this.route("/callback")
             .all(supportedHttpMethods(HttpMethods.GET))
-            .get(this.controller.oauthLoginHandler, this.controller.oauthCallbackHandler);
+            .get(this.controller.oauthLoginCallbackHandler, this.controller.oauthCallbackHandler);
     }
 }
 

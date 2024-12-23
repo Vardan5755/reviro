@@ -1,13 +1,17 @@
+import { InstantiationError } from "@errors/InstantiationError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthController
+} from "@modules/auth-service/controllers/auth/AuthController";
 import {
     AuthControllerImpl
 } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn(() => ({ error: jest.fn() }))
@@ -118,8 +122,14 @@ describe("AuthControllerImpl", (): void =>
 
             await authController.fetchProfileHandler(req, mockRes as Response, mockNext);
 
-            expect(handleSuccessResponseMock).toHaveBeenCalledWith(mockRes, { id: "123", name: "Test User" });
-            expect(mockRes.json).toHaveBeenCalledWith({ id: "123", name: "Test User" });
+            expect(handleSuccessResponseMock).toHaveBeenCalledWith(mockRes, {
+                id: "123",
+                name: "Test User"
+            });
+            expect(mockRes.json).toHaveBeenCalledWith({
+                id: "123",
+                name: "Test User"
+            });
 
             handleSuccessResponseMock.mockRestore();
         });
@@ -129,7 +139,13 @@ describe("AuthControllerImpl", (): void =>
     {
         it("should redirect to the back URL", async (): Promise<void> =>
         {
-            const req = {} as CustomRequest;
+            const req = {
+                query: {
+                    login_type: "user",
+                    heroboard_id: "123"
+                }
+            } as unknown as CustomRequest;
+
             await authController.afterLoginHandler(req, mockRes as Response);
             expect(mockRes.redirect).toHaveBeenCalledWith(AuthConstants.BACK);
         });
@@ -156,7 +172,14 @@ describe("AuthControllerImpl", (): void =>
     {
         it("should return a new JWT token", async (): Promise<void> =>
         {
-            const req = { service_data: { verified_user: { id: "123", login_type: "user" } } } as CustomRequest;
+            const req = {
+                service_data: {
+                    verified_user: {
+                        id: "123",
+                        login_type: "user"
+                    }
+                }
+            } as CustomRequest;
             const mockJwt = "new.jwt.token";
 
             const jsonMock = jest.fn();

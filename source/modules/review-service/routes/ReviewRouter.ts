@@ -74,11 +74,15 @@ export class ReviewRouter extends CustomRouter
             .all(...ReviewMiddlewares.common.createMiddlewares)
             .post(...ReviewMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...ReviewMiddlewares.common.idRouteMiddlewares)
             .get(...ReviewMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...ReviewMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
             .delete(...ReviewMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
+
+        this.route("/:heroboard_id")
+            .all(...ReviewMiddlewares.common.fetchByHeroboardIdMiddlewares)
+            .get(...ReviewMiddlewares.fetch.fetchByHeroboardIdMiddlewares, this.controller.fetchByHeroboardIdHandler);
 
         this.route("/places/sync")
             .all(...ReviewMiddlewares.common.syncPlaceDetailsMiddlewares)

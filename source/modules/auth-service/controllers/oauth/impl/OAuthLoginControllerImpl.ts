@@ -6,12 +6,8 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     AuthScopes
 } from "@modules/auth-service/authorization/authorize/io/AuthenticationOptions";
-import {
-    JWT
-} from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {
-    AuthConfig
-} from "@modules/auth-service/controllers/io/AuthConfig";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
@@ -21,6 +17,7 @@ import {
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";
@@ -75,7 +72,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public oauthLoginHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
+    public oauthLoginHandler: (req: Request, res: Response, next: NextFunction) => void = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
 
@@ -84,20 +81,44 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
             return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         }
 
-        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(validation.value.login_type).getStrategyName();
-        let scope: string[] = [
-            AuthScopes.PROFILE,
-            AuthScopes.EMAIL
-        ];
+        const { login_type, heroboard_id } = validation.value;
 
-        if (req.originalUrl.includes(AuthConstants.CALLBACK_ROUTE))
-        {
-            scope = [AuthScopes.GOOGLE];
-        }
+        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(validation.value.login_type).getStrategyName();
 
         passport.authenticate(strategyName, {
             session: false,
-            scope
+            scope: [
+                AuthScopes.PROFILE,
+                AuthScopes.EMAIL
+            ],
+            state: JSON.stringify({ login_type, heroboard_id })
+        })(req, res, next);
+    };
+
+    /**
+     * Handles the login callback request.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public oauthLoginCallbackHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
+    {
+        const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
+        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(info);
+
+        if (validation.error)
+        {
+            return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+        }
+
+        const { login_type, heroboard_id } = validation.value;
+        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(login_type).getStrategyName();
+
+        passport.authenticate(strategyName, {
+            session: false,
+            failureRedirect: `${process.env.FRONTEND_HOST}/login`,
+            state: JSON.stringify({ login_type, heroboard_id })
         })(req, res, next);
     };
 
@@ -113,6 +134,8 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
         {
             const user = req.user as IAuthUserPayload;
 
+            const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
+
             const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
@@ -120,7 +143,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });
 
-            res.redirect(AuthConstants.USER_PROTECTED_ROUTE);
+            res.redirect(`${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${info.login_type}&heroboard_id=${info.heroboard_id}`);
         }
         catch (error)
         {

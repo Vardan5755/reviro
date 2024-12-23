@@ -19,7 +19,7 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Strategy for authenticating reviewers using Google authentication.
  */
-export class ReviewerOauthAuthStrategy implements AuthStrategy
+export class ReviewerOauthStrategy implements AuthStrategy
 {
     /**
      * Reviewer strategy name.
@@ -31,7 +31,7 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
      * The singleton instance of `ReviewerAuthStrategy`.
      * @private
      */
-    private static instance: ReviewerOauthAuthStrategy;
+    private static instance: ReviewerOauthStrategy;
 
     /**
      * The ReviewerService instance.
@@ -53,14 +53,14 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
         this.service = ReviewerServiceImpl.getInstance();
     }
 
-    public static getInstance(): ReviewerOauthAuthStrategy
+    public static getInstance(): ReviewerOauthStrategy
     {
-        if (!ReviewerOauthAuthStrategy.instance)
+        if (!ReviewerOauthStrategy.instance)
         {
-            ReviewerOauthAuthStrategy.instance = new ReviewerOauthAuthStrategy(Enforce);
+            ReviewerOauthStrategy.instance = new ReviewerOauthStrategy(Enforce);
         }
 
-        return ReviewerOauthAuthStrategy.instance;
+        return ReviewerOauthStrategy.instance;
     }
 
     /**
@@ -76,7 +76,7 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: `${process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl}?login_type=${LoginTypes.REVIEWER_LOGIN}`
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
         }, async (accessToken, refreshToken, profile, done) =>
         {
             try
@@ -127,7 +127,7 @@ export class ReviewerOauthAuthStrategy implements AuthStrategy
      */
     public getStrategyName(): string
     {
-        return ReviewerOauthAuthStrategy.REVIEWER_STRATEGY;
+        return ReviewerOauthStrategy.REVIEWER_STRATEGY;
     }
 }
 

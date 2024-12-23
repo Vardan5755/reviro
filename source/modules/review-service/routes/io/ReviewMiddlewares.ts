@@ -31,7 +31,8 @@ export const ReviewMiddlewares = {
         syncPlaceDetailsMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
             verifyJwtToken()
-        ]
+        ],
+        fetchByHeroboardIdMiddlewares: [supportedHttpMethods(HttpMethods.GET)]
     },
     create: {
         createMiddlewares: [
@@ -47,7 +48,8 @@ export const ReviewMiddlewares = {
                 ReviewPermissions.READ_REVIEW_SELF
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
-        ]
+        ],
+        fetchByHeroboardIdMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateFetchByHeroboardIdRequestBody.bind(null, req.params))(req, res, next)]
     },
     update: {
         updateByIdMiddlewares: [

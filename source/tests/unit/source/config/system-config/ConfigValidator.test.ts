@@ -183,7 +183,8 @@ describe("Configuration Validators", (): void =>
         it("should validate valid Reviews config", (): void =>
         {
             const validData: Record<string, string> = {
-                apiKey: "valid-api-key"
+                apiKey: "valid-api-key",
+                review_page_url: "http://example.com/reviews"
             };
 
             const result: ValidationResult = validateReviewsConfig(validData);
@@ -191,13 +192,22 @@ describe("Configuration Validators", (): void =>
             expect(result.value).toEqual(validData);
         });
 
-        it("should fail if required fields are missing", (): void =>
+        it("should fail if required fields are missing` apiKey", (): void =>
         {
             const invalidData: {} = {};
 
             const result: ValidationResult = validateReviewsConfig(invalidData);
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain("\"apiKey\" is required");
+        });
+
+        it("should fail if required fields are missing` review_page_url", (): void =>
+        {
+            const invalidData: {} = { apiKey: "valid-api-key" };
+
+            const result: ValidationResult = validateReviewsConfig(invalidData);
+            expect(result.error).toBeDefined();
+            expect(result.error.details[0].message).toContain("\"review_page_url\" is required");
         });
     });
 

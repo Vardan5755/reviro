@@ -1,9 +1,11 @@
-import { OAuthLoginRouter } from "@modules/auth-service/routes/oauth/OAuthLoginRouter";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     OAuthLoginControllerImpl
 } from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
+import {
+    OAuthLoginRouter
+} from "@modules/auth-service/routes/oauth/OAuthLoginRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import { InstantiationError } from "@errors/InstantiationError";
 
 jest.mock("@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl");
 jest.mock("@utils/router/CustomRouter");
@@ -27,6 +29,7 @@ describe("OAuthLoginRouter", (): void =>
         controllerMock = {
             oauthLoginHandler: jest.fn(),
             oauthCallbackHandler: jest.fn(),
+            oauthLoginCallbackHandler: jest.fn(),
             handleFailResponse: jest.fn()
         } as unknown as jest.Mocked<OAuthLoginControllerImpl>;
 
@@ -59,7 +62,7 @@ describe("OAuthLoginRouter", (): void =>
 
         expect(routeMock).toHaveBeenCalledWith("/");
         expect(routeMock().all).toHaveBeenCalled();
-        expect(routeMock().get).toHaveBeenCalledWith(controllerMock.oauthLoginHandler, controllerMock.oauthCallbackHandler);
+        expect(routeMock().get).toHaveBeenCalledWith(controllerMock.oauthLoginHandler);
     });
 
     it("should callback route with GET method", (): void =>
@@ -68,7 +71,7 @@ describe("OAuthLoginRouter", (): void =>
 
         expect(routeMock).toHaveBeenCalledWith("/callback");
         expect(routeMock().all).toHaveBeenCalled();
-        expect(routeMock().get).toHaveBeenCalledWith(controllerMock.oauthLoginHandler, controllerMock.oauthCallbackHandler);
+        expect(routeMock().get).toHaveBeenCalledWith(controllerMock.oauthLoginCallbackHandler, controllerMock.oauthCallbackHandler);
     });
 });
 

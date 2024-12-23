@@ -223,25 +223,39 @@ export class LocationServiceImpl implements LocationService
      *
      * @param body - The request body containing location ID.
      * @param options - The options for the query.
+     * @param shouldThrow - Whether to throw an error if location is not found.
      * @returns The location with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if location retrieval fails.
      */
-    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ILocation>
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = true): Promise<ILocation>
     {
         const { id } = body;
         let location: Location;
 
         try
         {
-            location = await Location.findByPk(id, {
-                ...options,
+            let fetchParams: {} = {
+                where: {
+                    location_id: id
+                },
                 include: [
                     Review,
                     Shipping,
                     Subscription,
                     LocationMetrics
-                ]
+                ],
+                ...options
+            };
+
+            if (!id)
+            {
+                fetchParams = { ...options };
+            }
+
+            location = await Location.findOne({
+                ...fetchParams,
+                ...options
             });
         }
         catch (error)
@@ -251,7 +265,12 @@ export class LocationServiceImpl implements LocationService
 
         if (!location)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${id} does not exist`);
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Location with location id ${id} does not exist`);
+            }
+
+            return null;
         }
 
         return <ILocation> this.validateOutput(location.toJSON<ILocation>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);

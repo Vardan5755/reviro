@@ -196,6 +196,32 @@ export class ReviewControllerImpl implements ReviewController
     };
 
     /**
+     * Handles retrieving reviews by Heroboard ID.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchByHeroboardIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let reviews: IPaginatedResult<IReview>;
+
+        try
+        {
+            reviews = await this.service.fetchByHeroboardId(req.params);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get Reviews with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, reviews, true);
+    };
+
+    /**
      * Handles synchronizing place details.
      *
      * @param req - The request object.

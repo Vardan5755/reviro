@@ -1,6 +1,6 @@
 import {
-    CustomerOauthAuthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthAuthStrategy";
+    CustomerOauthStrategy
+} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerServiceImpl
@@ -58,28 +58,28 @@ describe("CustomerGoogleAuthStrategy", (): void =>
 
     test("should throw error if instantiated directly", (): void =>
     {
-        expect((): CustomerOauthAuthStrategy => new CustomerOauthAuthStrategy(Enforce)).toThrowError(
+        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrowError(
             new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.")
         );
     });
 
     test("should return the singleton instance", (): void =>
     {
-        const instance1: CustomerOauthAuthStrategy = CustomerOauthAuthStrategy.getInstance();
-        const instance2: CustomerOauthAuthStrategy = CustomerOauthAuthStrategy.getInstance();
+        const instance1: CustomerOauthStrategy = CustomerOauthStrategy.getInstance();
+        const instance2: CustomerOauthStrategy = CustomerOauthStrategy.getInstance();
         expect(instance1).toBe(instance2);
     });
 
     test("should return the GoogleStrategy instance when getStrategy is called", (): void =>
     {
-        const strategyInstance: GoogleStrategy = CustomerOauthAuthStrategy.getInstance().getStrategy();
+        const strategyInstance: GoogleStrategy = CustomerOauthStrategy.getInstance().getStrategy();
 
         expect(strategyInstance).toBeInstanceOf(GoogleStrategy);
     });
 
     test("should return correct strategy name", (): void =>
     {
-        expect(CustomerOauthAuthStrategy.getInstance().getStrategyName()).toBe("CUSTOMER_STRATEGY");
+        expect(CustomerOauthStrategy.getInstance().getStrategyName()).toBe("CUSTOMER_STRATEGY");
     });
 
     test("should fetch customer by google_id and update if needed", async (): Promise<void> =>
@@ -119,7 +119,7 @@ describe("CustomerGoogleAuthStrategy", (): void =>
             lead_id: "asdasda-asdas"
         });
 
-        const strategyInstance: GoogleStrategy = CustomerOauthAuthStrategy.getInstance().getStrategy();
+        const strategyInstance: GoogleStrategy = CustomerOauthStrategy.getInstance().getStrategy();
 
         strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
         {

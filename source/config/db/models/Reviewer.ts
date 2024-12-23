@@ -52,7 +52,7 @@ export default class Reviewer extends Model<IReviewer, ReviewerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare email: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

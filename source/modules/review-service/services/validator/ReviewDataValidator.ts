@@ -36,8 +36,8 @@ export class ReviewDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         review_hash: joi.string().required(),
-        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
-        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).default(ReviewConstants.BAD),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
         rating: joi.number().required(),
         author_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
@@ -75,6 +75,13 @@ export class ReviewDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get review by heroboard id.
+     */
+    private static fetchByHeroboardIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -282,6 +289,17 @@ export class ReviewDataValidator
     public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after get review by heroboard id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByHeroboardIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ReviewDataValidator.fetchByHeroboardIdRequestBodySchema);
     }
 
     /**

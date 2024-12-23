@@ -2,8 +2,12 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -300,17 +304,17 @@ describe("LocationServiceImpl", (): void =>
                 })
             };
             jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
-            Location.findByPk = jest.fn().mockResolvedValue(mockLocation);
+            Location.findOne = jest.fn().mockResolvedValue(mockLocation);
 
             await locationService.fetchById(body);
 
-            expect(Location.findByPk).toHaveBeenCalled();
+            expect(Location.findOne).toHaveBeenCalled();
         });
 
         it("should throw an error if location is not found", async (): Promise<void> =>
         {
             const body = { id: "1" };
-            Location.findByPk = jest.fn().mockResolvedValue(null);
+            Location.findOne = jest.fn().mockResolvedValue(null);
 
             await expect(locationService.fetchById(body)).rejects.toThrow(ServerError);
         });

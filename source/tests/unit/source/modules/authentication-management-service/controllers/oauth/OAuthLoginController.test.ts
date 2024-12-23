@@ -27,6 +27,10 @@ describe("OAuthLoginController", (): void =>
             {
                 next();
             }),
+            oauthLoginCallbackHandler: jest.fn((req: Request, res: Response, next: NextFunction): void =>
+            {
+                next();
+            }),
             oauthCallbackHandler: jest.fn(async (req: Request, res: Response, next: NextFunction): Promise<void> =>
             {
                 next();

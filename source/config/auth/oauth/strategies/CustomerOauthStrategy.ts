@@ -19,7 +19,7 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Strategy for authenticating customers using Google authentication.
  */
-export class CustomerOauthAuthStrategy implements AuthStrategy
+export class CustomerOauthStrategy implements AuthStrategy
 {
     /**
      * Login as Customer strategy name.
@@ -31,7 +31,7 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
      * The singleton instance of `UserAuthStrategy`.
      * @private
      */
-    private static instance: CustomerOauthAuthStrategy;
+    private static instance: CustomerOauthStrategy;
 
     /**
      * The CustomerService instance.
@@ -58,14 +58,14 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
      *
      * @returns The singleton instance of CustomerAuthStrategy.
      */
-    public static getInstance(): CustomerOauthAuthStrategy
+    public static getInstance(): CustomerOauthStrategy
     {
-        if (!CustomerOauthAuthStrategy.instance)
+        if (!CustomerOauthStrategy.instance)
         {
-            CustomerOauthAuthStrategy.instance = new CustomerOauthAuthStrategy(Enforce);
+            CustomerOauthStrategy.instance = new CustomerOauthStrategy(Enforce);
         }
 
-        return CustomerOauthAuthStrategy.instance;
+        return CustomerOauthStrategy.instance;
     }
 
     /**
@@ -81,7 +81,7 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
         return new GoogleStrategy({
             clientID: process.env.GOOGLE_CLIENT_ID || authConfig.clientId,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || authConfig.clientSecret,
-            callbackURL: `${process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl}?login_type=${LoginTypes.CUSTOMER_LOGIN}`
+            callbackURL: process.env.GOOGLE_CALLBACK_URL || authConfig.callbackUrl
         }, async (accessToken, refreshToken, profile, done) =>
         {
             try
@@ -128,7 +128,7 @@ export class CustomerOauthAuthStrategy implements AuthStrategy
      */
     public getStrategyName(): string
     {
-        return CustomerOauthAuthStrategy.CUSTOMER_STRATEGY;
+        return CustomerOauthStrategy.CUSTOMER_STRATEGY;
     }
 }
 

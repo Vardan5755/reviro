@@ -107,7 +107,7 @@ export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, re
 {
     return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
     {
-        const authHeader: string = req.headers.authorization;
+        const authHeader: string = req.headers.authorization || req.cookies?.access_token;
 
         if (!authHeader || !authHeader.startsWith(AuthConstants.BEARER_PREFIX))
         {

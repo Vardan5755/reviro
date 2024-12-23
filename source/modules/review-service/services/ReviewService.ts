@@ -12,6 +12,8 @@ export interface ReviewService extends Service
 
     fetchById(params: Partial<IById>): Promise<IReview>;
 
+    fetchByHeroboardId(params: Partial<IById>): Promise<IPaginatedResult<IReview>>;
+
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReview>>;
 
     syncPlaceDetails(): Promise<IReview[]>;
