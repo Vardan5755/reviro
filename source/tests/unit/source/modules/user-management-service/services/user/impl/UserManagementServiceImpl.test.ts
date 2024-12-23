@@ -115,7 +115,7 @@ const createdUser: IUser = {
     updated_at: Date.now()
 };
 
-describe("UserManagementServiceImpl", (): void =>
+describe("UserServiceImpl", (): void =>
 {
     let service: UserServiceImpl;
 

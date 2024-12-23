@@ -116,7 +116,7 @@ const mockReviewer: IReviewer = {
     updated_at: Date.now()
 };
 
-describe("ReviewerManagementControllerImpl", (): void =>
+describe("ReviewerControllerImpl", (): void =>
 {
     let controller: ReviewerControllerImpl;
     let serviceMock: jest.Mocked<ReviewerService>;

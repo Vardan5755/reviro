@@ -1,6 +1,10 @@
-import { CustomerRouter } from "@modules/user-service/routes/customer/CustomerRouter";
-import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    CustomerControllerImpl
+} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import {
+    CustomerRouter
+} from "@modules/user-service/routes/customer/CustomerRouter";
 
 jest.mock("@modules/user-service/controllers/customer/impl/CustomerControllerImpl", () =>
 {
@@ -18,7 +22,7 @@ jest.mock("@modules/user-service/controllers/customer/impl/CustomerControllerImp
     };
 });
 
-describe("CustomerManagementRouter", (): void =>
+describe("CustomerRouter", (): void =>
 {
     let routerInstance: CustomerRouter;
     let mockController: jest.Mocked<CustomerControllerImpl>;
@@ -31,7 +35,7 @@ describe("CustomerManagementRouter", (): void =>
 
     describe("Singleton Behavior", (): void =>
     {
-        it("should create a single instance of CustomerManagementRouter", (): void =>
+        it("should create a single instance of CustomerRouter", (): void =>
         {
             routerInstance = CustomerRouter.getInstance();
             expect(routerInstance).toBeInstanceOf(CustomerRouter);

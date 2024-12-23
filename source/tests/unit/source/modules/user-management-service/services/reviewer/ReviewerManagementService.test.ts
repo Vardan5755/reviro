@@ -30,7 +30,7 @@ const mockPaginatedResult: IPaginatedResult<IReviewer> = {
     }
 };
 
-const mockReviewerManagementService: jest.Mocked<ReviewerService> = {
+const mockReviewerService: jest.Mocked<ReviewerService> = {
     create: jest.fn().mockResolvedValue(mockReviewer),
     update: jest.fn().mockResolvedValue(mockReviewer),
     fetchById: jest.fn().mockResolvedValue(mockReviewer),
@@ -42,25 +42,25 @@ const mockReviewerManagementService: jest.Mocked<ReviewerService> = {
     validateOutput: jest.fn()
 };
 
-describe("ReviewerManagementService", (): void =>
+describe("ReviewerService", (): void =>
 {
     describe("create", (): void =>
     {
         it("should create a new reviewer", async (): Promise<void> =>
         {
             const body = { first_name: "Jane Doe" };
-            const result: IReviewer = await mockReviewerManagementService.create(body);
+            const result: IReviewer = await mockReviewerService.create(body);
 
-            expect(mockReviewerManagementService.create).toHaveBeenCalledWith(body);
+            expect(mockReviewerService.create).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockReviewer);
         });
 
         it("should throw an error if creation fails", async (): Promise<void> =>
         {
             const body = { first_name: "Test Reviewer" };
-            mockReviewerManagementService.create.mockRejectedValue(new Error("Creation failed"));
+            mockReviewerService.create.mockRejectedValue(new Error("Creation failed"));
 
-            await expect(mockReviewerManagementService.create(body)).rejects.toThrow("Creation failed");
+            await expect(mockReviewerService.create(body)).rejects.toThrow("Creation failed");
         });
     });
 
@@ -69,18 +69,18 @@ describe("ReviewerManagementService", (): void =>
         it("should update an existing reviewer", async (): Promise<void> =>
         {
             const body = { id: "123", name: "John Smith" };
-            const result: IReviewer = await mockReviewerManagementService.update(body);
+            const result: IReviewer = await mockReviewerService.update(body);
 
-            expect(mockReviewerManagementService.update).toHaveBeenCalledWith(body);
+            expect(mockReviewerService.update).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockReviewer);
         });
 
         it("should throw an error if update fails", async (): Promise<void> =>
         {
             const body = { id: "1", first_name: "Updated Reviewer" };
-            mockReviewerManagementService.update.mockRejectedValue(new Error("Update failed"));
+            mockReviewerService.update.mockRejectedValue(new Error("Update failed"));
 
-            await expect(mockReviewerManagementService.update(body)).rejects.toThrow("Update failed");
+            await expect(mockReviewerService.update(body)).rejects.toThrow("Update failed");
         });
     });
 
@@ -90,9 +90,9 @@ describe("ReviewerManagementService", (): void =>
         {
             const params = { id: "123" };
             const options: FindOptions = {};
-            const result: IReviewer = await mockReviewerManagementService.fetchById(params, options);
+            const result: IReviewer = await mockReviewerService.fetchById(params, options);
 
-            expect(mockReviewerManagementService.fetchById).toHaveBeenCalledWith(params, options);
+            expect(mockReviewerService.fetchById).toHaveBeenCalledWith(params, options);
             expect(result).toEqual(mockReviewer);
         });
     });
@@ -103,9 +103,9 @@ describe("ReviewerManagementService", (): void =>
         {
             const params = {};
             const options: FindOptions = {};
-            const result: IPaginatedResult<IReviewer> = await mockReviewerManagementService.fetchAll(params, options);
+            const result: IPaginatedResult<IReviewer> = await mockReviewerService.fetchAll(params, options);
 
-            expect(mockReviewerManagementService.fetchAll).toHaveBeenCalledWith(params, options);
+            expect(mockReviewerService.fetchAll).toHaveBeenCalledWith(params, options);
             expect(result).toEqual(mockPaginatedResult);
         });
     });
@@ -115,9 +115,9 @@ describe("ReviewerManagementService", (): void =>
         it("should fetch a reviewer by email", async (): Promise<void> =>
         {
             const params = { email: "john.doe@example.com" };
-            const result: IReviewer = await mockReviewerManagementService.fetchByEmail(params, true);
+            const result: IReviewer = await mockReviewerService.fetchByEmail(params, true);
 
-            expect(mockReviewerManagementService.fetchByEmail).toHaveBeenCalledWith(params, true);
+            expect(mockReviewerService.fetchByEmail).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockReviewer);
         });
     });
@@ -127,9 +127,9 @@ describe("ReviewerManagementService", (): void =>
         it("should fetch a reviewer by Google ID", async (): Promise<void> =>
         {
             const params = { googleId: "google123" };
-            const result: IReviewer = await mockReviewerManagementService.fetchByGoogleId(params, true);
+            const result: IReviewer = await mockReviewerService.fetchByGoogleId(params, true);
 
-            expect(mockReviewerManagementService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
+            expect(mockReviewerService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockReviewer);
         });
     });

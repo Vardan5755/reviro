@@ -1,6 +1,10 @@
-import { ReviewerRouter } from "@modules/user-service/routes/reviewer/ReviewerRouter";
-import { ReviewerControllerImpl } from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ReviewerControllerImpl
+} from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
+import {
+    ReviewerRouter
+} from "@modules/user-service/routes/reviewer/ReviewerRouter";
 
 jest.mock("@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl", () =>
 {
@@ -31,7 +35,7 @@ describe("ReviewerRouter", (): void =>
 
     describe("Singleton Behavior", (): void =>
     {
-        it("should create a single instance of CustomerManagementRouter", (): void =>
+        it("should create a single instance of CustomerRouter", (): void =>
         {
             routerInstance = ReviewerRouter.getInstance();
             expect(routerInstance).toBeInstanceOf(ReviewerRouter);

@@ -1,7 +1,11 @@
 import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
-import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import { UserController } from "@modules/user-service/controllers/user/UserController";
+import {
+    UserControllerImpl
+} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import {
+    UserController
+} from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -75,6 +79,8 @@ jest.mock("@config/db/models/User", () =>
 });
 
 jest.mock("@modules/user-service/services/user/UserService");
+
+jest.mock("@utils/file/FileUtils");
 
 const mockUser: IUser = {
     user_id: "123",

@@ -118,7 +118,7 @@ const createdReviewer: IReviewer = {
     updated_at: Date.now()
 };
 
-describe("ReviewerManagementServiceImpl",
+describe("ReviewerServiceImpl",
     (): void =>
     {
         let service: ReviewerServiceImpl;

@@ -26,7 +26,7 @@ const mockPaginatedResult: IPaginatedResult<IUser> = {
     }
 };
 
-const mockReviewerManagementService: jest.Mocked<UserService> = {
+const mockReviewerService: jest.Mocked<UserService> = {
     create: jest.fn().mockResolvedValue(mockUser),
     update: jest.fn().mockResolvedValue(mockUser),
     fetchById: jest.fn().mockResolvedValue(mockUser),
@@ -38,25 +38,25 @@ const mockReviewerManagementService: jest.Mocked<UserService> = {
     validateOutput: jest.fn()
 };
 
-describe("UserManagementService", (): void =>
+describe("UserService", (): void =>
 {
     describe("create", (): void =>
     {
         it("should create a new user", async (): Promise<void> =>
         {
             const body = { first_name: "Jane Doe" };
-            const result: IUser = await mockReviewerManagementService.create(body);
+            const result: IUser = await mockReviewerService.create(body);
 
-            expect(mockReviewerManagementService.create).toHaveBeenCalledWith(body);
+            expect(mockReviewerService.create).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockUser);
         });
 
         it("should throw an error if creation fails", async (): Promise<void> =>
         {
             const body = { first_name: "Test Reviewer" };
-            mockReviewerManagementService.create.mockRejectedValue(new Error("Creation failed"));
+            mockReviewerService.create.mockRejectedValue(new Error("Creation failed"));
 
-            await expect(mockReviewerManagementService.create(body)).rejects.toThrow("Creation failed");
+            await expect(mockReviewerService.create(body)).rejects.toThrow("Creation failed");
         });
     });
 
@@ -65,18 +65,18 @@ describe("UserManagementService", (): void =>
         it("should update an existing reviewer", async (): Promise<void> =>
         {
             const body = { id: "123", name: "John Smith" };
-            const result: IUser = await mockReviewerManagementService.update(body);
+            const result: IUser = await mockReviewerService.update(body);
 
-            expect(mockReviewerManagementService.update).toHaveBeenCalledWith(body);
+            expect(mockReviewerService.update).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockUser);
         });
 
         it("should throw an error if update fails", async (): Promise<void> =>
         {
             const body = { id: "1", first_name: "Updated Reviewer" };
-            mockReviewerManagementService.update.mockRejectedValue(new Error("Update failed"));
+            mockReviewerService.update.mockRejectedValue(new Error("Update failed"));
 
-            await expect(mockReviewerManagementService.update(body)).rejects.toThrow("Update failed");
+            await expect(mockReviewerService.update(body)).rejects.toThrow("Update failed");
         });
     });
 
@@ -86,9 +86,9 @@ describe("UserManagementService", (): void =>
         {
             const params = { id: "123" };
             const options: FindOptions = {};
-            const result: IUser = await mockReviewerManagementService.fetchById(params, options);
+            const result: IUser = await mockReviewerService.fetchById(params, options);
 
-            expect(mockReviewerManagementService.fetchById).toHaveBeenCalledWith(params, options);
+            expect(mockReviewerService.fetchById).toHaveBeenCalledWith(params, options);
             expect(result).toEqual(mockUser);
         });
     });
@@ -99,9 +99,9 @@ describe("UserManagementService", (): void =>
         {
             const params = {};
             const options: FindOptions = {};
-            const result: IPaginatedResult<IUser> = await mockReviewerManagementService.fetchAll(params, options);
+            const result: IPaginatedResult<IUser> = await mockReviewerService.fetchAll(params, options);
 
-            expect(mockReviewerManagementService.fetchAll).toHaveBeenCalledWith(params, options);
+            expect(mockReviewerService.fetchAll).toHaveBeenCalledWith(params, options);
             expect(result).toEqual(mockPaginatedResult);
         });
     });
@@ -111,9 +111,9 @@ describe("UserManagementService", (): void =>
         it("should fetch a reviewer by email", async (): Promise<void> =>
         {
             const params = { email: "john.doe@example.com" };
-            const result: IUser = await mockReviewerManagementService.fetchByEmail(params, true);
+            const result: IUser = await mockReviewerService.fetchByEmail(params, true);
 
-            expect(mockReviewerManagementService.fetchByEmail).toHaveBeenCalledWith(params, true);
+            expect(mockReviewerService.fetchByEmail).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockUser);
         });
     });
@@ -123,9 +123,9 @@ describe("UserManagementService", (): void =>
         it("should fetch a reviewer by Google ID", async (): Promise<void> =>
         {
             const params = { googleId: "google123" };
-            const result: IUser = await mockReviewerManagementService.fetchByGoogleId(params, true);
+            const result: IUser = await mockReviewerService.fetchByGoogleId(params, true);
 
-            expect(mockReviewerManagementService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
+            expect(mockReviewerService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockUser);
         });
     });

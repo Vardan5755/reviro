@@ -1,6 +1,8 @@
-import { UserRouter } from "@modules/user-service/routes/user/UserRouter";
-import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    UserControllerImpl
+} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { UserRouter } from "@modules/user-service/routes/user/UserRouter";
 
 jest.mock("@modules/user-service/controllers/user/impl/UserControllerImpl", () =>
 {
@@ -18,7 +20,7 @@ jest.mock("@modules/user-service/controllers/user/impl/UserControllerImpl", () =
     };
 });
 
-describe("UserManagementRouter", (): void =>
+describe("UserRouter", (): void =>
 {
     let routerInstance: UserRouter;
     let mockController: jest.Mocked<UserControllerImpl>;
