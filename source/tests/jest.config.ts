@@ -7,7 +7,7 @@ module.exports = {
         "ts"
     ],
     transform: {
-        "^.+\\.ts?$": "ts-jest"
+        "^.+\\.tsx?$": "ts-jest"
     },
     moduleNameMapper: {
         "@config/(.*)": "<rootDir>/../../source/config/$1",
@@ -17,9 +17,20 @@ module.exports = {
         "@errors/(.*)": "<rootDir>/../../source/errors/$1",
         "@modules/(.*)": "<rootDir>/../../source/modules/$1"
     },
-    collectCoverageFrom: ["source/**/*.ts"],
+    collectCoverage: true,
+    collectCoverageFrom: [
+        "<rootDir>../../source/**/*.{ts,tsx}",
+        "!<rootDir>../../source/**/*.d.ts",
+        "!<rootDir>../../source/**/index.ts",
+        "!<rootDir>../../source/**/tests/**"
+    ],
     coverageDirectory: "<rootDir>../../coverage",
     testMatch: ["**/?(*.)+(spec|test).ts"],
+    globals: {
+        "ts-jest": {
+            tsconfig: "tsconfig.json"
+        }
+    },
     setupFiles: ["<rootDir>/jest.setup.ts"],
     verbose: true
 };
