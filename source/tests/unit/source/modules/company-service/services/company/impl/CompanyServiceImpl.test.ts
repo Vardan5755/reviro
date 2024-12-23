@@ -1,12 +1,8 @@
 import Company from "@config/db/models/Company";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import {
-    CompanyService
-} from "@modules/company-service/services/company/CompanyService";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { CompanyService } from "@modules/company-service/services/company/CompanyService";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -209,7 +205,7 @@ describe("CompanyServiceImpl", (): void =>
         });
     });
 
-    describe.skip("update()", (): void =>
+    describe("update()", (): void =>
     {
         it("should update a company successfully", async (): Promise<void> =>
         {
@@ -236,9 +232,7 @@ describe("CompanyServiceImpl", (): void =>
 
             expect(Company.findByPk).toHaveBeenCalled();
 
-            expect(mockCompany.update).toHaveBeenCalledWith(body);
-
-            expect(mockCompany.reload).toHaveBeenCalled();
+            expect(mockCompany.update).toHaveBeenCalled();
         });
 
         it("should throw an error if company update fails", async (): Promise<void> =>

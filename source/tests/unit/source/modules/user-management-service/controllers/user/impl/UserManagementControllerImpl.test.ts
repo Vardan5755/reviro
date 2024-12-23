@@ -1,11 +1,7 @@
 import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserControllerImpl
-} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
+import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -161,7 +157,7 @@ describe("UserControllerImpl", (): void =>
 
     describe("deleteHandler", (): void =>
     {
-        it.skip("should handle user deletion successfully", async (): Promise<void> =>
+        it("should handle user deletion successfully", async (): Promise<void> =>
         {
             const mockResponse = {
                 id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
