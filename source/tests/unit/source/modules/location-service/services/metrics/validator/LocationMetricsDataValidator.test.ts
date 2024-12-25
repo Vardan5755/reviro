@@ -1,8 +1,10 @@
 import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
     LocationMetricsDataValidator
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
 import joi, { ValidationResult } from "joi";
-import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 
 jest.mock("@utils/validator/setupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
@@ -11,6 +13,7 @@ jest.mock("@utils/validator/setupValidator", () => ({
 const createdLocationMetrics = {
     customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     slug: "asdasdsdasdasd",
+    name: "John",
     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     created_at: 1733555396353,
@@ -86,7 +89,15 @@ describe("LocationMetricsDataValidator", (): void =>
                     ...createdLocationMetrics
                 }
             ],
-            pages: { current: 1, hasNext: false, total_pages: 1, total_items: 1, hasPrev: false, prev: 1, next: 2 }
+            pages: {
+                current: 1,
+                hasNext: false,
+                total_pages: 1,
+                total_items: 1,
+                hasPrev: false,
+                prev: 1,
+                next: 2
+            }
         };
 
         it("validates an array of Location Metrics outputs", (): void =>
@@ -120,7 +131,10 @@ describe("LocationMetricsDataValidator", (): void =>
 
         it("returns an error for missing required fields", (): void =>
         {
-            const invalidData = { location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John" };
+            const invalidData = {
+                location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                name: "John"
+            };
             const result: ValidationResult = LocationDataValidator.outputValidate(invalidData);
             expectValidationError(result, "company_id");
         });

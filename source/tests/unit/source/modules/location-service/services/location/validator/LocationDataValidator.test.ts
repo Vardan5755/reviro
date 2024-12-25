@@ -1,4 +1,6 @@
-import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/setupValidator", () => ({
@@ -9,6 +11,7 @@ const location = {
     slug: "slug123",
     is_heroboard_active: true,
     image: "image_url",
+    name: "name123",
     shipping: {
         street: "street",
         city: "city",
@@ -23,6 +26,7 @@ const data = {
     customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     place_id: "place123",
     slug: "slug123",
+    name: "name123",
     is_heroboard_active: true,
     image: "image_url",
     created_at: Date.now(),
@@ -95,7 +99,15 @@ describe("LocationDataValidator", (): void =>
                     ...data
                 }
             ],
-            pages: { current: 1, hasNext: false, total_pages: 1, total_items: 1, hasPrev: false, prev: 1, next: 2 }
+            pages: {
+                current: 1,
+                hasNext: false,
+                total_pages: 1,
+                total_items: 1,
+                hasPrev: false,
+                prev: 1,
+                next: 2
+            }
         };
 
         it("validates an array of reviewer outputs", (): void =>
@@ -106,7 +118,9 @@ describe("LocationDataValidator", (): void =>
 
         it("returns an error for invalid array data", (): void =>
         {
-            const invalidData: { location_id: string }[] = [{ location_id: "invalid-uuid" }];
+            const invalidData: {
+                location_id: string;
+            }[] = [{ location_id: "invalid-uuid" }];
             const result: ValidationResult = LocationDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();

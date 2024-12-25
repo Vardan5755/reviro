@@ -74,19 +74,19 @@ export class ReviewRouter extends CustomRouter
             .all(...ReviewMiddlewares.common.createMiddlewares)
             .post(...ReviewMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.route("/:id")
-            .all(...ReviewMiddlewares.common.idRouteMiddlewares)
-            .get(...ReviewMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
-            .put(...ReviewMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
-            .delete(...ReviewMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
-
-        this.route("/:heroboard_id")
+        this.route("/heroboard")
             .all(...ReviewMiddlewares.common.fetchByHeroboardIdMiddlewares)
             .get(...ReviewMiddlewares.fetch.fetchByHeroboardIdMiddlewares, this.controller.fetchByHeroboardIdHandler);
 
         this.route("/places/sync")
             .all(...ReviewMiddlewares.common.syncPlaceDetailsMiddlewares)
             .post(...ReviewMiddlewares.sync.syncPlaceDetailsMiddlewares, this.controller.syncPlaceDetailsHandler);
+
+        this.route("/:id")
+            .all(...ReviewMiddlewares.common.idRouteMiddlewares)
+            .get(...ReviewMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
+            .put(...ReviewMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
+            .delete(...ReviewMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
     }
 }
 

@@ -49,7 +49,7 @@ export const ReviewMiddlewares = {
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
         ],
-        fetchByHeroboardIdMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateFetchByHeroboardIdRequestBody.bind(null, req.params))(req, res, next)]
+        fetchByHeroboardIdMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateFetchByHeroboardIdRequestBody.bind(null, req.query))(req, res, next)]
     },
     update: {
         updateByIdMiddlewares: [

@@ -20,6 +20,7 @@ export interface ILocation
     image?: string;
     google_id: string;
     address?: string;
+    name: string;
     slug: string;
     link?: string;
     is_heroboard_active: boolean;

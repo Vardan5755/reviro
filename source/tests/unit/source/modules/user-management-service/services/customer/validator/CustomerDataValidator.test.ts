@@ -1,5 +1,9 @@
-import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
+import {
+    CustomerDataValidator
+} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import {
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
 import { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/setupValidator", () => ({
@@ -59,6 +63,7 @@ const mockCustomerWithCompanies = {
                 {
                     place_id: "place_123",
                     slug: "456-business-ave-new-york",
+                    name: "John Doe Ltd",
                     shipping: {
                         street: "123 Main St",
                         city: "Yerevan",
@@ -114,7 +119,10 @@ describe("CustomerDataValidator", (): void =>
 
         it("returns an error for missing required field", (): void =>
         {
-            const invalidData = { ...mockCustomerWithCompanies, email: undefined };
+            const invalidData = {
+                ...mockCustomerWithCompanies,
+                email: undefined
+            };
             const result: ValidationResult = CustomerDataValidator.validateOnboardCustomerRequestBody(invalidData);
             expectValidationError(result, "email");
         });
@@ -173,7 +181,10 @@ describe("CustomerDataValidator", (): void =>
 
         it("returns an error for missing required fields", (): void =>
         {
-            const invalidData = { customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", first_name: "John" };
+            const invalidData = {
+                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                first_name: "John"
+            };
             const result: ValidationResult = CustomerDataValidator.outputValidate(invalidData);
             expectValidationError(result, "phone_number");
         });
@@ -190,7 +201,15 @@ describe("CustomerDataValidator", (): void =>
                     updated_at: Date.now()
                 }
             ],
-            pages: { current: 1, hasNext: false, total_pages: 1, total_items: 1, hasPrev: false, prev: 1, next: 2 }
+            pages: {
+                current: 1,
+                hasNext: false,
+                total_pages: 1,
+                total_items: 1,
+                hasPrev: false,
+                prev: 1,
+                next: 2
+            }
         };
 
         it("validates an array of customer outputs", (): void =>
@@ -201,7 +220,12 @@ describe("CustomerDataValidator", (): void =>
 
         it("returns an error for invalid array data", (): void =>
         {
-            const invalidData = [{ customer_id: "invalid-uuid", first_name: "John" }];
+            const invalidData = [
+                {
+                    customer_id: "invalid-uuid",
+                    first_name: "John"
+                }
+            ];
             const result: ValidationResult = CustomerDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();

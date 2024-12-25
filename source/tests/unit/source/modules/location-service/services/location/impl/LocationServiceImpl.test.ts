@@ -138,6 +138,7 @@ const createdLocation = {
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     place_id: "place123",
+    name: "name123",
     google_id: "google123",
     slug: "slug123",
     is_heroboard_active: true,

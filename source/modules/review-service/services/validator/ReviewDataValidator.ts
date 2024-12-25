@@ -135,6 +135,9 @@ export class ReviewDataValidator
             }).allow(null).allow(""),
             email: joi.string().email().allow(null).allow("")
         }).allow(null),
+        location: joi.object().keys({
+            name: joi.string().allow("").allow(null)
+        }).allow(null),
         is_paid: joi.boolean().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -174,6 +177,9 @@ export class ReviewDataValidator
                 separator: Constants.SEPARATOR
             }).allow(null).allow(""),
             email: joi.string().email().allow(null).allow("")
+        }).allow(null),
+        location: joi.object().keys({
+            name: joi.string().allow("").allow(null)
         }).allow(null),
         created_at: joi.number().allow("").allow(null),
         updated_at: joi.number().allow("").allow(null)

@@ -1,3 +1,4 @@
+import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 
 export interface IReview
@@ -13,6 +14,7 @@ export interface IReview
     author_url: string;
     rating: number;
     time: number;
+    location?: ILocation;
     sentiment: ReviewSentiment;
     source: ReviewSource;
     reviewer?: Partial<IReviewer>;

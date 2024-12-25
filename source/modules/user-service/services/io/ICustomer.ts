@@ -64,6 +64,7 @@ export interface ISpot
     google_id: string;
     place_id: string;
     address: string;
+    name: string;
     slug: string;
     link?: string;
     same_as_billing: boolean;

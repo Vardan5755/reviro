@@ -4,9 +4,15 @@ import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
-import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
-import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
-import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import {
+    CustomerController
+} from "@modules/user-service/controllers/customer/CustomerController";
+import {
+    CustomerControllerImpl
+} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import {
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -280,6 +286,7 @@ jest.mock("@config/db/models/Location", () =>
                 company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 place_id: "place_123",
                 slug: "456-business-ave-new-york",
+                name: "Example Company",
                 shipping: {
                     customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -322,6 +329,7 @@ jest.mock("@config/db/models/Location", () =>
                     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     place_id: "place_123",
                     slug: "456-business-ave-new-york",
+                    name: "Example Company",
                     shipping: {
                         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -593,6 +601,7 @@ describe("CustomerControllerImpl", (): void =>
                                     postcode: "0001"
                                 },
                                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
+                                name: "Main Office",
                                 address: "456 Secondary St",
                                 city: "Yerevan",
                                 country: "Armenia",
@@ -644,7 +653,7 @@ describe("CustomerControllerImpl", (): void =>
             req.body = mockCustomerWithCompanies;
 
             jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
-                .mockImplementation((res: Response<any, Record<string, any>>, data: {}): void =>
+                .mockImplementation((res: Response, data: {}): void =>
                 {
                     res.status(201).send(data);
                 });

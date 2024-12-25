@@ -1,5 +1,6 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
@@ -347,16 +348,28 @@ export class ReviewServiceImpl implements ReviewService
                     ...filters,
                     location_id: heroboard_id
                 },
+                include: [
+                    {
+                        model: Location,
+                        attributes: ["name"]
+                    }
+                ],
                 ...options
             });
 
             if (!reviews || reviews.pages.total_items === 0)
             {
                 reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
-                    where: {
-                        ...filters,
-                        slug: heroboard_id
-                    },
+                    where: filters,
+                    include: [
+                        {
+                            model: Location,
+                            where: {
+                                slug: heroboard_id
+                            },
+                            attributes: ["name"]
+                        }
+                    ],
                     ...options
                 });
             }
