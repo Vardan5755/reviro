@@ -206,6 +206,13 @@ export class InitAuthManager extends ServiceManager
                 email: "test@reviro.co"
             }, { transaction });
 
+            const testSuperAdmin3: User = await User.create({
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                first_name: "Levon",
+                last_name: "Safaryan",
+                email: "levon.safaryan@reviro.co"
+            }, { transaction });
+
             const customer: Customer = await Customer.findOne({
                 where: { email: "ernest.chakhoyan@reviro.co" }
             });
@@ -223,6 +230,7 @@ export class InitAuthManager extends ServiceManager
             await superAdmin.$set("roles", [role], { transaction });
             await testSuperAdmin.$set("roles", [role], { transaction });
             await testSuperAdmin2.$set("roles", [role], { transaction });
+            await testSuperAdmin3.$set("roles", [role], { transaction });
             await customer.$set("roles", [roleCustomer], { transaction });
         }
         catch (error)

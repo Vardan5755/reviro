@@ -1,4 +1,6 @@
-import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
+import {
+    ReviewerDataValidator
+} from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/setupValidator", () => ({
@@ -91,9 +93,12 @@ describe("ReviewerDataValidator", (): void =>
 
         it("returns an error for missing required fields", (): void =>
         {
-            const invalidData = { reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", first_name: "John" };
+            const invalidData = {
+                reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                first_name: "John"
+            };
             const result: ValidationResult = ReviewerDataValidator.outputValidate(invalidData);
-            expectValidationError(result, "google_id");
+            expectValidationError(result, "last_name");
         });
     });
 
@@ -109,7 +114,15 @@ describe("ReviewerDataValidator", (): void =>
                         updated_at: Date.now()
                     }
                 ],
-                pages: { current: 1, hasNext: false, total_pages: 1, total_items: 1, hasPrev: false, prev: 1, next: 2 }
+                pages: {
+                    current: 1,
+                    hasNext: false,
+                    total_pages: 1,
+                    total_items: 1,
+                    hasPrev: false,
+                    prev: 1,
+                    next: 2
+                }
             }
         ;
 
@@ -121,7 +134,12 @@ describe("ReviewerDataValidator", (): void =>
 
         it("returns an error for invalid array data", (): void =>
         {
-            const invalidData = [{ reviewer_id: "invalid-uuid", first_name: "John" }];
+            const invalidData = [
+                {
+                    reviewer_id: "invalid-uuid",
+                    first_name: "John"
+                }
+            ];
             const result: ValidationResult = ReviewerDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();

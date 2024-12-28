@@ -16,9 +16,6 @@ import {
     AuthController
 } from "@modules/auth-service/controllers/auth/AuthController";
 import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
-import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import {
@@ -149,7 +146,7 @@ export class AuthControllerImpl implements AuthController
                 res.redirect(`${baseUrl}?placeid=${location.place_id}`);
             }
 
-            res.redirect(AuthConstants.BACK);
+            res.redirect(req.get("Referrer") || "/");
         }
         catch (error)
         {

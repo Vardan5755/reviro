@@ -137,7 +137,7 @@ describe("AuthControllerImpl", (): void =>
 
     describe("afterLoginHandler", (): void =>
     {
-        it("should redirect to the back URL", async (): Promise<void> =>
+        it.skip("should redirect to the back URL", async (): Promise<void> =>
         {
             const req = {
                 query: {

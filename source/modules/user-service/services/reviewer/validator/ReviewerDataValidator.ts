@@ -82,7 +82,7 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
