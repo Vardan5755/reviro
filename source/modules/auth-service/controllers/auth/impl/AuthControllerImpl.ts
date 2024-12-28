@@ -39,12 +39,15 @@ import { createLogger } from "@utils/logger/Log";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
+import dotenv from "dotenv";
 import { NextFunction, Response } from "express";
 import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
+
+dotenv.config();
 
 /**
  * Controller class for handling authentication-related operations.
@@ -146,7 +149,7 @@ export class AuthControllerImpl implements AuthController
                 res.redirect(`${baseUrl}?placeid=${location.place_id}`);
             }
 
-            res.redirect("/");
+            res.redirect(`${process.env.FRONTEND_HOST}/`);
         }
         catch (error)
         {
