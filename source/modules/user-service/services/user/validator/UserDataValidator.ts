@@ -135,6 +135,7 @@ export class UserDataValidator
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
+
     /**
      * Schema for validating the output of a user attributes.
      */

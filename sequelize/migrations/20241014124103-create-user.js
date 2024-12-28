@@ -10,6 +10,10 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
+            google_id: {
+                type: Sequelize.STRING,
+                unique: true
+            },
             first_name: {
                 type: Sequelize.STRING,
                 allowNull: false

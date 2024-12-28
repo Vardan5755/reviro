@@ -34,7 +34,7 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     declare customer_id: string;
 
     @Index("customer_google_id_index")
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, unique: true, allowNull: true })
     declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

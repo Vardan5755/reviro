@@ -34,7 +34,7 @@ export default class Reviewer extends Model<IReviewer, ReviewerCreationAttribute
     declare reviewer_id: string;
 
     @Index("reviewer_google_id_index")
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: true })
     declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

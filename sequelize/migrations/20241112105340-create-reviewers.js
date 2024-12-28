@@ -13,7 +13,6 @@ module.exports = {
             },
             google_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
                 unique: true
             },
             location_id: {

@@ -6,6 +6,7 @@ import {
     Column,
     DataType,
     Default,
+    Index,
     Model,
     PrimaryKey,
     Table
@@ -32,6 +33,10 @@ export default class User extends Model<IUser, UserCreationAttributes>
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare password: string;
+
+    @Index("user_google_id_index")
+    @Column({ type: DataType.STRING, unique: true, allowNull: true })
+    declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare first_name: string;

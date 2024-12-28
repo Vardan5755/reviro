@@ -12,7 +12,8 @@ module.exports = {
                 primaryKey: true
             },
             google_id: {
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
+                unique: true
             },
             first_name: {
                 type: Sequelize.STRING,
