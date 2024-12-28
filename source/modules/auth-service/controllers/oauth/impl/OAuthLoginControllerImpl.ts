@@ -104,22 +104,30 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
      */
     public oauthLoginCallbackHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(info);
-
-        if (validation.error)
+        try
         {
-            return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+            const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
+            const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(info);
+
+            if (validation.error)
+            {
+                return this.handleFailResponse(res, new ValidationError(ValidationError.INPUT, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+            }
+
+            const { login_type, heroboard_id } = validation.value;
+            const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(login_type).getStrategyName();
+
+            passport.authenticate(strategyName, {
+                scope: [AuthScopes.GOOGLE],
+                session: false,
+                failureRedirect: `${process.env.FRONTEND_HOST}/login`,
+                state: JSON.stringify({ login_type, heroboard_id })
+            })(req, res, next);
         }
-
-        const { login_type, heroboard_id } = validation.value;
-        const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.OAUTH).get(login_type).getStrategyName();
-
-        passport.authenticate(strategyName, {
-            session: false,
-            failureRedirect: `${process.env.FRONTEND_HOST}/login`,
-            state: JSON.stringify({ login_type, heroboard_id })
-        })(req, res, next);
+        catch (error)
+        {
+            next(error);
+        }
     };
 
     /**
@@ -143,7 +151,14 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });
 
-            res.redirect(`${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${info.login_type}&heroboard_id=${info.heroboard_id}`);
+            let url: string = `${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${info.login_type}`;
+
+            if (info.heroboard_id)
+            {
+                url = `${url}&heroboard_id=${info.heroboard_id}`;
+            }
+
+            res.redirect(url);
         }
         catch (error)
         {

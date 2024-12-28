@@ -146,7 +146,7 @@ export class AuthControllerImpl implements AuthController
                 res.redirect(`${baseUrl}?placeid=${location.place_id}`);
             }
 
-            res.redirect(req.get("Referrer") || "/");
+            res.redirect("/");
         }
         catch (error)
         {

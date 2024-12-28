@@ -6,9 +6,6 @@ import {
 import {
     AuthControllerImpl
 } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -137,7 +134,7 @@ describe("AuthControllerImpl", (): void =>
 
     describe("afterLoginHandler", (): void =>
     {
-        it.skip("should redirect to the back URL", async (): Promise<void> =>
+        it("should redirect to the back URL", async (): Promise<void> =>
         {
             const req = {
                 query: {
@@ -147,7 +144,7 @@ describe("AuthControllerImpl", (): void =>
             } as unknown as CustomRequest;
 
             await authController.afterLoginHandler(req, mockRes as Response);
-            expect(mockRes.redirect).toHaveBeenCalledWith(AuthConstants.BACK);
+            expect(mockRes.redirect).toHaveBeenCalledWith("/");
         });
 
         it("should handle error if redirection fails", async (): Promise<void> =>
