@@ -94,6 +94,27 @@ module.exports = {
                 lead_id: "lead_id_4",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                customer_id: uuidv4(),
+                first_name: "Test",
+                last_name: "Customer",
+                image: "bbb",
+                phone_number: "1234567834",
+                onboarding_status: "PAYMENT_METHOD_ATTACHED",
+                email: "test_customer@reviro.co",
+                password: await bcrypt.hash("12345678", 10),
+                must_change_password: false,
+                is_active: true,
+                profile_picture: null,
+                gender: "Mr",
+                landline_number: "123457",
+                source_of_client: "source_of_client_4",
+                responsible_sales_agent: "responsible_sales_agent_4",
+                business_goals: ["business_goals_4"],
+                lead_id: "lead_id_4",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((customer) => !existingCustomerEmails.includes(customer.email));
 
