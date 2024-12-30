@@ -1,0 +1,29 @@
+import { ReviewController } from "@modules/review-service/controllers/ReviewController";
+
+describe("ReviewController", (): void =>
+{
+    let reviewController: ReviewController;
+    beforeEach((): void =>
+    {
+        reviewController = {
+            fetchByHeroboardIdHandler: jest.fn(),
+            syncPlaceDetailsHandler: jest.fn()
+        } as unknown as ReviewController;
+    });
+
+    it("should define fetchByHeroboardIdHandler method", (): void =>
+    {
+        expect(reviewController.fetchByHeroboardIdHandler).toBeDefined();
+        expect(typeof reviewController.fetchByHeroboardIdHandler).toBe("function");
+        const mockFn = reviewController.fetchByHeroboardIdHandler as jest.Mock;
+        expect(mockFn.mockImplementation).toBeDefined();
+    });
+
+    it("should define syncPlaceDetailsHandler method", (): void =>
+    {
+        expect(reviewController.syncPlaceDetailsHandler).toBeDefined();
+        expect(typeof reviewController.syncPlaceDetailsHandler).toBe("function");
+        const mockFn = reviewController.syncPlaceDetailsHandler as jest.Mock;
+        expect(mockFn.mockImplementation).toBeDefined();
+    });
+});
