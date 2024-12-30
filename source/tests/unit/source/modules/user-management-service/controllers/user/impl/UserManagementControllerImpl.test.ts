@@ -1,11 +1,7 @@
 import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserControllerImpl
-} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
+import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -17,40 +13,30 @@ jest.mock("bcrypt", () => ({
 
 jest.mock("@config/db/models/User", () =>
 {
+    const user = {
+        user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        last_name: "Doe",
+        password: "12334",
+        email: "john.doe@example.com",
+        google_id: "123",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                password: "12334",
-                email: "john.doe@example.com",
-                google_id: "123",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...user
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                password: "12334",
-                email: "john.doe@example.com",
-                google_id: "123",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...user
             }),
             update: jest.fn().mockResolvedValue({
-                user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                password: "12334",
-                email: "john.doe@example.com",
-                google_id: "123",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...user
             }),
             destroy: jest.fn().mockReturnValue({
                 id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -62,14 +48,7 @@ jest.mock("@config/db/models/User", () =>
             rows: [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        last_name: "Doe",
-                        password: "12334",
-                        email: "john.doe@example.com",
-                        google_id: "123",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...user
                     })
                 }
             ],

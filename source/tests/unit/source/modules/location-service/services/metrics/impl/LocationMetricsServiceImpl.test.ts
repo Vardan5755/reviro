@@ -8,33 +8,30 @@ import { ILocationMetrics } from "@modules/company-service/services/io/IMetrics"
 
 jest.mock("@config/db/models/LocationMetrics", () =>
 {
+    const locationMetrics = {
+        location_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        total_reviews: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        total_good: "https://businesssolutions.com",
+        total_bad: "Business",
+        total_subscription_amount: "size2",
+        total_trees: "bbb",
+        rating: "Example Location",
+        chart_data: "123 Main St, City, Country",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                location_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_reviews: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: "https://businesssolutions.com",
-                total_bad: "Business",
-                total_subscription_amount: "size2",
-                total_trees: "bbb",
-                rating: "Example Location",
-                chart_data: "123 Main St, City, Country",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...locationMetrics
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: 1,
-                total_bad: 0,
-                total_reviews: 10,
-                total_subscription_amount: 100,
-                total_trees: 5,
-                rating: 4.5,
-                chart_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
+                ...locationMetrics
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -46,14 +43,7 @@ jest.mock("@config/db/models/LocationMetrics", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        total_reviews: 2,
-                        total_good: 1,
-                        total_bad: 1,
-                        total_subscription_amount: 100,
-                        rating: 3,
-                        created_at: 1733555396353,
-                        updated_at: 1733555396353
+                        ...locationMetrics
                     })
                 }
             ]
@@ -171,14 +161,7 @@ describe("LocationMetricsServiceImpl", (): void =>
 
             const mockLocationMetrics = {
                 toJSON: jest.fn().mockReturnValue({
-                    location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    total_good: 1,
-                    total_bad: 0,
-                    total_reviews: 10,
-                    total_subscription_amount: 100,
-                    total_trees: 5,
-                    rating: 4.5,
-                    chart_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
+                    ...createdLocationMetrics
                 })
             };
 

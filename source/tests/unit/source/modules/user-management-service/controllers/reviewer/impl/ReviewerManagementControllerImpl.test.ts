@@ -1,15 +1,9 @@
 import Reviewer from "@config/db/models/Reviewer";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    ReviewerControllerImpl
-} from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
-import {
-    ReviewerController
-} from "@modules/user-service/controllers/reviewer/ReviewerController";
+import { ReviewerControllerImpl } from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
+import { ReviewerController } from "@modules/user-service/controllers/reviewer/ReviewerController";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import {
-    ReviewerService
-} from "@modules/user-service/services/reviewer/ReviewerService";
+import { ReviewerService } from "@modules/user-service/services/reviewer/ReviewerService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { NextFunction, Request, Response } from "express";
 
@@ -17,19 +11,23 @@ jest.mock("@modules/user-service/services/reviewer/ReviewerService");
 
 jest.mock("@config/db/models/Reviewer", () =>
 {
+    const reviewer = {
+        reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        google_id: "123",
+        profile_picture: "Asdasdasda",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                google_id: "123",
-                profile_picture: "Asdasdasda",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...reviewer
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -41,41 +39,17 @@ jest.mock("@config/db/models/Reviewer", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        reviewer_id: "381efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        last_name: "Doe",
-                        email: "john.doe@example.com",
-                        google_id: "123",
-                        profile_picture: "Asdasdasda",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...reviewer
                     })
                 }
             ]
         ]),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                google_id: "123",
-                profile_picture: "Asdasdasda",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...reviewer
             }),
             update: jest.fn().mockResolvedValue({
-                reviewer_id: "381efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                google_id: "123",
-                profile_picture: "Asdasdasda",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...reviewer
             }),
             destroy: jest.fn().mockResolvedValue({
                 id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -87,15 +61,7 @@ jest.mock("@config/db/models/Reviewer", () =>
             rows: [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        last_name: "Doe",
-                        email: "john.doe@example.com",
-                        google_id: "123",
-                        profile_picture: "Asdasdasda",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...reviewer
                     })
                 }
             ],

@@ -5,9 +5,9 @@ import { Client } from "@googlemaps/google-maps-services-js";
 jest.mock("@googlemaps/google-maps-services-js", () =>
 {
     return {
-        Client: jest.fn().mockImplementation(() =>
+        Client: jest.fn().mockImplementation((): any =>
         {
-            const mockClientInstance = Object.create(Client.prototype);
+            const mockClientInstance: any = Object.create(Client.prototype);
 
             mockClientInstance.placesNearby = jest.fn().mockResolvedValue({});
 

@@ -1,13 +1,8 @@
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
-import {
-    ConsumerRegistry
-} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
+import { ConsumerRegistry } from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
 import { createLogger } from "@utils/logger/Log";
-import AmqpConnectionBuilder, {
-    AmqpConnectionManager,
-    ChannelWrapper
-} from "amqp-connection-manager";
+import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
 import dotenv from "dotenv";
 
 jest.mock("@modules/notification-service/messaging/rabbit/ConsumerRegistry");
@@ -166,7 +161,7 @@ describe("RabbitManager", (): void =>
 
             expect(mockCreateChannel).toHaveBeenCalledTimes(1);
 
-            const mockChannel = mockCreateChannel.mock.results[0].value;
+            const mockChannel: any = mockCreateChannel.mock.results[0].value;
             expect(mockChannel.assertExchange).toHaveBeenCalledTimes(0);
         });
     });

@@ -1,13 +1,7 @@
-import {
-    CustomerOauthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
-import {
-    UserOauthStrategy
-} from "@config/auth/oauth/strategies/UserOauthStrategy";
+import { CustomerOauthStrategy } from "@config/auth/oauth/strategies/CustomerOauthStrategy";
+import { UserOauthStrategy } from "@config/auth/oauth/strategies/UserOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
@@ -88,6 +82,17 @@ describe("UserOauthStrategy", (): void =>
 {
     let mockService: jest.Mocked<UserServiceImpl>;
     let mockLogger: jest.Mocked<any>;
+    const user = {
+        user_id: "customer-id",
+        google_id: "google-id",
+        first_name: "John",
+        last_name: "Doe",
+        landline_number: "1234567890",
+        phone_number: "1234567890",
+        email: "test@example.com",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
 
     beforeEach((): void =>
     {
@@ -142,28 +147,10 @@ describe("UserOauthStrategy", (): void =>
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
-        mockService.fetchByEmail.mockResolvedValueOnce({
-            user_id: "customer-id",
-            google_id: "google-id",
-            first_name: "John",
-            last_name: "Doe",
-            landline_number: "1234567890",
-            phone_number: "1234567890",
-            email: "test@example.com",
-            created_at: Date.now(),
-            updated_at: Date.now()
-        });
+        mockService.fetchByEmail.mockResolvedValueOnce({ ...user });
 
         mockService.update.mockResolvedValueOnce({
-            user_id: "customer-id",
-            google_id: "google-id",
-            first_name: "John",
-            last_name: "Doe",
-            landline_number: "1234567890",
-            phone_number: "1234567890",
-            email: "test@example.com",
-            created_at: Date.now(),
-            updated_at: Date.now()
+            ...user
         });
 
         const strategyInstance = setupStrategyInstance(mockService, "google-id", {

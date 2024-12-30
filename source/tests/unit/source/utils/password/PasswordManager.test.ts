@@ -3,7 +3,7 @@ import { PasswordUtils } from "@utils/password/PasswordUtils";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 
-jest.mock("bcrypt", () => ({
+jest.mock("bcrypt", (): any => ({
     ...jest.requireActual("bcrypt"),
     hash: jest.fn()
 }));

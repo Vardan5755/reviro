@@ -97,7 +97,7 @@ describe("PostgresManager", (): void =>
         {
             expect((): PostgresManager => new PostgresManager((): void =>
             {
-            })).toThrowError("Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
+            })).toThrow("Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
         });
     });
 
@@ -124,7 +124,7 @@ describe("PostgresManager", (): void =>
 
             const errorSpy = jest.spyOn(loggerMock, "error");
 
-            await expect(postgresManager.connect()).rejects.toThrowError(ServerError);
+            await expect(postgresManager.connect()).rejects.toThrow(ServerError);
 
             expect(errorSpy).toHaveBeenCalledWith("Unable to connect to the database:", "Connection failed");
         });
@@ -152,8 +152,8 @@ describe("PostgresManager", (): void =>
 
         it("should throw an error if Sequelize instance is not initialized", (): void =>
         {
-            const noSequelizeManager = Object.create(PostgresManager.prototype);
-            expect(() => noSequelizeManager.sequelize).toThrowError(ServerError);
+            const noSequelizeManager: any = Object.create(PostgresManager.prototype);
+            expect((): any => noSequelizeManager.sequelize).toThrow(ServerError);
         });
     });
 });

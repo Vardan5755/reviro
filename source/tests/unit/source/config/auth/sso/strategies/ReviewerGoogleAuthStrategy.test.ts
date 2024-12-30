@@ -1,13 +1,7 @@
-import {
-    CustomerOauthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
-import {
-    ReviewerOauthStrategy
-} from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
+import { CustomerOauthStrategy } from "@config/auth/oauth/strategies/CustomerOauthStrategy";
+import { ReviewerOauthStrategy } from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    ReviewerServiceImpl
-} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
@@ -62,6 +56,17 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
 describe("ReviewerOauthAuthStrategy", (): void =>
 {
     let mockService: jest.Mocked<ReviewerServiceImpl>;
+    const reviewer = {
+        google_id: "google-id",
+        first_name: "John",
+        last_name: "Doe",
+        email: "test@example.com",
+        reviewer_id: "asdsad-asdasa123",
+        location_id: "asdsa-asdasd-12312",
+        profile_picture: "",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
 
     beforeEach((): void =>
     {
@@ -81,7 +86,7 @@ describe("ReviewerOauthAuthStrategy", (): void =>
 
     test("should throw error if instantiated directly", (): void =>
     {
-        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrowError(
+        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrow(
             new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.")
         );
     });
@@ -114,28 +119,10 @@ describe("ReviewerOauthAuthStrategy", (): void =>
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
-        mockService.fetchByEmail.mockResolvedValueOnce({
-            google_id: "google-id",
-            first_name: "John",
-            last_name: "Doe",
-            email: "test@example.com",
-            reviewer_id: "asdsad-asdasa123",
-            location_id: "asdsa-asdasd-12312",
-            profile_picture: "",
-            created_at: Date.now(),
-            updated_at: Date.now()
-        });
+        mockService.fetchByEmail.mockResolvedValueOnce({ ...reviewer });
 
         mockService.update.mockResolvedValueOnce({
-            google_id: "google-id",
-            first_name: "John",
-            last_name: "Doe",
-            email: "test@example.com",
-            reviewer_id: "asdsad-asdasa123",
-            location_id: "asdsa-asdasd-12312",
-            profile_picture: "",
-            created_at: Date.now(),
-            updated_at: Date.now()
+            ...reviewer
         });
 
         const strategyInstance: GoogleStrategy = ReviewerOauthStrategy.getInstance().getStrategy();

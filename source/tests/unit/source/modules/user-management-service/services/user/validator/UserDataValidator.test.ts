@@ -119,7 +119,7 @@ describe("UserDataValidator", (): void =>
 
         it("returns an error for invalid array data", (): void =>
         {
-            const invalidData = [{ user_id: "invalid-uuid", first_name: "John" }];
+            const invalidData: Record<string, string>[] = [{ user_id: "invalid-uuid", first_name: "John" }];
             const result: ValidationResult = UserDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();

@@ -12,55 +12,32 @@ jest.mock("@utils/pagination/app/PaginationUtils");
 
 jest.mock("@config/db/models/Company", () =>
 {
+    const company = {
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        website: "https://businesssolutions.com",
+        nature_of_business: "Business",
+        size: "size2",
+        image: "bbb",
+        name: "Example Company",
+        address: "123 Main St, City, Country",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
     return {
         create: jest.fn().mockResolvedValue({
-            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            website: "https://businesssolutions.com",
-            nature_of_business: "Business",
-            size: "size2",
-            image: "bbb",
-            name: "Example Company",
-            address: "123 Main St, City, Country",
-            created_at: 1733555396353,
-            updated_at: 1733555396353,
+            ...company,
             dataValues: {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                website: "https://businesssolutions.com",
-                nature_of_business: "Business",
-                size: "size2",
-                image: "bbb",
-                name: "Example Company",
-                address: "123 Main St, City, Country",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...company
             },
             toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                website: "https://businesssolutions.com",
-                nature_of_business: "Business",
-                size: "size2",
-                image: "bbb",
-                name: "Example Company",
-                address: "123 Main St, City, Country",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...company
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                company_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                payment_method_id: "paymentMethod123",
-                stripe_id: "stripe123",
-                image: "image_url",
-                name: "Test Company",
-                website: "https://testcompany.com",
-                size: "medium",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...company
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -72,16 +49,7 @@ jest.mock("@config/db/models/Company", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        company_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        payment_method_id: "paymentMethod123",
-                        stripe_id: "stripe123",
-                        image: "image_url",
-                        name: "Test Company",
-                        website: "https://testcompany.com",
-                        size: "medium",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...company
                     })
                 }
             ]
@@ -292,7 +260,7 @@ describe("CompanyServiceImpl", (): void =>
         {
             const params = { page: 1, size: 10 };
             const options = {};
-            const mockUser = {
+            const mockCompany = {
                 rows: [
                     {
                         id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -312,7 +280,7 @@ describe("CompanyServiceImpl", (): void =>
 
             const validateOutputMock = jest.spyOn(companyService, "validateOutput").mockReturnValue(createdCompany);
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockUser);
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockCompany);
 
             await companyService.fetchAll(params, options);
 
