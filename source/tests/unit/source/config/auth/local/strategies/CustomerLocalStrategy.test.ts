@@ -1,10 +1,6 @@
-import {
-    CustomerLocalStrategy
-} from "@config/auth/local/strategies/CustomerLocalStrategy";
+import { CustomerLocalStrategy } from "@config/auth/local/strategies/CustomerLocalStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import bcrypt from "bcrypt";
 import { Profile } from "passport-google-oauth20";
 import { Strategy as LocalStrategy } from "passport-local";
@@ -21,9 +17,9 @@ jest.mock("bcrypt", () => ({
 }));
 
 jest.mock("passport-google-oauth20", () => ({
-    Strategy: jest.fn().mockImplementation((options, verify) => ({
+    Strategy: jest.fn().mockImplementation((options: any, verify: any) => ({
         name: "google",
-        authenticate: jest.fn().mockImplementation((req, options): void =>
+        authenticate: jest.fn().mockImplementation((req: any, options: any): void =>
         {
             const mockProfile: Profile = {
                 id: "test-id",
@@ -66,7 +62,7 @@ jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", ()
 }));
 
 jest.mock("passport-local", () => ({
-    Strategy: jest.fn().mockImplementation(function(): void
+    Strategy: jest.fn().mockImplementation(function (): void
     {
         this.name = "local";
         this.authenticate = jest.fn();

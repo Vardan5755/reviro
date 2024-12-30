@@ -1,10 +1,6 @@
-import {
-    CustomerOauthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
+import { CustomerOauthStrategy } from "@config/auth/oauth/strategies/CustomerOauthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { Request } from "express";
 import { Strategy as GoogleStrategy } from "passport-google-oauth20";
@@ -39,6 +35,19 @@ jest.mock("../../../../../../../config/system-config/Config", () => ({
 describe("CustomerGoogleAuthStrategy", (): void =>
 {
     let mockService: jest.Mocked<CustomerServiceImpl>;
+    const customer = {
+        google_id: "google-id",
+        customer_id: "customer-id",
+        first_name: "John",
+        last_name: "Doe",
+        email: "test@example.com",
+        gender: "male",
+        landline_number: "1213",
+        source_of_client: "asda",
+        responsible_sales_agent: "asdasd",
+        business_goals: ["asdasd"],
+        lead_id: "asdasda-asdas"
+    };
 
     beforeEach((): void =>
     {
@@ -58,7 +67,7 @@ describe("CustomerGoogleAuthStrategy", (): void =>
 
     test("should throw error if instantiated directly", (): void =>
     {
-        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrowError(
+        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrow(
             new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.")
         );
     });
@@ -91,32 +100,10 @@ describe("CustomerGoogleAuthStrategy", (): void =>
         const mockDone = jest.fn();
 
         mockService.fetchByGoogleId.mockResolvedValueOnce(null);
-        mockService.fetchByEmail.mockResolvedValueOnce({
-            google_id: "google-id",
-            customer_id: "customer-id",
-            first_name: "John",
-            last_name: "Doe",
-            email: "test@example.com",
-            gender: "male",
-            landline_number: "1213",
-            source_of_client: "asda",
-            responsible_sales_agent: "asdasd",
-            business_goals: ["asdasd"],
-            lead_id: "asdasda-asdas"
-        });
+        mockService.fetchByEmail.mockResolvedValueOnce({ ...customer });
 
         mockService.update.mockResolvedValueOnce({
-            customer_id: "customer-id",
-            google_id: "google-id",
-            first_name: "John",
-            last_name: "Doe",
-            email: "test@example.com",
-            gender: "male",
-            landline_number: "1213",
-            source_of_client: "asda",
-            responsible_sales_agent: "asdasd",
-            business_goals: ["asdasd"],
-            lead_id: "asdasda-asdas"
+            ...customer
         });
 
         const strategyInstance: GoogleStrategy = CustomerOauthStrategy.getInstance().getStrategy();

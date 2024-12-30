@@ -2,12 +2,8 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    LocationService
-} from "@modules/location-service/services/location/LocationService";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -16,47 +12,30 @@ jest.mock("@utils/pagination/app/PaginationUtils");
 
 jest.mock("@config/db/models/Location", () =>
 {
+    const location = {
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        slug: "slug123",
+        is_heroboard_active: true,
+        image: "image_url",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     return {
         create: jest.fn().mockResolvedValue({
-            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            slug: "slug123",
-            is_heroboard_active: true,
-            image: "image_url",
-            created_at: Date.now(),
-            updated_at: Date.now(),
+            ...location,
             dataValues: {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...location
             },
             toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...location
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...location
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -68,47 +47,19 @@ jest.mock("@config/db/models/Location", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        slug: "slug123",
-                        is_heroboard_active: true,
-                        image: "image_url",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...location
                     })
                 }
             ]
         ]),
         bulkCreate: jest.fn().mockResolvedValue([
             {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now(),
+                ...location,
                 dataValues: {
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    slug: "slug123",
-                    is_heroboard_active: true,
-                    image: "image_url",
-                    created_at: Date.now(),
-                    updated_at: Date.now()
+                    ...location
                 },
                 toJSON: jest.fn().mockReturnValue({
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    slug: "slug123",
-                    is_heroboard_active: true,
-                    image: "image_url",
-                    created_at: Date.now(),
-                    updated_at: Date.now()
+                    ...location
                 })
             }
         ])
@@ -327,7 +278,7 @@ describe("LocationServiceImpl", (): void =>
         {
             const params = { page: 1, size: 10 };
             const options = {};
-            const mockUser = {
+            const mockLocation = {
                 rows: [
                     {
                         id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -347,7 +298,7 @@ describe("LocationServiceImpl", (): void =>
 
             const validateOutputMock = jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockUser);
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockLocation);
 
             await locationService.fetchAll(params, options);
 

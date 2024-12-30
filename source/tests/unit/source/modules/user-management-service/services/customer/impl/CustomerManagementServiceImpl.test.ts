@@ -35,23 +35,27 @@ jest.mock("@utils/pagination/app/PaginationUtils", () => ({
 
 jest.mock("@config/db/models/Customer", () =>
 {
+    const customer = {
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        phone_number: "+37499999999",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        gender: "Male",
+        landline_number: "1234567890",
+        source_of_client: "Referral",
+        responsible_sales_agent: "Agent Smith",
+        business_goals: ["Increase Revenue"],
+        lead_id: "lead_456",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                phone_number: "+37499999999",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                gender: "Male",
-                landline_number: "1234567890",
-                source_of_client: "Referral",
-                responsible_sales_agent: "Agent Smith",
-                business_goals: ["Increase Revenue"],
-                lead_id: "lead_456",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...customer
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -63,38 +67,14 @@ jest.mock("@config/db/models/Customer", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        phone_number: "+37499999999",
-                        last_name: "Doe",
-                        email: "john.doe@example.com",
-                        gender: "Male",
-                        landline_number: "1234567890",
-                        source_of_client: "Referral",
-                        responsible_sales_agent: "Agent Smith",
-                        business_goals: ["Increase Revenue"],
-                        lead_id: "lead_456",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...customer
                     })
                 }
             ]
         ]),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                phone_number: "+37499999999",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                gender: "Male",
-                landline_number: "1234567890",
-                source_of_client: "Referral",
-                responsible_sales_agent: "Agent Smith",
-                business_goals: ["Increase Revenue"],
-                lead_id: "lead_456",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...customer
             })
         }),
         count: jest.fn(),
@@ -102,19 +82,7 @@ jest.mock("@config/db/models/Customer", () =>
             rows: [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        customer_id: "381efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        last_name: "Doe",
-                        phone_number: "+37499999999",
-                        email: "john.doe@example.com",
-                        gender: "Male",
-                        landline_number: "1234567890",
-                        source_of_client: "Referral",
-                        responsible_sales_agent: "Agent Smith",
-                        business_goals: ["Increase Revenue"],
-                        lead_id: "lead_456",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...customer
                     })
                 }
             ],
@@ -515,20 +483,24 @@ describe("CustomerServiceImpl", (): void =>
 
     describe("onboard", (): void =>
     {
+        const customer = {
+            customer_id: "some-id",
+            email: "customer@example.com",
+            first_name: "John",
+            last_name: "Doe",
+            gender: "Male",
+            landline_number: "123-456-7890",
+            source_of_client: "Referral",
+            responsible_sales_agent: "Agent Name",
+            business_goals: ["Increase sales"],
+            lead_id: "lead-id"
+        };
+
         it("should throw ServerError if validation fails", async (): Promise<void> =>
         {
             const body = {
                 customer: {
-                    customer_id: "some-id",
-                    email: "customer@example.com",
-                    first_name: "John",
-                    last_name: "Doe",
-                    gender: "Male",
-                    landline_number: "123-456-7890",
-                    source_of_client: "Referral",
-                    responsible_sales_agent: "Agent Name",
-                    business_goals: ["Increase sales"],
-                    lead_id: "lead-id"
+                    ...customer
                 },
                 companies: []
             };
@@ -544,16 +516,7 @@ describe("CustomerServiceImpl", (): void =>
         {
             const body = {
                 customer: {
-                    customer_id: "some-id",
-                    email: "customer@example.com",
-                    first_name: "John",
-                    last_name: "Doe",
-                    gender: "Male",
-                    landline_number: "123-456-7890",
-                    source_of_client: "Referral",
-                    responsible_sales_agent: "Agent Name",
-                    business_goals: ["Increase sales"],
-                    lead_id: "lead-id"
+                    ...customer
                 },
                 companies: []
             };
@@ -568,16 +531,7 @@ describe("CustomerServiceImpl", (): void =>
         {
             const body = {
                 customer: {
-                    customer_id: "some-id",
-                    email: "customer@example.com",
-                    first_name: "John",
-                    last_name: "Doe",
-                    gender: "Male",
-                    landline_number: "123-456-7890",
-                    source_of_client: "Referral",
-                    responsible_sales_agent: "Agent Name",
-                    business_goals: ["Increase sales"],
-                    lead_id: "lead-id"
+                    ...customer
                 },
                 companies: []
             };

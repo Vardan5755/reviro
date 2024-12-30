@@ -11,33 +11,30 @@ import CustomerMetrics from "@config/db/models/CustomerMetrics";
 
 jest.mock("@config/db/models/CompanyMetrics", () =>
 {
+    const companyMetrics = {
+        company_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        total_reviews: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        total_good: "https://businesssolutions.com",
+        total_bad: "Business",
+        total_subscription_amount: "size2",
+        total_trees: "bbb",
+        rating: "Example Company",
+        chart_data: "123 Main St, City, Country",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                company_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_reviews: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: "https://businesssolutions.com",
-                total_bad: "Business",
-                total_subscription_amount: "size2",
-                total_trees: "bbb",
-                rating: "Example Company",
-                chart_data: "123 Main St, City, Country",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...companyMetrics
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: 1,
-                total_bad: 0,
-                total_reviews: 10,
-                total_subscription_amount: 100,
-                total_trees: 5,
-                rating: 4.5,
-                chart_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
+                ...companyMetrics
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -49,14 +46,7 @@ jest.mock("@config/db/models/CompanyMetrics", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        total_reviews: 2,
-                        total_good: 1,
-                        total_bad: 1,
-                        total_subscription_amount: 100,
-                        rating: 3,
-                        created_at: 1733555396353,
-                        updated_at: 1733555396353
+                        ...companyMetrics
                     })
                 }
             ]
@@ -66,7 +56,7 @@ jest.mock("@config/db/models/CompanyMetrics", () =>
 
 jest.mock("@config/db/models/CustomerMetrics");
 
-const createdCompanyMetrics = {
+const companyMetrics = {
     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     total_reviews: 2,
     total_good: 1,
@@ -146,15 +136,15 @@ describe("CompanyMetricsServiceImpl", (): void =>
         it("should create a company metrics successfully", async (): Promise<void> =>
         {
             (CompanyMetrics.create as jest.Mock).mockResolvedValue({
-                toJSON: jest.fn().mockReturnValue(createdCompanyMetrics)
+                toJSON: jest.fn().mockReturnValue(companyMetrics)
             });
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdCompanyMetrics);
+            jest.spyOn(service, "validateOutput").mockReturnValue(companyMetrics);
 
-            const result: ICompanyMetrics = await service.create(createdCompanyMetrics);
+            const result: ICompanyMetrics = await service.create(companyMetrics);
 
             expect(CompanyMetrics.create).toHaveBeenCalled();
-            expect(result).toEqual(createdCompanyMetrics);
+            expect(result).toEqual(companyMetrics);
         });
     });
 
@@ -175,9 +165,9 @@ describe("CompanyMetricsServiceImpl", (): void =>
                 total_good: 1
             };
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdCompanyMetrics);
-            jest.spyOn(service, "update").mockResolvedValue(createdCompanyMetrics);
-            (CompanyMetrics.findByPk as jest.Mock).mockResolvedValue(createdCompanyMetrics);
+            jest.spyOn(service, "validateOutput").mockReturnValue(companyMetrics);
+            jest.spyOn(service, "update").mockResolvedValue(companyMetrics);
+            (CompanyMetrics.findByPk as jest.Mock).mockResolvedValue(companyMetrics);
 
             await service.update(body);
 
@@ -201,19 +191,12 @@ describe("CompanyMetricsServiceImpl", (): void =>
 
             const mockCompanyMetrics = {
                 toJSON: jest.fn().mockReturnValue({
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    total_good: 1,
-                    total_bad: 0,
-                    total_reviews: 10,
-                    total_subscription_amount: 100,
-                    total_trees: 5,
-                    rating: 4.5,
-                    chart_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
+                    ...companyMetrics
                 })
             };
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdCompanyMetrics);
-            jest.spyOn(service, "fetchById").mockResolvedValue(createdCompanyMetrics);
+            jest.spyOn(service, "validateOutput").mockReturnValue(companyMetrics);
+            jest.spyOn(service, "fetchById").mockResolvedValue(companyMetrics);
             CompanyMetrics.findOne = jest.fn().mockResolvedValue(mockCompanyMetrics);
 
             const result: ICustomerMetrics = await service.fetchById(body);
@@ -234,7 +217,7 @@ describe("CompanyMetricsServiceImpl", (): void =>
                     metric_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
                 })
             };
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdCompanyMetrics);
+            jest.spyOn(service, "validateOutput").mockReturnValue(companyMetrics);
             CompanyMetrics.findOne = jest.fn().mockResolvedValue(mockCompanyMetrics);
 
             await service.fetchWithFilters(params);

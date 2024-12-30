@@ -1,7 +1,5 @@
 import { IById } from "@common/io/ICustomService";
-import {
-    CompanyService
-} from "@modules/company-service/services/company/CompanyService";
+import { CompanyService } from "@modules/company-service/services/company/CompanyService";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
@@ -10,6 +8,20 @@ const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
 const mockFetchById = jest.fn();
 const mockFetchAll = jest.fn();
+
+const company: ICompany = {
+    id: "123",
+    company_id: "company123",
+    customer_id: "customer123",
+    payment_method_id: "paymentMethod123",
+    stripe_id: "stripe123",
+    image: "image_url",
+    name: "Test Company",
+    website: "https://testcompany.com",
+    size: "medium",
+    created_at: Date.now(),
+    updated_at: Date.now()
+};
 
 describe("CompanyService", (): void =>
 {
@@ -31,25 +43,12 @@ describe("CompanyService", (): void =>
         {
             const body: Partial<ICompany> = { name: "Test Company" };
             const options: FindOptions = {};
-            const createdCompany: ICompany = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                payment_method_id: "paymentMethod123",
-                stripe_id: "stripe123",
-                image: "image_url",
-                name: "Test Company",
-                website: "https://testcompany.com",
-                size: "medium",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockCreate.mockResolvedValue(createdCompany);
+            mockCreate.mockResolvedValue(company);
 
             const result: ICompany = await companyService.create(body, options);
 
-            expect(result).toEqual(createdCompany);
+            expect(result).toEqual(company);
             expect(mockCreate).toHaveBeenCalledWith(body, options);
             expect(mockCreate).toHaveBeenCalledTimes(1);
         });
@@ -61,25 +60,12 @@ describe("CompanyService", (): void =>
         {
             const body: Partial<ICompany> = { name: "Updated Company" };
             const options: FindOptions = { where: { id: "123" } };
-            const updatedCompany: ICompany = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                payment_method_id: "paymentMethod123",
-                stripe_id: "stripe123",
-                image: "image_url",
-                name: "Test Company",
-                website: "https://testcompany.com",
-                size: "medium",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockUpdate.mockResolvedValue(updatedCompany);
+            mockUpdate.mockResolvedValue(company);
 
             const result: ICompany = await companyService.update(body, options);
 
-            expect(result).toEqual(updatedCompany);
+            expect(result).toEqual(company);
             expect(mockUpdate).toHaveBeenCalledWith(body, options);
             expect(mockUpdate).toHaveBeenCalledTimes(1);
         });
@@ -91,19 +77,6 @@ describe("CompanyService", (): void =>
         {
             const params: Partial<IById> = { id: "123" };
             const options: FindOptions = {};
-            const company: ICompany = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                payment_method_id: "paymentMethod123",
-                stripe_id: "stripe123",
-                image: "image_url",
-                name: "Test Company",
-                website: "https://testcompany.com",
-                size: "medium",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
             mockFetchById.mockResolvedValue(company);
 
@@ -124,17 +97,7 @@ describe("CompanyService", (): void =>
             const paginatedResult: IPaginatedResult<ICompany> = {
                 data: [
                     {
-                        id: "123",
-                        company_id: "company123",
-                        customer_id: "customer123",
-                        payment_method_id: "paymentMethod123",
-                        stripe_id: "stripe123",
-                        image: "image_url",
-                        name: "Test Company",
-                        website: "https://testcompany.com",
-                        size: "medium",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...company
                     }
                 ],
                 pages: {

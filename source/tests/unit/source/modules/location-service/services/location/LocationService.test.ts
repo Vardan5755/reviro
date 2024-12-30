@@ -1,8 +1,6 @@
 import { IById } from "@common/io/ICustomService";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationService
-} from "@modules/location-service/services/location/LocationService";
+import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
@@ -10,6 +8,29 @@ const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
 const mockFetchById = jest.fn();
 const mockFetchAll = jest.fn();
+
+const body: Partial<ILocation> = {
+    company_id: "company123",
+    customer_id: "customer123",
+    place_id: "place123",
+    google_id: "google123",
+    slug: "slug123",
+    is_heroboard_active: true
+};
+
+const location: ILocation = {
+    id: "123",
+    company_id: "company123",
+    customer_id: "customer123",
+    name: "name123",
+    place_id: "place123",
+    google_id: "google123",
+    slug: "slug123",
+    is_heroboard_active: true,
+    image: "image_url",
+    created_at: Date.now(),
+    updated_at: Date.now()
+};
 
 describe("LocationService", (): void =>
 {
@@ -29,34 +50,13 @@ describe("LocationService", (): void =>
     {
         it("should create a location successfully", async (): Promise<void> =>
         {
-            const body: Partial<ILocation> = {
-                company_id: "company123",
-                customer_id: "customer123",
-                place_id: "place123",
-                google_id: "google123",
-                slug: "slug123",
-                is_heroboard_active: true
-            };
             const options: FindOptions = {};
-            const createdLocation: ILocation = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                name: "name123",
-                place_id: "place123",
-                google_id: "google123",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockCreate.mockResolvedValue(createdLocation);
+            mockCreate.mockResolvedValue(location);
 
             const result: ILocation[] = await locationService.create(body, options);
 
-            expect(result).toEqual(createdLocation);
+            expect(result).toEqual(location);
             expect(mockCreate).toHaveBeenCalledWith(body, options);
             expect(mockCreate).toHaveBeenCalledTimes(1);
         });
@@ -66,34 +66,13 @@ describe("LocationService", (): void =>
     {
         it("should update a location successfully", async (): Promise<void> =>
         {
-            const body: Partial<ILocation> = {
-                company_id: "company123",
-                customer_id: "customer123",
-                place_id: "place123",
-                google_id: "google123",
-                slug: "slug123",
-                is_heroboard_active: true
-            };
             const options: FindOptions = { where: { id: "123" } };
-            const updatedLocation: ILocation = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                name: "name123",
-                place_id: "place123",
-                google_id: "google123",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockUpdate.mockResolvedValue(updatedLocation);
+            mockUpdate.mockResolvedValue(location);
 
             const result: ILocation = await locationService.update(body, options);
 
-            expect(result).toEqual(updatedLocation);
+            expect(result).toEqual(location);
             expect(mockUpdate).toHaveBeenCalledWith(body, options);
             expect(mockUpdate).toHaveBeenCalledTimes(1);
         });
@@ -104,19 +83,6 @@ describe("LocationService", (): void =>
         it("should fetch a location by id", async (): Promise<void> =>
         {
             const params: Partial<IById> = { id: "123" };
-            const location: ILocation = {
-                id: "123",
-                company_id: "company123",
-                customer_id: "customer123",
-                name: "name123",
-                place_id: "place123",
-                google_id: "google123",
-                slug: "slug123",
-                is_heroboard_active: true,
-                image: "image_url",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
             mockFetchById.mockResolvedValue(location);
 
@@ -137,17 +103,7 @@ describe("LocationService", (): void =>
             const paginatedResult: IPaginatedResult<ILocation> = {
                 data: [
                     {
-                        id: "123",
-                        company_id: "company123",
-                        customer_id: "customer123",
-                        name: "name123",
-                        place_id: "place123",
-                        google_id: "google123",
-                        slug: "slug123",
-                        is_heroboard_active: true,
-                        image: "image_url",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...location
                     }
                 ],
                 pages: {

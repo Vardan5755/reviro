@@ -4,15 +4,9 @@ import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerController
-} from "@modules/user-service/controllers/customer/CustomerController";
-import {
-    CustomerControllerImpl
-} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
+import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
+import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -45,55 +39,35 @@ jest.mock("../../../../../../../../utils/file/FileUtils", () => ({
 
 jest.mock("@config/db/models/Customer", () =>
 {
+    const customer = {
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        phone_number: "+37499999999",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        gender: "Male",
+        landline_number: "1234567890",
+        source_of_client: "Referral",
+        responsible_sales_agent: "Agent Smith",
+        business_goals: ["Increase Revenue"],
+        lead_id: "lead_456",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     return {
         findOne: jest.fn(),
         create: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                phone_number: "+37499999999",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                gender: "Male",
-                landline_number: "1234567890",
-                source_of_client: "Referral",
-                responsible_sales_agent: "Agent Smith",
-                business_goals: ["Increase Revenue"],
-                lead_id: "lead_456",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...customer
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                phone_number: "+37499999999",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                gender: "Male",
-                landline_number: "1234567890",
-                source_of_client: "Referral",
-                responsible_sales_agent: "Agent Smith",
-                business_goals: ["Increase Revenue"],
-                lead_id: "lead_456",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...customer
             }),
             update: jest.fn().mockResolvedValue({
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                first_name: "John",
-                phone_number: "+37499999999",
-                last_name: "Doe",
-                email: "john.doe@example.com",
-                gender: "Male",
-                landline_number: "1234567890",
-                source_of_client: "Referral",
-                responsible_sales_agent: "Agent Smith",
-                business_goals: ["Increase Revenue"],
-                lead_id: "lead_456",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...customer
             }),
             destroy: jest.fn().mockResolvedValue({
                 id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -105,19 +79,7 @@ jest.mock("@config/db/models/Customer", () =>
             rows: [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        first_name: "John",
-                        last_name: "Doe",
-                        phone_number: "+37499999999",
-                        email: "john.doe@example.com",
-                        gender: "Male",
-                        landline_number: "1234567890",
-                        source_of_client: "Referral",
-                        responsible_sales_agent: "Agent Smith",
-                        business_goals: ["Increase Revenue"],
-                        lead_id: "lead_456",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...customer
                     })
                 }
             ],
@@ -128,44 +90,28 @@ jest.mock("@config/db/models/Customer", () =>
 
 jest.mock("@config/db/models/Company", () =>
 {
+    const company = {
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        website: "https://businesssolutions.com",
+        nature_of_business: "Business",
+        size: "size2",
+        image: "bbb",
+        name: "Example Company",
+        address: "123 Main St, City, Country",
+        created_at: 1733555396353,
+        updated_at: 1733555396353,
+        subscription: { periods: ["asdasdasd"] }
+    };
+
     return {
         create: jest.fn().mockResolvedValue({
-            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            website: "https://businesssolutions.com",
-            nature_of_business: "Business",
-            size: "size2",
-            image: "bbb",
-            name: "Example Company",
-            address: "123 Main St, City, Country",
-            created_at: 1733555396353,
-            updated_at: 1733555396353,
-            subscription: { periods: ["asdasdasd"] },
+            ...company,
             dataValues: {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                website: "https://businesssolutions.com",
-                nature_of_business: "Business",
-                size: "size2",
-                image: "bbb",
-                name: "Example Company",
-                address: "123 Main St, City, Country",
-                subscription: { periods: [] },
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...company
             },
             toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                website: "https://businesssolutions.com",
-                nature_of_business: "Business",
-                size: "size2",
-                image: "bbb",
-                name: "Example Company",
-                address: "123 Main St, City, Country",
-                subscription: { periods: [] },
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...company
             })
         })
     };
@@ -173,213 +119,30 @@ jest.mock("@config/db/models/Company", () =>
 
 jest.mock("@config/db/models/Location", () =>
 {
-    return {
-        create: jest.fn().mockResolvedValue({
+    const location = {
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        name: "Example Company",
+        place_id: "place_123",
+        slug: "456-business-ave-new-york",
+        shipping: {
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            place_id: "place_123",
-            slug: "456-business-ave-new-york",
-            shipping: {
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                street: "123 Main St",
-                city: "Yerevan",
-                country: "Armenia",
-                postcode: "0001",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
-            },
-            location_id: "location_123",
-            subscription: {
-                subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                status: "active",
-                duration: "6 months",
-                plan: "premium",
-                start_date: 1733490976943,
-                billing_start_date: 1736082976943,
-                licence_fee: "59.9",
-                currency: "eur",
-                end_date: "2025-01-01",
-                price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                licence_billing_cycle: "monthly",
-                created_at: 1733555396353,
-                updated_at: 1733555396353,
-                periods: ["asdasdasd"]
-            },
-            address: "456 Secondary St",
+            location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            street: "123 Main St",
             city: "Yerevan",
             country: "Armenia",
+            postcode: "0001",
             created_at: 1733555396353,
-            updated_at: 1733555396353,
-            dataValues: {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                place_id: "place_123",
-                slug: "456-business-ave-new-york",
-                shipping: {
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    street: "123 Main St",
-                    city: "Yerevan",
-                    country: "Armenia",
-                    postcode: "0001",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353
-                },
-                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                address: "456 Secondary St",
-                city: "Yerevan",
-                country: "Armenia",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
-            },
-            toJSON: jest.fn().mockReturnValue({
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                place_id: "place_123",
-                slug: "456-business-ave-new-york",
-                shipping: {
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    shipping_id: "421efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    street: "123 Main St",
-                    city: "Yerevan",
-                    country: "Armenia",
-                    postcode: "0001",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353
-                },
-                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                subscription: {
-                    subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    status: "active",
-                    duration: "6 months",
-                    plan: "premium",
-                    start_date: 1733490976943,
-                    billing_start_date: 1736082976943,
-                    licence_fee: "59.9",
-                    currency: "eur",
-                    end_date: "2025-01-01",
-                    price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                    licence_billing_cycle: "monthly",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353,
-                    periods: ["asdasdasd"]
-                },
-                address: "456 Secondary St",
-                city: "Yerevan",
-                country: "Armenia",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
-            })
-        }),
-        bulkCreate: jest.fn().mockResolvedValue([
-            {
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                place_id: "place_123",
-                slug: "456-business-ave-new-york",
-                name: "Example Company",
-                shipping: {
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    street: "123 Main St",
-                    city: "Yerevan",
-                    country: "Armenia",
-                    postcode: "0001",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353
-                },
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                subscription: {
-                    subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    status: "active",
-                    duration: "6 months",
-                    plan: "premium",
-                    start_date: 1733490976943,
-                    billing_start_date: 1736082976943,
-                    licence_fee: "59.9",
-                    currency: "eur",
-                    end_date: "2025-01-01",
-                    price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                    licence_billing_cycle: "monthly",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353,
-                    periods: ["asdasdasd"]
-                },
-                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                address: "456 Secondary St",
-                city: "Yerevan",
-                country: "Armenia",
-                created_at: 1733555396353,
-                updated_at: 1733555396353,
-                toJSON: jest.fn().mockReturnValue({
-                    company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    place_id: "place_123",
-                    slug: "456-business-ave-new-york",
-                    name: "Example Company",
-                    shipping: {
-                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        street: "123 Main St",
-                        city: "Yerevan",
-                        country: "Armenia",
-                        postcode: "0001",
-                        created_at: 1733555396353,
-                        updated_at: 1733555396353
-                    },
-                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    subscription: {
-                        subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        status: "active",
-                        duration: "6 months",
-                        plan: "premium",
-                        start_date: 1733490976943,
-                        billing_start_date: 1736082976943,
-                        licence_fee: "59.9",
-                        currency: "eur",
-                        end_date: "2025-01-01",
-                        price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                        licence_billing_cycle: "monthly",
-                        created_at: 1733555396353,
-                        updated_at: 1733555396353,
-                        periods: ["asdasdasd"]
-                    },
-                    location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                    address: "456 Secondary St",
-                    city: "Yerevan",
-                    country: "Armenia",
-                    created_at: 1733555396353,
-                    updated_at: 1733555396353
-                })
-            }
-        ])
-
-    };
-});
-
-jest.mock("@config/db/models/Subscription", () =>
-{
-    return {
-        create: jest.fn().mockResolvedValue({
+            updated_at: 1733555396353
+        },
+        location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        subscription: {
             subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
             status: "active",
             duration: "6 months",
             plan: "premium",
@@ -392,45 +155,63 @@ jest.mock("@config/db/models/Subscription", () =>
             licence_billing_cycle: "monthly",
             created_at: 1733555396353,
             updated_at: 1733555396353,
+            periods: ["asdasdasd"]
+        },
+        address: "456 Secondary St",
+        city: "Yerevan",
+        country: "Armenia",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
+    return {
+        create: jest.fn().mockResolvedValue({
+            ...location,
             dataValues: {
-                subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                status: "active",
-                duration: "6 months",
-                plan: "premium",
-                start_date: 1733490976943,
-                billing_start_date: 1736082976943,
-                periods: [
-                    "asdasd",
-                    "Asdad"
-                ],
-                licence_fee: "59.9",
-                currency: "eur",
-                end_date: "2025-01-01",
-                price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                licence_billing_cycle: "monthly",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...location
             },
             toJSON: jest.fn().mockReturnValue({
-                subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
-                status: "active",
-                duration: "6 months",
-                plan: "premium",
-                start_date: 1733490976943,
-                billing_start_date: 1736082976943,
-                licence_fee: "59.9",
-                currency: "eur",
-                end_date: "2025-01-01",
-                price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
-                licence_billing_cycle: "monthly",
-                created_at: 1733555396353,
-                updated_at: 1733555396353
+                ...location
+            })
+        }),
+        bulkCreate: jest.fn().mockResolvedValue([
+            {
+                ...location,
+                toJSON: jest.fn().mockReturnValue({
+                    ...location
+                })
+            }
+        ])
+
+    };
+});
+
+jest.mock("@config/db/models/Subscription", () =>
+{
+    const subscription = {
+        subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
+        status: "active",
+        duration: "6 months",
+        plan: "premium",
+        start_date: 1733490976943,
+        billing_start_date: 1736082976943,
+        licence_fee: "59.9",
+        currency: "eur",
+        end_date: "2025-01-01",
+        price_id: "price_1PslAwEnVgHngFo4boijaEfN",
+        licence_billing_cycle: "monthly",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
+    return {
+        create: jest.fn().mockResolvedValue({
+            ...subscription,
+            dataValues: {
+                ...subscription
+            },
+            toJSON: jest.fn().mockReturnValue({
+                ...subscription
             })
         })
     };

@@ -4,7 +4,7 @@ import fs from "fs";
 import { validateAppConfig } from "@config/system-config/ConfigValidator";
 
 jest.mock("fs", () => ({
-    existsSync: jest.fn((path) =>
+    existsSync: jest.fn((path: any): any =>
     {
         return path.includes("app.json");
     }),
@@ -66,8 +66,8 @@ describe("Config Singleton Class", (): void =>
     {
         jest.clearAllMocks();
 
-        (fs.existsSync as jest.Mock).mockImplementation((path) => path.includes("app.json"));
-        (fs.readFileSync as jest.Mock).mockImplementation((path): string =>
+        (fs.existsSync as jest.Mock).mockImplementation((path: any): any => path.includes("app.json"));
+        (fs.readFileSync as jest.Mock).mockImplementation((path: any): string =>
         {
             if (path.includes("app.json"))
             {

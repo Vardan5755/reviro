@@ -12,6 +12,15 @@ describe("ServiceResponse", (): void =>
     let mockResponse: Response;
     let serviceResponse: ServiceResponse;
     let warnMock: jest.Mock;
+    const page = {
+        current: 1,
+        hasNext: true,
+        hasPrev: false,
+        next: 1,
+        prev: 0,
+        total_pages: 3,
+        total_items: 10
+    };
 
     beforeEach((): void =>
     {
@@ -56,13 +65,7 @@ describe("ServiceResponse", (): void =>
         serviceResponse.setOutcome(
             { message: "Test" },
             {
-                current: 1,
-                hasNext: true,
-                hasPrev: false,
-                next: 1,
-                prev: 0,
-                total_pages: 3,
-                total_items: 10
+                ...page
             },
             errors
         );
@@ -90,13 +93,7 @@ describe("ServiceResponse", (): void =>
         serviceResponse.setOutcome(
             { message: "Test" },
             {
-                current: 1,
-                hasNext: true,
-                hasPrev: false,
-                next: 1,
-                prev: 0,
-                total_pages: 3,
-                total_items: 10
+                ...page
             },
             errors
         ).send();
@@ -107,13 +104,7 @@ describe("ServiceResponse", (): void =>
             errors,
             data: { message: "Test" },
             pages: {
-                current: 1,
-                hasNext: true,
-                hasPrev: false,
-                next: 1,
-                prev: 0,
-                total_pages: 3,
-                total_items: 10
+                ...page
             }
         });
     });

@@ -106,7 +106,7 @@ describe("RedisManager", (): void =>
             });
 
             const instance: RedisManager = RedisManager.getInstance();
-            await expect(instance.connect()).rejects.toThrowError("Connection failed");
+            await expect(instance.connect()).rejects.toThrow("Connection failed");
         });
     });
 
