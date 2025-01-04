@@ -1,6 +1,12 @@
-import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    MessageValidator
+} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import {
+    ReviewConstants
+} from "@modules/review-service/services/io/ReviewConstants";
 import { ValidationResult } from "joi";
 
 describe("MessageValidator", (): void =>
@@ -17,7 +23,8 @@ describe("MessageValidator", (): void =>
                     reviewer_id: "b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba",
                     sentiment: ReviewConstants.GOOD,
                     source: ReviewConstants.GOOGLE,
-                    author_name: "John Doe",
+                    first_name: "John",
+                    last_name: "Doe",
                     author_url: "http://example.com",
                     text: "Great product!",
                     time: 1609459200000,
@@ -27,7 +34,6 @@ describe("MessageValidator", (): void =>
                         reviewer_id: "b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba",
                         email: "johndoe@example.com"
                     },
-                    is_paid: true,
                     created_at: 1609459200000,
                     updated_at: 1609459200000
                 }

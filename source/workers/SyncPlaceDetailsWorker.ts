@@ -1,5 +1,6 @@
+import { AxiosManager } from "@config/axios/AxiosManager";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
+
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { RedisManager } from "@config/redis/RedisManager";
 import {
@@ -10,12 +11,12 @@ import {
 {
     try
     {
-        await GooglePlacesManager.getInstance().connect();
         await PostgresManager.getInstance().connect();
         await RabbitManager.getInstance().connect();
         await RedisManager.getInstance().connect();
+        await AxiosManager.getInstance().connect();
 
-        await ReviewServiceImpl.getInstance().syncPlaceDetails();
+        await ReviewServiceImpl.getInstance().initiateFetchReviewsJob();
         process.send("syncPlaceDetails completed successfully");
     }
     catch (error)

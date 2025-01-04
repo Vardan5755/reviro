@@ -1,13 +1,13 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    WebhookController
-} from "@modules/payment-service/controllers/stripe/WebhookController";
+    StripeWebhookController
+} from "@modules/payment-service/controllers/stripe/StripeWebhookController";
 import {
-    WebhookServiceImpl
-} from "@modules/payment-service/services/stripe/impl/WebhookServiceImpl";
+    StripeWebhookServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeWebhookServiceImpl";
 import {
-    WebhookService
-} from "@modules/payment-service/services/stripe/WebhookService";
+    StripeWebhookService
+} from "@modules/payment-service/services/stripe/StripeWebhookService";
 import { createLogger } from "@utils/logger/Log";
 import { NextFunction, Request, Response } from "express";
 import pino from "pino";
@@ -18,50 +18,50 @@ const logger: pino.Logger = createLogger(module);
  * Controller class for handling payment-related operations.
  * This class provides methods to create, delete, retrieve, and assign payments.
  */
-export class WebhookControllerImpl implements WebhookController
+export class StripeWebhookControllerImpl implements StripeWebhookController
 {
     /**
-     * The singleton instance of WebhookController.
+     * The singleton instance of StripeWebhookControllerImpl.
      * @private
      */
-    private static instance: WebhookController;
+    private static instance: StripeWebhookController;
 
     /**
-     * The WebhookService instance to use for payment operations.
+     * The StripeWebhookService instance to use for payment operations.
      * @private
      */
-    private service: WebhookService;
+    private service: StripeWebhookService;
 
     /**
-     * Constructs a new WebhookController instance.
+     * Constructs a new StripeWebhookControllerImpl instance.
      *
-     * @param service - The WebhookService instance to use for payment operations.
+     * @param service - The StripeWebhookService instance to use for payment operations.
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    constructor(service: WebhookService, enforce: () => void)
+    constructor(service: StripeWebhookService, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use WebhookController.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeWebhookControllerImpl.getInstance() instead of new.");
         }
 
         this.service = service;
     }
 
     /**
-     * Returns the singleton instance of WebhookController.
+     * Returns the singleton instance of StripeWebhookControllerImpl.
      *
-     * @returns The singleton instance of WebhookController.
+     * @returns The singleton instance of StripeWebhookControllerImpl.
      */
-    public static getInstance(): WebhookController
+    public static getInstance(): StripeWebhookController
     {
-        if (!WebhookControllerImpl.instance)
+        if (!StripeWebhookControllerImpl.instance)
         {
-            WebhookControllerImpl.instance = new WebhookControllerImpl(WebhookServiceImpl.getInstance(), Enforce);
+            StripeWebhookControllerImpl.instance = new StripeWebhookControllerImpl(StripeWebhookServiceImpl.getInstance(), Enforce);
         }
 
-        return WebhookControllerImpl.instance;
+        return StripeWebhookControllerImpl.instance;
     }
 
     /**

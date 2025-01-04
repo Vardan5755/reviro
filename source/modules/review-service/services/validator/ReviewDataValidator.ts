@@ -1,5 +1,4 @@
 import { Constants } from "@common/io/Constants";
-import { IPlaceResponse } from "@modules/review-service/services/io/IReview";
 import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
@@ -7,12 +6,8 @@ import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
-import joi, {
-    ArraySchema,
-    ObjectSchema,
-    ValidationErrorItem,
-    ValidationResult
-} from "joi";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import { v4 as uuidv4 } from "uuid";
 
 /**
  * Class for validating review data using Joi schemas.
@@ -23,6 +18,31 @@ export class ReviewDataValidator
      * Schema for validating the request body of creating a review.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        reviewer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).default(uuidv4()),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).default(ReviewConstants.BAD),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
+        rating: joi.number().required(),
+        first_name: joi.string().allow("").allow(null),
+        last_name: joi.string().allow("").allow(null),
+        text: joi.string().required().allow(null).allow(""),
+        time: joi.number().default(Date.now())
+    });
+
+    /**
+     * Schema for validating the request body of creating a review.
+     */
+    private static bulkCreateRequestBodySchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -39,22 +59,11 @@ export class ReviewDataValidator
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).default(ReviewConstants.BAD),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
         rating: joi.number().required(),
-        author_name: joi.string().allow("").allow(null),
+        first_name: joi.string().allow("").allow(null),
+        last_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
-        text: joi.string().required(),
-        time: joi.number().required(),
-        is_paid: joi.boolean().required()
-    });
-
-    /**
-     * Schema for validating the request body of Google a reviews.
-     */
-    private static getGoogleReviewRequestBody: ObjectSchema = joi.object().keys({
-        author_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        author_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        text: joi.string().allow("").allow(null).required(),
-        time: joi.number().required(),
-        rating: joi.number()
+        text: joi.string().required().allow(null).allow(""),
+        time: joi.number().required()
     });
 
     /**
@@ -93,11 +102,19 @@ export class ReviewDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         text: joi.string(),
-        is_paid: joi.string().max(Constants.MAX_STRING_LENGTH),
         reviewer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         })
+    });
+
+    /**
+     * Schema for validating the response of a review task.
+     */
+    private static reviewTaskResponseSchema: ObjectSchema = joi.object().keys({
+        status: joi.string().required(),
+        id: joi.string().required(),
+        results_location: joi.string().required()
     });
 
     /**
@@ -122,11 +139,12 @@ export class ReviewDataValidator
         }).required(),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
-        author_name: joi.string().required(),
-        author_url: joi.string().required(),
-        text: joi.string().required(),
-        time: joi.number(),
-        rating: joi.number(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        author_url: joi.string().allow("").allow(null),
+        text: joi.string().required().allow(null).allow(""),
+        time: joi.number().required(),
+        rating: joi.number().required(),
         review_hash: joi.string().required(),
         reviewer: joi.object().keys({
             reviewer_id: joi.string().uuid({
@@ -138,7 +156,6 @@ export class ReviewDataValidator
         location: joi.object().keys({
             name: joi.string().allow("").allow(null)
         }).allow(null),
-        is_paid: joi.boolean().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -165,11 +182,11 @@ export class ReviewDataValidator
         }).allow("").allow(null),
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO),
-        author_name: joi.string().allow("").allow(null),
+        first_name: joi.string().allow("").allow(null),
+        last_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
         text: joi.string().allow("").allow(null),
         review_hash: joi.string().allow("").allow(null),
-        is_paid: joi.boolean().allow("").allow(null),
         rating: joi.number(),
         reviewer: joi.object().keys({
             reviewer_id: joi.string().uuid({
@@ -204,7 +221,7 @@ export class ReviewDataValidator
     /**
      * Schema for validating the request body of bulk inserting reviews
      */
-    private static bulkInsertReviewRequestBodySchema: ArraySchema = joi.array().items(ReviewDataValidator.createRequestBodySchema);
+    private static bulkInsertReviewRequestBodySchema: ArraySchema = joi.array().items(ReviewDataValidator.bulkCreateRequestBodySchema);
 
     /**
      * Validates the request body for creating a review.
@@ -215,48 +232,6 @@ export class ReviewDataValidator
     public static validateCreateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.createRequestBodySchema);
-    }
-
-    /**
-     * Validates the request body for creating a review.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateGoogleReviewsRequestBody(data: {}): {
-        value: IPlaceResponse;
-        errors: ValidationErrorItem[] | null;
-    }
-    {
-        const errors: ValidationErrorItem[] = [];
-
-        const validatedData = data["reviews"]
-            .map((item: {}) =>
-            {
-                const {
-                    error,
-                    value
-                } = setupValidator(item, ReviewDataValidator.getGoogleReviewRequestBody);
-
-                if (error)
-                {
-                    errors.push(...error.details);
-
-                    return null;
-                }
-
-                return value;
-            }).filter(Boolean);
-
-        const validatedRating: ValidationResult<number> = joi.number().validate(data["rating"]);
-
-        return {
-            value: {
-                reviews: validatedData,
-                rating: validatedRating.value
-            },
-            errors: errors.length ? errors : null
-        };
     }
 
     /**
@@ -318,6 +293,17 @@ export class ReviewDataValidator
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a review task.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateReviewTaskResponse(data: {}): ValidationResult
+    {
+        return setupValidator(data, ReviewDataValidator.reviewTaskResponseSchema);
     }
 
     /**

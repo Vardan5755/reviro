@@ -14,8 +14,9 @@ import {
     StripeController
 } from "@modules/payment-service/controllers/stripe/StripeController";
 import {
-    WebhookRouter
-} from "@modules/payment-service/routes/stripe/WebhookRouter";
+    StripeWebhookRouter
+} from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
+
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
@@ -96,11 +97,11 @@ export class StripeRouter extends CustomRouter
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomerHandler);
 
         /**
-         * Use the `WebhookRouter` for handling `/webhook` endpoint.
+         * Use the `StripeWebhookRouter` for handling `/webhook` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/webhook", WebhookRouter.getInstance());
+        this.use("/webhook", StripeWebhookRouter.getInstance());
     }
 }
 

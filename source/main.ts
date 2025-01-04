@@ -1,6 +1,6 @@
 import { LoginManager } from "@config/auth/LoginManager";
+import { AxiosManager } from "@config/axios/AxiosManager";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
 import { InitAuthManager } from "@config/init/auth/InitAuthManager";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
@@ -17,8 +17,8 @@ new App(
     RedisManager.getInstance(),
     RabbitManager.getInstance(),
     LoginManager.getInstance(),
-    GooglePlacesManager.getInstance(),
     StripeManager.getInstance(),
     EmailManager.getInstance(),
+    AxiosManager.getInstance(),
     InitAuthManager.getInstance()
 ).listen();

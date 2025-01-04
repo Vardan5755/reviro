@@ -1,8 +1,10 @@
 import Review from "@config/db/models/Review";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
 import { IReview } from "@modules/review-service/services/io/IReview";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -13,13 +15,13 @@ const review: IReview = ({
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     review_hash: "asdasd",
-    author_name: "Jon",
+    first_name: "John",
+    last_name: "Doe",
     author_url: "http://www.jon.org",
     rating: 4,
     time: 123123123123132,
     sentiment: "good",
     source: "google",
-    is_paid: true,
     updated_at: Date.now(),
     created_at: Date.now()
 });
@@ -47,13 +49,13 @@ jest.mock("@config/db/models/Review", () =>
         location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         review_hash: "asdasd",
-        author_name: "Jon",
+        first_name: "John",
+        last_name: "Doe",
         author_url: "http://www.jon.org",
         rating: 4,
         time: 123123123123132,
         sentiment: "good",
         source: "google",
-        is_paid: true,
         updated_at: Date.now(),
         created_at: Date.now()
     });
@@ -137,13 +139,13 @@ describe("ReviewServiceImpl", (): void =>
                 location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 review_hash: "asdasd",
-                author_name: "Jon",
+                first_name: "John",
+                last_name: "Doe",
                 author_url: "http://www.jon.org",
                 rating: 4,
                 time: 123123123123132,
                 sentiment: "good",
-                source: "google",
-                is_paid: true
+                source: "google"
             });
 
             expect(Review.create).toHaveBeenCalled();

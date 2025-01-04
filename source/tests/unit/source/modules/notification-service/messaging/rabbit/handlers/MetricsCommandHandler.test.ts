@@ -1,10 +1,14 @@
-import { MetricsCommandHandler } from "@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler";
+import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    MetricsCommandHandler
+} from "@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler";
+import {
+    MessageValidator
+} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import { IReview } from "@modules/review-service/services/io/IReview";
 import { ChannelWrapper } from "amqp-connection-manager";
 import { Message } from "amqplib";
-import { IReview } from "@modules/review-service/services/io/IReview";
-import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
 import { ValidationResult } from "joi";
-import { PostgresManager } from "@config/db/PostgresManager";
 
 jest.mock("@config/db/PostgresManager", () =>
 {
@@ -86,7 +90,10 @@ describe("MetricsCommandHandler", (): void =>
 
         it("should nack the message if validation fails", async (): Promise<void> =>
         {
-            const mockValidationError = { error: { message: "Invalid data" }, value: [] };
+            const mockValidationError = {
+                error: { message: "Invalid data" },
+                value: []
+            };
             (MessageValidator.validateUpdateMetrics as jest.Mock).mockReturnValue(mockValidationError);
 
             const mockMessage = {
@@ -142,20 +149,41 @@ describe("MetricsCommandHandler", (): void =>
         {
             const reviews: IReview[] = [
                 {
-                    location_id: "123", sentiment: "good", rating: 5, time: 1638508650000,
-                    company_id: "", reviewer_id: "", review_hash: "",
-                    author_name: "", author_url: "", source: "google", is_paid: false
+                    location_id: "123",
+                    sentiment: "good",
+                    rating: 5,
+                    time: 1638508650000,
+                    company_id: "",
+                    reviewer_id: "",
+                    review_hash: "",
+                    first_name: "",
+                    last_name: "",
+                    author_url: "",
+                    source: "google"
                 },
                 {
-                    location_id: "123", sentiment: "bad", rating: 3, time: 1638508650000,
-                    company_id: "", reviewer_id: "", review_hash: "",
-                    author_name: "", author_url: "", source: "google", is_paid: false
+                    location_id: "123",
+                    sentiment: "bad",
+                    rating: 3,
+                    time: 1638508650000,
+                    company_id: "",
+                    reviewer_id: "",
+                    review_hash: "",
+                    first_name: "",
+                    last_name: "",
+                    author_url: "",
+                    source: "google"
                 }
             ];
 
             const result = handler["aggregateMetrics"](reviews, "location_id");
             expect(result.get("123")).toEqual(expect.objectContaining({
-                chart_data: expect.arrayContaining([expect.objectContaining({ bad: 1, good: 1 })]),
+                chart_data: expect.arrayContaining([
+                    expect.objectContaining({
+                        bad: 1,
+                        good: 1
+                    })
+                ]),
                 rating_sum: 8,
                 total_bad: 1,
                 total_good: 1,

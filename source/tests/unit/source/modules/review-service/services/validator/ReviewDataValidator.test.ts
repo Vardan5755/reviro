@@ -1,4 +1,6 @@
-import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
+import {
+    ReviewDataValidator
+} from "@modules/review-service/services/validator/ReviewDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/setupValidator", () => ({
@@ -9,15 +11,13 @@ const review = {
     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-    review_hash: "asdasd",
     text: "ajksndkjasd",
-    author_name: "Jon",
-    author_url: "http://www.jon.org",
+    first_name: "John",
+    last_name: "Doe",
     rating: 4,
     time: 123123123123132,
     sentiment: "good",
-    source: "google",
-    is_paid: true
+    source: "google"
 };
 
 const data = {
@@ -26,13 +26,13 @@ const data = {
     reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     review_hash: "asdasd",
     text: "ajksndkjasd",
-    author_name: "Jon",
+    first_name: "John",
+    last_name: "Doe",
     author_url: "http://www.jon.org",
     rating: 4,
     time: 123123123123132,
     sentiment: "good",
     source: "google",
-    is_paid: true,
     updated_at: Date.now(),
     created_at: Date.now()
 };

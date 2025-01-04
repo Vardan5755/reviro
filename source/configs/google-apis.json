@@ -1,4 +1,5 @@
 {
   "apiKey": "AIzaSyA2YwIRR4VA8M-unzAZhnSFvl8v3ZyTUmQ",
-  "review_page_url": "https://search.google.com/local/writereview"
+  "review_page_url": "https://search.google.com/local/writereview",
+  "reviews_callback_url": "http://locahost:3000/api/v1/review/webhook"
 }

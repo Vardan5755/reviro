@@ -74,7 +74,8 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
  */
 const placesConfigSchema: ObjectSchema = joi.object().keys({
     apiKey: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-    review_page_url: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    review_page_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+    reviews_callback_url: joi.string().max(Constants.MAX_STRING_LENGTH).required()
 });
 
 /**

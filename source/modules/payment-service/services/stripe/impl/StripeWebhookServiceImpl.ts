@@ -9,11 +9,11 @@ import {
     StripeEventTypes
 } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
 import {
+    StripeWebhookService
+} from "@modules/payment-service/services/stripe/StripeWebhookService";
+import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
-import {
-    WebhookService
-} from "@modules/payment-service/services/stripe/WebhookService";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -21,13 +21,13 @@ import { Stripe } from "stripe";
 
 const logger: pino.Logger = createLogger(module);
 
-export class WebhookServiceImpl implements WebhookService
+export class StripeWebhookServiceImpl implements StripeWebhookService
 {
     /**
-     * Singleton instance of WebhookService.
+     * Singleton instance of StripeWebhookService.
      * @private
      */
-    private static instance: WebhookService;
+    private static instance: StripeWebhookService;
 
     /**
      * Private instance of StripeManager.
@@ -46,25 +46,25 @@ export class WebhookServiceImpl implements WebhookService
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use WebhookService.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeWebhookService.getInstance() instead of new.");
         }
 
         this.stripeManager = StripeManager.getInstance();
     }
 
     /**
-     * Gets the singleton instance of WebhookService.
+     * Gets the singleton instance of StripeWebhookService.
      *
-     * @returns The singleton instance of WebhookService.
+     * @returns The singleton instance of StripeWebhookService.
      */
-    public static getInstance(): WebhookService
+    public static getInstance(): StripeWebhookService
     {
-        if (!WebhookServiceImpl.instance)
+        if (!StripeWebhookServiceImpl.instance)
         {
-            WebhookServiceImpl.instance = new WebhookServiceImpl(Enforce);
+            StripeWebhookServiceImpl.instance = new StripeWebhookServiceImpl(Enforce);
         }
 
-        return WebhookServiceImpl.instance;
+        return StripeWebhookServiceImpl.instance;
     }
 
     /**

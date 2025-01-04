@@ -43,7 +43,8 @@ export class MessageValidator
             }).required(),
             sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
             source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
-            author_name: joi.string().required(),
+            first_name: joi.string().required(),
+            last_name: joi.string().required(),
             author_url: joi.string().required(),
             text: joi.string().required(),
             time: joi.number(),
@@ -56,7 +57,6 @@ export class MessageValidator
                 }).allow(null).allow(""),
                 email: joi.string().email().allow(null).allow("")
             }).allow(null),
-            is_paid: joi.boolean().required(),
             created_at: joi.number().allow(null),
             updated_at: joi.number().allow(null)
         })).required();

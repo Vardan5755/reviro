@@ -184,7 +184,8 @@ describe("Configuration Validators", (): void =>
         {
             const validData: Record<string, string> = {
                 apiKey: "valid-api-key",
-                review_page_url: "http://example.com/reviews"
+                review_page_url: "http://example.com/reviews",
+                reviews_callback_url: "http://locahost:3000/api/v1/review/webhook"
             };
 
             const result: ValidationResult = validateReviewsConfig(validData);
@@ -208,6 +209,18 @@ describe("Configuration Validators", (): void =>
             const result: ValidationResult = validateReviewsConfig(invalidData);
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain("\"review_page_url\" is required");
+        });
+
+        it("should fail if required fields are missing` reviews_callback_url", (): void =>
+        {
+            const invalidData: {} = {
+                apiKey: "valid-api-key",
+                review_page_url: "http://example.com/reviews"
+            };
+
+            const result: ValidationResult = validateReviewsConfig(invalidData);
+            expect(result.error).toBeDefined();
+            expect(result.error.details[0].message).toContain("\"reviews_callback_url\" is required");
         });
     });
 

@@ -66,15 +66,18 @@ unit-tests:
   before_script:
     - echo "Installing pnpm..."
     - npm install -g pnpm
+    - echo "Configuring pnpm to use global store..."
+    - pnpm config set store-dir ./.pnpm-store
     - echo "Installing dependencies with pnpm..."
     - pnpm install
   script:
     - echo "Running Unit Tests..."
+    - export DISABLE_CRON=true
     - pnpm run test:unit
   cache:
     paths:
       - node_modules/
-      - ~/.pnpm-store
+      - .pnpm-store
   only:
     - merge_requests
     - stage

@@ -1,9 +1,9 @@
 import { NextFunction, Request, Response } from "express";
 
 /**
- * Interface for the Stripe webhook management controller.
+ * Interface for the Outscraper webhook management controller.
  */
-export interface WebhookController
+export interface OutscraperWebhookController
 {
     handleWebhook(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

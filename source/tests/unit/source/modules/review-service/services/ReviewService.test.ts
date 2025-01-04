@@ -9,20 +9,20 @@ const mockUpdate = jest.fn();
 const mockFetchById = jest.fn();
 const mockFetchAll = jest.fn();
 const mockFetchByHeroboardId = jest.fn();
-const mockSyncPlaceDetails = jest.fn();
+const mockInitiateFetchReviewsJob = jest.fn();
 
 const review: IReview = {
     company_id: "company123",
     location_id: "location123",
     reviewer_id: "reviewer123",
     review_hash: "asdasd",
-    author_name: "Jon",
+    first_name: "John",
+    last_name: "Doe",
     author_url: "http://www.jon.org",
     rating: 4,
     time: 123123123123132,
     sentiment: "good",
     source: "google",
-    is_paid: true,
     updated_at: Date.now(),
     created_at: Date.now()
 };
@@ -32,13 +32,13 @@ const body: Partial<IReview> = {
     location_id: "location123",
     reviewer_id: "reviewer123",
     review_hash: "asdasd",
-    author_name: "Jon",
+    first_name: "John",
+    last_name: "Doe",
     author_url: "http://www.jon.org",
     rating: 4,
     time: 123123123123132,
     sentiment: "good",
-    source: "google",
-    is_paid: true
+    source: "google"
 };
 
 describe("ReviewService", (): void =>
@@ -53,7 +53,7 @@ describe("ReviewService", (): void =>
             fetchById: mockFetchById,
             fetchAll: mockFetchAll,
             fetchByHeroboardId: mockFetchByHeroboardId,
-            syncPlaceDetails: mockSyncPlaceDetails
+            initiateFetchReviewsJob: mockInitiateFetchReviewsJob
         } as unknown as ReviewService;
     });
 
@@ -85,16 +85,14 @@ describe("ReviewService", (): void =>
         });
     });
 
-    describe("syncPlaceDetails", (): void =>
+    describe("initiateFetchReviewsJob", (): void =>
     {
         it("should update a review successfully", async (): Promise<void> =>
         {
-            mockSyncPlaceDetails.mockResolvedValue(review);
+            const result: void = await reviewService.initiateFetchReviewsJob();
 
-            const result: IReview[] = await reviewService.syncPlaceDetails();
-
-            expect(result).toEqual(review);
-            expect(mockSyncPlaceDetails).toHaveBeenCalledTimes(1);
+            expect(result).toEqual(undefined);
+            expect(mockInitiateFetchReviewsJob).toHaveBeenCalledTimes(1);
         });
     });
 
