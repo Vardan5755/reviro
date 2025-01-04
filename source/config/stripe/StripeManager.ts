@@ -1,14 +1,10 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
-import pino from "pino";
 import Stripe from "stripe";
 import { ServiceManager } from "../ServiceManager";
 import Config from "../system-config/Config";
 import { IStripeConfig } from "../system-config/io/IStripeConfig";
-
-const logger: pino.Logger = createLogger(module);
 
 dotenv.config();
 
@@ -75,8 +71,6 @@ export class StripeManager extends ServiceManager
      */
     public async gracefulStop(): Promise<void>
     {
-        logger.info("Stripe client shutdown gracefully.");
-
         return Promise.resolve();
     }
 

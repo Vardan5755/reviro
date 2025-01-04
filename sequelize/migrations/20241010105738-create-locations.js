@@ -31,7 +31,8 @@ module.exports = {
             },
             place_id: {
                 type: Sequelize.STRING,
-                allowNull: false
+                unique: true,
+                allowNull: true
             },
             stripe_subscription_id: {
                 type: Sequelize.STRING
@@ -42,6 +43,7 @@ module.exports = {
             },
             slug: {
                 type: Sequelize.STRING,
+                unique: true,
                 allowNull: false
             },
             link: {

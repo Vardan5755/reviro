@@ -45,13 +45,13 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: true })
     declare place_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare address: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare slug: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

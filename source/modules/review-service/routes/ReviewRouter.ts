@@ -8,6 +8,9 @@ import {
 import {
     ReviewMiddlewares
 } from "@modules/review-service/routes/io/ReviewMiddlewares";
+import {
+    OutscraperWebhookRouter
+} from "@modules/review-service/routes/OutscraperWebhookRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -87,6 +90,13 @@ export class ReviewRouter extends CustomRouter
             .get(...ReviewMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...ReviewMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
             .delete(...ReviewMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
+
+        /**
+         * Use the `OutscraperWebhookRouter` for handling `/webhook` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/webhook", OutscraperWebhookRouter.getInstance());
     }
 }
 

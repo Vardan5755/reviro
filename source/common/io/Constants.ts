@@ -12,4 +12,7 @@ export class Constants
     public static readonly SEPARATOR: boolean | "-" | ":" = "-";
     public static readonly DEFAULT_JWT_EXPIRATION: string = "1d";
     public static readonly DAY_IN_HOURS: number = 24 * 60 * 60;
+    public static readonly X_API_KEY: string = "X-API-KEY";
+    public static readonly CONTENT_TYPE: string = "Content-Type";
+    public static readonly ACCEPT_ENCODING: string = "accept-encoding";
 }

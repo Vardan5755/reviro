@@ -230,11 +230,9 @@ export class ReviewControllerImpl implements ReviewController
      */
     public syncPlaceDetailsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let reviews: IReview[];
-
         try
         {
-            reviews = await this.service.syncPlaceDetails();
+            await this.service.initiateFetchReviewsJob();
         }
         catch (error)
         {
@@ -243,7 +241,7 @@ export class ReviewControllerImpl implements ReviewController
             return;
         }
 
-        this.handleSuccessResponse(res, reviews);
+        this.handleSuccessResponse(res);
     };
 
     /**
@@ -254,7 +252,7 @@ export class ReviewControllerImpl implements ReviewController
      * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */
-    public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    public handleSuccessResponse(res: Response, outcome: {} = {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
         const serviceResponse: ServiceResponse = new ServiceResponse(res)
             .setStatus(status);

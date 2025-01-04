@@ -1,54 +1,44 @@
+import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import { AxiosManager } from "@config/axios/AxiosManager";
+import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { GooglePlacesManager } from "@config/google-places/GooglePlacesManager";
+import ReviewTask from "@config/db/models/ReviewTask";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    PlaceDetailsResponse,
-    PlaceReview
-} from "@googlemaps/google-maps-services-js";
-import { Place } from "@googlemaps/google-maps-services-js/src/common";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
-import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
     ReviewerConstants
 } from "@modules/user-service/services/io/ReviewerConstants";
-import {
-    ReviewerServiceImpl
-} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
     PaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import crypto from "crypto";
+import { AxiosRequestConfig, AxiosResponse } from "axios";
 import { ValidationResult } from "joi";
+import cron from "node-cron";
+import { ChildProcess, fork, Serializable } from "node:child_process";
+import path from "node:path";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
-import { v4 as uuidv4 } from "uuid";
+import { FindOptions } from "sequelize";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
-import {
-    IPlaceResponse,
-    IReview,
-    IUniquePlace,
-    ReviewSentiment,
-    ReviewSource
-} from "../io/IReview";
+import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
 import { ReviewConstants } from "../io/ReviewConstants";
 import { ReviewDataValidator } from "../validator/ReviewDataValidator";
-import ISOLATION_LEVELS = Transaction.ISOLATION_LEVELS;
 
 const logger: pino.Logger = createLogger(module);
 
@@ -58,31 +48,16 @@ const logger: pino.Logger = createLogger(module);
 export class ReviewServiceImpl implements ReviewService
 {
     /**
-     * The batch size for publishing reviews.
+     * The number of seconds in fifteen minutes.
      * @private
      */
-    private readonly BATCH_SIZE: number = 500;
+    private static readonly FIFTEEN_MINUTES_SECONDS: number = 15 * 60;
 
     /**
      * Indicates if the cron job has been initialized.
      * @private
      */
-    // @ts-ignore
     private static cronJobInitialized: boolean = false;
-
-    /**
-     * Accumulated reviews to process.
-     *
-     * @private
-     */
-    private accumulatedReviews: PlaceReview[] = [];
-
-    /**
-     * The set of seen review identifiers.
-     *
-     * @private
-     */
-    private seenReviewIdentifiers: Set<string> = new Set();
 
     /**
      * Singleton instance of ReviewRouter.
@@ -116,39 +91,11 @@ export class ReviewServiceImpl implements ReviewService
             ReviewServiceImpl.instance = new ReviewServiceImpl(Enforce);
         }
 
-        // TODO: Uncomment after changing the review provider.
-        // if (!ReviewServiceImpl.cronJobInitialized)
-        // {
-        //     ReviewServiceImpl.cronJobInitialized = true;
-        //     cron.schedule("*/15 * * * *", (): void =>
-        //     {
-        //         const workerPath: string = process.env.NODE_ENV !== "development"
-        //             ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
-        //             : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
-        //         const child: ChildProcess = fork(workerPath, [
-        //             "-r",
-        //             "ts-node/register"
-        //         ]);
-        //
-        //         child.on("message", (message: Serializable): void =>
-        //         {
-        //             logger.info(`Child Process message: ${message}`);
-        //         });
-        //
-        //         child.on("error", (error: Error): void =>
-        //         {
-        //             logger.error(`Child Process error: ${error.message}`);
-        //         });
-        //
-        //         child.on("exit", (code: number): void =>
-        //         {
-        //             if (code !== 0)
-        //             {
-        //                 logger.error(`Child Process stopped with exit code ${code}`);
-        //             }
-        //         });
-        //     });
-        // }
+        if (!ReviewServiceImpl.cronJobInitialized)
+        {
+            ReviewServiceImpl.cronJobInitialized = true;
+            this.startCronJob();
+        }
 
         return ReviewServiceImpl.instance;
     }
@@ -169,6 +116,7 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
+            body.review_hash = HashUtils.generateHash(`${body.first_name} ${body.last_name}-${body.time}-${body.text}`);
             review = await Review.create(body);
             plainReview = review.toJSON<IReview>();
             await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
@@ -190,7 +138,7 @@ export class ReviewServiceImpl implements ReviewService
      * @throws ValidationError if validation fails.
      * @throws ServerError if review creation fails.
      */
-    private async bulkInsertReviews(body: {}[], options: FindOptions = {}): Promise<IReview[]>
+    public async bulkInsertReviews(body: {}[], options: FindOptions = {}): Promise<IReview[]>
     {
         const validation: ValidationResult = ReviewDataValidator.validateBulkInsertReviewsRequestBody(body);
 
@@ -401,7 +349,7 @@ export class ReviewServiceImpl implements ReviewService
         } = PaginationUtils.prepareFetchOptions({
             params,
             defaultSortBy: "review_id",
-            searchFields: ["author_name"]
+            searchFields: ["first_name"]
         });
 
         let reviews: IPaginatedResult<IReview>;
@@ -433,36 +381,17 @@ export class ReviewServiceImpl implements ReviewService
      * @returns An array of all reviews.
      * @throws ServerError if review retrieval fails.
      */
-    public async syncPlaceDetails(): Promise<IReview[]>
+    public async initiateFetchReviewsJob(): Promise<void>
     {
-        const transaction = await PostgresManager.getInstance().sequelize.transaction({ isolationLevel: ISOLATION_LEVELS.READ_COMMITTED });
-
         try
         {
-            const [
-                locations,
-                reviewers,
-                existingHashes
-            ] = await this.fetchInitialData(transaction);
-
-            const reviewersMap: Map<string, string> = this.mapReviewers(reviewers);
-            const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
+            const locations: ILocation[] = await this.fetchLocations();
             const uniquePlaces: IUniquePlace[] = this.getUniquePlaces(locations);
 
-            const placeResponses: IPlaceResponse[] = await this.fetchReviewsForPlaces(uniquePlaces, reviewersMap);
-            const newReviews: IReview[] = this.filterNewReviews(placeResponses, existingReviewHashes);
-
-            await this.bulkInsertReviews(newReviews, { transaction });
-
-            await this.butchPublishReviews(newReviews);
-
-            await transaction.commit();
-
-            return newReviews;
+            await this.fetchReviewsForPlaces(uniquePlaces);
         }
         catch (error)
         {
-            await transaction.rollback();
             const errorMessage = `Failed to sync place details. ${error.message}`;
             logger.error(errorMessage);
             throw new ServerError(ServerError.INTERNAL, errorMessage);
@@ -470,27 +399,11 @@ export class ReviewServiceImpl implements ReviewService
     }
 
     /**
-     * Fetches initial data required for syncing place details.
-     *
-     * @param transaction
-     * @private
-     */
-    private async fetchInitialData(transaction: Transaction): Promise<[ILocation[], IReviewer[], IReview[]]>
-    {
-        return Promise.all([
-            this.fetchLocations(transaction),
-            this.fetchReviewers(transaction),
-            this.fetchExistingHashes(transaction)
-        ]);
-    }
-
-    /**
      * Fetches all locations.
      *
-     * @param transaction
      * @private
      */
-    private async fetchLocations(transaction: Transaction): Promise<ILocation[]>
+    private async fetchLocations(): Promise<ILocation[]>
     {
         return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationServiceImpl.getInstance().fetchAll(params, {
@@ -498,110 +411,20 @@ export class ReviewServiceImpl implements ReviewService
                     ReviewConstants.PLACE_ID,
                     ReviewConstants.COMPANY_ID,
                     ReviewConstants.LOCATION_ID
-                ],
-                transaction
+                ]
             })
         );
-    }
-
-    /**
-     * Fetches all reviewers.
-     *
-     * @param transaction
-     * @private
-     */
-    private async fetchReviewers(transaction: Transaction): Promise<IReviewer[]>
-    {
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReviewer>> =>
-            ReviewerServiceImpl.getInstance().fetchAll(params, {
-                attributes: [
-                    ReviewerConstants.REVIEWER_ID,
-                    ReviewerConstants.GOOGLE_ID
-                ],
-                transaction
-            })
-        );
-    }
-
-    /**
-     * Fetches all existing review hashes.
-     *
-     * @param transaction
-     * @private
-     */
-    private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
-    {
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReview>> =>
-            ReviewServiceImpl.getInstance().fetchAll(params, {
-                attributes: [ReviewConstants.REVIEW_HASH],
-                transaction
-            })
-        );
-    }
-
-    /**
-     * Maps reviewers to a Map object.
-     *
-     * @param reviewers
-     * @private
-     */
-    private mapReviewers(reviewers: IReviewer[]): Map<string, string>
-    {
-        return new Map(reviewers.map(reviewer => [
-            reviewer.google_id,
-            reviewer.reviewer_id
-        ]));
     }
 
     /**
      * Fetches reviews for all unique places.
      *
-     * @param uniquePlaces
-     * @param reviewersMap
+     * @param uniquePlaces - The unique places to fetch reviews for.
      * @private
      */
-    private async fetchReviewsForPlaces(
-        uniquePlaces: IUniquePlace[],
-        reviewersMap: Map<string, string>
-    ): Promise<IPlaceResponse[]>
+    private async fetchReviewsForPlaces(uniquePlaces: IUniquePlace[]): Promise<IReviewTask[]>
     {
-        return Promise.all(uniquePlaces.map((uniquePlace: IUniquePlace): Promise<IPlaceResponse> => this.fetchAndProcessReviews(reviewersMap, uniquePlace)));
-    }
-
-    /**
-     * Filters new reviews from the fetched reviews.
-     *
-     * @param placeResponses
-     * @param existingHashes
-     * @private
-     */
-    private filterNewReviews(placeResponses: IPlaceResponse[], existingHashes: Set<string>): IReview[]
-    {
-        const reviews: IReview[][] = placeResponses.map((placeResponse: IPlaceResponse): IReview[] => placeResponse?.reviews || []);
-
-        if (!reviews.length)
-        {
-            return [];
-        }
-
-        const seenHashes: Set<string> = new Set<string>();
-
-        return reviews.flat().filter((review: IReview): boolean =>
-        {
-            if (existingHashes.has(review.review_hash))
-            {
-                return false;
-            }
-
-            if (seenHashes.has(review.review_hash))
-            {
-                return false;
-            }
-
-            seenHashes.add(review.review_hash);
-
-            return true;
-        });
+        return Promise.all(uniquePlaces.map((uniquePlace: IUniquePlace): Promise<IReviewTask> => this.initiateOutscraperReviewsRetrieval(uniquePlace)));
     }
 
     /**
@@ -632,210 +455,134 @@ export class ReviewServiceImpl implements ReviewService
     /**
      * Fetch and process reviews for a specific place and location.
      *
-     * @param reviewers - The reviewers to process.
      * @param uniquePlace - The unique place to process.
      * @private {Promise<IPlaceResponse>}
      */
-    private async fetchAndProcessReviews(reviewers: Map<string, string>, uniquePlace: IUniquePlace): Promise<IPlaceResponse>
+    private async initiateOutscraperReviewsRetrieval(uniquePlace: IUniquePlace): Promise<IReviewTask>
     {
-        let placeRating: number = null;
+        const nowInSeconds: number = Math.floor(Date.now() / 1000);
+        const cutoffTimestamp: number = nowInSeconds - ReviewServiceImpl.FIFTEEN_MINUTES_SECONDS;
 
-        while (this.accumulatedReviews.length < 500)
-        {
-            const response: PlaceDetailsResponse = await this.fetchPlaceDetails(uniquePlace.placeId);
+        let response: AxiosResponse<IAxiosResponse>;
 
-            if (response?.data?.result)
-            {
-                if (!placeRating)
-                {
-                    placeRating = response.data.result.rating;
-                }
-
-                const newReviews: PlaceReview[] = response.data?.result?.reviews?.filter((review: PlaceReview): boolean =>
-                {
-                    const identifier: string = this.generateReviewHash(review);
-
-                    if (this.seenReviewIdentifiers.has(identifier))
-                    {
-                        return false;
-                    }
-
-                    this.seenReviewIdentifiers.add(identifier);
-
-                    return true;
-                });
-
-                if (newReviews.length === 0)
-                {
-                    logger.info(`No more new reviews for place_id: ${uniquePlace.placeId}`);
-                    break;
-                }
-
-                this.accumulatedReviews.push(...newReviews);
-
-                if (newReviews.length < 5)
-                {
-                    break;
-                }
+        const options: AxiosRequestConfig = {
+            method: HttpMethods.GET,
+            timeout: 60000,
+            validateStatus: (): boolean => true,
+            headers: {
+                [Constants.CONTENT_TYPE]: "application/json",
+                [Constants.ACCEPT_ENCODING]: "gzip,deflate,compress",
+                [Constants.X_API_KEY]: process.env.OUTSCRAPER_API_KEY
+            },
+            params: {
+                query: [uniquePlace.placeId],
+                reviewsLimit: 0,
+                cutoff: cutoffTimestamp,
+                webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
+                language: "en"
             }
-            else
-            {
-                logger.warn(`No reviews found for place_id: ${uniquePlace.placeId}`);
-                break;
-            }
-        }
-
-        if (this.accumulatedReviews.length <= 0)
-        {
-            logger.info(`No new reviews to process for place_id: ${uniquePlace.placeId}`);
-
-            return {};
-        }
-
-        const placeDetails: Partial<Place> = {
-            reviews: this.accumulatedReviews,
-            rating: placeRating
         };
 
-        logger.info(`Processed ${this.accumulatedReviews.length} reviews for place_id: ${uniquePlace.placeId}`);
-
-        return await this.processReviews(placeDetails, reviewers, uniquePlace);
-    }
-
-    /**
-     * Fetch place details from Google Places API.
-     *
-     * @param placeId - The place ID.
-     * @private
-     */
-    private async fetchPlaceDetails(placeId: string): Promise<PlaceDetailsResponse>
-    {
         try
         {
-            return GooglePlacesManager.getInstance().placesClient.placeDetails({
-                params: {
-                    place_id: placeId,
-                    fields: [
-                        ReviewConstants.REVIEWS,
-                        ReviewConstants.RATING
-                    ],
-                    key: process.env.GOOGLE_PLACES_API_KEY || Config.getInstance().reviewsConfig.apiKey
-                }
-            });
+            response = await AxiosManager.getInstance().axiosClient.get(process.env.OUTSCRAPER_REVIEWS_API, options);
         }
         catch (error)
         {
-            logger.error(`Failed to fetch place details for place_id: ${placeId}. ${error.message}`);
+            logger.error(`Failed to initiate Outscraper retrieval: ${error.message}`);
+            throw error;
         }
-    }
 
-    /**
-     * Process and validate reviews, fetch reviewers information, and prepare for database insertion.
-     *
-     * @param placeDetails - The place details to process.
-     * @param reviewers - The reviewers to process.
-     * @param uniquePlace - The unique place to process.
-     * @private
-     */
-    private async processReviews(placeDetails: Partial<Place>, reviewers: Map<string, string>, uniquePlace: IUniquePlace): Promise<IPlaceResponse>
-    {
-        const {
-            errors,
-            value
-        } = ReviewDataValidator.validateGoogleReviewsRequestBody(placeDetails);
-
-        if (errors)
+        if (!(response.data instanceof Object))
         {
-            logger.error(`Failed to validate google reviews. ${errors.join(", ")}. Skipping reviews.`);
+            logger.error({
+                req: options,
+                res: response.data
+            }, "Outscraper response is not json");
 
-            return {};
+            throw new ServerError(ServerError.INTERNAL, "response data is not json.");
         }
 
-        const placeResponse: IPlaceResponse = {
-            rating: value.rating,
+        if (response.status !== 202 && response.statusText !== "ACCEPTED")
+        {
+            logger.error({
+                req: options,
+                res: response.data
+            }, "Outscraper request failed");
+
+            throw new ServerError(ServerError.INTERNAL, "Outscraper request failed");
+        }
+
+        const validation: ValidationResult = ReviewDataValidator.validateReviewTaskResponse(response.data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const reviewTask: IReviewTask = {
             location_id: uniquePlace.locationId,
-            reviews: []
+            company_id: uniquePlace.companyId,
+            external_task_id: validation.value.id,
+            status: validation.value.status,
+            results_location: validation.value.results_location
         };
 
-        for (const review of value.reviews)
+        try
         {
-            const { author_name, author_url, time, text, rating } = review;
-            const googleId: string = this.extractGoogleId(author_url);
-            let reviewer_id: string = reviewers.get(googleId);
-            const review_hash: string = this.generateReviewHash(review);
-            let source: ReviewSource = ReviewConstants.REVIRO;
-            let sentiment: ReviewSentiment = ReviewConstants.GOOD;
+            await ReviewTask.create(reviewTask);
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to create review task with error:  ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
 
-            if (!reviewer_id)
+        return reviewTask;
+    }
+
+    /**
+     * Starts a cron job to sync place details every fifteen minutes.
+     *
+     * @private
+     */
+    private static startCronJob(): void
+    {
+        if (process.env.DISABLE_CRON)
+        {
+            return;
+        }
+
+        cron.schedule("*/15 * * * *", (): void =>
+        {
+            const workerPath: string = process.env.NODE_ENV !== "development"
+                ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
+                : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
+
+            const child: ChildProcess = fork(workerPath, [
+                "-r",
+                "ts-node/register"
+            ]);
+
+            child.on("message", (message: Serializable): void =>
             {
-                reviewer_id = uuidv4();
-                source = ReviewConstants.GOOGLE;
-            }
-
-            if (rating < ReviewConstants.RATING_THRESHOLD)
-            {
-                sentiment = ReviewConstants.BAD;
-            }
-
-            placeResponse.reviews.push({
-                reviewer_id,
-                author_url,
-                author_name,
-                time: time * 1000,
-                rating,
-                review_hash,
-                location_id: uniquePlace.locationId,
-                company_id: uniquePlace.companyId,
-                sentiment,
-                source,
-                text,
-                is_paid: false
+                logger.info(`Child Process message: ${message}`);
             });
-        }
 
-        return placeResponse;
-    }
+            child.on("error", (error: Error): void =>
+            {
+                logger.error(`Child Process error: ${error.message}`);
+            });
 
-    /**
-     * Extract Google ID from author URL.
-     *
-     * @param authorUrl
-     * @private
-     */
-    private extractGoogleId(authorUrl: string): string
-    {
-        return authorUrl.split(ReviewConstants.SEPARATOR).at(-2).trim();
-    }
-
-    /**
-     * Generates a hash for a review.
-     *
-     * @param review - The review to hash.
-     * @private
-     */
-    private generateReviewHash(review: IReview | PlaceReview): string
-    {
-        const data = `${review.author_name}-${review.author_url}-${review.time}-${review.text}`;
-
-        return crypto.createHash(ReviewConstants.SHA_256).update(data).digest(ReviewConstants.HEX);
-    }
-
-    /**
-     * Publishes reviews to the metrics changes exchange.
-     *
-     * @param reviews
-     */
-    private async butchPublishReviews(reviews: IReview[]): Promise<void>
-    {
-        const { exchanges, queues } = RabbitConfig;
-
-        const totalBatches: number = Math.ceil(reviews.length / this.BATCH_SIZE);
-
-        for (let i = 0; i < totalBatches; i++)
-        {
-            const batch: IReview[] = reviews.slice(i * this.BATCH_SIZE, (i + 1) * this.BATCH_SIZE);
-            await RabbitManager.getInstance().publish(batch, exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
-        }
+            child.on("exit", (code: number): void =>
+            {
+                if (code !== 0)
+                {
+                    logger.error(`Child Process stopped with exit code ${code}`);
+                }
+            });
+        });
     }
 
     /**

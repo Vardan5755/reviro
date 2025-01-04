@@ -1,4 +1,4 @@
-export interface WebhookService
+export interface StripeWebhookService
 {
     handleWebhook(data: {}): Promise<void>;
 }

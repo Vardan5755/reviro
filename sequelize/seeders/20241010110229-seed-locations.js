@@ -68,7 +68,7 @@ module.exports = {
                 name: "Business Ave 3",
                 place_id: "ChIJzwAKy8WxEmsRh-SqQrC5mnk",
                 stripe_subscription_id: "33333",
-                slug: "333-business-ave-new-york",
+                slug: "4444-business-ave-new-york",
                 link: "https://maps.google.com/333-business-ave-new-york",
                 created_at: Date.now(),
                 updated_at: Date.now()

@@ -1,6 +1,8 @@
-import { ReviewRouter } from "@modules/review-service/routes/ReviewRouter";
-import { ReviewControllerImpl } from "@modules/review-service/controllers/impl/ReviewControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ReviewControllerImpl
+} from "@modules/review-service/controllers/impl/ReviewControllerImpl";
+import { ReviewRouter } from "@modules/review-service/routes/ReviewRouter";
 
 jest.mock("@modules/review-service/controllers/impl/ReviewControllerImpl", () =>
 {
@@ -77,6 +79,7 @@ describe("ReviewRouter", (): void =>
     describe("Routes", (): void =>
     {
         let route: jest.Mock;
+        let use: jest.Mock;
         let all: jest.Mock;
         let getMock: jest.Mock;
         let postMock: jest.Mock;
@@ -93,6 +96,8 @@ describe("ReviewRouter", (): void =>
                 delete: deleteMock
             }));
 
+            use = jest.fn();
+
             all = jest.fn().mockReturnThis();
             getMock = jest.fn().mockReturnThis();
             postMock = jest.fn().mockReturnThis();
@@ -100,7 +105,7 @@ describe("ReviewRouter", (): void =>
             deleteMock = jest.fn().mockReturnThis();
 
             routerInstance = ReviewRouter.getInstance();
-            routerInstance["router"] = { route: route } as any;
+            routerInstance["router"] = { route, use } as any;
             routerInstance["initializeRoutes"]();
         });
 

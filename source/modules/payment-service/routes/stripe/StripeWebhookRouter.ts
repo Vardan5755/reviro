@@ -1,11 +1,11 @@
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    WebhookControllerImpl
-} from "@modules/payment-service/controllers/stripe/impl/WebhookControllerImpl";
+    StripeWebhookControllerImpl
+} from "@modules/payment-service/controllers/stripe/impl/StripeWebhookControllerImpl";
 import {
-    WebhookController
-} from "@modules/payment-service/controllers/stripe/WebhookController";
+    StripeWebhookController
+} from "@modules/payment-service/controllers/stripe/StripeWebhookController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import express from "express";
@@ -14,29 +14,29 @@ import express from "express";
  * Class representing the router for payment-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
-export class WebhookRouter extends CustomRouter
+export class StripeWebhookRouter extends CustomRouter
 {
     /**
-     * The singleton instance of `WebhookRouter`.
+     * The singleton instance of `StripeWebhookRouter`.
      * */
-    private static instance: WebhookRouter;
+    private static instance: StripeWebhookRouter;
 
     /**
      * The controller instance for handling payment-related requests.
      */
-    private readonly controller: WebhookController;
+    private readonly controller: StripeWebhookController;
 
-    /** Creates an instance of `WebhookRouter`.
+    /** Creates an instance of `StripeWebhookRouter`.
      * Initializes the router with the provided controller.
      *
-     * @param {WebhookController} controller - The controller instance to use.
+     * @param {StripeWebhookController} controller - The controller instance to use.
      * @param enforce - A function to enforce the Singleton pattern.
      */
-    constructor(controller: WebhookController, enforce: () => void)
+    constructor(controller: StripeWebhookController, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use WebhookRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeWebhookRouter.getInstance() instead of new.");
         }
 
         super();
@@ -45,18 +45,18 @@ export class WebhookRouter extends CustomRouter
     }
 
     /**
-     * Returns the singleton instance of WebhookRouter.
+     * Returns the singleton instance of StripeWebhookRouter.
      *
-     * @returns The singleton instance of WebhookRouter.
+     * @returns The singleton instance of StripeWebhookRouter.
      */
-    public static getInstance(): WebhookRouter
+    public static getInstance(): StripeWebhookRouter
     {
-        if (!WebhookRouter.instance)
+        if (!StripeWebhookRouter.instance)
         {
-            WebhookRouter.instance = new WebhookRouter(WebhookControllerImpl.getInstance(), Enforce);
+            StripeWebhookRouter.instance = new StripeWebhookRouter(StripeWebhookControllerImpl.getInstance(), Enforce);
         }
 
-        return WebhookRouter.instance;
+        return StripeWebhookRouter.instance;
     }
 
     /**

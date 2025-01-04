@@ -23,16 +23,20 @@ module.exports = {
                 allowNull: false
             },
             text: {
-                type: Sequelize.TEXT,
-                allowNull: false
+                type: Sequelize.TEXT
             },
             review_hash: {
                 type: Sequelize.STRING,
                 unique: true,
                 allowNull: false
             },
-            author_name: {
-                type: Sequelize.STRING
+            first_name: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            last_name: {
+                type: Sequelize.STRING,
+                allowNull: false
             },
             author_url: {
                 type: Sequelize.STRING
@@ -40,10 +44,6 @@ module.exports = {
             rating: {
                 type: Sequelize.FLOAT,
                 defaultValue: 0,
-                allowNull: false
-            },
-            is_paid: {
-                type: Sequelize.BOOLEAN,
                 allowNull: false
             },
             time: {

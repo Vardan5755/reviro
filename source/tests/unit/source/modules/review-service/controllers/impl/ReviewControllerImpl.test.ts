@@ -1,11 +1,17 @@
-import { NextFunction, Request, Response } from "express";
-import { ReviewControllerImpl } from "@modules/review-service/controllers/impl/ReviewControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
-import { ReviewController } from "@modules/review-service/controllers/ReviewController";
-import { constants as HttpStatuses } from "node:http2";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ReviewControllerImpl
+} from "@modules/review-service/controllers/impl/ReviewControllerImpl";
+import {
+    ReviewController
+} from "@modules/review-service/controllers/ReviewController";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/review-service/services/impl/ReviewServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -19,11 +25,14 @@ const mockService = {
     fetchById: jest.fn(),
     fetchAll: jest.fn(),
     fetchByHeroboardId: jest.fn(),
-    syncPlaceDetails: jest.fn()
+    initiateFetchReviewsJob: jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
-const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
+const mockRes = {
+    status: jest.fn().mockReturnThis(),
+    json: jest.fn()
+} as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
 const mockServiceResponse = {
@@ -117,7 +126,10 @@ describe("ReviewControllerImpl", (): void =>
             await controller.updateHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.update).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1, name: "Updated" });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({
+                id: 1,
+                name: "Updated"
+            });
         });
 
         it("should rollback the transaction on error", async (): Promise<void> =>
@@ -184,7 +196,10 @@ describe("ReviewControllerImpl", (): void =>
     {
         it("should commit the transaction on success", async (): Promise<void> =>
         {
-            mockService.syncPlaceDetails.mockResolvedValue({ id: 1, name: "Updated" });
+            mockService.initiateFetchReviewsJob.mockResolvedValue({
+                id: 1,
+                name: "Updated"
+            });
             const mockTransaction = {
                 commit: jest.fn(),
                 rollback: jest.fn()
@@ -196,14 +211,14 @@ describe("ReviewControllerImpl", (): void =>
 
             await controller.syncPlaceDetailsHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.syncPlaceDetails).toHaveBeenCalled();
+            expect(mockService.initiateFetchReviewsJob).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalled();
         });
 
         it("should rollback the transaction on error", async (): Promise<void> =>
         {
             const error = new Error("Update Error");
-            mockService.syncPlaceDetails.mockRejectedValue(error);
+            mockService.initiateFetchReviewsJob.mockRejectedValue(error);
             const mockTransaction = {
                 commit: jest.fn(),
                 rollback: jest.fn()
@@ -215,7 +230,7 @@ describe("ReviewControllerImpl", (): void =>
 
             await controller.syncPlaceDetailsHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.syncPlaceDetails).toHaveBeenCalled();
+            expect(mockService.initiateFetchReviewsJob).toHaveBeenCalled();
             expect(mockNext).toHaveBeenCalledWith(error);
         });
     });

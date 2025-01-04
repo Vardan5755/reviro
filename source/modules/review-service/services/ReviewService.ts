@@ -16,5 +16,7 @@ export interface ReviewService extends Service
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReview>>;
 
-    syncPlaceDetails(): Promise<IReview[]>;
+    bulkInsertReviews(body: {}[], options?: FindOptions): Promise<IReview[]>;
+
+    initiateFetchReviewsJob(): Promise<void>;
 }

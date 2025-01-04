@@ -39,15 +39,18 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare company_id: string;
 
-    @Column({ type: DataType.TEXT("long"), allowNull: false })
+    @Column({ type: DataType.TEXT("long"), allowNull: true })
     declare text: string;
 
     @Index("review_hash_index")
     @Column({ type: DataType.STRING, allowNull: false })
     declare review_hash: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare author_name: string;
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare first_name: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare last_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare author_url: string;
@@ -63,9 +66,6 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
 
     @Column({ type: DataType.FLOAT, allowNull: false })
     declare rating: number;
-
-    @Column({ type: DataType.BOOLEAN, allowNull: false })
-    declare is_paid: boolean;
 
     @Column({
         type: DataType.BIGINT,

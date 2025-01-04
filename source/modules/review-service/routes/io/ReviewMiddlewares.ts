@@ -4,6 +4,7 @@ import {
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
+import { ValidationError } from "@errors/ValidationError";
 import {
     ReviewPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
@@ -13,6 +14,7 @@ import {
 
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
+import { ValidationResult } from "joi";
 
 export const ReviewMiddlewares = {
     common: {
@@ -32,7 +34,22 @@ export const ReviewMiddlewares = {
         fetchByHeroboardIdMiddlewares: [supportedHttpMethods(HttpMethods.GET)]
     },
     create: {
-        createMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(ReviewDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)]
+        createMiddlewares: [
+            (req: Request, res: Response, next: NextFunction): void =>
+            {
+                const validationResult: ValidationResult = ReviewDataValidator.validateCreateRequestBody.bind(null, req.body)();
+
+                if (validationResult.error)
+                {
+                    next(new ValidationError(ValidationError.INPUT, validationResult.error.message));
+
+                    return;
+                }
+
+                req.body = validationResult.value;
+                next();
+            }
+        ]
     },
     fetch: {
         fetchByIdMiddlewares: [
