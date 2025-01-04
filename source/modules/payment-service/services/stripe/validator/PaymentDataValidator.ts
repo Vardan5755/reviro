@@ -113,6 +113,10 @@ export class PaymentDataValidator
         customer_email: joi.string().email().allow(null).required(),
         customer_name: joi.string().allow(null).required(),
         customer_phone: joi.string().allow(null).required(),
+        description: joi.string().allow(null).required(),
+        invoice_pdf: joi.string().allow(null),
+        "number": joi.string().allow(null),
+        paid: joi.boolean().required(),
         created: joi.number().required()
     });
 

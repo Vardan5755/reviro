@@ -383,7 +383,7 @@ export class StripeServiceImpl implements StripeService
         }
         catch (error)
         {
-            console.error("Error during invoice fetching:", error);
+            logger.error(`Error during invoice fetching: ${error.message}`);
         }
     }
 
