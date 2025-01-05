@@ -2,8 +2,12 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
 import { FileUtils } from "@utils/file/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -90,6 +94,7 @@ const createdLocation = {
     customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     place_id: "place123",
     name: "name123",
+    heroboard_name: "heroboard_name123",
     google_id: "google123",
     slug: "slug123",
     is_heroboard_active: true,

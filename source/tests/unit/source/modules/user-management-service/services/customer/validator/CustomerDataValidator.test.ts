@@ -64,6 +64,7 @@ const mockCustomerWithCompanies = {
                     place_id: "place_123",
                     slug: "456-business-ave-new-york",
                     name: "John Doe Ltd",
+                    heroboard_name: "John Doe",
                     shipping: {
                         street: "123 Main St",
                         city: "Yerevan",

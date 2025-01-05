@@ -1,6 +1,8 @@
 import { IById } from "@common/io/ICustomService";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
@@ -23,6 +25,7 @@ const location: ILocation = {
     company_id: "company123",
     customer_id: "customer123",
     name: "name123",
+    heroboard_name: "heroboard_name123",
     place_id: "place123",
     google_id: "google123",
     slug: "slug123",

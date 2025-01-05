@@ -12,6 +12,7 @@ const location = {
     is_heroboard_active: true,
     image: "image_url",
     name: "name123",
+    heroboard_name: "heroboard_name",
     shipping: {
         street: "street",
         city: "city",
@@ -27,6 +28,7 @@ const data = {
     place_id: "place123",
     slug: "slug123",
     name: "name123",
+    heroboard_name: "heroboard_name",
     is_heroboard_active: true,
     image: "image_url",
     created_at: Date.now(),
@@ -94,11 +96,7 @@ describe("LocationDataValidator", (): void =>
     describe("outputArrayValidation", (): void =>
     {
         const outputData = {
-            data: [
-                {
-                    ...data
-                }
-            ],
+            data: [data],
             pages: {
                 current: 1,
                 hasNext: false,

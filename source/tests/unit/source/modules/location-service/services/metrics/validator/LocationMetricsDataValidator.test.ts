@@ -14,6 +14,7 @@ const createdLocationMetrics = {
     customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     slug: "asdasdsdasdasd",
     name: "John",
+    heroboard_name: "heroboard_name",
     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     created_at: 1733555396353,
@@ -84,11 +85,7 @@ describe("LocationMetricsDataValidator", (): void =>
     describe("outputArrayValidation", (): void =>
     {
         const outputData = {
-            data: [
-                {
-                    ...createdLocationMetrics
-                }
-            ],
+            data: [createdLocationMetrics],
             pages: {
                 current: 1,
                 hasNext: false,
