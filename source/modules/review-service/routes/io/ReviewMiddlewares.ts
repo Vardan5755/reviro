@@ -35,7 +35,7 @@ export const ReviewMiddlewares = {
     },
     create: {
         createMiddlewares: [
-            (req: Request, res: Response, next: NextFunction): void =>
+            (req: Request, _res: Response, next: NextFunction): void =>
             {
                 const validationResult: ValidationResult = ReviewDataValidator.validateCreateRequestBody.bind(null, req.body)();
 

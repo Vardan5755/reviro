@@ -8,11 +8,11 @@ import { ValidationResult } from "joi";
  * @param validator - A validation function that takes request body and returns a ValidationResult object.
  * @returns {Function} Express middleware function.
  */
-export function validate(validator: (data: {} | {}[]) => ValidationResult): (req: Request, res: Response, next: NextFunction) => void
+export function validate(validator: () => ValidationResult): (req: Request, res: Response, next: NextFunction) => void
 {
     return (req: Request, _res: Response, next: NextFunction): void =>
     {
-        const validation: ValidationResult = validator(req.body);
+        const validation: ValidationResult = validator();
 
         if (validation.error)
         {

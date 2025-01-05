@@ -19,6 +19,7 @@ export interface IMetric
 {
     id?: string;
     total_reviews?: number;
+    total_trees?: number;
     total_good?: number;
     total_bad?: number;
     rating?: number;

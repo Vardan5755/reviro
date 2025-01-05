@@ -22,6 +22,7 @@ export interface ILocation
     address?: string;
     name: string;
     slug: string;
+    heroboard_name: string;
     link?: string;
     is_heroboard_active: boolean;
     reviews?: IReview[];

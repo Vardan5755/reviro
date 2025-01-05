@@ -299,7 +299,10 @@ export class ReviewServiceImpl implements ReviewService
                 include: [
                     {
                         model: Location,
-                        attributes: ["name"]
+                        attributes: [
+                            "name",
+                            "heroboard_name"
+                        ]
                     }
                 ],
                 ...options
@@ -315,7 +318,10 @@ export class ReviewServiceImpl implements ReviewService
                             where: {
                                 slug: heroboard_id
                             },
-                            attributes: ["name"]
+                            attributes: [
+                                "name",
+                                "heroboard_name"
+                            ]
                         }
                     ],
                     ...options

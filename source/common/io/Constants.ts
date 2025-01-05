@@ -1,5 +1,8 @@
 import { GuidVersions } from "joi";
 
+/**
+ * Global constants for the application.
+ */
 export class Constants
 {
     public static readonly PRODUCTION: string = "production";

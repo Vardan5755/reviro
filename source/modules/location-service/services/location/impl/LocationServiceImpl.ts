@@ -305,7 +305,17 @@ export class LocationServiceImpl implements LocationService
                 include: [
                     Subscription,
                     Shipping,
-                    LocationMetrics
+                    LocationMetrics,
+                    {
+                        model: Review,
+                        limit: 1,
+                        order: [
+                            [
+                                "time",
+                                "DESC"
+                            ]
+                        ]
+                    }
                 ]
             });
         }

@@ -121,7 +121,6 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
         }
 
         await this.processReviews(validation.value.data);
-
         await this.updateReviewTask(validation.value.id, validation.value.status);
     }
 
@@ -425,6 +424,13 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
         return HashUtils.generateHash(value);
     }
 
+    /**
+     * Updates the review task status.
+     *
+     * @param external_task_id - The external task ID to update.
+     * @param status - The status to update to.
+     * @private
+     */
     private async updateReviewTask(external_task_id: string, status: string): Promise<void>
     {
         try
@@ -435,7 +441,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
                 }
             });
 
-            await reviewTask.update({ status: status });
+            await reviewTask.update({ status });
         }
         catch (error)
         {

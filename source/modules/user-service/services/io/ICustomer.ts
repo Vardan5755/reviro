@@ -66,6 +66,7 @@ export interface ISpot
     address: string;
     name: string;
     slug: string;
+    heroboard_name: string;
     link?: string;
     same_as_billing: boolean;
     is_heroboard_active: boolean;

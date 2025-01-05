@@ -9,6 +9,9 @@ import {
     SubscriptionDataValidator
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
 import {
+    ReviewDataValidator
+} from "@modules/review-service/services/validator/ReviewDataValidator";
+import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/setupValidator";
@@ -29,6 +32,7 @@ export class LocationDataValidator
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
@@ -47,6 +51,7 @@ export class LocationDataValidator
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
@@ -101,6 +106,7 @@ export class LocationDataValidator
         image: joi.string().allow(null).allow(""),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -131,10 +137,12 @@ export class LocationDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         stripe_subscription_id: joi.string().allow(null).allow(""),
         created_at: joi.number().required(),
@@ -164,6 +172,7 @@ export class LocationDataValidator
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         stripe_subscription_id: joi.string().allow(null).allow(""),
         is_heroboard_active: joi.boolean().allow(null),

@@ -115,6 +115,16 @@ export class MetricsCommandHandler implements Consumer
         }
     }
 
+    /**
+     * Merges and upserts metrics.
+     *
+     * @param model - The model to use.
+     * @param metricsMap - The metrics map.
+     * @param idKey - The key to use for the id.
+     * @param transaction - The transaction.
+     * @param batchSize - The batch size.
+     * @private
+     */
     private async mergeAndUpsertMetrics(
         model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
         metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
@@ -128,7 +138,7 @@ export class MetricsCommandHandler implements Consumer
         for (let i = 0; i < ids.length; i += batchSize)
         {
             const batchIds: string[] = ids.slice(i, i + batchSize);
-            const batchMetricsMap = new Map(batchIds.map(id => [
+            const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
                 id,
                 metricsMap.get(id)!
             ]));

@@ -46,6 +46,10 @@ module.exports = {
                 unique: true,
                 allowNull: false
             },
+            heroboard_name: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             link: {
                 type: Sequelize.STRING
             },

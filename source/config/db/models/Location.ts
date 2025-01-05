@@ -54,6 +54,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare slug: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare heroboard_name: string;
+
     @Column({ type: DataType.STRING, allowNull: true })
     declare link: string;
 

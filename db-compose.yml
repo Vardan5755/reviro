@@ -21,39 +21,6 @@ services:
     networks:
       - reviro-network
 
-  pgadmin:
-    image: dpage/pgadmin4
-    container_name: pgadmin
-    ports:
-      - "5454:5454/tcp"
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@mydomain.com
-      - PGADMIN_DEFAULT_PASSWORD=postgres
-      - PGADMIN_LISTEN_PORT=5454
-    networks:
-      - reviro-network
-    restart: always
-
-  rabbitmq:
-    container_name: rabbitmq
-    build:
-      context: "./rabbitmq"
-      dockerfile: "Dockerfile"
-    stop_grace_period: 1s
-    volumes:
-      - rabbit-data:/var/lib/rabbitmq/mnesia/rabbit@my-rabbit
-    networks:
-      - reviro-network
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    healthcheck:
-      test: rabbitmq-diagnostics -q ping
-      interval: 2s
-      retries: 999
-      start_period: 0s
-      timeout: 0s
-
   redis:
     image: redis:latest
     container_name: redis
