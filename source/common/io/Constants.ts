@@ -18,4 +18,5 @@ export class Constants
     public static readonly X_API_KEY: string = "X-API-KEY";
     public static readonly CONTENT_TYPE: string = "Content-Type";
     public static readonly ACCEPT_ENCODING: string = "accept-encoding";
+    public static readonly OBJECT: string = "object";
 }

@@ -36,10 +36,6 @@ export class BillingDataValidator
      * Schema for validating the request body of update billing.
      */
     public static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow("").allow(null),
         street: joi.string().allow("").allow(null),
         city: joi.string().allow("").allow(null),
         country: joi.string().allow("").allow(null),
@@ -48,9 +44,9 @@ export class BillingDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  billing by id.
+     * Schema for validating the request params of get billing by id.
      */
-    private static getBillingByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static updateBillingRequestBodyParams: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -134,17 +130,6 @@ export class BillingDataValidator
     });
 
     /**
-     * Validates the request body for get a billing by Location id.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateFetchByLocationIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, BillingDataValidator.getBillingByLocationIdRequestBodySchema);
-    }
-
-    /**
      * Validates the request body for get a billing by id.
      *
      * @param data - The data to validate.
@@ -186,6 +171,11 @@ export class BillingDataValidator
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, BillingDataValidator.updateBillingRequestBodySchema);
+    }
+
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, BillingDataValidator.updateBillingRequestBodyParams);
     }
 
     /**

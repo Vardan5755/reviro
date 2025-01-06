@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -31,7 +32,7 @@ export const LocationMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(LocationPermissions.CREATE_LOCATION),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateBulkCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateBulkCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -41,7 +42,7 @@ export const LocationMiddlewares = {
                 LocationPermissions.READ_LOCATION_STRICT,
                 LocationPermissions.READ_LOCATION_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -50,13 +51,14 @@ export const LocationMiddlewares = {
                 LocationPermissions.UPDATE_LOCATION,
                 LocationPermissions.UPDATE_LOCATION_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(LocationPermissions.DELETE_LOCATION),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

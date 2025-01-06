@@ -187,7 +187,7 @@ export class StripeControllerImpl implements StripeController
 
         try
         {
-            invoices = await this.service.fetchInvoices(req.query);
+            invoices = await this.service.fetchInvoices(req.params, req.query);
         }
         catch (error)
         {

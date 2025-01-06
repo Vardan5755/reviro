@@ -3,6 +3,7 @@ import {
     BillingPermissions,
     CompanyPermissions,
     CustomerPermissions,
+    DashboardPermissions,
     LocationPermissions,
     NgoPermissions,
     PaymentPermissions,
@@ -96,16 +97,27 @@ export const PermissionDefinitions = {
     AuthPermissions: {
         tag: "auth",
         values: Object.values(AuthPermissions)
+    },
+    DashboardPermissions: {
+        tag: "dashboard",
+        values: Object.values(DashboardPermissions)
     }
+};
+
+/**
+ * Admin permissions
+ */
+const AdminPermissions: Record<string, Array<string>> = {
+    permissions: AllPermissions.permissions.filter((permission: string): boolean => !permission.includes(":self"))
 };
 
 /**
  * Role definitions
  */
 export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
-    [IRoleTypes.SuperAdmin]: AllPermissions,
-    [IRoleTypes.Admin]: AllPermissions,
-    [IRoleTypes.FulfillmentAgent]: AllPermissions,
+    [IRoleTypes.SuperAdmin]: AdminPermissions,
+    [IRoleTypes.Admin]: AdminPermissions,
+    [IRoleTypes.FulfillmentAgent]: AdminPermissions,
     [IRoleTypes.Customer]: {
         permissions: [
             CustomerPermissions.READ_CUSTOMER_SELF,
@@ -130,7 +142,8 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
             PaymentPermissions.READ_STRIPE_PRICE_SELF,
             AuthPermissions.READ_AUTH_USER,
             AuthPermissions.READ_AUTH_USER_SELF,
-            AuthPermissions.READ_AUTH_USER_STRICT
+            AuthPermissions.READ_AUTH_USER_STRICT,
+            DashboardPermissions.READ_DASHBOARD
         ]
     },
     [IRoleTypes.Reviewer]: {

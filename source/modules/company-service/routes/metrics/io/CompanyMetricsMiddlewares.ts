@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -36,7 +37,8 @@ export const CompanyMetricsMiddlewares = {
                 CompanyPermissions.READ_COMPANY_STRICT,
                 CompanyPermissions.READ_COMPANY_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter.bind(null, { ...req.params, ...req.query }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next)
         ],
         fetchSingleMiddlewares: [
             authorize(
@@ -44,7 +46,7 @@ export const CompanyMetricsMiddlewares = {
                 CompanyPermissions.READ_COMPANY_STRICT,
                 CompanyPermissions.READ_COMPANY_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ],
         fetchCustomerMetricsMiddlewares: [
             authorize(
@@ -52,7 +54,8 @@ export const CompanyMetricsMiddlewares = {
                 CompanyPermissions.READ_COMPANY_STRICT,
                 CompanyPermissions.READ_COMPANY_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestBody.bind(null, { ...req.params, ...req.query }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next)
         ]
     }
 };

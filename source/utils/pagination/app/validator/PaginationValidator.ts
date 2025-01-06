@@ -12,7 +12,7 @@ export class PaginationValidator
      */
     private static paginationInputSchema: ObjectSchema = joi.object({
         page: joi.number().allow(null).default(1),
-        limit: joi.number().allow(null).default("10"),
+        limit: joi.number().allow(null).default(10),
         sortBy: joi.string().allow("").allow(null),
         fromCache: joi.boolean().allow(null).default(false),
         filters: joi.string().allow("").allow(null),

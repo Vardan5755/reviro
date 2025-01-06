@@ -55,6 +55,6 @@
   "exclude": [
     "node_modules",
     "build",
-    "source/tests/api/**/*.ts"
+    "source/tests"
   ]
 }

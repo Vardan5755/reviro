@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -31,7 +32,7 @@ export const ReviewerMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(ReviewerPermissions.CREATE_REVIEWER),
-            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -41,7 +42,7 @@ export const ReviewerMiddlewares = {
                 ReviewerPermissions.READ_REVIEWER_STRICT,
                 ReviewerPermissions.READ_REVIEWER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -50,13 +51,14 @@ export const ReviewerMiddlewares = {
                 ReviewerPermissions.UPDATE_REVIEWER,
                 ReviewerPermissions.UPDATE_REVIEWER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(ReviewerPermissions.DELETE_REVIEWER),
-            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ReviewerDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

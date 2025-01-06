@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -32,7 +33,8 @@ export const LocationMetricsMiddlewares = {
                 LocationPermissions.READ_LOCATION_STRICT,
                 LocationPermissions.READ_LOCATION_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilter.bind(null, { ...req.params, ...req.query }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams.bind(null, req.params), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next)
         ],
         fetchSingleMiddlewares: [
             authorize(
@@ -40,7 +42,7 @@ export const LocationMetricsMiddlewares = {
                 LocationPermissions.READ_LOCATION_STRICT,
                 LocationPermissions.READ_LOCATION_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationMetricsDataValidator.validateFetchByIdRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     }
 };

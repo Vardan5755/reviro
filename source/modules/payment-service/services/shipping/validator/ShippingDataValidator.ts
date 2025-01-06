@@ -102,10 +102,6 @@ export class ShippingDataValidator
      * Schema for validating the request body of update shipping.
      */
     public static updateShippingRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
         street: joi.string().allow(null).allow(""),
         city: joi.string().allow(null).allow(""),
         country: joi.string().allow(null).allow(""),
@@ -221,6 +217,17 @@ export class ShippingDataValidator
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ShippingDataValidator.updateShippingRequestBodySchema);
+    }
+
+    /**
+     * Validates the request params for create a shipping with conditions.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, ShippingDataValidator.getShippingByIdRequestBodySchema);
     }
 
     /**

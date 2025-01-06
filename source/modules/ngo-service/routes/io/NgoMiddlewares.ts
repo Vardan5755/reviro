@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -36,7 +37,7 @@ export const NgoMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(NgoPermissions.CREATE_NGO),
-            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -46,7 +47,7 @@ export const NgoMiddlewares = {
                 NgoPermissions.READ_NGO_STRICT,
                 NgoPermissions.READ_NGO_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ],
         parentIdRouteMiddlewares: [
             authorize(
@@ -54,7 +55,7 @@ export const NgoMiddlewares = {
                 NgoPermissions.READ_NGO_STRICT,
                 NgoPermissions.READ_NGO_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -63,13 +64,14 @@ export const NgoMiddlewares = {
                 NgoPermissions.UPDATE_NGO,
                 NgoPermissions.UPDATE_NGO_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(NgoPermissions.DELETE_NGO),
-            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(NgoDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

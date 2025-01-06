@@ -91,14 +91,21 @@ export class LocationMetricsDataValidator
     });
 
     /**
-     * Schema for validating the request body of get location metrics by id.
+     * Schema for validating the request params of get location metrics by id.
      * @private
      */
     private static fetchLocationMetricsWithFilterSchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request query of get location metrics by id.
+     * @private
+     */
+    private static fetchLocationMetricsWithFilterQuerySchema: ObjectSchema = joi.object().keys({
         days: joi.number().allow(null)
     });
 
@@ -130,7 +137,7 @@ export class LocationMetricsDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, LocationMetricsDataValidator.fetchByIdRequestBodySchema);
     }
@@ -163,8 +170,13 @@ export class LocationMetricsDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchLocationMetricsWithFilter(data: {}): ValidationResult
+    public static validateFetchLocationMetricsWithFilterParams(data: {}): ValidationResult
     {
         return setupValidator(data, LocationMetricsDataValidator.fetchLocationMetricsWithFilterSchema);
+    }
+
+    public static validateFetchLocationMetricsWithFilterQuery(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationMetricsDataValidator.fetchLocationMetricsWithFilterQuerySchema);
     }
 }

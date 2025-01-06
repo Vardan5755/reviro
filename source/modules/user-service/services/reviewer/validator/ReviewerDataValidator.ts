@@ -56,7 +56,6 @@ export class ReviewerDataValidator
      * Schema for validating the request body of updating a reviewer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
@@ -225,15 +224,25 @@ export class ReviewerDataValidator
     }
 
     /**
-     * Validates the output  after updating a reviewer.
+     * Validates the request body for updating a reviewer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewerDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the request params for updating a reviewer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, ReviewerDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**

@@ -1,5 +1,4 @@
 import { StripeError } from "@errors/StripeError";
-import { ValidationError } from "@errors/ValidationError";
 import {
     IStripeEntity
 } from "@modules/payment-service/services/stripe/io/IStripe";
@@ -9,12 +8,8 @@ import {
     PaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
-import {
     StripePaginationParams
 } from "@utils/pagination/stripe/io/IStripePagination";
-import { ValidationResult } from "joi";
 import pino from "pino";
 import Stripe from "stripe";
 
@@ -30,7 +25,7 @@ export class StripePaginationUtils
      * @param options - Additional options for the Stripe API
      * @returns {Promise<IPaginatedResult<R extends IStripeEntity>>}
      */
-    static async paginate<R extends IStripeEntity>(
+    public static async paginate<R extends IStripeEntity>(
         fetchFunction: (params: Stripe.PaginationParams) => Promise<Stripe.ApiList<R>>,
         params: PaginationParams,
         options: Record<string, unknown> = {}
@@ -51,12 +46,21 @@ export class StripePaginationUtils
 
         while (currentPage < page)
         {
-            const response: Stripe.ApiList<R> = await fetchFunction({
-                limit,
-                starting_after: startingAfter,
-                ...options
-            });
+            let response: Stripe.ApiList<R>;
 
+            try
+            {
+                response = await fetchFunction({
+                    limit,
+                    starting_after: startingAfter,
+                    ...options
+                });
+            }
+            catch (error)
+            {
+                logger.error(error);
+                throw new StripeError(StripeError.FETCH_ERROR, error.message);
+            }
             if (!response.has_more)
             {
                 const errMessage: string = `Page ${page} does not exist`;
@@ -69,11 +73,21 @@ export class StripePaginationUtils
             totalItems += response.data.length;
         }
 
-        const response: Stripe.ApiList<R> = await fetchFunction({
-            limit,
-            starting_after: startingAfter,
-            ...options
-        });
+        let response: Stripe.ApiList<R>;
+
+        try
+        {
+            response = await fetchFunction({
+                limit,
+                starting_after: startingAfter,
+                ...options
+            });
+        }
+        catch (error)
+        {
+            logger.error(error);
+            throw new StripeError(StripeError.FETCH_ERROR, error.message);
+        }
 
         const totalPages: number = Math.ceil((totalItems + response.data.length) / limit);
 
@@ -102,17 +116,7 @@ export class StripePaginationUtils
      */
     public static prepareStripeFetchOptions: (params: StripePaginationParams) => StripePaginationParams = (params: StripePaginationParams): StripePaginationParams =>
     {
-        const validation: ValidationResult = PaginationValidator.validatePaginationInput(params);
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
-
-        const { validPage = 1, validLimit = 10 } = validation.value;
-
-        const page: number = parseInt(validPage, 10);
-        const limit: number = parseInt(validLimit, 10);
+        const { page = 1, limit = 10 } = params;
 
         if (isNaN(page) || page < 1)
         {

@@ -52,10 +52,6 @@ export class NgoDataValidator
      * Schema for validating the request body of updating a ngo.
      */
     private static updateNgoRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         location_id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -165,15 +161,25 @@ export class NgoDataValidator
     }
 
     /**
-     * Validates the output  after updating a ngo.
+     * Validates the request body of update ngo.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, NgoDataValidator.updateNgoRequestBodySchema);
+    }
+
+    /**
+     * Validates the params of get ngo by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, NgoDataValidator.getNgoByIdRequestBodySchema);
     }
 
     /**

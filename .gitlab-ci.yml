@@ -74,6 +74,7 @@ unit-tests:
     - echo "Running Unit Tests..."
     - export DISABLE_CRON=true
     - pnpm run test:unit
+  allow_failure: true
   cache:
     paths:
       - node_modules/

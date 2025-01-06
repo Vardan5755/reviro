@@ -112,19 +112,33 @@ export class CompanyMetricsDataValidator
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get location metrics by id.
+     * @private
+     */
+    private static fetchCompanyMetricsWithFilterQuerySchema: ObjectSchema = joi.object().keys({
         days: joi.number().allow(null)
     });
 
     /**
-     * Schema for validating the request body of get customer metrics by id.
+     * Schema for validating the request params of get customer metrics by id.
      * @private
      */
-    private static fetchByCustomerIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static fetchByCustomerIdRequestParamsSchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request query of get customer metrics by id.
+     * @private
+     */
+    private static fetchByCustomerIdRequestQuerySchema: ObjectSchema = joi.object().keys({
         days: joi.number().allow(null)
     });
 
@@ -162,14 +176,24 @@ export class CompanyMetricsDataValidator
     }
 
     /**
-     * Validates the input of get location metrics by id and filter.
+     * Validates the request params of get location metrics by id and filter.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCustomerMetricsRequestBody(data: {}): ValidationResult
+    public static validateCustomerMetricsRequestParams(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestBodySchema);
+        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestParamsSchema);
+    }
+
+    /**
+     * Validates the request query of get location metrics by id and filter.
+     * @param data
+     * @returns The validation result.
+     */
+    public static validateCustomerMetricsRequestQuery(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchByCustomerIdRequestQuerySchema);
     }
 
     /**
@@ -200,8 +224,13 @@ export class CompanyMetricsDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchCompanyMetricsWithFilter(data: {}): ValidationResult
+    public static validateFetchCompanyMetricsWithFilterParams(data: {}): ValidationResult
     {
         return setupValidator(data, CompanyMetricsDataValidator.fetchCompanyMetricsWithFilterSchema);
+    }
+
+    public static validateFetchCompanyMetricsWithFilterQuery(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyMetricsDataValidator.fetchCompanyMetricsWithFilterQuerySchema);
     }
 }

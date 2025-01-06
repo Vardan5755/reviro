@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -32,7 +33,7 @@ export const ShippingMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(ShippingPermissions.CREATE_SHIPPING),
-            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -42,7 +43,7 @@ export const ShippingMiddlewares = {
                 ShippingPermissions.READ_SHIPPING_STRICT,
                 ShippingPermissions.READ_SHIPPING_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -51,13 +52,14 @@ export const ShippingMiddlewares = {
                 ShippingPermissions.UPDATE_SHIPPING,
                 ShippingPermissions.UPDATE_SHIPPING_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(ShippingPermissions.DELETE_SHIPPING),
-            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(ShippingDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

@@ -109,7 +109,7 @@ export class MetricsCommandHandler implements Consumer
         }
         catch (error)
         {
-            logger.error("Error handling metrics command:", error.message);
+            logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             this.channel.nack(message);
         }
@@ -173,7 +173,7 @@ export class MetricsCommandHandler implements Consumer
 
         for (const metric of existingMetrics)
         {
-            // TODO: Fix this
+            // TODO: Fix the toJson generic type
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 

@@ -45,21 +45,26 @@ export class UserDataValidator
      * Schema for validating the request body of deleting a user by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
      * Schema for validating the request body of get  user by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
     });
 
     /**
      * Schema for validating the request body of updating a user.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
@@ -102,11 +107,17 @@ export class UserDataValidator
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(
             joi.object({
-                role_id: joi.string(),
+                role_id: joi.string().uuid({
+                    version: Constants.UUIDV4,
+                    separator: Constants.SEPARATOR
+                }),
                 name: joi.string(),
                 permissions: joi.array().items(
                     joi.object({
-                        permission_id: joi.string(),
+                        permission_id: joi.string().uuid({
+                            version: Constants.UUIDV4,
+                            separator: Constants.SEPARATOR
+                        }),
                         name: joi.string(),
                         tag: joi.string()
                     })
@@ -119,11 +130,17 @@ export class UserDataValidator
                 name: joi.string(),
                 roles: joi.array().items(
                     joi.object({
-                        role_id: joi.string(),
+                        role_id: joi.string().uuid({
+                            version: Constants.UUIDV4,
+                            separator: Constants.SEPARATOR
+                        }),
                         name: joi.string(),
                         permissions: joi.array().items(
                             joi.object({
-                                permission_id: joi.string(),
+                                permission_id: joi.string().uuid({
+                                    version: Constants.UUIDV4,
+                                    separator: Constants.SEPARATOR
+                                }),
                                 name: joi.string(),
                                 tag: joi.string()
                             })
@@ -242,6 +259,11 @@ export class UserDataValidator
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, UserDataValidator.updateRequestBodySchema);
+    }
+
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, UserDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**

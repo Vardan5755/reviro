@@ -197,13 +197,23 @@ export class CompanyDataValidator
     }
 
     /**
-     * Validates the output  after updating a company.
+     * Validates the request body for updating a company.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the request params for updating a company.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, CompanyDataValidator.updateRequestBodySchema);
     }

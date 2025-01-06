@@ -14,6 +14,9 @@ import {
     StripeController
 } from "@modules/payment-service/controllers/stripe/StripeController";
 import {
+    StripeMiddlewares
+} from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
+import {
     StripeWebhookRouter
 } from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
 
@@ -76,6 +79,7 @@ export class StripeRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
+        // TODO: Refactor to use StripeMiddlewares later on.
         this.route("/unsubscribe")
             .all(supportedHttpMethods(HttpMethods.POST))
             .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscriptionHandler);
@@ -84,9 +88,9 @@ export class StripeRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
 
-        this.route("/invoices")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(authorize(PaymentPermissions.READ_STRIPE_INVOICE, PaymentPermissions.READ_STRIPE_INVOICE_SELF), this.controller.fetchInvoicesHandler);
+        this.route("/invoice/:stripe_id")
+            .all(...StripeMiddlewares.common.fetchInvoicesByStripeId)
+            .get(...StripeMiddlewares.fetch.fetchInvoicesByStripeId, this.controller.fetchInvoicesHandler);
 
         this.route("/payment-method/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())

@@ -52,9 +52,25 @@ export class PaymentDataValidator
     /**
      * Schema for validating the request body of getting a customer.
      */
-    private static getStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static getStripeCustomerRequestParamsSchema: ObjectSchema = joi.object().keys({
         id: joi.string().required()
     });
+
+    /**
+     * Schema for validating the request query of getting invoices by stripe id.
+     */
+    private static getInvoicesByStripeIdRequestQuerySchema: ObjectSchema = joi.object().keys({
+        page: joi.number().allow(null).default(1),
+        limit: joi.number().allow(null).default(10)
+    });
+
+    /**
+     * Schema for validating the request params of getting invoices by stripe id.
+     */
+    private static getInvoicesByStripeIdRequestParamsSchema: ObjectSchema = joi.object().keys({
+        stripe_id: joi.string().required()
+    });
+
     /**
      * Schema for validating the request body of getting prices.
      */
@@ -238,7 +254,29 @@ export class PaymentDataValidator
      */
     public static validateGetStripeCustomerRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.getStripeCustomerRequestBodySchema);
+        return setupValidator(data, PaymentDataValidator.getStripeCustomerRequestParamsSchema);
+    }
+
+    /**
+     * Validates the request params for getting invoices by stripe id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetInvoicesByStripeIdRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.getInvoicesByStripeIdRequestParamsSchema);
+    }
+
+    /**
+     * Validates the request query for getting invoices by stripe id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetInvoicesByStripeIdRequestQuery(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.getInvoicesByStripeIdRequestQuerySchema);
     }
 
     /**

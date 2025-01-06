@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -32,7 +33,7 @@ export const BillingMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(BillingPermissions.CREATE_BILLING),
-            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -42,7 +43,7 @@ export const BillingMiddlewares = {
                 BillingPermissions.READ_BILLING_STRICT,
                 BillingPermissions.READ_BILLING_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -51,13 +52,14 @@ export const BillingMiddlewares = {
                 BillingPermissions.UPDATE_BILLING,
                 BillingPermissions.UPDATE_BILLING_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(BillingPermissions.DELETE_BILLING),
-            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(BillingDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

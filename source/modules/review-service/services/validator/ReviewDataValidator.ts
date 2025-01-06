@@ -97,10 +97,6 @@ export class ReviewDataValidator
      * Schema for validating the request body of updating a review.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         text: joi.string(),
         reviewer_id: joi.string().uuid({
             version: Constants.UUIDV4,
@@ -286,15 +282,25 @@ export class ReviewDataValidator
     }
 
     /**
-     * Validates the output  after updating a review.
+     * Validates the request body for updating a review.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the request params for updating a review.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, ReviewDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**

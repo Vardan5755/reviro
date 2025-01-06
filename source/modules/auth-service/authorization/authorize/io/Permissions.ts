@@ -177,3 +177,11 @@ export enum AuthPermissions
     READ_AUTH_USER_SELF = "read:auth:user:self",
     READ_AUTH_USER_STRICT = "read:auth:user:strict",
 }
+
+/**
+ * The permissions for the dashboard.
+ */
+export enum DashboardPermissions
+{
+    READ_DASHBOARD = "read:dashboard",
+}

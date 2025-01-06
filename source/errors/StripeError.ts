@@ -18,6 +18,11 @@ export class StripeError extends CustomError
     public static readonly PAGE_NOT_FOUND: string = "PAGE_NOT_FOUND";
 
     /**
+     * Error code for fetch error.
+     */
+    public static readonly FETCH_ERROR: string = "FETCH_ERROR";
+
+    /**
      * Constructs a new instance of the StripeError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -38,7 +43,8 @@ export class StripeError extends CustomError
     {
         const statusMap: Record<string, number> = {
             [StripeError.WRONG_PAGINATION_PARAM]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
-            [StripeError.PAGE_NOT_FOUND]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+            [StripeError.PAGE_NOT_FOUND]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
+            [StripeError.FETCH_ERROR]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
         };
 
         const retStatus: number = statusMap[this.code];

@@ -102,10 +102,6 @@ export class CustomerDataValidator
      * Schema for validating the request body of updating a customer.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -297,15 +293,25 @@ export class CustomerDataValidator
     }
 
     /**
-     * Validates the output  after updating a customer.
+     * Validates the update request body for updating a customer.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.updateRequestBodySchema);
+    }
+
+    /**
+     * Validates the update request params for updating a customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**

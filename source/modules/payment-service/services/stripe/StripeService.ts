@@ -1,3 +1,4 @@
+import { IById } from "@common/io/ICustomService";
 import {
     IStripeEntity
 } from "@modules/payment-service/services/stripe/io/IStripe";
@@ -19,5 +20,5 @@ export interface StripeService
 
     addPaymentMethod(body: {}): Promise<string>;
 
-    fetchInvoices(params: {}): Promise<IPaginatedResult<IStripeEntity>>;
+    fetchInvoices(body: Partial<IById>, params: {}): Promise<IPaginatedResult<IStripeEntity>>;
 }

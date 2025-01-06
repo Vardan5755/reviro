@@ -45,7 +45,7 @@ export class MessageValidator
             source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
             first_name: joi.string().required(),
             last_name: joi.string().required(),
-            author_url: joi.string().required(),
+            author_url: joi.string().allow(null).allow(""),
             text: joi.string().required(),
             time: joi.number(),
             rating: joi.number(),

@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -35,11 +36,11 @@ export const CustomerMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(CustomerPermissions.CREATE_CUSTOMER),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ],
         onboardMiddlewares: [
             authorize(CustomerPermissions.ONBOARD_CUSTOMER),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateOnboardCustomerRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateOnboardCustomerRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -49,7 +50,7 @@ export const CustomerMiddlewares = {
                 CustomerPermissions.READ_CUSTOMER_STRICT,
                 CustomerPermissions.READ_CUSTOMER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -58,13 +59,14 @@ export const CustomerMiddlewares = {
                 CustomerPermissions.UPDATE_CUSTOMER,
                 CustomerPermissions.UPDATE_CUSTOMER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(CustomerPermissions.DELETE_CUSTOMER),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

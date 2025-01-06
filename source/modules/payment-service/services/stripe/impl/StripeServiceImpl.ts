@@ -1,3 +1,4 @@
+import { IById } from "@common/io/ICustomService";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import Review from "@config/db/models/Review";
@@ -364,11 +365,12 @@ export class StripeServiceImpl implements StripeService
     /**
      * Fetch invoices.
      *
+     * @param body - The request body containing customer id.
      * @param params - The request body containing pagination data.
      * @returns The fetch invoices.
      * @throws ServerError if invoice fetch fails.
      */
-    public async fetchInvoices(params: StripePaginationParams): Promise<IPaginatedResult<IStripeEntity>>
+    public async fetchInvoices(body: Partial<IById>, params: StripePaginationParams): Promise<IPaginatedResult<IStripeEntity>>
     {
         try
         {
@@ -376,7 +378,8 @@ export class StripeServiceImpl implements StripeService
 
             const paginatedResult: IPaginatedResult<Stripe.Invoice> = await StripePaginationUtils.paginate<Stripe.Invoice>(
                 this.stripeManager.stripeClient.invoices.list.bind(this.stripeManager.stripeClient.invoices),
-                paginationParams
+                paginationParams,
+                { customer: body.stripe_id }
             );
 
             return <IPaginatedResult<IStripeEntity>> this.validate(paginatedResult, StripeEntityValidationTypes.ALL_INVOICES);
@@ -384,6 +387,7 @@ export class StripeServiceImpl implements StripeService
         catch (error)
         {
             logger.error(`Error during invoice fetching: ${error.message}`);
+            throw error;
         }
     }
 

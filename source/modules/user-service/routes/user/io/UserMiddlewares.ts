@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -31,7 +32,7 @@ export const UserMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(UserPermissions.CREATE_USER),
-            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -41,7 +42,7 @@ export const UserMiddlewares = {
                 UserPermissions.READ_USER_STRICT,
                 UserPermissions.READ_USER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -50,13 +51,14 @@ export const UserMiddlewares = {
                 UserPermissions.UPDATE_USER,
                 UserPermissions.UPDATE_USER_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(UserPermissions.DELETE_USER),
-            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

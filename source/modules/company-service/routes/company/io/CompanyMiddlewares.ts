@@ -1,3 +1,4 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -32,7 +33,7 @@ export const CompanyMiddlewares = {
     create: {
         createMiddlewares: [
             authorize(CompanyPermissions.CREATE_COMPANY),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -42,7 +43,7 @@ export const CompanyMiddlewares = {
                 CompanyPermissions.READ_COMPANY_STRICT,
                 CompanyPermissions.READ_COMPANY_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -51,13 +52,14 @@ export const CompanyMiddlewares = {
                 CompanyPermissions.UPDATE_COMPANY,
                 CompanyPermissions.UPDATE_COMPANY_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateUpdateRequestBody.bind(null, { ...req.body, ...req.params }))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     delete: {
         deleteByIdMiddlewares: [
             authorize(CompanyPermissions.DELETE_COMPANY),
-            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateDeleteRequestBody.bind(null, req.params))(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(CompanyDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {
