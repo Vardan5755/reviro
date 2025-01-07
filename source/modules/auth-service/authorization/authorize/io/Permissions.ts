@@ -184,4 +184,5 @@ export enum AuthPermissions
 export enum DashboardPermissions
 {
     READ_DASHBOARD = "read:dashboard",
+    READ_DASHBOARD_SELF = "read:dashboard:self",
 }

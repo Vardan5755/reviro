@@ -143,7 +143,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
             AuthPermissions.READ_AUTH_USER,
             AuthPermissions.READ_AUTH_USER_SELF,
             AuthPermissions.READ_AUTH_USER_STRICT,
-            DashboardPermissions.READ_DASHBOARD
+            DashboardPermissions.READ_DASHBOARD_SELF
         ]
     },
     [IRoleTypes.Reviewer]: {
