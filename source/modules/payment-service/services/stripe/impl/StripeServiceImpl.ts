@@ -376,10 +376,17 @@ export class StripeServiceImpl implements StripeService
         {
             const paginationParams: StripePaginationParams = StripePaginationUtils.prepareStripeFetchOptions(params);
 
+            const options: Stripe.InvoiceListParams = { customer: body.stripe_id };
+
+            if (paginationParams.status)
+            {
+                options.status = paginationParams.status;
+            }
+
             const paginatedResult: IPaginatedResult<Stripe.Invoice> = await StripePaginationUtils.paginate<Stripe.Invoice>(
                 this.stripeManager.stripeClient.invoices.list.bind(this.stripeManager.stripeClient.invoices),
                 paginationParams,
-                { customer: body.stripe_id }
+                options
             );
 
             return <IPaginatedResult<IStripeEntity>> this.validate(paginatedResult, StripeEntityValidationTypes.ALL_INVOICES);

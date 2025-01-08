@@ -28,7 +28,7 @@ export class StripePaginationUtils
     public static async paginate<R extends IStripeEntity>(
         fetchFunction: (params: Stripe.PaginationParams) => Promise<Stripe.ApiList<R>>,
         params: PaginationParams,
-        options: Record<string, unknown> = {}
+        options: Stripe.InvoiceListParams = {}
     ): Promise<IPaginatedResult<R>>
     {
         const { page = 1, limit = 10 } = params;
@@ -116,7 +116,7 @@ export class StripePaginationUtils
      */
     public static prepareStripeFetchOptions: (params: StripePaginationParams) => StripePaginationParams = (params: StripePaginationParams): StripePaginationParams =>
     {
-        const { page = 1, limit = 10 } = params;
+        const { page = 1, limit = 10, status } = params;
 
         if (isNaN(page) || page < 1)
         {
@@ -130,7 +130,8 @@ export class StripePaginationUtils
 
         return {
             page,
-            limit
+            limit,
+            status: status || null
         };
     };
 }

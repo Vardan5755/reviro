@@ -61,7 +61,8 @@ export class PaymentDataValidator
      */
     private static getInvoicesByStripeIdRequestQuerySchema: ObjectSchema = joi.object().keys({
         page: joi.number().allow(null).default(1),
-        limit: joi.number().allow(null).default(10)
+        limit: joi.number().allow(null).default(10),
+        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null).allow("")
     });
 
     /**
