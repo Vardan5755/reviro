@@ -45,6 +45,7 @@ module.exports = {
                 nature_of_business: "Business22222",
                 size: "size222222",
                 name: "Business Solutions Inc 22222",
+                stripe_id: "cus_RXf3nweawTqs8f",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -56,6 +57,7 @@ module.exports = {
                 nature_of_business: "Business",
                 size: "size2",
                 name: "Business Solutions Inc",
+                stripe_id: "cus_RXf3nweawTqs8f",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -67,6 +69,7 @@ module.exports = {
                 nature_of_business: "Business22222",
                 size: "size222222",
                 name: "Business Solutions Inc 22222",
+                stripe_id: "cus_RXf3nweawTqs8f",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
