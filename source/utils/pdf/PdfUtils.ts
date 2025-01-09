@@ -8,7 +8,7 @@ import puppeteer, { Browser, Page } from "puppeteer";
  */
 export class PdfUtils
 {
-    private static readonly CERTIFICATES_DIRECTORY: string = path.resolve(__dirname, "public", "certificates");
+    private static readonly CERTIFICATES_DIRECTORY: string = path.resolve(__dirname, "../../../public/certificates");
 
     /**
      * Generates a PDF from the given HTML.

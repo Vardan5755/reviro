@@ -163,6 +163,7 @@ export class App
         this.app.use(passport.session());
         this.app.use("/images", express.static(path.join(__dirname, "../public/images")));
         this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates")));
+        this.app.use("/certificate", express.static(path.join(__dirname, "/configs/certificate")));
     }
 
     /**

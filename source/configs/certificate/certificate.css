@@ -1,81 +1,67 @@
 body {
     margin: 0;
+    font-family: Arial, sans-serif;
+    height: 297mm; /* A4 height */
+    width: 210mm; /* A4 width */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-image: url('http://localhost:3000/certificate/certificate.png');
+    background-size: cover; /* Scales proportionally to fit the page */
+    background-repeat: no-repeat;
+    background-position: center;
+    height: 100%;
+    width: 100%;
+    z-index: 0;
+}
+
+.container {
+    z-index: 1; /* Ensures text is above the background */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20mm;
 }
 
 h1 {
     color: #2C5250;
     font-size: 118px;
-    position: absolute;
-    top: 15%;
-    width: 100%;
-    text-align: center;
-    padding-top: 12px;
-    font-weight: 600;
-}
-
-.welcome {
-    margin: 2540px auto 0;
-    padding-bottom: 105px;
+    margin-bottom: 30px;
 }
 
 .thanks {
-    color: #2C5250;
-    font-size: 88px;
-    text-align: center;
-    font-weight: 600;
-}
-
-.name {
     color: #59C857;
     font-size: 108px;
-    text-align: center;
-    font-weight: 600;
+    font-weight: bold;
+    margin-bottom: 20px;
 }
 
 .text {
     color: #8E8E93;
     font-size: 60px;
-    text-align: center;
-    max-width: 1550px;
-    margin: 0 auto;
-    font-weight: 400;
-    padding-bottom: 60px;
-}
-
-.number {
-    color: #8E8E93;
-    font-size: 50px;
-    text-align: center;
-    max-width: 1450px;
-    margin: 0 auto;
-    font-weight: 400;
-    padding-bottom: 50px;
+    margin: 20px 0;
 }
 
 .company {
     color: #192D45;
     font-size: 68px;
-    text-align: center;
-    max-width: 1350px;
-    margin: 0 auto;
-    padding-bottom: 30px;
+    margin-top: 20px;
 }
 
-.background {
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: auto 100%;
-    background-image: url("./certificate.png");
-}
-
-.body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 100px;
-}
-
-@page {
-    margin: 0;
+.number {
+    color: #8E8E93;
+    font-size: 50px;
+    margin-top: 15px;
 }
