@@ -7,6 +7,9 @@ import Customer from "@config/db/models/Customer";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -40,7 +43,7 @@ import {
     ISpot,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -215,7 +218,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            await FileUtils.deleteImage(customer.image);
+            await ImageUtils.deleteImage(customer.image);
             await customer.destroy({ force: true });
         }
         catch (error)
@@ -271,7 +274,7 @@ export class CustomerServiceImpl implements CustomerService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await FileUtils.updateImage(updatedCustomer.image, updatedValues.image);
+            updatedValues.image = await ImageUtils.updateImage(updatedCustomer.image, updatedValues.image);
         }
 
         await updatedCustomer.update(updatedValues);
@@ -583,11 +586,10 @@ export class CustomerServiceImpl implements CustomerService
 
             const { queues } = RabbitConfig;
 
-            // TODO: Adjust data after templates completed
             await RabbitManager.getInstance().publish({
                 from: process.env.FROM_MAIL,
                 to: customer.email,
-                subject: "New Customer Onboarded",
+                subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
                 data: {
                     messageId: uuidv4(),
                     action: Actions.ONBOARD_CUSTOMER,

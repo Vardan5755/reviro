@@ -1,5 +1,8 @@
 import ReviewTask from "@config/db/models/ReviewTask";
 import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -9,6 +12,9 @@ import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     ReviewServiceImpl
 } from "@modules/review-service/services/impl/ReviewServiceImpl";
@@ -31,6 +37,10 @@ import {
 import {
     WebhookDataValidator
 } from "@modules/review-service/services/validator/WebhookDataValidator";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
     ReviewerConstants
@@ -113,14 +123,12 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        if (validation.value.status !== OutscraperWebhookStatuses.SUCCESS)
+        // TODO: Handle the case when the status is not success.
+        if (validation.value.status === OutscraperWebhookStatuses.SUCCESS)
         {
-            await this.updateReviewTask(validation.value.id, validation.value.status);
-
-            return;
+            await this.processReviews(validation.value.data);
         }
 
-        await this.processReviews(validation.value.data);
         await this.updateReviewTask(validation.value.id, validation.value.status);
     }
 
@@ -145,7 +153,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
 
             const reviewersMap: Map<string, string> = this.mapReviewers(reviewers);
             const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
-            const uniquePlaces: Map<string, IUniquePlace> = this.getUniquePlaces(locations);
+            const uniquePlaces: Map<string, IUniquePlace> = await this.getUniquePlaces(locations);
 
             const placeResponses: IPlaceResponse[] = this.transformOutscraperResults(placeResult, uniquePlaces, reviewersMap);
 
@@ -154,7 +162,6 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
             await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews, { transaction });
 
             await this.butchPublishReviews(newReviews);
-            // TODO: Publish send certificate event
             await transaction.commit();
         }
         catch (error)
@@ -226,12 +233,14 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
                     reviewer_id,
                     first_name,
                     last_name,
+                    full_address: placeResult.full_address,
                     author_url: author_link,
                     time: review_timestamp * 1000,
                     rating: review_rating,
                     review_hash,
                     location_id: matched.locationId,
                     company_id: matched.companyId,
+                    email: matched.customer_email,
                     sentiment,
                     source,
                     text: review_text
@@ -276,6 +285,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
             LocationServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewConstants.PLACE_ID,
+                    ReviewConstants.CUSTOMER_ID,
                     ReviewConstants.COMPANY_ID,
                     ReviewConstants.LOCATION_ID
                 ],
@@ -327,7 +337,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
      */
     private mapReviewers(reviewers: IReviewer[]): Map<string, string>
     {
-        return new Map(reviewers.map(reviewer => [
+        return new Map(reviewers.map((reviewer: IReviewer): [string, string] => [
             reviewer.google_id,
             reviewer.reviewer_id
         ]));
@@ -375,17 +385,21 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
      * @param locations - The locations to extract unique places from.
      * @private
      */
-    private getUniquePlaces(locations: Partial<ILocation>[]): Map<string, IUniquePlace>
+    private async getUniquePlaces(locations: Partial<ILocation>[]): Promise<Map<string, IUniquePlace>>
     {
         const uniquePlaces: Map<string, IUniquePlace> = new Map<string, IUniquePlace>();
 
         for (const location of locations)
         {
+            // FIXME: Optimise this to prevent n+1 queries.
+            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchById({ id: location.customer_id }, { attributes: ["email"] });
+
             if (location.place_id && location.location_id)
             {
                 uniquePlaces.set(location.place_id, {
                     locationId: location.location_id,
-                    companyId: location.company_id
+                    companyId: location.company_id,
+                    customer_email: customer.email
                 });
             }
         }
@@ -408,6 +422,29 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
         {
             const batch: IReview[] = reviews.slice(i * OutscraperWebhookServiceImpl.BATCH_SIZE, (i + 1) * OutscraperWebhookServiceImpl.BATCH_SIZE);
             await RabbitManager.getInstance().publish(batch, exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
+
+            for (const review of batch)
+            {
+                if (review.source === ReviewConstants.REVIRO)
+                {
+                    await RabbitManager.getInstance().publish({
+                        from: process.env.FROM_MAIL,
+                        to: review.email,
+                        subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
+                        data: {
+                            messageId: uuidv4(),
+                            action: Actions.SEND_CERTIFICATE,
+                            first_name: review.first_name,
+                            last_name: review.last_name,
+                            company_name: review.full_address,
+                            review_id: review.review_id
+                        }
+                    },
+                    queues.notificationCommand.exchange,
+                    queues.notificationCommand.bindingKey
+                    );
+                }
+            }
         }
     }
 

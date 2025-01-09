@@ -33,7 +33,7 @@ module.exports = {
                 type: Sequelize.BIGINT
             },
             duration: {
-                type: Sequelize.STRING,
+                type: Sequelize.BIGINT,
                 allowNull: false
             },
             start_date: {

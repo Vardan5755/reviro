@@ -1,7 +1,8 @@
-export class Actions
+export enum Actions
 {
-    public static readonly ONBOARD_CUSTOMER: string = "onboard-customer";
-    public static readonly CREATE_PAYMENT: string = "create-payment";
-    public static readonly METRICS_UPDATE: string = "metrics-update";
-    public static readonly FORGOT_PASSWORD: string = "forgot-password";
+    ONBOARD_CUSTOMER = "onboard-customer",
+    CREATE_PAYMENT = "create-payment",
+    METRICS_UPDATE = "metrics-update",
+    FORGOT_PASSWORD = "forgot-password",
+    SEND_CERTIFICATE = "send-certificate",
 }

@@ -11,7 +11,7 @@ import {
 import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ValidationResult } from "joi";
 
 /**

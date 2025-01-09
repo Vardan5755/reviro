@@ -14,7 +14,7 @@ import {
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -136,7 +136,7 @@ export class CompanyServiceImpl implements CompanyService
 
         try
         {
-            await FileUtils.deleteImage(company.image);
+            await ImageUtils.deleteImage(company.image);
             await company.destroy({ force: true });
         }
         catch (error)
@@ -388,7 +388,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await FileUtils.updateImage(updatedCompany.image, updatedValues.image);
+            updatedValues.image = await ImageUtils.updateImage(updatedCompany.image, updatedValues.image);
         }
     }
 }

@@ -10,7 +10,7 @@ import { UserService } from "@modules/user-service/services/user/UserService";
 import {
     UserDataValidator
 } from "@modules/user-service/services/user/validator/UserDataValidator";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -114,7 +114,7 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            await FileUtils.deleteImage(user.image);
+            await ImageUtils.deleteImage(user.image);
             await user.destroy({ force: true });
         }
         catch (error)
@@ -170,7 +170,7 @@ export class UserServiceImpl implements UserService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await FileUtils.updateImage(updatedUser.image, updatedValues.image);
+            updatedValues.image = await ImageUtils.updateImage(updatedUser.image, updatedValues.image);
         }
 
         await updatedUser.update(updatedValues);

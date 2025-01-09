@@ -1,15 +1,17 @@
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
-import joi, { ValidationResult } from "joi";
+import {
+    UserDataValidator
+} from '@modules/user-service/services/user/validator/UserDataValidator';
+import joi, { ValidationResult } from 'joi';
 
-jest.mock("@utils/validator/setupValidator", () => ({
+jest.mock('source/utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
 const user = {
-    first_name: "John",
-    last_name: "Doe",
-    email: "john.doe@example.com",
-    google_id: "123"
+    first_name: 'John',
+    last_name: 'Doe',
+    email: 'john.doe@example.com',
+    google_id: '123'
 };
 
 const expectValidationError = (result: any, messageFragment: any): void =>
@@ -18,112 +20,126 @@ const expectValidationError = (result: any, messageFragment: any): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe("UserDataValidator", (): void =>
+describe('UserDataValidator', (): void =>
 {
-    describe("validateCreateRequestBody", (): void =>
+    describe('validateCreateRequestBody', (): void =>
     {
-        it("should validate a valid create request body", (): void =>
+        it('should validate a valid create request body', (): void =>
         {
             const result: ValidationResult = UserDataValidator.validateCreateRequestBody(user);
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for missing required field", (): void =>
+        it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...user, first_name: undefined };
             const result: ValidationResult = UserDataValidator.validateCreateRequestBody(invalidData);
-            expectValidationError(result, "first_name");
+            expectValidationError(result, 'first_name');
         });
     });
 
-    describe("validateGetUserByEmailRequestBody", (): void =>
+    describe('validateGetUserByEmailRequestBody', (): void =>
     {
-        it("validates a valid request body", (): void =>
+        it('validates a valid request body', (): void =>
         {
             const result: ValidationResult = UserDataValidator.validateFetchUserByEmailRequestBody({
-                email: "john.doe@example.com"
+                email: 'john.doe@example.com'
             });
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for invalid email format", (): void =>
+        it('returns an error for invalid email format', (): void =>
         {
-            const invalidData = { email: "invalid-email" };
+            const invalidData = { email: 'invalid-email' };
             const result: ValidationResult = UserDataValidator.validateFetchUserByEmailRequestBody(invalidData);
-            expectValidationError(result, "email");
+            expectValidationError(result, 'email');
         });
     });
 
-    describe("validateDeleteRequestBody", (): void =>
+    describe('validateDeleteRequestBody', (): void =>
     {
-        const validData = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
 
-        it("validates a valid delete request body", (): void =>
+        it('validates a valid delete request body', (): void =>
         {
             const result: ValidationResult = UserDataValidator.validateDeleteRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for invalid id", (): void =>
+        it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
             const result: ValidationResult = UserDataValidator.validateDeleteRequestBody(invalidData);
-            expectValidationError(result, "id");
+            expectValidationError(result, 'id');
         });
     });
 
-    describe("outputValidation", (): void =>
+    describe('outputValidation', (): void =>
     {
         const outputData = {
             ...user,
-            user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
             created_at: Date.now(),
             updated_at: Date.now()
         };
 
-        it("validates the output schema", (): void =>
+        it('validates the output schema', (): void =>
         {
             const result: ValidationResult = UserDataValidator.outputValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for missing required fields", (): void =>
+        it('returns an error for missing required fields', (): void =>
         {
-            const invalidData = { user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", first_name: "John" };
+            const invalidData = {
+                user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                first_name: 'John'
+            };
             const result: ValidationResult = UserDataValidator.outputValidate(invalidData);
-            expectValidationError(result, "last_name");
+            expectValidationError(result, 'last_name');
         });
     });
 
-    describe("outputArrayValidation", (): void =>
+    describe('outputArrayValidation', (): void =>
     {
         const outputData =
             {
                 data: [
                     {
                         ...user,
-                        user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
                         created_at: Date.now(),
                         updated_at: Date.now()
                     }
                 ],
-                pages: { current: 1, hasNext: false, total_pages: 1, total_items: 1, hasPrev: false, prev: 1, next: 2 }
+                pages: {
+                    current: 1,
+                    hasNext: false,
+                    total_pages: 1,
+                    total_items: 1,
+                    hasPrev: false,
+                    prev: 1,
+                    next: 2
+                }
             }
         ;
 
-        it("validates an array of reviewer outputs", (): void =>
+        it('validates an array of reviewer outputs', (): void =>
         {
             const result: ValidationResult = UserDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for invalid array data", (): void =>
+        it('returns an error for invalid array data', (): void =>
         {
-            const invalidData: Record<string, string>[] = [{ user_id: "invalid-uuid", first_name: "John" }];
+            const invalidData: Record<string, string>[] = [{
+                user_id: 'invalid-uuid',
+                first_name: 'John'
+            }];
             const result: ValidationResult = UserDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
-            expect(result.error.details[0].message).toContain("must be of type object");
+            expect(result.error.details[0].message).toContain('must be of type object');
         });
     });
 });

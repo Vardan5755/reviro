@@ -1,6 +1,6 @@
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { ImageEntity } from "@utils/file/io/IFileUtils";
+import { ImageEntity } from "@utils/image/io/IFileUtils";
 import fs from "fs";
 import path from "path";
 import sharp from "sharp";
@@ -8,7 +8,7 @@ import sharp from "sharp";
 /**
  * File helper class
  */
-export class FileUtils
+export class ImageUtils
 {
     /**
      * Image directory
@@ -23,7 +23,7 @@ export class FileUtils
      * @param folder Folder to save the image
      * @returns Image path
      */
-    public static async saveBase64Image(base64String: string, folder: string = FileUtils.IMAGE_DIRECTORY): Promise<string>
+    public static async saveBase64Image(base64String: string, folder: string = ImageUtils.IMAGE_DIRECTORY): Promise<string>
     {
         const matches: RegExpMatchArray = base64String.match(/^data:(.+);base64,(.+)$/);
 
@@ -57,19 +57,19 @@ export class FileUtils
      * @param entity Entity to save images
      * @param imageFolder Folder to save the images
      */
-    public static async saveEntityImages(entity: ImageEntity | ImageEntity[], imageFolder: string = FileUtils.IMAGE_DIRECTORY): Promise<void>
+    public static async saveEntityImages(entity: ImageEntity | ImageEntity[], imageFolder: string = ImageUtils.IMAGE_DIRECTORY): Promise<void>
     {
         const processEntity: (entity: ImageEntity) => Promise<void> = async (entity: ImageEntity): Promise<void> =>
         {
             if (entity.image && typeof entity.image === "string")
             {
-                entity.image = await FileUtils.saveBase64Image(entity.image);
+                entity.image = await ImageUtils.saveBase64Image(entity.image);
             }
 
             await Promise.all(
                 Object.values(entity)
                     .filter((value: any): value is ImageEntity | ImageEntity[] => typeof value === "object")
-                    .map((value: ImageEntity | ImageEntity[]): Promise<void> => FileUtils.saveEntityImages(value, imageFolder))
+                    .map((value: ImageEntity | ImageEntity[]): Promise<void> => ImageUtils.saveEntityImages(value, imageFolder))
             );
         };
 
@@ -91,16 +91,16 @@ export class FileUtils
      * @param folder Folder to save the image
      * @returns New image path
      */
-    public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = FileUtils.IMAGE_DIRECTORY): Promise<string | undefined>
+    public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = ImageUtils.IMAGE_DIRECTORY): Promise<string | undefined>
     {
         if (oldImagePath)
         {
-            await FileUtils.deleteImage(oldImagePath);
+            await ImageUtils.deleteImage(oldImagePath);
         }
 
         if (newBase64Image)
         {
-            return FileUtils.saveBase64Image(newBase64Image, folder);
+            return ImageUtils.saveBase64Image(newBase64Image, folder);
         }
 
         return undefined;
@@ -112,7 +112,7 @@ export class FileUtils
      * @param imagePath Image path to delete
      * @param folder Folder to delete the image
      */
-    public static async deleteImage(imagePath: string, folder: string = FileUtils.IMAGE_DIRECTORY): Promise<void>
+    public static async deleteImage(imagePath: string, folder: string = ImageUtils.IMAGE_DIRECTORY): Promise<void>
     {
         try
         {

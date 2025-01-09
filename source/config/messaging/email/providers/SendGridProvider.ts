@@ -11,9 +11,17 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
 import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
+import { HandlebarsUtils } from "@utils/certificate/HandlebarsUtils";
+import { DateFormatter } from "@utils/date/DateFormatter";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
+import { PdfUtils } from "@utils/pdf/PdfUtils";
 import dotenv from "dotenv";
+import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
 import pino from "pino";
 
@@ -68,7 +76,7 @@ export class SendGridProvider implements IEmailProvider
      */
     public async sendEmail(body: {}): Promise<void>
     {
-        const validation: ValidationResult = SendgridDataValidator.validateSendOnboardingEmailBody(body);
+        const validation: ValidationResult = SendgridDataValidator.validateBaseEmailBody(body);
 
         if (validation.error)
         {
@@ -77,32 +85,38 @@ export class SendGridProvider implements IEmailProvider
 
         const { from, to, subject, data } = validation.value;
 
+        const emailBody: MailDataRequired = {
+            from,
+            to,
+            subject: subject ? subject : SendGridTemplates[data.action].subject,
+            templateId: SendGridTemplates[data.action].templateId
+        };
+
+        switch (data.action)
+        {
+            case Actions.ONBOARD_CUSTOMER:
+            case Actions.FORGOT_PASSWORD:
+                const validation: ValidationResult = SendgridDataValidator.validateSendOnboardingEmailBody(data);
+
+                if (validation.error)
+                {
+                    throw new ValidationError(ValidationError.INPUT, validation.error.message);
+                }
+
+                emailBody.dynamicTemplateData = {
+                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
+                };
+                break;
+            case Actions.SEND_CERTIFICATE:
+                await this.handleSendCertificate(data, emailBody);
+                break;
+            default:
+                logger.warn(`Not supported action: ${data.action}`);
+                break;
+        }
+
         try
         {
-            const emailBody: MailDataRequired = {
-                from,
-                to,
-                subject,
-                templateId: SendGridTemplates[data.action].templateId
-            };
-
-            switch (data.action)
-            {
-                case Actions.ONBOARD_CUSTOMER:
-                    emailBody.dynamicTemplateData = {
-                        url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
-                    };
-                    break;
-                case Actions.FORGOT_PASSWORD:
-                    emailBody.dynamicTemplateData = {
-                        url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
-                    };
-                    break;
-                default:
-                    logger.warn(`Not supported action: ${data.action}`);
-                    break;
-            }
-
             await SendgridClient.send(emailBody);
         }
         catch (error)
@@ -111,6 +125,63 @@ export class SendGridProvider implements IEmailProvider
             logger.error(errMessage);
             throw new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL, errMessage);
         }
+    }
+
+    /**
+     * Handles sending a certificate email.
+     *
+     * @param data - The data to validate.
+     * @param emailBody - The email body.
+     */
+    private async handleSendCertificate(data: {}, emailBody: MailDataRequired): Promise<void>
+    {
+        const validation: ValidationResult = SendgridDataValidator.validateSendCertificateEmailBody(data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const {
+            first_name,
+            last_name,
+            company_name,
+            review_id
+        } = validation.value;
+
+        emailBody.dynamicTemplateData = {
+            name: `${first_name} ${last_name}`
+        };
+
+        const certificateData = {
+            certificateTitle: "Certificate",
+            thanksMessage: "Thank you",
+            userName: `${first_name} ${last_name}`,
+            createdAt: DateFormatter.formatDate(new Date()),
+            companyName: company_name,
+            reviewId: review_id
+        };
+
+        const html: string = await HandlebarsUtils.renderHtml(certificateData);
+        const pdfPath: {
+            outputPath: string;
+            staticPath: string;
+        } = await PdfUtils.savePdf(html);
+        const attachment: Buffer = await fsExtra.readFile(pdfPath.outputPath);
+
+        emailBody.attachments = [
+            {
+                content: StringFormatter.toBase64(attachment),
+                filename: "certificate.pdf",
+                type: "application/pdf",
+                disposition: "attachment"
+            }
+        ];
+
+        await ReviewServiceImpl.getInstance().update({
+            id: review_id,
+            certificate: pdfPath.staticPath
+        });
     }
 }
 

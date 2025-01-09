@@ -67,6 +67,9 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
     @Column({ type: DataType.FLOAT, allowNull: false })
     declare rating: number;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare certificate: string;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

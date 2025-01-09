@@ -69,6 +69,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
     declare is_heroboard_active: boolean;
 
+    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: false })
+    declare is_initial_fetch: boolean;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

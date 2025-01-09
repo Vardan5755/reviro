@@ -37,11 +37,11 @@ build:
     - echo "STAGE_PASSWORD:$STAGE_PASSWORD"
 
     # Create .env from env.example
-    - echo "Generating .env file from env.example"
+    - echo "Generating .env image from env.example"
     - envsubst < .env.example > .env
 
-    # Verify the .env file
-    - echo "Generated .env file:"
+    # Verify the .env image
+    - echo "Generated .env image:"
     - cat .env
 
     # Sync files, including .env, to the server
@@ -123,8 +123,8 @@ deploy:
     - echo "REMOTE_PATH:$REMOTE_PATH"
     - echo "APP_NAME:$APP_NAME"
 
-    # Upload .env file to the server
-    #- echo "Uploading .env file"
+    # Upload .env image to the server
+    #- echo "Uploading .env image"
     #- sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
 
     # Deploy application

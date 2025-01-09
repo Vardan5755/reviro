@@ -5,7 +5,7 @@ export interface ISubscription
     location_id?: string;
     customer_id?: string;
     company_id?: string;
-    duration: string;
+    duration: number;
     trial_duration: number;
     start_date: number;
     licence_fee: number;
@@ -32,9 +32,3 @@ export const IntervalCount: Record<string, number> = {
     "bi-annually": 24
 };
 
-export const SubscriptionDuration: Record<string, number> = {
-    "1 month": 1,
-    "12 months": 12,
-    "24 months": 24,
-    "36 months": 36
-};

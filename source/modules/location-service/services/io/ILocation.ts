@@ -25,6 +25,7 @@ export interface ILocation
     heroboard_name: string;
     link?: string;
     is_heroboard_active: boolean;
+    is_initial_fetch: boolean;
     reviews?: IReview[];
     subscription?: ISubscription;
     shipping?: IShipping;

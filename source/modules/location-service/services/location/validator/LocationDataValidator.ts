@@ -14,7 +14,7 @@ import {
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
 /**
@@ -36,6 +36,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        is_initial_fetch: joi.boolean().default(true),
         shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required()
     });
 
@@ -55,6 +56,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        is_initial_fetch: joi.boolean().default(true),
         shipping: ShippingDataValidator.onboardShippingRequestBodySchema
     });
 
@@ -107,6 +109,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_heroboard_active: joi.boolean().allow(null),
+        is_initial_fetch: joi.boolean().allow(null),
         shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
         subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),
         stripe_subscription_id: joi.string().allow(null).allow("")
@@ -138,6 +141,7 @@ export class LocationDataValidator
         shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
+        is_initial_fetch: joi.boolean().required(),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         stripe_subscription_id: joi.string().allow(null).allow(""),
@@ -172,6 +176,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         stripe_subscription_id: joi.string().allow(null).allow(""),
         is_heroboard_active: joi.boolean().allow(null),
+        is_initial_fetch: joi.boolean().allow(null),
         created_at: joi.number().allow(null).allow(""),
         updated_at: joi.number().allow(null).allow("")
     });

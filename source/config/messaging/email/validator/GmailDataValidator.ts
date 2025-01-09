@@ -2,7 +2,7 @@ import { Constants } from "@common/io/Constants";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
 export class GmailDataValidator
@@ -15,7 +15,7 @@ export class GmailDataValidator
     private static sendOnboardingEmailBodySchema: ObjectSchema = joi.object().keys({
         from: joi.string().email().required(),
         to: joi.string().email().required(),
-        subject: joi.string().required(),
+        subject: joi.string().allow("").allow(null),
         data: joi.object({
             action: joi.string().valid(Actions.ONBOARD_CUSTOMER).required(),
             customer_id: joi.string().uuid({

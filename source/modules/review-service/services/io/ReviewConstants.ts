@@ -9,6 +9,7 @@ export class ReviewConstants
     public static readonly PLACE_ID: string = "place_id";
     public static readonly LOCATION_ID: string = "location_id";
     public static readonly COMPANY_ID: string = "company_id";
+    public static readonly CUSTOMER_ID: string = "customer_id";
     public static readonly REVIEWS: string = "reviews";
     public static readonly SEPARATOR: string = "/";
     public static readonly SHA_256: string = "sha256";
@@ -21,4 +22,5 @@ export class ReviewConstants
     public static readonly GOOGLE: ReviewSource = "google";
     public static readonly REVIRO: ReviewSource = "reviro";
     public static readonly RATING_THRESHOLD: number = 3.5;
+    public static readonly IS_INITIAL_FETCH: string = "is_initial_fetch";
 }

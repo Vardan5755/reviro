@@ -41,6 +41,9 @@ module.exports = {
             author_url: {
                 type: Sequelize.STRING
             },
+            certificate: {
+                type: Sequelize.STRING
+            },
             rating: {
                 type: Sequelize.FLOAT,
                 defaultValue: 0,

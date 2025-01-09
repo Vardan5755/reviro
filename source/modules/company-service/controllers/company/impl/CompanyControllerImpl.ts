@@ -10,7 +10,7 @@ import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -83,7 +83,7 @@ export class CompanyControllerImpl implements CompanyController
 
         try
         {
-            await FileUtils.saveEntityImages(req.body);
+            await ImageUtils.saveEntityImages(req.body);
 
             company = await this.service.create(req.body);
         }

@@ -60,6 +60,10 @@ module.exports = {
                 type: Sequelize.BOOLEAN,
                 defaultValue: true
             },
+            is_initial_fetch: {
+                type: Sequelize.BOOLEAN,
+                defaultValue: true
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

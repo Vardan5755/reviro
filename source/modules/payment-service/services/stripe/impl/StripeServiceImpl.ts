@@ -18,10 +18,7 @@ import {
 import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IMessage";
-import {
-    IPeriod,
-    SubscriptionDuration
-} from "@modules/payment-service/services/io/ISubscription";
+import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
 import {
     ICreateSubscriptionScheduleParams,
     IPhase,
@@ -598,14 +595,14 @@ export class StripeServiceImpl implements StripeService
         {
             phases = [
                 {
-                    durationOfMonths: SubscriptionDuration[payment.subscription.duration],
+                    durationOfMonths: payment.subscription.duration,
                     priceId: payment.subscription.price_id
                 }
             ];
         }
 
         const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = SubscriptionDuration[payment.subscription.duration] - sumOfProvidedPhases;
+        const remainder: number = payment.subscription.duration - sumOfProvidedPhases;
 
         if (!remainder || remainder < 0)
         {

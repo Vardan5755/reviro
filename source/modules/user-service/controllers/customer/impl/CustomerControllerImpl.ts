@@ -13,7 +13,7 @@ import {
     ICustomer,
     ICustomerOnboarding
 } from "@modules/user-service/services/io/ICustomer";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -90,7 +90,7 @@ export class CustomerControllerImpl implements CustomerController
         {
             if (req.body.image)
             {
-                req.body.image = await FileUtils.saveBase64Image(req.body);
+                req.body.image = await ImageUtils.saveBase64Image(req.body);
             }
 
             customer = await this.service.create(req.body);
@@ -123,10 +123,10 @@ export class CustomerControllerImpl implements CustomerController
 
             if (onboardingData.customer?.image)
             {
-                onboardingData.customer.image = await FileUtils.saveBase64Image(onboardingData.customer.image);
+                onboardingData.customer.image = await ImageUtils.saveBase64Image(onboardingData.customer.image);
             }
 
-            await FileUtils.saveEntityImages(onboardingData.companies);
+            await ImageUtils.saveEntityImages(onboardingData.companies);
 
             customer = await this.service.onboard(onboardingData);
         }

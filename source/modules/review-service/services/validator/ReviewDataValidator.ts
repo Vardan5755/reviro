@@ -5,7 +5,7 @@ import {
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 import { v4 as uuidv4 } from "uuid";
 
@@ -33,8 +33,9 @@ export class ReviewDataValidator
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).default(ReviewConstants.BAD),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
         rating: joi.number().required(),
-        first_name: joi.string().allow("").allow(null),
-        last_name: joi.string().allow("").allow(null),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
         text: joi.string().required().allow(null).allow(""),
         time: joi.number().default(Date.now())
     });
@@ -138,6 +139,7 @@ export class ReviewDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         author_url: joi.string().allow("").allow(null),
+        certificate: joi.string().allow("").allow(null),
         text: joi.string().required().allow(null).allow(""),
         time: joi.number().required(),
         rating: joi.number().required(),
@@ -182,6 +184,7 @@ export class ReviewDataValidator
         first_name: joi.string().allow("").allow(null),
         last_name: joi.string().allow("").allow(null),
         author_url: joi.string().allow("").allow(null),
+        certificate: joi.string().allow("").allow(null),
         text: joi.string().allow("").allow(null),
         review_hash: joi.string().allow("").allow(null),
         rating: joi.number(),

@@ -2,7 +2,7 @@ import { Constants } from "@common/io/Constants";
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import { IntervalCount } from "../../io/ISubscription";
 
@@ -27,7 +27,7 @@ export class SubscriptionDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        duration: joi.number().required(),
         start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
         licence_fee: joi.number().required(),
@@ -47,7 +47,7 @@ export class SubscriptionDataValidator
      * @private
      */
     public static subscriptionOnboardingSchema: ObjectSchema = joi.object().keys({
-        duration: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        duration: joi.number().required(),
         start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
         licence_fee: joi.number().required(),
@@ -80,7 +80,7 @@ export class SubscriptionDataValidator
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         trial_duration: joi.number(),
-        duration: joi.string().max(Constants.MAX_STRING_LENGTH),
+        duration: joi.number(),
         start_date: joi.number(),
         licence_fee: joi.number(),
         currency: joi.string(),
@@ -129,7 +129,7 @@ export class SubscriptionDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        duration: joi.string().required(),
+        duration: joi.number().required(),
         start_date: joi.number().required(),
         licence_fee: joi.number().required(),
         currency: joi.string().required(),

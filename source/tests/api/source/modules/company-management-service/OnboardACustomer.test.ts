@@ -1,11 +1,9 @@
 import { faker } from '@faker-js/faker';
 import dotenv from 'dotenv';
 import pino from 'pino';
+import { JWT } from 'source/modules/auth-service/authorization/verify/jwt/JWT';
 import request from 'supertest';
 import { v4 as uuidv4 } from 'uuid';
-import {
-    JWT
-} from 'source/modules/auth-service/authorization/verify/jwt/JWT';
 import { createLogger } from '../../../../../utils/logger/Log';
 import { Credentials } from '../../../../config/api-tests/variables.config';
 
@@ -67,7 +65,7 @@ describe('Onboard Customer API', () =>
                 ],
                 subscriptions: [
                     {
-                        duration: '12 months',
+                        duration: 12,
                         start_date: 1690000000000,
                         licence_fee: '1000',
                         social_contribution_fee: '50',

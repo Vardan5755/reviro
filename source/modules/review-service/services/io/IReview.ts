@@ -4,8 +4,10 @@ import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 export interface IReview
 {
     id?: string;
+    email?: string;
     review_id?: string;
     location_id: string;
+    full_address: string;
     company_id: string;
     reviewer_id: string;
     review_hash: string;
@@ -13,6 +15,7 @@ export interface IReview
     first_name: string;
     last_name: string;
     author_url?: string;
+    certificate?: string;
     rating: number;
     time: number;
     location?: ILocation;
@@ -40,6 +43,8 @@ export interface IUniquePlace
     placeId?: string;
     locationId: string;
     companyId: string;
+    is_initial_fetch?: boolean;
+    customer_email?: string;
 }
 
 export interface IPlaceResponse

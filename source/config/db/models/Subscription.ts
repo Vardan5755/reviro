@@ -43,8 +43,8 @@ export default class Subscription extends Model<ISubscription, SubscriptionCreat
     @Column({ type: DataType.NUMBER, allowNull: true })
     declare trial_duration: number;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-    declare duration: string;
+    @Column({ type: DataType.NUMBER, allowNull: false })
+    declare duration: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
     declare start_date: number;

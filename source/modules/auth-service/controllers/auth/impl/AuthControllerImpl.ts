@@ -1,5 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/LoginTypes";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
@@ -252,7 +255,7 @@ export class AuthControllerImpl implements AuthController
         await RabbitManager.getInstance().publish({
             from: process.env.FROM_MAIL,
             to: validation.value.email,
-            subject: "Forgot Password",
+            subject: SendGridTemplates[Actions.FORGOT_PASSWORD].subject,
             data: {
                 action: Actions.FORGOT_PASSWORD,
                 customer_id: userProfile.id,

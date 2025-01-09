@@ -188,11 +188,11 @@ export default class Config
     }
 
     /**
-     * Reads and validates a configuration file.
-     * @param fileName - The name of the configuration file.
+     * Reads and validates a configuration image.
+     * @param fileName - The name of the configuration image.
      * @param validate - The validation function for the configuration data.
      * @returns The validated configuration data.
-     * @throws If the configuration file is not found or validation fails.
+     * @throws If the configuration image is not found or validation fails.
      */
     private readConfigFile = <T>(fileName: string, validate: (data: {}) => ValidationResult<T>): T =>
     {

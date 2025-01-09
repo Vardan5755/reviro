@@ -1,5 +1,5 @@
 import { LoginTypes } from "@common/io/LoginTypes";
-import { setupValidator } from "@utils/validator/setupValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**

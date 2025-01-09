@@ -22,7 +22,7 @@ import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
-import { FileUtils } from "@utils/file/FileUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -205,7 +205,7 @@ export class LocationServiceImpl implements LocationService
 
         try
         {
-            await FileUtils.deleteImage(location.image);
+            await ImageUtils.deleteImage(location.image);
             await location.destroy({ force: true });
         }
         catch (error)
@@ -430,7 +430,7 @@ export class LocationServiceImpl implements LocationService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await FileUtils.updateImage(updatedLocation.image, updatedValues.image);
+            updatedValues.image = await ImageUtils.updateImage(updatedLocation.image, updatedValues.image);
         }
     }
 }

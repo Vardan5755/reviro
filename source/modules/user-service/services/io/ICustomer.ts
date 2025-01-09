@@ -70,6 +70,7 @@ export interface ISpot
     link?: string;
     same_as_billing: boolean;
     is_heroboard_active: boolean;
+    is_initial_fetch: boolean;
     shipping: IShipping;
 }
 

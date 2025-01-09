@@ -6,15 +6,26 @@ import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
 import ReviewTask from "@config/db/models/ReviewTask";
+import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    CompanyServiceImpl
+} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
 import {
     ReviewerConstants
@@ -33,7 +44,8 @@ import cron from "node-cron";
 import { ChildProcess, fork, Serializable } from "node:child_process";
 import path from "node:path";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
+import { v4 as uuidv4 } from "uuid";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
@@ -110,6 +122,7 @@ export class ReviewServiceImpl implements ReviewService
      */
     public async create(body: Partial<IReview>): Promise<IReview>
     {
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         const { exchanges, queues } = RabbitConfig;
         let review: Review;
         let plainReview: IReview;
@@ -117,12 +130,38 @@ export class ReviewServiceImpl implements ReviewService
         try
         {
             body.review_hash = HashUtils.generateHash(`${body.first_name} ${body.last_name}-${body.time}-${body.text}`);
-            review = await Review.create(body);
+            review = await Review.create(body, { transaction });
             plainReview = review.toJSON<IReview>();
+
+            const company: ICompany = await CompanyServiceImpl.getInstance().fetchById({ id: plainReview.company_id }, {
+                attributes: ["name"],
+                transaction
+            });
+
             await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
+            await RabbitManager.getInstance().publish({
+                from: process.env.FROM_MAIL,
+                to: body.email,
+                subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
+                data: {
+                    messageId: uuidv4(),
+                    action: Actions.SEND_CERTIFICATE,
+                    first_name: body.first_name,
+                    last_name: body.last_name,
+                    email: body.email,
+                    company_name: company.name,
+                    review_id: review.review_id
+                }
+            },
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
+            );
+
+            await transaction.commit();
         }
         catch (error)
         {
+            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create review with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
@@ -416,7 +455,8 @@ export class ReviewServiceImpl implements ReviewService
                 attributes: [
                     ReviewConstants.PLACE_ID,
                     ReviewConstants.COMPANY_ID,
-                    ReviewConstants.LOCATION_ID
+                    ReviewConstants.LOCATION_ID,
+                    ReviewConstants.IS_INITIAL_FETCH
                 ]
             })
         );
@@ -450,7 +490,8 @@ export class ReviewServiceImpl implements ReviewService
                 uniquePlaces.push({
                     placeId: location.place_id,
                     locationId: location.location_id,
-                    companyId: location.company_id
+                    companyId: location.company_id,
+                    is_initial_fetch: location.is_initial_fetch
                 });
             }
         }
@@ -470,6 +511,17 @@ export class ReviewServiceImpl implements ReviewService
         const cutoffTimestamp: number = nowInSeconds - ReviewServiceImpl.FIFTEEN_MINUTES_SECONDS;
 
         let response: AxiosResponse<IAxiosResponse>;
+        const params: Record<string, any> = {
+            query: [uniquePlace.placeId],
+            reviewsLimit: 0,
+            webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
+            language: "en"
+        };
+
+        if (uniquePlace.is_initial_fetch)
+        {
+            params.cutoff = cutoffTimestamp;
+        }
 
         const options: AxiosRequestConfig = {
             method: HttpMethods.GET,
@@ -480,13 +532,7 @@ export class ReviewServiceImpl implements ReviewService
                 [Constants.ACCEPT_ENCODING]: "gzip,deflate,compress",
                 [Constants.X_API_KEY]: process.env.OUTSCRAPER_API_KEY
             },
-            params: {
-                query: [uniquePlace.placeId],
-                reviewsLimit: 0,
-                cutoff: cutoffTimestamp,
-                webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
-                language: "en"
-            }
+            params
         };
 
         try
@@ -534,12 +580,25 @@ export class ReviewServiceImpl implements ReviewService
             results_location: validation.value.results_location
         };
 
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         try
         {
-            await ReviewTask.create(reviewTask);
+            await ReviewTask.create(reviewTask, { transaction });
+
+            if (uniquePlace.is_initial_fetch)
+            {
+                await LocationServiceImpl.getInstance().update({
+                    id: uniquePlace.locationId,
+                    is_initial_fetch: false
+                }, { transaction });
+            }
+
+            await transaction.commit();
         }
         catch (error)
         {
+            transaction.rollback();
             const errMessage: string = `Failed to create review task with error:  ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);

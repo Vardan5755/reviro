@@ -1,25 +1,29 @@
-import User from "@config/db/models/User";
-import { InstantiationError } from "@errors/InstantiationError";
-import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import { UserController } from "@modules/user-service/controllers/user/UserController";
-import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserService } from "@modules/user-service/services/user/UserService";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { NextFunction, Request, Response } from "express";
+import User from '@config/db/models/User';
+import { InstantiationError } from '@errors/InstantiationError';
+import {
+    UserControllerImpl
+} from '@modules/user-service/controllers/user/impl/UserControllerImpl';
+import {
+    UserController
+} from '@modules/user-service/controllers/user/UserController';
+import { IUser } from '@modules/user-service/services/io/IUser';
+import { UserService } from '@modules/user-service/services/user/UserService';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { NextFunction, Request, Response } from 'express';
 
-jest.mock("bcrypt", () => ({
+jest.mock('bcrypt', () => ({
     hash: jest.fn()
 }));
 
-jest.mock("@config/db/models/User", () =>
+jest.mock('@config/db/models/User', () =>
 {
     const user = {
-        user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-        first_name: "John",
-        last_name: "Doe",
-        password: "12334",
-        email: "john.doe@example.com",
-        google_id: "123",
+        user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        first_name: 'John',
+        last_name: 'Doe',
+        password: '12334',
+        email: 'john.doe@example.com',
+        google_id: '123',
         created_at: Date.now(),
         updated_at: Date.now()
     };
@@ -39,7 +43,7 @@ jest.mock("@config/db/models/User", () =>
                 ...user
             }),
             destroy: jest.fn().mockReturnValue({
-                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
                 deleteCount: 1
             })
         }),
@@ -57,22 +61,22 @@ jest.mock("@config/db/models/User", () =>
     };
 });
 
-jest.mock("@modules/user-service/services/user/UserService");
+jest.mock('@modules/user-service/services/user/UserService');
 
-jest.mock("@utils/file/FileUtils");
+jest.mock('source/utils/image/ImageUtils');
 
 const mockUser: IUser = {
-    user_id: "123",
-    first_name: "John",
-    last_name: "Doe",
-    password: "12334",
-    email: "john.doe@example.com",
-    google_id: "123",
+    user_id: '123',
+    first_name: 'John',
+    last_name: 'Doe',
+    password: '12334',
+    email: 'john.doe@example.com',
+    google_id: '123',
     created_at: Date.now(),
     updated_at: Date.now()
 };
 
-describe("UserControllerImpl", (): void =>
+describe('UserControllerImpl', (): void =>
 {
     let controller: UserControllerImpl;
     let serviceMock: jest.Mocked<UserService>;
@@ -106,27 +110,27 @@ describe("UserControllerImpl", (): void =>
         controller = UserControllerImpl.getInstance() as UserControllerImpl;
     });
 
-    it("should throw InstantiationError if instantiated directly without enforce", (): void =>
+    it('should throw InstantiationError if instantiated directly without enforce', (): void =>
     {
         expect((): UserControllerImpl => new UserControllerImpl(serviceMock, undefined as any)).toThrow(InstantiationError);
     });
 
-    it("should return a singleton instance", (): void =>
+    it('should return a singleton instance', (): void =>
     {
         const instance1: UserController = UserControllerImpl.getInstance();
         const instance2: UserController = UserControllerImpl.getInstance();
         expect(instance1).toBe(instance2);
     });
 
-    describe("createHandler", (): void =>
+    describe('createHandler', (): void =>
     {
-        it("should handle user creation successfully", async (): Promise<void> =>
+        it('should handle user creation successfully', async (): Promise<void> =>
         {
             serviceMock.create.mockResolvedValue(mockUser);
 
             req.body = mockUser;
 
-            jest.spyOn(UserControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(UserControllerImpl.prototype, 'handleSuccessResponse')
 
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
@@ -140,17 +144,17 @@ describe("UserControllerImpl", (): void =>
         });
     });
 
-    describe("deleteHandler", (): void =>
+    describe('deleteHandler', (): void =>
     {
-        it("should handle user deletion successfully", async (): Promise<void> =>
+        it('should handle user deletion successfully', async (): Promise<void> =>
         {
             const mockResponse = {
-                id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
                 deleteCount: 1
             };
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
 
-            jest.spyOn(UserControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(UserControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send(mockResponse);
@@ -165,16 +169,16 @@ describe("UserControllerImpl", (): void =>
         });
     });
 
-    describe("updateHandler", (): void =>
+    describe('updateHandler', (): void =>
     {
-        it("should handle user update successfully", async (): Promise<void> =>
+        it('should handle user update successfully', async (): Promise<void> =>
         {
             serviceMock.update.mockResolvedValue(mockUser);
 
-            req.body = { first_name: "Artur" };
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            req.body = { first_name: 'Artur' };
+            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
 
-            jest.spyOn(UserControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(UserControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
@@ -187,14 +191,14 @@ describe("UserControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void =>
+    describe('fetchByIdHandler', (): void =>
     {
-        it("should handle fetching a user by ID successfully", async (): Promise<void> =>
+        it('should handle fetching a user by ID successfully', async (): Promise<void> =>
         {
             serviceMock.fetchById.mockResolvedValue(mockUser);
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
 
-            jest.spyOn(UserControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(UserControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
@@ -207,22 +211,22 @@ describe("UserControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void =>
+    describe('fetchAllHandler', (): void =>
     {
-        it("should call next with error on failure", async (): Promise<void> =>
+        it('should call next with error on failure', async (): Promise<void> =>
         {
-            const mockError = new Error("\"pages.total_items\" is required");
-            mockError.name = "ValidationError";
+            const mockError = new Error('"pages.total_items" is required');
+            mockError.name = 'ValidationError';
 
             await controller.fetchAllHandler(req as Request, res as Response, next);
 
             expect(next).toHaveBeenCalledWith(mockError);
         });
 
-        it("should handle fetching all users successfully", async (): Promise<void> =>
+        it('should handle fetching all users successfully', async (): Promise<void> =>
         {
             const mockResult: IPaginatedResult<any> = {
-                data: [{ id: "123", name: "John Doe" }],
+                data: [{ id: '123', name: 'John Doe' }],
                 pages: {
                     current: 1,
                     hasNext: false,
@@ -234,13 +238,13 @@ describe("UserControllerImpl", (): void =>
                 }
             };
 
-            jest.spyOn(UserControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(UserControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
                 });
 
-            req.query = { page: "1", limit: "10" };
+            req.query = { page: '1', limit: '10' };
 
             serviceMock.fetchAll.mockResolvedValue(mockResult);
 
