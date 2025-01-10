@@ -112,6 +112,7 @@ export class PaymentDataValidator
         amount_paid: joi.number().required(),
         amount_remaining: joi.number().required(),
         amount_shipping: joi.number().required(),
+        currency: joi.string().required(),
         due_date: joi.number().allow(null).required(),
         default_payment_method: joi.custom((value: any, helpers: CustomHelpers): any =>
         {
@@ -369,7 +370,7 @@ export class PaymentDataValidator
     }
 
     /**
-     * Validates the output of list of prices.
+     * Validates the output of the list of prices.
      *
      * @param data - The data to validate.
      * @returns The validation result.
