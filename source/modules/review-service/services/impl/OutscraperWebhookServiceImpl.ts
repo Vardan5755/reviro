@@ -116,6 +116,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
      */
     public async handleWebhook(data: {}): Promise<void>
     {
+        logger.info(data, "Processing webhook data.");
         const validation: ValidationResult = WebhookDataValidator.validateWebhookResponse(data);
 
         if (validation.error)
