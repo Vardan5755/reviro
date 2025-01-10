@@ -176,11 +176,8 @@ export class CustomerServiceImpl implements CustomerService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ILocation[]> =>
             this.createAssociations(companyData, customer.customer_id, transaction)))
-            .then(async (allLocations: ILocation[][]): Promise<void> =>
-            {
-                await transaction.commit();
-                await this.publishEvents(customer, allLocations);
-            })
+            .then(async (allLocations: ILocation[][]): Promise<void> => await this.publishEvents(customer, allLocations))
+            .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
                 logger.error(`Failed to create company or its associations: ${err.message}`);
