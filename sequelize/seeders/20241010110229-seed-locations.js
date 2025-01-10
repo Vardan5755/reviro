@@ -25,7 +25,7 @@ module.exports = {
                 address: "123 Tech Street, Silicon Valley",
                 name: "Tech Street",
                 heroboard_name: "Tech Street",
-                place_id: "ChIJqTQzIehv5kcRaF3hD1SzX5A",
+                place_id: "ChIJI1O7oYCudzkRpjLCWd7KyB4",
                 stripe_subscription_id: "123",
                 slug: "123-tech-street-silicon-valley",
                 link: "https://maps.google.com/123-tech-street-silicon-valley",
