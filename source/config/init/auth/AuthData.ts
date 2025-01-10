@@ -140,6 +140,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
             PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION,
             PaymentPermissions.CREATE_STRIPE_SUBSCRIPTION,
             PaymentPermissions.READ_STRIPE_PRICE_SELF,
+            PaymentPermissions.READ_STRIPE_INVOICE_SELF,
             AuthPermissions.READ_AUTH_USER,
             AuthPermissions.READ_AUTH_USER_SELF,
             AuthPermissions.READ_AUTH_USER_STRICT,
