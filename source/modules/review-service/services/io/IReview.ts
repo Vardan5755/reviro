@@ -20,6 +20,7 @@ export interface IReview
     time: number;
     location?: ILocation;
     sentiment: ReviewSentiment;
+    payable: boolean;
     source: ReviewSource;
     reviewer?: Partial<IReviewer>;
     updated_at?: number;
@@ -44,7 +45,7 @@ export interface IUniquePlace
     locationId: string;
     companyId: string;
     is_initial_fetch?: boolean;
-    customer_email?: string;
+    is_heroboard_active?: boolean;
 }
 
 export interface IPlaceResponse
@@ -67,7 +68,6 @@ export interface IReviewData
     owner_answer: string | null;
     owner_answer_timestamp: any;
     owner_answer_timestamp_datetime_utc: any;
-    review_link: string;
     review_rating: number;
     review_timestamp: number;
     review_datetime_utc: string;
@@ -86,15 +86,27 @@ export interface IPLaceResult
     place_id: string;
     reviews_link: string;
     reviews_id: string;
-    reviews_per_score: {
-        "1": number;
-        "2": number;
-        "3": number;
-        "4": number;
-        "5": number;
-    };
     location_link: string;
 }
+
+export interface IWebhookData
+{
+    id: string;
+    user_id: string;
+    status: string;
+    api_task: boolean;
+    results_location: string;
+    results_location_json: string;
+    quota_usage: Array<{
+        product_name: string;
+        quantity: number;
+    }>;
+}
+
+export type IGoogleIdToReviewMap = Map<string, {
+    reviewer_id: string;
+    email: string;
+}>;
 
 export enum OutscraperWebhookStatuses
 {

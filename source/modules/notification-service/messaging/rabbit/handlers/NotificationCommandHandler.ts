@@ -17,18 +17,18 @@ import pino from "pino";
 const logger: pino.Logger = createLogger(module);
 
 /**
- * Handler for payment command messages.
+ * Handler for notification command messages.
  */
 export class NotificationCommandHandler implements Consumer
 {
     /**
-     * Singleton instance of the PaymentCommandHandler class.
+     * Singleton instance of the NotificationCommandHandler class.
      * @private
      */
     private static instance: NotificationCommandHandler;
 
     /**
-     * Constructor for the PaymentCommandHandler class.
+     * Constructor for the NotificationCommandHandler class.
      * @param channel The channel wrapper.
      * @private
      */
@@ -37,7 +37,7 @@ export class NotificationCommandHandler implements Consumer
     }
 
     /**
-     * Returns the singleton instance of PaymentCommandHandler.
+     * Returns the singleton instance of NotificationCommandHandler.
      *
      * @param channel The channel wrapper.
      */
@@ -52,7 +52,7 @@ export class NotificationCommandHandler implements Consumer
     }
 
     /**
-     * Handles a payment command message.
+     * Handles a notification command message.
      *
      * @param message The message.
      */

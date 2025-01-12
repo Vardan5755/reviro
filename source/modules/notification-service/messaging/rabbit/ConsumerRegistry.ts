@@ -8,6 +8,9 @@ import {
     PaymentCommandHandler
 } from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
 import {
+    ReviewsCommandHandler
+} from "@modules/notification-service/messaging/rabbit/handlers/ReviewsCommandHandler";
+import {
     Consumer
 } from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -39,7 +42,8 @@ export class ConsumerRegistry
         this.handlers = {
             paymentCommand: PaymentCommandHandler.getInstance(channel),
             notificationCommand: NotificationCommandHandler.getInstance(channel),
-            metricsCommand: MetricsCommandHandler.getInstance(channel)
+            metricsCommand: MetricsCommandHandler.getInstance(channel),
+            outscraperWebhookCommand: ReviewsCommandHandler.getInstance(channel)
         };
     }
 

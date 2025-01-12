@@ -28,6 +28,11 @@ export const RabbitConfig = {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.metricsCommandQueue}`,
             bindingKey: config.rabbitExchangeConfig.metricsChangesRoutingKey,
             exchange: config.rabbitExchangeConfig.metricsChangesExchangeName
+        },
+        outscraperWebhookCommand: {
+            name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.outscraperWebhookCommandQueue}`,
+            bindingKey: config.rabbitExchangeConfig.outscraperWebhookChangesRoutingKey,
+            exchange: config.rabbitExchangeConfig.systemChangesExchangeName
         }
     }
 };

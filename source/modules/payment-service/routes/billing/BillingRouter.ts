@@ -74,7 +74,7 @@ export class BillingRouter extends CustomRouter
             .all(...BillingMiddlewares.common.createMiddlewares)
             .post(...BillingMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...BillingMiddlewares.common.idRouteMiddlewares)
             .get(...BillingMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...BillingMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)

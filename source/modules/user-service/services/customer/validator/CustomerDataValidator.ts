@@ -189,9 +189,9 @@ export class CustomerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
-        phone_number: joi.string().required(),
+        phone_number: joi.string().allow(null).allow(""),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
-        is_active: joi.boolean(),
+        is_active: joi.boolean().allow(null).allow(""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
@@ -345,5 +345,16 @@ export class CustomerDataValidator
     public static outputAttributesValidate(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.outputCustomerAttributesSchema);
+    }
+
+    /**
+     * Validates the output of single customer attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputSingleAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.outputAttributesSchema);
     }
 }

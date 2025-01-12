@@ -129,6 +129,12 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
+            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: body.location_id }, {
+                transaction,
+                attributes: ["is_heroboard_active"]
+            });
+
+            body.payable = !!location.is_heroboard_active;
             body.review_hash = HashUtils.generateHash(`${body.first_name} ${body.last_name}-${body.time}-${body.text}`);
             review = await Review.create(body, { transaction });
             plainReview = review.toJSON<IReview>();
@@ -518,7 +524,7 @@ export class ReviewServiceImpl implements ReviewService
             language: "en"
         };
 
-        if (uniquePlace.is_initial_fetch)
+        if (!uniquePlace.is_initial_fetch)
         {
             params.cutoff = cutoffTimestamp;
         }
@@ -537,7 +543,7 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
-            response = await AxiosManager.getInstance().axiosClient.get(process.env.OUTSCRAPER_REVIEWS_API, options);
+            response = await AxiosManager.getInstance().axiosClient.get(`${process.env.OUTSCRAPER_REVIEWS_API}/maps/reviews-v3`, options);
         }
         catch (error)
         {
@@ -598,7 +604,7 @@ export class ReviewServiceImpl implements ReviewService
         }
         catch (error)
         {
-            transaction.rollback();
+            await transaction.rollback();
             const errMessage: string = `Failed to create review task with error:  ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);

@@ -35,8 +35,7 @@ module.exports = {
                 allowNull: false
             },
             last_name: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             author_url: {
                 type: Sequelize.STRING
@@ -55,6 +54,10 @@ module.exports = {
             },
             sentiment: {
                 type: Sequelize.STRING,
+                allowNull: false
+            },
+            payable: {
+                type: Sequelize.BOOLEAN,
                 allowNull: false
             },
             source: {

@@ -11,6 +11,7 @@
     "build": "tsc -p ./tsconfig.json && tsc-alias",
     "watch": "tsc -p ./tsconfig.json -w --incremental",
     "dev": "nodemon --exec ts-node -r tsconfig-paths/register -P tsconfig.json source/main.ts",
+    "ngrok": "ngrok http \"http://localhost:3000\" --host-header=\"localhost:3000\"",
     "prepare": "husky install || (exit 0)",
     "bump": "pnpm update --latest && pnpm build",
     "test:coverage:unit": "jest --testPathPattern=tests/unit --config=source/tests/jest.config.ts --coverage",

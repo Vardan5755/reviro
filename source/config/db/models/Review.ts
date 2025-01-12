@@ -49,7 +49,7 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare first_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare last_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
@@ -57,6 +57,9 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare sentiment: string;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+    declare payable: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare source: string;

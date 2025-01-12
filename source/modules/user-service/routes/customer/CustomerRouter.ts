@@ -78,7 +78,7 @@ export class CustomerRouter extends CustomRouter
             .all(...CustomerMiddlewares.common.onboardMiddlewares)
             .post(...CustomerMiddlewares.create.onboardMiddlewares, this.controller.onboardHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...CustomerMiddlewares.common.idRouteMiddlewares)
             .get(...CustomerMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...CustomerMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)

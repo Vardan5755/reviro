@@ -74,7 +74,7 @@ export class ReviewerRouter extends CustomRouter
             .all(...ReviewerMiddlewares.common.createMiddlewares)
             .post(...ReviewerMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...ReviewerMiddlewares.common.idRouteMiddlewares)
             .get(...ReviewerMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...ReviewerMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)

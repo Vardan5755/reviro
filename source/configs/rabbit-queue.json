@@ -1,5 +1,6 @@
 {
   "notificationCommandQueue": "notification-command-queue",
   "paymentCommandQueue": "payment-command-queue",
-  "metricsCommandQueue": "metrics-command-queue"
+  "metricsCommandQueue": "metrics-command-queue",
+  "outscraperWebhookCommandQueue": "outscraper-webhook-command-queue"
 }

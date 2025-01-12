@@ -46,7 +46,7 @@ export class MessageValidator
             first_name: joi.string().required(),
             last_name: joi.string().required(),
             author_url: joi.string().allow(null).allow(""),
-            text: joi.string().required(),
+            text: joi.string().allow(null).allow("").required(),
             time: joi.number(),
             rating: joi.number(),
             review_hash: joi.string().required(),

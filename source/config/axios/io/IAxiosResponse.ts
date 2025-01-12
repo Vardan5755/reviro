@@ -5,5 +5,5 @@ export interface IAxiosResponse
 {
     success?: boolean;
     errors?: Error[];
-    data?: {};
+    data?: {} | {}[];
 }

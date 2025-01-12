@@ -1,4 +1,5 @@
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { MessageBrokerError } from "@errors/MessageBrokerError";
 import {
     ConsumerRegistry
 } from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
@@ -147,7 +148,11 @@ export class RabbitManager extends ServiceManager
         await Promise.all(Object.keys(queues).map(async (queueKey: string): Promise<void> =>
         {
             const queue = queues[queueKey];
-            await channel.assertQueue(queue.name, { durable: true });
+            await channel.assertQueue(queue.name, {
+                durable: true,
+                autoDelete: false
+            });
+
             await channel.bindQueue(queue.name, queue.exchange, queue.bindingKey);
 
             const handler: Consumer = this.consumerRegistry.getHandler(queueKey);
@@ -172,7 +177,41 @@ export class RabbitManager extends ServiceManager
             headers: { "x-delay": 5000 }
         }): Promise<void>
     {
-        await this.consumerRegistry.getChannel().publish(exchange, routingKey, data, options);
+        try
+        {
+            await this.consumerRegistry.getChannel().publish(exchange, routingKey, data, options);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to publish message to exchange: ${error.message}`);
+            throw new MessageBrokerError(MessageBrokerError.PUBLISH_TO_EXCHANGE_FAILED, error.message);
+        }
+    }
+
+    /**
+     * Publishes a message to the specified queue.
+     *
+     * @param queue - The queue to publish the message to.
+     * @param data - The message data.
+     * @param options - The message options.
+     */
+    public async publishToQueue(
+        data: {},
+        queue: string = `${this.config.rabbitConnectionConfig.options.clientProperties.applicationName}-${this.config.rabbitQueueConfig.outscraperWebhookCommandQueue}`,
+        options: PublishOptions = {
+            persistent: true,
+            headers: { "x-delay": 5000 }
+        }): Promise<void>
+    {
+        try
+        {
+            await this.consumerRegistry.getChannel().sendToQueue(queue, data, options);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to publish message to queue: ${error.message}`);
+            throw new MessageBrokerError(MessageBrokerError.PUBLISH_TO_QUEUE_FAILED, error.message);
+        }
     }
 
     /**
@@ -207,6 +246,6 @@ export class RabbitManager extends ServiceManager
         err: Error;
     }) => void = ({ err }: { err: Error }): void =>
         {
-            logger.error(`Connection to RabbitMQ failed: ${err.message}`);
+            logger.error(`Connection to RabbitMQ failed: ${err["code"]}:${err.message}`);
         };
 }

@@ -5,4 +5,5 @@ export enum Actions
     METRICS_UPDATE = "metrics-update",
     FORGOT_PASSWORD = "forgot-password",
     SEND_CERTIFICATE = "send-certificate",
+    PROCESS_REVIEWS_WEBHOOK = "process-reviews-webhook",
 }

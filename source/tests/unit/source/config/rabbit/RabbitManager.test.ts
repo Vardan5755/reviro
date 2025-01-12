@@ -1,13 +1,18 @@
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import Config from "@config/system-config/Config";
-import { ConsumerRegistry } from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
-import { createLogger } from "@utils/logger/Log";
-import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
-import dotenv from "dotenv";
+import { RabbitManager } from '@config/rabbit/RabbitManager';
+import Config from '@config/system-config/Config';
+import {
+    ConsumerRegistry
+} from '@modules/notification-service/messaging/rabbit/ConsumerRegistry';
+import { createLogger } from '@utils/logger/Log';
+import AmqpConnectionBuilder, {
+    AmqpConnectionManager,
+    ChannelWrapper
+} from 'amqp-connection-manager';
+import dotenv from 'dotenv';
 
-jest.mock("@modules/notification-service/messaging/rabbit/ConsumerRegistry");
+jest.mock('@modules/notification-service/messaging/rabbit/ConsumerRegistry');
 
-jest.mock("amqp-connection-manager", () => ({
+jest.mock('amqp-connection-manager', () => ({
     AmqpConnectionManager: {
         connect: jest.fn().mockReturnValue({
             on: jest.fn(),
@@ -22,44 +27,45 @@ jest.mock("amqp-connection-manager", () => ({
     }
 }) as any);
 
-jest.mock("@utils/logger/Log", () => ({
+jest.mock('@utils/logger/Log', () => ({
     createLogger: jest.fn().mockReturnValue({
         info: jest.fn(),
         error: jest.fn()
     })
 }));
 
-jest.mock("@config/system-config/Config", () => ({
+jest.mock('@config/system-config/Config', () => ({
     getInstance: jest.fn().mockReturnValue({
         rabbitConnectionConfig: {
-            host: "localhost",
+            host: 'localhost',
             heartbeatSeconds: 60,
             reconnectSeconds: 30,
             options: {
                 clientProperties: {
-                    applicationName: "TestApplicationName"
+                    applicationName: 'TestApplicationName'
                 }
             }
         },
         rabbitExchangeConfig: {
-            systemChangesExchangeName: "systemChangesExchange",
-            metricsChangesExchangeName: "metricsChangesExchangeName",
-            exchangeType: "topic",
-            notificationChangesRoutingKey: "notificationChangesRoutingKey",
-            paymentChangesRoutingKey: "paymentChangesRoutingKey",
-            metricsChangesRoutingKey: "metricChangesRoutingKey"
+            systemChangesExchangeName: 'systemChangesExchange',
+            metricsChangesExchangeName: 'metricsChangesExchangeName',
+            exchangeType: 'topic',
+            notificationChangesRoutingKey: 'notificationChangesRoutingKey',
+            paymentChangesRoutingKey: 'paymentChangesRoutingKey',
+            metricsChangesRoutingKey: 'metricChangesRoutingKey',
+            outscraperWebhookChangesRoutingKey: 'outscraperWebhookChangesRoutingKey'
         },
         rabbitQueueConfig: {
-            notificationCommand: "notificationCommand",
-            paymentCommand: "paymentCommand",
-            metricsCommand: "metricsCommand"
+            notificationCommand: 'notificationCommand',
+            paymentCommand: 'paymentCommand',
+            metricsCommand: 'metricsCommand'
         }
     })
 }));
 
 dotenv.config();
 
-describe("RabbitManager", (): void =>
+describe('RabbitManager', (): void =>
 {
     let rabbitManager: RabbitManager;
     let mockAmqpConnectionManager: jest.Mocked<AmqpConnectionManager>;
@@ -97,34 +103,34 @@ describe("RabbitManager", (): void =>
         jest.clearAllMocks();
     });
 
-    describe("onAMQPDisconnectHandler", (): void =>
+    describe('onAMQPDisconnectHandler', (): void =>
     {
-        it("should log error on disconnection if not shutdown", (): void =>
+        it('should log error on disconnection if not shutdown', (): void =>
         {
-            const error = new Error("Connection lost");
+            const error = new Error('Connection lost');
 
-            const logSpy = jest.spyOn(createLogger(module), "error");
+            const logSpy = jest.spyOn(createLogger(module), 'error');
 
-            rabbitManager["onAMQPDisconnectHandler"]({ err: error });
+            rabbitManager['onAMQPDisconnectHandler']({ err: error });
 
             expect(logSpy).toHaveBeenCalledWith(`Disconnected from RabbitMQ: ${error.message}`);
         });
 
-        it("should not log error if shutdown", (): void =>
+        it('should not log error if shutdown', (): void =>
         {
             (rabbitManager as any)._isShutdown = true;
-            const error = new Error("Connection lost");
-            const logSpy = jest.spyOn(createLogger(module), "error");
+            const error = new Error('Connection lost');
+            const logSpy = jest.spyOn(createLogger(module), 'error');
 
-            rabbitManager["onAMQPDisconnectHandler"]({ err: error });
+            rabbitManager['onAMQPDisconnectHandler']({ err: error });
 
             expect(logSpy).not.toHaveBeenCalled();
         });
     });
 
-    describe("connect", (): void =>
+    describe('connect', (): void =>
     {
-        it("should initialize the AMQP connection manager and channel", async (): Promise<void> =>
+        it('should initialize the AMQP connection manager and channel', async (): Promise<void> =>
         {
             const mockOn = jest.fn();
             const mockCreateChannel = jest.fn().mockReturnValue({
@@ -149,9 +155,9 @@ describe("RabbitManager", (): void =>
 
             await rabbitManager.connect();
 
-            expect(mockOn).toHaveBeenCalledWith("connect", expect.any(Function));
+            expect(mockOn).toHaveBeenCalledWith('connect', expect.any(Function));
 
-            const connectHandler: any = mockOn.mock.calls.find(call => call[0] === "connect")?.[1];
+            const connectHandler: any = mockOn.mock.calls.find(call => call[0] === 'connect')?.[1];
             expect(connectHandler).toBeDefined();
 
             if (connectHandler)
@@ -166,9 +172,9 @@ describe("RabbitManager", (): void =>
         });
     });
 
-    describe("gracefulStop", (): void =>
+    describe('gracefulStop', (): void =>
     {
-        it("should close the channel and connection", async (): Promise<void> =>
+        it('should close the channel and connection', async (): Promise<void> =>
         {
             await rabbitManager.gracefulStop();
 
@@ -176,7 +182,7 @@ describe("RabbitManager", (): void =>
             expect(mockAmqpConnectionManager.close).toHaveBeenCalled();
         });
 
-        it("should set _isShutdown flag to true", async (): Promise<void> =>
+        it('should set _isShutdown flag to true', async (): Promise<void> =>
         {
             await rabbitManager.gracefulStop();
 
@@ -184,30 +190,30 @@ describe("RabbitManager", (): void =>
         });
     });
 
-    describe("publish", (): void =>
+    describe('publish', (): void =>
     {
-        it("should publish message to the given exchange and routing key", async (): Promise<void> =>
+        it('should publish message to the given exchange and routing key', async (): Promise<void> =>
         {
-            const data = { message: "test" };
+            const data = { message: 'test' };
             await rabbitManager.publish(data);
 
             expect(mockChannelWrapper.publish).toHaveBeenCalledWith(
-                "systemChangesExchange",
-                "paymentChangesRoutingKey",
+                'systemChangesExchange',
+                'paymentChangesRoutingKey',
                 data,
-                { persistent: true, headers: { "x-delay": 5000 } }
+                { persistent: true, headers: { 'x-delay': 5000 } }
             );
         });
     });
 
-    describe("onAMQPConnectFailedHandler", (): void =>
+    describe('onAMQPConnectFailedHandler', (): void =>
     {
-        it("should log error on connection failure", (): void =>
+        it('should log error on connection failure', (): void =>
         {
-            const error = new Error("Failed to connect");
-            const logSpy = jest.spyOn(createLogger(module), "error");
+            const error = new Error('Failed to connect');
+            const logSpy = jest.spyOn(createLogger(module), 'error');
 
-            rabbitManager["onAMQPConnectFailedHandler"]({ err: error });
+            rabbitManager['onAMQPConnectFailedHandler']({ err: error });
 
             expect(logSpy).toHaveBeenCalledWith(`Connection to RabbitMQ failed: ${error.message}`);
         });

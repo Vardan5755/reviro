@@ -74,7 +74,7 @@ export class ShippingRouter extends CustomRouter
             .all(...ShippingMiddlewares.common.createMiddlewares)
             .post(...ShippingMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...ShippingMiddlewares.common.idRouteMiddlewares)
             .get(...ShippingMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...ShippingMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)

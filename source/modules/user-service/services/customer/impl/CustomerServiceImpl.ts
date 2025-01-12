@@ -311,7 +311,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -553,7 +553,8 @@ export class CustomerServiceImpl implements CustomerService
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,
             [ValidationTypes.ALL]: CustomerDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate
+            [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: CustomerDataValidator.outputSingleAttributesValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](customer);

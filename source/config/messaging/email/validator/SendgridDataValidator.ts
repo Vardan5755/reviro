@@ -57,7 +57,6 @@ export class SendgridDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }),
-        email: joi.string().email().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         company_name: joi.string().required()

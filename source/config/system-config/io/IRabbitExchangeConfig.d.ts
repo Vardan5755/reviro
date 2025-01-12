@@ -10,4 +10,5 @@ export interface IRabbitExchangeConfig
     paymentChangesRoutingKey: string;
     notificationChangesRoutingKey: string;
     metricsChangesRoutingKey: string;
+    outscraperWebhookChangesRoutingKey: string;
 }

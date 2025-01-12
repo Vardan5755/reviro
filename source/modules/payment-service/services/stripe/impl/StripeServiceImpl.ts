@@ -74,9 +74,9 @@ export class StripeServiceImpl implements StripeService
     private readonly stripeManager: StripeManager;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
@@ -506,6 +506,7 @@ export class StripeServiceImpl implements StripeService
                                         duplicating: false,
                                         attributes: [],
                                         where: {
+                                            payable: true,
                                             created_at: {
                                                 [Op.gte]: startOfMonth,
                                                 [Op.lt]: now

@@ -110,7 +110,8 @@ const rabbitSystemExchangeConfigSchema: ObjectSchema = joi.object().keys({
     systemChangesRoutingKey: joi.string().required(),
     paymentChangesRoutingKey: joi.string().required(),
     notificationChangesRoutingKey: joi.string().required(),
-    metricsChangesRoutingKey: joi.string().required()
+    metricsChangesRoutingKey: joi.string().required(),
+    outscraperWebhookChangesRoutingKey: joi.string().required()
 });
 
 /**
@@ -119,7 +120,8 @@ const rabbitSystemExchangeConfigSchema: ObjectSchema = joi.object().keys({
 const rabbitQueueSchema: ObjectSchema = joi.object().keys({
     notificationCommandQueue: joi.string().required(),
     paymentCommandQueue: joi.string().required(),
-    metricsCommandQueue: joi.string().required()
+    metricsCommandQueue: joi.string().required(),
+    outscraperWebhookCommandQueue: joi.string().required()
 });
 
 /**

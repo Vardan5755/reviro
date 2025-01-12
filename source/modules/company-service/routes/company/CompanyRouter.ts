@@ -74,7 +74,7 @@ export class CompanyRouter extends CustomRouter
             .all(...CompanyMiddlewares.common.createMiddlewares)
             .post(...CompanyMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...CompanyMiddlewares.common.idRouteMiddlewares)
             .get(...CompanyMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...CompanyMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)

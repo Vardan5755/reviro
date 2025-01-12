@@ -74,7 +74,7 @@ export class UserRouter extends CustomRouter
             .all(...UserMiddlewares.common.createMiddlewares)
             .post(...UserMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.router.route("/:id")
+        this.route("/:id")
             .all(...UserMiddlewares.common.idRouteMiddlewares)
             .get(...UserMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
             .put(...UserMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
