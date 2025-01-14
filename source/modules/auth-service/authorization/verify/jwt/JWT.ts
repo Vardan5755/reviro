@@ -74,6 +74,7 @@ export class JWT
             return target[prop];
         }
     });
+
     /**
      * Middleware to authenticate JWT token
      *

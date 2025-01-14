@@ -9,7 +9,9 @@ import {
     StripeWebhookService
 } from "@modules/payment-service/services/stripe/StripeWebhookService";
 import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "http2";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -67,15 +69,15 @@ export class StripeWebhookControllerImpl implements StripeWebhookController
     /**
      * Handles the webhook from the payment service.
      * @param req - The request object.
-     * @param _res - The response object.
+     * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {
             await this.service.handleWebhook({
-                body: req.body,
+                body: req["rawBody"],
                 signature: req.headers["stripe-signature"]
             });
         }
@@ -86,6 +88,23 @@ export class StripeWebhookControllerImpl implements StripeWebhookController
 
             return;
         }
+
+        this.handleSuccessResponse(res, {});
+    };
+
+    /**
+     * Handles the service response.
+     *
+     * @param res - The response object.
+     * @param outcome - The outcome of the service operation.
+     * @param status - The HTTP status code to set.
+     */
+    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    {
+        new ServiceResponse(res)
+            .setStatus(status)
+            .setOutcome(outcome)
+            .send();
     };
 }
 

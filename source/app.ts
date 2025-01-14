@@ -20,7 +20,11 @@ import express, { Express } from "express";
 import session from "express-session";
 import fs from "fs";
 import * as http from "node:http";
-import { Server as HttpServer } from "node:http";
+import {
+    Server as HttpServer,
+    IncomingMessage,
+    ServerResponse
+} from "node:http";
 import * as https from "node:https";
 import { Server as HttpsServer } from "node:https";
 import path from "node:path";
@@ -148,6 +152,14 @@ export class App
      */
     private setupMiddlewares(): void
     {
+        this.app.use(
+            bodyParser.json({
+                verify: function(req: IncomingMessage, _res: ServerResponse, buf: Buffer): void
+                {
+                    req["rawBody"] = buf;
+                }
+            })
+        );
         this.app.use(express.json());
         this.app.use(bodyParser.json());
         this.app.use(bodyParser.urlencoded({ extended: true }));

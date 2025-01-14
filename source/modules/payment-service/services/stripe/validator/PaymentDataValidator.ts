@@ -83,7 +83,8 @@ export class PaymentDataValidator
      * Schema for validating the request body of creating a payment method.
      */
     private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().required()
+        id: joi.string().required(),
+        return_url: joi.string().required()
     });
 
     /**
@@ -97,7 +98,7 @@ export class PaymentDataValidator
      * Schema for validating the request body of webhook.
      */
     private static webhookRequestBodySchema: ObjectSchema = joi.object().keys({
-        body: joi.object(),
+        body: joi.binary().required(),
         signature: joi.string().required()
     });
 

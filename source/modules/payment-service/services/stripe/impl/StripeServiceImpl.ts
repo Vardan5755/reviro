@@ -324,7 +324,7 @@ export class StripeServiceImpl implements StripeService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { id } = validation.value;
+        const { id, return_url } = validation.value;
 
         let company: ICompany;
 
@@ -346,7 +346,7 @@ export class StripeServiceImpl implements StripeService
         {
             const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient.billingPortal.sessions.create({
                 customer: company.stripe_id,
-                return_url: process.env.STRIPE_WEBHOOK_URL
+                return_url
             });
 
             return session.url;
