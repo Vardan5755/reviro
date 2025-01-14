@@ -15,7 +15,7 @@ import { PostgresManager } from '@config/db/PostgresManager';
 
 jest.mock('@modules/location-service/services/location/impl/LocationServiceImpl');
 jest.mock('@config/db/PostgresManager');
-jest.mock('source/utils/image/ImageUtils');
+jest.mock('@utils/image/ImageUtils');
 jest.mock('@utils/response/ServiceResponse');
 
 const mockService = {

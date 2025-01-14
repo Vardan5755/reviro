@@ -6,7 +6,7 @@ import {
 } from '@modules/location-service/services/metrics/validator/LocationMetricsDataValidator';
 import joi, { ValidationResult } from 'joi';
 
-jest.mock('source/utils/validator/SetupValidator', () => ({
+jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -15,6 +15,7 @@ const createdLocationMetrics = {
     slug: 'asdasdsdasdasd',
     name: 'John',
     heroboard_name: 'heroboard_name',
+    is_initial_fetch:true,
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     created_at: 1733555396353,
@@ -68,7 +69,7 @@ describe('LocationMetricsDataValidator', (): void =>
     {
         const invalidData = { id: 'invalid-uuid' };
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestBody(invalidData);
+        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestParams(invalidData);
         expect(validationResult.error).not.toBeNull();
         expect(validationResult.error.details[0].message).toContain('"location_id" is required');
     });
@@ -77,7 +78,7 @@ describe('LocationMetricsDataValidator', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestBody(validData);
+        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestParams(validData);
 
         expect(validationResult).toBeDefined();
     });
@@ -137,11 +138,10 @@ describe('LocationMetricsDataValidator', (): void =>
         });
     });
 
-    it('should validate fetch location metrics with filter correctly', (): void =>
+    it("should validate fetch location metrics with params filter correctly", (): void =>
     {
-        const result: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilter({
+        const result: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams({
             id: createdLocationMetrics.location_id,
-            days: null
         });
 
         expect(result.error).toBeUndefined();

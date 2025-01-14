@@ -3,7 +3,7 @@ import {
 } from '@modules/ngo-service/services/validator/NgoDataValidator';
 import joi, { ValidationResult } from 'joi';
 
-jest.mock('source/utils/validator/SetupValidator', () => ({
+jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 

@@ -8,12 +8,15 @@ import { IReview } from "@modules/review-service/services/io/IReview";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { PostgresManager } from '@config/db/PostgresManager';
 
 const review: IReview = ({
     review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    payable: true,
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    full_address:"asdasdasdasmk",
     review_hash: "asdasd",
     first_name: "John",
     last_name: "Doe",
@@ -46,8 +49,10 @@ jest.mock("@config/db/models/Review", () =>
     const review: IReview = ({
         review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        payable:false,
         location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        full_address:"asdasdasdasmk",
         review_hash: "asdasd",
         first_name: "John",
         last_name: "Doe",
@@ -93,6 +98,53 @@ jest.mock("@config/db/models/Review", () =>
     };
 });
 
+jest.mock('@config/db/models/Location', () =>
+{
+    const location = {
+        company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        customer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        slug: 'slug123',
+        is_heroboard_active: true,
+        image: 'image_url',
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
+    return {
+        findOne: jest.fn().mockReturnValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...location
+            })
+        }),
+    };
+});
+
+
+jest.mock('@config/db/models/Company', () =>
+{
+    const company = {
+        company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        website: 'https://businesssolutions.com',
+        nature_of_business: 'Business',
+        size: 'size2',
+        image: 'bbb',
+        name: 'Example Company',
+        address: '123 Main St, City, Country',
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
+    return {
+        findByPk: jest.fn().mockReturnValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...company
+            })
+        })
+    };
+});
+
 jest.mock("@utils/logger/Log");
 
 describe("ReviewServiceImpl", (): void =>
@@ -131,21 +183,19 @@ describe("ReviewServiceImpl", (): void =>
                 })
             });
 
+            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            } as unknown as ReturnType<typeof PostgresManager.getInstance>);
+
             jest.spyOn(reviewService, "validateOutput").mockReturnValue({ ...review } as IReview);
 
             const result: IReview = await reviewService.create({
-                review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                review_hash: "asdasd",
-                first_name: "John",
-                last_name: "Doe",
-                author_url: "http://www.jon.org",
-                rating: 4,
-                time: 123123123123132,
-                sentiment: "good",
-                source: "google"
+                ...review
             });
 
             expect(Review.create).toHaveBeenCalled();

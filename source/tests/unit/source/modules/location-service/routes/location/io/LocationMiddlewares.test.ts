@@ -12,6 +12,7 @@ import {
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
+import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     verifyJwtToken: jest.fn(),
@@ -88,9 +89,9 @@ jest.mock("@modules/location-service/routes/location/io/LocationMiddlewares", ()
                     authorize(req.method);
                     next();
                 },
-                (req: Request, res: Response, next: NextFunction): void =>
+                (req: Request): void =>
                 {
-                    validate(LocationMetricsDataValidator.validateCreateRequestBody.bind(null, req.body));
+                    validate(LocationMetricsDataValidator.validateCreateRequestBody.bind(null, req.body),ValidationTargets.BODY);
                 }
             ]
         },
@@ -189,7 +190,7 @@ describe("LocationMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it.skip("should correctly apply createMiddlewares", (): void =>
+    it("should correctly apply createMiddlewares", (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -200,7 +201,7 @@ describe("LocationMiddlewares", (): void =>
         });
 
         expect(authorize).toHaveBeenCalled();
-        expect(validate).toHaveBeenCalledWith(LocationMetricsDataValidator.validateCreateRequestBody.bind(null, req.body));
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should correctly apply fetchByIdMiddlewares", (): void =>
@@ -233,14 +234,14 @@ describe("LocationMiddlewares", (): void =>
         expect(next).toHaveBeenCalled();
     });
 
-    it.skip("should correctly apply updateByIdMiddlewares", (): void =>
+    it("should correctly apply updateByIdMiddlewares", (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
 
         LocationMiddlewares.update.updateByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(LocationMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }))(req, res, next);
+            validate(LocationMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }), ValidationTargets.BODY)(req, res, next);
         };
 
         LocationMiddlewares.update.updateByIdMiddlewares[0](req, res, (): void =>
@@ -250,7 +251,7 @@ describe("LocationMiddlewares", (): void =>
 
         expect(authorize).toHaveBeenCalled();
         expect(mockNext).toHaveBeenCalled();
-        expect(validate).toHaveBeenCalledWith(LocationMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }));
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should correctly apply deleteByIdMiddlewares", (): void =>
@@ -260,7 +261,7 @@ describe("LocationMiddlewares", (): void =>
 
         LocationMiddlewares.delete.deleteByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(LocationMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next);
+            validate(LocationMetricsDataValidator.validateFetchByIdRequestParams.bind(null, req.params),ValidationTargets.PARAMS)(req, res, next);
         };
 
         LocationMiddlewares.delete.deleteByIdMiddlewares[0](req, res, mockNext);

@@ -74,6 +74,11 @@ describe('RabbitConfig', (): void =>
                     exchange: 'test-exchange',
                     bindingKey: 'test-routing-key'
                 },
+                outscraperWebhookCommand: {
+                    name: 'test-app-outscraper-queue',
+                    exchange: 'test-exchange',
+                    bindingKey: 'test-routing-key',
+                },
                 paymentCommand: {
                     name: 'test-app-payment-queue',
                     exchange: 'test-exchange',

@@ -68,7 +68,7 @@ describe("AuthRouter", (): void =>
 
         expect(routeSpy).toHaveBeenCalledWith("/protected");
         expect(routeSpy).toHaveBeenCalledWith("/profile");
-        // expect(routeSpy).toHaveBeenCalledWith("/refresh");
+        expect(routeSpy).toHaveBeenCalledWith("/refresh");
     });
 
     const setupRouteMocks = (route: string, allMock: jest.Mock, methodMock: jest.Mock): void =>
@@ -145,11 +145,11 @@ describe("AuthRouter", (): void =>
 
         AuthRouter.getInstance();
 
-        // expect(routeMock).toHaveBeenCalledWith("/refresh");
+        expect(routeMock).toHaveBeenCalledWith("/refresh");
 
         expect(allMock).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
 
-        // expect(postMock).toHaveBeenCalledWith(mockRefreshJwtTokenHandler);
+        expect(postMock).toHaveBeenCalledWith(mockRefreshJwtTokenHandler);
 
         expect(getMock).toHaveBeenCalledWith(expect.any(Function));
     });

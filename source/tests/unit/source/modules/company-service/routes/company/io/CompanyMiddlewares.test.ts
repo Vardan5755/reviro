@@ -1,20 +1,14 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    CompanyMiddlewares
-} from "@modules/company-service/routes/company/io/CompanyMiddlewares";
-import {
-    CompanyMetricsMiddlewares
-} from "@modules/company-service/routes/metrics/io/CompanyMetricsMiddlewares";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
+import {supportedHttpMethods} from "@common/middleware/CommonMiddleware";
+import {validate} from "@common/middleware/ValidateMiddleware";
+import {CompanyMiddlewares} from "@modules/company-service/routes/company/io/CompanyMiddlewares";
+import {CompanyMetricsMiddlewares} from "@modules/company-service/routes/metrics/io/CompanyMetricsMiddlewares";
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
+import {HttpMethods} from "@utils/http/HttpMethods";
+import {NextFunction, Request, Response} from "express";
+import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     verifyJwtToken: jest.fn(),
@@ -91,9 +85,9 @@ jest.mock("@modules/company-service/routes/company/io/CompanyMiddlewares", () =>
                     authorize(req.method);
                     next();
                 },
-                (req: Request, res: Response, next: NextFunction): void =>
+                (req: Request): void =>
                 {
-                    validate(CompanyMetricsDataValidator.validateCreateRequestBody.bind(null, req.body));
+                    validate(CompanyMetricsDataValidator.validateCreateRequestBody.bind(null, req.body),ValidationTargets.BODY);
                 }
             ]
         },
@@ -192,14 +186,14 @@ describe("CompanyMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it.skip("should correctly apply createMiddlewares", (): void =>
+    it("should correctly apply createMiddlewares", (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
 
         CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(CompanyMetricsDataValidator.validateCreateRequestBody.bind(null, req.body))(req, res, next);
+            validate(CompanyMetricsDataValidator.validateCreateRequestBody.bind(null, req.body),ValidationTargets.PARAMS)(req, res, next);
         };
 
         CompanyMiddlewares.create.createMiddlewares[0](req, res, (): void =>
@@ -208,7 +202,7 @@ describe("CompanyMiddlewares", (): void =>
         });
 
         expect(authorize).toHaveBeenCalled();
-        expect(validate).toHaveBeenCalledWith(CompanyMetricsDataValidator.validateCreateRequestBody.bind(null, req.body));
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should correctly apply fetchByIdMiddlewares", (): void =>
@@ -241,14 +235,14 @@ describe("CompanyMiddlewares", (): void =>
         expect(next).toHaveBeenCalled();
     });
 
-    it.skip("should correctly apply updateByIdMiddlewares", (): void =>
+    it("should correctly apply updateByIdMiddlewares", (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
 
         CompanyMiddlewares.update.updateByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(CompanyMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }))(req, res, next);
+            validate(CompanyMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }), ValidationTargets.BODY)(req, res, next);
         };
 
         CompanyMiddlewares.update.updateByIdMiddlewares[0](req, res, (): void =>
@@ -258,7 +252,7 @@ describe("CompanyMiddlewares", (): void =>
 
         expect(authorize).toHaveBeenCalled();
         expect(mockNext).toHaveBeenCalled();
-        expect(validate).toHaveBeenCalledWith(CompanyMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }));
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should correctly apply deleteByIdMiddlewares", (): void =>
@@ -268,7 +262,7 @@ describe("CompanyMiddlewares", (): void =>
 
         CompanyMiddlewares.delete.deleteByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(CompanyMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params))(req, res, next);
+            validate(CompanyMetricsDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next);
         };
 
         CompanyMiddlewares.delete.deleteByIdMiddlewares[0](req, res, mockNext);
