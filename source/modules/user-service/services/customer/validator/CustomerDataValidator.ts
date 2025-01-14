@@ -203,7 +203,7 @@ export class CustomerDataValidator
         landline_number: joi.string().allow(null),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        business_goals: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")).allow(null),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         status: joi.boolean().allow(null),
         created_at: joi.number().allow(null),
