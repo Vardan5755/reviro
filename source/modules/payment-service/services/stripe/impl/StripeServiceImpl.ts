@@ -603,9 +603,9 @@ export class StripeServiceImpl implements StripeService
         }
 
         const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = payment.subscription.duration - sumOfProvidedPhases || null;
+        const remainder: number = payment.subscription.duration - sumOfProvidedPhases;
 
-        if (remainder === null || remainder < 0)
+        if (remainder < 0)
         {
             throw new Error("The sum of provided phases exceeds the total subscription duration.");
         }
