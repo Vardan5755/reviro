@@ -8,7 +8,7 @@ import {
     CompanyServiceImpl
 } from '@modules/company-service/services/company/impl/CompanyServiceImpl';
 import { ICompany } from '@modules/company-service/services/io/ICompany';
-import { ImageUtils } from 'source/utils/image/ImageUtils';
+import { ImageUtils } from '@utils/image/ImageUtils';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 
@@ -63,8 +63,8 @@ jest.mock('@config/db/models/Company', () =>
 
 jest.mock('@config/db/models/Billing');
 
-jest.mock('source/utils/image/ImageUtils', () => ({
-    FileUtils: {
+jest.mock('@utils/image/ImageUtils', () => ({
+    ImageUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)

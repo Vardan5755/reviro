@@ -6,7 +6,7 @@ import {
 } from '@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator';
 import joi, { ValidationResult } from 'joi';
 
-jest.mock('source/utils/validator/SetupValidator', () => ({
+jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -138,9 +138,8 @@ describe('CompanyMetricsDataValidator', (): void =>
 
     it('should validate fetch company metrics with filter correctly', (): void =>
     {
-        const result: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter({
+        const result: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams({
             id: createdCompanyMetrics.company_id,
-            days: null
         });
 
         expect(result.error).toBeUndefined();

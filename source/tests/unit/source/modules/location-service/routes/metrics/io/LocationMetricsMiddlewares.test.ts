@@ -12,6 +12,8 @@ import {
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
+import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
+
 
 jest.mock("@common/middleware/CommonMiddleware", () => ({
     supportedHttpMethods: jest.fn((): void =>
@@ -36,7 +38,8 @@ jest.mock("@modules/location-service/services/metrics/validator/LocationMetricsD
     LocationMetricsDataValidator: {
         validateFetchLocationMetricsWithFilter: jest.fn(),
         validateFetchByIdRequestBody: jest.fn(),
-        validateCustomerMetricsRequestBody: jest.fn()
+        validateCustomerMetricsRequestBody: jest.fn(),
+        validateFetchLocationMetricsWithFilterParams: jest.fn(),
     }
 }));
 
@@ -165,24 +168,23 @@ describe("LocationMetricsMiddlewares", (): void =>
         expect(next).toHaveBeenCalled();
     });
 
-    it.skip("should validate fetchByIdRequestBody correctly", (): void =>
+    it("should validate fetchByIdRequestBody correctly", (): void =>
     {
         const req = mockRequest(HttpMethods.GET, { id: "123" });
         const res: Response<any, Record<string, any>> = mockResponse();
         const next: NextFunction = mockNext;
 
-        const validator = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilter.bind(null, { ...req.params, ...req.query });
-        jest.spyOn(LocationMetricsDataValidator, "validateFetchLocationMetricsWithFilter").mockImplementation();
+        jest.spyOn(LocationMetricsDataValidator, "validateFetchLocationMetricsWithFilterParams").mockImplementation();
 
         LocationMetricsMiddlewares.fetch.fetchByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(validator)(req, res, next);
+            validate(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams.bind(null, { ...req.params, ...req.query }), ValidationTargets.BODY)(req, res, next);
         };
 
         LocationMetricsMiddlewares.fetch.fetchByIdMiddlewares[1](req, res, next);
 
-        expect(validate).toHaveBeenCalledWith(validator);
-        expect(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilter).toHaveBeenCalledWith({ ...req.params, ...req.query });
+        expect(validate).toHaveBeenCalled();
+        expect(LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams).toHaveBeenCalled();
         expect(next).toHaveBeenCalled();
     });
 

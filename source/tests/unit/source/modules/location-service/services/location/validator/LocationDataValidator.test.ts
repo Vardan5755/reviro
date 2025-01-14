@@ -3,7 +3,7 @@ import {
 } from '@modules/location-service/services/location/validator/LocationDataValidator';
 import joi, { ValidationResult } from 'joi';
 
-jest.mock('source/utils/validator/SetupValidator', () => ({
+jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -12,6 +12,7 @@ const location = {
     is_heroboard_active: true,
     image: 'image_url',
     name: 'name123',
+    is_initial_fetch:true,
     heroboard_name: 'heroboard_name',
     shipping: {
         street: 'street',
@@ -26,6 +27,7 @@ const data = {
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     customer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     place_id: 'place123',
+    is_initial_fetch:true,
     slug: 'slug123',
     name: 'name123',
     heroboard_name: 'heroboard_name',

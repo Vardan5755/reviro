@@ -1,5 +1,5 @@
 import Joi, { ValidationResult } from 'joi';
-import { setupValidator } from 'source/utils/validator/SetupValidator';
+import { setupValidator } from '@utils/validator/SetupValidator';
 
 describe('setupValidator', (): void =>
 {

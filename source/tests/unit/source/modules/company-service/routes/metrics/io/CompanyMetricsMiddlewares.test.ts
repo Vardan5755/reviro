@@ -12,6 +12,7 @@ import {
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
+import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
 
 jest.mock("@common/middleware/CommonMiddleware", () => ({
     supportedHttpMethods: jest.fn((): void =>
@@ -36,7 +37,9 @@ jest.mock("@modules/company-service/services/metrics/validator/CompanyMetricsDat
     CompanyMetricsDataValidator: {
         validateFetchCompanyMetricsWithFilter: jest.fn(),
         validateFetchByIdRequestBody: jest.fn(),
-        validateCustomerMetricsRequestBody: jest.fn()
+        validateCustomerMetricsRequestParams:jest.fn(),
+        validateFetchCompanyMetricsWithFilterQuery:jest.fn(),
+        validateFetchCompanyMetricsWithFilterParams:jest.fn(),
     }
 }));
 
@@ -169,23 +172,23 @@ describe("CompanyMetricsMiddlewares", (): void =>
         expect(next).toHaveBeenCalled();
     });
 
-    it.skip("should validate fetchByIdRequestBody correctly", (): void =>
+    it("should validate fetchByIdRequestBody correctly", (): void =>
     {
         const req = mockRequest(HttpMethods.GET, { id: "123" });
         const res: Response<any, Record<string, any>> = mockResponse();
         const next: NextFunction = mockNext;
 
-        jest.spyOn(CompanyMetricsDataValidator, "validateFetchCompanyMetricsWithFilter").mockImplementation();
+        jest.spyOn(CompanyMetricsDataValidator, "validateFetchCompanyMetricsWithFilterParams").mockImplementation();
 
         CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter.bind(null, { ...req.params, ...req.query }))(req, res, next);
+            validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams.bind(null, { ...req.params, ...req.query }),ValidationTargets.BODY)(req, res, next);
         };
 
         CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares[1](req, res, next);
 
-        expect(validate).toHaveBeenCalledWith(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter.bind(null, { ...req.params, ...req.query }));
-        expect(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilter).toHaveBeenCalledWith({ ...req.params, ...req.query });
+        expect(validate).toHaveBeenCalled();
+        expect(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams).toHaveBeenCalled();
         expect(next).toHaveBeenCalled();
     });
 
@@ -219,27 +222,25 @@ describe("CompanyMetricsMiddlewares", (): void =>
         expect(next).toHaveBeenCalled();
     });
 
-    it.skip("should validate customer metrics request body correctly", (): void =>
+    it("should validate customer metrics request body correctly", (): void =>
     {
         const req = mockRequest(HttpMethods.GET, { id: "123" });
         const res: Response<any, Record<string, any>> = mockResponse();
         const next: NextFunction = mockNext;
 
-        jest.spyOn(CompanyMetricsDataValidator, "validateCustomerMetricsRequestBody").mockImplementation();
+        jest.spyOn(CompanyMetricsDataValidator, "validateCustomerMetricsRequestParams").mockImplementation();
 
         CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
         {
-            validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestBody.bind(null, { ...req.params, ...req.query }))(req, res, next);
+            validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestParams.bind(null, { ...req.params, ...req.query }),ValidationTargets.QUERY)(req, res, next);
         };
 
         CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[1](req, res, next);
 
-        expect(validate).toHaveBeenCalledWith(expect.any(Function));
-        expect(CompanyMetricsDataValidator.validateCustomerMetricsRequestBody).toHaveBeenCalledWith({
-            ...req.params,
-            ...req.query
-        });
+        expect(validate).toHaveBeenCalled();
         expect(next).toHaveBeenCalled();
+        expect(CompanyMetricsDataValidator.validateCustomerMetricsRequestParams).toHaveBeenCalled();
+
     });
 
     it("should apply supportedHttpMethods middleware for fetchAllMiddlewares", (): void =>

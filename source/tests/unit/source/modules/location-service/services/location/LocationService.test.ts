@@ -26,6 +26,7 @@ const location: ILocation = {
     customer_id: "customer123",
     name: "name123",
     heroboard_name: "heroboard_name123",
+    is_initial_fetch: true,
     place_id: "place123",
     google_id: "google123",
     slug: "slug123",

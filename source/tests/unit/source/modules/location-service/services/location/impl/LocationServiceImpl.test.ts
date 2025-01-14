@@ -8,7 +8,7 @@ import {
 import {
     LocationService
 } from '@modules/location-service/services/location/LocationService';
-import { ImageUtils } from 'source/utils/image/ImageUtils';
+import { ImageUtils } from '@utils/image/ImageUtils';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 
@@ -72,8 +72,8 @@ jest.mock('@config/db/models/Location', () =>
 
 jest.mock('@config/db/models/Billing');
 
-jest.mock('source/utils/image/ImageUtils', () => ({
-    FileUtils: {
+jest.mock('@utils/image/ImageUtils', () => ({
+    ImageUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)
@@ -92,6 +92,7 @@ const createdLocation = {
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     customer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+    is_initial_fetch: true,
     place_id: 'place123',
     name: 'name123',
     heroboard_name: 'heroboard_name123',

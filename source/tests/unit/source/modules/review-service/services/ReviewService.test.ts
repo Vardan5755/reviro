@@ -19,6 +19,8 @@ const review: IReview = {
     first_name: "John",
     last_name: "Doe",
     author_url: "http://www.jon.org",
+    full_address:"asdasdasdasmk",
+    payable: false,
     rating: 4,
     time: 123123123123132,
     sentiment: "good",

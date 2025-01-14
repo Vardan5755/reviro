@@ -3,7 +3,7 @@ import {
 } from '@modules/review-service/services/validator/ReviewDataValidator';
 import joi, { ValidationResult } from 'joi';
 
-jest.mock('source/utils/validator/SetupValidator', () => ({
+jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -12,6 +12,7 @@ const review = {
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     text: 'ajksndkjasd',
+    email: 'john@gmail.com',
     first_name: 'John',
     last_name: 'Doe',
     rating: 4,
@@ -24,6 +25,7 @@ const data = {
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+    payable:true,
     review_hash: 'asdasd',
     text: 'ajksndkjasd',
     first_name: 'John',
