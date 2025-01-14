@@ -1,5 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import {
+    JwtValidator
+} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
+import {
     CompanyDataValidator
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import {
@@ -147,37 +150,8 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        roles: joi.array().items(
-            joi.object({
-                role_id: joi.string(),
-                name: joi.string(),
-                permissions: joi.array().items(
-                    joi.object({
-                        permission_id: joi.string(),
-                        name: joi.string(),
-                        tag: joi.string()
-                    })
-                )
-            })
-        ),
-        groups: joi.array().items(
-            joi.object({
-                group_id: joi.string(),
-                name: joi.string(),
-                roles: joi.array().items(
-                    joi.object({
-                        role_id: joi.string(),
-                        name: joi.string(),
-                        permissions: joi.array().items(
-                            joi.object({
-                                permission_id: joi.string(),
-                                name: joi.string(),
-                                tag: joi.string()
-                            })
-                        )
-                    })
-                )
-            })),
+        roles: JwtValidator.outputRolesSchema.required(),
+        groups: JwtValidator.outputGroupsSchema.required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -206,6 +180,8 @@ export class CustomerDataValidator
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")).allow(null),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         status: joi.boolean().allow(null),
+        roles: JwtValidator.outputRolesSchema.allow(null),
+        groups: JwtValidator.outputGroupsSchema.allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });
