@@ -150,8 +150,8 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        roles: JwtValidator.outputRolesSchema.required(),
-        groups: JwtValidator.outputGroupsSchema.required(),
+        roles: JwtValidator.outputRolesSchema,
+        groups: JwtValidator.outputGroupsSchema,
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
