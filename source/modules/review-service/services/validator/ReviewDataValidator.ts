@@ -155,7 +155,8 @@ export class ReviewDataValidator
         }).allow(null),
         location: joi.object().keys({
             name: joi.string().allow("").allow(null),
-            heroboard_name: joi.string().required()
+            heroboard_name: joi.string().allow("").allow(null),
+            is_heroboard_active: joi.boolean().allow(null)
         }).allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -200,7 +201,8 @@ export class ReviewDataValidator
         }).allow(null),
         location: joi.object().keys({
             name: joi.string().allow("").allow(null),
-            heroboard_name: joi.string().allow("").allow(null)
+            heroboard_name: joi.string().allow("").allow(null),
+            is_heroboard_active: joi.boolean().allow(null)
         }).allow(null),
         created_at: joi.number().allow("").allow(null),
         updated_at: joi.number().allow("").allow(null)
