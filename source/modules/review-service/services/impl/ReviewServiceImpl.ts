@@ -346,7 +346,8 @@ export class ReviewServiceImpl implements ReviewService
                         model: Location,
                         attributes: [
                             "name",
-                            "heroboard_name"
+                            "heroboard_name",
+                            "is_heroboard_active"
                         ]
                     }
                 ],
@@ -365,7 +366,8 @@ export class ReviewServiceImpl implements ReviewService
                             },
                             attributes: [
                                 "name",
-                                "heroboard_name"
+                                "heroboard_name",
+                                "is_heroboard_active"
                             ]
                         }
                     ],
