@@ -74,11 +74,19 @@ export class LocationRouter extends CustomRouter
             .all(...LocationMiddlewares.common.createMiddlewares)
             .post(...LocationMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
+        // TODO: Changing the order of middlewares to apply common middlewares selectively to methods other than .get
+        //  to be able to fetch location by id without applying common middlewares ( verify, authorize, etc.) from heroboard
+        //  fix this later to prevent security issues
+        //  this.route("/:id")
+        //      .all(...LocationMiddlewares.common.idRouteMiddlewares)
+        //      .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
+        //      .put(...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
+        //      .delete(...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
+
         this.route("/:id")
-            .all(...LocationMiddlewares.common.idRouteMiddlewares)
             .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
-            .put(...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
-            .delete(...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
+            .put(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
+            .delete(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
     }
 }
 

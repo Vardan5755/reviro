@@ -133,12 +133,7 @@ export class AuthControllerImpl implements AuthController
 
             if (login_type === LoginTypes.REVIEWER_LOGIN)
             {
-                let location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: null }, { where: { location_id: heroboard_id } }, false);
-
-                if (!location)
-                {
-                    location = await LocationServiceImpl.getInstance().fetchById({ id: null }, { where: { slug: heroboard_id } }, false);
-                }
+                const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: heroboard_id }, {}, false);
 
                 if (!location)
                 {

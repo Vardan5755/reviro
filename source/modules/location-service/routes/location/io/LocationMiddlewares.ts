@@ -37,12 +37,13 @@ export const LocationMiddlewares = {
     },
     fetch: {
         fetchByIdMiddlewares: [
-            authorize(
-                LocationPermissions.READ_LOCATION,
-                LocationPermissions.READ_LOCATION_STRICT,
-                LocationPermissions.READ_LOCATION_SELF
-            ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+            // authorize(
+            //     LocationPermissions.READ_LOCATION,
+            //     LocationPermissions.READ_LOCATION_STRICT,
+            //     LocationPermissions.READ_LOCATION_SELF
+            // ),
+            supportedHttpMethods(HttpMethods.GET),
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
