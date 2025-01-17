@@ -191,6 +191,7 @@ export class PaymentDataValidator
             then: joi.number().required(),
             otherwise: joi.number().allow(null)
         }),
+        internal_amount: joi.number(),
         recurring: joi.when("type", {
             is: "recurring",
             then: joi.object({

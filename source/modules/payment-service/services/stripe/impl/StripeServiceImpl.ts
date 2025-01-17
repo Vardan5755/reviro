@@ -708,6 +708,7 @@ export class StripeServiceImpl implements StripeService
             const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
 
             price.unit_amount = price.unit_amount / 100;
+            price["internal_amount"] = price.unit_amount / intervalCount;
 
             return totalMonths === intervalCount;
         });
