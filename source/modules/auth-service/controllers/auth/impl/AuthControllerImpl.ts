@@ -129,7 +129,7 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const { login_type, heroboard_id } = validation.value;
+            const { login_type, access_token, heroboard_id } = validation.value;
 
             if (login_type === LoginTypes.REVIEWER_LOGIN)
             {
@@ -147,7 +147,7 @@ export class AuthControllerImpl implements AuthController
                 res.redirect(`${baseUrl}?placeid=${location.place_id}`);
             }
 
-            res.redirect(`${process.env.FRONTEND_HOST}/`);
+            res.redirect(`${process.env.FRONTEND_HOST}/auth-google?access_token=${access_token}`);
         }
         catch (error)
         {

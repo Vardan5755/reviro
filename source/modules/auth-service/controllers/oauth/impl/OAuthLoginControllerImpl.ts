@@ -151,7 +151,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 3600000 });
 
-            let url: string = `${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${info.login_type}`;
+            let url: string = `${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${info.login_type}&access_token=${AuthConstants.BEARER_PREFIX}${jwt}`;
 
             if (info.heroboard_id)
             {
