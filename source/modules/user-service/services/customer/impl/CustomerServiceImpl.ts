@@ -175,7 +175,7 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ILocation[]> =>
-            this.createAssociations(companyData, customer.customer_id, transaction)))
+            this.createAssociations(companyData, customer.customer_id, customer.source_of_client, transaction)))
             .then(async (allLocations: ILocation[][]): Promise<void> => await this.publishEvents(customer, allLocations))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
@@ -439,9 +439,10 @@ export class CustomerServiceImpl implements CustomerService
      *
      * @param companyData - The company data.
      * @param customerId - The customer ID.
-     * @param transaction
+     * @param sourceOfClient - The source of the client.
+     * @param transaction - The transaction to use.
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, transaction: Transaction): Promise<ILocation[]>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, sourceOfClient: string, transaction: Transaction): Promise<ILocation[]>
     {
         let company: ICompany;
 
@@ -450,6 +451,7 @@ export class CustomerServiceImpl implements CustomerService
             company = await CompanyServiceImpl.getInstance().create({
                 ...companyData,
                 customer_id: customerId,
+                source_of_client: sourceOfClient,
                 billing: { ...companyData.billing, customer_id: customerId }
             }, { include: { model: Billing }, transaction });
         }
@@ -613,6 +615,7 @@ export class CustomerServiceImpl implements CustomerService
                 customer_id: location.customer_id,
                 location_id: location.location_id,
                 stripe_id: location.stripe_id,
+                source_of_client: customer.source_of_client,
                 name: location.company_name,
                 first_name: customer.first_name,
                 last_name: customer.last_name,

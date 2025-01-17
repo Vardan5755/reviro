@@ -82,7 +82,8 @@ const placesConfigSchema: ObjectSchema = joi.object().keys({
  * Schema for stripe configuration.
  */
 const stripeConfigSchema: ObjectSchema = joi.object().keys({
-    secretKey: joi.string().required(),
+    secretKeyReviro: joi.string().required(),
+    secretKeySocialWave: joi.string().required(),
     webhookSecret: joi.string().required()
 });
 

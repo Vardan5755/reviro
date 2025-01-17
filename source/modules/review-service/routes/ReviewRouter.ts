@@ -84,7 +84,7 @@ export class ReviewRouter extends CustomRouter
             .all(...ReviewMiddlewares.common.createMiddlewares)
             .post(...ReviewMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
-        this.route("/heroboard")
+        this.route("/heroboard/:heroboard_id")
             .all(...ReviewMiddlewares.common.fetchByHeroboardIdMiddlewares)
             .get(...ReviewMiddlewares.fetch.fetchByHeroboardIdMiddlewares, this.controller.fetchByHeroboardIdHandler);
 

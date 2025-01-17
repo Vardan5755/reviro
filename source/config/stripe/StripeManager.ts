@@ -1,3 +1,4 @@
+import { StripeSourceOfClients } from "@config/stripe/io/StripeSourceOfClients";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import dotenv from "dotenv";
@@ -21,10 +22,10 @@ export class StripeManager extends ServiceManager
     private static instance: StripeManager;
 
     /**
-     * The Stripe client instance.
+     * A map to store Stripe client instances, keyed by account identifier.
      * @private
      */
-    private _stripeClient: Stripe;
+    private stripeClients: Map<string, Stripe>;
 
     /**
      * Constructs a new StripeManager instance.
@@ -39,6 +40,8 @@ export class StripeManager extends ServiceManager
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use StripeManager.getInstance() instead of new.");
         }
+
+        this.stripeClients = new Map<string, Stripe>();
     }
 
     /**
@@ -62,7 +65,48 @@ export class StripeManager extends ServiceManager
     public async connect(): Promise<void>
     {
         const stripeConfig: IStripeConfig = Config.getInstance().stripeConfig;
-        this._stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY || stripeConfig.secretKey);
+
+        const secretKeyReviro: string = process.env.STRIPE_SECRET_KEY_REVIRO || stripeConfig.secretKeyReviro;
+        const secretKeySocialWave: string = process.env.STRIPE_SECRET_KEY_SOCIAL_WAVE || stripeConfig.secretKeySocialWave;
+
+        this.registerAccount(StripeSourceOfClients.REVIRO, secretKeyReviro);
+        this.registerAccount(StripeSourceOfClients.SOCIAL_WAVE, secretKeySocialWave);
+    }
+
+    /**
+     * Registers a new Stripe client for a specific account.
+     * @param sourceOfClient - The identifier for the Stripe account.
+     * @param secretKey - The secret key for the Stripe account.
+     */
+    public registerAccount(sourceOfClient: string, secretKey: string): void
+    {
+        if (this.stripeClients.has(sourceOfClient))
+        {
+            throw new ServerError(ServerError.CONFLICT, `Stripe client for account '${sourceOfClient}' is already registered.`);
+        }
+
+        this.stripeClients.set(sourceOfClient, new Stripe(secretKey));
+    }
+
+    /**
+     * Gets the Stripe client instance for a specific account.
+     * @param sourceOfClient - The identifier for the Stripe account.
+     * @returns The Stripe client instance.
+     * @throws Will throw an error if the Stripe client for the account is not initialized.
+     */
+    public stripeClient(sourceOfClient: string): Stripe
+    {
+        const client = this.stripeClients.get(sourceOfClient);
+
+        if (!client)
+        {
+            throw new ServerError(
+                ServerError.NOT_FOUND,
+                `Stripe client for account '${sourceOfClient}' is not registered.`
+            );
+        }
+
+        return client;
     }
 
     /**
@@ -72,21 +116,6 @@ export class StripeManager extends ServiceManager
     public async gracefulStop(): Promise<void>
     {
         return Promise.resolve();
-    }
-
-    /**
-     * Gets the Stripe client instance.
-     * @returns The Stripe client instance.
-     * @throws Will throw an error if the Stripe client is not initialized.
-     */
-    public get stripeClient(): Stripe
-    {
-        if (!this._stripeClient)
-        {
-            throw new ServerError(ServerError.INTERNAL, "Stripe instance not initialized.");
-        }
-
-        return this._stripeClient;
     }
 }
 

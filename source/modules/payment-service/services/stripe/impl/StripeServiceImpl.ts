@@ -131,7 +131,8 @@ export class StripeServiceImpl implements StripeService
             email,
             phone,
             stripe_id,
-            shipping
+            shipping,
+            source_of_client
         } = validation.value;
 
         if (validation.error)
@@ -155,7 +156,7 @@ export class StripeServiceImpl implements StripeService
                 return { id: existingRecord.stripe_id };
             }
 
-            customer = await this.stripeManager.stripeClient.customers.create({
+            customer = await this.stripeManager.stripeClient(source_of_client).customers.create({
                 email: email,
                 name: name,
                 phone: phone,
@@ -236,7 +237,7 @@ export class StripeServiceImpl implements StripeService
         try
         {
             location = await LocationServiceImpl.getInstance().fetchById({ id: validation.value.location_id });
-            product = await this.stripeManager.stripeClient.products.create({ name: location.location_id });
+            product = await this.stripeManager.stripeClient(validation.value.source_of_client).products.create({ name: location.location_id });
         }
         catch (error)
         {
@@ -268,7 +269,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            customer = await this.stripeManager.stripeClient.customers.retrieve(validation.value.id);
+            customer = await this.stripeManager.stripeClient(validation.value.source_of_client).customers.retrieve(validation.value.id);
         }
         catch (error)
         {
@@ -299,7 +300,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            prices = await this.listAllPrices();
+            prices = await this.listAllPrices(validation.value.source_of_client);
         }
         catch (error)
         {
@@ -344,7 +345,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient.billingPortal.sessions.create({
+            const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient(validation.value.source_of_client).billingPortal.sessions.create({
                 customer: company.stripe_id,
                 return_url
             });
@@ -381,7 +382,7 @@ export class StripeServiceImpl implements StripeService
             }
 
             const paginatedResult: IPaginatedResult<Stripe.Invoice> = await StripePaginationUtils.paginate<Stripe.Invoice>(
-                this.stripeManager.stripeClient.invoices.list.bind(this.stripeManager.stripeClient.invoices),
+                this.stripeManager.stripeClient(params.source_of_client).invoices.list.bind(this.stripeManager.stripeClient(params.source_of_client).invoices),
                 paginationParams,
                 options
             );
@@ -416,7 +417,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            subscription = await this.stripeManager.stripeClient.subscriptions.update(validation.value.stripe_subscription_id,
+            subscription = await this.stripeManager.stripeClient(validation.value.source_of_client).subscriptions.update(validation.value.stripe_subscription_id,
                 {
                     "cancel_at_period_end": true
                 }
@@ -447,14 +448,14 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            await this.stripeManager.stripeClient.invoiceItems.create({
+            await this.stripeManager.stripeClient(company.source_of_client).invoiceItems.create({
                 customer: company.stripe_id,
                 amount: totalCharge,
                 currency: "eur",
                 description: "Charges for reviews across locations for last month"
             });
 
-            const invoice: Stripe.Invoice = await this.stripeManager.stripeClient.invoices.create({
+            const invoice: Stripe.Invoice = await this.stripeManager.stripeClient(company.source_of_client).invoices.create({
                 customer: company.customer_id,
                 auto_advance: true
             });
@@ -626,7 +627,7 @@ export class StripeServiceImpl implements StripeService
                 startDate: payment.subscription.start_date,
                 trialDurationDays: payment.subscription.trial_duration,
                 phases
-            });
+            }, payment.source_of_client);
 
             return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
         }
@@ -639,11 +640,13 @@ export class StripeServiceImpl implements StripeService
     /**
      * List all prices.
      *
+     * @param source_of_client - The source of the client.
+     *
      * @returns The list of all prices.
      * @throws ValidationError if validation fails.
-     * @throws ServerError if price list fails.
+     * @throws ServerError if the price list fails.
      */
-    private async listAllPrices(): Promise<IPrice[]>
+    private async listAllPrices(source_of_client: string): Promise<IPrice[]>
     {
         let prices: Stripe.Price[] = [];
         let hasMore: boolean = true;
@@ -661,7 +664,7 @@ export class StripeServiceImpl implements StripeService
                 request_params.starting_after = startingAfter;
             }
 
-            const response: Stripe.ApiList<Stripe.Price> = await this.stripeManager.stripeClient.prices.list(request_params);
+            const response: Stripe.ApiList<Stripe.Price> = await this.stripeManager.stripeClient(source_of_client).prices.list(request_params);
 
             prices = prices.concat(response.data);
             hasMore = response.has_more;
@@ -679,7 +682,7 @@ export class StripeServiceImpl implements StripeService
      * Filter prices.
      *
      * @param prices - The request body containing prices.
-     * @param licenceBillingCycle - The request body containing licence billing cycle.
+     * @param licenceBillingCycle - The request body containing license billing cycle.
      * @returns The filtered prices.
      * @throws ServerError if price filter fails.
      */
@@ -716,11 +719,12 @@ export class StripeServiceImpl implements StripeService
      * Create a subscription schedule.
      *
      * @param params - The request body containing subscription schedule data.
+     * @param source_of_client - The source of the client.
      * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails.
      */
-    public async createSubscriptionSchedule(params: ICreateSubscriptionScheduleParams): Promise<Partial<Stripe.SubscriptionSchedule>>
+    public async createSubscriptionSchedule(params: ICreateSubscriptionScheduleParams, source_of_client: string): Promise<Partial<Stripe.SubscriptionSchedule>>
     {
         const {
             locationId,
@@ -745,7 +749,7 @@ export class StripeServiceImpl implements StripeService
         {
             const phase: IPhase = phases[i];
 
-            const price: Stripe.Price = await this.stripeManager.stripeClient.prices.retrieve(phase.priceId);
+            const price: Stripe.Price = await this.stripeManager.stripeClient(source_of_client).prices.retrieve(phase.priceId);
 
             if (!price.recurring || !price.unit_amount)
             {
@@ -782,7 +786,7 @@ export class StripeServiceImpl implements StripeService
             }
         }
 
-        const schedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient.subscriptionSchedules.create({
+        const schedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient(source_of_client).subscriptionSchedules.create({
             customer: stripeCustomerId,
             start_date: startDateSec,
             end_behavior: "release",
@@ -794,7 +798,7 @@ export class StripeServiceImpl implements StripeService
         if (trialPhaseData && schedule.subscription)
         {
             subscriptionId = typeof schedule.subscription === "string" ? schedule.subscription : schedule.subscription.id;
-            await this.stripeManager.stripeClient.subscriptions.update(subscriptionId, {
+            await this.stripeManager.stripeClient(source_of_client).subscriptions.update(subscriptionId, {
                 metadata: {
                     needs_trial_backcharge: "true",
                     trial_days: trialPhaseData.trial_days.toString(),

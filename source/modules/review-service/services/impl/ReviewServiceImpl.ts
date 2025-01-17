@@ -622,7 +622,7 @@ export class ReviewServiceImpl implements ReviewService
      */
     private static startCronJob(): void
     {
-        if (process.env.DISABLE_CRON)
+        if (process.env.DISABLE_CRON === "true")
         {
             return;
         }
