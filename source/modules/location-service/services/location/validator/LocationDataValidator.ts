@@ -97,6 +97,13 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request params of get location by id or slug.
+     */
+    private static fetchByIdOrSlugRequestParamsSchema: ObjectSchema = joi.object().keys({
+        id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    });
+
+    /**
      * Schema for validating the request body of updating a location.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -241,9 +248,9 @@ export class LocationDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByIdRequestParams(data: {}): ValidationResult
     {
-        return setupValidator(data, LocationDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, LocationDataValidator.fetchByIdOrSlugRequestParamsSchema);
     }
 
     /**

@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Location from "@config/db/models/Location";
@@ -233,11 +234,20 @@ export class LocationServiceImpl implements LocationService
         const { id } = body;
         let location: Location;
 
+        const matched: RegExpMatchArray = id.match(Constants.MATCHERS.UUID_V4);
+
+        let locationIdOrSlug: string = "location_id";
+
+        if (!matched)
+        {
+            locationIdOrSlug = "slug";
+        }
+
         try
         {
-            let fetchParams: {} = {
+            location = await Location.findOne({
                 where: {
-                    location_id: id
+                    [locationIdOrSlug]: id
                 },
                 include: [
                     Review,
@@ -245,16 +255,6 @@ export class LocationServiceImpl implements LocationService
                     Subscription,
                     LocationMetrics
                 ],
-                ...options
-            };
-
-            if (!id)
-            {
-                fetchParams = { ...options };
-            }
-
-            location = await Location.findOne({
-                ...fetchParams,
                 ...options
             });
         }

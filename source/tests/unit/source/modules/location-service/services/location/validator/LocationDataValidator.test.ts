@@ -12,7 +12,7 @@ const location = {
     is_heroboard_active: true,
     image: 'image_url',
     name: 'name123',
-    is_initial_fetch:true,
+    is_initial_fetch: true,
     heroboard_name: 'heroboard_name',
     shipping: {
         street: 'street',
@@ -27,7 +27,7 @@ const data = {
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     customer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     place_id: 'place123',
-    is_initial_fetch:true,
+    is_initial_fetch: true,
     slug: 'slug123',
     name: 'name123',
     heroboard_name: 'heroboard_name',
@@ -132,18 +132,9 @@ describe('LocationDataValidator', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
 
-        const validationResult: ValidationResult = LocationDataValidator.validateFetchByIdRequestBody(validData);
+        const validationResult: ValidationResult = LocationDataValidator.validateFetchByIdRequestParams(validData);
 
         expect(validationResult).toBeDefined();
-    });
-
-    it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void =>
-    {
-        const invalidData = { id: 'invalid-uuid' };
-
-        const validationResult: ValidationResult = LocationDataValidator.validateFetchByIdRequestBody(invalidData);
-        expect(validationResult.error).not.toBeNull();
-        expect(validationResult.error.details[0].message).toContain('"id" must be a valid GUID');
     });
 
     it('should validate updateRequestBodySchema with valid data', (): void =>

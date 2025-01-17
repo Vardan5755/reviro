@@ -42,7 +42,7 @@ export const LocationMiddlewares = {
                 LocationPermissions.READ_LOCATION_STRICT,
                 LocationPermissions.READ_LOCATION_SELF
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(LocationDataValidator.validateFetchByIdRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
