@@ -284,7 +284,7 @@ export class ReviewDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchByHeroboardIdRequestBody(data: {}): ValidationResult
+    public static validateFetchByHeroboardIdRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, ReviewDataValidator.fetchByHeroboardIdRequestBodySchema);
     }

@@ -1,4 +1,5 @@
 import { Constants } from "@common/io/Constants";
+import { StripeSourceOfClients } from "@config/stripe/io/StripeSourceOfClients";
 import {
     JwtValidator
 } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
@@ -33,7 +34,7 @@ export class CustomerDataValidator
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
-        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -53,7 +54,7 @@ export class CustomerDataValidator
         phone_number: joi.string().required(),
         landline_number: joi.string().required(),
         email: joi.string().email().required(),
-        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
@@ -107,7 +108,7 @@ export class CustomerDataValidator
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string(),
-        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH),
+        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -146,7 +147,7 @@ export class CustomerDataValidator
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
-        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -175,7 +176,7 @@ export class CustomerDataValidator
         email: joi.string().email().allow(null).allow(""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         landline_number: joi.string().allow(null),
-        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).allow(null).allow(""),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")).allow(null),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),

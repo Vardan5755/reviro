@@ -27,6 +27,11 @@ export class ServerError extends CustomError
     public static NOT_FOUND: string = "NOT_FOUND";
 
     /**
+     * Error code for conflict errors.
+     */
+    public static CONFLICT: string = "CONFLICT";
+
+    /**
      * Constructs a new instance of the ServerError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,7 +53,8 @@ export class ServerError extends CustomError
         const statusMap: Record<string, number> = {
             [ServerError.INTERNAL]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
             [ServerError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
-            [ServerError.REQUEST_TIMEOUT]: HttpStatuses.HTTP_STATUS_GATEWAY_TIMEOUT
+            [ServerError.REQUEST_TIMEOUT]: HttpStatuses.HTTP_STATUS_GATEWAY_TIMEOUT,
+            [ServerError.CONFLICT]: HttpStatuses.HTTP_STATUS_CONFLICT
         };
 
         const retStatus: number = statusMap[this.code];

@@ -3,6 +3,7 @@
  */
 export interface IStripeConfig
 {
-    secretKey: string;
+    secretKeyReviro: string;
+    secretKeySocialWave: string;
     webhookSecret: string;
 }

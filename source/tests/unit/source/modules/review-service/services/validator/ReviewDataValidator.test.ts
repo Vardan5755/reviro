@@ -25,7 +25,7 @@ const data = {
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-    payable:true,
+    payable: true,
     review_hash: 'asdasd',
     text: 'ajksndkjasd',
     first_name: 'John',
@@ -87,14 +87,14 @@ describe('ReviewDataValidator', (): void =>
 
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestBody(validData);
+            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestBody(invalidData);
+            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(invalidData);
             expectValidationError(result, 'id');
         });
     });
