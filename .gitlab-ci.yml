@@ -131,7 +131,7 @@ deploy:
     - echo "Deploying application"
     - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$STAGE_SERVER "
       cd $REMOTE_PATH &&
-      pm2 restart $APP_NAME || pm2 start ./build/main.js --name $APP_NAME
+      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
       "
   only:
     - stage
