@@ -1,4 +1,4 @@
-import { StripeSourceOfClients } from "@config/stripe/io/StripeSourceOfClients";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import dotenv from "dotenv";
@@ -69,8 +69,8 @@ export class StripeManager extends ServiceManager
         const secretKeyReviro: string = process.env.STRIPE_SECRET_KEY_REVIRO || stripeConfig.secretKeyReviro;
         const secretKeySocialWave: string = process.env.STRIPE_SECRET_KEY_SOCIAL_WAVE || stripeConfig.secretKeySocialWave;
 
-        this.registerAccount(StripeSourceOfClients.REVIRO, secretKeyReviro);
-        this.registerAccount(StripeSourceOfClients.SOCIAL_WAVE, secretKeySocialWave);
+        this.registerAccount(StripeAccounts.REVIRO, secretKeyReviro);
+        this.registerAccount(StripeAccounts.SOCIAL_WAVE, secretKeySocialWave);
     }
 
     /**

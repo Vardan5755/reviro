@@ -1,5 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import { StripeSourceOfClients } from "@config/stripe/io/StripeSourceOfClients";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
@@ -34,7 +34,8 @@ export class CompanyDataValidator
         name: joi.string().max(255).required(),
         image: joi.string().allow(null).allow(""),
         website: joi.string().uri().allow(null).allow(""),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         billing: BillingDataValidator.createBillingRequestBodySchema.required()
@@ -114,7 +115,8 @@ export class CompanyDataValidator
         }).required(),
         image: joi.string().allow(null).allow(""),
         stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
@@ -141,7 +143,8 @@ export class CompanyDataValidator
         image: joi.string().allow(null).allow(""),
         stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).allow("").allow(null),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow("").allow(null),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),

@@ -346,8 +346,7 @@ export class ReviewServiceImpl implements ReviewService
                         model: Location,
                         attributes: [
                             "name",
-                            "heroboard_name",
-                            "is_heroboard_active"
+                            "heroboard_name"
                         ]
                     }
                 ],
@@ -366,8 +365,7 @@ export class ReviewServiceImpl implements ReviewService
                             },
                             attributes: [
                                 "name",
-                                "heroboard_name",
-                                "is_heroboard_active"
+                                "heroboard_name"
                             ]
                         }
                     ],
@@ -630,8 +628,8 @@ export class ReviewServiceImpl implements ReviewService
         cron.schedule("*/15 * * * *", (): void =>
         {
             const workerPath: string = process.env.NODE_ENV !== "development"
-                ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.js")
-                : path.resolve(__dirname, "..", "..", "..", "..", "workers", "SyncPlaceDetailsWorker.ts");
+                ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "InitiateFetchReviewsWorker.js")
+                : path.resolve(__dirname, "..", "..", "..", "..", "workers", "InitiateFetchReviewsWorker.ts");
 
             const child: ChildProcess = fork(workerPath, [
                 "-r",

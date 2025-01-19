@@ -59,6 +59,9 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare source_of_client: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare stripe_account: string;
+
     @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 

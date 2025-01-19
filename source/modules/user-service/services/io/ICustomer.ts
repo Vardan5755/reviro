@@ -27,6 +27,7 @@ export interface ICustomer
     gender: string;
     landline_number: string;
     source_of_client: string;
+    stripe_account: string;
     responsible_sales_agent: string;
     business_goals: string[];
     lead_id: string;

@@ -19,7 +19,7 @@ export interface ICreatePayment
     phone: string;
     email: string;
     stripe_id?: string;
-    source_of_client: string;
+    stripe_account: string;
     periods?: IPeriod[];
     subscription: ISubscription;
     shipping: IShipping;

@@ -1,21 +1,26 @@
-import { ReviewMiddlewares } from "@modules/review-service/routes/io/ReviewMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
+import {
+    authorize,
+    verifyJwtToken
+} from '@common/middleware/AuthorizeMiddleware';
+import { supportedHttpMethods } from '@common/middleware/CommonMiddleware';
+import {
+    ReviewMiddlewares
+} from '@modules/review-service/routes/io/ReviewMiddlewares';
+import { HttpMethods } from '@utils/http/HttpMethods';
+import { NextFunction, Request, Response } from 'express';
 
-jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
+jest.mock('@common/middleware/AuthorizeMiddleware', () => ({
     verifyJwtToken: jest.fn(),
     authorize: jest.fn()
 }));
 
-jest.mock("@common/middleware/CommonMiddleware", () => ({
+jest.mock('@common/middleware/CommonMiddleware', () => ({
     supportedHttpMethods: jest.fn((): void =>
     {
     })
 }));
 
-jest.mock("@common/middleware/ValidateMiddleware", () => ({
+jest.mock('@common/middleware/ValidateMiddleware', () => ({
     validate: jest.fn((validator: any) => (req: any, res: any, next: any): void =>
     {
         validator({ ...req.params, ...req.query });
@@ -23,9 +28,9 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
     })
 }));
 
-jest.mock("@modules/auth-service/authorization/authorize/io/Permissions");
+jest.mock('@modules/auth-service/authorization/authorize/io/Permissions');
 
-jest.mock("@modules/review-service/routes/io/ReviewMiddlewares", () => ({
+jest.mock('@modules/review-service/routes/io/ReviewMiddlewares', () => ({
     ReviewMiddlewares: {
         common:
             {
@@ -155,7 +160,7 @@ jest.mock("@modules/review-service/routes/io/ReviewMiddlewares", () => ({
     }
 }));
 
-describe("ReviewMiddlewares", (): void =>
+describe('ReviewMiddlewares', (): void =>
 {
     const mockRequest = (method: string, params: any = {}, query: any = {}) => ({
         params,
@@ -176,7 +181,7 @@ describe("ReviewMiddlewares", (): void =>
         jest.clearAllMocks();
     });
 
-    it("should apply supportedHttpMethods middleware correctly", (): void =>
+    it('should apply supportedHttpMethods middleware correctly', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -187,7 +192,7 @@ describe("ReviewMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it("should correctly apply middlewares for fetchByHeroboardIdMiddlewares", (): void =>
+    it('should correctly apply middlewares for fetchByHeroboardIdMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -197,7 +202,7 @@ describe("ReviewMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it("should correctly apply middlewares for fetchAllMiddlewares", (): void =>
+    it('should correctly apply middlewares for fetchAllMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -207,7 +212,7 @@ describe("ReviewMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it("should correctly apply createMiddlewares", (): void =>
+    it('should correctly apply createMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -220,14 +225,14 @@ describe("ReviewMiddlewares", (): void =>
         expect(authorize).toHaveBeenCalled();
     });
 
-    it("should correctly apply fetchByIdMiddlewares", (): void =>
+    it('should correctly apply fetchByIdMiddlewares', (): void =>
     {
         const next = jest.fn();
         const authorize = jest.fn();
 
         const req = {
-            method: "GET",
-            params: { id: "123" },
+            method: 'GET',
+            params: { id: '123' },
             query: {},
             cookies: {},
             headers: {},
@@ -239,18 +244,18 @@ describe("ReviewMiddlewares", (): void =>
         ReviewMiddlewares.fetch.fetchByIdMiddlewares = [
             (req: Request, res: Response, next: NextFunction): void =>
             {
-                authorize("READ_REVIEW", "READ_REVIEW_STRICT", "READ_REVIEW_SELF");
+                authorize('READ_REVIEW', 'READ_REVIEW_STRICT', 'READ_REVIEW_SELF');
                 next();
             }
         ];
 
         ReviewMiddlewares.fetch.fetchByIdMiddlewares[0](req, res, next);
 
-        expect(authorize).toHaveBeenCalledWith("READ_REVIEW", "READ_REVIEW_STRICT", "READ_REVIEW_SELF");
+        expect(authorize).toHaveBeenCalledWith('READ_REVIEW', 'READ_REVIEW_STRICT', 'READ_REVIEW_SELF');
         expect(next).toHaveBeenCalled();
     });
 
-    it("should correctly apply updateByIdMiddlewares", (): void =>
+    it('should correctly apply updateByIdMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -264,7 +269,7 @@ describe("ReviewMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it("should correctly apply deleteByIdMiddlewares", (): void =>
+    it('should correctly apply deleteByIdMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();
@@ -275,20 +280,20 @@ describe("ReviewMiddlewares", (): void =>
         expect(mockNext).toHaveBeenCalled();
     });
 
-    it("should correctly apply syncPlaceDetailsMiddlewares", (): void =>
+    it('should correctly apply syncPlaceDetailsMiddlewares', (): void =>
     {
         const req = mockRequest(HttpMethods.POST);
         const res: Response<any, Record<string, any>> = mockResponse();
 
-        ReviewMiddlewares.sync.syncPlaceDetailsMiddlewares[0](req, res, (): void =>
+        ReviewMiddlewares.sync.initiateFetchReviewsMiddlewares[0](req, res, (): void =>
         {
-            ReviewMiddlewares.sync.syncPlaceDetailsMiddlewares[0](req, res, mockNext);
+            ReviewMiddlewares.sync.initiateFetchReviewsMiddlewares[0](req, res, mockNext);
         });
 
         expect(authorize).toHaveBeenCalled();
     });
 
-    it("should correctly apply fetchAllMiddlewares in all section", (): void =>
+    it('should correctly apply fetchAllMiddlewares in all section', (): void =>
     {
         const req = mockRequest(HttpMethods.GET);
         const res: Response<any, Record<string, any>> = mockResponse();

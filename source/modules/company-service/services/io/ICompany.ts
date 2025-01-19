@@ -15,7 +15,7 @@ export interface ICompany
     website?: string;
     size?: string;
     nature_of_business?: string;
-    source_of_client: string;
+    stripe_account: string;
     customer?: Partial<ICustomer>;
     locations?: Partial<ILocation>[];
     billing?: IBilling;
