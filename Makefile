@@ -1,7 +1,7 @@
 DB_COMPOSE_FILE = db-compose.yml
 MAIN_COMPOSE_FILE = docker-compose.yml
 
-.PHONY: start down restart logs run-migrations run-seeders undo-migrations undo-seeders
+.PHONY: start down dock_down dock_up restart logs run-migrations run-seeders undo-migrations undo-seeders
 
 start:
 	echo "Building services..."
@@ -42,3 +42,12 @@ restart: down start
 down: undo-seeders undo-migrations
 	docker compose -f $(MAIN_COMPOSE_FILE) down
 	docker compose -f $(DB_COMPOSE_FILE) down
+
+dock_down:
+	docker compose -f $(MAIN_COMPOSE_FILE) down
+	docker compose -f $(DB_COMPOSE_FILE) down
+
+dock_up:
+	docker compose -f $(DB_COMPOSE_FILE) up -d
+	make run-migrations
+	make run-seeders

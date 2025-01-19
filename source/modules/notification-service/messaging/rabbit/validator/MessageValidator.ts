@@ -1,4 +1,5 @@
 import { Constants } from "@common/io/Constants";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -81,7 +82,7 @@ export class MessageValidator
         }).required(),
         name: joi.string().required(),
         stripe_id: joi.string().allow("").allow(null).required(),
-        source_of_client: joi.string().required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),

@@ -1,5 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import { StripeSourceOfClients } from "@config/stripe/io/StripeSourceOfClients";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
     ShippingDataValidator
 } from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
@@ -36,7 +36,7 @@ export class PaymentDataValidator
         phone: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         stripe_id: joi.string().allow("").allow(null).required(),
         email: joi.string().email().required(),
         shipping: ShippingDataValidator.outputSchema.required()
@@ -49,7 +49,7 @@ export class PaymentDataValidator
         // TODO: Revisit later
         // name: joi.string().required(),
         location_id: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**
@@ -57,7 +57,7 @@ export class PaymentDataValidator
      */
     private static getStripeCustomerRequestParamsSchema: ObjectSchema = joi.object().keys({
         id: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**
@@ -67,7 +67,7 @@ export class PaymentDataValidator
         page: joi.number().allow(null).default(1),
         limit: joi.number().allow(null).default(10),
         status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null).allow(""),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**
@@ -82,7 +82,7 @@ export class PaymentDataValidator
      */
     private static getStripePricesRequestBodySchema: ObjectSchema = joi.object().keys({
         licence_billing_cycle: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**
@@ -90,7 +90,7 @@ export class PaymentDataValidator
      */
     private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         return_url: joi.string().required()
     });
 
@@ -99,7 +99,7 @@ export class PaymentDataValidator
      */
     private static cancelStripeSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
         stripe_subscription_id: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**
@@ -108,7 +108,7 @@ export class PaymentDataValidator
     private static webhookRequestBodySchema: ObjectSchema = joi.object().keys({
         body: joi.binary().required(),
         signature: joi.string().required(),
-        source_of_client: joi.string().valid(...Object.values(StripeSourceOfClients)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
     /**

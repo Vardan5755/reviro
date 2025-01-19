@@ -26,7 +26,7 @@ export const ReviewMiddlewares = {
             verifyJwtToken()
         ],
         createMiddlewares: [supportedHttpMethods(HttpMethods.POST)],
-        syncPlaceDetailsMiddlewares: [
+        initiateFetchReviewsMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
             verifyJwtToken()
         ],
@@ -66,6 +66,6 @@ export const ReviewMiddlewares = {
         fetchAllMiddlewares: [authorize(ReviewPermissions.READ_REVIEW, ReviewPermissions.READ_REVIEW_STRICT, ReviewPermissions.READ_REVIEW_SELF)]
     },
     sync: {
-        syncPlaceDetailsMiddlewares: [authorize(ReviewPermissions.SYNC_REVIEWS)]
+        initiateFetchReviewsMiddlewares: [authorize(ReviewPermissions.SYNC_REVIEWS)]
     }
 };

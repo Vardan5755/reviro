@@ -77,6 +77,9 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare source_of_client: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare stripe_account: string;
+
     @Column({ type: DataType.STRING, allowNull: true })
     declare responsible_sales_agent: string;
 

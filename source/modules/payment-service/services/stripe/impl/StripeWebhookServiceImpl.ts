@@ -88,7 +88,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         try
         {
-            event = await this.stripeManager.stripeClient(validation.value.source_of_client).webhooks.constructEventAsync(validation.value.body, validation.value.signature, process.env.STRIPE_WEBHOOK_SECRET);
+            event = await this.stripeManager.stripeClient(validation.value.stripe_account).webhooks.constructEventAsync(validation.value.body, validation.value.signature, process.env.STRIPE_WEBHOOK_SECRET);
         }
         catch (error)
         {
@@ -98,7 +98,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         switch (event.type)
         {
             case StripeEventTypes.INVOICE_CREATED:
-                await this.handleInvoiceCreated(event, validation.value.source_of_client);
+                await this.handleInvoiceCreated(event, validation.value.stripe_account);
                 break;
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
                 await this.handlePaymentMethodAttached(event);
@@ -113,19 +113,21 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      * Handles the invoice created event.
      *
      * @param event - The event to handle.
-     * @param source_of_client - The source of the client.
+     * @param stripe_account - The stripe account to use.
      * @returns The void.
      */
-    private async handleInvoiceCreated(event: Stripe.Event, source_of_client: string): Promise<void>
+    private async handleInvoiceCreated(event: Stripe.Event, stripe_account: string): Promise<void>
     {
         logger.info(event, "Handling invoice created event");
 
         try
         {
+            const stripeClient = this.stripeManager.stripeClient(stripe_account);
+
             const invoice = event.data.object as Stripe.Invoice;
             const subscriptionId = invoice.subscription as string;
             const subscription: Stripe.Subscription = subscriptionId
-                ? await this.stripeManager.stripeClient(source_of_client).subscriptions.retrieve(subscriptionId)
+                ? await stripeClient.subscriptions.retrieve(subscriptionId)
                 : null;
 
             if (!subscription || subscription.metadata?.needs_trial_backcharge === "false")
@@ -143,7 +145,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
             if (trialCharge > 0 && invoice.customer)
             {
-                await this.stripeManager.stripeClient(source_of_client).invoiceItems.create({
+                await stripeClient.invoiceItems.create({
                     customer: invoice.customer.toString(),
                     amount: trialCharge,
                     currency: invoice.currency,
@@ -153,10 +155,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
             if (invoice.status === "draft")
             {
-                await this.stripeManager.stripeClient(source_of_client).invoices.finalizeInvoice(invoice.id);
+                await stripeClient.invoices.finalizeInvoice(invoice.id);
             }
 
-            await this.stripeManager.stripeClient(source_of_client).subscriptions.update(subscription.id, {
+            await stripeClient.subscriptions.update(subscription.id, {
                 metadata: {
                     ...subscription.metadata,
                     needs_trial_backcharge: "false"

@@ -173,9 +173,7 @@ export class App
         );
         this.app.use(passport.initialize());
         this.app.use(passport.session());
-        this.app.use("/images", express.static(path.join(__dirname, "../public/images")));
-        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates")));
-        this.app.use("/certificate", express.static(path.join(__dirname, "/configs/certificate")));
+        this.initializeStaticPaths();
     }
 
     /**
@@ -244,5 +242,16 @@ export class App
     {
         await Promise.all(this.serviceManagers.map((serviceManager: ServiceManager): Promise<void> => serviceManager.shutdown()));
         process.exit(0);
+    }
+
+    /**
+     * Initializes static paths for the Express application.
+     */
+    private initializeStaticPaths(): void
+    {
+        this.app.use("/images", express.static(path.join(__dirname, "../public/images")));
+        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates")));
+        this.app.use("/certificate", express.static(path.join(__dirname, "/configs/certificate")));
+        this.app.use("/templates", express.static(path.join(__dirname, "/public/templates")));
     }
 }

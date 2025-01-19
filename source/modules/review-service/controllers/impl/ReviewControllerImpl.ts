@@ -228,7 +228,7 @@ export class ReviewControllerImpl implements ReviewController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public syncPlaceDetailsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public initiateFetchReviewsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {

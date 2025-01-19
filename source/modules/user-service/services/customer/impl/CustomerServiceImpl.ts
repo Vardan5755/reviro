@@ -112,6 +112,8 @@ export class CustomerServiceImpl implements CustomerService
     {
         await this.checkEmailExists(body.email);
 
+        options.transaction ??= await PostgresManager.getInstance().sequelize.transaction();
+
         let customer: Customer;
 
         try
@@ -163,6 +165,7 @@ export class CustomerServiceImpl implements CustomerService
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
                 source_of_client: customerOnboarding.customer.source_of_client,
+                stripe_account: customerOnboarding.customer.stripe_account,
                 responsible_sales_agent: customerOnboarding.customer.responsible_sales_agent,
                 business_goals: customerOnboarding.customer.business_goals,
                 lead_id: customerOnboarding.customer.lead_id
@@ -175,7 +178,7 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ILocation[]> =>
-            this.createAssociations(companyData, customer.customer_id, customer.source_of_client, transaction)))
+            this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction)))
             .then(async (allLocations: ILocation[][]): Promise<void> => await this.publishEvents(customer, allLocations))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
@@ -439,10 +442,10 @@ export class CustomerServiceImpl implements CustomerService
      *
      * @param companyData - The company data.
      * @param customerId - The customer ID.
-     * @param sourceOfClient - The source of the client.
+     * @param stripeAccount - The stripe account.
      * @param transaction - The transaction to use.
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, sourceOfClient: string, transaction: Transaction): Promise<ILocation[]>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ILocation[]>
     {
         let company: ICompany;
 
@@ -451,7 +454,7 @@ export class CustomerServiceImpl implements CustomerService
             company = await CompanyServiceImpl.getInstance().create({
                 ...companyData,
                 customer_id: customerId,
-                source_of_client: sourceOfClient,
+                stripe_account: stripeAccount,
                 billing: { ...companyData.billing, customer_id: customerId }
             }, { include: { model: Billing }, transaction });
         }
@@ -615,7 +618,7 @@ export class CustomerServiceImpl implements CustomerService
                 customer_id: location.customer_id,
                 location_id: location.location_id,
                 stripe_id: location.stripe_id,
-                source_of_client: customer.source_of_client,
+                stripe_account: customer.stripe_account,
                 name: location.company_name,
                 first_name: customer.first_name,
                 last_name: customer.last_name,

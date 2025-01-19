@@ -209,7 +209,7 @@ describe('ReviewControllerImpl', (): void =>
                 sequelize: { transaction: jest.fn().mockResolvedValue(mockTransaction) }
             });
 
-            await controller.syncPlaceDetailsHandler(mockReq, mockRes, mockNext);
+            await controller.initiateFetchReviewsHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.initiateFetchReviewsJob).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalled();
@@ -228,7 +228,7 @@ describe('ReviewControllerImpl', (): void =>
                 sequelize: { transaction: jest.fn().mockResolvedValue(mockTransaction) }
             });
 
-            await controller.syncPlaceDetailsHandler(mockReq, mockRes, mockNext);
+            await controller.initiateFetchReviewsHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.initiateFetchReviewsJob).toHaveBeenCalled();
             expect(mockNext).toHaveBeenCalledWith(error);

@@ -17,7 +17,7 @@ import {
         await AxiosManager.getInstance().connect();
 
         await ReviewServiceImpl.getInstance().initiateFetchReviewsJob();
-        process.send("syncPlaceDetails completed successfully");
+        process.send("Initiate reviews fetch completed successfully");
     }
     catch (error)
     {
