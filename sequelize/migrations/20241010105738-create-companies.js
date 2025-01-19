@@ -31,6 +31,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            stripe_account: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false
