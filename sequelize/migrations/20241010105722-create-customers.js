@@ -58,6 +58,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            stripe_account: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             responsible_sales_agent: {
                 type: Sequelize.STRING
             },
