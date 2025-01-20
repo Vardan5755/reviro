@@ -141,7 +141,7 @@ export class CompanyDataValidator
         image: joi.string().allow(null).allow(""),
         stripe_id: joi.string().allow(null).allow(""),
         payment_method_id: joi.string().allow(null).allow(""),
-        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
