@@ -27,10 +27,6 @@ module.exports = {
             stripe_id: {
                 type: Sequelize.STRING
             },
-            source_of_client: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             stripe_account: {
                 type: Sequelize.STRING,
                 allowNull: false

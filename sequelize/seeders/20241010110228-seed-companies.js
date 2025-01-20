@@ -22,7 +22,6 @@ module.exports = {
                 size: "size1",
                 name: "Tech Corp",
                 stripe_id: "cus_RSnXpDBr2d3i98",
-                source_of_client: "reviro",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -36,7 +35,6 @@ module.exports = {
                 size: "size2",
                 name: "Business Solutions Inc",
                 stripe_id: "cus_RSnXpDBr2d3i98",
-                source_of_client: "reviro",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -50,7 +48,6 @@ module.exports = {
                 size: "size222222",
                 name: "Business Solutions Inc 22222",
                 stripe_id: "cus_RSnXpDBr2d3i98",
-                source_of_client: "reviro",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -64,7 +61,6 @@ module.exports = {
                 size: "size2",
                 name: "Business Solutions Inc",
                 stripe_id: "cus_RSnXpDBr2d3i98",
-                source_of_client: "reviro",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -78,7 +74,6 @@ module.exports = {
                 size: "size222222",
                 name: "Business Solutions Inc 22222",
                 stripe_id: "cus_RSnXpDBr2d3i98",
-                source_of_client: "reviro",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
