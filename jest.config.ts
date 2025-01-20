@@ -15,7 +15,8 @@ module.exports = {
         "@common/(.*)": "<rootDir>/source/common/$1",
         "@utils/(.*)": "<rootDir>/source/utils/$1",
         "@errors/(.*)": "<rootDir>/source/errors/$1",
-        "@modules/(.*)": "<rootDir>/source/modules/$1"
+        "@modules/(.*)": "<rootDir>/source/modules/$1",
+        "@tests/(.*)": "<rootDir>/source/tests/$1"
     },
     collectCoverage: true,
     collectCoverageFrom: ["<rootDir>/source/**/*.ts"],
