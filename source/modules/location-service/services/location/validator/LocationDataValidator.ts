@@ -72,7 +72,7 @@ export class LocationDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1),
+        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required(),
         subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
     });
 
