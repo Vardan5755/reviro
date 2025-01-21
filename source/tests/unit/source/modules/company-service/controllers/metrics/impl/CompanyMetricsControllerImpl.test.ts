@@ -5,7 +5,6 @@ import {
 import { ICompanyMetrics, ICustomerMetrics } from "@modules/company-service/services/io/IMetrics";
 import { constants as HttpStatuses } from "node:http2";
 import { CompanyMetricsController } from "@modules/company-service/controllers/metrics/CompanyMetricsController";
-import { CompanyControllerImpl } from "@modules/company-service/controllers/company/impl/CompanyControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
 import { CompanyMetricsServiceImpl } from "@modules/company-service/services/metrics/impl/CompanyMetricsServiceImpl";
 
@@ -52,7 +51,7 @@ describe("CompanyMetricsControllerImpl", (): void =>
 
         it("should throw an error if instantiated directly", (): void =>
         {
-            expect((): any => new (CompanyControllerImpl as any)(mockService, (): void =>
+            expect((): any => new (CompanyMetricsControllerImpl as any)(mockService, (): void =>
             {
             })).toThrow(InstantiationError);
         });

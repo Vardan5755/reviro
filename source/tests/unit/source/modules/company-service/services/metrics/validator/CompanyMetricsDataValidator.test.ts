@@ -14,6 +14,7 @@ const createdCompanyMetrics = {
     customer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     name: 'John',
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+    stripe_account:"reviro",
     created_at: 1733555396353,
     updated_at: 1733555396353
 };

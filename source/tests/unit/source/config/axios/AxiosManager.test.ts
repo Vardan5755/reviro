@@ -1,7 +1,7 @@
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import axios, { AxiosInstance } from "axios";
+import axios, {AxiosInstance} from "axios";
 import axiosRetry from "axios-retry";
 
 jest.mock("axios");
@@ -12,6 +12,7 @@ describe("AxiosManager", ():void => {
 
     beforeEach(():void => {
         jest.clearAllMocks();
+        axiosManager = AxiosManager.getInstance();
     });
 
     it("should throw an InstantiationError if instantiated directly", ():void => {
@@ -26,9 +27,6 @@ describe("AxiosManager", ():void => {
     });
 
     describe("connect", ():void => {
-        beforeEach(():void => {
-            axiosManager = AxiosManager.getInstance();
-        });
 
         it("should initialize the Axios client", async ():Promise<void> => {
             const mockAxiosCreate = jest.fn();
@@ -46,9 +44,6 @@ describe("AxiosManager", ():void => {
     });
 
     describe("gracefulStop", ():void => {
-        beforeEach(():void => {
-            axiosManager = AxiosManager.getInstance();
-        });
 
         it("should resolve gracefully", async ():Promise<void> => {
             await expect(axiosManager.gracefulStop()).resolves.toBeUndefined();
@@ -56,9 +51,6 @@ describe("AxiosManager", ():void => {
     });
 
     describe("axiosClient", ():void => {
-        beforeEach(():void => {
-            axiosManager = AxiosManager.getInstance();
-        });
 
         it("should throw a ServerError if Axios client is not initialized", ():void => {
             expect(():AxiosInstance => axiosManager.axiosClient).toThrow(ServerError);

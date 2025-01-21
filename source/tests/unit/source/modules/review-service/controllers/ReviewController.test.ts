@@ -9,7 +9,8 @@ describe('ReviewController', (): void =>
     {
         reviewController = {
             fetchByHeroboardIdHandler: jest.fn(),
-            syncPlaceDetailsHandler: jest.fn()
+            initiateFetchReviewsHandler: jest.fn(),
+            syncPlaceDetailsHandler: jest.fn(),
         } as unknown as ReviewController;
     });
 

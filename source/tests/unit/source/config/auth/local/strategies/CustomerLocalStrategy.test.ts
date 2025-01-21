@@ -4,6 +4,7 @@ import { CustomerServiceImpl } from "@modules/user-service/services/customer/imp
 import bcrypt from "bcrypt";
 import { Profile } from "passport-google-oauth20";
 import { Strategy as LocalStrategy } from "passport-local";
+import {LoginDataValidator} from "../../../../../../../modules/auth-service/controllers/validator/LoginDataValidator";
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -62,21 +63,31 @@ jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", ()
 }));
 
 jest.mock("passport-local", () => ({
-    Strategy: jest.fn().mockImplementation(function (): void
-    {
+    Strategy: jest.fn().mockImplementation(function (): void {
         this.name = "local";
         this.authenticate = jest.fn();
+    }),
+    LocalStrategy: jest.fn().mockImplementation((options, verifyCallback) => {
+        return {
+            authenticate: (req, options, done) => {
+                console.log('LocalStrategy options:', options);
+                const validationResult = LoginDataValidator.validateBasicLoginRequestBody(req.body);
+                if (validationResult.error) {
+                    return done(validationResult.error);
+                }
+                const mockCustomer = { customer_id: '123', password: 'hashedpassword' };
+                verifyCallback(null, mockCustomer);
+                done(null, mockCustomer);
+            }
+        };
     })
 }));
 
-describe("CustomerLocalStrategy", (): void =>
-{
+describe("CustomerLocalStrategy", (): void => {
     let strategy: CustomerLocalStrategy;
     let mockService: any;
     let mockCompare: jest.Mock;
-
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         mockService = { fetchByEmail: jest.fn() };
         mockCompare = bcrypt.compare as jest.Mock;
         mockCompare.mockResolvedValueOnce(true);
@@ -84,40 +95,31 @@ describe("CustomerLocalStrategy", (): void =>
         strategy = CustomerLocalStrategy.getInstance();
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.clearAllMocks();
     });
 
-    describe("constructor", (): void =>
-    {
-        it("should throw InstantiationError if not using the getInstance method", (): void =>
-        {
-            expect((): CustomerLocalStrategy => new CustomerLocalStrategy((): void =>
-            {
-            })).toThrow(InstantiationError);
+    describe("constructor", (): void => {
+        it("should throw InstantiationError if not using the getInstance method", (): void => {
+            expect((): CustomerLocalStrategy => new CustomerLocalStrategy((): void => {})).toThrow(InstantiationError);
         });
 
-        it("should allow creation through getInstance", (): void =>
-        {
+        it("should allow creation through getInstance", (): void => {
             expect(CustomerLocalStrategy.getInstance()).toBeInstanceOf(CustomerLocalStrategy);
         });
     });
 
-    describe("getGoogleStrategy", (): void =>
-    {
-        it("should return LocalStrategy instance", (): void =>
-        {
+    describe("getGoogleStrategy", (): void => {
+        it("should return LocalStrategy instance", (): void => {
             const localStrategy: LocalStrategy = strategy.getStrategy();
             expect(localStrategy).toBeInstanceOf(LocalStrategy);
         });
 
-        describe("getStrategyName", (): void =>
-        {
-            it("should return strategy name", (): void =>
-            {
+        describe("getStrategyName", (): void => {
+            it("should return strategy name", (): void => {
                 expect(strategy.getStrategyName()).toBe("CUSTOMER_LOCAL_STRATEGY");
             });
         });
     });
 });
+

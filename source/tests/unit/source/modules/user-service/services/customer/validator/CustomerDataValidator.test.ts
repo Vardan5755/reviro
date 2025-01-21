@@ -14,12 +14,13 @@ const mockData = {
     first_name: 'John',
     last_name: 'Doe',
     image: 'asdasmdkamsd',
+    stripe_account:"reviro",
     phone_number: '1234567890',
     onboarding_status: OnboardingStatuses.CREATED,
+    source_of_client:"reviro",
     email: 'john.doe@example.com',
     gender: 'Male',
     landline_number: '0987654321',
-    source_of_client: 'Referral',
     responsible_sales_agent: 'Agent Smith',
     business_goals: [
         'Goal 1',
@@ -34,11 +35,12 @@ const mockCustomerWithCompanies = {
         first_name: 'John',
         last_name: 'Doe',
         image: 'asdasmdkamsd',
+        stripe_account:"reviro",
         phone_number: '1234567890',
         email: 'john.doe@example.com',
+        source_of_client:"reviro",
         gender: 'Male',
         landline_number: '0987654321',
-        source_of_client: 'Referral',
         responsible_sales_agent: 'Agent Smith',
         business_goals: [
             'Goal 1',
@@ -190,6 +192,171 @@ describe('CustomerDataValidator', (): void =>
             expectValidationError(result, 'phone_number');
         });
     });
+
+    describe('validateFetchByIdRequestBody', (): void => {
+        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+
+        it('validates a valid fetch by ID request body', (): void => {
+            const result: ValidationResult = CustomerDataValidator.validateFetchByIdRequestBody(validData);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing required field', (): void => {
+            const invalidData = {};
+            const result: ValidationResult = CustomerDataValidator.validateFetchByIdRequestBody(invalidData);
+            expectValidationError(result, 'id');
+        });
+
+        it('returns an error for invalid UUID format', (): void => {
+            const invalidData = { id: 'invalid-uuid' };
+            const result: ValidationResult = CustomerDataValidator.validateFetchByIdRequestBody(invalidData);
+            expectValidationError(result, 'id');
+        });
+    });
+
+    describe('validateFetchCustomerByGoogleIdRequestBody', (): void => {
+        const validData = { google_id: '1234567890abcdef' };
+
+        it('validates a valid fetch by Google ID request body', (): void => {
+            const result: ValidationResult = CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody(validData);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing google_id field', (): void => {
+            const invalidData = {};
+            const result: ValidationResult = CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody(invalidData);
+            expectValidationError(result, 'google_id');
+        });
+
+        it('returns an error for invalid google_id format', (): void => {
+            const invalidData = { google_id: 12345 };
+            const result: ValidationResult = CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody(invalidData);
+            expectValidationError(result, 'google_id');
+        });
+    });
+
+    describe('validateUpdateRequestBody', (): void => {
+        const validData = {
+            first_name: 'John',
+            last_name: 'Doe',
+            phone_number: '1234567890',
+            is_active: true
+        };
+
+        it('validates a valid update request body', (): void => {
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestBody(validData);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing required fields', (): void => {
+            const invalidData = { ...mockData};
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestBody(invalidData);
+            expectValidationError(result, 'stripe_account');
+        });
+
+        it('returns an error for invalid data types', (): void => {
+            const invalidData = { ...validData, phone_number: 12345 };
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestBody(invalidData);
+            expectValidationError(result, 'phone_number');
+        });
+    });
+
+    describe('validateUpdateRequestParams', (): void => {
+        const validParams = {
+            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd'
+        };
+
+        it('validates a valid update request parameter', (): void => {
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestParams(validParams);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing required parameter', (): void => {
+            const invalidParams = {};
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestParams(invalidParams);
+            expectValidationError(result, 'id');
+        });
+
+        it('returns an error for invalid data type', (): void => {
+            const invalidParams = { id: 123 };
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestParams(invalidParams);
+            expectValidationError(result, 'id');
+        });
+
+        it('returns an error for an empty parameter object', (): void => {
+            const result: ValidationResult = CustomerDataValidator.validateUpdateRequestParams({});
+            expectValidationError(result, 'id');
+        });
+    });
+
+    describe('outputAttributesValidate', (): void => {
+        const validAttributes = {
+            data: [{
+                first_name: 'John',
+                last_name: 'Doe',
+                email: 'john.doe@example.com'
+            }],
+            pages:{
+                current:2,
+                next:2,
+                prev:1,
+                hasNext:true,
+                hasPrev:true,
+                total_items:20,
+                total_pages:4
+            }
+        };
+
+        it('validates valid output attributes', (): void => {
+            const result: ValidationResult = CustomerDataValidator.outputAttributesValidate(validAttributes);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing required fields', (): void => {
+            const invalidAttributes = { ...validAttributes, first_name: undefined };
+            const result: ValidationResult = CustomerDataValidator.outputAttributesValidate(invalidAttributes);
+            expectValidationError(result, 'first_name');
+        });
+
+        it('returns an error for invalid data types', (): void => {
+            const invalidAttributes = { ...validAttributes, email: 12345 };
+            const result: ValidationResult = CustomerDataValidator.outputAttributesValidate(invalidAttributes);
+            expectValidationError(result, 'email');
+        });
+
+        it('returns an error for additional unexpected fields', (): void => {
+            const invalidAttributes = { ...validAttributes, extra_field: 'unexpected' };
+            const result: ValidationResult = CustomerDataValidator.outputAttributesValidate(invalidAttributes);
+            expectValidationError(result, 'extra_field');
+        });
+    });
+
+    describe('outputSingleAttributesValidate', (): void => {
+        const validAttributes = {
+            first_name: 'John',
+            last_name: 'Doe',
+            email: 'john.doe@example.com'
+        };
+
+        it('validates valid single attributes', (): void => {
+            const result: ValidationResult = CustomerDataValidator.outputSingleAttributesValidate(validAttributes);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for invalid data types', (): void => {
+            const invalidAttributes = { ...validAttributes, email: 12345 };
+            const result: ValidationResult = CustomerDataValidator.outputSingleAttributesValidate(invalidAttributes);
+            expectValidationError(result, 'email');
+        });
+
+        it('returns an error for additional unexpected fields', (): void => {
+            const invalidAttributes = { ...validAttributes, extra_field: 'unexpected' };
+            const result: ValidationResult = CustomerDataValidator.outputSingleAttributesValidate(invalidAttributes);
+            expectValidationError(result, 'extra_field');
+        });
+    });
+
+
 
     describe('outputArrayValidation', (): void =>
     {

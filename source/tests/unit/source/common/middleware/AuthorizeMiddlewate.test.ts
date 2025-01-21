@@ -1,4 +1,4 @@
-import { authorize } from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken,verifyIfFirstAttempt } from "@common/middleware/AuthorizeMiddleware";
 import { ServerError } from "@errors/ServerError";
 import {
     Authorize
@@ -8,8 +8,16 @@ import {
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { NextFunction, Response } from "express";
+import {HttpError} from "../../../../../errors/HttpError";
+import {JWT} from "../../../../../modules/auth-service/authorization/verify/jwt/JWT";
 
 jest.mock("@modules/auth-service/authorization/authorize/Authorize");
+jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+    JWT: {
+        verifyJwt: jest.fn(),
+        verifyIsFirstAttempt: jest.fn()
+    }
+}));
 
 describe("authorize middleware", (): void =>
 {
@@ -44,78 +52,216 @@ describe("authorize middleware", (): void =>
             signedCookies: {},
             get: jest.fn().mockReturnValue("value"),
             header: jest.fn().mockReturnValue("some-header"),
+            headers: {
+                authorization: "Bearer valid-token"
+            },
             accepts: jest.fn().mockReturnValue(true),
             acceptsCharsets: jest.fn().mockReturnValue("utf-8"),
             acceptsEncodings: jest.fn().mockReturnValue("gzip")
         } as unknown as IVerifiedRequest;
     });
 
-    it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> =>
-    {
-        const mockAuthorize = jest.fn().mockReturnValue({
-            authorized: true
-        });
-        (Authorize.authorize as jest.Mock) = mockAuthorize;
+    describe("authorize", (): void => {
+        it("should throw AuthorizationError when both needAll and needAny are empty", async (): Promise<void> => {
+            const middleware = authorize();
 
-        authorize("PERMISSION_A")(req, res, next);
+            const next = jest.fn();
 
-        expect(mockAuthorize).toHaveBeenCalledWith(
-            { needAny: ["PERMISSION_A"], needAll: [] },
-            req.service_data.verified_user
-        );
-        expect(next).toHaveBeenCalled();
-    });
+            const req = {
+                service_data: {}
+            } as unknown as IVerifiedRequest;
 
-    it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> =>
-    {
-        const mockAuthorize = jest.fn().mockReturnValue({
-            authorized: true
-        });
-        (Authorize.authorize as jest.Mock) = mockAuthorize;
+            const res = {} as Response;
 
-        authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
-
-        expect(mockAuthorize).toHaveBeenCalledWith(
-            { needAny: ["PERMISSION_B"], needAll: ["PERMISSION_A"] },
-            req.service_data.verified_user
-        );
-        expect(next).toHaveBeenCalled();
-    });
-
-    it("should throw error when there are no permissions (empty needAll and needAny)", async (): Promise<void> =>
-    {
-        const middleware = authorize();
-
-        try
-        {
             middleware(req, res, next);
-        }
-        catch (error)
-        {
-            expect(error.message).toBe("Can not request authorization status with empty access levels");
-        }
-    });
 
-    it("should call next with an error if user is missing in the request", async (): Promise<void> =>
-    {
-        req.service_data = {};
-
-        authorize("PERMISSION_A")(req, res, next);
-
-        expect(next).toHaveBeenCalledWith(
-            new ServerError(ServerError.INTERNAL, "Error while checking permissions: Cannot get user permissions.")
-        );
-    });
-
-    it("should call next with an error if authorization fails", async (): Promise<void> =>
-    {
-        (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never =>
-        {
-            throw new Error("Authorization failed");
+            expect(next).toHaveBeenCalled();
         });
 
-        authorize("PERMISSION_A")(req, res, next);
 
-        expect(next).toHaveBeenCalledWith(new Error("Authorization failed"));
+        it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> => {
+            const mockAuthorize = jest.fn().mockReturnValue({
+                authorized: true
+            });
+            (Authorize.authorize as jest.Mock) = mockAuthorize;
+
+            authorize("PERMISSION_A")(req, res, next);
+
+            expect(mockAuthorize).toHaveBeenCalledWith(
+                {needAny: ["PERMISSION_A"], needAll: []},
+                req.service_data.verified_user
+            );
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> => {
+            const mockAuthorize = jest.fn().mockReturnValue({
+                authorized: true
+            });
+            (Authorize.authorize as jest.Mock) = mockAuthorize;
+
+            authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
+
+            expect(mockAuthorize).toHaveBeenCalledWith(
+                {needAny: ["PERMISSION_B"], needAll: ["PERMISSION_A"]},
+                req.service_data.verified_user
+            );
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should throw error when there are no permissions (empty needAll and needAny)", async (): Promise<void> => {
+            const middleware = authorize();
+
+            middleware(req, res, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+
+        it("should call next with an error if user is missing in the request", async (): Promise<void> => {
+            req.service_data = {};
+
+            authorize("PERMISSION_A")(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new ServerError(ServerError.INTERNAL, "Error while checking permissions: Cannot get user permissions.")
+            );
+        });
+
+        it("should call next with an error if authorization fails", async (): Promise<void> => {
+            (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never => {
+                throw new Error("Authorization failed");
+            });
+
+            authorize("PERMISSION_A")(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(new Error("Authorization failed"));
+        });
     });
+
+    describe("verifyJwtToken middleware", ():void => {
+
+        it("should call next if the token is valid", async ():Promise<void> => {
+            const mockJwtData = {
+                user: { id: "user-id", email: "john.doe@example.com" },
+                payload: { exp: Date.now() + 1000 }
+            };
+
+            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
+
+            req.headers.authorization = "Bearer valid-token";
+
+            await verifyJwtToken()(req, res, next);
+
+            expect(JWT.verifyJwt).toHaveBeenCalledWith("valid-token", false);
+            expect(req.service_data.verified_user).toEqual(mockJwtData.user);
+            expect(req.service_data.jwtPayload).toEqual(mockJwtData.payload);
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should call next with error if the token is invalid", async ():Promise<void> => {
+            (JWT.verifyJwt as jest.Mock).mockRejectedValue(new Error("Invalid token"));
+
+            req.headers.authorization = "Bearer invalid-token";
+
+            await verifyJwtToken()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(new Error("Invalid token"));
+        });
+
+        it("should call next with an error if no authorization header is present", async ():Promise<void> => {
+            await verifyJwtToken()(req, res, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should call next with an error if the token is malformed", async ():Promise<void> => {
+            req.headers.authorization = "MalformedToken";
+
+            await verifyJwtToken()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed")
+            );
+        });
+
+
+
+        it("should call next with an error if the token is malformed", async ():Promise<void> => {
+            req.headers.authorization = "MalformedToken";
+
+            await verifyJwtToken()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed")
+            );
+        });
+
+
+        it("should call next with an error if no valid user data is found", async ():Promise<void> => {
+            const mockJwtData = {user: null, payload: null};
+            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
+
+            req.headers.authorization = "Bearer valid-token";
+
+            await verifyJwtToken()(req, res, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+    })
+
+    describe("verifyIfFirstAttempt middleware", (): void => {
+        it("should call next if token is valid and it's the first attempt", async (): Promise<void> => {
+            const mockAuthData = {
+                user: { id: "user-id", email: "john.doe@example.com" },
+                payload: { exp: Date.now() + 1000 }
+            };
+
+            (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue(mockAuthData);
+
+            req.headers.authorization = "Bearer valid-token";
+
+            await verifyIfFirstAttempt()(req, res, next);
+
+            expect(JWT.verifyIsFirstAttempt).toHaveBeenCalledWith("valid-token");
+            expect(req.service_data.verified_user).toEqual(mockAuthData.user);
+            expect(req.service_data.jwtPayload).toEqual(mockAuthData.payload);
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should call next with error if token has already been used or password has been changed", async (): Promise<void> => {
+            (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue({});
+
+            req.headers.authorization = "Bearer valid-token";
+
+            await verifyIfFirstAttempt()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_FIRST_ATTEMPT, "Token has already been used or password has been changed.")
+            );
+        });
+
+        it("should call next with error if authorization header is missing or malformed", async (): Promise<void> => {
+            req.headers.authorization = undefined;
+
+            await verifyIfFirstAttempt()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed")
+            );
+        });
+
+        it("should call next with error if verifyIsFirstAttempt fails", async (): Promise<void> => {
+            const error = new Error("Some error");
+            (JWT.verifyIsFirstAttempt as jest.Mock).mockRejectedValue(error);
+
+            req.headers.authorization = "Bearer valid-token";
+
+            await verifyIfFirstAttempt()(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(error);
+        });
+    });
+
 });

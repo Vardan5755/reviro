@@ -152,6 +152,26 @@ describe('ReviewDataValidator', (): void =>
         });
     });
 
+    it('should return an error for missing required fields', (): void => {
+        const invalidData = {
+            review_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        };
+
+        const result: ValidationResult = ReviewDataValidator.outputAttributesValidate(invalidData);
+        expectValidationError(result, '"data" is required');
+    });
+
+    it('should validate a valid array of review data', (): void => {
+        const validData = [
+            {
+                ...data
+            }
+        ];
+
+        const result: ValidationResult = ReviewDataValidator.outputBulkValidate(validData);
+        expect(result.error).toBeUndefined();
+    });
+
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
@@ -168,6 +188,48 @@ describe('ReviewDataValidator', (): void =>
         const validationResult: ValidationResult = ReviewDataValidator.validateFetchByIdRequestBody(invalidData);
         expect(validationResult.error).not.toBeNull();
         expect(validationResult.error.details[0].message).toContain('"id" must be a valid GUID');
+    });
+
+    it('should validate valid update request params', (): void => {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const result: ValidationResult = ReviewDataValidator.validateUpdateRequestParams(validData);
+        expect(result.error).toBeUndefined();
+    });
+
+
+    it('should validate a valid bulk insert request body', (): void => {
+        const validData = [
+            {
+                company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                text: 'Great service',
+                review_hash:"asdasda",
+                payable:true,
+                first_name: 'John',
+                last_name: 'Doe',
+                rating: 5,
+                time: 123123123123132,
+                sentiment: 'good',
+                source: 'google'
+            }];
+
+        const result: ValidationResult = ReviewDataValidator.validateBulkInsertReviewsRequestBody(validData);
+        expect(result.error).toBeUndefined();
+    });
+
+    it('should return an error for invalid status', (): void => {
+        const invalidData = {
+            task_id: '12345',
+            reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            status: 'invalid_status',
+            response_time: 1234567890,
+            comments: 'Review task completed successfully.'
+        };
+
+        const result: ValidationResult = ReviewDataValidator.validateReviewTaskResponse(invalidData);
+        expectValidationError(result, "\"id\" is required");
     });
 
     it('should validate updateRequestBodySchema with valid data', (): void =>

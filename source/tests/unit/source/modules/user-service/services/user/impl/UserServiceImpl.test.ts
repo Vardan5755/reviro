@@ -12,6 +12,9 @@ import {
 import { ImageUtils } from '@utils/image/ImageUtils';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import {InstantiationError} from "../../../../../../../../errors/InstantiationError";
+import {PasswordUtils} from "../../../../../../../../utils/password/PasswordUtils";
+import {ValidationError} from "../../../../../../../../errors/ValidationError";
 
 jest.mock('@modules/user-service/services/user/validator/UserDataValidator');
 jest.mock('@utils/pagination/app/PaginationUtils');
@@ -121,6 +124,11 @@ describe('UserServiceImpl', (): void =>
             const instance2: UserService = UserServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
+
+        it("should throw InstantiationError if instantiated directly", (): void =>
+        {
+            expect((): UserServiceImpl => new UserServiceImpl(Enforce)).toThrow(InstantiationError);
+        });
     });
 
     describe('create', (): void =>
@@ -169,6 +177,25 @@ describe('UserServiceImpl', (): void =>
             (User.destroy as jest.Mock).mockRejectedValue(new Error('DB error'));
 
             await expect(service.delete(body)).rejects.toThrow(ServerError);
+        });
+
+        it('should throw ServerError if finding the user throws an error', async (): Promise<void> => {
+            const body = { id: '123' };
+            const errorMessage = 'DB connection failed';
+
+            (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to delete user with error:  ${errorMessage}`));
+        });
+
+        it('should throw ServerError if user is not found', async (): Promise<void> => {
+            const body = { id: '123' };
+
+            (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockResolvedValue(null);
+
+            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, `Customer with ID 123 not found.`));
         });
 
         it('should return delete count and ID on successful deletion', async (): Promise<void> =>
@@ -231,6 +258,101 @@ describe('UserServiceImpl', (): void =>
             );
         });
 
+        it('should throw ServerError if finding the user throws an error', async (): Promise<void> => {
+            const body = {
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                name: 'John Doe'
+            };
+            const errorMessage = 'DB connection failed';
+
+            (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.update(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to update user with error:  ${errorMessage}`)
+            );
+        });
+
+
+        it('should throw ServerError if password generation fails', async (): Promise<void> => {
+            const body = {
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                name: 'John Doe',
+                password: 'newpassword123'
+            };
+
+            const errorMessage = 'Password hashing failed';
+
+            (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockResolvedValue({
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                image: 'old-image.jpg',
+                update: jest.fn().mockResolvedValue([1]),
+                toJSON: jest.fn().mockReturnValue({
+                    id: body.id,
+                    name: body.name
+                })
+            });
+
+            const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.update(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to create password with error: ${errorMessage}`)
+            );
+
+            expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
+        });
+
+        it('should update password correctly when password is provided', async (): Promise<void> => {
+            const body = {
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                name: 'John Doe',
+                password: 'newpassword123'
+            };
+
+            const hashedPassword = 'hashedpassword123';
+
+            const mockUser = {
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                image: 'old-image.jpg',
+                update: jest.fn().mockResolvedValue([1]),
+                toJSON: jest.fn().mockReturnValue({
+                    id: body.id,
+                    name: body.name
+                })
+            };
+
+            (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+            jest.spyOn(service, 'validateOutput').mockReturnValue({
+                user_id: body.id,
+                password: hashedPassword,
+                google_id:"google_id",
+                first_name:"test",
+                last_name:"test",
+                email:"test@test.com",
+                created_at:Date.now(),
+                updated_at:Date.now(),
+                image: 'new-image.jpg'
+            });
+
+
+            const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockResolvedValue({
+                password: body.password,
+                hashedPassword: hashedPassword
+            });
+
+            jest.spyOn(ImageUtils, 'updateImage').mockResolvedValue('new-image.jpg');
+
+            const updatedUser = await service.update(body);
+
+            expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
+
+            expect(updatedUser.password).toBe(hashedPassword);
+
+            expect(mockUser.update).toHaveBeenCalled();
+        });
+
         it('should successfully update the user and return updated data', async (): Promise<void> =>
         {
             const body = {
@@ -286,6 +408,23 @@ describe('UserServiceImpl', (): void =>
             expect(result).toEqual(createdUser);
             expect(User.findByPk).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
+        });
+
+        it('should throw an error if fetching the user fails', async (): Promise<void> => {
+            const body = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+
+            (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            const errorMessage = 'Database connection error';
+            (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get user by id with error:  ${errorMessage}`)
+            );
+
+            expect(User.findByPk).toHaveBeenCalledWith(body.id, {});
         });
     });
 
@@ -364,6 +503,26 @@ describe('UserServiceImpl', (): void =>
                 expect.objectContaining({ where: { first_name: 'Nonexistent' } })
             );
         });
+
+        it('should throw a ServerError if fetching users fails', async (): Promise<void> => {
+            const params = { page: 1, size: 10 };
+            const options = {};
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: { page: 1, size: 10 },
+                filters: { where: {} }
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error('Database error'));
+
+            await expect(service.fetchAll(params, options)).rejects.toThrow(ServerError);
+
+            await expect(service.fetchAll(params, options)).rejects.toThrow(
+                'Failed to get all users with error:  Database error'
+            );
+
+            expect(PaginationUtils.paginate).toHaveBeenCalled();
+        });
     });
 
     describe('fetchByEmail', (): void =>
@@ -391,6 +550,36 @@ describe('UserServiceImpl', (): void =>
 
             expect(User.findOne).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
+        });
+
+        it('should throw ValidationError if validation fails', async (): Promise<void> => {
+            const body = { email: 'invalid-email' };
+
+            (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({
+                error: { message: 'Invalid email format' }
+            });
+
+            await expect(service.fetchByEmail(body)).rejects.toThrowError(
+                new ValidationError(ValidationError.INPUT, 'Invalid email format')
+            );
+
+            expect(UserDataValidator.validateFetchUserByEmailRequestBody).toHaveBeenCalledWith(body);
+        });
+
+        it('should return null if no user is found and shouldThrow is false', async (): Promise<void> => {
+            const body = { email: 'nonexistent@example.com' };
+
+            (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            (User.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result:IUser = await service.fetchByEmail(body, false);
+
+            expect(result).toBeNull();
+
+            expect(User.findOne).toHaveBeenCalledWith({ where: { email: body.email } });
         });
 
         it('should throw ServerError if no user is found', async (): Promise<void> =>
@@ -431,6 +620,37 @@ describe('UserServiceImpl', (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
+        it('should throw ValidationError if validation fails', async (): Promise<void> => {
+            const body = { google_id: 'invalid-google-id' };
+
+            (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({
+                error: {
+                    message: 'Invalid Google ID format'
+                }
+            });
+
+            await expect(service.fetchByGoogleId(body)).rejects.toThrow(ValidationError);
+
+            expect(UserDataValidator.validateFetchUserByGoogleIdRequestBody).toHaveBeenCalledWith(body);
+        });
+
+        it('should return null if no user is found and shouldThrow is false', async (): Promise<void> => {
+            const body = { google_id: 'nonexistent-google-id' };
+
+            (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            (User.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result:IUser = await service.fetchByGoogleId(body, false);
+
+            expect(result).toBeNull();
+
+            expect(UserDataValidator.validateFetchUserByGoogleIdRequestBody).toHaveBeenCalledWith(body);
+            expect(User.findOne).toHaveBeenCalledWith({ where: { google_id: body.google_id } });
+        });
+
         it('should throw ServerError if no user is found', async (): Promise<void> =>
         {
             const body = { google_id: 'nonexistent-google-id' };
@@ -441,3 +661,7 @@ describe('UserServiceImpl', (): void =>
         });
     });
 });
+
+function Enforce(): void
+{
+}

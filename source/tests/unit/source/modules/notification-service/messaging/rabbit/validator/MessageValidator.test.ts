@@ -69,6 +69,7 @@ describe('MessageValidator', (): void =>
                     company_id: 'f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0',
                     customer_id: 'b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba',
                     location_id: 'f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0',
+                    stripe_account:"reviro",
                     name: 'John Doe',
                     stripe_id: 'stripe_123',
                     phone: '1234567890',

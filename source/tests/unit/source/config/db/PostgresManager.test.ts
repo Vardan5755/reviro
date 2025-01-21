@@ -11,7 +11,7 @@ jest.mock("sequelize-typescript", () => ({
     }))
 }));
 
-jest.mock("../../../../../config/system-config/Config", () => ({
+jest.mock("@config/system-config/Config", () => ({
     __esModule: true,
     default: {
         getInstance: jest.fn().mockReturnValue({
@@ -48,6 +48,7 @@ describe("PostgresManager", (): void =>
         sequelizeMock = new (Sequelize as jest.MockedClass<typeof Sequelize>)() as jest.Mocked<Sequelize>;
         sequelizeMock.authenticate = jest.fn().mockResolvedValue(undefined);
         sequelizeMock.close = jest.fn().mockResolvedValue(undefined);
+        sequelizeMock.addModels = jest.fn();
 
         loggerMock = {
             info: jest.fn(),
@@ -101,31 +102,21 @@ describe("PostgresManager", (): void =>
         });
     });
 
-    describe("connect", (): void =>
-    {
-        it("should connect to the database successfully", async (): Promise<void> =>
-        {
-            postgresManager["_sequelize"] = sequelizeMock;
-
-            sequelizeMock.authenticate = jest.fn().mockResolvedValue(undefined);
-
+    describe("connect", (): void => {
+        it("should connect to the database successfully", async (): Promise<void> => {
             await postgresManager.connect();
 
             expect(sequelizeMock.authenticate).toHaveBeenCalled();
-
             expect(loggerMock.info).toHaveBeenCalledWith("PostgreSQL connection has been established successfully.");
         });
 
-        it("should handle connection failure", async (): Promise<void> =>
-        {
+        it("should handle connection failure", async (): Promise<void> => {
             const error: ServerError = new ServerError(ServerError.INTERNAL, "Connection failed");
 
-            sequelizeMock.authenticate.mockRejectedValueOnce(error);
-
+            sequelizeMock.authenticate = jest.fn().mockRejectedValueOnce(error);
             const errorSpy = jest.spyOn(loggerMock, "error");
 
             await expect(postgresManager.connect()).rejects.toThrow(ServerError);
-
             expect(errorSpy).toHaveBeenCalledWith("Unable to connect to the database:", "Connection failed");
         });
     });
