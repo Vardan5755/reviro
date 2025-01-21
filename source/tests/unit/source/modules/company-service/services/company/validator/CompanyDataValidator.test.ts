@@ -15,6 +15,7 @@ const company = {
         postcode: '1234'
     },
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+    stripe_account:"reviro",
     website: 'https://businesssolutions.com',
     nature_of_business: 'Business',
     size: 'size2',
@@ -35,6 +36,7 @@ const createdData = {
         updated_at: Date.now()
     },
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+    stripe_account:"reviro",
     website: 'https://businesssolutions.com',
     nature_of_business: 'Business',
     size: 'size2',

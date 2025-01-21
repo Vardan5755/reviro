@@ -184,6 +184,7 @@ describe("ReviewerServiceImpl", (): void =>
             await expect(service.update(body)).rejects.toThrow(ServerError);
         });
 
+
         it("should return updated reviewer data on successful update", async (): Promise<void> =>
         {
             const body = { id: "123", name: "John Doe" };
@@ -218,6 +219,17 @@ describe("ReviewerServiceImpl", (): void =>
 
             await expect(service.update(body)).rejects.toThrow(ServerError);
         });
+
+        it("should throw ServerError if no reviewer is updated", async (): Promise<void> => {
+            const body = { id: "123", name: "John Doe" };
+            (ReviewerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            (Reviewer.update as jest.Mock).mockResolvedValue([0, []]);
+
+            await expect(service.update(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${body.id} not found.`)
+            );
+        });
     });
 
     describe("fetchByID", (): void =>
@@ -250,6 +262,31 @@ describe("ReviewerServiceImpl", (): void =>
             expect(result).toEqual(createdReviewer);
             expect(Reviewer.findByPk).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
+        });
+
+        it("should throw ServerError if reviewer is not found", async (): Promise<void> => {
+            const body = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            (ReviewerDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            (Reviewer.findByPk as jest.Mock).mockResolvedValue(null);
+
+            await expect(service.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${body.id} not found.`)
+            );
+        });
+
+        it("should throw ServerError if database fetch fails", async (): Promise<void> => {
+            const body = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            (ReviewerDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            const errorMessage = "Database connection failed";
+            (Reviewer.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.fetchById(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to get reviewer by id with error:  ${errorMessage}`));
         });
     });
 
@@ -328,6 +365,26 @@ describe("ReviewerServiceImpl", (): void =>
                 expect.objectContaining({ where: { first_name: "Nonexistent" } })
             );
         });
+
+        it("should throw ServerError if fetching reviewers fails", async (): Promise<void> => {
+            const params = { page: 1, size: 10 };
+            const options = {};
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: { page: 1, size: 10 },
+                filters: {}
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("DB error"));
+
+            await expect(service.fetchAll(params, options)).rejects.toThrow(ServerError);
+
+            expect(PaginationUtils.paginate).toHaveBeenCalledWith(
+                Reviewer,
+                expect.objectContaining({ page: 1, size: 10 }),
+                expect.objectContaining({ where: {} })
+            );
+        });
     });
 
     describe("fetchByEmail", (): void =>
@@ -349,6 +406,18 @@ describe("ReviewerServiceImpl", (): void =>
             (Reviewer.findOne as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.fetchByEmail(body)).rejects.toThrow(ServerError);
+        });
+
+        it("should return null if no reviewer is found and shouldThrow is false", async (): Promise<void> => {
+            const body = { email: "nonexistent@example.com" };
+            (ReviewerDataValidator.validateFetchReviewerByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            (Reviewer.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result:IReviewer = await service.fetchByEmail(body, false);
+
+            expect(result).toBeNull();
+            expect(Reviewer.findOne).toHaveBeenCalled();
         });
 
         it("should return the reviewer on successful fetch", async (): Promise<void> =>
@@ -396,6 +465,18 @@ describe("ReviewerServiceImpl", (): void =>
             (Reviewer.findOne as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.fetchByGoogleId(body)).rejects.toThrow(ServerError);
+        });
+
+        it("should return null if no reviewer is found and shouldThrow is false", async (): Promise<void> => {
+            const body = { google_id: "nonexistent-google-id" };
+            (ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            (Reviewer.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result:IReviewer = await service.fetchByGoogleId(body, false);
+
+            expect(result).toBeNull();
+            expect(Reviewer.findOne).toHaveBeenCalled();
         });
 
         it("should return the reviewer on successful fetch", async (): Promise<void> =>

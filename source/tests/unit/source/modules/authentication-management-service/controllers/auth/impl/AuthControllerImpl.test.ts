@@ -144,7 +144,9 @@ describe("AuthControllerImpl", (): void =>
             } as unknown as CustomRequest;
 
             await authController.afterLoginHandler(req, mockRes as Response);
-            expect(mockRes.redirect).toHaveBeenCalledWith(`${process.env.FRONTEND_HOST}/`);
+            expect(mockRes.redirect).toHaveBeenCalledWith(
+                `${process.env.FRONTEND_HOST}/auth-google?access_token=undefined`
+            );
         });
 
         it("should handle error if redirection fails", async (): Promise<void> =>

@@ -17,6 +17,8 @@ import { ICustomer } from '@modules/user-service/services/io/ICustomer';
 import { CustomRequest } from '@utils/http/CustomRequest';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { NextFunction, Request, Response } from 'express';
+import {ServiceResponse} from "../../../../../../../../utils/response/ServiceResponse";
+import {ImageUtils} from "../../../../../../../../utils/image/ImageUtils";
 
 const mockCustomer: ICustomer = {
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -26,7 +28,8 @@ const mockCustomer: ICustomer = {
     email: 'john.doe@example.com',
     gender: 'Male',
     landline_number: '1234567890',
-    source_of_client: 'Referral',
+    stripe_account:"reviro",
+    source_of_client: 'reviro',
     responsible_sales_agent: 'Agent Smith',
     business_goals: ['Increase Revenue'],
     lead_id: 'lead_456',
@@ -38,6 +41,7 @@ jest.mock('@config/db/PostgresManager');
 
 jest.mock('@utils/image/ImageUtils', () => ({
     ImageUtils: {
+        saveBase64Image: jest.fn(),
         saveEntityImages: jest.fn(),
         deleteImage: jest.fn().mockResolvedValue(true),
     }
@@ -53,7 +57,8 @@ jest.mock('@config/db/models/Customer', () =>
         email: 'john.doe@example.com',
         gender: 'Male',
         landline_number: '1234567890',
-        source_of_client: 'Referral',
+        stripe_account:"reviro",
+        source_of_client: 'reviro',
         responsible_sales_agent: 'Agent Smith',
         business_goals: ['Increase Revenue'],
         lead_id: 'lead_456',
@@ -101,6 +106,7 @@ jest.mock('@config/db/models/Company', () =>
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         website: "https://businesssolutions.com",
         heroboard_name:"Test",
+        stripe_account:"reviro",
         nature_of_business: "Business",
         size: "size2",
         image: "bbb",
@@ -264,6 +270,17 @@ jest.mock('@config/db/models/Role', () =>
     };
 });
 
+jest.mock('@utils/response/ServiceResponse', () => {
+    return {
+        ServiceResponse: jest.fn().mockImplementation(function (res: any) {
+            this.setOutcome = jest.fn().mockReturnThis();
+            this.setStatus = jest.fn().mockReturnThis();
+            this.send = jest.fn().mockReturnThis();
+        }),
+    };
+});
+
+
 describe('CustomerControllerImpl', (): void =>
 {
     let serviceMock: jest.Mocked<CustomerService>;
@@ -313,6 +330,41 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
+    describe('handleSuccessResponse', ():void => {
+        it("should handle success response without pagination", (): void => {
+            const outcome = { message: "Success" };
+            const status = 200;
+
+            controller.handleSuccessResponse(res as Response, outcome, false, status);
+
+            const mockServiceResponse: any = (ServiceResponse as jest.Mock).mock.instances[0];
+
+            expect(ServiceResponse).toHaveBeenCalledWith(res);
+
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(outcome);
+            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(status);
+
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
+
+        it("should handle success response with pagination", (): void => {
+            const outcome = { data: [{ id: 1, name: 'John Doe' }], pages: 5 };
+            const status = 200;
+            const pagination = true;
+
+            controller.handleSuccessResponse(res as Response, outcome, pagination, status);
+
+            const mockServiceResponse: any = (ServiceResponse as jest.Mock).mock.instances[0];
+
+            expect(ServiceResponse).toHaveBeenCalledWith(res);
+
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({"message": "Success"});
+            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(status);
+
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
+    });
+
     describe('createHandler', (): void =>
     {
         it('should handle successful customer creation', async (): Promise<void> =>
@@ -325,6 +377,15 @@ describe('CustomerControllerImpl', (): void =>
             serviceMock.create.mockResolvedValue(mockCustomer);
 
             req.body = mockCustomer;
+
+            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
             jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
@@ -345,7 +406,22 @@ describe('CustomerControllerImpl', (): void =>
 
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalledWith(mockCustomer);
-            expect(mockCustomerInstance.$set).toHaveBeenCalledWith('roles', [mockRoleInstance], { transaction: undefined });
+            expect(mockCustomerInstance.$set).toHaveBeenCalledWith(
+                'roles',
+                [{ id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd', name: 'Customer' }],
+                expect.objectContaining({
+                    transaction: expect.any(Object),
+                })
+            );
+        });
+
+        it('should save the image if req.body.image exists', async ():Promise<void> => {
+            const fakeImage = 'base64ImageData';
+            req.body = { image: fakeImage };
+
+            await controller.createHandler(req as Request, res as unknown as Response, next);
+
+            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith(req.body);
         });
     });
 
@@ -371,6 +447,7 @@ describe('CustomerControllerImpl', (): void =>
                         website: "https://johndoe.com",
                         nature_of_business: "Software Development",
                         heroboard_name:"Test",
+                        source_of_client:"reviro",
                         size: "Medium",
                         billing: {
                             street: '123 Main St',
@@ -457,6 +534,24 @@ describe('CustomerControllerImpl', (): void =>
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalled();
         });
+
+        it('should call saveBase64Image when image is provided', async ():Promise<void> => {
+            const mockCustomerWithImage = {
+                customer: {
+                    image: 'base64ImageString',
+                },
+                companies: [],
+            };
+
+            req.body = mockCustomerWithImage;
+
+            (ImageUtils.saveBase64Image as jest.Mock).mockResolvedValue('savedImagePath');
+
+            await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith('base64ImageString');
+        });
+
     });
 
     describe('deleteHandler', (): void =>
@@ -524,6 +619,70 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
+    describe("errorHandler", (): void =>{
+        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
+            const createSpy = jest.spyOn(Customer, 'create').mockRejectedValue(new Error('Test error'));
+
+            req.body = { password: 'testpassword' };
+
+            const next = jest.fn();
+
+            await controller.createHandler(req as Request, res as unknown as Response, next);
+
+            expect(createSpy).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should log an error and call next if an error occurs in service.onboard', async (): Promise<void> => {
+
+            req.body = { password: 'testpassword' };
+
+            const next = jest.fn();
+
+            await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
+            const errorMessage = 'Some error occurred';
+
+            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            Customer.findByPk = jest.fn().mockResolvedValue(null);
+
+            await controller.fetchByIdHandler(req as Request, res as Response, next);
+
+            expect(next).toHaveBeenCalledWith(expect.any(Error));
+        });
+
+        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
+            const errorMessage = 'Some error occurred';
+            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
+
+            await controller.deleteHandler(req as Request, res as Response, next);
+
+            expect(destroyMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
+            const errorMessage = 'Some error occurred';
+            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
+
+            await controller.updateHandler(req as Request, res as Response, next);
+
+            expect(updateMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+    })
+
     describe('fetchAllHandler', (): void =>
     {
         it('should handle errors during fetch all customers', async (): Promise<void> =>
@@ -539,7 +698,7 @@ describe('CustomerControllerImpl', (): void =>
         it('should handle successful fetch all customers', async (): Promise<void> =>
         {
             const mockResult: IPaginatedResult<any> = {
-                data: [{ id: '123', name: 'John Doe' }],
+                data: [{ id: '123', name: 'John Doe', stripe_account:"reviro" }],
                 pages: {
                     current: 1,
                     hasNext: false,

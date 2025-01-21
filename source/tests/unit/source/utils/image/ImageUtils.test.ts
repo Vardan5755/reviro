@@ -48,8 +48,6 @@ describe("ImageUtils", ():void => {
             expect(fs.promises.writeFile).toHaveBeenCalled();
         });
 
-
-
         it("should throw ServerError if error occurs while saving image", async ():Promise<void> => {
             const validBase64String = "data:image/png;base64,validBase64String";
 
@@ -72,6 +70,16 @@ describe("ImageUtils", ():void => {
             expect(fs.promises.unlink).toHaveBeenCalledWith(`${folder}/images/image.png`);
         });
 
+        it("should throw ServerError if error occurs while deleting image", async ():Promise<void> => {
+            const imagePath = "/images/image.png";
+            const folder = "/mock/folder";
+
+            fs.existsSync = jest.fn().mockReturnValue(true);
+            fs.promises.unlink = jest.fn().mockRejectedValue(new Error("Delete Error"));
+
+            await expect(ImageUtils.deleteImage(imagePath, folder)).rejects.toThrow(ServerError);
+            await expect(ImageUtils.deleteImage(imagePath, folder)).rejects.toThrow("Failed to delete image at path /images/image.png with error: Delete Error");
+        });
 
         it("should not delete image if path does not exist", async ():Promise<void> => {
             const imagePath = "/images/image.png";

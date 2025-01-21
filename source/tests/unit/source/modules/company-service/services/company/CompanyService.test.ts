@@ -17,6 +17,7 @@ const company: ICompany = {
     stripe_id: "stripe123",
     image: "image_url",
     name: "Test Company",
+    stripe_account:"asdasdsa",
     website: "https://testcompany.com",
     size: "medium",
     created_at: Date.now(),

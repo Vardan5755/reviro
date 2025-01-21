@@ -1,9 +1,8 @@
+import { StripeAccounts } from '@config/stripe/io/StripeAccounts';
 import { StripeManager } from '@config/stripe/StripeManager';
+import Config from '@config/system-config/Config';
 import { ServerError } from '@errors/ServerError';
-import { createLogger } from '@utils/logger/Log';
-import pino from 'pino';
 import Stripe from 'stripe';
-import Config from '../../../../../config/system-config/Config';
 
 jest.mock('stripe', () =>
 {
@@ -43,8 +42,16 @@ describe('StripeManager', (): void =>
 
     beforeEach((): void =>
     {
+        process.env.STRIPE_SECRET_KEY_REVIRO = 'mocked-key-reviro';
+        process.env.STRIPE_SECRET_KEY_SOCIAL_WAVE = 'mocked-key-social-wave';
         StripeManager['instance'] = null;
         jest.clearAllMocks();
+    });
+
+    afterEach(() =>
+    {
+        delete process.env.STRIPE_SECRET_KEY_REVIRO;
+        delete process.env.STRIPE_SECRET_KEY_SOCIAL_WAVE;
     });
 
     it('should be a singleton', (): void =>
@@ -63,7 +70,7 @@ describe('StripeManager', (): void =>
             .toThrow('Error: Instantiation failed: Use StripeManager.getInstance() instead of new.');
     });
 
-    it('should connect to Stripe and initialize the client', async (): Promise<void> =>
+    it('should connect to Stripe and initialize the clients', async (): Promise<void> =>
     {
         const mockConfig = {
             stripeConfig: {
@@ -71,28 +78,54 @@ describe('StripeManager', (): void =>
                 secretKeySocialWave: 'fake-secret-key-secretKeySocialWave'
             }
         };
+
         (Config.getInstance as jest.Mock).mockReturnValue(mockConfig);
-        (createLogger as jest.Mock).mockReturnValue(pino({}));
-
-        const mockStripeInstance = {
-            charges: jest.fn()
-        };
-
+        const mockStripeInstance = { charges: jest.fn() };
         (Stripe as unknown as jest.Mock).mockImplementation(() => mockStripeInstance);
 
         stripeManager = StripeManager.getInstance();
         await stripeManager.connect();
 
-        expect(Stripe).toHaveBeenCalledWith(process.env.STRIPE_SECRET_KEY);
-        expect(stripeManager['stripeClient']).toBe(mockStripeInstance);
+        expect(Stripe).toHaveBeenCalledWith('mocked-key-reviro');
+        expect(Stripe).toHaveBeenCalledWith('mocked-key-social-wave');
+    });
+
+    it('should return the Stripe client for a registered account', (): void =>
+    {
+        stripeManager = StripeManager.getInstance();
+
+        const secretKeyReviro = 'fake-secret-key';
+        stripeManager.registerAccount(StripeAccounts.REVIRO, secretKeyReviro);
+
+        const client = stripeManager.stripeClient(StripeAccounts.REVIRO);
+
+        expect(client).toBeInstanceOf(Object);
+    });
+
+    it('should resolve the promise when gracefulStop is called', async (): Promise<void> =>
+    {
+        stripeManager = StripeManager.getInstance();
+
+        await expect(stripeManager.gracefulStop()).resolves.toBeUndefined();
+    });
+
+    it('should throw an error if the Stripe client is already registered', (): void =>
+    {
+        stripeManager = StripeManager.getInstance();
+
+        const secretKeyReviro = 'fake-secret-key';
+        stripeManager.registerAccount(StripeAccounts.REVIRO, secretKeyReviro);
+
+        expect((): void => stripeManager.registerAccount(StripeAccounts.REVIRO, secretKeyReviro))
+            .toThrow(new ServerError(ServerError.CONFLICT, `Stripe client for account '${StripeAccounts.REVIRO}' is already registered.`));
     });
 
     it('should throw an error if stripeClient is not initialized', (): void =>
     {
         stripeManager = StripeManager.getInstance();
 
-        expect(() => stripeManager.stripeClient)
-            .toThrow(new ServerError(ServerError.INTERNAL, 'Stripe instance not initialized.'));
+        expect(() => stripeManager.stripeClient('someAccount'))
+            .toThrow(new ServerError(ServerError.NOT_FOUND, `Stripe client for account 'someAccount' is not registered.`));
     });
 
     it('should gracefully stop the Stripe client', async (): Promise<void> =>
@@ -107,3 +140,4 @@ describe('StripeManager', (): void =>
         expect(spy).toHaveBeenCalledTimes(1);
     });
 });
+
