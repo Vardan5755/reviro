@@ -38,8 +38,7 @@ module.exports = {
                 type: Sequelize.STRING
             },
             address: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             slug: {
                 type: Sequelize.STRING,
