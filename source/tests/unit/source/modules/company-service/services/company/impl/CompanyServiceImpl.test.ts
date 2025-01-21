@@ -84,6 +84,7 @@ const createdCompany: ICompany = {
     customer_id: 'customer123',
     payment_method_id: 'paymentMethod123',
     stripe_id: 'stripe123',
+    stripe_account:"reviro",
     image: 'image_url',
     name: 'Test Company',
     website: 'https://testcompany.com',

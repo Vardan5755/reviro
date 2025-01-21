@@ -122,6 +122,23 @@ describe("StripePaginationUtils", ():void => {
             expect(result).toEqual(params);
         });
 
+        it("should log the error and throw a StripeError when fetchFunction fails inside the while loop", async (): Promise<void> => {
+            const params = { page: 2, limit: 10 };
+            const mockError = new Error("Fetch function failed");
+
+            mockFetchFunction.mockRejectedValueOnce(mockError);
+
+            const mockLogger:any = require("@utils/logger/Log").createLogger();
+
+            await expect(StripePaginationUtils.paginate(mockFetchFunction, params, {}))
+                .rejects
+                .toThrow(new StripeError(StripeError.FETCH_ERROR, mockError.message));
+
+            expect(mockLogger.error).toHaveBeenCalledWith(mockError);
+        });
+
+
+
         it("should return valid fetch options with default status", ():void => {
             const params = { page: 1, limit: 10 };
             const result:StripePaginationParams = StripePaginationUtils.prepareStripeFetchOptions(params);

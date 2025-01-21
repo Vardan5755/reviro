@@ -44,6 +44,7 @@ describe("CustomerGoogleAuthStrategy", (): void =>
         gender: "male",
         landline_number: "1213",
         source_of_client: "asda",
+        stripe_account: "reviro",
         responsible_sales_agent: "asdasd",
         business_goals: ["asdasd"],
         lead_id: "asdasda-asdas"

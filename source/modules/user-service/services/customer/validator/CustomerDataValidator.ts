@@ -30,7 +30,7 @@ export class CustomerDataValidator
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
         phone_number: joi.string().required(),
-        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).required(),
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
@@ -168,7 +168,7 @@ export class CustomerDataValidator
             separator: Constants.SEPARATOR
         }).allow(null).allow(""),
         phone_number: joi.string().allow(null).allow(""),
-        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
+        onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).allow(null).allow(""),
         is_active: joi.boolean().allow(null).allow(""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),

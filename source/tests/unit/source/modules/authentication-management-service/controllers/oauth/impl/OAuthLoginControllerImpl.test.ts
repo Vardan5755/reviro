@@ -183,7 +183,9 @@ describe("OAuthLoginControllerImpl", (): void =>
             await controller.oauthCallbackHandler(mockRequest as Request, mockResponse as Response, mockNext);
 
             expect(mockResponse.cookie).toHaveBeenCalledWith(AuthConstants.ACCESS_TOKEN, `Bearer ${jwt}`, { maxAge: 3600000 });
-            expect(mockResponse.redirect).toHaveBeenCalledWith(`${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${user.login_type}&heroboard_id=${user.heroboard_id}`);
+            expect(mockResponse.redirect).toHaveBeenCalledWith(
+                `${AuthConstants.USER_PROTECTED_ROUTE}?login_type=${user.login_type}&access_token=Bearer ${jwt}&heroboard_id=${user.heroboard_id}`
+            );
         });
 
         it("should call next with error if JWT generation fails", async (): Promise<void> =>

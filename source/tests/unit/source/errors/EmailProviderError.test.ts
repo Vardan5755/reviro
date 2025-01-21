@@ -68,6 +68,17 @@ describe("EmailProviderError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
+    it("should return HTTP_STATUS_BAD_REQUEST for unknown error code and log a warning", (): void =>
+    {
+        const unknownErrorCode = "UNKNOWN_CODE";
+
+        const error = new EmailProviderError(unknownErrorCode, "Unknown error");
+
+        expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+
+        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+    });
+
     it("should have correct status for FAILED_TO_SEND_EMAIL", (): void =>
     {
         const error = new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL, "Failed to send email");
