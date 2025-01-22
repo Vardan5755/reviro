@@ -27,6 +27,7 @@ export class UserDataValidator
         }).allow("").allow(null),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
+        password: joi.string().required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),

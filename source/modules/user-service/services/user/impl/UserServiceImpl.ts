@@ -16,7 +16,6 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
-import bcrypt from "bcrypt";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
@@ -71,7 +70,7 @@ export class UserServiceImpl implements UserService
     {
         let user: User;
 
-        body.password = await bcrypt.hash(body.password, 10);
+        body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
 
         try
         {
