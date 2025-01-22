@@ -112,7 +112,13 @@ export class CustomerServiceImpl implements CustomerService
     {
         await this.checkEmailExists(body.email);
 
-        options.transaction ??= await PostgresManager.getInstance().sequelize.transaction();
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
+        {
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
+        }
 
         let customer: Customer;
 
@@ -126,9 +132,18 @@ export class CustomerServiceImpl implements CustomerService
             });
 
             await customer.$set("roles", [roleCustomer], { transaction: options.transaction });
+
+            if (transaction)
+            {
+                await transaction.commit();
+            }
         }
         catch (error)
         {
+            if (transaction)
+            {
+                await transaction.rollback();
+            }
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
