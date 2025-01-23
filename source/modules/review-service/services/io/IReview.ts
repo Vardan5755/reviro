@@ -111,7 +111,8 @@ export type IGoogleIdToReviewMap = Map<string, {
 export enum OutscraperWebhookStatuses
 {
     SUCCESS = "success",
-    FAILURE = "failure"
+    FAILURE = "failure",
+    PENDING = "pending"
 }
 
 export type ReviewSentiment = "good" | "bad";
