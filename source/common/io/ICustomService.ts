@@ -10,10 +10,10 @@ export interface IById extends Partial<PaginationParams>
 {
     id: string;
     customer_id: string;
-    reviewer_id: string;
-    user_id: string;
     company_id: string;
     location_id: string;
+    user_id: string;
+    reviewer_id: string;
     review_id: string;
     ngo_id: string;
     stripe_id: string;

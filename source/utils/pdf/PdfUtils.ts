@@ -8,6 +8,10 @@ import puppeteer, { Browser, Page } from "puppeteer";
  */
 export class PdfUtils
 {
+    /**
+     * The directory to save the certificates to.
+     * @private
+     */
     private static readonly CERTIFICATES_DIRECTORY: string = path.resolve(__dirname, "../../../public/certificates");
 
     /**

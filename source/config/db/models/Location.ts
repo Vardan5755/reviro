@@ -1,3 +1,4 @@
+import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
@@ -106,6 +107,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
 
     @HasOne(() => LocationMetrics)
     declare location_metrics: LocationMetrics;
+
+    @HasMany(() => GeneratedTemplate)
+    declare generatedTemplates: GeneratedTemplate[];
 
     @BelongsTo(() => Company)
     declare company: Company;

@@ -5,6 +5,9 @@ import {
 import {
     LocationMetricsRouter
 } from "@modules/location-service/routes/metrics/LocationMetricsRouter";
+import {
+    TemplateRouter
+} from "@modules/location-service/routes/template/TemplateRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -71,6 +74,14 @@ export class LocationBaseRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/metrics", LocationMetricsRouter.getInstance());
+
+        /**
+         * Use the `TemplateRouter` for handling `/template` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/template", TemplateRouter.getInstance());
     }
 }
 
