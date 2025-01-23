@@ -60,6 +60,21 @@ export enum LocationPermissions
 }
 
 /**
+ * The permissions for the template.
+ */
+export enum TemplatePermissions
+{
+    CREATE_TEMPLATE = "create:template",
+    READ_TEMPLATE = "read:template",
+    UPDATE_TEMPLATE = "update:template",
+    DELETE_TEMPLATE = "delete:template",
+    READ_TEMPLATE_SELF = "read:template:self",
+    UPDATE_TEMPLATE_SELF = "update:template:self",
+    READ_TEMPLATE_STRICT = "read:template:strict",
+    IMPERSONATE_TEMPLATE = "impersonate:template"
+}
+
+/**
  * The permissions for the review.
  */
 export enum ReviewPermissions

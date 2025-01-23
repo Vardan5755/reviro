@@ -14,11 +14,17 @@ import {
     ILocationBulk
 } from "@modules/location-service/services/io/ILocation";
 import {
+    IGenerateTemplate
+} from "@modules/location-service/services/io/ITemplate";
+import {
     LocationService
 } from "@modules/location-service/services/location/LocationService";
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    TemplateServiceImpl
+} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
     ISubscription
@@ -38,6 +44,10 @@ const logger: pino.Logger = createLogger(module);
  */
 export class LocationServiceImpl implements LocationService
 {
+    /**
+     * Singleton instance of LocationServiceImpl.
+     * @private
+     */
     private static instance: LocationService;
 
     /**
@@ -115,6 +125,8 @@ export class LocationServiceImpl implements LocationService
             }));
 
             locations = await Location.bulkCreate(locationData, options);
+
+            await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplate[]> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
         {

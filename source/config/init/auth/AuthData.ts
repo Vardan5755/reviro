@@ -11,6 +11,7 @@ import {
     ReviewPermissions,
     ShippingPermissions,
     SubscriptionsPermissions,
+    TemplatePermissions,
     UserPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
 
@@ -30,7 +31,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(PaymentPermissions),
         ...Object.values(ReviewPermissions),
         ...Object.values(NgoPermissions),
-        ...Object.values(AuthPermissions)
+        ...Object.values(AuthPermissions),
+        ...Object.values(TemplatePermissions)
     ]
 };
 
@@ -101,6 +103,10 @@ export const PermissionDefinitions = {
     DashboardPermissions: {
         tag: "dashboard",
         values: Object.values(DashboardPermissions)
+    },
+    TemplatePermissions: {
+        tag: "template",
+        values: Object.values(TemplatePermissions)
     }
 };
 
@@ -144,6 +150,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
             AuthPermissions.READ_AUTH_USER,
             AuthPermissions.READ_AUTH_USER_SELF,
             AuthPermissions.READ_AUTH_USER_STRICT,
+            TemplatePermissions.READ_TEMPLATE_SELF,
             DashboardPermissions.READ_DASHBOARD_SELF
         ]
     },
