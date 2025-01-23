@@ -8,7 +8,6 @@ import {
 } from "@modules/payment-service/controllers/stripe/StripeWebhookController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import express from "express";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -66,10 +65,9 @@ export class StripeWebhookRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
-        // TODO review later to add middleware for raw.body;
         this.route("/")
             .all(supportedHttpMethods(HttpMethods.POST))
-            .post(express.raw({ type: "application/json" }), this.controller.handleWebhook);
+            .post(this.controller.handleWebhook);
     }
 }
 
