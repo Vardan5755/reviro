@@ -214,8 +214,16 @@ export class ReviewsCommandHandler implements Consumer
             throw new ServerError(ServerError.INTERNAL, "response data is not json.");
         }
 
-        if (response.status !== 200 && response?.data?.["status"]?.toLocaleLowerCase() !== OutscraperWebhookStatuses.SUCCESS)
+        const responseStatus: string = response?.data?.["status"]?.toLocaleLowerCase();
+
+        if (response.status !== 200 && responseStatus !== OutscraperWebhookStatuses.SUCCESS)
         {
+            // TODO: Handle the case when the status is pending.
+            if (responseStatus === OutscraperWebhookStatuses.PENDING)
+            {
+                return;
+            }
+
             logger.error({
                 req: options,
                 res: response.data
