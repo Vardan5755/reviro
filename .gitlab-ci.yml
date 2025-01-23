@@ -53,7 +53,7 @@ build:
     - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
       cd $REMOTE_PATH &&
       pnpm install &&
-      pnpm run build
+      pnpm run build:staging
       "
   only:
     - stage
