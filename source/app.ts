@@ -252,6 +252,6 @@ export class App
         this.app.use("/images", express.static(path.join(__dirname, "../public/images")));
         this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates")));
         this.app.use("/certificate", express.static(path.join(__dirname, "../source/configs/certificate")));
-        this.app.use("/templates", express.static(path.join(__dirname, "..//public/templates")));
+        this.app.use("/templates", express.static(path.join(__dirname, "../public/templates")));
     }
 }

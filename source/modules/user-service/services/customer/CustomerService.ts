@@ -19,4 +19,6 @@ export interface CustomerService extends Service
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
     onboard(params: {}): Promise<ICustomer>;
+
+    resendOnboardingEmail(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
 }

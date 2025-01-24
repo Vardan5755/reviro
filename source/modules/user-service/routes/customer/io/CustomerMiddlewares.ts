@@ -41,6 +41,10 @@ export const CustomerMiddlewares = {
         onboardMiddlewares: [
             authorize(CustomerPermissions.ONBOARD_CUSTOMER),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateOnboardCustomerRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+        ],
+        emailMiddlewares: [
+            authorize(CustomerPermissions.RESEND_ONBOARDING_EMAIL),
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     fetch: {

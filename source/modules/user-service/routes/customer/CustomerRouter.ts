@@ -78,6 +78,10 @@ export class CustomerRouter extends CustomRouter
             .all(...CustomerMiddlewares.common.onboardMiddlewares)
             .post(...CustomerMiddlewares.create.onboardMiddlewares, this.controller.onboardHandler);
 
+        this.route("/resend-email/:id")
+            .all(...CustomerMiddlewares.common.onboardMiddlewares)
+            .post(...CustomerMiddlewares.create.emailMiddlewares, this.controller.resendOnboardingEmailHandler);
+
         this.route("/:id")
             .all(...CustomerMiddlewares.common.idRouteMiddlewares)
             .get(...CustomerMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
