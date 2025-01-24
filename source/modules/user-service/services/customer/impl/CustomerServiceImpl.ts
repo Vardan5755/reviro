@@ -453,6 +453,59 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
+     * Resend onboarding email to customer.
+     *
+     * @param body - The request body containing customer ID.
+     * @param options - The query options.
+     * @throws ServerError if customer retrieval fails.
+     */
+    public async resendOnboardingEmail(body: Partial<IById>, options: FindOptions = {}): Promise<ICustomer>
+    {
+        const { id } = body;
+
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await this.fetchById({ id }, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, error.message);
+        }
+
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        });
+
+        const { queues } = RabbitConfig;
+
+        const onboardCustomerData = {
+            from: process.env.FROM_MAIL,
+            to: customer.email,
+            subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
+            data: {
+                messageId: uuidv4(),
+                action: Actions.ONBOARD_CUSTOMER,
+                customer_id: customer.customer_id,
+                first_name: customer.first_name,
+                last_name: customer.last_name,
+                access_token: access_token
+            }
+        };
+
+        logger.info(onboardCustomerData, "ResendEmail: Onboard customer data");
+
+        await RabbitManager.getInstance().publish(onboardCustomerData,
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
+        );
+
+        return customer;
+    }
+
+    /**
      * Create company and associated entities (locations, billings, subscriptions).
      *
      * @param companyData - The company data.

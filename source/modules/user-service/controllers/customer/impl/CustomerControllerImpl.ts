@@ -13,8 +13,8 @@ import {
     ICustomer,
     ICustomerOnboarding
 } from "@modules/user-service/services/io/ICustomer";
-import { ImageUtils } from "@utils/image/ImageUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
+import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -138,6 +138,31 @@ export class CustomerControllerImpl implements CustomerController
         }
 
         this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Handles resending the onboarding email to a customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public resendOnboardingEmailHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await this.service.resendOnboardingEmail(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer);
     };
 
     /**
