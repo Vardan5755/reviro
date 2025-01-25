@@ -19,7 +19,12 @@ module.exports = {
                 allowNull: false
             },
             file_path: {
-                type: Sequelize.STRING
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            preview_path: {
+                type: Sequelize.STRING,
+                allowNull: false
             },
             material_type: {
                 type: Sequelize.STRING,
@@ -29,7 +34,23 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            locale: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            render_case: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             default_x: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            default_text_x: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            default_text_y: {
                 type: Sequelize.FLOAT,
                 allowNull: false
             },

@@ -11,8 +11,12 @@ export interface ITemplateDefault
     file_path: string;
     material_type: string;
     export_format: TemplateFormats;
+    locale: string;
+    render_case: string;
     default_x: number;
     default_y: number;
+    default_text_x: number;
+    default_text_y: number;
     default_width: number;
     default_height: number;
     created_at: number;
@@ -35,6 +39,8 @@ export interface ITemplate
 {
     x: number;
     y: number;
+    text_x: number;
+    text_y: number;
     width: number;
     height: number;
 }
