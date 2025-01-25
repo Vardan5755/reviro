@@ -24,6 +24,10 @@ import {
     GeneratorContext
 } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import {
+    IGenerateTemplateGroup,
+    IWebTemplateGroup
+} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {
     TemplateService
 } from "@modules/location-service/services/template/TemplateService";
 import {
@@ -82,13 +86,13 @@ export class TemplateServiceImpl implements TemplateService
      * @returns The fetched templates.
      * @throws ServerError if an error occurs.
      */
-    public async fetchByLocationId(params: Partial<IById>, body: Partial<ITemplate> = {}, options: FindOptions = {}): Promise<IGenerateTemplate[]>
+    public async fetchByLocationId(params: Partial<IById>, body: Partial<ITemplate> = {}, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
         {
-            const { location_id } = params;
+            const { location_id, locale = null } = params;
 
             const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 ...options,
@@ -99,7 +103,17 @@ export class TemplateServiceImpl implements TemplateService
                 transaction
             });
 
-            const templates: Template[] = await Template.findAll({ transaction });
+            const findOptions: FindOptions = { transaction, ...options };
+
+            if (locale)
+            {
+                findOptions.where = {
+                    ...findOptions.where,
+                    locale
+                };
+            }
+
+            const templates: Template[] = await Template.findAll(findOptions);
 
             const plainTemplates: ITemplateDefault[] = [];
 
@@ -108,35 +122,39 @@ export class TemplateServiceImpl implements TemplateService
                 plainTemplates.push(row.toJSON<ITemplateDefault>());
             }
 
-            const generatedTemplates: IGenerateTemplate[] = await Promise.all(plainTemplates.map(async (template: ITemplateDefault): Promise<IGenerateTemplate> =>
-            {
-                const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
-                    where: {
-                        location_id: location.location_id,
-                        template_id: template.template_id
-                    },
-                    transaction
-                });
-
-                if (generatedTemplate)
+            const generatedTemplates: IGenerateTemplate[] = await Promise.all(
+                plainTemplates.map(async (template: ITemplateDefault): Promise<IGenerateTemplate> =>
                 {
-                    return {
-                        ...(generatedTemplate.toJSON<IGenerateTemplate>()),
-                        template
-                    };
-                }
+                    const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
+                        where: {
+                            location_id: location.location_id,
+                            template_id: template.template_id
+                        },
+                        transaction
+                    });
 
-                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, template, body, transaction);
+                    if (generatedTemplate)
+                    {
+                        return {
+                            ...generatedTemplate.toJSON<IGenerateTemplate>(),
+                            template
+                        };
+                    }
 
-                return {
-                    ...newGeneratedTemplate,
-                    template
-                };
-            }));
+                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, template, body, transaction);
+
+                    return { ...newGeneratedTemplate, template };
+                })
+            );
 
             await transaction.commit();
 
-            return <Array<IGenerateTemplate>> this.validateOutput(generatedTemplates, TemplateValidationTypes.GENERATED_TEMPLATE);
+            const {
+                web,
+                physical
+            } = this.groupTemplates(generatedTemplates);
+
+            return { web, physical };
         }
         catch (error)
         {
@@ -146,6 +164,61 @@ export class TemplateServiceImpl implements TemplateService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+    }
+
+    private groupTemplates(templates: IGenerateTemplate[]): IGenerateTemplateGroup
+    {
+        const webTemplates: { [key: string]: IWebTemplateGroup } = {};
+        const physicalTemplates: { [key: string]: IWebTemplateGroup } = {};
+
+        templates.forEach((template: IGenerateTemplate): void =>
+        {
+            const {
+                platform,
+                material_type,
+                name,
+                export_format: format
+            } = template.template;
+
+            const groupKey = `${material_type}-${name}`;
+            const entry = {
+                format,
+                generated_path: template.generated_path,
+                qr_code: template.qr_code
+            };
+
+            if (platform === "web")
+            {
+                if (!webTemplates[groupKey])
+                {
+                    webTemplates[groupKey] = {
+                        material_type,
+                        name,
+                        formats: []
+                    };
+                }
+
+                webTemplates[groupKey].formats.push(entry);
+            }
+            else
+            {
+                if (!physicalTemplates[groupKey])
+                {
+                    physicalTemplates[groupKey] = {
+                        material_type: material_type,
+                        name,
+                        formats: []
+                    };
+                }
+
+                physicalTemplates[groupKey].formats.push(entry);
+            }
+        });
+
+        return {
+            web: Object.values(webTemplates),
+            physical: Object.values(physicalTemplates)
+        };
     }
 
     /**
@@ -171,16 +244,22 @@ export class TemplateServiceImpl implements TemplateService
 
             const x: number = overrides.x ?? templateDefault.default_x;
             const y: number = overrides.y ?? templateDefault.default_y;
+            const text_x: number = overrides.text_x ?? templateDefault.default_text_x;
+            const text_y: number = overrides.text_y ?? templateDefault.default_text_y;
             const width: number = overrides.width ?? templateDefault.default_width;
             const height: number = overrides.height ?? templateDefault.default_height;
 
             await GeneratorContext.getInstance().generateTemplate(
                 templateDefault.export_format,
                 templateDefault.file_path,
+                templateDefault.render_case,
                 outputPath,
                 qrCodeBuffer,
+                qrCodeContent,
                 x,
                 y,
+                text_x,
+                text_y,
                 width,
                 height
             );

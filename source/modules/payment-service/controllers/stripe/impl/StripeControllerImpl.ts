@@ -18,6 +18,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
+import process from "node:process";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -164,7 +165,7 @@ export class StripeControllerImpl implements StripeController
             portalUrl = await this.service.addPaymentMethod({
                 ...req.params,
                 ...req.query,
-                return_url: req.get("Referrer") || req.get("Referer")
+                return_url: req.get("Referrer") || req.get("Referer") || process.env.FRONTEND_URL
             });
         }
         catch (error)

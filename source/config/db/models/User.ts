@@ -45,6 +45,9 @@ export default class User extends Model<IUser, UserCreationAttributes>
     declare last_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
+    declare gender: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
     declare phone_number: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

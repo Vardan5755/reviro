@@ -6,6 +6,9 @@ import {
     IGenerateTemplate
 } from "@modules/location-service/services/io/ITemplate";
 import {
+    IGenerateTemplateGroup
+} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {
     TemplateServiceImpl
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import {
@@ -75,11 +78,11 @@ export class TemplateControllerImpl implements TemplateController
      */
     public fetchByLocationId: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let templates: IGenerateTemplate[];
+        let templates: IGenerateTemplateGroup;
 
         try
         {
-            templates = await this.service.fetchByLocationId(req.params, req.body);
+            templates = await this.service.fetchByLocationId({ ...req.params, ...req.query }, req.body);
         }
         catch (error)
         {

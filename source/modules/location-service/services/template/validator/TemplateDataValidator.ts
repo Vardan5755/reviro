@@ -62,6 +62,14 @@ export class TemplateDataValidator
     });
 
     /**
+     * Schema for validating the request query of fetching a template by location id.
+     * @private
+     */
+    private static fetchByLocationIdRequestQuerySchema: ObjectSchema = joi.object().keys({
+        locale: joi.string().allow(null).allow("")
+    });
+
+    /**
      * Schema for validating the request body of fetching a template by location id.
      * @private
      */
@@ -103,6 +111,17 @@ export class TemplateDataValidator
     public static validateFetchByLocationIdRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, TemplateDataValidator.fetchByLocationIdRequestParamsSchema);
+    }
+
+    /**
+     * Validates the request query for fetching a template by location id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByLocationIdRequestQuery(data: {}): ValidationResult
+    {
+        return setupValidator(data, TemplateDataValidator.fetchByLocationIdRequestQuerySchema);
     }
 
     /**
