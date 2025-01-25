@@ -32,6 +32,7 @@ export const TemplateMiddlewares = {
                 TemplatePermissions.READ_TEMPLATE_SELF
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     }

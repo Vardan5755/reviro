@@ -1,6 +1,10 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { TemplateError } from "@errors/TemplateError";
 import {
+    GeneratorContext
+} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import {
+    RenderCase,
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import {
@@ -10,7 +14,13 @@ import { createLogger } from "@utils/logger/Log";
 import fsExtra from "fs-extra";
 import path from "node:path";
 import pino from "pino";
-import sharp, { AvailableFormatInfo, FormatEnum, Sharp } from "sharp";
+import sharp, {
+    AvailableFormatInfo,
+    FormatEnum,
+    Metadata,
+    OverlayOptions,
+    Sharp
+} from "sharp";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -69,8 +79,12 @@ export class ImageGeneratorImpl implements TemplateGenerator
      *
      * @param outputPath Path to save the generated template.
      * @param qrCodeBuffer Buffer containing the QR code.
+     * @param qrCodeContent Content of the QR code.
+     * @param renderCase Render case of the template.
      * @param x X-coordinate to place the QR code.
      * @param y Y-coordinate to place the QR code.
+     * @param text_x X-coordinate to place the text.
+     * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
      * @param templatePath Path to the predefined template.
@@ -78,8 +92,12 @@ export class ImageGeneratorImpl implements TemplateGenerator
     public async generate(
         outputPath: string,
         qrCodeBuffer: Buffer,
+        qrCodeContent: string,
+        renderCase: string,
         x: number,
         y: number,
+        text_x: number,
+        text_y: number,
         width: number,
         height: number,
         templatePath: string
@@ -87,19 +105,26 @@ export class ImageGeneratorImpl implements TemplateGenerator
     {
         try
         {
-            const qrImage: Sharp = sharp(qrCodeBuffer).resize(width, height);
-            const qrComposite: Buffer = await qrImage.toBuffer();
-
             await fsExtra.ensureFile(outputPath);
 
-            await sharp(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/${templatePath}`)
-                .composite([
-                    {
-                        input: qrComposite,
-                        top: Math.round(y),
-                        left: Math.round(x)
-                    }
-                ])
+            const image: Sharp = sharp(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/${templatePath}`);
+
+            const composites: Array<OverlayOptions> = [];
+
+            if (renderCase === RenderCase.QR_ONLY || renderCase === RenderCase.QR_AND_URL)
+            {
+                const qrComposite: OverlayOptions = await this.prepareQrComposite(qrCodeBuffer, x, y, width, height);
+                composites.push(qrComposite);
+            }
+
+            if (renderCase === RenderCase.URL_ONLY || renderCase === RenderCase.QR_AND_URL)
+            {
+                const urlComposite: OverlayOptions = await this.prepareUrlComposite(image, qrCodeContent, text_x, text_y);
+                composites.push(urlComposite);
+            }
+
+            await image
+                .composite(composites)
                 .toFormat(this.format)
                 .toFile(outputPath);
         }
@@ -111,37 +136,94 @@ export class ImageGeneratorImpl implements TemplateGenerator
         }
     }
 
-    // TODO: use this code to handle templates of varying sizes dynamically
-    // async generate(
-    //     templatePath: string, // Path to the predefined template
-    //     outputPath: string,   // Path to save the generated image
-    //     qrCodeBuffer: Buffer, // QR code buffer
-    //     x: number,
-    //     y: number,
-    //     width: number,
-    //     height: number
-    //   ): Promise<void> {
-    //     // Get the dimensions of the template
-    //     const metadata = await sharp(templatePath).metadata();
-    //     const { width: imageWidth, height: imageHeight } = metadata;
-    //
-    //     if (!imageWidth || !imageHeight) {
-    //       throw new Error("Unable to retrieve template dimensions");
-    //     }
-    //
-    //     // Scale QR code coordinates relative to the image size
-    //     const scaledX = (x / 595) * imageWidth; // Assuming 595 is A4 width
-    //     const scaledY = (y / 842) * imageHeight; // Assuming 842 is A4 height
-    //     const scaledWidth = (width / 595) * imageWidth;
-    //     const scaledHeight = (height / 842) * imageHeight;
-    //
-    //     const qrImage = sharp(qrCodeBuffer).resize(scaledWidth, scaledHeight);
-    //     const qrComposite = await qrImage.toBuffer();
-    //
-    //     await sharp(templatePath)
-    //       .composite([{ input: qrComposite, top: Math.round(scaledY), left: Math.round(scaledX) }])
-    //       .toFile(outputPath);
-    //   }
+    /**
+     * Prepares the QR composite for the image.
+     *
+     * @param qrCodeBuffer The buffer containing the QR code.
+     * @param x The x-coordinate to place the QR code.
+     * @param y The y-coordinate to place the QR code.
+     * @param width The width of the QR code.
+     * @param height The height of the QR code.
+     * @private
+     */
+    private async prepareQrComposite(
+        qrCodeBuffer: Buffer,
+        x: number,
+        y: number,
+        width: number,
+        height: number
+    ): Promise<OverlayOptions>
+    {
+        try
+        {
+            const qrImage: Sharp = sharp(qrCodeBuffer).resize(width, height);
+            const qrComposite: Buffer = await qrImage.toBuffer();
+
+            return {
+                input: qrComposite,
+                top: Math.round(y),
+                left: Math.round(x)
+            };
+        }
+        catch (error)
+        {
+            throw error;
+        }
+    }
+
+    /**
+     * Prepares the URL composite for the image.
+     * @param image The image to composite.
+     * @param url The URL to composite.
+     * @param text_x The x-coordinate to place the text.
+     * @param text_y The y-coordinate to place the text.
+     * @private
+     */
+    private async prepareUrlComposite(
+        image: Sharp,
+        url: string,
+        text_x: number,
+        text_y: number
+    ): Promise<OverlayOptions>
+    {
+        try
+        {
+            const metadata: Metadata = await image.metadata();
+            const { width: imageWidth, height: imageHeight } = metadata;
+
+            const slug: string = url.split("/").pop() || "";
+            const fontSize: number = GeneratorContext.getFontSizeBasedOnSlug(slug);
+
+            const svgText: string = `
+              <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
+                <text x="${text_x}" y="${text_y}" 
+                  font-size="${fontSize}" fill="white" font-family="Arial">${url}</text>
+              </svg>
+            `;
+
+            return {
+                input: Buffer.from(svgText),
+                top: 0,
+                left: 0
+            };
+        }
+        catch (error)
+        {
+            throw error;
+        }
+    }
+
+    // TODO: remove later if not needed
+    // @ts-ignore
+    private calculateFontSizeForImage(url: string, greenBarWidth: number): number
+    {
+        const charWidthEstimate: number = 10;
+        const urlLength: number = url.length;
+
+        const estimatedFontSize: number = (greenBarWidth / (urlLength * charWidthEstimate)) * 10;
+
+        return Math.max(8, Math.min(50, estimatedFontSize));
+    }
 }
 
 /**

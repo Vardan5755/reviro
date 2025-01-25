@@ -18,6 +18,7 @@ export interface IById extends Partial<PaginationParams>
     ngo_id: string;
     stripe_id: string;
     heroboard_id: string;
+    locale: string;
 }
 
 export interface IMetricParams

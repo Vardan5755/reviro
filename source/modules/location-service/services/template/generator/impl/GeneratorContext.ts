@@ -7,6 +7,8 @@ import {
     PDFGeneratorImpl
 } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import {
+    FontSizeMappings,
+    IFontSizeMapping,
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import {
@@ -46,7 +48,7 @@ export class GeneratorContext
         }
     }
 
-    static getInstance(): GeneratorContext
+    public static getInstance(): GeneratorContext
     {
         if (!this.instance)
         {
@@ -84,20 +86,28 @@ export class GeneratorContext
      *
      * @param format The format of the template.
      * @param templatePath Path to the template file.
+     * @param renderCase The render case of the template.
      * @param outputPath Path to save the generated template.
      * @param qrCodeBuffer Buffer containing the QR code.
+     * @param qrCodeContent Content of the QR code.
      * @param x X-coordinate to place the QR code.
      * @param y Y-coordinate to place the QR code.
+     * @param text_x X-coordinate to place the text.
+     * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
      */
     public async generateTemplate(
         format: TemplateFormats,
         templatePath: string,
+        renderCase: string,
         outputPath: string,
         qrCodeBuffer: Buffer,
+        qrCodeContent: string,
         x: number,
         y: number,
+        text_x: number,
+        text_y: number,
         width: number,
         height: number
     ): Promise<void>
@@ -105,12 +115,29 @@ export class GeneratorContext
         try
         {
             this.setStrategy(format);
-            await this.strategy.generate(outputPath, qrCodeBuffer, x, y, width, height, templatePath);
+            await this.strategy.generate(outputPath, qrCodeBuffer, qrCodeContent, renderCase, x, y, text_x, text_y, width, height, templatePath);
         }
         catch (error)
         {
             throw new TemplateError(TemplateError.TEMPLATE_GENERATION_FAILED, `GeneratorContext: Error generating template: ${error.message}`);
         }
+    }
+
+    /**
+     * Gets the font size based on the slug length.
+     *
+     * @param slug The slug to get the font size for.
+     * @param isImage Whether the font size is for an image.
+     * @param scalingFactor The scaling factor for the font size if it is for an image.
+     * @returns The font size based on the slug length.
+     */
+    public static getFontSizeBasedOnSlug(slug: string, isImage: boolean = true, scalingFactor: number = 5): number
+    {
+        const length: number = slug.length;
+
+        const { fontSize } = FontSizeMappings.find(({ maxLength }: IFontSizeMapping): boolean => length <= maxLength) || { fontSize: 9 };
+
+        return isImage ? fontSize * scalingFactor : fontSize;
     }
 }
 

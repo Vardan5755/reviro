@@ -1,10 +1,20 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    GeneratorContext
+} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import {
+    RenderCase
+} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {
     TemplateGenerator
 } from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { createLogger } from "@utils/logger/Log";
 import fsExtra from "fs-extra";
 import path from "node:path";
-import { PDFDocument, PDFImage, PDFPage } from "pdf-lib";
+import { PDFDocument, PDFImage, PDFPage, rgb } from "pdf-lib";
+import pino from "pino";
+
+const logger: pino.Logger = createLogger(module);
 
 /**
  * PDF template generator.
@@ -54,8 +64,12 @@ export class PDFGeneratorImpl implements TemplateGenerator
      *
      * @param outputPath Path to save the generated template.
      * @param qrCodeBuffer Buffer containing the QR code.
+     * @param qrCodeContent Content of the QR code.
+     * @param renderCase Render case of the template.
      * @param x X-coordinate to place the QR code.
      * @param y Y-coordinate to place the QR code.
+     * @param text_x X-coordinate to place the text.
+     * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
      * @param templatePath Path to the template file.
@@ -63,8 +77,12 @@ export class PDFGeneratorImpl implements TemplateGenerator
     public async generate(
         outputPath: string,
         qrCodeBuffer: Buffer,
+        qrCodeContent: string,
+        renderCase: string,
         x: number,
         y: number,
+        text_x: number,
+        text_y: number,
         width: number,
         height: number,
         templatePath: string
@@ -74,18 +92,100 @@ export class PDFGeneratorImpl implements TemplateGenerator
         {
             const pdfDoc: PDFDocument = await PDFDocument.load(fsExtra.readFileSync(`${PDFGeneratorImpl.TEMPLATES_DIRECTORY}/${templatePath}`));
             const firstPage: PDFPage = pdfDoc.getPages()[0];
+
+            switch (renderCase)
+            {
+                case RenderCase.URL_ONLY:
+                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y);
+                    break;
+                case RenderCase.QR_AND_URL:
+                    await this.addQrToPdf(pdfDoc, firstPage, qrCodeBuffer, x, y, width, height);
+                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y);
+                    break;
+                case RenderCase.QR_ONLY:
+                    await this.addQrToPdf(pdfDoc, firstPage, qrCodeBuffer, x, y, width, height);
+                    break;
+                default:
+                    logger.warn(`PdfGenerator:Unhandled render case: ${renderCase}`);
+                    break;
+            }
+
+            await fsExtra.ensureFile(outputPath);
+            const pdfBytes: Uint8Array = await pdfDoc.save();
+            fsExtra.writeFileSync(outputPath, pdfBytes);
+        }
+        catch (error)
+        {
+            throw error;
+        }
+    }
+
+    /**
+     * Adds a URL to a PDF.
+     *
+     * @param page - The PDF page to add the URL to.
+     * @param url - The URL to add.
+     * @param x - The X-coordinate to place the URL.
+     * @param y - The Y-coordinate to place the URL.
+     * @private
+     */
+    private addUrlToPdf(
+        page: any,
+        url: string,
+        x: number,
+        y: number
+    ): void
+    {
+        try
+        {
+            const slug: string = url.split("/").pop() || "";
+            const fontSize: number = GeneratorContext.getFontSizeBasedOnSlug(slug, false);
+
+            page.drawText(url, {
+                x,
+                y,
+                size: fontSize,
+                color: rgb(1, 1, 1)
+            });
+        }
+        catch (error)
+        {
+            throw error;
+        }
+    }
+
+    /**
+     * Adds a QR code to a PDF.
+     *
+     * @param pdfDoc - The PDF document to add the QR code to.
+     * @param page - The PDF page to add the QR code to.
+     * @param qrCodeBuffer - The buffer containing the QR code.
+     * @param x - The X-coordinate to place the QR code.
+     * @param y - The Y-coordinate to place the QR code.
+     * @param width - The width of the QR code.
+     * @param height - The height of the QR code.
+     * @private
+     */
+    private async addQrToPdf(
+        pdfDoc: PDFDocument,
+        page: PDFPage,
+        qrCodeBuffer: Buffer,
+        x: number,
+        y: number,
+        width: number,
+        height: number
+    ): Promise<void>
+    {
+        try
+        {
             const qrImage: PDFImage = await pdfDoc.embedPng(qrCodeBuffer);
 
-            firstPage.drawImage(qrImage, {
+            page.drawImage(qrImage, {
                 x,
                 y,
                 width,
                 height
             });
-
-            await fsExtra.ensureFile(outputPath);
-            const pdfBytes: Uint8Array = await pdfDoc.save();
-            fsExtra.writeFileSync(outputPath, pdfBytes);
         }
         catch (error)
         {

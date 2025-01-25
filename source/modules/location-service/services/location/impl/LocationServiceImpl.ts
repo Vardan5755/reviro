@@ -14,14 +14,14 @@ import {
     ILocationBulk
 } from "@modules/location-service/services/io/ILocation";
 import {
-    IGenerateTemplate
-} from "@modules/location-service/services/io/ITemplate";
-import {
     LocationService
 } from "@modules/location-service/services/location/LocationService";
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    IGenerateTemplateGroup
+} from "@modules/location-service/services/template/generator/io/IGenerator";
 import {
     TemplateServiceImpl
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
@@ -126,7 +126,7 @@ export class LocationServiceImpl implements LocationService
 
             locations = await Location.bulkCreate(locationData, options);
 
-            await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplate[]> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
+            await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
         {

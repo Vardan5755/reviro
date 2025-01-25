@@ -39,6 +39,7 @@ export interface IUserProfile
     google_id?: string;
     first_name: string;
     last_name: string;
+    gender?: string;
     phone_number?: string;
     landline_number?: string;
     password?: string;
