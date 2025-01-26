@@ -10,4 +10,5 @@ export interface IAuthConfig
     callbackUrl: string;
     sessionSecret: string;
     frontend_url: string;
+    reviro_host: string;
 }

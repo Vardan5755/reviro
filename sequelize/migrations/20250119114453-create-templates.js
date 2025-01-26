@@ -46,14 +46,6 @@ module.exports = {
                 type: Sequelize.FLOAT,
                 allowNull: false
             },
-            default_text_x: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_text_y: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
             default_y: {
                 type: Sequelize.FLOAT,
                 allowNull: false
@@ -63,6 +55,18 @@ module.exports = {
                 allowNull: false
             },
             default_height: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            default_text_x: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            default_text_y: {
+                type: Sequelize.FLOAT,
+                allowNull: false
+            },
+            text_input_width: {
                 type: Sequelize.FLOAT,
                 allowNull: false
             },
