@@ -192,15 +192,24 @@ export class ImageGeneratorImpl implements TemplateGenerator
             const metadata: Metadata = await image.metadata();
             const { width: imageWidth, height: imageHeight } = metadata;
 
-            // const slug: string = url.split("/").pop() || "";
             const fontSize: number = this.calculateFontSizeForImage(url, text_input_width);
+
+            const fontBase64: string = fsExtra.readFileSync(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/PlusJakartaSans-Italic-VariableFont_wght.ttf`).toString("base64");
 
             const svgText: string = `
               <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
-                <text x="${text_x}" y="${text_y}" 
-                  font-size="${fontSize}" fill="white" font-family="Arial">${url}</text>
-              </svg>
-            `;
+                <style>
+                  @font-face {
+                    font-family: 'CustomFont';
+                    src: url(data:font/truetype;charset=utf-8;base64,${fontBase64}) format('truetype');
+                  }
+                  text {
+                    font-family: 'CustomFont';
+                    fill: white;
+                  }
+                </style>
+                <text x="${text_x}" y="${text_y}" font-size="${fontSize}">${url}</text>
+              </svg>`;
 
             return {
                 input: Buffer.from(svgText),
