@@ -64,9 +64,9 @@ export class TemplateServiceImpl implements TemplateService
     private static instance: TemplateService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
@@ -238,7 +238,7 @@ export class TemplateServiceImpl implements TemplateService
         {
             const config: IAuthConfig = Config.getInstance().authConfig;
 
-            const qrCodeContent = `${process.env.FRONTEND_HOST || config.frontend_url}/heroboard/${location.slug || location.location_id}`;
+            const qrCodeContent = `${process.env.REVIRO_HOST || config.reviro_host}/heroboard/${location.slug || location.location_id}`;
             const qrCodeBuffer: Buffer = await QRCode.toBuffer(qrCodeContent);
 
             const filePath: string = `/templates/${location.location_id}-template-${templateDefault.template_id}-${templateDefault.export_format}.${templateDefault.export_format}`;
@@ -248,6 +248,7 @@ export class TemplateServiceImpl implements TemplateService
             const y: number = overrides.y ?? templateDefault.default_y;
             const text_x: number = overrides.text_x ?? templateDefault.default_text_x;
             const text_y: number = overrides.text_y ?? templateDefault.default_text_y;
+            const text_input_width: number = overrides.text_input_width ?? templateDefault.text_input_width;
             const width: number = overrides.width ?? templateDefault.default_width;
             const height: number = overrides.height ?? templateDefault.default_height;
 
@@ -263,7 +264,8 @@ export class TemplateServiceImpl implements TemplateService
                 text_x,
                 text_y,
                 width,
-                height
+                height,
+                text_input_width
             );
 
             const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.create({

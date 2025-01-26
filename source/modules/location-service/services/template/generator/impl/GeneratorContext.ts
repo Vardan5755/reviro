@@ -96,6 +96,7 @@ export class GeneratorContext
      * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
+     * @param text_input_width Width of the text input.
      */
     public async generateTemplate(
         format: TemplateFormats,
@@ -109,13 +110,14 @@ export class GeneratorContext
         text_x: number,
         text_y: number,
         width: number,
-        height: number
+        height: number,
+        text_input_width: number
     ): Promise<void>
     {
         try
         {
             this.setStrategy(format);
-            await this.strategy.generate(outputPath, qrCodeBuffer, qrCodeContent, renderCase, x, y, text_x, text_y, width, height, templatePath);
+            await this.strategy.generate(outputPath, qrCodeBuffer, qrCodeContent, renderCase, x, y, text_x, text_y, width, height, text_input_width, templatePath);
         }
         catch (error)
         {

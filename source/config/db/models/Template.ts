@@ -35,12 +35,6 @@ export class Template extends Model
     declare default_x: number;
 
     @Column({ type: DataType.FLOAT, allowNull: false })
-    declare default_text_x: number;
-
-    @Column({ type: DataType.FLOAT, allowNull: false })
-    declare default_text_y: number;
-
-    @Column({ type: DataType.FLOAT, allowNull: false })
     declare default_y: number;
 
     @Column({ type: DataType.FLOAT, allowNull: false })
@@ -48,6 +42,15 @@ export class Template extends Model
 
     @Column({ type: DataType.FLOAT, allowNull: false })
     declare default_height: number;
+
+    @Column({ type: DataType.FLOAT, allowNull: false })
+    declare default_text_x: number;
+
+    @Column({ type: DataType.FLOAT, allowNull: false })
+    declare default_text_y: number;
+
+    @Column({ type: DataType.FLOAT, allowNull: false })
+    declare text_input_width: number;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare export_format: string;

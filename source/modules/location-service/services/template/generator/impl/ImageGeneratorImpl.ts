@@ -1,9 +1,6 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { TemplateError } from "@errors/TemplateError";
 import {
-    GeneratorContext
-} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
-import {
     RenderCase,
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";
@@ -30,7 +27,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
      * Directory to get predefined templates.
      * @private
      */
-    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../configs/");
+    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../../assets/");
 
     /**
      * Singleton instance of PDFGenerator.
@@ -87,6 +84,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
      * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
+     * @param text_input_width Width of the text input.
      * @param templatePath Path to the predefined template.
      */
     public async generate(
@@ -100,6 +98,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
         text_y: number,
         width: number,
         height: number,
+        text_input_width: number,
         templatePath: string
     ): Promise<void>
     {
@@ -119,7 +118,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
 
             if (renderCase === RenderCase.URL_ONLY || renderCase === RenderCase.QR_AND_URL)
             {
-                const urlComposite: OverlayOptions = await this.prepareUrlComposite(image, qrCodeContent, text_x, text_y);
+                const urlComposite: OverlayOptions = await this.prepareUrlComposite(image, qrCodeContent, text_x, text_y, text_input_width);
                 composites.push(urlComposite);
             }
 
@@ -177,13 +176,15 @@ export class ImageGeneratorImpl implements TemplateGenerator
      * @param url The URL to composite.
      * @param text_x The x-coordinate to place the text.
      * @param text_y The y-coordinate to place the text.
+     * @param text_input_width The width of the text input.
      * @private
      */
     private async prepareUrlComposite(
         image: Sharp,
         url: string,
         text_x: number,
-        text_y: number
+        text_y: number,
+        text_input_width: number
     ): Promise<OverlayOptions>
     {
         try
@@ -191,8 +192,8 @@ export class ImageGeneratorImpl implements TemplateGenerator
             const metadata: Metadata = await image.metadata();
             const { width: imageWidth, height: imageHeight } = metadata;
 
-            const slug: string = url.split("/").pop() || "";
-            const fontSize: number = GeneratorContext.getFontSizeBasedOnSlug(slug);
+            // const slug: string = url.split("/").pop() || "";
+            const fontSize: number = this.calculateFontSizeForImage(url, text_input_width);
 
             const svgText: string = `
               <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
@@ -213,8 +214,13 @@ export class ImageGeneratorImpl implements TemplateGenerator
         }
     }
 
-    // TODO: remove later if not needed
-    // @ts-ignore
+    /**
+     * Calculates the font size for the image.
+     *
+     * @param url The URL to calculate the font size for.
+     * @param greenBarWidth The width of the green bar.
+     * @private
+     */
     private calculateFontSizeForImage(url: string, greenBarWidth: number): number
     {
         const charWidthEstimate: number = 10;
@@ -222,7 +228,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
 
         const estimatedFontSize: number = (greenBarWidth / (urlLength * charWidthEstimate)) * 10;
 
-        return Math.max(8, Math.min(50, estimatedFontSize));
+        return Math.max(8, Math.min(50, estimatedFontSize)) * 2;
     }
 }
 

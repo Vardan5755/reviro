@@ -14,6 +14,7 @@ export interface ITemplateDefault
     locale: string;
     preview_path: string;
     render_case: string;
+    text_input_width: number;
     default_x: number;
     default_y: number;
     default_text_x: number;
@@ -42,6 +43,7 @@ export interface ITemplate
     y: number;
     text_x: number;
     text_y: number;
+    text_input_width: number;
     width: number;
     height: number;
 }

@@ -11,6 +11,7 @@ export interface TemplateGenerator
         text_y: number,
         width: number,
         height: number,
+        text_input_width: number,
         templatePath?: string
     ): Promise<void>;
 }
