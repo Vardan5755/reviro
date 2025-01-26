@@ -1,82 +1,104 @@
-body {
+@page {
+    size: A4;
     margin: 0;
 }
 
-h1 {
-    color: #2C5250;
-    font-size: 30px;
-    position: absolute;
-    top: 13%;
-    width: 100%;
-    text-align: center;
-    padding-top: 12px;
-    font-weight: 600;
+body {
+    margin: 0;
+    padding: 0;
 }
 
-.welcome {
-    /*margin: 2540px auto 0;*/
-    /*padding-bottom: 105px;*/
-}
-
-.thanks {
-    /*color: #2C5250;*/
-    /*font-size: 88px;*/
-    /*text-align: center;*/
-    /*font-weight: 600;*/
-}
-
-.name {
-    /*color: #59C857;*/
-    /*font-size: 108px;*/
-    /*text-align: center;*/
-    /*font-weight: 600;*/
-}
-
-.text {
-    /*color: #8E8E93;*/
-    /*font-size: 60px;*/
-    /*text-align: center;*/
-    /*max-width: 1550px;*/
-    /*margin: 0 auto;*/
-    /*font-weight: 400;*/
-    /*padding-bottom: 60px;*/
-}
-
-.number {
-    /*color: #8E8E93;*/
-    /*font-size: 50px;*/
-    /*text-align: center;*/
-    /*max-width: 1450px;*/
-    /*margin: 0 auto;*/
-    /*font-weight: 400;*/
-    /*padding-bottom: 50px;*/
-}
-
-.company {
-    /*color: #192D45;*/
-    /*font-size: 68px;*/
-    /*text-align: center;*/
-    /*max-width: 1350px;*/
-    /*margin: 0 auto;*/
-    /*padding-bottom: 30px;*/
-}
-
-.background {
+.a4-page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background-position: center;
     background-repeat: no-repeat;
     background-size: auto 100%;
     background-image: url('http://localhost:3000/assets/certificate/certificate.png');
+
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
 }
 
-.body {
+.content {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     height: 100vh;
-    /*gap: 100px;*/
+    width: 100%;
 }
 
-@page {
-    margin: 0;
+h1 {
+    color: #2C5250;
+    font-size: 40px;
+    position: absolute;
+    top: 44.5mm;
+    width: 100%;
+    text-align: center;
+    font-weight: 600;
+}
+
+.welcome {
+    position: absolute;
+    top: 214mm;
+    text-align: center;
+    width: 100%;
+}
+
+.thanks {
+    color: #2C5250;
+    font-size: 28px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.name {
+    color: #59C857;
+    font-size: 48px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.text-wrapper {
+    position: absolute;
+    top: 244mm;
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2.5mm;
+}
+
+.text {
+    color: #8E8E93;
+    font-size: 24px;
+    text-align: center;
+    max-width: 80%;
+    width: 100%;
+    font-weight: 400;
+}
+
+.company {
+    color: #192D45;
+    font-size: 28px;
+    text-align: center;
+    max-width: 80%;
+    width: 100%;
+}
+
+.number {
+    color: #8E8E93;
+    font-size: 22px;
+    text-align: center;
+    max-width: 80%;
+    width: 100%;
+    margin-top: 2mm;
 }
