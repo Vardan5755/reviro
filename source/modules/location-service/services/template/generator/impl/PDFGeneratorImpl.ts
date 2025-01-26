@@ -25,7 +25,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * Directory to get predefined templates.
      * @private
      */
-    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../configs/");
+    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../../assets/");
 
     /**
      * Singleton instance of PDFGenerator.
@@ -72,6 +72,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * @param text_y Y-coordinate to place the text.
      * @param width Width of the QR code.
      * @param height Height of the QR code.
+     * @param text_input_width Width of the text input.
      * @param templatePath Path to the template file.
      */
     public async generate(
@@ -85,6 +86,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
         text_y: number,
         width: number,
         height: number,
+        text_input_width: number,
         templatePath: string
     ): Promise<void>
     {

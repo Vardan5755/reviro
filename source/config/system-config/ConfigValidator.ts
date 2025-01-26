@@ -66,7 +66,8 @@ const authConfigSchema: ObjectSchema = joi.object().keys({
     jwt_secret: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
     callbackUrl: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
     sessionSecret: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-    frontend_url: joi.string().required()
+    frontend_url: joi.string().required(),
+    reviro_host: joi.string().required()
 });
 
 /**
