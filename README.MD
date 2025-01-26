@@ -115,7 +115,7 @@ The application is built using a microservices architecture, enabling scalabilit
 
 ## Architectural Diagram
 
-![Alt text](images/architectural_diagram.png)
+![Alt text](assets/images/architectural_diagram.png)
 
 ### Architecture Overview
 
