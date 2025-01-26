@@ -134,6 +134,11 @@ export class ReviewServiceImpl implements ReviewService
                 attributes: ["is_heroboard_active"]
             });
 
+            if (!body.time)
+            {
+                body.time = Date.now();
+            }
+
             body.payable = !!location.is_heroboard_active;
             body.review_hash = HashUtils.generateHash(`${body.first_name} ${body.last_name}-${body.time}-${body.text}`);
             review = await Review.create(body, { transaction });

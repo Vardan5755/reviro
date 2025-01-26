@@ -1,7 +1,7 @@
 import { PuppeteerError } from "@errors/PuppeteerError";
 import fsExtra from "fs-extra";
 import path from "node:path";
-import puppeteer, { Browser, Page } from "puppeteer";
+import puppeteer, { Browser, LaunchOptions, Page } from "puppeteer";
 
 /**
  * Utility class for PDF generation.
@@ -24,29 +24,27 @@ export class PdfUtils
     {
         try
         {
-            const browser: Browser = await puppeteer.launch({
+            const options: LaunchOptions = {
                 headless: true,
                 ignoreDefaultArgs: ["--disable-extensions"],
-                executablePath: "/usr/bin/chromium-browser",
                 args: [
                     "--no-sandbox",
                     "--disabled-setupid-sandbox"
                 ]
-            });
+            };
+
+            if (process.env.NODE_ENV === "staging")
+            {
+                options.executablePath = "/usr/bin/chromium-browser";
+            }
+
+            const browser: Browser = await puppeteer.launch(options);
             const page: Page = await browser.newPage();
 
             await page.setContent(html, { waitUntil: "networkidle0" });
 
-            // await page.emulateMediaType("screen");
-
             await page.pdf({
                 path: outputPath,
-                margin: {
-                    top: "0mm",
-                    right: "0mm",
-                    bottom: "0mm",
-                    left: "0mm"
-                },
                 printBackground: true
             });
 
