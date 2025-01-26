@@ -37,7 +37,7 @@ export class ReviewDataValidator
         last_name: joi.string().required(),
         email: joi.string().email().required(),
         text: joi.string().required().allow(null).allow(""),
-        time: joi.number().default(Date.now())
+        time: joi.number().default(null)
     });
 
     /**
