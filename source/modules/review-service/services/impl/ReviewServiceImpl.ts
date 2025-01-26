@@ -318,10 +318,11 @@ export class ReviewServiceImpl implements ReviewService
      *
      * @param params - The request body containing Heroboard ID.
      * @param options - The options to apply to the query.
+     * @param shouldThrow - Indicates if an error should be thrown if no reviews are found.
      * @returns An array of all reviews by Heroboard ID.
      * @throws ServerError if review retrieval fails.
      */
-    public async fetchByHeroboardId(params: Partial<IById>, options: FindOptions = {}): Promise<IPaginatedResult<IReview>>
+    public async fetchByHeroboardId(params: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = false): Promise<IPaginatedResult<IReview>>
     {
         const { heroboard_id } = params;
         const {
@@ -378,9 +379,12 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviews with error:  ${error.message}`);
         }
 
-        if (!reviews || reviews.pages.total_items === 0)
+        if (shouldThrow)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${heroboard_id} not found.`);
+            if (!reviews || reviews.pages.total_items === 0)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${heroboard_id} not found.`);
+            }
         }
 
         return <IPaginatedResult<IReview>> this.validateOutput(reviews, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
