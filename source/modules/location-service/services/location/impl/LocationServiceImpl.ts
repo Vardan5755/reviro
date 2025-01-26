@@ -19,12 +19,12 @@ import {
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    IGenerateTemplateGroup
-} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateServiceImpl
-} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+// import {
+//     IGenerateTemplateGroup
+// } from "@modules/location-service/services/template/generator/io/IGenerator";
+// import {
+//     TemplateServiceImpl
+// } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
     ISubscription
@@ -126,7 +126,7 @@ export class LocationServiceImpl implements LocationService
 
             locations = await Location.bulkCreate(locationData, options);
 
-            await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
+            // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
         {
