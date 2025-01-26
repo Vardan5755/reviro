@@ -188,6 +188,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Super",
                 last_name: "Admin",
+                gender: "male",
                 email: "superadmin@gmail.com"
             }, { transaction });
 
@@ -196,6 +197,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
+                gender: "female",
                 email: "ernest.chakhoyan@reviro.co"
             }, { transaction });
 
@@ -203,6 +205,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Test",
                 last_name: "User",
+                gender: "male",
                 email: "test@reviro.co"
             }, { transaction });
 
@@ -210,6 +213,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Levon",
                 last_name: "Safaryan",
+                gender: "male",
                 email: "levon.safaryan@reviro.co"
             }, { transaction });
 
