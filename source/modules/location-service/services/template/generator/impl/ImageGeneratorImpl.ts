@@ -194,22 +194,28 @@ export class ImageGeneratorImpl implements TemplateGenerator
 
             const fontSize: number = this.calculateFontSizeForImage(url, text_input_width);
 
-            const fontBase64: string = fsExtra.readFileSync(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/PlusJakartaSans-Italic-VariableFont_wght.ttf`).toString("base64");
-
+            // const fontBase64: string = fsExtra.readFileSync(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/template_url_font.ttf`).toString("base64");
             const svgText: string = `
               <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
-                <style>
-                  @font-face {
-                    font-family: 'CustomFont';
-                    src: url(data:font/truetype;charset=utf-8;base64,${fontBase64}) format('truetype');
-                  }
-                  text {
-                    font-family: 'CustomFont';
-                    fill: white;
-                  }
-                </style>
-                <text x="${text_x}" y="${text_y}" font-size="${fontSize}">${url}</text>
-              </svg>`;
+                <text x="${text_x}" y="${text_y}" 
+                  font-size="${fontSize}" fill="white" font-family="Arial">${url}</text>
+              </svg>
+            `;
+
+            // const svgText: string = `
+            //   <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
+            //     <style>
+            //       @font-face {
+            //         font-family: 'CustomFont';
+            //         src: url(data:font/truetype;charset=utf-8;base64,${fontBase64}) format('truetype');
+            //       }
+            //       text {
+            //         font-family: 'CustomFont';
+            //         fill: white;
+            //       }
+            //     </style>
+            //     <text x="${text_x}" y="${text_y}" font-size="${fontSize}">${url}</text>
+            //   </svg>`;
 
             return {
                 input: Buffer.from(svgText),
