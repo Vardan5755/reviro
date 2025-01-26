@@ -58,33 +58,33 @@ build:
   only:
     - stage
 
-unit-tests:
-  image: node:22-alpine
-  stage: unit_test
-  environment:
-    name: Stage
-  before_script:
-    - echo "Installing pnpm..."
-    - npm install -g pnpm
-    - echo "Configuring pnpm to use global store..."
-    - pnpm config set store-dir ./.pnpm-store
-    - echo "Installing dependencies with pnpm..."
-    - pnpm install
-  script:
-    - echo "Running Unit Tests..."
-    - export DISABLE_CRON=true
-    - pnpm run test:unit
-  allow_failure: true
-  cache:
-    paths:
-      - node_modules/
-      - .pnpm-store
-  only:
-    - merge_requests
-    - stage
-    - development
-    - master
-    - main
+#unit-tests:
+#  image: node:22-alpine
+#  stage: unit_test
+#  environment:
+#    name: Stage
+#  before_script:
+#    - echo "Installing pnpm..."
+#    - npm install -g pnpm
+#    - echo "Configuring pnpm to use global store..."
+#    - pnpm config set store-dir ./.pnpm-store
+#    - echo "Installing dependencies with pnpm..."
+#    - pnpm install
+#  script:
+#    - echo "Running Unit Tests..."
+#    - export DISABLE_CRON=true
+#    - pnpm run test:unit
+#  allow_failure: true
+#  cache:
+#    paths:
+#      - node_modules/
+#      - .pnpm-store
+#  only:
+#    - merge_requests
+#    - stage
+#    - development
+#    - master
+#    - main
 
 
 

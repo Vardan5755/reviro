@@ -25,7 +25,13 @@ export class PdfUtils
         try
         {
             const browser: Browser = await puppeteer.launch({
-                headless: true
+                headless: true,
+                ignoreDefaultArgs: ["--disable-extensions"],
+                executablePath: "/usr/bin/chromium-browser",
+                args: [
+                    "--no-sandbox",
+                    "--disabled-setupid-sandbox"
+                ]
             });
             const page: Page = await browser.newPage();
 
