@@ -4,6 +4,7 @@ export interface IWebTemplateGroup
     name: string;
     formats: Array<{
         format: TemplateFormats;
+        preview_path: string;
         generated_path: string;
         qr_code: string;
     }>;

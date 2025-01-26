@@ -12,6 +12,7 @@ export interface ITemplateDefault
     material_type: string;
     export_format: TemplateFormats;
     locale: string;
+    preview_path: string;
     render_case: string;
     default_x: number;
     default_y: number;

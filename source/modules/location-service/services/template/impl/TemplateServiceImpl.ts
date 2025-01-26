@@ -177,12 +177,14 @@ export class TemplateServiceImpl implements TemplateService
                 platform,
                 material_type,
                 name,
+                preview_path,
                 export_format: format
             } = template.template;
 
             const groupKey = `${material_type}-${name}`;
             const entry = {
                 format,
+                preview_path,
                 generated_path: template.generated_path,
                 qr_code: template.qr_code
             };
