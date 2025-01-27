@@ -656,7 +656,7 @@ export class CustomerServiceImpl implements CustomerService
             const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
                 subject: customer.customer_id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-            });
+            }, customer.password);
 
             const { queues } = RabbitConfig;
 
