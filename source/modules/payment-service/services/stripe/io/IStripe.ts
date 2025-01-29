@@ -24,10 +24,12 @@ export interface IRecurring
 
 export interface ICreateSubscriptionScheduleParams
 {
-    stripeCustomerId: string;
+    stripeCustomerId?: string;
     locationId: string;
     startDate: number;
     trialDurationDays: number;
+    stripeAccount: string;
+    subscriptionId?: string;
     phases: IPhase[];
 }
 
@@ -35,6 +37,11 @@ export interface IPhase
 {
     durationOfMonths: number;
     priceId: string;
+}
+
+export interface ICheckoutSession extends IStripeEntity
+{
+    url: string;
 }
 
 export type InvoiceStatus =
@@ -71,4 +78,5 @@ export enum StripeEntityValidationTypes
     PRICE = "PRICE",
     PRICES = "PRICES",
     ALL_INVOICES = "ALL_INVOICES",
+    CHECKOUT_SESSION = "CHECKOUT_SESSION"
 }

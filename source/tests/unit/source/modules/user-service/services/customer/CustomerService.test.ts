@@ -14,7 +14,7 @@ const mockCustomer: ICustomer = {
     gender: "Male",
     landline_number: "1234567890",
     source_of_client: "Referral",
-    stripe_account:"reviro",
+    stripe_account: "reviro",
     responsible_sales_agent: "Agent Smith",
     business_goals: ["Increase Revenue"],
     lead_id: "lead_456"
@@ -41,6 +41,7 @@ const mockCustomerService: jest.Mocked<CustomerService> = {
     fetchByEmail: jest.fn().mockResolvedValue(mockCustomer),
     fetchByGoogleId: jest.fn().mockResolvedValue(mockCustomer),
     onboard: jest.fn().mockResolvedValue(mockCustomer),
+    selfOnboard: jest.fn().mockResolvedValue(mockCustomer),
 
     delete: jest.fn(),
     validateOutput: jest.fn()

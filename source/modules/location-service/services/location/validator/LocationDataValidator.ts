@@ -41,6 +41,23 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request body of creating a location self.
+     */
+    private static createSelfRequestBodySchema: ObjectSchema = joi.object().keys({
+        startup_box: joi.boolean(),
+        image: joi.string().allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        same_as_billing: joi.boolean(),
+        is_heroboard_active: joi.boolean().default(true),
+        is_initial_fetch: joi.boolean().default(true)
+    });
+
+    /**
      * Schema for validating the request body of locations when onboarding a customer.
      *
      * @private
@@ -61,6 +78,26 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request body of locations when onboarding a customer.
+     *
+     * @private
+     */
+    public static locationSelfOnboardingSchema: ObjectSchema = joi.object().keys({
+        startup_box: joi.boolean(),
+        image: joi.string().allow(null).allow(""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        same_as_billing: joi.boolean(),
+        is_heroboard_active: joi.boolean().default(true),
+        is_initial_fetch: joi.boolean().default(true),
+        shipping: ShippingDataValidator.selfOnboardShippingRequestBodySchema.allow(null)
+    });
+
+    /**
      * Schema for validating the request body of creating a location.
      */
     public static bulkCreateRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -74,6 +111,21 @@ export class LocationDataValidator
         }).required(),
         locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required(),
         subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
+    });
+
+    /**
+     * Schema for validating the request body of creating a location self.
+     */
+    public static bulkCreateSelfRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        locations: joi.array().items(LocationDataValidator.createSelfRequestBodySchema).min(1).required()
     });
 
     /**
@@ -229,6 +281,17 @@ export class LocationDataValidator
     public static validateBulkCreateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.bulkCreateRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for bulk creating a location self.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateBulkCreateSelfRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LocationDataValidator.bulkCreateSelfRequestBodySchema);
     }
 
     /**

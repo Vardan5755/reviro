@@ -61,9 +61,37 @@ export class ShippingDataValidator
     });
 
     /**
-     * Schema for validating the request body of onboarding shipping with conditions.
+     * Schema for validating the request body of shipping when onboarding a customer.
      */
     public static onboardShippingRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
+        is: true,
+        then: joi.object({
+            street: joi.string().allow(null).allow(""),
+            city: joi.string().allow(null).allow(""),
+            country: joi.string().allow(null).allow(""),
+            postcode: joi.string().allow(null).allow("")
+        }).default({}),
+        otherwise: joi.when("startup_box", {
+            is: false,
+            then: joi.object({
+                street: joi.string().allow(null).allow(""),
+                city: joi.string().allow(null).allow(""),
+                country: joi.string().allow(null).allow(""),
+                postcode: joi.string().allow(null).allow("")
+            }).default({}),
+            otherwise: joi.object({
+                street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+                city: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+                country: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+                postcode: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+            }).required()
+        })
+    });
+
+    /**
+     * Schema for validating the request body of shipping when self onboarding a customer.
+     */
+    public static selfOnboardShippingRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
         then: joi.object({
             street: joi.string().allow(null).allow(""),

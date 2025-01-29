@@ -85,7 +85,7 @@ export class StripeManager extends ServiceManager
             throw new ServerError(ServerError.CONFLICT, `Stripe client for account '${sourceOfClient}' is already registered.`);
         }
 
-        this.stripeClients.set(sourceOfClient, new Stripe(secretKey));
+        this.stripeClients.set(sourceOfClient, new Stripe(secretKey, { apiVersion: "2024-10-28.acacia" }));
     }
 
     /**

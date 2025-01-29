@@ -62,6 +62,26 @@ export class SubscriptionDataValidator
     });
 
     /**
+     * Schema for validating the request body of subscription when creating checkout session
+     *
+     * @private
+     */
+    public static subscriptionCheckoutSessionSchema: ObjectSchema = joi.object().keys({
+        duration: joi.number().required(),
+        start_date: joi.number().required(),
+        trial_duration: joi.number().allow(null),
+        licence_fee: joi.number().required(),
+        currency: joi.string().required(),
+        price_id: joi.string().required(),
+        social_contribution_fee: joi.string().allow(null).allow(""),
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        periods: joi.array().items({
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            price_id: joi.string().required()
+        }).default([])
+    });
+
+    /**
      * Schema for validating the request body of delete subscription.
      */
     private static deleteSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({

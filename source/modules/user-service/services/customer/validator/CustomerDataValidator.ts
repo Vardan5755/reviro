@@ -39,7 +39,7 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        is_active: joi.boolean().allow(null)
+        self_onboarded: joi.boolean().allow(null)
     });
 
     /**
@@ -63,11 +63,39 @@ export class CustomerDataValidator
     });
 
     /**
+     * Schema for validating the request body of self onboarding a customer.
+     *
+     * @private
+     */
+    private static customerSelfOnboardingSchema: ObjectSchema = joi.object().keys({
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        image: joi.string().allow(null).allow(""),
+        phone_number: joi.string().required(),
+        landline_number: joi.string().allow(null).allow(""),
+        email: joi.string().email().required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()).allow(null).default([]),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+    });
+
+    /**
      * Schema for validating the request body of onboarding a customer.
      */
     private static onboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         customer: CustomerDataValidator.customerOnboardingSchema,
         companies: joi.array().items(CompanyDataValidator.companyOnboardingSchema).min(1).required()
+    });
+
+    /**
+     * Schema for validating the request body of self onboarding a customer.
+     */
+    private static selfOnboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+        customer: CustomerDataValidator.customerSelfOnboardingSchema,
+        companies: joi.array().items(CompanyDataValidator.companyOnboardingSelfSchema).min(1).required()
     });
 
     /**
@@ -121,7 +149,7 @@ export class CustomerDataValidator
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         image: joi.string(),
         password: joi.string().max(Constants.MAX_STRING_LENGTH),
-        is_active: joi.boolean(),
+        self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
@@ -139,7 +167,7 @@ export class CustomerDataValidator
         }),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
-        is_active: joi.boolean(),
+        self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -169,7 +197,7 @@ export class CustomerDataValidator
         }).allow(null).allow(""),
         phone_number: joi.string().allow(null).allow(""),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).allow(null).allow(""),
-        is_active: joi.boolean().allow(null).allow(""),
+        self_onboarded: joi.boolean().allow(null).allow(""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
@@ -227,6 +255,17 @@ export class CustomerDataValidator
     public static validateOnboardCustomerRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.onboardCustomerRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for self onboarding a customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateSelfOnboardCustomerRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.selfOnboardCustomerRequestBodySchema);
     }
 
     /**

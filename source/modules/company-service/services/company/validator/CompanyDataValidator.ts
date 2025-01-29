@@ -57,6 +57,19 @@ export class CompanyDataValidator
     });
 
     /**
+     * Schema for validating the request body of companies when self onboarding a customer.
+     *
+     * @private
+     */
+    public static companyOnboardingSelfSchema: ObjectSchema = joi.object().keys({
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        image: joi.string().allow(null).allow(""),
+        website: joi.string().uri().allow(null).allow(""),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+    });
+
+    /**
      * Schema for validating the request body of deleting a company by id.
      */
     private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -98,6 +111,13 @@ export class CompanyDataValidator
     private static addPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
         stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    });
+
+    /**
+     * Schema for validating the request body of adding a payment method.
+     */
+    private static getByStripeIdRequestSchema: ObjectSchema = joi.object().keys({
+        stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -223,7 +243,7 @@ export class CompanyDataValidator
     }
 
     /**
-     * Validates the output of adding a payment method.
+     * Validates the input of adding a payment method.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -231,6 +251,17 @@ export class CompanyDataValidator
     public static validateAddPaymentMethod(data: {}): ValidationResult
     {
         return setupValidator(data, CompanyDataValidator.addPaymentMethodRequestBodySchema);
+    }
+
+    /**
+     * Validates the input of fetching a company by stripe id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByStripeId(data: {}): ValidationResult
+    {
+        return setupValidator(data, CompanyDataValidator.getByStripeIdRequestSchema);
     }
 
     /**

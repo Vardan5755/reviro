@@ -1,10 +1,17 @@
 import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import { StripeError } from "@errors/StripeError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import {
+    ICreatePayment
+} from "@modules/notification-service/messaging/rabbit/io/IMessage";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import {
     StripeEventTypes
 } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
@@ -36,10 +43,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
     private readonly stripeManager: StripeManager;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
@@ -102,6 +109,9 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 break;
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
                 await this.handlePaymentMethodAttached(event);
+                break;
+            case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
+                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
                 break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
@@ -198,6 +208,51 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             const errMessage: string = `Failed to update company with payment method id: ${paymentMethod.id} with error: ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
+    }
+
+    /**
+     * Handles the checkout session completed event.
+     *
+     * @param event - The event to handle.
+     * @param stripe_account - The stripe account to use.
+     * @returns The void.
+     */
+    private async handleCheckoutSessionCompleted(event: Stripe.Event, stripe_account: string): Promise<void>
+    {
+        const session = event.data.object as Stripe.Checkout.Session;
+
+        if (session.mode === "subscription" && session.subscription)
+        {
+            const subscriptionId: string = session.subscription.toString();
+
+            if (!session.metadata?.create_payment)
+            {
+                const errMessage: string = `No payment metadata found for subscription ${subscriptionId}`;
+                logger.error(errMessage);
+                throw new StripeError(StripeError.METADATA_NOT_FOUND, errMessage);
+            }
+
+            try
+            {
+                const paymentDataRaw: string = session.metadata.create_payment;
+                const paymentData: Partial<ICreatePayment> = JSON.parse(paymentDataRaw);
+
+                await StripeServiceImpl.getInstance().createScheduleForExistingSubscription(paymentData, subscriptionId);
+
+                //           await SubscriptionServiceImpl.getInstance().create({
+                //                 customer_id: payment.customer_id,
+                //                 company_id: payment.company_id,
+                //                 location_id: payment.location_id,
+                //                 ...payment.subscription
+                //             });
+            }
+            catch (err: any)
+            {
+                const errMessage: string = `Error finalizing subscription schedule: ${err.message}`;
+                logger.error(errMessage);
+                throw new ServerError(ServerError.INTERNAL, errMessage);
+            }
         }
     }
 }

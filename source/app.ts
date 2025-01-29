@@ -10,11 +10,10 @@ import {
 import { ApiRouter } from "@common/routes/ApiRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { ServiceManager } from "@config/ServiceManager";
-import { IAppConfig } from "@config/system-config/io/IAppConfig";
+import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
-import cors, { CorsOptions } from "cors";
 import dotenv from "dotenv";
 import express, { Express } from "express";
 import session from "express-session";
@@ -143,7 +142,6 @@ export class App
     private initializeApp(): void
     {
         this.setupMiddlewares();
-        this.setupCors();
         this.setupRoutes();
     }
 
@@ -173,6 +171,7 @@ export class App
         );
         this.app.use(passport.initialize());
         this.app.use(passport.session());
+        this.app.use(CorsUtils.setupCors());
         this.initializeStaticPaths();
     }
 
@@ -190,49 +189,11 @@ export class App
     }
 
     /**
-     * Sets up CORS for the Express application.
-     */
-    private setupCors(): void
-    {
-        const appConfig: IAppConfig = Config.getInstance().appConfig;
-        const enabled: boolean = Boolean(process.env.CORS_ENABLED) || appConfig.origins.enabled;
-
-        if (!enabled)
-        {
-            return;
-        }
-
-        const allowCors: RegExp[] = [];
-
-        const domains: string[] = process.env.CORS_DOMAINS ? process.env.CORS_DOMAINS.split(",") : appConfig.origins.domains;
-
-        for (const regex of domains)
-        {
-            try
-            {
-                allowCors.push(new RegExp(regex));
-            }
-            catch (exception)
-            {
-                logger.error(exception);
-            }
-        }
-
-        const corsOptions: CorsOptions = {
-            optionsSuccessStatus: 200,
-            origin: allowCors.length > 0 ? allowCors : "*",
-            credentials: true
-        };
-
-        this.app.use(cors(corsOptions));
-    }
-
-    /**
      * Initializes managers
      */
     private async initializeManagers(): Promise<void>
     {
-        await Promise.all(this.serviceManagers.map((serviceManager: ServiceManager): Promise<void> => serviceManager.initialize()));
+        await Promise.all(this.serviceManagers.map((serviceManager: ServiceManager): Promise<void> => serviceManager.initialize(this.server)));
     }
 
     /**

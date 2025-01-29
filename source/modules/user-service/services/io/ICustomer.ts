@@ -21,7 +21,7 @@ export interface ICustomer
     image?: string;
     must_change_password?: boolean;
     email: string;
-    is_active?: boolean;
+    self_onboarded?: boolean;
     password?: string;
     profile_picture?: string;
     gender: string;
@@ -80,6 +80,9 @@ export enum OnboardingStatuses
     CREATED = "CREATED",
     PASSWORD_CREATED = "PASSWORD_CREATED",
     PAYMENT_METHOD_ATTACHED = "PAYMENT_METHOD_ATTACHED",
+    PAYMENT_CREATED = "PAYMENT_CREATED",
     ACTIVE = "ACTIVE",
     INACTIVE = "INACTIVE",
+    CONTRACT_SIGNED = "CONTRACT_SIGNED",
+    LOCATION_CREATED = "LOCATION_CREATED",
 }

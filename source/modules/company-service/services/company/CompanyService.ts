@@ -8,9 +8,13 @@ export interface CompanyService extends Service
 {
     create(body: Partial<ICompany>, options?: FindOptions): Promise<ICompany>;
 
+    createSelf(body: Partial<ICompany>, options?: FindOptions): Promise<ICompany>;
+
     update(body: Partial<ICompany>, options?: FindOptions): Promise<ICompany>;
 
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICompany>;
+
+    fetchByStripeId(params: Partial<IById>, options?: FindOptions): Promise<ICompany>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICompany>>;
 
