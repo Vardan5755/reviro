@@ -32,6 +32,9 @@ import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
 import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { ImageUtils } from "@utils/image/ImageUtils";
@@ -190,6 +193,11 @@ export class LocationServiceImpl implements LocationService
         {
             plainLocations.push(location.toJSON<ILocation>());
         }
+
+        await CustomerServiceImpl.getInstance().update({
+            id: body.customer_id,
+            onboarding_status: OnboardingStatuses.LOCATION_CREATED
+        });
 
         SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
             onboarding_status: OnboardingStatuses.LOCATION_CREATED

@@ -70,7 +70,7 @@ export class CustomerRouterSelf extends CustomRouter
             .all(...CustomerSelfMiddlewares.common.onboardMiddlewares)
             .post(...CustomerSelfMiddlewares.create.onboardMiddlewares, this.controller.selfOnboardHandler);
 
-        this.route("/:id")
+        this.route("/:email")
             .all(...CustomerSelfMiddlewares.common.idRouteMiddlewares)
             .get(...CustomerSelfMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchCurrentStateByIdHandler);
     }
