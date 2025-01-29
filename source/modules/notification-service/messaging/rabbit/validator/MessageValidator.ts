@@ -1,14 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    ShippingDataValidator
-} from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
-import {
-    SubscriptionDataValidator
-} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
+    PaymentDataValidator
+} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
@@ -63,37 +56,10 @@ export class MessageValidator
         })).required();
 
     /**
-     * Schema for validating a create payment message.
+     * Schema for validating create a payment message.
      * @private
      */
-    private static createPaymentSchema: ArraySchema = joi.array().items(joi.object().keys({
-        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        name: joi.string().required(),
-        stripe_id: joi.string().allow("").allow(null).required(),
-        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        phone: joi.string().required(),
-        first_name: joi.string().required(),
-        last_name: joi.string().required(),
-        email: joi.string().email().required(),
-        periods: joi.array().items({
-            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-            price_id: joi.string().required()
-        }).default([]),
-        subscription: SubscriptionDataValidator.outputSchema.required(),
-        shipping: ShippingDataValidator.outputSchema.required()
-    })).min(1).required();
+    private static createPaymentArraySchema: ArraySchema = joi.array().items(PaymentDataValidator.createPaymentSchema).min(1).required();
 
     /**
      * Validates an update metrics message.
@@ -112,6 +78,6 @@ export class MessageValidator
      */
     public static validateCreatePayment(data: {} | {}[]): ValidationResult
     {
-        return setupValidator(data, MessageValidator.createPaymentSchema);
+        return setupValidator(data, MessageValidator.createPaymentArraySchema);
     }
 }

@@ -1,8 +1,14 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
     ShippingDataValidator
 } from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
+import {
+    SubscriptionDataValidator
+} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
@@ -39,7 +45,70 @@ export class PaymentDataValidator
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         stripe_id: joi.string().allow("").allow(null).required(),
         email: joi.string().email().required(),
+        shipping: ShippingDataValidator.outputSchema.allow(null)
+    });
+
+    /**
+     * Schema for validating the request body of creating a payment.
+     */
+    public static createPaymentSchema: ObjectSchema = joi.object().keys({
+        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().required(),
+        stripe_id: joi.string().allow("").allow(null).required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        phone: joi.string().required(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
+        periods: joi.array().items({
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            price_id: joi.string().required()
+        }).default([]),
+        subscription: SubscriptionDataValidator.outputSchema.required(),
         shipping: ShippingDataValidator.outputSchema.required()
+    });
+
+    public static createCheckoutSessionSchema: ObjectSchema = joi.object().keys({
+        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().required(),
+        stripe_id: joi.string().allow("").allow(null).required(),
+        monthly_price_id: joi.string().required(),
+        annual_price_id: joi.string().required(),
+        one_off_price_id: joi.string().required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        phone: joi.string().required(),
+        first_name: joi.string().required(),
+        last_name: joi.string().required(),
+        email: joi.string().email().required(),
+        periods: joi.array().items({
+            period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            price_id: joi.string().required()
+        }).default([]),
+        subscription: SubscriptionDataValidator.subscriptionCheckoutSessionSchema.required()
     });
 
     /**
@@ -238,6 +307,13 @@ export class PaymentDataValidator
     });
 
     /**
+     * Schema for validating the output of a checkout session.
+     */
+    public static checkoutSessionOutputSchema: ObjectSchema = joi.object({
+        url: joi.string().required()
+    });
+
+    /**
      * Validates the request body for creating a stripe customer.
      *
      * @param data - The data to validate.
@@ -337,6 +413,17 @@ export class PaymentDataValidator
     }
 
     /**
+     * Validates the request body for invoice.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCheckoutSessionRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.createCheckoutSessionSchema);
+    }
+
+    /**
      * Validates the output of a creation customer.
      *
      * @param data - The data to validate.
@@ -422,5 +509,16 @@ export class PaymentDataValidator
     public static subscriptionScheduleOutputValidate(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.subscriptionScheduleOutputSchema);
+    }
+
+    /**
+     * Validates the output of a checkout session.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static checkoutSessionOutputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.checkoutSessionOutputSchema);
     }
 }

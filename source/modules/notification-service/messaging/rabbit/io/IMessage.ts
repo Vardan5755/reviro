@@ -20,6 +20,7 @@ export interface ICreatePayment
     email: string;
     stripe_id?: string;
     stripe_account: string;
+    one_off_price_id?: string;
     periods?: IPeriod[];
     subscription: ISubscription;
     shipping: IShipping;

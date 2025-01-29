@@ -8,6 +8,9 @@ import {
 import {
     LocationMiddlewares
 } from "@modules/location-service/routes/location/io/LocationMiddlewares";
+import {
+    LocationRouterSelf
+} from "@modules/location-service/routes/location/LocationRouterSelf";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -66,13 +69,34 @@ export class LocationRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
+        /**
+         * Use the `LocationRouterSelf` for handling `/self` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/self", LocationRouterSelf.getInstance());
+
+        /**
+         * Route to fetch all locations.
+         */
         this.route("/")
             .all(...LocationMiddlewares.common.fetchAllMiddlewares)
             .get(...LocationMiddlewares.all.fetchAllMiddlewares, this.controller.fetchAllHandler);
 
+        /**
+         * Route to create a new location.
+         */
         this.route("/create")
             .all(...LocationMiddlewares.common.createMiddlewares)
             .post(...LocationMiddlewares.create.createMiddlewares, this.controller.createHandler);
+        /**
+         * Route to fetch, update, or delete a location by ID.
+         */
+        this.route("/:id")
+            .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
+            .put(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
+            .delete(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
 
         // TODO: Changing the order of middlewares to apply common middlewares selectively to methods other than .get
         //  to be able to fetch location by id without applying common middlewares ( verify, authorize, etc.) from heroboard
@@ -82,11 +106,6 @@ export class LocationRouter extends CustomRouter
         //      .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
         //      .put(...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
         //      .delete(...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
-
-        this.route("/:id")
-            .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
-            .put(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.update.updateByIdMiddlewares, this.controller.updateHandler)
-            .delete(...LocationMiddlewares.common.idRouteMiddlewares, ...LocationMiddlewares.delete.deleteByIdMiddlewares, this.controller.deleteHandler);
     }
 }
 

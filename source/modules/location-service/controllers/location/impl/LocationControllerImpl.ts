@@ -100,6 +100,34 @@ export class LocationControllerImpl implements LocationController
     };
 
     /**
+     * Handles the creation of a new location self.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createSelfHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let locations: ILocation[];
+
+        try
+        {
+            await ImageUtils.saveEntityImages(req.body);
+
+            locations = await this.service.createSelf(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to create location self with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, locations, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
      * Handles the deletion of a location.
      *
      * @param req - The request object.

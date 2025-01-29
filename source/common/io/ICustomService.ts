@@ -6,7 +6,7 @@ export interface IDeleteBody
     deleteCount?: number;
 }
 
-export interface IById extends Partial<PaginationParams>
+export interface IById extends Partial<PaginationParams>, Partial<ICommonParams>
 {
     id: string;
     customer_id: string;
@@ -18,7 +18,12 @@ export interface IById extends Partial<PaginationParams>
     ngo_id: string;
     stripe_id: string;
     heroboard_id: string;
+}
+
+export interface ICommonParams
+{
     locale: string;
+    stripe_account: string;
 }
 
 export interface IMetricParams

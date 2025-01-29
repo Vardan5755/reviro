@@ -96,6 +96,10 @@ export class StripeRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethodHandler);
 
+        this.route("/checkout-session")
+            .all(...StripeMiddlewares.common.createCheckoutSession)
+            .post(...StripeMiddlewares.create.createCheckoutSession, this.controller.createStripeCheckoutSessionHandler);
+
         this.route("/customer/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomerHandler);

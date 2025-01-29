@@ -22,7 +22,7 @@ export class BillingDataValidator
     });
 
     /**
-     * Schema for validating the request body of onboarding billing.
+     * Schema for validating the request body of billing when onboarding a customer.
      */
     public static onboardBillingSchema: ObjectSchema = joi.object().keys({
         street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -31,6 +31,17 @@ export class BillingDataValidator
         postcode: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
     }).required();
+
+    /**
+     * Schema for validating the request body of billing when self onboarding a customer.
+     */
+    public static selfOnboardBillingSchema: ObjectSchema = joi.object().keys({
+        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+    }).allow(null);
 
     /**
      * Schema for validating the request body of update billing.

@@ -1,4 +1,5 @@
 import { createLogger } from "@utils/logger/Log";
+import http from "http";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
@@ -15,7 +16,7 @@ export abstract class ServiceManager
      *
      * @returns A promise that resolves when the connection is established.
      */
-    public abstract connect(): Promise<void>;
+    public abstract connect(server?: http.Server): Promise<void>;
 
     /**
      * Gracefully stops the service.
@@ -31,11 +32,11 @@ export abstract class ServiceManager
      *
      * @returns A promise that resolves when the service is initialized.
      */
-    public async initialize(): Promise<void>
+    public async initialize(server?: http.Server): Promise<void>
     {
         try
         {
-            await this.connect();
+            await this.connect(server);
             logger.info(`${this.constructor.name} connected successfully`);
         }
         catch (error)

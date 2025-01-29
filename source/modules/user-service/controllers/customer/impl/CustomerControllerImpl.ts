@@ -141,6 +141,40 @@ export class CustomerControllerImpl implements CustomerController
     };
 
     /**
+     * Handles the customer self-onboarding.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public selfOnboardHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: Partial<ICustomer>;
+
+        try
+        {
+            const onboardingData: ICustomerOnboarding = req.body;
+
+            if (onboardingData.customer?.image)
+            {
+                onboardingData.customer.image = await ImageUtils.saveBase64Image(onboardingData.customer.image);
+            }
+
+            await ImageUtils.saveEntityImages(onboardingData.companies);
+
+            customer = await this.service.selfOnboard(onboardingData);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
      * Handles resending the onboarding email to a customer.
      *
      * @param req - The request object.
@@ -230,6 +264,31 @@ export class CustomerControllerImpl implements CustomerController
         try
         {
             customer = await this.service.fetchById(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customer);
+    };
+
+    /**
+     * Handles retrieving a customer by its ID.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchCurrentStateByIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await this.service.fetchCurrentStateById(req.params);
         }
         catch (error)
         {
