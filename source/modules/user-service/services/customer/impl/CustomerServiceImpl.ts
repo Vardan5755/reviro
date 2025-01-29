@@ -402,14 +402,13 @@ export class CustomerServiceImpl implements CustomerService
      */
     public async fetchCurrentStateById(body: Partial<IById>): Promise<ICustomer>
     {
-        const { id } = body;
-
+        const { email } = body;
         let customer: Customer;
 
         try
         {
-            customer = await Customer.findByPk(id, {
-                attributes: [
+            customer = await Customer.findOne({
+                where: { email }, attributes: [
                     "customer_id",
                     "onboarding_status"
                 ]
@@ -417,12 +416,12 @@ export class CustomerServiceImpl implements CustomerService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get customer current state by id: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get customer current state by email: ${email}: ${error.message}`);
         }
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `State: Customer with id: ${id} does not exist`);
+            throw new ServerError(ServerError.NOT_FOUND, `State: Customer with email: ${email} does not exist`);
         }
 
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), ValidationTypes.SINGLE_ATTRIBUTES);

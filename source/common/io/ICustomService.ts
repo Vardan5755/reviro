@@ -24,6 +24,7 @@ export interface ICommonParams
 {
     locale: string;
     stripe_account: string;
+    email: string;
 }
 
 export interface IMetricParams

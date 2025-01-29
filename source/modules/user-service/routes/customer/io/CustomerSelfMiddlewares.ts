@@ -16,6 +16,6 @@ export const CustomerSelfMiddlewares = {
         onboardMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateSelfOnboardCustomerRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)]
     },
     fetch: {
-        fetchByIdMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)]
+        fetchByIdMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateGetCustomerByEmailRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)]
     }
 };
