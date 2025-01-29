@@ -6,6 +6,8 @@ import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -29,6 +31,12 @@ import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -139,6 +147,61 @@ export class LocationServiceImpl implements LocationService
         {
             plainLocations.push(location.toJSON<ILocation>());
         }
+
+        return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
+    };
+
+    /**
+     * Creates a new location self.
+     *
+     * @param body - The request body containing location data.
+     * @param options - The options for the query.
+     * @returns The created location.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location creation fails.
+     */
+    public async createSelf(body: Partial<ILocationBulk>, options: FindOptions = {}): Promise<ILocation[]>
+    {
+        let locations: Location[];
+
+        try
+        {
+            const {
+                customer_id,
+                company_id,
+                ...validData
+            } = body;
+
+            const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
+                ...location,
+                company_id,
+                customer_id
+            }));
+
+            locations = await Location.bulkCreate(locationData, options);
+
+            // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${JSON.stringify(error.errors) || error.message}`);
+        }
+
+        const plainLocations: ILocation[] = [];
+
+        for (const location of locations)
+        {
+            plainLocations.push(location.toJSON<ILocation>());
+        }
+
+        await CustomerServiceImpl.getInstance().update({
+            id: body.customer_id,
+            onboarding_status: OnboardingStatuses.LOCATION_CREATED
+        });
+
+        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
+            onboarding_status: OnboardingStatuses.LOCATION_CREATED
+        });
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     };

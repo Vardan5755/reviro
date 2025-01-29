@@ -3,6 +3,7 @@ import { AxiosManager } from "@config/axios/AxiosManager";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InitAuthManager } from "@config/init/auth/InitAuthManager";
 import { EmailManager } from "@config/messaging/email/EmailManager";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { RedisManager } from "@config/redis/RedisManager";
 import { StripeManager } from "@config/stripe/StripeManager";
@@ -20,5 +21,6 @@ new App(
     StripeManager.getInstance(),
     EmailManager.getInstance(),
     AxiosManager.getInstance(),
+    SocketManager.getInstance(),
     InitAuthManager.getInstance()
 ).listen();

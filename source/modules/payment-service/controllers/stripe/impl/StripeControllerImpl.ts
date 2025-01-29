@@ -180,6 +180,32 @@ export class StripeControllerImpl implements StripeController
     };
 
     /**
+     * Generate Stripe Checkout Session requests.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public createStripeCheckoutSessionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let session: IStripeEntity;
+
+        try
+        {
+            session = await this.service.createStripeCheckoutSession(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to generate stripe checkout session with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, session, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
      * Fetch Invoices.
      *
      * @param req - The request object.

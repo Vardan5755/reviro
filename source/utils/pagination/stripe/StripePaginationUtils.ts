@@ -61,6 +61,7 @@ export class StripePaginationUtils
                 logger.error(error);
                 throw new StripeError(StripeError.FETCH_ERROR, error.message);
             }
+
             if (!response.has_more)
             {
                 const errMessage: string = `Page ${page} does not exist`;

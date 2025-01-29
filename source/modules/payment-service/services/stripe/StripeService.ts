@@ -10,9 +10,13 @@ export interface StripeService
 
     createCustomerSubscriptions(body: {}): Promise<void>;
 
+    createScheduleForExistingSubscription(body: {}, subscriptionId: string): Promise<IStripeEntity>;
+
     cancelStripeSubscription(body: {}): Promise<IStripeEntity>;
 
     createStripeProduct(body: {}): Promise<IStripeEntity>;
+
+    createStripeCheckoutSession(body: {}): Promise<IStripeEntity>;
 
     getStripeCustomer(body: {}): Promise<IStripeEntity>;
 

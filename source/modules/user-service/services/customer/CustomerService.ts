@@ -12,6 +12,8 @@ export interface CustomerService extends Service
 
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
 
+    fetchCurrentStateById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
+
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICustomer>>;
 
     fetchByEmail(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
@@ -19,6 +21,8 @@ export interface CustomerService extends Service
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
     onboard(params: {}): Promise<ICustomer>;
+
+    selfOnboard(params: {}): Promise<Partial<ICustomer>>;
 
     resendOnboardingEmail(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
 }

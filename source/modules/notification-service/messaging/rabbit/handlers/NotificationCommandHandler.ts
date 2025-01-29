@@ -85,7 +85,7 @@ export class NotificationCommandHandler implements Consumer
 
             if (isProcessed)
             {
-                logger.info(`Message ${messageId} already processed. Skipping.`);
+                logger.info(validation.value, `Message ${messageId} already processed. Skipping.`);
                 this.channel.ack(message);
 
                 return;

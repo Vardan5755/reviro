@@ -107,6 +107,30 @@ export class CompanyServiceImpl implements CompanyService
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
 
+    /** Creates a new company self.
+     *
+     * @param body - The request body containing company data.
+     * @param options - The options for the query.
+     * @returns The created company.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if company creation fails.
+     */
+    public async createSelf(body: Partial<ICompany>, options: FindOptions = {}): Promise<ICompany>
+    {
+        let company: Company;
+
+        try
+        {
+            company = await Company.create(body, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to self create company with error:  ${JSON.stringify(error.errors) || error.message}`);
+        }
+
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>());
+    };
+
     /**
      * Deletes a company by ID.
      *
@@ -253,6 +277,7 @@ export class CompanyServiceImpl implements CompanyService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ICompany>
     {
         const { id } = body;
+
         let company: Company;
 
         try
@@ -277,6 +302,48 @@ export class CompanyServiceImpl implements CompanyService
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
+
+    /**
+     * Gets a company by stripe ID.
+     *
+     * @param body - The request body containing stripe ID.
+     * @param options - The options for the query.
+     * @returns The company with the specified stripe ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if company retrieval fails.
+     */
+    public async fetchByStripeId(body: Partial<IById>, options: FindOptions = {}): Promise<ICompany>
+    {
+        const validation: ValidationResult = CompanyDataValidator.validateFetchByStripeId(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const { stripe_id } = validation.value;
+
+        let company: Company;
+
+        try
+        {
+            company = await Company.findOne({
+                where: { stripe_id },
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${error.message}`);
+        }
+
+        if (!company)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_id} not found.`);
+        }
+
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    }
 
     /**
      * Gets all companies with the specified options.

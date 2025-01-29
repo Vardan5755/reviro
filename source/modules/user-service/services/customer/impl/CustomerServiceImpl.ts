@@ -10,6 +10,8 @@ import { IRoleTypes } from "@config/init/auth/AuthData";
 import {
     SendGridTemplates
 } from "@config/messaging/email/io/ISendGridTemplates";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -175,7 +177,7 @@ export class CustomerServiceImpl implements CustomerService
                 image: customerOnboarding.customer.image,
                 phone_number: customerOnboarding.customer.phone_number,
                 onboarding_status: OnboardingStatuses.CREATED,
-                is_active: false,
+                self_onboarded: false,
                 must_change_password: true,
                 gender: customerOnboarding.customer.gender,
                 landline_number: customerOnboarding.customer.landline_number,
@@ -202,6 +204,64 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.rollback();
                 throw err;
             });
+
+        return customer;
+    }
+
+    /**
+     * Self onboard a new customer.
+     *
+     * @param customerOnboarding - The request body containing customer data.
+     * @returns The created customer.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if customer creation fails.
+     */
+    public async selfOnboard(customerOnboarding: ICustomerOnboarding): Promise<Partial<ICustomer>>
+    {
+        await this.checkEmailExists(customerOnboarding.customer.email);
+
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await this.create({
+                first_name: customerOnboarding.customer.first_name,
+                last_name: customerOnboarding.customer.last_name,
+                email: customerOnboarding.customer.email,
+                image: customerOnboarding.customer.image,
+                phone_number: customerOnboarding.customer.phone_number,
+                onboarding_status: OnboardingStatuses.CREATED,
+                self_onboarded: true,
+                must_change_password: true,
+                gender: customerOnboarding.customer.gender,
+                landline_number: customerOnboarding.customer.landline_number,
+                source_of_client: customerOnboarding.customer.source_of_client,
+                stripe_account: customerOnboarding.customer.stripe_account,
+                responsible_sales_agent: customerOnboarding.customer.responsible_sales_agent,
+                business_goals: customerOnboarding.customer.business_goals,
+                lead_id: customerOnboarding.customer.lead_id
+            }, { transaction });
+        }
+        catch (err)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to self onboard customer: ${err.message}`);
+        }
+
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
+            this.createAssociationsSelf(companyData, customer.customer_id, customer.stripe_account, transaction)))
+            .then(async (): Promise<void> => await this.publishCustomerOnboardedEvent(customer))
+            .then(async (): Promise<void> => await transaction.commit())
+            .catch(async (err): Promise<void> =>
+            {
+                logger.error(`Self: Failed to create company or its associations: ${err.message}`);
+                await transaction.rollback();
+                throw err;
+            });
+
+        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
         return customer;
     }
@@ -330,6 +390,41 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    }
+
+    /**
+     * Gets a customer state by ID.
+     *
+     * @param body - The request body containing customer ID.
+     * @returns The customer with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if customer retrieval fails.
+     */
+    public async fetchCurrentStateById(body: Partial<IById>): Promise<ICustomer>
+    {
+        const { email } = body;
+        let customer: Customer;
+
+        try
+        {
+            customer = await Customer.findOne({
+                where: { email }, attributes: [
+                    "customer_id",
+                    "onboarding_status"
+                ]
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get customer current state by email: ${email}: ${error.message}`);
+        }
+
+        if (!customer)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `State: Customer with email: ${email} does not exist`);
+        }
+
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), ValidationTypes.SINGLE_ATTRIBUTES);
     }
 
     /**
@@ -542,6 +637,30 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
+     * Create company and associated entities (locations, billings, subscriptions) for self onboarded customer.
+     *
+     * @param companyData - The company data.
+     * @param customerId - The customer ID.
+     * @param stripeAccount - The stripe account.
+     * @param transaction - The transaction to use.
+     */
+    private async createAssociationsSelf(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<void>
+    {
+        try
+        {
+            await CompanyServiceImpl.getInstance().createSelf({
+                ...companyData,
+                customer_id: customerId,
+                stripe_account: stripeAccount
+            }, { transaction });
+        }
+        catch (err)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create company: ${err.message}`);
+        }
+    }
+
+    /**
      * Bulk create locations with associated entities (subscription, shipping).
      *
      * @param companyData - The company data.
@@ -652,34 +771,30 @@ export class CustomerServiceImpl implements CustomerService
     {
         try
         {
+            await this.publishCustomerOnboardedEvent(customer);
+            await this.publishCreatePaymentEvent(customer, allLocations);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish events: ${error.message}`);
+        }
+    }
+
+    /**
+     * Publishes events for create payment.
+     *
+     * @param customer - The customer.
+     * @param allLocations - The locations.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishCreatePaymentEvent(customer: ICustomer, allLocations: ILocation[][]): Promise<void>
+    {
+        const { queues } = RabbitConfig;
+
+        try
+        {
             const locations: ILocation[] = allLocations.flat();
-            const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
-                subject: customer.customer_id,
-                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-            }, customer.password);
-
-            const { queues } = RabbitConfig;
-
-            const onboardCustomerData = {
-                from: process.env.FROM_MAIL,
-                to: customer.email,
-                subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
-                data: {
-                    messageId: uuidv4(),
-                    action: Actions.ONBOARD_CUSTOMER,
-                    customer_id: customer.customer_id,
-                    first_name: customer.first_name,
-                    last_name: customer.last_name,
-                    access_token: access_token
-                }
-            };
-            logger.info(onboardCustomerData, "Onboard customer data");
-
-            await RabbitManager.getInstance().publish(onboardCustomerData,
-                queues.notificationCommand.exchange,
-                queues.notificationCommand.bindingKey
-            );
-
             const data: ICreatePayment[] = locations.map((location: ILocation): ICreatePayment => ({
                 action: Actions.CREATE_PAYMENT,
                 company_id: location.company_id,
@@ -702,7 +817,51 @@ export class CustomerServiceImpl implements CustomerService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to publish events: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish create payment event: ${error.message}`);
+        }
+    }
+
+    /**
+     * Publishes events for the customer onboarded.
+     *
+     * @param customer - The customer.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishCustomerOnboardedEvent(customer: ICustomer): Promise<void>
+    {
+        const { queues } = RabbitConfig;
+
+        try
+        {
+            const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+                subject: customer.customer_id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            }, customer.password);
+
+            const onboardCustomerData = {
+                from: process.env.FROM_MAIL,
+                to: customer.email,
+                subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
+                data: {
+                    messageId: uuidv4(),
+                    action: Actions.ONBOARD_CUSTOMER,
+                    customer_id: customer.customer_id,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    access_token: access_token
+                }
+            };
+            logger.info(onboardCustomerData, "Onboard customer data");
+
+            await RabbitManager.getInstance().publish(onboardCustomerData,
+                queues.notificationCommand.exchange,
+                queues.notificationCommand.bindingKey
+            );
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish customer onboarded event: ${error.message}`);
         }
     }
 }

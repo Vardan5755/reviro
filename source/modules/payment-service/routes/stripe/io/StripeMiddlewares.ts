@@ -19,6 +19,16 @@ export const StripeMiddlewares = {
         fetchInvoicesByStripeId: [
             supportedHttpMethods(HttpMethods.GET),
             verifyJwtToken()
+        ],
+        createCheckoutSession: [
+            supportedHttpMethods(HttpMethods.POST),
+            verifyJwtToken()
+        ]
+    },
+    create: {
+        createCheckoutSession: [
+            authorize(PaymentPermissions.CREATE_CHECKOUT_SESSION),
+            (req: Request, res: Response, next: NextFunction): void => validate(PaymentDataValidator.validateCheckoutSessionRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {

@@ -6,6 +6,9 @@ import {
     CustomerControllerImpl
 } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
 import {
+    CustomerRouterSelf
+} from "@modules/user-service/routes/customer/CustomerRouterSelf";
+import {
     CustomerMiddlewares
 } from "@modules/user-service/routes/customer/io/CustomerMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
@@ -66,6 +69,13 @@ export class CustomerRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
+        /**
+         * Use the `CustomerRouterSelf` for handling `/self` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/self", CustomerRouterSelf.getInstance());
+
         this.route("/")
             .all(...CustomerMiddlewares.common.fetchAllMiddlewares)
             .get(...CustomerMiddlewares.all.fetchAllMiddlewares, this.controller.fetchAllHandler);
