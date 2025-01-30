@@ -1,6 +1,7 @@
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import http from "http";
@@ -83,13 +84,7 @@ export class SocketManager extends ServiceManager
             }
 
             this._io = new SocketIOServer(server, {
-                cors: {
-                    origin: "*",
-                    methods: [
-                        "GET",
-                        "POST"
-                    ]
-                }
+                cors: CorsUtils.setupCorsSocket()
             });
 
             this._io.on("connection", (socket: Socket) =>
