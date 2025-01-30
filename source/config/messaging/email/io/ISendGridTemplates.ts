@@ -5,11 +5,11 @@ import {
 export const SendGridTemplates: Record<any, any> = {
     [Actions.ONBOARD_CUSTOMER]: {
         subject: "Welcome to the platform",
-        templateId: "d-b2449ed44fee42779068a038f6436986"
+        templateId: "d-9d7a4aee21db4648b5f93e16a016118f"
     },
     [Actions.FORGOT_PASSWORD]: {
         subject: "Reset your password",
-        templateId: "d-b2449ed44fee42779068a038f6436986"
+        templateId: "d-9d7a4aee21db4648b5f93e16a016118f"
     },
     [Actions.SEND_CERTIFICATE]: {
         subject: "You have planed a tree",
