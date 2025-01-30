@@ -1,4 +1,5 @@
 import { ServiceManager } from "@config/ServiceManager";
+import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { CorsUtils } from "@utils/cors/CorsUtils";
@@ -84,6 +85,7 @@ export class SocketManager extends ServiceManager
             }
 
             this._io = new SocketIOServer(server, {
+                path: process.env.SOCKET_PATH || Config.getInstance().socketConfig.socket_path,
                 cors: CorsUtils.setupCorsSocket()
             });
 

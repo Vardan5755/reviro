@@ -26,6 +26,10 @@ const appConfigSchema: ObjectSchema = joi.object().keys({
     }).required()
 });
 
+const socketConfigSchema: ObjectSchema = joi.object().keys({
+    socket_path: joi.string().required()
+});
+
 /**
  * Schema for the Postgres configuration.
  */
@@ -135,6 +139,17 @@ const rabbitQueueSchema: ObjectSchema = joi.object().keys({
 export function validateAppConfig(data: {}): ValidationResult
 {
     return setupValidator(data, appConfigSchema);
+}
+
+/**
+ * Validates the socket configuration.
+ *
+ * @param data - The application configuration data to validate.
+ * @returns The validation result.
+ */
+export function validateSocketConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, socketConfigSchema);
 }
 
 /**

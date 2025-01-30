@@ -7,6 +7,7 @@ import {
 import {
     IRabbitQueueConfig
 } from "@config/system-config/io/IRabbitQueueConfig";
+import { ISocketConfig } from "@config/system-config/io/ISocketConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 
 import { createLogger } from "@utils/logger/Log";
@@ -23,6 +24,7 @@ import {
     validateRabbitSystemExchangeConfig,
     validateRedisConfig,
     validateReviewsConfig,
+    validateSocketConfig,
     validateStripeConfig
 } from "./ConfigValidator";
 import { IAppConfig } from "./io/IAppConfig";
@@ -44,6 +46,7 @@ export default class Config
 {
     private static instance: Config;
     private readonly _appConfig: IAppConfig;
+    private readonly _socketConfig: ISocketConfig;
     private readonly _postgresConfig: IPostgresConfig;
     private readonly _redisConfig: IRedisConfig;
     private _authConfig: IAuthConfig;
@@ -68,6 +71,7 @@ export default class Config
         try
         {
             this._appConfig = this.readConfigFile<IAppConfig>("app.json", validateAppConfig);
+            this._socketConfig = this.readConfigFile<ISocketConfig>("socket.json", validateSocketConfig);
             this._postgresConfig = this.readConfigFile<IPostgresConfig>("postgres.json", validatePostgresConfig);
             this._redisConfig = this.readConfigFile<IRedisConfig>("redis-config.json", validateRedisConfig);
             this._rabbitConnectionConfig = this.readConfigFile<IRabbitConnectionConfig>("rabbit-connection.json", validateRabbitConnectionConfig);
@@ -90,6 +94,15 @@ export default class Config
     public get appConfig(): IAppConfig
     {
         return this._appConfig;
+    }
+
+    /**
+     * Gets the socket configuration.
+     * @returns The socket configuration.
+     */
+    public get socketConfig(): ISocketConfig
+    {
+        return this._socketConfig;
     }
 
     /**
