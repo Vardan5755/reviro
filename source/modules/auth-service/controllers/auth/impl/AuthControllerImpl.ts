@@ -39,8 +39,6 @@ import {
 } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import dotenv from "dotenv";
 import { NextFunction, Response } from "express";
@@ -203,12 +201,10 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const passwordPayload: PasswordPayload = await PasswordUtils.generatePassword(validation.value.password);
-
             await CustomerServiceImpl.getInstance().update({
                 id: req.service_data.verified_user.id,
                 onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
-                password: passwordPayload.hashedPassword
+                password: validation.value.password
             });
         }
         catch (error)

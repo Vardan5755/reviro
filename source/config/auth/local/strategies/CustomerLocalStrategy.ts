@@ -87,11 +87,7 @@ export class CustomerLocalStrategy implements AuthStrategy
             passReqToCallback: true
         }, async (req, email: string, password: string, done): Promise<void> =>
         {
-            const validation: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody({
-                ...req.body,
-                email,
-                password
-            });
+            const validation: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody(req.body);
 
             if (validation.error)
             {
@@ -99,7 +95,7 @@ export class CustomerLocalStrategy implements AuthStrategy
             }
 
             this.service.fetchByEmail({ email: validation.value.email })
-                .then((customer: ICustomer) =>
+                .then((customer: ICustomer): void =>
                 {
                     if (!customer)
                     {
