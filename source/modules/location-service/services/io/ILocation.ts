@@ -41,3 +41,9 @@ export interface ILocationBulk
     locations: ILocation[];
     subscription: ISubscription;
 }
+
+export interface ILocationBulkSelf
+{
+    email: string;
+    locations: Partial<ILocation>[];
+}

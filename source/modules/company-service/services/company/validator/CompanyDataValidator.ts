@@ -149,7 +149,7 @@ export class CompanyDataValidator
     /**
      * Schema for validating the output of a company attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

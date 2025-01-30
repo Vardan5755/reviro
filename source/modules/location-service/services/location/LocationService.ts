@@ -2,7 +2,8 @@ import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import {
     ILocation,
-    ILocationBulk
+    ILocationBulk,
+    ILocationBulkSelf
 } from "@modules/location-service/services/io/ILocation";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
@@ -11,7 +12,7 @@ export interface LocationService extends Service
 {
     create(body: Partial<ILocationBulk>, options?: FindOptions): Promise<ILocation[]>;
 
-    createSelf(body: Partial<ILocationBulk>, options?: FindOptions): Promise<ILocation[]>;
+    createSelf(body: ILocationBulkSelf, options?: FindOptions): Promise<ILocation[]>;
 
     update(body: Partial<ILocation>, options?: FindOptions): Promise<ILocation>;
 

@@ -396,11 +396,12 @@ export class CustomerServiceImpl implements CustomerService
      * Gets a customer state by ID.
      *
      * @param body - The request body containing customer ID.
+     * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
      * @returns The customer with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchCurrentStateById(body: Partial<IById>): Promise<ICustomer>
+    public async fetchCurrentStateByEmail(body: Partial<IById>, shouldThrow: boolean = false): Promise<Partial<ICustomer>>
     {
         const { email } = body;
         let customer: Customer;
@@ -421,7 +422,12 @@ export class CustomerServiceImpl implements CustomerService
 
         if (!customer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `State: Customer with email: ${email} does not exist`);
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `State: Customer with email: ${email} does not exist`);
+            }
+
+            return null;
         }
 
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), ValidationTypes.SINGLE_ATTRIBUTES);
@@ -431,12 +437,13 @@ export class CustomerServiceImpl implements CustomerService
      * Gets a customer by Email.
      *
      * @param body - The request body containing email.
+     * @param options - The query options.
      * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
      * @returns The customer with the specified email.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer retrieval fails.
      */
-    public async fetchByEmail(body: {}, shouldThrow: boolean = true): Promise<ICustomer>
+    public async fetchByEmail(body: {}, shouldThrow: boolean = true, options: FindOptions = {}): Promise<ICustomer>
     {
         const validation: ValidationResult = CustomerDataValidator.validateGetCustomerByEmailRequestBody(body);
 
@@ -449,7 +456,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            customer = await Customer.findOne({ where: { email: validation.value.email } });
+            customer = await Customer.findOne({ where: { email: validation.value.email }, ...options });
         }
         catch (error)
         {
@@ -466,7 +473,7 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**

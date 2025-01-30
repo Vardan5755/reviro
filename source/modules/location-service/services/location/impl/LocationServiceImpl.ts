@@ -1,11 +1,13 @@
 import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
+import { PostgresManager } from "@config/db/PostgresManager";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -13,7 +15,8 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     ILocation,
-    ILocationBulk
+    ILocationBulk,
+    ILocationBulkSelf
 } from "@modules/location-service/services/io/ILocation";
 import {
     LocationService
@@ -35,6 +38,7 @@ import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
+    ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { ImageUtils } from "@utils/image/ImageUtils";
@@ -43,7 +47,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -160,30 +164,59 @@ export class LocationServiceImpl implements LocationService
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async createSelf(body: Partial<ILocationBulk>, options: FindOptions = {}): Promise<ILocation[]>
+    public async createSelf(body: ILocationBulkSelf, options: FindOptions = {}): Promise<ILocation[]>
     {
         let locations: Location[];
+        let customer: Partial<ICustomer>;
+
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+        const {
+            email,
+            ...validData
+        } = body;
 
         try
         {
-            const {
-                customer_id,
-                company_id,
-                ...validData
-            } = body;
+            customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, {
+                attributes: ["customer_id"],
+                include: [{ model: Company, attributes: ["company_id"] }],
+                transaction
+            });
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${error.message}`);
+        }
 
+        if (!customer.companies || !customer.companies.length)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Customer with email ${email} doesn't have any companies.`);
+        }
+
+        const customer_id: string = customer.customer_id;
+        const company_id: string = customer.companies[0].company_id;
+
+        try
+        {
             const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
                 ...location,
                 company_id,
                 customer_id
             }));
 
-            locations = await Location.bulkCreate(locationData, options);
+            locations = await Location.bulkCreate(locationData, {
+                ...options,
+                transaction
+            });
 
             // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
+
+            await transaction.commit();
         }
         catch (error)
         {
+            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
@@ -195,7 +228,7 @@ export class LocationServiceImpl implements LocationService
         }
 
         await CustomerServiceImpl.getInstance().update({
-            id: body.customer_id,
+            id: customer_id,
             onboarding_status: OnboardingStatuses.LOCATION_CREATED
         });
 
