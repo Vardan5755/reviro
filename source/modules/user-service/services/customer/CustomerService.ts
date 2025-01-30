@@ -12,11 +12,11 @@ export interface CustomerService extends Service
 
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
 
-    fetchCurrentStateById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
+    fetchCurrentStateByEmail(params: Partial<IById>, shouldThrow?: boolean): Promise<Partial<ICustomer>>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICustomer>>;
 
-    fetchByEmail(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
+    fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<ICustomer>;
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 

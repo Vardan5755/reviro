@@ -284,11 +284,11 @@ export class CustomerControllerImpl implements CustomerController
      */
     public fetchCurrentStateByIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let customer: ICustomer;
+        let customer: Partial<ICustomer>;
 
         try
         {
-            customer = await this.service.fetchCurrentStateById(req.params);
+            customer = await this.service.fetchCurrentStateByEmail(req.params);
         }
         catch (error)
         {

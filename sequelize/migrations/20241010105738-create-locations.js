@@ -26,13 +26,11 @@ module.exports = {
                 allowNull: false
             },
             name: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             place_id: {
                 type: Sequelize.STRING,
-                unique: true,
-                allowNull: true
+                unique: true
             },
             stripe_subscription_id: {
                 type: Sequelize.STRING
@@ -46,8 +44,7 @@ module.exports = {
                 allowNull: false
             },
             heroboard_name: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             link: {
                 type: Sequelize.STRING

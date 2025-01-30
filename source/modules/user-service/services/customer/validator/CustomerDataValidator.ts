@@ -215,6 +215,7 @@ export class CustomerDataValidator
         status: joi.boolean().allow(null),
         roles: JwtValidator.outputRolesSchema.allow(null),
         groups: JwtValidator.outputGroupsSchema.allow(null),
+        companies: joi.array().items(CompanyDataValidator.outputAttributesSchema).allow(null),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });

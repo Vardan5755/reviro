@@ -43,7 +43,7 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare name: string;
 
     @Column({ type: DataType.STRING, unique: true, allowNull: true })
@@ -55,7 +55,7 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare slug: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare heroboard_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
@@ -70,7 +70,7 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
     declare is_heroboard_active: boolean;
 
-    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: false })
+    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
     declare is_initial_fetch: boolean;
 
     @Column({

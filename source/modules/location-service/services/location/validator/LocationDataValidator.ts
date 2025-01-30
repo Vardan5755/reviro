@@ -44,15 +44,15 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location self.
      */
     private static createSelfRequestBodySchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
+        startup_box: joi.boolean().allow(null),
         image: joi.string().allow(null).allow(""),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        same_as_billing: joi.boolean(),
+        same_as_billing: joi.boolean().allow(null),
         is_heroboard_active: joi.boolean().default(true),
         is_initial_fetch: joi.boolean().default(true)
     });
@@ -117,14 +117,7 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location self.
      */
     public static bulkCreateSelfRequestBodySchema: ObjectSchema = joi.object().keys({
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        email: joi.string().email().required(),
         locations: joi.array().items(LocationDataValidator.createSelfRequestBodySchema).min(1).required()
     });
 
@@ -192,15 +185,15 @@ export class LocationDataValidator
         }).required(),
         image: joi.string().allow(null).allow(""),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
-        is_initial_fetch: joi.boolean().required(),
+        is_initial_fetch: joi.boolean().allow(null).allow(""),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         stripe_subscription_id: joi.string().allow(null).allow(""),
