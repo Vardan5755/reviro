@@ -103,8 +103,15 @@ export class SendGridProvider implements IEmailProvider
                     throw new ValidationError(ValidationError.INPUT, validation.error.message);
                 }
 
+                const {
+                    access_token,
+                    first_name,
+                    last_name
+                } = validation.value;
+
                 emailBody.dynamicTemplateData = {
-                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${data.access_token}`
+                    name: `${first_name} ${last_name}`,
+                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
                 };
                 break;
             case Actions.SEND_CERTIFICATE:
