@@ -144,6 +144,19 @@ describe("Authorize", (): void =>
             }).toThrow(expect.any(AuthorizationError));
         });
 
+        it("should add permissions to granted_self if they contain AuthConstants.SELF", (): void =>
+        {
+            const grantedPermissions: string[] = ["read:data:self"];
+            const needAll: string[] = [];
+            const needAny: string[] = ["read:data:self"];
+
+            const result: IAuthorizedData = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+
+            expect(result.granted_self).toEqual(["read:data:self"]);
+            expect(result.granted_all).toEqual([]);
+        });
+
+
         it("should throw AuthorizationError if no permissions are granted", (): void =>
         {
             const grantedPermissions: string[] = [];

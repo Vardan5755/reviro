@@ -12,9 +12,9 @@ import {
 import { ImageUtils } from '@utils/image/ImageUtils';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
-import {InstantiationError} from "../../../../../../../../errors/InstantiationError";
-import {PasswordUtils} from "../../../../../../../../utils/password/PasswordUtils";
-import {ValidationError} from "../../../../../../../../errors/ValidationError";
+import {InstantiationError} from "@errors/InstantiationError";
+import {PasswordUtils} from "@utils/password/PasswordUtils";
+import {ValidationError} from "@errors/ValidationError";
 
 jest.mock('@modules/user-service/services/user/validator/UserDataValidator');
 jest.mock('@utils/pagination/app/PaginationUtils');

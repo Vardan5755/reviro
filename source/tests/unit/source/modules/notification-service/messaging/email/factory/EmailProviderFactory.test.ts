@@ -84,4 +84,29 @@ describe("EmailProviderFactory", (): void =>
             EmailProviderFactory.createProvider("UNSUPPORTED_PROVIDER" as EmailProviderTypes);
         }).toThrow("Unsupported email provider: UNSUPPORTED_PROVIDER");
     });
+
+    test("should throw an error when provider is not found in providerMap", (): void =>
+    {
+        const originalProviderMap = { ...EmailProviderFactory["providerMap"] };
+
+        Object.defineProperty(EmailProviderFactory, "providerMap", {
+            value: {},
+            writable: false,
+        });
+
+        expect((): void =>
+        {
+            EmailProviderFactory.createProvider(EmailProviderTypes.GMAIL);
+        }).toThrow(EmailProviderError);
+
+        expect((): void =>
+        {
+            EmailProviderFactory.createProvider(EmailProviderTypes.GMAIL);
+        }).toThrow(`Not Supported provider: ${EmailProviderTypes.GMAIL}`);
+
+        Object.defineProperty(EmailProviderFactory, "providerMap", {
+            value: originalProviderMap,
+            writable: false,
+        });
+    });
 });

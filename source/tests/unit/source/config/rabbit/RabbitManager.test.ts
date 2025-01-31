@@ -3,12 +3,16 @@ import Config from '@config/system-config/Config';
 import {
     ConsumerRegistry
 } from '@modules/notification-service/messaging/rabbit/ConsumerRegistry';
-import { createLogger } from '@utils/logger/Log';
 import AmqpConnectionBuilder, {
     AmqpConnectionManager,
     ChannelWrapper
 } from 'amqp-connection-manager';
 import dotenv from 'dotenv';
+import {Channel} from "amqplib";
+import {MessageBrokerError} from "@errors/MessageBrokerError";
+import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock('@modules/notification-service/messaging/rabbit/ConsumerRegistry');
 
@@ -128,16 +132,114 @@ describe('RabbitManager', (): void =>
         });
     });
 
+    it('should log and throw a MessageBrokerError when publishing fails', async ():Promise<void> => {
+        const mockGetChannel = jest.fn().mockReturnValue({
+            publish: jest.fn().mockRejectedValue(new Error('Publishing error'))
+        });
+
+        const consumerRegistryMock = {
+            getChannel: mockGetChannel
+        };
+
+        rabbitManager["consumerRegistry"] = consumerRegistryMock as any;
+
+        const data = { some: 'data' };
+
+        await expect(rabbitManager.publish(data)).rejects.toThrow(
+            new MessageBrokerError(MessageBrokerError.PUBLISH_TO_EXCHANGE_FAILED, 'Publishing error')
+        );
+
+        expect(logger.error).toHaveBeenCalledWith('Failed to publish message to exchange: Publishing error');
+    });
+
+    it('should log and throw a MessageBrokerError when sending to the queue fails', async ():Promise<void> => {
+        const mockConfig = {
+            rabbitConnectionConfig: {
+                options: {
+                    clientProperties: {
+                        applicationName: 'TestApplicationName'
+                    }
+                }
+            },
+            rabbitQueueConfig: {
+                outscraperWebhookCommandQueue: 'WebhookQueue'
+            }
+        };
+
+        const mockSendToQueue = jest.fn().mockRejectedValue(new Error('Sending to queue failed'));
+        const mockGetChannel = jest.fn().mockReturnValue({
+            sendToQueue: mockSendToQueue
+        });
+
+        const consumerRegistryMock = {
+            getChannel: mockGetChannel
+        };
+
+
+        Object.defineProperty(rabbitManager, 'config', {
+            value: mockConfig,
+            writable: true
+        });
+
+        rabbitManager["consumerRegistry"] = consumerRegistryMock as any;
+
+        const data = { some: 'data' };
+
+        const expectedQueue = 'TestApplicationName-WebhookQueue';
+
+        await expect(rabbitManager.publishToQueue(data)).rejects.toThrow(
+            new MessageBrokerError(MessageBrokerError.PUBLISH_TO_QUEUE_FAILED, 'Sending to queue failed')
+        );
+
+        expect(logger.error).toHaveBeenCalledWith('Failed to publish message to queue: Sending to queue failed');
+
+        expect(mockSendToQueue).toHaveBeenCalledWith(expectedQueue, data, expect.any(Object));
+    });
+
+    describe('setupQueuesAndHandlers', ():void => {
+        let rabbitManager: RabbitManager;
+        let mockChannel: jest.Mocked<Channel>;
+
+        beforeEach(():void => {
+            mockChannel = {
+                assertExchange: jest.fn().mockResolvedValue(undefined),
+                assertQueue: jest.fn().mockResolvedValue(undefined),
+                bindQueue: jest.fn().mockResolvedValue(undefined),
+                consume: jest.fn().mockResolvedValue(undefined)
+            } as unknown as jest.Mocked<Channel>;
+
+            rabbitManager = RabbitManager.getInstance();
+        });
+
+        it('should set up exchanges, queues, and handlers correctly', async ():Promise<void> => {
+            await rabbitManager['setupQueuesAndHandlers'](mockChannel);
+
+            expect(mockChannel.assertExchange).toHaveBeenCalledWith('systemChangesExchange', 'topic', { durable: true });
+            expect(mockChannel.assertExchange).toHaveBeenCalledWith('metricsChangesExchangeName', 'topic', { durable: true });
+
+            ConsumerRegistry.getInstance = jest.fn().mockReturnValue({
+                getHandler: jest.fn(),
+                getChannel: jest.fn()
+            });
+
+            const consumerRegistry:ConsumerRegistry = ConsumerRegistry.getInstance(undefined);
+
+            consumerRegistry.getHandler(undefined);
+
+            expect(consumerRegistry.getHandler).toHaveBeenCalled();
+        });
+    });
+
     describe('connect', (): void =>
     {
-        it('should initialize the AMQP connection manager and channel', async (): Promise<void> =>
+        it('should initialize the AMQP connection manager and channel and call setupQueuesAndHandlers', async (): Promise<void> =>
         {
             const mockOn = jest.fn();
             const mockCreateChannel = jest.fn().mockReturnValue({
                 assertExchange: jest.fn(),
                 assertQueue: jest.fn(),
                 bindQueue: jest.fn(),
-                consume: jest.fn()
+                consume: jest.fn(),
             });
 
             const mockAmqpConnectionManager = {
@@ -153,6 +255,15 @@ describe('RabbitManager', (): void =>
 
             AmqpConnectionBuilder.connect = jest.fn().mockReturnValue(mockAmqpConnectionManager);
 
+            const mockChannel = {
+                assertExchange: jest.fn(),
+                assertQueue: jest.fn(),
+                bindQueue: jest.fn(),
+                consume: jest.fn()
+            };
+
+            const setupQueuesAndHandlersSpy = jest.spyOn(rabbitManager as any, 'setupQueuesAndHandlers').mockResolvedValue(undefined);
+
             await rabbitManager.connect();
 
             expect(mockOn).toHaveBeenCalledWith('connect', expect.any(Function));
@@ -160,15 +271,23 @@ describe('RabbitManager', (): void =>
             const connectHandler: any = mockOn.mock.calls.find(call => call[0] === 'connect')?.[1];
             expect(connectHandler).toBeDefined();
 
-            if (connectHandler)
-            {
-                await connectHandler();
-            }
+            await connectHandler();
 
             expect(mockCreateChannel).toHaveBeenCalledTimes(1);
 
-            const mockChannel: any = mockCreateChannel.mock.results[0].value;
-            expect(mockChannel.assertExchange).toHaveBeenCalledTimes(0);
+            const setupFunction:any = mockCreateChannel.mock.calls[0][0].setup;
+            expect(setupFunction).toBeDefined();
+
+                await setupFunction(mockChannel);
+
+            expect(setupQueuesAndHandlersSpy).toHaveBeenCalledWith(mockChannel);
+
+            expect(setupQueuesAndHandlersSpy).toHaveBeenCalledWith(expect.objectContaining({
+                assertExchange: expect.any(Function),
+                assertQueue: expect.any(Function),
+                bindQueue: expect.any(Function),
+                consume: expect.any(Function)
+            }));
         });
     });
 

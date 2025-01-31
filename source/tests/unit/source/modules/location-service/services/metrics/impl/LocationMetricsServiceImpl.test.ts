@@ -2,9 +2,14 @@ import { LocationMetricsServiceImpl } from "@modules/location-service/services/m
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { ILocationMetrics } from "@modules/company-service/services/io/IMetrics";
+import {
+    LocationMetricsService
+} from "@modules/location-service/services/metrics/LocationMetricsService";
+import {
+    LocationMetricsDataValidator
+} from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
+import {ValidationTypes} from "@common/io/ResponseTypes";
 
 jest.mock("@config/db/models/LocationMetrics", () =>
 {
@@ -80,16 +85,126 @@ describe("LocationMetricsServiceImpl", (): void =>
     {
         it("should return  same instance", (): void =>
         {
-            const instance1: LocationService = LocationServiceImpl.getInstance();
-            const instance2: LocationService = LocationServiceImpl.getInstance();
+            const instance1: LocationMetricsService = LocationMetricsServiceImpl.getInstance();
+            const instance2: LocationMetricsService = LocationMetricsServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
         it("should throw an error if instantiated directly", (): void =>
         {
-            expect((): LocationServiceImpl => new LocationServiceImpl((): void =>
+            expect((): LocationMetricsServiceImpl => new LocationMetricsServiceImpl((): void =>
             {
             })).toThrow(InstantiationError);
+        });
+    });
+
+
+    describe("validateOutput method", (): void =>
+    {
+        it("should return validated data when validation passes", (): void =>
+        {
+            const mockLocation = { location_id: "123", total_good: 10 };
+            const validationResult = { error: null, value: mockLocation };
+
+            LocationMetricsDataValidator.outputValidate = jest.fn().mockReturnValue(validationResult);
+
+            const result = service["validateOutput"](mockLocation) as ILocationMetrics;
+
+            expect(result).toEqual(mockLocation);
+
+            expect(LocationMetricsDataValidator.outputValidate).toHaveBeenCalledWith(mockLocation);
+        });
+
+        it("should throw a ValidationError if validation fails", (): void => {
+            const mockLocation = { location_id: "123", total_good: 10 };
+            const validationError = new Error("Invalid data");
+
+            LocationMetricsDataValidator.outputValidate = jest.fn().mockReturnValue({
+                error: validationError,
+                value: null
+            });
+
+            expect(() => service["validateOutput"](mockLocation)).toThrow("Invalid data");
+
+            expect(LocationMetricsDataValidator.outputValidate).toHaveBeenCalledWith(mockLocation);
+        });
+
+        it("should correctly handle an array of locations when validation passes", (): void =>
+        {
+            const mockLocations = [
+                { location_id: "123", total_good: 10 },
+                { location_id: "456", total_good: 5 }
+            ];
+            const validationResult = { error: null, value: mockLocations };
+
+            LocationMetricsDataValidator.outputValidate = jest.fn().mockReturnValue(validationResult);
+
+            const result = service["validateOutput"](mockLocations, ValidationTypes.SINGLE) as ILocationMetrics[];
+
+            expect(result).toEqual(mockLocations);
+
+            expect(LocationMetricsDataValidator.outputValidate).toHaveBeenCalledWith(mockLocations);
+        });
+    });
+
+    describe("fetchWithFilters method", (): void =>
+    {
+
+        it("should return chart data as is when 'days' is not provided", async ():Promise<void> => {
+            const mockParams = { id: "123" };
+            const mockMetricsData: ILocationMetrics = {
+                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                chart_data: [
+                    { timestamp: Date.now() - 24 * 60 * 60 * 1000, good: 10, bad: 5 },
+                    { timestamp: Date.now() - 24 * 60 * 60 * 1000, good: 8, bad: 6 }
+                ]
+            };
+
+            const mockLocationMetricsInstance = {
+                toJSON: jest.fn().mockReturnValue(mockMetricsData)
+            };
+
+            LocationMetrics.findOne = jest.fn().mockResolvedValue(mockLocationMetricsInstance);
+
+             await service.fetchWithFilters(mockParams);
+
+            const fillMissingDaysSpy = jest.spyOn(service as any, "fillMissingDays");
+            expect(fillMissingDaysSpy).not.toHaveBeenCalled();
+        });
+
+        it("should fetch location metrics with filters", async (): Promise<void> =>
+        {
+            const params = { id: "1", days: 30 };
+            const mockLocationMetrics = {
+                toJSON: jest.fn().mockReturnValue({
+                    location_id: 1,
+                    metric_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
+                })
+            };
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
+            LocationMetrics.findOne = jest.fn().mockResolvedValue(mockLocationMetrics);
+
+            await service.fetchWithFilters(params);
+            expect(LocationMetrics.findOne).toHaveBeenCalled();
+        });
+
+        it("should throw ServerError if metrics fetch fails", async (): Promise<void> =>
+        {
+            const params = { id: "1" };
+            LocationMetrics.findOne = jest.fn().mockRejectedValue(new Error("Some error"));
+
+            await expect(service.fetchWithFilters(params)).rejects.toThrow(ServerError);
+        });
+
+        it("should return empty object if no metrics found", async (): Promise<void> =>
+        {
+            const params = { id: "1", days: 30 };
+
+            LocationMetrics.findOne = jest.fn().mockResolvedValue(null);
+
+            const result:ILocationMetrics = await service.fetchWithFilters(params);
+
+            expect(result).toEqual({});
         });
     });
 
@@ -120,6 +235,26 @@ describe("LocationMetricsServiceImpl", (): void =>
 
     describe("update()", (): void =>
     {
+        it("should update a ngo successfully", async (): Promise<void> =>
+        {
+            const body: Partial<ILocationMetrics> = {
+                location_id: "1"
+            };
+
+            const mockLocation = {
+                update: jest.fn().mockResolvedValue(body),
+                toJSON: jest.fn().mockReturnValue(body),
+                reload: jest.fn().mockResolvedValue(true)
+            };
+
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
+            (LocationMetrics.findByPk as jest.Mock).mockResolvedValue(mockLocation);
+
+            await service.update(body);
+
+            expect(LocationMetrics.update).toHaveBeenCalled();
+        });
+
         it("should throw an error if location metrics is not found", async (): Promise<void> =>
         {
             const body = { id: "1" };
@@ -128,20 +263,25 @@ describe("LocationMetricsServiceImpl", (): void =>
             await expect(service.fetchById(body)).rejects.toThrow(ServerError);
         });
 
-        it("should update a location metrics successfully", async (): Promise<void> =>
+        it("should throw an error if ngo update fails", async (): Promise<void> =>
         {
             const body: Partial<ILocationMetrics> = {
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: 1
+                location_id:"123"
             };
+            LocationMetrics.update = jest.fn().mockRejectedValue(new Error("Update failed"));
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
-            jest.spyOn(service, "update").mockResolvedValue(createdLocationMetrics);
-            (LocationMetrics.findByPk as jest.Mock).mockResolvedValue(createdLocationMetrics);
+            await expect(service.update(body)).rejects.toThrow(ServerError);
+            await expect(service.update(body)).rejects.toThrow("Failed to create location metrics with error:  Update failed");
+        });
 
-            await service.update(body);
+        it("should throw an error if ngo with the given id is not found", async (): Promise<void> => {
+            const body: Partial<ILocationMetrics> = {
+                location_id:"123"
+            };
+            LocationMetrics.update = jest.fn().mockResolvedValue([0, []]);
 
-            expect(service.update).toHaveBeenCalled();
+            await expect(service.update(body)).rejects.toThrow(ServerError);
+            await expect(service.update(body)).rejects.toThrow("Location metrics with location ID undefined not found.");
         });
     });
 
@@ -155,6 +295,17 @@ describe("LocationMetricsServiceImpl", (): void =>
             await expect(service.fetchById(body)).rejects.toThrow(ServerError);
         });
 
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            const body = { location_id: "1" };
+            const errorMessage = "Database error";
+
+            LocationMetrics.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(service.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get location metrics by location id with error:  ${errorMessage}`)
+            );
+        });
+
         it("should fetch a locationMetrics by ID successfully", async (): Promise<void> =>
         {
             const body = { location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
@@ -165,43 +316,21 @@ describe("LocationMetricsServiceImpl", (): void =>
                 })
             };
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
-            jest.spyOn(service, "fetchById").mockResolvedValue(createdLocationMetrics);
             LocationMetrics.findOne = jest.fn().mockResolvedValue(mockLocationMetrics);
 
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
+
             const result: ILocationMetrics = await service.fetchById(body);
+
+            expect(mockLocationMetrics.toJSON).toHaveBeenCalled();
+
+            expect(service.validateOutput).toHaveBeenCalledWith(createdLocationMetrics);
 
             expect(result).toHaveProperty("location_id", "394efe7c-5fb3-4b62-a955-7d3f96b983cd");
             expect(result.total_good).toBe(1);
         });
     });
 
-    describe("fetchWithFilters method", (): void =>
-    {
-        it("should fetch location metrics with filters", async (): Promise<void> =>
-        {
-            const params = { id: "1", days: 30 };
-            const mockLocationMetrics = {
-                toJSON: jest.fn().mockReturnValue({
-                    location_id: 1,
-                    metric_data: [{ timestamp: Date.now(), good: 10, bad: 5 }]
-                })
-            };
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdLocationMetrics);
-            LocationMetrics.findOne = jest.fn().mockResolvedValue(mockLocationMetrics);
-
-            await service.fetchWithFilters(params);
-            expect(LocationMetrics.findOne).toHaveBeenCalled();
-        });
-
-        it("should throw ServerError if metrics fetch fails", async (): Promise<void> =>
-        {
-            const params = { id: "1" };
-            LocationMetrics.findOne = jest.fn().mockRejectedValue(new Error("Some error"));
-
-            await expect(service.fetchWithFilters(params)).rejects.toThrow(ServerError);
-        });
-    });
 
     describe("fillMissingDays method", (): void =>
     {
@@ -213,6 +342,32 @@ describe("LocationMetricsServiceImpl", (): void =>
 
             const filledData: any[] = service["fillMissingDays"](chartData, cutoffTime, days);
             expect(filledData).toHaveLength(30);
+        });
+
+        it("should populate dayData with existing data if found", (): void =>
+        {
+            const chartData = [
+                { timestamp: Date.now() - 2 * 24 * 60 * 60 * 1000, good: 10, bad: 5 },
+                { timestamp: Date.now() - 4 * 24 * 60 * 60 * 1000, good: 15, bad: 7 }
+            ];
+            const cutoffTime: number = Date.now() - 7 * 24 * 60 * 60 * 1000;
+            const days = 7;
+
+            const filledData: any[] = service["fillMissingDays"](chartData, cutoffTime, days);
+
+            const dayDataFor2DaysAgo:any = filledData.find(data => data.timestamp === chartData[0].timestamp);
+            expect(dayDataFor2DaysAgo).toEqual({
+                timestamp: chartData[0].timestamp,
+                good: chartData[0].good,
+                bad: chartData[0].bad
+            });
+
+            const dayDataFor4DaysAgo:any = filledData.find(data => data.timestamp === chartData[1].timestamp);
+            expect(dayDataFor4DaysAgo).toEqual({
+                timestamp: chartData[1].timestamp,
+                good: chartData[1].good,
+                bad: chartData[1].bad
+            });
         });
     });
 });

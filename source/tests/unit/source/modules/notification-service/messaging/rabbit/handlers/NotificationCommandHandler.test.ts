@@ -7,6 +7,7 @@ import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { EmailDataValidator } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { Constants } from "@common/io/Constants";
+import {StringFormatter} from "../../../../../../../../utils/formatter/string/StringFormatter";
 
 jest.mock("@utils/cache/RedisCacheUtils");
 jest.mock("@config/messaging/email/EmailManager");
@@ -134,6 +135,18 @@ describe("NotificationCommandHandler", (): void =>
             expect(mockSendEmail).not.toHaveBeenCalled();
             expect(mockPut).not.toHaveBeenCalled();
             expect(channel.ack).toHaveBeenCalledWith(message);
+        });
+
+        it("should acknowledge the message if messageData is null", async (): Promise<void> => {
+            jest.spyOn(StringFormatter, "toJson").mockReturnValue(null);
+
+            await handler.handle(message);
+
+            expect(channel.ack).toHaveBeenCalledWith(message);
+
+            expect(mockValidateSendEmailBody).not.toHaveBeenCalled();
+            expect(mockSendEmail).not.toHaveBeenCalled();
+            expect(mockPut).not.toHaveBeenCalled();
         });
     });
 

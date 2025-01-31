@@ -11,6 +11,7 @@ const user = {
     first_name: 'John',
     last_name: 'Doe',
     email: 'john.doe@example.com',
+    password: 'password',
     google_id: '123'
 };
 

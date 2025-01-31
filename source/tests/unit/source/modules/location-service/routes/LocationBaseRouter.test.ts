@@ -3,25 +3,32 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { LocationRouter } from "@modules/location-service/routes/location/LocationRouter";
 import { LocationMetricsRouter } from "@modules/location-service/routes/metrics/LocationMetricsRouter";
 
-jest.mock("express", (): any =>
-{
-    const originalModule: any = jest.requireActual("express");
-
-    const mockRouter = {
-        use: jest.fn()
+jest.mock('express', () => {
+    const mockRouterInstance = {
+        route: jest.fn(() => ({
+            all: jest.fn(),
+            get: jest.fn(),
+        })),
+        get: jest.fn(),
+        use: jest.fn(),
     };
 
-    const Router = jest.fn(() => mockRouter);
-
     return {
-        ...originalModule,
-        Router,
-        __mockRouterInstance: mockRouter
+        Router: jest.fn(() => mockRouterInstance),
+        __mockRouterInstance: mockRouterInstance,
     };
 });
 
 jest.mock("@modules/location-service/routes/location/LocationRouter", () => ({
     LocationRouter: {
+        getInstance: jest.fn().mockReturnValue({
+            getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
+        })
+    }
+}));
+
+jest.mock("@modules/location-service/routes/template/TemplateRouter", () => ({
+    TemplateRouter: {
         getInstance: jest.fn().mockReturnValue({
             getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })

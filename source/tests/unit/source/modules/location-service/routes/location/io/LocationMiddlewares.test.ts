@@ -1,282 +1,142 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { LocationMiddlewares } from "@modules/location-service/routes/location/io/LocationMiddlewares";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    LocationMiddlewares
-} from "@modules/location-service/routes/location/io/LocationMiddlewares";
-import {
-    LocationMetricsDataValidator
-} from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
+import { LocationPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
-import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
+import {ValidationTargets} from "@common/io/ValidationTargets";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
-    verifyJwtToken: jest.fn(),
-    authorize: jest.fn()
+    authorize: jest.fn(() => jest.fn()),
+    verifyJwtToken: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@common/middleware/CommonMiddleware", () => ({
-    supportedHttpMethods: jest.fn((): void =>
-    {
-    })
+    supportedHttpMethods: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@common/middleware/ValidateMiddleware", () => ({
-    validate: jest.fn((validator: any) => (req: any, res: any, next: any): void =>
-    {
-        validator({ ...req.params, ...req.query });
-        next();
-    })
+    validate: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@modules/location-service/services/location/validator/LocationDataValidator", () => ({
-    LocationMetricsDataValidator: {
-        createRequestBodySchema: jest.fn(),
-        deleteRequestBodySchema: jest.fn(),
-        fetchByIdRequestBodySchema: jest.fn(),
-        updateRequestBodySchema: jest.fn()
+    LocationDataValidator: {
+        validateBulkCreateRequestBody: jest.fn(():boolean => true),
+        validateFetchByIdRequestParams: jest.fn(():boolean => true),
+        validateFetchByIdRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestParams: jest.fn(():boolean => true),
+        validateDeleteRequestBody: jest.fn(():boolean => true),
     }
 }));
 
-jest.mock("@modules/auth-service/authorization/authorize/io/Permissions");
-
-jest.mock("@modules/location-service/routes/location/io/LocationMiddlewares", () => ({
-    LocationMiddlewares: {
-        common:
-            {
-                idRouteMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ],
-                fetchAllMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ],
-                createMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ]
-            },
-        create: {
-            createMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (req: Request): void =>
-                {
-                    validate(LocationMetricsDataValidator.validateCreateRequestBody.bind(null, req.body),ValidationTargets.BODY);
-                }
-            ]
-        },
-        fetch: {
-            fetchByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchCustomerMetricsMiddlewares: [
-                jest.fn(),
-                jest.fn()
-            ]
-        },
-        update: {
-            updateByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        delete: {
-            deleteByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        all: [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize(req.method);
-                next();
-            }
-        ]
-    }
-}));
-
-describe("LocationMiddlewares", (): void =>
-{
-    const mockRequest = (method: string, params: any = {}, query: any = {}) => ({
-        params,
-        method,
-        query
-    } as Request);
-
-    const mockResponse: () => Response<any, Record<string, any>> = (): Response<any, Record<string, any>> => ({
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn().mockReturnThis(),
-        send: jest.fn().mockReturnThis()
-    } as unknown as Response);
-
-    const mockNext = jest.fn() as NextFunction;
-
-    beforeEach((): void =>
-    {
-        jest.clearAllMocks();
+describe("LocationMiddlewares", ():void => {
+    it("should define common middlewares", ():void  => {
+        expect(LocationMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
+        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
+        expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should apply supportedHttpMethods middleware correctly", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should define create middlewares", async ():Promise<void> => {
+        const [authMiddleware, validationMiddleware] = LocationMiddlewares.create.createMiddlewares;
 
-        LocationMiddlewares.common.idRouteMiddlewares[0](req, res, mockNext);
-
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should correctly apply middlewares for fetchAllMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        LocationMiddlewares.common.fetchAllMiddlewares[0](req, res, mockNext);
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should correctly apply createMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        LocationMiddlewares.create.createMiddlewares[0](req, res, (): void =>
-        {
-            LocationMiddlewares.create.createMiddlewares[1](req, res, mockNext);
-        });
-
-        expect(authorize).toHaveBeenCalled();
-        expect(validate).toHaveBeenCalled();
-    });
-
-    it("should correctly apply fetchByIdMiddlewares", (): void =>
-    {
+        const req = { body: {} } as any;
+        const res = {} as any;
         const next = jest.fn();
-        const authorize = jest.fn();
 
-        const req = {
-            method: "GET",
-            params: { id: "123" },
-            query: {},
-            cookies: {},
-            headers: {},
-            body: {}
-        } as unknown as Request;
+        await authMiddleware(req, res, next);
+        await validationMiddleware(req, res, next);
 
-        const res = {} as Response;
-
-        LocationMiddlewares.fetch.fetchByIdMiddlewares = [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize("READ_LOCATION", "READ_LOCATION_STRICT", "READ_LOCATION_SELF");
-                next();
-            }
-        ];
-
-        LocationMiddlewares.fetch.fetchByIdMiddlewares[0](req, res, next);
-
-        expect(authorize).toHaveBeenCalledWith("READ_LOCATION", "READ_LOCATION_STRICT", "READ_LOCATION_SELF");
-        expect(next).toHaveBeenCalled();
-    });
-
-    it("should correctly apply updateByIdMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        LocationMiddlewares.update.updateByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
-        {
-            validate(LocationMetricsDataValidator.validateUpdateRequestBody.bind(null, { ...req.params, ...req.body }), ValidationTargets.BODY)(req, res, next);
-        };
-
-        LocationMiddlewares.update.updateByIdMiddlewares[0](req, res, (): void =>
-        {
-            LocationMiddlewares.update.updateByIdMiddlewares[1](req, res, mockNext);
-        });
-
-        expect(authorize).toHaveBeenCalled();
-        expect(mockNext).toHaveBeenCalled();
+        expect(authorize).toHaveBeenCalledWith(LocationPermissions.CREATE_LOCATION);
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should correctly apply deleteByIdMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should define fetch middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = LocationMiddlewares.fetch.fetchByIdMiddlewares;
 
-        LocationMiddlewares.delete.deleteByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
-        {
-            validate(LocationMetricsDataValidator.validateFetchByIdRequestParams.bind(null, req.params),ValidationTargets.PARAMS)(req, res, next);
-        };
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
 
-        LocationMiddlewares.delete.deleteByIdMiddlewares[0](req, res, mockNext);
+        await authMiddleware(req, res, next);
 
-        expect(authorize).toHaveBeenCalled();
-        expect(mockNext).toHaveBeenCalled();
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            LocationPermissions.READ_LOCATION,
+            LocationPermissions.READ_LOCATION_STRICT,
+            LocationPermissions.READ_LOCATION_SELF
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    it("should correctly apply fetchAllMiddlewares in all section", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
+        const mockValidateUpdateRequestBody = jest.fn();
+        const mockValidateUpdateRequestParams = jest.fn();
 
-        LocationMiddlewares.common.fetchAllMiddlewares[0](req, res, mockNext);
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
+        LocationDataValidator.validateUpdateRequestBody = mockValidateUpdateRequestBody;
+        LocationDataValidator.validateUpdateRequestParams = mockValidateUpdateRequestParams;
+
+        const [, validationBodyMiddleware, validationParamsMiddleware] = LocationMiddlewares.update.updateByIdMiddlewares;
+
+        const req = { body: {}, params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            LocationPermissions.UPDATE_LOCATION,
+            LocationPermissions.UPDATE_LOCATION_SELF,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
+        );
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+    });
+
+
+    it("should define delete middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = LocationMiddlewares.delete.deleteByIdMiddlewares;
+
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            LocationPermissions.DELETE_LOCATION,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+    });
+
+    it("should define all middlewares", ():void => {
+        expect(LocationMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
+        expect(authorize).toHaveBeenCalledWith(
+            LocationPermissions.READ_LOCATION,
+            LocationPermissions.READ_LOCATION_STRICT,
+            LocationPermissions.READ_LOCATION_SELF
+        );
     });
 });

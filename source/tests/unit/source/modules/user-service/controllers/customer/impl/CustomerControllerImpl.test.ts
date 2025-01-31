@@ -19,6 +19,9 @@ import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { NextFunction, Request, Response } from 'express';
 import {ServiceResponse} from "../../../../../../../../utils/response/ServiceResponse";
 import {ImageUtils} from "../../../../../../../../utils/image/ImageUtils";
+import {
+    TemplateServiceImpl
+} from "../../../../../../../../modules/location-service/services/template/impl/TemplateServiceImpl";
 
 const mockCustomer: ICustomer = {
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -272,7 +275,7 @@ jest.mock('@config/db/models/Role', () =>
 
 jest.mock('@utils/response/ServiceResponse', () => {
     return {
-        ServiceResponse: jest.fn().mockImplementation(function (res: any) {
+        ServiceResponse: jest.fn().mockImplementation(function ():void {
             this.setOutcome = jest.fn().mockReturnThis();
             this.setStatus = jest.fn().mockReturnThis();
             this.send = jest.fn().mockReturnThis();
@@ -500,6 +503,8 @@ describe('CustomerControllerImpl', (): void =>
             };
 
             serviceMock.onboard.mockResolvedValue(mockCustomerWithCompanies.customer);
+
+            jest.spyOn(TemplateServiceImpl.getInstance(), 'fetchByLocationId').mockResolvedValue([]);
 
             const mockRoleInstance = {
                 id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
