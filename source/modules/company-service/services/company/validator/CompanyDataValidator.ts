@@ -93,10 +93,6 @@ export class CompanyDataValidator
      * Schema for validating the request body of updating a company.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         image: joi.string().allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         website: joi.string().uri().allow(null).allow(""),
@@ -239,7 +235,7 @@ export class CompanyDataValidator
      */
     public static validateUpdateRequestParams(data: {}): ValidationResult
     {
-        return setupValidator(data, CompanyDataValidator.updateRequestBodySchema);
+        return setupValidator(data, CompanyDataValidator.fetchByIdRequestBodySchema);
     }
 
     /**
