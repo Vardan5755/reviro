@@ -45,7 +45,6 @@ import { ChildProcess, fork, Serializable } from "node:child_process";
 import path from "node:path";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import { v4 as uuidv4 } from "uuid";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
@@ -155,7 +154,6 @@ export class ReviewServiceImpl implements ReviewService
                 to: body.email,
                 subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
                 data: {
-                    messageId: uuidv4(),
                     action: Actions.SEND_CERTIFICATE,
                     first_name: body.first_name,
                     last_name: body.last_name,

@@ -42,8 +42,7 @@ export class SendgridDataValidator
             is: Actions.ONBOARD_CUSTOMER,
             then: joi.string().required(),
             otherwise: joi.string().allow("").allow(null)
-        }),
-        messageId: joi.string().allow("").allow(null)
+        })
     });
 
     /**
