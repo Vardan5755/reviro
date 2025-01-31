@@ -575,7 +575,6 @@ export class ReviewsCommandHandler implements Consumer
                     to: review.email,
                     subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
                     data: {
-                        messageId: uuidv4(),
                         action: Actions.SEND_CERTIFICATE,
                         first_name: review.first_name,
                         last_name: review.last_name,

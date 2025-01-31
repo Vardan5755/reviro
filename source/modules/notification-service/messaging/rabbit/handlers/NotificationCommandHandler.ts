@@ -1,4 +1,3 @@
-import { Constants } from "@common/io/Constants";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import {
     EmailDataValidator
@@ -6,7 +5,6 @@ import {
 import {
     Consumer
 } from "@modules/notification-service/messaging/rabbit/io/Consumer";
-import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -79,21 +77,7 @@ export class NotificationCommandHandler implements Consumer
 
         try
         {
-            const cacheUtils: RedisCacheUtils = RedisCacheUtils.getInstance();
-            const messageId: string = validation.value.data.messageId;
-            const isProcessed: boolean = await cacheUtils.exists(`processed:${messageId}`);
-
-            if (isProcessed)
-            {
-                logger.info(validation.value, `Message ${messageId} already processed. Skipping.`);
-                this.channel.ack(message);
-
-                return;
-            }
-
             await EmailManager.getInstance().emailService.sendEmail(validation.value);
-
-            await cacheUtils.put(`processed:${messageId}`, "1", Constants.DAY_IN_HOURS);
 
             this.channel.ack(message);
         }

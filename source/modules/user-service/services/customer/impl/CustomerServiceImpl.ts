@@ -56,7 +56,6 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import { v4 as uuidv4 } from "uuid";
 
 dotenv.config();
 
@@ -588,7 +587,6 @@ export class CustomerServiceImpl implements CustomerService
             to: customer.email,
             subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
             data: {
-                messageId: uuidv4(),
                 action: Actions.ONBOARD_CUSTOMER,
                 customer_id: customer.customer_id,
                 first_name: customer.first_name,
@@ -851,7 +849,6 @@ export class CustomerServiceImpl implements CustomerService
                 to: customer.email,
                 subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
                 data: {
-                    messageId: uuidv4(),
                     action: Actions.ONBOARD_CUSTOMER,
                     customer_id: customer.customer_id,
                     first_name: customer.first_name,
