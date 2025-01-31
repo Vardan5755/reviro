@@ -6,6 +6,9 @@ import { NgoServiceImpl } from "@modules/ngo-service/services/impl/NgoServiceImp
 import { NgoService } from "@modules/ngo-service/services/NgoService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import {IDeleteBody} from "@common/io/ICustomService";
+import {NgoDataValidator} from "@modules/ngo-service/services/validator/NgoDataValidator";
+import {ValidationTypes} from "@common/io/ResponseTypes";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -41,6 +44,7 @@ jest.mock("@config/db/models/Ngo", () =>
                 ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                reviewer_id:"396efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -115,6 +119,25 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
+    it("should return the validation value when output is valid", (): void => {
+        const mockNgo = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
+
+        const mockValidationResult = {
+            error: null,
+            value: mockNgo
+        };
+
+        const spy = jest.spyOn(NgoDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+
+        const result = ngoService.validateOutput(mockNgo, ValidationTypes.SINGLE);
+
+        expect(result).toEqual(mockNgo);
+
+        expect(spy).toHaveBeenCalledWith(mockNgo);
+
+        spy.mockRestore();
+    });
+
     describe("fetchById()", (): void =>
     {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
@@ -140,6 +163,27 @@ describe("NgoServiceImpl", (): void =>
             await ngoService.fetchById(body);
 
             expect(Ngo.findOne).toHaveBeenCalled();
+        });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            const body = { id: "1" };
+            const errorMessage = "Database error";
+
+            Ngo.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
+            const body = { id: "1" };
+
+            Ngo.findOne = jest.fn().mockResolvedValue(null);
+
+            await expect(ngoService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Ngo with ID 1 does not exist`)
+            );
         });
     });
 
@@ -180,6 +224,27 @@ describe("NgoServiceImpl", (): void =>
 
             expect(Ngo.findAll).toHaveBeenCalledWith({ where: { company_id: body.id } });
         });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            const body = { id: "1" };
+            const errorMessage = "Database error";
+
+            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by company id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
+            const body = { id: "1" };
+
+            Ngo.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Ngo with company id 1 does not exist`)
+            );
+        });
     });
 
     describe("fetchByLocationId()", (): void =>
@@ -218,6 +283,27 @@ describe("NgoServiceImpl", (): void =>
             await ngoService.fetchByLocationId(body);
 
             expect(Ngo.findAll).toHaveBeenCalledWith({ where: { location_id: body.id } });
+        });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            const body = { id: "1" };
+            const errorMessage = "Database error";
+
+            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by location id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
+            const body = { id: "1" };
+
+            Ngo.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Ngo with location id 1 does not exist`)
+            );
         });
     });
 
@@ -260,13 +346,25 @@ describe("NgoServiceImpl", (): void =>
             await expect(ngoService.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it("should throw an error if ngo is not found", async (): Promise<void> =>
-        {
+        it("should throw an error if Ngo.destroy fails", async (): Promise<void> => {
             const body = { id: "1" };
-            Ngo.destroy = jest.fn().mockResolvedValue(0);
+            const errorMessage = "Database error";
+            Ngo.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(ngoService.delete(body)).rejects.toThrow(ServerError);
-            await expect(ngoService.delete(body)).rejects.toThrow("Ngo with ID 1 not found.");
+            await expect(ngoService.delete(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete ngo with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> => {
+            const body = { id: "1" };
+            const deleteCount = 1;
+            Ngo.destroy = jest.fn().mockResolvedValue(deleteCount);
+
+            const result:IDeleteBody = await ngoService.delete(body);
+
+            expect(result).toEqual({ id: "1", deleteCount });
+            expect(Ngo.destroy).toHaveBeenCalledWith({ where: { ngo_id: "1" } });
         });
     });
 
@@ -301,6 +399,16 @@ describe("NgoServiceImpl", (): void =>
 
             await expect(ngoService.update(body)).rejects.toThrow(ServerError);
             await expect(ngoService.update(body)).rejects.toThrow("Failed to create ngo with error:  Update failed");
+        });
+
+        it("should throw an error if ngo with the given id is not found", async (): Promise<void> => {
+            const body: Partial<INgo> = {
+                id: "1"
+            };
+            Ngo.update = jest.fn().mockResolvedValue([0, []]);
+
+            await expect(ngoService.update(body)).rejects.toThrow(ServerError);
+            await expect(ngoService.update(body)).rejects.toThrow("Ngo with ID 1 not found.");
         });
     });
 
@@ -379,5 +487,23 @@ describe("NgoServiceImpl", (): void =>
                 expect.objectContaining({ where: { first_name: "Nonexistent" } })
             );
         });
+
+        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
+            const params = { page: 1, size: 10 };
+            const options = { where: { first_name: "Nonexistent" } };
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: { page: 1, size: 10 },
+                filters: { where: { name: "Nonexistent" } }
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));
+
+            await expect(ngoService.fetchAll(params, options))
+                .rejects
+                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all ngos with error:  Database connection failed"));
+        });
+
     });
+
 });

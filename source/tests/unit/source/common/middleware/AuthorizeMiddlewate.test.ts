@@ -8,8 +8,9 @@ import {
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { NextFunction, Response } from "express";
-import {HttpError} from "../../../../../errors/HttpError";
-import {JWT} from "../../../../../modules/auth-service/authorization/verify/jwt/JWT";
+import {HttpError} from "@errors/HttpError";
+import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {AuthorizationError} from "@errors/AuthorizationError";
 
 jest.mock("@modules/auth-service/authorization/authorize/Authorize");
 jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
@@ -62,22 +63,10 @@ describe("authorize middleware", (): void =>
     });
 
     describe("authorize", (): void => {
-        it("should throw AuthorizationError when both needAll and needAny are empty", async (): Promise<void> => {
-            const middleware = authorize();
 
-            const next = jest.fn();
-
-            const req = {
-                service_data: {}
-            } as unknown as IVerifiedRequest;
-
-            const res = {} as Response;
-
-            middleware(req, res, next);
-
-            expect(next).toHaveBeenCalled();
+        it("should throw AuthorizationError when both needAll and needAny are empty", (): void => {
+            expect(():void => {authorize([])}).toThrow(AuthorizationError);
         });
-
 
         it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> => {
             const mockAuthorize = jest.fn().mockReturnValue({

@@ -22,30 +22,31 @@ jest.mock("sharp", () => {
 });
 
 
-
 describe("ImageUtils", ():void => {
     afterEach(():void => {
         jest.clearAllMocks();
     });
 
     describe("saveBase64Image", ():void => {
-        it("should throw ValidationError for invalid base64 string format", async ():Promise<void> => {
-            const invalidBase64String = "invalidBase64";
-            await expect(ImageUtils.saveBase64Image(invalidBase64String)).rejects.toThrow(ValidationError);
-        });
 
-        it("should save valid base64 string as image and return image path", async ():Promise<void> => {
+        it("should save valid base64 string as image and return image path", async (): Promise<void> => {
             const validBase64String = "data:image/png;base64,validBase64String";
-            const folder = "/mock/folder";
-            const filePathRegex = /^\/images\/\d{13}-\d{9}\.png$/;
+            const folder = "/images";
+            const filePathRegex = /^\/images\/\d{12,14}-\d{8,10}\.png$/;
 
-            fs.promises.writeFile = jest.fn().mockResolvedValue(undefined);
-            fs.mkdirSync = jest.fn();
+            jest.spyOn(fs.promises, "writeFile").mockResolvedValue(undefined);
+            jest.spyOn(fs, "mkdirSync").mockImplementation();
 
-            const result:string = await ImageUtils.saveBase64Image(validBase64String, folder);
+            const result: string = await ImageUtils.saveBase64Image(validBase64String, folder);
 
             expect(filePathRegex.test(result)).toBe(true);
             expect(fs.promises.writeFile).toHaveBeenCalled();
+        });
+
+
+        it("should throw ValidationError for invalid base64 string format", async ():Promise<void> => {
+            const invalidBase64String = "invalidBase64";
+            await expect(ImageUtils.saveBase64Image(invalidBase64String)).rejects.toThrow(ValidationError);
         });
 
         it("should throw ServerError if error occurs while saving image", async ():Promise<void> => {

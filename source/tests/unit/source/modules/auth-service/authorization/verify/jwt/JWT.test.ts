@@ -13,9 +13,9 @@ import {
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import {LoginTypes} from "../../../../../../../../common/io/LoginTypes";
-import {IServiceConfig} from "../../../../../../../../modules/auth-service/authorization/verify/jwt/io/IConfig";
-import {TokenError} from "../../../../../../../../errors/TokenError";
+import {LoginTypes} from "@common/io/LoginTypes";
+import {IServiceConfig} from "@modules/auth-service/authorization/verify/jwt/io/IConfig";
+import {TokenError} from "@errors/TokenError";
 
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
     UserServiceImpl: {
@@ -74,6 +74,7 @@ describe("JWT Class", (): void =>
         jest.clearAllMocks();
     });
 
+
     describe("verifyJwt", (): void =>
     {
         it("should throw an error when fetchById fails", async (): Promise<void> =>
@@ -98,6 +99,34 @@ describe("JWT Class", (): void =>
             expect(mockLogger.error).toHaveBeenCalledWith("Database error");
 
             expect(mockFetchById).toHaveBeenCalled();
+        });
+
+        it("should correctly handle proxy pattern for lazyServices", (): void => {
+            const proxyService:IServiceConfig = JWT.lazyServices[LoginTypes.REVIEWER_LOGIN];
+            expect(proxyService.instance).toBeDefined();
+        });
+
+        it("should correctly handle proxy pattern for lazyServices", (): void => {
+            const proxyService:IServiceConfig = JWT.lazyServices[LoginTypes.CUSTOMER_LOGIN];
+            expect(proxyService.instance).toBeDefined();
+        });
+
+        it("should throw an error when a service for a login type is not found", (): void => {
+            const invalidLoginType = "INVALID_LOGIN_TYPE" as LoginTypes;
+
+            Object.defineProperty(JWT, 'services', {
+                value: {
+                    [LoginTypes.USER_LOGIN]: jest.fn(),
+                    [LoginTypes.CUSTOMER_LOGIN]: jest.fn(),
+                },
+                writable: true,
+            });
+
+            const invalidServiceAccess = ():void => {
+                JWT.lazyServices[invalidLoginType];
+            };
+
+            expect(invalidServiceAccess).toThrow(new Error(`Service not found for login type: ${invalidLoginType}`));
         });
 
         it("should log error and throw TokenError for JWT verification failure", async (): Promise<void> =>
@@ -206,17 +235,6 @@ describe("JWT Class", (): void =>
             expect(mockLogger.error).toHaveBeenCalledWith("Invalid payload");
         });
 
-        it("should correctly handle proxy pattern for lazyServices", (): void => {
-            const proxyService:IServiceConfig = JWT.lazyServices[LoginTypes.REVIEWER_LOGIN];
-            expect(proxyService.instance).toBeDefined();
-        });
-
-        it("should correctly handle proxy pattern for lazyServices", (): void => {
-            const proxyService:IServiceConfig = JWT.lazyServices[LoginTypes.CUSTOMER_LOGIN];
-            expect(proxyService.instance).toBeDefined();
-        });
-
-
         it("should log error and throw TokenError when JWT decoding fails", (): void => {
             const token = "invalid.token";
             const errorMessage = "Invalid token format";
@@ -319,4 +337,5 @@ describe("JWT Class", (): void =>
             expect(result.payload).toHaveProperty("sub", "123");
         });
     });
+
 });

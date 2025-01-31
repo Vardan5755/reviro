@@ -71,11 +71,30 @@ describe('CompanyMetricsDataValidator', (): void =>
         expect(validationResult.error.details[0].message).toContain('"company_id" is required');
     });
 
+
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
 
         const validationResult: ValidationResult = CompanyMetricsDataValidator.validateFetchByIdRequestBody(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
+    it('should validate validateCustomerMetricsRequestParams with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateCustomerMetricsRequestParams(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
+    it('should validate validateCustomerMetricsRequestQuery with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateCustomerMetricsRequestQuery(validData);
 
         expect(validationResult).toBeDefined();
     });
@@ -116,6 +135,25 @@ describe('CompanyMetricsDataValidator', (): void =>
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
         });
+    });
+
+    it('validates the output schema', (): void =>
+    {
+        const result: ValidationResult = CompanyMetricsDataValidator.outputValidate({
+            company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            created_at: 1733555396353,
+            updated_at: 1733555396353
+        });
+        expect(result.error).toBeUndefined();
+    });
+
+    it('should validate validateFetchCompanyMetricsWithFilterParams with valid data', (): void =>
+    {
+        const validData = { days: 1 };
+
+        const validationResult: ValidationResult = CompanyMetricsDataValidator["validateFetchCompanyMetricsWithFilterQuery"](validData);
+
+        expect(validationResult).toBeDefined();
     });
 
     describe('outputValidation', (): void =>

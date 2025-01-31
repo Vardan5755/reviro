@@ -83,6 +83,33 @@ describe('LocationMetricsDataValidator', (): void =>
         expect(validationResult).toBeDefined();
     });
 
+    it('should validate outputValidate with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = LocationMetricsDataValidator.outputValidate(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
+    it('should validate validateFetchLocationMetricsForCompany with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsForCompany(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
+    it('should validate validateFetchLocationMetricsWithFilterQuery with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterQuery(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
     describe('outputArrayValidation', (): void =>
     {
         const outputData = {

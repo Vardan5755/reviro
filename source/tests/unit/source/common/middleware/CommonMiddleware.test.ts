@@ -2,7 +2,7 @@ import { error404Handler, errorPageHandler, supportedHttpMethods } from "@common
 import { HttpError } from "@errors/HttpError";
 import { CustomError } from "@errors/CustomError";
 import { NextFunction, Request, Response } from "express";
-import Config from "../../../../../config/system-config/Config";
+import Config from "@config/system-config/Config";
 import { IAppConfig } from "@config/system-config/io/IAppConfig";
 
 class TestCustomError extends CustomError
@@ -16,7 +16,7 @@ class TestCustomError extends CustomError
     }
 }
 
-jest.mock("../../../../../config/system-config/Config");
+jest.mock("@config/system-config/Config");
 
 describe("Middleware Tests", (): void =>
 {
@@ -82,6 +82,33 @@ describe("Middleware Tests", (): void =>
                     }
                 ]
             });
+        });
+
+        it("should include forwarded information if present", (): void => {
+            const res = {
+                status: jest.fn().mockReturnThis(),
+                json: jest.fn()
+            } as unknown as Response;
+
+            const error = new TestCustomError("CUSTOM_ERROR", "Custom error message");
+            error["forwarded"] = ["CustomForwarded"];
+
+            errorPageHandler(error, req as Request, res, next);
+
+            expect(res.status).toHaveBeenCalledWith(500);
+
+            expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+                errors: expect.arrayContaining([
+                    expect.objectContaining({
+                        code: "CUSTOM_ERROR",
+                        message: "Custom error message",
+                        forwarded: expect.arrayContaining([
+                            "TestAppName",
+                            "CustomForwarded"
+                        ])
+                    })
+                ])
+            }));
         });
 
         it("should handle custom error and respond with proper error format", (): void =>

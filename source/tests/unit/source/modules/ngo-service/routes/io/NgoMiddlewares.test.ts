@@ -1,255 +1,168 @@
 import { NgoMiddlewares } from "@modules/ngo-service/routes/io/NgoMiddlewares";
 import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { validate } from "@common/middleware/ValidateMiddleware";
+import { NgoPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
+import { ValidationTargets } from "@common/io/ValidationTargets";
+import {
+    NgoDataValidator
+} from "@modules/ngo-service/services/validator/NgoDataValidator";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
-    authorize: jest.fn(),
-    verifyJwtToken: jest.fn()
+    authorize: jest.fn(() => jest.fn()),
+    verifyJwtToken: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@common/middleware/CommonMiddleware", () => ({
-    supportedHttpMethods: jest.fn((): void =>
-    {
-    })
+    supportedHttpMethods: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@common/middleware/ValidateMiddleware", () => ({
-    validate: jest.fn((validator: any) => (req: any, res: any, next: any): void =>
-    {
-        validator({ ...req.params, ...req.query });
-        next();
-    })
+    validate: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@modules/ngo-service/services/validator/NgoDataValidator", () => ({
     NgoDataValidator: {
-        createRequestBodySchema: jest.fn(),
-        deleteRequestBodySchema: jest.fn(),
-        fetchByIdRequestBodySchema: jest.fn(),
-        updateRequestBodySchema: jest.fn()
+        validateCreateRequestBody: jest.fn(():boolean => true),
+        validateFetchByIdRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestParams: jest.fn(():boolean => true),
+        validateDeleteRequestBody: jest.fn(():boolean => true),
     }
 }));
 
-jest.mock("@modules/auth-service/authorization/authorize/io/Permissions");
-
-jest.mock("@modules/ngo-service/routes/io/NgoMiddlewares", () => ({
-    NgoMiddlewares: {
-        common:
-            {
-                idRouteMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ],
-                fetchAllMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ],
-                createMiddlewares: [
-                    (req: Request, res: Response, next: NextFunction): void =>
-                    {
-                        supportedHttpMethods(req.method);
-                        next();
-                    },
-                    (): void =>
-                    {
-                        verifyJwtToken(true);
-                    }
-                ]
-            },
-        create: {
-            createMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                }
-            ]
-        },
-        fetch: {
-            fetchByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchCustomerMetricsMiddlewares: [
-                jest.fn(),
-                jest.fn()
-            ]
-        },
-        update: {
-            updateByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        delete: {
-            deleteByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        all: [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize(req.method);
-                next();
-            }
-        ]
-    }
-}));
-
-describe("NgoMiddlewares", (): void =>
-{
-    const mockRequest = (method: string, params: any = {}, query: any = {}) => ({
-        params,
-        method,
-        query
-    } as Request);
-
-    const mockResponse: () => Response<any, Record<string, any>> = (): Response<any, Record<string, any>> => ({
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn().mockReturnThis(),
-        send: jest.fn().mockReturnThis()
-    } as unknown as Response);
-
-    const mockNext = jest.fn() as NextFunction;
-
-    beforeEach((): void =>
-    {
-        jest.clearAllMocks();
+describe("UserMiddlewares", ():void => {
+    it("should define common middlewares", ():void  => {
+        expect(NgoMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
+        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
+        expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should apply supportedHttpMethods middleware correctly", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should define create middlewares", async ():Promise<void> => {
+        const [authMiddleware,validationMiddleware] = NgoMiddlewares.create.createMiddlewares;
 
-        NgoMiddlewares.common.idRouteMiddlewares[0](req, res, mockNext);
-
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should correctly apply middlewares for fetchAllMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        NgoMiddlewares.common.fetchAllMiddlewares[0](req, res, mockNext);
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should correctly apply createMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        NgoMiddlewares.create.createMiddlewares[0](req, res, (): void =>
-        {
-            NgoMiddlewares.create.createMiddlewares[1](req, res, mockNext);
-        });
-
-        expect(authorize).toHaveBeenCalled();
-    });
-
-    it("should correctly apply fetchByIdMiddlewares", (): void =>
-    {
+        const req = { body: {} } as any;
+        const res = {} as any;
         const next = jest.fn();
-        const authorize = jest.fn();
 
-        const req = {
-            method: "GET",
-            params: { id: "123" },
-            query: {},
-            cookies: {},
-            headers: {},
-            body: {}
-        } as unknown as Request;
+        await authMiddleware(req, res, next);
 
-        const res = {} as Response;
+        await validationMiddleware(req, res, next);
 
-        NgoMiddlewares.fetch.fetchByIdMiddlewares = [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize("READ_NGO", "READ_NGO_STRICT", "READ_NGO_SELF");
-                next();
-            }
-        ];
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.CREATE_NGO
+        );
 
-        NgoMiddlewares.fetch.fetchByIdMiddlewares[0](req, res, next);
-
-        expect(authorize).toHaveBeenCalledWith("READ_NGO", "READ_NGO_STRICT", "READ_NGO_SELF");
-        expect(next).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalled();
     });
 
-    it("should correctly apply updateByIdMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.PUT);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should define fetch middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = NgoMiddlewares.fetch.fetchByIdMiddlewares;
 
-        NgoMiddlewares.update.updateByIdMiddlewares[0](req, res, mockNext);
-        expect(authorize).toHaveBeenCalledWith(HttpMethods.PUT);
-        expect(mockNext).toHaveBeenCalled();
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.READ_NGO,
+            NgoPermissions.READ_NGO_STRICT,
+            NgoPermissions.READ_NGO_SELF
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    it("should correctly apply deleteByIdMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should define fetch middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = NgoMiddlewares.fetch.parentIdRouteMiddlewares;
 
-        NgoMiddlewares.delete.deleteByIdMiddlewares[0](req, res, mockNext);
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
 
-        expect(authorize).toHaveBeenCalled();
-        expect(mockNext).toHaveBeenCalled();
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.READ_NGO,
+            NgoPermissions.READ_NGO_STRICT,
+            NgoPermissions.READ_NGO_SELF
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    it("should correctly apply fetchAllMiddlewares in all section", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
+        const mockValidateUpdateRequestBody = jest.fn();
+        const mockValidateUpdateRequestParams = jest.fn();
 
-        NgoMiddlewares.common.fetchAllMiddlewares[0](req, res, mockNext);
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
+        NgoDataValidator.validateUpdateRequestBody = mockValidateUpdateRequestBody;
+        NgoDataValidator.validateUpdateRequestParams = mockValidateUpdateRequestParams;
+
+        const [, validationBodyMiddleware, validationParamsMiddleware] = NgoMiddlewares.update.updateByIdMiddlewares;
+
+        const req = { body: {}, params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.UPDATE_NGO,
+            NgoPermissions.UPDATE_NGO_SELF,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
+        );
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+    });
+
+
+    it("should define delete middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = NgoMiddlewares.delete.deleteByIdMiddlewares;
+
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.DELETE_NGO,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+    });
+
+    it("should define all middlewares", ():void => {
+        expect(NgoMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
+        expect(authorize).toHaveBeenCalledWith(
+            NgoPermissions.READ_NGO,
+            NgoPermissions.READ_NGO_STRICT,
+            NgoPermissions.READ_NGO_SELF
+        );
     });
 });

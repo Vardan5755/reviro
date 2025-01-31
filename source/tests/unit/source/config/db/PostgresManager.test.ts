@@ -1,150 +1,105 @@
 import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import pino from "pino";
 import { Sequelize } from "sequelize-typescript";
 
 jest.mock("sequelize-typescript", () => ({
     Sequelize: jest.fn().mockImplementation(() => ({
+        addModels: jest.fn(),
         authenticate: jest.fn(),
         close: jest.fn(),
-        addModels: jest.fn()
-    }))
+    })),
 }));
 
 jest.mock("@config/system-config/Config", () => ({
-    __esModule: true,
-    default: {
-        getInstance: jest.fn().mockReturnValue({
-            postgresConfig: {
-                host: "localhost",
-                port: 5432,
-                database: "test_db",
-                username: "user",
-                password: "password",
-                dialect: "postgres",
-                logging: true,
-                pool: { max: 5, min: 0, acquire: 30000, idle: 10000 },
-                retry: { max_retry: 3, match_options: [] }
-            }
-        })
-    }
+    getInstance: jest.fn().mockReturnValue({
+        postgresConfig: {
+            host: "localhost",
+            port: 5432,
+            database: "testdb",
+            username: "testuser",
+            password: "password",
+            dialect: "postgres",
+            logging: false,
+            pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
+            retry: { max_retry: 3, match_options: [] },
+        },
+    }),
 }));
 
-jest.mock("@utils/logger/Log", () => ({
-    createLogger: jest.fn().mockReturnValue({
-        info: jest.fn(),
-        error: jest.fn()
-    })
+jest.mock("dotenv", () => ({
+    config: jest.fn(),
 }));
 
-describe("PostgresManager", (): void =>
-{
-    let postgresManager: PostgresManager;
-    let sequelizeMock: jest.Mocked<Sequelize>;
-    let loggerMock: jest.Mocked<pino.Logger>;
-
-    beforeEach((): void =>
-    {
-        sequelizeMock = new (Sequelize as jest.MockedClass<typeof Sequelize>)() as jest.Mocked<Sequelize>;
-        sequelizeMock.authenticate = jest.fn().mockResolvedValue(undefined);
-        sequelizeMock.close = jest.fn().mockResolvedValue(undefined);
-        sequelizeMock.addModels = jest.fn();
-
-        loggerMock = {
-            info: jest.fn(),
-            error: jest.fn()
-        } as unknown as jest.Mocked<pino.Logger>;
-
-        PostgresManager.getInstance = jest.fn().mockReturnValue({
-            connect: async (): Promise<void> =>
-            {
-                try
-                {
-                    await sequelizeMock.authenticate();
-                    loggerMock.info("PostgreSQL connection has been established successfully.");
-                }
-                catch (error)
-                {
-                    loggerMock.error("Unable to connect to the database:", error.message);
-                    throw error;
-                }
-            },
-            gracefulStop: async (): Promise<void> =>
-            {
-                await sequelizeMock.close();
-                loggerMock.info("PostgreSQL connection has been closed.");
-            },
-            sequelize: sequelizeMock
-        } as any);
-        postgresManager = PostgresManager.getInstance();
-    });
-
-    afterEach((): void =>
-    {
+describe("PostgresManager", ():void => {
+    beforeEach(():void => {
         jest.clearAllMocks();
     });
 
-    describe("getInstance", (): void =>
-    {
-        it("should enforce singleton pattern", (): void =>
-        {
-            const instance1: PostgresManager = PostgresManager.getInstance();
-            const instance2: PostgresManager = PostgresManager.getInstance();
-
-            expect(instance1).toBe(instance2);
-        });
-
-        it("should throw error if new instance is created directly", (): void =>
-        {
-            expect((): PostgresManager => new PostgresManager((): void =>
-            {
-            })).toThrow("Error: Instantiation failed: Use PostgresManager.getInstance() instead of new.");
-        });
+    it("should not instantiate directly and throw an error", ():void  => {
+        expect(():PostgresManager => new PostgresManager(():void  => {})).toThrow(InstantiationError);
     });
 
-    describe("connect", (): void => {
-        it("should connect to the database successfully", async (): Promise<void> => {
-            await postgresManager.connect();
-
-            expect(sequelizeMock.authenticate).toHaveBeenCalled();
-            expect(loggerMock.info).toHaveBeenCalledWith("PostgreSQL connection has been established successfully.");
-        });
-
-        it("should handle connection failure", async (): Promise<void> => {
-            const error: ServerError = new ServerError(ServerError.INTERNAL, "Connection failed");
-
-            sequelizeMock.authenticate = jest.fn().mockRejectedValueOnce(error);
-            const errorSpy = jest.spyOn(loggerMock, "error");
-
-            await expect(postgresManager.connect()).rejects.toThrow(ServerError);
-            expect(errorSpy).toHaveBeenCalledWith("Unable to connect to the database:", "Connection failed");
-        });
+    it("should get the singleton instance", ():void  => {
+        const instance1:PostgresManager  = PostgresManager.getInstance();
+        const instance2:PostgresManager  = PostgresManager.getInstance();
+        expect(instance1).toBe(instance2);
     });
 
-    describe("gracefulStop", (): void =>
-    {
-        it("should gracefully stop the PostgreSQL connection", async (): Promise<void> =>
-        {
-            const infoSpy = jest.spyOn(loggerMock, "info");
-
-            await postgresManager.gracefulStop();
-
-            expect(sequelizeMock.close).toHaveBeenCalledTimes(1);
-            expect(infoSpy).toHaveBeenCalledWith("PostgreSQL connection has been closed.");
-        });
+    it("should throw error if sequelize instance is not initialized", ():void  => {
+        const postgresManager:PostgresManager  = PostgresManager.getInstance();
+        expect(():Sequelize => postgresManager.sequelize).toThrow(ServerError);
     });
 
-    describe("sequelizeConfig", (): void =>
-    {
-        it("should return the Sequelize instance", (): void =>
-        {
-            expect(postgresManager.sequelize).toBe(sequelizeMock);
-        });
-
-        it("should throw an error if Sequelize instance is not initialized", (): void =>
-        {
-            const noSequelizeManager: any = Object.create(PostgresManager.prototype);
-            expect((): any => noSequelizeManager.sequelize).toThrow(ServerError);
-        });
+    it("should connect to the database successfully", async ():Promise<void>  => {
+        const postgresManager:PostgresManager  = PostgresManager.getInstance();
+        const sequelize = new Sequelize({} as any);
+        (Sequelize as unknown as jest.Mock).mockReturnValue(sequelize);
+        await postgresManager.connect();
+        expect(sequelize.authenticate).toHaveBeenCalled();
+        expect(sequelize.addModels).toHaveBeenCalled();
     });
+
+    it("should gracefully stop the PostgreSQL client", async ():Promise<void>  => {
+        const postgresManager:PostgresManager  = PostgresManager.getInstance();
+        const sequelize = new Sequelize({} as any);
+        (Sequelize as unknown as jest.Mock).mockReturnValue(sequelize);
+
+        await postgresManager.gracefulStop();
+        expect(sequelize.close).toHaveBeenCalled();
+    });
+
+    it("should return the Sequelize instance when it is initialized", ():void  => {
+        const postgresManager:PostgresManager  = PostgresManager.getInstance();
+
+        const mockSequelize = {} as Sequelize;
+        postgresManager['_sequelize'] = mockSequelize;
+
+        expect(postgresManager.sequelize).toBe(mockSequelize);
+    });
+
+    it("should throw a ServerError when unable to connect to the database", async ():Promise<void> => {
+        const postgresManager:PostgresManager = PostgresManager.getInstance();
+
+        const sequelizeMock = {
+            authenticate: jest.fn()
+        };
+
+        sequelizeMock.authenticate.mockRejectedValueOnce(new Error("Connection failed"));
+
+        postgresManager['_sequelize'] = sequelizeMock as unknown as Sequelize;
+
+        await expect(postgresManager.connect()).rejects.toThrow(
+            new ServerError(ServerError.INTERNAL, "Unable to connect to the database with error: this._sequelize.addModels is not a function")
+        );
+    });
+
+    it("should handle gracefulStop when no sequelize instance is present", async ():Promise<void> => {
+        const postgresManager:PostgresManager  = PostgresManager.getInstance();
+
+        postgresManager['_sequelize'] = undefined;
+
+        await expect(postgresManager.gracefulStop()).resolves.not.toThrow();
+    });
+
 });

@@ -11,6 +11,14 @@ import { ICompany } from '@modules/company-service/services/io/ICompany';
 import { ImageUtils } from '@utils/image/ImageUtils';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import {
+    CompanyDataValidator
+} from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import {ValidationError} from "@errors/ValidationError";
+import {ValidationTypes} from "@common/io/ResponseTypes";
+import {ValidationResult} from "joi";
+import {IBilling} from "@modules/payment-service/services/io/IBilling";
+import Billing from "@config/db/models/Billing";
 
 jest.mock('@utils/pagination/app/PaginationUtils');
 
@@ -39,7 +47,21 @@ jest.mock('@config/db/models/Company', () =>
                 ...company
             })
         }),
+        build:jest.fn().mockResolvedValue({
+            ...company,
+            dataValues: {
+                ...company
+            },
+            toJSON: jest.fn().mockReturnValue({
+                ...company
+            })
+        }),
         findByPk: jest.fn().mockReturnValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...company
+            })
+        }),
+        findOne: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
                 ...company
             })
@@ -71,12 +93,11 @@ jest.mock('@utils/image/ImageUtils', () => ({
     }
 }));
 
-jest.mock('@utils/logger/Log');
-
-jest.mock('@modules/company-service/services/company/validator/CompanyDataValidator', () => ({
-    outputValidate: jest.fn(),
-    outputArrayValidate: jest.fn(),
-    outputAttributesValidate: jest.fn()
+jest.mock("@utils/logger/Log", () => ({
+    createLogger: jest.fn().mockReturnValue({
+        warn: jest.fn(),
+        error: jest.fn(),
+    })
 }));
 
 const createdCompany: ICompany = {
@@ -100,6 +121,28 @@ describe('CompanyServiceImpl', (): void =>
     beforeEach((): void =>
     {
         companyService = CompanyServiceImpl.getInstance() as CompanyServiceImpl;
+    });
+
+    it("should throw ValidationError if validation fails", (): void => {
+        const invalidCompanyData = {};
+
+        jest.spyOn(CompanyDataValidator, "outputValidate").mockReturnValue({
+            error: {
+                message: "Invalid bulk data",
+                name: "ValidationError",
+                isJoi: false,
+                details: [],
+                annotate: ():string => "Detailed error message",
+                _original: undefined,
+            },
+            value: null,
+        });
+
+        expect(():void => {
+            companyService.validateOutput(invalidCompanyData, ValidationTypes.SINGLE);
+        }).toThrow(ValidationError);
+
+        expect(CompanyDataValidator.outputValidate).toHaveBeenCalledWith(invalidCompanyData);
     });
 
     describe('getInstance', (): void =>
@@ -167,14 +210,39 @@ describe('CompanyServiceImpl', (): void =>
             await expect(companyService.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it('should throw an error if image deletion fails', async (): Promise<void> =>
-        {
+        it('should handle error during company destruction and throw a ServerError with the correct message', async (): Promise<void> => {
             const body = { id: '1' };
             const mockCompany = { image: 'image.jpg', destroy: jest.fn() };
-            Company.findByPk = jest.fn().mockResolvedValue(mockCompany);
-            ImageUtils.deleteImage = jest.fn().mockRejectedValue(new Error('Delete image failed'));
 
-            await expect(companyService.delete(body)).rejects.toThrow(TypeError);
+            Company.findByPk = jest.fn().mockResolvedValue(mockCompany);
+            ImageUtils.deleteImage = jest.fn().mockResolvedValue(true);
+
+            const mockError = new Error('Failed to destroy company');
+            mockCompany.destroy = jest.fn().mockRejectedValue(mockError);
+
+            const expectedErrorMessage = `Failed to delete company images with error:  ${mockError.message}`;
+
+            await expect(companyService.delete(body)).rejects.toThrow(ServerError);
+            await expect(companyService.delete(body)).rejects.toThrow(
+                expect.objectContaining({
+                    message: expectedErrorMessage,
+                    code: ServerError.INTERNAL,
+                })
+            );
+
+            expect(ImageUtils.deleteImage).toHaveBeenCalledWith('image.jpg');
+            expect(mockCompany.destroy).toHaveBeenCalledWith({ force: true });
+        });
+
+        it('should throw an error if finding the company fails', async (): Promise<void> =>
+        {
+            const body = { id: '1' };
+            const errorMessage = 'Database connection error';
+            Company.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(companyService.delete(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete company with error:  ${errorMessage}`)
+            );
         });
     });
 
@@ -231,6 +299,181 @@ describe('CompanyServiceImpl', (): void =>
         });
     });
 
+    describe("addPaymentMethod", ():void => {
+        it("should throw ValidationError if validation fails", async (): Promise<void> => {
+            const invalidCompanyData = {};
+
+            const validationError: ValidationResult = {
+                error: {
+                    isJoi: true,
+                    details: [],
+                    annotate: ():string => '',
+                    _original: invalidCompanyData,
+                    message: "Invalid company data",
+                } as any,
+                value: null,
+            };
+
+            jest.spyOn(CompanyDataValidator, "validateAddPaymentMethod").mockReturnValue(validationError);
+
+            await expect(companyService.addPaymentMethod(invalidCompanyData))
+                .rejects
+                .toThrow(new ValidationError(ValidationError.INPUT, "Invalid company data"));
+        });
+
+        it("should return updated company if company is found and updated", async (): Promise<void> => {
+            const validCompanyData = {
+                stripe_id: "stripe-id-123",
+                payment_method: "New Payment Method",
+                stripe_account: "reviro",
+                name: "Updated Company",
+                company_id: "1234",
+                created_at: Date.now(),
+                updated_at: Date.now(),
+            };
+
+            const validation = {
+                error: null,
+                value: validCompanyData,
+            };
+
+            jest.spyOn(CompanyDataValidator, "validateAddPaymentMethod").mockReturnValue(validation);
+
+            const mockCompany = {
+                id: "1",
+                stripe_id: "stripe-id-123",
+                payment_method: "Old Payment Method",
+                update: jest.fn().mockResolvedValue(true),
+                toJSON: jest.fn().mockReturnValue(validCompanyData),
+            };
+
+            jest.spyOn(Company, "findOne").mockResolvedValue(mockCompany as any);
+
+            jest.spyOn(companyService, "validateOutput").mockReturnValue(validCompanyData);
+
+            const result:ICompany = await companyService.addPaymentMethod(validCompanyData);
+
+            expect(result).toEqual(validCompanyData);
+
+            expect(mockCompany.update).toHaveBeenCalled();
+        });
+
+
+        it("should throw ServerError if database query fails", async (): Promise<void> => {
+            const validCompanyData = { stripe_id: "stripe-id-123" };
+
+            const validation = {
+                error: null,
+                value: validCompanyData,
+            };
+
+            jest.spyOn(CompanyDataValidator, "validateAddPaymentMethod").mockReturnValue(validation);
+            jest.spyOn(Company, "findOne").mockRejectedValue(new Error("Database error"));
+
+            await expect(companyService.addPaymentMethod(validCompanyData)).rejects.toThrow(ServerError);
+        });
+
+        it("should throw ServerError if company with given stripe_id is not found", async (): Promise<void> => {
+            const validCompanyData = { stripe_id: "stripe-id-123" };
+
+            const validation = {
+                error: null,
+                value: validCompanyData,
+            };
+
+            jest.spyOn(CompanyDataValidator, "validateAddPaymentMethod").mockReturnValue(validation);
+            jest.spyOn(Company, "findOne").mockResolvedValue(null);
+
+            await expect(companyService.addPaymentMethod(validCompanyData)).rejects.toThrow(ServerError);
+        });
+    });
+
+    describe("updateAssociatedEntities", ():void => {
+
+        let mockUpdatedCompany: any;
+        let mockBilling: IBilling;
+        let mockUpdatedValues: Partial<ICompany>;
+        let mockOptions: any;
+
+        beforeEach(():void => {
+            mockUpdatedCompany = {
+                company_id: 1,
+                customer_id: 1,
+                billing: null,
+                reload: jest.fn(),
+                $create: jest.fn(),
+            };
+            mockBilling = {
+                billing_id:"1234",
+                company_id:"1234",
+                customer_id:"1234",
+                street:"street",
+                city:"city",
+                country:"country",
+                postcode:"postcode",
+            };
+            mockUpdatedValues = {};
+            mockOptions = { transaction: 'mockTransaction' };
+        });
+
+        it('should update billing when billing is provided and company has billing', async ():Promise<void> => {
+            mockUpdatedCompany.billing = { update: jest.fn() };
+            await companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockUpdatedValues, mockOptions);
+
+            expect(mockUpdatedCompany.billing.update).toHaveBeenCalledWith(mockBilling, { transaction: mockOptions.transaction });
+            expect(mockUpdatedCompany.reload).toHaveBeenCalledWith({
+                include: [Billing],
+                transaction: mockOptions.transaction,
+            });
+        });
+
+        it('should create billing when billing is provided and company does not have billing', async ():Promise<void> => {
+            await companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockUpdatedValues, mockOptions);
+
+            expect(mockUpdatedCompany.$create).toHaveBeenCalledWith('billing', expect.objectContaining({
+                company_id: mockUpdatedCompany.company_id,
+                customer_id: mockUpdatedCompany.customer_id,
+                ...mockBilling,
+            }), { transaction: mockOptions.transaction, returning: true });
+            expect(mockUpdatedCompany.reload).toHaveBeenCalledWith({
+                include: [Billing],
+                transaction: mockOptions.transaction,
+            });
+        });
+
+        it('should not update billing when no billing is provided', async ():Promise<void> => {
+            await companyService["updateAssociatedEntities"](mockUpdatedCompany, null, mockUpdatedValues, mockOptions);
+
+            expect(mockUpdatedCompany.billing).toBeNull();
+            expect(mockUpdatedCompany.reload).not.toHaveBeenCalled();
+        });
+
+        it('should throw a ServerError when an error occurs in the try block', async ():Promise<void> => {
+            mockUpdatedCompany.billing = { update: jest.fn().mockRejectedValue(new Error('Update failed')) };
+
+            await expect(companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockUpdatedValues, mockOptions))
+                .rejects
+                .toThrow(
+                    new ServerError(
+                        ServerError.INTERNAL,
+                        "Failed to update company associated entities with error:  Update failed"
+                    )
+                );
+        });
+
+        it('should update image when image is provided in updatedValues', async ():Promise<void> => {
+            const mockUpdatedImage = "new-image-url";
+            mockUpdatedValues.image = "new-image-url";
+
+            jest.spyOn(ImageUtils, 'updateImage').mockResolvedValue(mockUpdatedImage);
+
+            await companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockUpdatedValues, mockOptions);
+
+            expect(ImageUtils.updateImage).toHaveBeenCalledWith(mockUpdatedCompany.image, mockUpdatedValues.image);
+            expect(mockUpdatedValues.image).toBe(mockUpdatedImage);
+        });
+    })
+
     describe('fetchById()', (): void =>
     {
         it('should fetch a company by ID successfully', async (): Promise<void> =>
@@ -248,6 +491,17 @@ describe('CompanyServiceImpl', (): void =>
             await companyService.fetchById(body);
 
             expect(Company.findByPk).toHaveBeenCalled();
+        });
+
+        it('should throw an internal server error if fetching company fails', async (): Promise<void> =>
+        {
+            const body = { id: '1' };
+
+            Company.findByPk = jest.fn().mockRejectedValue(new Error('Database error'));
+
+            await expect(companyService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, 'Failed to get company by id with error:  Database error')
+            );
         });
 
         it('should throw an error if company is not found', async (): Promise<void> =>
@@ -291,6 +545,22 @@ describe('CompanyServiceImpl', (): void =>
 
             expect(PaginationUtils.paginate).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
+        });
+
+        it('should throw an internal server error if fetching companies fails', async (): Promise<void> => {
+            const params = { page: 1, size: 10 };
+            const options = {};
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: { page: 1, size: 10 },
+                filters: { where: {} }
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error('Database error'));
+
+            await expect(companyService.fetchAll(params, options)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, 'Failed to get all companies with error:  Database error')
+            );
         });
 
         it('should throw an error if fetching companies fails', async (): Promise<void> =>

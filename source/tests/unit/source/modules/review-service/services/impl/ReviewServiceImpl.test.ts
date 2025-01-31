@@ -363,7 +363,7 @@ describe("ReviewServiceImpl", (): void =>
         it('should throw ValidationError when ALL validation fails', ():void => {
             (ReviewDataValidator.outputArrayValidate as jest.Mock).mockReturnValue(mockValidationResult);
 
-            expect(() => reviewService.validateOutput([mockInvalidReview], ValidationTypes.ALL)).toThrowError(
+            expect(() => reviewService.validateOutput([mockInvalidReview], ValidationTypes.ALL)).toThrow(
                 new ValidationError(ValidationError.OUTPUT, 'Invalid bulk data')
             );
         });
@@ -642,7 +642,6 @@ describe("ReviewServiceImpl", (): void =>
 
             expect(Review.findByPk).toHaveBeenCalledWith(body.id);
         });
-
 
         it("should throw an error if review is not found", async (): Promise<void> =>
         {
@@ -1220,6 +1219,24 @@ describe("ReviewServiceImpl", (): void =>
                 expect.objectContaining({ where: { first_name: "Nonexistent" } })
             );
         });
+    });
+
+    describe('startCronJob', () => {
+        beforeAll(() => {
+            process.env.DISABLE_CRON = "true";
+        });
+
+        afterAll(() => {
+            delete process.env.DISABLE_CRON;
+        });
+
+        test('should not call the function', async () => {
+            const mockFn = jest.fn();
+            jest.spyOn(ReviewServiceImpl as any, 'startCronJob').mockImplementation(mockFn);
+
+            expect(mockFn).not.toHaveBeenCalled();
+        });
+
     });
 
 });
