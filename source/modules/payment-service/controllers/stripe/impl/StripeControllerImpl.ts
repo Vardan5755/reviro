@@ -165,7 +165,7 @@ export class StripeControllerImpl implements StripeController
             portalUrl = await this.service.addPaymentMethod({
                 ...req.params,
                 ...req.query,
-                return_url: req.get("Referrer") || req.get("Referer") || process.env.FRONTEND_URL
+                return_url: req.get("Referrer") || req.get("Referer") || `${process.env.FRONTEND_HOST}/`
             });
         }
         catch (error)
