@@ -1,266 +1,125 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { CompanyMetricsMiddlewares } from "@modules/company-service/routes/metrics/io/CompanyMetricsMiddlewares";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    CompanyMetricsMiddlewares
-} from "@modules/company-service/routes/metrics/io/CompanyMetricsMiddlewares";
-import {
-    CompanyMetricsDataValidator
-} from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
+import { CompanyPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
-import {ValidationTargets} from "../../../../../../../../common/io/ValidationTargets";
-
-jest.mock("@common/middleware/CommonMiddleware", () => ({
-    supportedHttpMethods: jest.fn((): void =>
-    {
-    })
-}));
+import { ValidationTargets } from "@common/io/ValidationTargets";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
-    verifyJwtToken: jest.fn(),
-    authorize: jest.fn()
+    authorize: jest.fn(() => jest.fn()),
+    verifyJwtToken: jest.fn(() => jest.fn())
+}));
+
+jest.mock("@common/middleware/CommonMiddleware", () => ({
+    supportedHttpMethods: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@common/middleware/ValidateMiddleware", () => ({
-    validate: jest.fn((validator: any) => (req: any, res: any, next: any): void =>
-    {
-        validator({ ...req.params, ...req.query });
-        next();
-    })
+    validate: jest.fn(() => jest.fn())
 }));
 
 jest.mock("@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator", () => ({
     CompanyMetricsDataValidator: {
-        validateFetchCompanyMetricsWithFilter: jest.fn(),
-        validateFetchByIdRequestBody: jest.fn(),
-        validateCustomerMetricsRequestParams:jest.fn(),
-        validateFetchCompanyMetricsWithFilterQuery:jest.fn(),
-        validateFetchCompanyMetricsWithFilterParams:jest.fn(),
+        validateUpdateRequestBody: jest.fn(():boolean => true),
+        validateFetchByIdRequestBody: jest.fn(():boolean => true),
+        validateCustomerMetricsRequestParams: jest.fn(():boolean => true),
+        validateCustomerMetricsRequestQuery: jest.fn(():boolean => true),
+        outputValidate: jest.fn(():boolean => true),
+        outputCustomerMetricsValidate: jest.fn(():boolean => true),
+        validateFetchCompanyMetricsWithFilterQuery: jest.fn(():boolean => true),
+        validateFetchCompanyMetricsWithFilterParams: jest.fn(():boolean => true),
     }
 }));
 
-jest.mock("@modules/company-service/routes/metrics/io/CompanyMetricsMiddlewares", () => ({
-    CompanyMetricsMiddlewares: {
-        common: {
-            idRouteMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchAllMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchSingleMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        fetch: {
-            fetchByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void =>
-                {
-                    authorize(req.method);
-                    next();
-                },
-                (): void =>
-                {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchCustomerMetricsMiddlewares: [
-                jest.fn(),
-                jest.fn()
-            ]
-        }
-    }
-}));
-
-describe("CompanyMetricsMiddlewares", (): void =>
-{
-    const mockRequest = (method: string, params: any = {}, query: any = {}) => ({
-        method,
-        params,
-        query
-    } as Request);
-
-    const mockResponse: () => Response<any, Record<string, any>> = () => ({
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn().mockReturnThis(),
-        send: jest.fn().mockReturnThis()
-    } as unknown as Response);
-
-    const mockNext = jest.fn() as NextFunction;
-
-    beforeEach((): void =>
-    {
-        jest.clearAllMocks();
-    });
-
-    it("should apply supportedHttpMethods middleware correctly", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        CompanyMetricsMiddlewares.common.idRouteMiddlewares[0](req, res, mockNext);
-
+describe("CompanyMetricsMiddlewares", ():void => {
+    it("should define common middlewares", ():void  => {
+        expect(CompanyMetricsMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should apply verifyJwtToken middleware correctly", async (): Promise<void> =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        CompanyMetricsMiddlewares.common.idRouteMiddlewares[1](req, res, mockNext);
-
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should apply authorize middleware correctly for fetchByIdMiddlewares", (): void =>
-    {
+
+    it("should define fetchByIdMiddlewares middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware,validationParamsMiddleware] = CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares;
+
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
         const next = jest.fn();
-        const authorize = jest.fn();
 
-        const req = {
-            method: "GET",
-            params: { id: "123" },
-            query: {},
-            cookies: {},
-            headers: {},
-            body: {}
-        } as unknown as Request;
+        await authMiddleware(req, res, next);
 
-        const res = {} as Response;
+        await validationMiddleware(req, res, next);
 
-        CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares = [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize("READ_COMPANY", "READ_COMPANY_STRICT", "READ_COMPANY_SELF");
-                next();
-            }
-        ];
+        await validationParamsMiddleware(req, res, next);
 
-        CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares[0](req, res, next);
+        expect(authorize).toHaveBeenCalledWith(
+            CompanyPermissions.READ_COMPANY,
+            CompanyPermissions.READ_COMPANY_STRICT,
+            CompanyPermissions.READ_COMPANY_SELF
+        );
 
-        expect(authorize).toHaveBeenCalledWith("READ_COMPANY", "READ_COMPANY_STRICT", "READ_COMPANY_SELF");
-        expect(next).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.QUERY
+        );
     });
 
-    it("should validate fetchByIdRequestBody correctly", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET, { id: "123" });
-        const res: Response<any, Record<string, any>> = mockResponse();
-        const next: NextFunction = mockNext;
+    it("should define fetchSingleMiddlewares middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = CompanyMetricsMiddlewares.fetch.fetchSingleMiddlewares;
 
-        jest.spyOn(CompanyMetricsDataValidator, "validateFetchCompanyMetricsWithFilterParams").mockImplementation();
-
-        CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
-        {
-            validate(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams.bind(null, { ...req.params, ...req.query }),ValidationTargets.BODY)(req, res, next);
-        };
-
-        CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares[1](req, res, next);
-
-        expect(validate).toHaveBeenCalled();
-        expect(CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams).toHaveBeenCalled();
-        expect(next).toHaveBeenCalled();
-    });
-
-    it("should apply authorize middleware correctly for fetchCustomerMetricsMiddlewares", (): void =>
-    {
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
         const next = jest.fn();
-        const authorize = jest.fn();
 
-        const req = {
-            method: "GET",
-            params: { id: "123" },
-            query: {},
-            cookies: {},
-            headers: {},
-            body: {}
-        } as unknown as Request;
+        await authMiddleware(req, res, next);
 
-        const res = {} as Response;
+        await validationMiddleware(req, res, next);
 
-        CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares = [
-            (req: Request, res: Response, next: NextFunction): void =>
-            {
-                authorize("READ_COMPANY", "READ_COMPANY_STRICT", "READ_COMPANY_SELF");
-                next();
-            }
-        ];
+        expect(authorize).toHaveBeenCalledWith(
+            CompanyPermissions.READ_COMPANY,
+            CompanyPermissions.READ_COMPANY_STRICT,
+            CompanyPermissions.READ_COMPANY_SELF
+        );
 
-        CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[0](req, res, next);
-
-        expect(authorize).toHaveBeenCalledWith("READ_COMPANY", "READ_COMPANY_STRICT", "READ_COMPANY_SELF");
-        expect(next).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    it("should validate customer metrics request body correctly", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET, { id: "123" });
-        const res: Response<any, Record<string, any>> = mockResponse();
-        const next: NextFunction = mockNext;
+    it("should define fetchCustomerMetricsMiddlewares middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware,validationParamsMiddleware] = CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares;
 
-        jest.spyOn(CompanyMetricsDataValidator, "validateCustomerMetricsRequestParams").mockImplementation();
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
 
-        CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[1] = (req: Request, res: Response, next: NextFunction): void =>
-        {
-            validate(CompanyMetricsDataValidator.validateCustomerMetricsRequestParams.bind(null, { ...req.params, ...req.query }),ValidationTargets.QUERY)(req, res, next);
-        };
+        await authMiddleware(req, res, next);
 
-        CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares[1](req, res, next);
+        await validationMiddleware(req, res, next);
 
-        expect(validate).toHaveBeenCalled();
-        expect(next).toHaveBeenCalled();
-        expect(CompanyMetricsDataValidator.validateCustomerMetricsRequestParams).toHaveBeenCalled();
+        await validationParamsMiddleware(req, res, next);
 
-    });
+        expect(authorize).toHaveBeenCalledWith(
+            CompanyPermissions.READ_COMPANY,
+            CompanyPermissions.READ_COMPANY_STRICT,
+            CompanyPermissions.READ_COMPANY_SELF
+        );
 
-    it("should apply supportedHttpMethods middleware for fetchAllMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
 
-        CompanyMetricsMiddlewares.common.fetchAllMiddlewares[0](req, res, mockNext);
-        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
-        expect(mockNext).toHaveBeenCalled();
-    });
-
-    it("should apply verifyJwtToken middleware for fetchSingleMiddlewares", (): void =>
-    {
-        const req = mockRequest(HttpMethods.GET);
-        const res: Response<any, Record<string, any>> = mockResponse();
-
-        CompanyMetricsMiddlewares.common.fetchSingleMiddlewares[0](req, res, mockNext);
-
-        expect(supportedHttpMethods).toHaveBeenCalled();
-        expect(mockNext).toHaveBeenCalled();
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.QUERY
+        );
     });
 });

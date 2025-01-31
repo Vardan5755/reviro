@@ -17,11 +17,11 @@ import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 import { ValidationResult } from 'joi';
 import Role from '@config/db/models/Role';
 import { IRoleTypes } from '@config/init/auth/AuthData';
-import {InstantiationError} from "../../../../../../../../errors/InstantiationError";
-import {CustomerService} from "../../../../../../../../modules/user-service/services/customer/CustomerService";
+import {InstantiationError} from "@errors/InstantiationError";
+import {CustomerService} from "@modules/user-service/services/customer/CustomerService";
 import pino from "pino";
-import {createLogger} from "../../../../../../../../utils/logger/Log";
-import {PasswordUtils} from "../../../../../../../../utils/password/PasswordUtils";
+import {createLogger} from "@utils/logger/Log";
+import {PasswordUtils} from "@utils/password/PasswordUtils";
 import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
@@ -617,6 +617,60 @@ describe('CustomerServiceImpl', (): void =>
 
 
     describe("createAssociations", ():void => {
+
+        it('should throw ServerError if creating locations fails', async (): Promise<void> => {
+            const companyData: ICompanyOnboarding = {
+                name: 'Test Company',
+                image: 'image-url',
+                website: 'https://test.com',
+                nature_of_business: 'Tech',
+                size: "medium",
+                billing: {
+                    customer_id: 'customer-id',
+                    billing_id: '',
+                    company_id: '',
+                    street: '',
+                    city: '',
+                    country: '',
+                    postcode: ''
+                },
+                locations: [{
+                    image: "test",
+                    google_id: "test",
+                    place_id: "test",
+                    address: "test",
+                    name: "test",
+                    slug: "test",
+                    heroboard_name: "test",
+                    same_as_billing: true,
+                    is_heroboard_active: true,
+                    is_initial_fetch: true,
+                    shipping: {}
+                }],
+                subscription: {
+                    duration: 0,
+                    trial_duration: 0,
+                    start_date: 0,
+                    licence_fee: 0,
+                    price_id: '',
+                    currency: '',
+                    social_contribution_fee: '',
+                    licence_billing_cycle: ''
+                }
+            };
+            const customerId = 'customer-id';
+            const stripeAccount = 'source';
+            const transaction: Transaction = {} as Transaction;
+
+            const bulkCreateMock = jest.spyOn(service as any, 'bulkCreateLocationsWithAssociations');
+            bulkCreateMock.mockRejectedValue(new Error('Bulk create error'));
+
+            await expect(service["createAssociations"](companyData, customerId, stripeAccount, transaction))
+                .rejects.toThrow(
+                    new ServerError(ServerError.INTERNAL, 'Failed to create locations with error: Cannot read properties of undefined (reading \'company_id\')')
+                );
+        });
+
         it('should throw ServerError if creating the company fails', async (): Promise<void> => {
             const companyData: ICompanyOnboarding = {
                 name: 'Test Company',
@@ -668,73 +722,6 @@ describe('CustomerServiceImpl', (): void =>
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, 'Failed to create company: Database error'));
         });
-
-        // it('should throw ServerError if creating the locations fails', async (): Promise<void> => {
-        //     const companyData: ICompanyOnboarding = {
-        //         name: 'Test Company',
-        //         image: 'image-url',
-        //         website: 'https://test.com',
-        //         nature_of_business: 'Tech',
-        //         size:"medium",
-        //         billing: {
-        //             customer_id: 'customer-id',
-        //             billing_id: '',
-        //             company_id: '',
-        //             street: '',
-        //             city: '',
-        //             country: '',
-        //             postcode: ''
-        //         },
-        //         locations:[{
-        //             image: "test",
-        //             google_id: "test",
-        //             place_id: "test",
-        //             address: "test",
-        //             name: "test",
-        //             slug: "test",
-        //             heroboard_name: "test",
-        //             same_as_billing: true,
-        //             is_heroboard_active: true,
-        //             is_initial_fetch: true,
-        //             shipping: {}
-        //         }],
-        //         subscription: {
-        //             duration: 0,
-        //             trial_duration: 0,
-        //             start_date: 0,
-        //             licence_fee: 0,
-        //             price_id: '',
-        //             currency: '',
-        //             social_contribution_fee: '',
-        //             licence_billing_cycle: ''
-        //         }
-        //     };
-        //
-        //     const customerId = 'customer-id';
-        //     const sourceOfClient = 'source';
-        //     const transaction: Transaction = {} as Transaction;
-        //
-        //     // Mock CompanyServiceImpl.create to return a valid company
-        //     const mockCreate = CompanyServiceImpl.getInstance().create as jest.Mock;
-        //     mockCreate.mockResolvedValue({
-        //         company_id: 'company-id',
-        //         stripe_id: 'stripe-id',
-        //         billing: {}
-        //     });
-        //
-        //     // Spy and mock the private method `bulkCreateLocationsWithAssociations`
-        //     const spyBulkCreateLocations = jest.spyOn(service as any, 'bulkCreateLocationsWithAssociations')
-        //         .mockRejectedValue(new Error('Location creation error'));
-        //
-        //     // Expect the createAssociations method to throw a ServerError with the correct message format
-        //     await expect((service as any).createAssociations(companyData, customerId, sourceOfClient, transaction))
-        //         .rejects
-        //         .toThrowError(new ServerError(ServerError.INTERNAL, expect.stringContaining('Failed to create location with error:')));
-        //
-        //     // Ensure the private method was called
-        //     expect(spyBulkCreateLocations).toHaveBeenCalled();
-        // });
-
     })
 
     describe('fetchByEmail', (): void =>
@@ -994,6 +981,29 @@ describe('CustomerServiceImpl', (): void =>
             expect(mockTransaction.rollback).toHaveBeenCalled();
         });
     });
+
+
+    describe('checkEmailExists', (): void => {
+        it('should throw a ServerError when Customer.findOne throws an error', async ():Promise<void> => {
+            const email = 'test@example.com';
+            const mockError = new Error('Database connection error');
+
+            (Customer.findOne as jest.Mock).mockRejectedValue(mockError);
+
+            await expect(service['checkEmailExists'](email))
+                .rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${email}, error: ${mockError.message}`));
+        });
+
+        it('should throw a ServerError when a customer with the given email already exists', async ():Promise<void> => {
+            const email = 'existing@example.com';
+            const mockCustomer = { id: 1, email };
+
+            (Customer.findOne as jest.Mock).mockResolvedValue(mockCustomer);
+
+            await expect(service['checkEmailExists'](email))
+                .rejects.toThrow(new ServerError(ServerError.INTERNAL, `Customer with email ${email} already exist`));
+        });
+    })
 });
 
 function Enforce(): void

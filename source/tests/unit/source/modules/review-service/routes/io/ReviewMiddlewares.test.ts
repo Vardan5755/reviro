@@ -1,246 +1,163 @@
-import { ReviewMiddlewares } from '@modules/review-service/routes/io/ReviewMiddlewares';
-import { Request, Response, NextFunction } from 'express';
-import { authorize } from '@common/middleware/AuthorizeMiddleware';
-import { verifyJwtToken } from '@common/middleware/AuthorizeMiddleware';
-import { ReviewDataValidator } from '@modules/review-service/services/validator/ReviewDataValidator';
-import { supportedHttpMethods } from '@common/middleware/CommonMiddleware';
-import {ReviewPermissions} from "../../../../../../../modules/auth-service/authorization/authorize/io/Permissions";
+import { ReviewMiddlewares } from "@modules/review-service/routes/io/ReviewMiddlewares";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { validate } from "@common/middleware/ValidateMiddleware";
+import { ReviewPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { ValidationTargets } from "@common/io/ValidationTargets";
+import {
+    ReviewDataValidator
+} from "@modules/review-service/services/validator/ReviewDataValidator";
 
-jest.mock('@common/middleware/AuthorizeMiddleware', () => ({
-    verifyJwtToken: jest.fn((req:any, res:any, next:any):void => {
-        console.log("Mocked verifyJwtToken called");
-        next();
-    }),
-    authorize: jest.fn()
+jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
+    authorize: jest.fn(() => jest.fn()),
+    verifyJwtToken: jest.fn(() => jest.fn())
 }));
 
-jest.mock('@common/middleware/CommonMiddleware', () => ({
-    supportedHttpMethods: jest.fn((): void =>
-    {
-    })
+jest.mock("@common/middleware/CommonMiddleware", () => ({
+    supportedHttpMethods: jest.fn(() => jest.fn())
 }));
 
-jest.mock('@modules/review-service/routes/io/ReviewMiddlewares', () => ({
-    ReviewMiddlewares: {
-        common: {
-            idRouteMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void => {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchAllMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void => {
-                    verifyJwtToken(true);
-                }
-            ],
-            createMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    authorize(req.method);
-                    next();
-                },
-                (req: Request, res: Response, next: NextFunction): void => {
-                    ReviewDataValidator.validateCreateRequestBody(req.body);
-                    next();
-                }
-            ],
-            syncPlaceDetailsMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    supportedHttpMethods(req.method);
-                    next();
-                },
-                (): void => {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchByHeroboardIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    supportedHttpMethods(req.method);
-                    next();
-                }
-            ],
-            initiateFetchReviewsMiddlewares: [
-                jest.fn((req, res, next) => {
-                    next();
-                }),
-            ]
-        },
-        create: {
-            createMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    authorize(req.method);
-                    next();
-                },
-                (req: Request, res: Response, next: NextFunction): void => {
-                    ReviewDataValidator.validateCreateRequestBody(req.body);
-                    next();
-                }
-            ]
-        },
-        fetch: {
-            fetchByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    authorize(req.method);
-                    next();
-                },
-                (): void => {
-                    verifyJwtToken(true);
-                }
-            ],
-            fetchByHeroboardIdMiddlewares: [
-                jest.fn(),
-                jest.fn()
-            ]
-        },
-        update: {
-            updateByIdMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    authorize(req.method);
-                    next();
-                },
-                (): void => {
-                    verifyJwtToken(true);
-                }
-            ]
-        },
-        delete: {
-            deleteByIdMiddlewares: [
-                jest.fn((req, res, next) => {
-                    next();
-                }),
-                jest.fn((req, res, next) => {
-                    next();
-                })
-            ]
-        },
-        sync: {
-            initiateFetchReviewsMiddlewares: [
-                (req: Request, res: Response, next: NextFunction): void => {
-                    authorize(ReviewPermissions.SYNC_REVIEWS);
-                    next();
-                }
-            ]
-        },
-        all: [
-            (req: Request, res: Response, next: NextFunction): void => {
-                authorize(req.method);
-                next();
-            }
-        ]
+jest.mock("@common/middleware/ValidateMiddleware", () => ({
+    validate: jest.fn(() => jest.fn())
+}));
+
+jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator", () => ({
+    CustomerDataValidator: {
+        validateFetchByHeroboardIdRequestParams: jest.fn(():boolean => true),
+        validateCreateRequestBody: jest.fn(():boolean => true),
+        validateFetchByIdRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestBody: jest.fn(():boolean => true),
+        validateUpdateRequestParams: jest.fn(():boolean => true),
+        validateDeleteRequestBody: jest.fn(():boolean => true),
     }
 }));
 
-jest.mock('@common/middleware/ValidateMiddleware', () => ({
-    validate: jest.fn((validator: any) => (req: any, res: any, next: any): void =>
-    {
-        validator({ ...req.params, ...req.query });
-        next();
-    })
-}));
-
-jest.mock('@modules/auth-service/authorization/authorize/io/Permissions');
-jest.mock('@common/middleware/AuthorizeMiddleware');
-jest.mock('@common/middleware/CommonMiddleware');
-jest.mock('@modules/review-service/services/validator/ReviewDataValidator', () => {
-    return {
-        ReviewDataValidator: {
-            validateCreateRequestBody: jest.fn(),
-            outputSchema:jest.fn(),
-            validateFetchByIdRequestBody: jest.fn(),
-            validateUpdateRequestBody: jest.fn(),
-            validateUpdateRequestParams: jest.fn(),
-            validateDeleteRequestBody: jest.fn(),
-            validateFetchByHeroboardIdRequestParams: jest.fn(),
-        }
-    };
-});
-
-describe('ReviewMiddlewares', ():void => {
-
-    const mockRequest = {} as Request;
-    const mockResponse = {} as Response;
-    const next = jest.fn();
-
-    describe('Common Middlewares', ():void => {
-        it('should support correct HTTP methods for idRouteMiddlewares', ():void => {
-            const middleware = ReviewMiddlewares.common.idRouteMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should support POST for createMiddlewares', ():void => {
-            const middleware = ReviewMiddlewares.common.createMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should support POST for initiateFetchReviewsMiddlewares', ():void => {
-            const middleware = ReviewMiddlewares.common.initiateFetchReviewsMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should support GET for fetchByHeroboardIdMiddlewares', ():void => {
-            const middleware = ReviewMiddlewares.common.fetchByHeroboardIdMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
+describe("ReviewMiddlewares", ():void => {
+    it("should define common middlewares", ():void  => {
+        expect(ReviewMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
+        expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
+        expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    describe('Create Middlewares', ():void => {
-        it('should validate request body for create', ():void => {
-            const middleware = ReviewMiddlewares.create.createMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
+    it("should define create middlewares", async ():Promise<void> => {
+        const [authMiddleware] = ReviewMiddlewares.create.createMiddlewares;
+
+        const req = { body: {} } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        expect(validate).toHaveBeenCalled();
     });
 
-    describe('Fetch Middlewares', ():void => {
-        it('should authorize fetch by ID and validate params', ():void => {
-            const middleware = ReviewMiddlewares.fetch.fetchByIdMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
+    it("should define fetch middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = ReviewMiddlewares.fetch.fetchByIdMiddlewares;
+
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            ReviewPermissions.READ_REVIEW,
+            ReviewPermissions.READ_REVIEW_STRICT,
+            ReviewPermissions.READ_REVIEW_SELF
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    describe('Delete Middlewares', ():void => {
-        it('should authorize and validate delete params', ():void => {
-            const middleware = ReviewMiddlewares.delete.deleteByIdMiddlewares[1];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
+
+    it("should define fetchByHeroboardIdMiddlewares middlewares", async ():Promise<void>  => {
+        const [authMiddleware] = ReviewMiddlewares.fetch.fetchByHeroboardIdMiddlewares;
+
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    describe('Sync Middlewares', ():void => {
-        it('should authorize sync reviews', ():void => {
-            const middleware = ReviewMiddlewares.sync.initiateFetchReviewsMiddlewares[0];
-            middleware(mockRequest, mockResponse, next);
-            expect(next).toHaveBeenCalled();
-        });
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
+        const mockValidateUpdateRequestBody = jest.fn();
+        const mockValidateUpdateRequestParams = jest.fn();
+
+        ReviewDataValidator.validateUpdateRequestBody = mockValidateUpdateRequestBody;
+        ReviewDataValidator.validateUpdateRequestParams = mockValidateUpdateRequestParams;
+
+        const [, validationBodyMiddleware, validationParamsMiddleware] = ReviewMiddlewares.update.updateByIdMiddlewares;
+
+        const req = { body: {}, params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            ReviewPermissions.UPDATE_REVIEW,
+            ReviewPermissions.UPDATE_REVIEW_SELF,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
+        );
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    beforeEach(():void => {
-        (authorize as jest.Mock).mockImplementation(() => (req: Request, res: Response, next: NextFunction):void => {
-            next();
-        });
 
-        (verifyJwtToken as jest.Mock).mockImplementation(() => (req: Request, res: Response, next: NextFunction):void => {
-            next();
-        });
+    it("should define delete middlewares", async ():Promise<void>  => {
+        const [authMiddleware, validationMiddleware] = ReviewMiddlewares.delete.deleteByIdMiddlewares;
 
-        (supportedHttpMethods as jest.Mock).mockImplementation(() => (req: Request, res: Response, next: NextFunction):void => {
-            next();
-        });
+        const req = { params: { id: "123" } } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            ReviewPermissions.DELETE_REVIEW,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
     });
 
-    afterEach(():void => {
-        jest.clearAllMocks();
+    it("should define all middlewares", ():void => {
+        expect(ReviewMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
+        expect(authorize).toHaveBeenCalledWith(
+            ReviewPermissions.READ_REVIEW,
+            ReviewPermissions.READ_REVIEW_STRICT,
+            ReviewPermissions.READ_REVIEW_SELF
+        );
+    });
+
+    it("should define sync middlewares", ():void => {
+        expect(ReviewMiddlewares.sync.initiateFetchReviewsMiddlewares).toHaveLength(1);
+        expect(authorize).toHaveBeenCalledWith(
+            ReviewPermissions.SYNC_REVIEWS,
+        );
     });
 });

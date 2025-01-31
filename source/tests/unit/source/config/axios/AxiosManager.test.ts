@@ -1,7 +1,7 @@
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import axios, {AxiosInstance} from "axios";
+import axios, {AxiosError, AxiosInstance} from "axios";
 import axiosRetry from "axios-retry";
 
 jest.mock("axios");
@@ -40,6 +40,27 @@ describe("AxiosManager", ():void => {
             });
 
             expect(axiosRetry).toHaveBeenCalled();
+        });
+
+        it("should configure retries and retryCondition correctly", async (): Promise<void> => {
+            const mockAxiosCreate = jest.fn();
+            (axios.create as jest.Mock).mockImplementation(mockAxiosCreate);
+
+            const mockAxiosRetry = jest.fn();
+            (axiosRetry as unknown as jest.Mock) = mockAxiosRetry;
+
+            axiosRetry.isNetworkOrIdempotentRequestError = jest.fn(():boolean => true);
+
+            await axiosManager.connect();
+
+            expect(mockAxiosRetry).toHaveBeenCalledWith(mockAxiosCreate(), {
+                retries: 3,
+                retryCondition: expect.any(Function),
+            });
+
+            const mockError = { response: {} } as AxiosError;
+            const retryCondition:any = mockAxiosRetry.mock.calls[0][1].retryCondition;
+            expect(retryCondition(mockError)).toBe(true);
         });
     });
 

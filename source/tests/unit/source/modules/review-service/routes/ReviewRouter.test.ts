@@ -5,17 +5,38 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {ReviewMiddlewares} from "@modules/review-service/routes/io/ReviewMiddlewares";
 import {IRoute} from "express";
 
-jest.mock("@modules/review-service/controllers/impl/ReviewControllerImpl");
+jest.mock("@modules/review-service/controllers/impl/ReviewControllerImpl", () =>
+{
+    return {
+        ReviewControllerImpl: {
+            getInstance: jest.fn(() => ({
+                fetchAllHandler: jest.fn(),
+                createHandler: jest.fn(),
+                fetchByIdHandler: jest.fn(),
+                updateHandler: jest.fn(),
+                deleteHandler: jest.fn(),
+                fetchByLocationIdHandler: jest.fn(),
+                fetchByCompanyIdHandler: jest.fn()
+            }))
+        }
+    };
+});
 
 jest.mock("@modules/review-service/routes/OutscraperWebhookRouter", () => {
     return {
         OutscraperWebhookRouter: {
-            getInstance: jest.fn(() => {
-                getHandler: jest.fn().mockReturnValue(jest.fn());
-            })
+            getInstance: jest.fn(() => {})
         }
     };
 });
+
+jest.mock('express', () => ({
+    Router: jest.fn().mockReturnValue({
+        route: jest.fn().mockReturnValue({
+            all: jest.fn()
+        })
+    })
+}));
 
 jest.mock("@modules/review-service/routes/io/ReviewMiddlewares", () => ({
     ReviewMiddlewares: {
@@ -92,6 +113,7 @@ jest.mock("@utils/router/CustomRouter", () => {
 
 describe("ReviewRouter", (): void => {
     let mockController: ReviewController;
+    let routerInstance: ReviewRouter;
 
     beforeEach((): void => {
         jest.clearAllMocks();
@@ -109,6 +131,75 @@ describe("ReviewRouter", (): void => {
         expect((): ReviewRouter => new ReviewRouter(mockController, jest.fn())).toThrow(
             "Error: Instantiation failed: Use ReviewController.getInstance() instead of new."
         );
+    });
+
+    describe("Routes", (): void =>
+    {
+        let route: jest.Mock;
+        let all: jest.Mock;
+        let getMock: jest.Mock;
+        let postMock: jest.Mock;
+        let putMock: jest.Mock;
+        let deleteMock: jest.Mock;
+
+        beforeEach((): void => {
+            route = jest.fn(() => ({
+                all: all,
+                get: getMock,
+                post: postMock,
+                put: putMock,
+                delete: deleteMock
+            }));
+
+            all = jest.fn().mockReturnThis();
+            getMock = jest.fn().mockReturnThis();
+            postMock = jest.fn().mockReturnThis();
+            putMock = jest.fn().mockReturnThis();
+            deleteMock = jest.fn().mockReturnThis();
+
+            routerInstance = ReviewRouter.getInstance();
+            routerInstance["router"] = {
+                route: route,
+                use: jest.fn(),
+            } as any;
+
+            routerInstance["initializeRoutes"]();
+        });
+
+        it("should call use with '/webhook'", (): void => {
+
+            expect(routerInstance.use).toHaveBeenCalledWith("/webhook", expect.any(Function));
+        });
+
+        it("should call route with '/create' and set the correct middlewares", (): void =>
+        {
+
+            expect(routerInstance.route).toHaveBeenCalledWith("/");
+        });
+
+        it("should call route with '/create' and set the correct middlewares", (): void =>
+        {
+
+            expect(routerInstance.route).toHaveBeenCalledWith("/create");
+        });
+
+        it("should call route with '/company/:id' and set the correct middlewares", (): void =>
+        {
+
+            expect(routerInstance.route).toHaveBeenCalledWith("/heroboard/:heroboard_id");
+        });
+
+        it("should call route with '/location/:id' and set the correct middlewares", (): void =>
+        {
+
+            expect(routerInstance.route).toHaveBeenCalledWith("/places/sync");
+        });
+
+        it("should call route with '/:id' and set the correct middlewares", (): void =>
+        {
+
+            expect(routerInstance.route).toHaveBeenCalledWith("/:id");
+        });
     });
 
     it("should initialize routes correctly", () => {
@@ -129,6 +220,6 @@ describe("ReviewRouter", (): void => {
         routerInstance["initializeRoutes"]();
 
         expect(spyRoute).toHaveBeenCalled();
-
     });
 });
+

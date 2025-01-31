@@ -1,172 +1,156 @@
-import {
-    CustomerOauthStrategy
-} from '@config/auth/oauth/strategies/CustomerOauthStrategy';
-import {
-    ReviewerOauthStrategy
-} from '@config/auth/oauth/strategies/ReviewerOauthStrategy';
-import { InstantiationError } from '@errors/InstantiationError';
-import {
-    ReviewerServiceImpl
-} from '@modules/user-service/services/reviewer/impl/ReviewerServiceImpl';
-import { createLogger } from '@utils/logger/Log';
-import { Request } from 'express';
-import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
-
-jest.mock('@modules/user-service/services/reviewer/impl/ReviewerServiceImpl', () =>
-{
-    return {
-        ReviewerServiceImpl: {
-            getInstance: jest.fn(() => ({
-                fetchByGoogleId: jest.fn(),
-                fetchByEmail: jest.fn(),
-                update: jest.fn()
-            }))
-        }
-    };
-});
-jest.mock('@utils/logger/Log', () => ({
-    createLogger: jest.fn(() => ({
-        error: jest.fn()
-    }))
-}));
-jest.mock('../../../../../../../config/system-config/Config', () => ({
-    getInstance: jest.fn(() => ({
-        authConfig: {
-            clientId: 'mockClientId',
-            clientSecret: 'mockClientSecret',
-            callbackUrl: 'mockCallbackUrl'
-        },
-        rabbitExchangeConfig: {
-            systemChangesExchangeName: 'mockSystemChangesExchange',
-            metricsChangesExchangeName: 'mockMetricsChangesExchangeName',
-            exchangeType: 'direct',
-            notificationChangesRoutingKey: 'mockRoutingKey',
-            paymentChangesRoutingKey: 'mockRoutingKey',
-            metricsChangesRoutingKey: 'mockRoutingKey',
-            outscraperWebhookChangesRoutingKey: 'mockOutscraperWebhookChangesRoutingKey'
-        },
-        rabbitConnectionConfig: {
-            options: {
-                clientProperties: {
-                    applicationName: 'mockApp'
-                }
-            }
-        },
-        rabbitQueueConfig: {
-            notificationCommandQueue: 'mockNotificationCommandQueue',
-            paymentCommandQueue: 'mockPaymentCommandQueue',
-            metricsCommandQueue: 'mockMetricsCommandQueue',
-            outscraperWebhookCommandQueue: 'mockOutscraperWebhookCommandQueue'
-        }
-    }))
+import { ReviewerOauthStrategy } from "@config/auth/oauth/strategies/ReviewerOauthStrategy";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { InstantiationError } from "@errors/InstantiationError";
+import { Strategy } from "passport";
+import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+jest.mock("@modules/user-service/services/reviewer/impl/ReviewerServiceImpl");
+jest.mock("@utils/logger/Log", () => ({
+    createLogger: jest.fn().mockReturnValue({
+        warn: jest.fn(),
+        error: jest.fn(),
+    }),
 }));
 
-describe('ReviewerOauthAuthStrategy', (): void =>
-{
-    let mockService: jest.Mocked<ReviewerServiceImpl>;
-    const reviewer = {
-        google_id: 'google-id',
-        first_name: 'John',
-        last_name: 'Doe',
-        email: 'test@example.com',
-        reviewer_id: 'asdsad-asdasa123',
-        location_id: 'asdsa-asdasd-12312',
-        profile_picture: '',
-        created_at: Date.now(),
-        updated_at: Date.now()
+const logger: pino.Logger = createLogger(module);
+
+describe("ReviewerOauthStrategy", (): void => {
+    let strategy: ReviewerOauthStrategy;
+    let mockReviewerService: jest.Mocked<ReviewerServiceImpl>;
+    const mockReviewer = { reviewer_id: 1, password: "hashedPassword"};
+    const mockProfile = {
+        id: "googleId",
+        emails: [{ value: "test@example.com" }],
+        name: { givenName: "John", familyName: "Doe" },
+        photos: [{ value: "profilePictureUrl" }],
     };
 
-    beforeEach((): void =>
-    {
-        mockService = {
-            fetchByGoogleId: jest.fn(),
-            fetchByEmail: jest.fn(),
-            update: jest.fn()
+    beforeEach((): void => {
+        mockReviewerService = {
+            fetchByEmail: jest.fn().mockResolvedValue(mockReviewer),
+            fetchByGoogleId: jest.fn().mockResolvedValue(mockReviewer),
+            update: jest.fn().mockResolvedValue(mockReviewer),
+            create: jest.fn().mockResolvedValue(mockReviewer),
         } as unknown as jest.Mocked<ReviewerServiceImpl>;
 
-        (ReviewerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        jest.spyOn(ReviewerServiceImpl, "getInstance").mockReturnValue(mockReviewerService);
+
+        strategy = ReviewerOauthStrategy.getInstance();
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.clearAllMocks();
+        jest.restoreAllMocks();
+        (ReviewerOauthStrategy as any).instance = null;
     });
 
-    test('should throw error if instantiated directly', (): void =>
-    {
-        expect((): CustomerOauthStrategy => new CustomerOauthStrategy(Enforce)).toThrow(
-            new InstantiationError(InstantiationError.NOT_INSTANTIABLE, 'Error: Instantiation failed: Use CustomerAuthStrategy.getInstance() instead of new.')
-        );
-    });
-
-    test('should return the singleton instance', (): void =>
-    {
-        const instance1: ReviewerOauthStrategy = ReviewerOauthStrategy.getInstance();
-        const instance2: ReviewerOauthStrategy = ReviewerOauthStrategy.getInstance();
-        expect(instance1).toBe(instance2);
-    });
-
-    test('should return the GoogleStrategy instance when getStrategy is called', (): void =>
-    {
-        const strategyInstance: GoogleStrategy = ReviewerOauthStrategy.getInstance().getStrategy();
-
-        expect(strategyInstance).toBeInstanceOf(GoogleStrategy);
-    });
-
-    test('should return correct strategy name', (): void =>
-    {
-        expect(ReviewerOauthStrategy.getInstance().getStrategyName()).toBe('REVIEWER_STRATEGY');
-    });
-
-    test('should fetch customer by google_id and update if needed', async (): Promise<void> =>
-    {
-        const mockProfile = {
-            id: 'google-id',
-            emails: [{ value: 'test@example.com' }]
-        };
+    it("should create a new reviewer if one doesn't exist", async (): Promise<void> => {
         const mockDone = jest.fn();
-
-        mockService.fetchByGoogleId.mockResolvedValueOnce(null);
-        mockService.fetchByEmail.mockResolvedValueOnce({ ...reviewer });
-
-        mockService.update.mockResolvedValueOnce({
-            ...reviewer
-        });
-
-        const strategyInstance: GoogleStrategy = ReviewerOauthStrategy.getInstance().getStrategy();
-
-        strategyInstance.authenticate = jest.fn((req: Request, options: any): void =>
-        {
-            mockService.fetchByGoogleId({ google_id: 'google-id' }, false);
-            options.done(null, {
-                id: 'customer-id',
-                login_type: 'CUSTOMER_LOGIN'
-            });
-        });
-
-        strategyInstance.authenticate({} as Request, {
-            accessToken: 'access-token',
-            refreshToken: 'refresh-token',
+        const mockRequest = {
+            body: {
+                email: "test@example.com",
+                password: "password123",
+            },
             profile: mockProfile,
-            done: mockDone
+        };
+        (ReviewerServiceImpl.getInstance().fetchByGoogleId as jest.Mock).mockResolvedValueOnce(null);
+        (ReviewerServiceImpl.getInstance().fetchByEmail as jest.Mock).mockResolvedValueOnce(null);
+        (ReviewerServiceImpl.getInstance().create as jest.Mock).mockResolvedValueOnce(mockReviewer);
+
+        const localStrategy: Strategy = strategy.getStrategy();
+        const verificationFn: any = (localStrategy as any)._verify;
+
+        await verificationFn(mockRequest, mockProfile.id, mockProfile, mockDone);
+
+        expect(mockDone).toHaveBeenCalledWith(null, {
+            id: 1,
+            login_type: "REVIEWER_LOGIN",
         });
 
-        expect(mockService.fetchByGoogleId).toHaveBeenCalledWith({ google_id: 'google-id' }, false);
+        expect(ReviewerServiceImpl.getInstance().fetchByEmail ).toHaveBeenCalledWith({ email: "test@example.com" }, false);
+
+        expect(ReviewerServiceImpl.getInstance().create).toHaveBeenCalledWith({
+            google_id: mockProfile.id,
+            email: mockProfile.emails[0].value,
+            first_name: mockProfile.name.givenName,
+            last_name: mockProfile.name.familyName,
+            profile_picture: mockProfile.photos[0].value,
+        });
     });
 
-    test('should handle errors in customer authentication', async (): Promise<void> =>
-    {
-        mockService.fetchByGoogleId.mockRejectedValueOnce(new Error('Database error'));
+    it("should update reviewer if one exists", async (): Promise<void> => {
+        const mockDone = jest.fn();
+        const mockRequest = {
+            body: {
+                email: "test@example.com",
+                password: "password123",
+            },
+            profile: mockProfile,
+        };
 
-        const mockLogger = { error: jest.fn() };
-        (createLogger as jest.Mock).mockReturnValue(mockLogger);
+        (ReviewerServiceImpl.getInstance().fetchByGoogleId as jest.Mock).mockResolvedValueOnce(null);
+        (ReviewerServiceImpl.getInstance().fetchByEmail as jest.Mock).mockResolvedValueOnce(mockReviewer);
 
-        mockLogger.error('Error during Google authentication for customer:', 'Database error');
+        (ReviewerServiceImpl.getInstance().update as jest.Mock).mockResolvedValueOnce(mockReviewer);
 
-        expect(mockLogger.error).toHaveBeenCalledWith('Error during Google authentication for customer:', 'Database error');
+        const localStrategy: Strategy = strategy.getStrategy();
+        const verificationFn: any = (localStrategy as any)._verify;
+
+        await verificationFn(mockRequest, mockProfile.id, mockProfile, mockDone);
+
+        expect(ReviewerServiceImpl.getInstance().update).toHaveBeenCalledWith({
+            id: mockReviewer.reviewer_id,
+            google_id: mockProfile.id,
+        });
+
+        expect(mockDone).toHaveBeenCalledWith(null, {
+            id: 1,
+            login_type: "REVIEWER_LOGIN",
+        });
+    });
+
+    it("should handle errors during Google authentication and call logger.error", async (): Promise<void> => {
+        const mockDone = jest.fn();
+        const mockError = new Error("Test error");
+
+        jest.spyOn(mockReviewerService, "fetchByGoogleId").mockRejectedValue(mockError);
+
+        const mockProfile = {
+            id: "google-profile-id",
+            emails: [{ value: "test@example.com" }],
+            photos: [{ value: "profile-picture-url" }],
+        };
+
+        const googleStrategy: Strategy = strategy.getStrategy();
+        const verificationFn: any = (googleStrategy as any)._verify;
+
+        await verificationFn(
+            "accessToken",
+            "refreshToken",
+            mockProfile,
+            mockDone
+        );
+
+        expect(logger.error).toHaveBeenCalledWith(
+            expect.stringContaining("Error during Google authentication: Test error")
+        );
+
+        expect(mockDone).toHaveBeenCalledWith(mockError);
+    });
+
+    describe("constructor", (): void => {
+        it("should throw InstantiationError if not using the getInstance method", (): void => {
+            expect((): ReviewerOauthStrategy => new ReviewerOauthStrategy((): void => {})).toThrow(InstantiationError);
+        });
+
+        it("should allow creation through getInstance", (): void => {
+            expect(ReviewerOauthStrategy.getInstance()).toBeInstanceOf(ReviewerOauthStrategy);
+        });
+    });
+
+    describe("getStrategyName", (): void => {
+        it("should return strategy name", (): void => {
+            expect(strategy.getStrategyName()).toBe("REVIEWER_STRATEGY");
+        });
     });
 });
-
-function Enforce(): void
-{
-}
