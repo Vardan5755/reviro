@@ -47,6 +47,9 @@ module.exports = {
             image: {
                 type: Sequelize.STRING
             },
+            card_last_4: {
+                type: Sequelize.STRING
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

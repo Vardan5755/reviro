@@ -200,6 +200,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         {
             await CompanyServiceImpl.getInstance().addPaymentMethod({
                 stripe_id: customerId,
+                card_last_4: paymentMethod.card.last4,
                 payment_method_id: paymentMethod.id
             });
         }
