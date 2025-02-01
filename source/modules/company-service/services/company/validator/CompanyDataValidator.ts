@@ -106,7 +106,8 @@ export class CompanyDataValidator
      */
     private static addPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
         stripe_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        card_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).required()
     });
 
     /**
@@ -133,6 +134,7 @@ export class CompanyDataValidator
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         payment_method_id: joi.string().allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        card_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
@@ -159,6 +161,7 @@ export class CompanyDataValidator
         payment_method_id: joi.string().allow(null).allow(""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).allow(null).allow(""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        card_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
