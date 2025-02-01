@@ -6,6 +6,7 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IMessage";
@@ -198,11 +199,17 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         try
         {
-            await CompanyServiceImpl.getInstance().addPaymentMethod({
+            const company: Partial<ICompany> = {
                 stripe_id: customerId,
-                card_last_4: paymentMethod.card.last4,
                 payment_method_id: paymentMethod.id
-            });
+            };
+
+            if (paymentMethod?.card?.last4)
+            {
+                company.card_last_4 = paymentMethod.card.last4;
+            }
+
+            await CompanyServiceImpl.getInstance().addPaymentMethod(company);
         }
         catch (error)
         {
