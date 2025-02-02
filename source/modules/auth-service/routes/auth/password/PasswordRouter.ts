@@ -1,7 +1,4 @@
-import {
-    verifyIfFirstAttempt,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { verifyIfFirstAttempt } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
@@ -74,7 +71,7 @@ export class PasswordRouter extends CustomRouter
             .post(this.controller.createHandler);
 
         this.route("/forgot")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
+            .all(supportedHttpMethods(HttpMethods.POST))
             .post(this.controller.forgotHandler);
     }
 }
