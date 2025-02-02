@@ -59,7 +59,7 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare stripe_account: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare card_last_4: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
