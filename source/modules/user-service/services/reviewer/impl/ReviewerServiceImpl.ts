@@ -56,17 +56,18 @@ export class ReviewerServiceImpl implements ReviewerService
      * Creates a new reviewer.
      *
      * @param body - The request body containing reviewer data.
+     * @param options - The options to use when creating the reviewer.
      * @returns The created reviewer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if reviewer creation fails.
      */
-    public async create(body: Partial<IReviewer>): Promise<IReviewer>
+    public async create(body: Partial<IReviewer>, options?: FindOptions): Promise<IReviewer>
     {
         let reviewer: Reviewer;
 
         try
         {
-            reviewer = await Reviewer.create(body);
+            reviewer = await Reviewer.create(body, options);
         }
         catch (error)
         {
@@ -187,12 +188,13 @@ export class ReviewerServiceImpl implements ReviewerService
      * Gets a reviewer by Email.
      *
      * @param body - The request body containing email.
-     * @param shouldThrow
+     * @param shouldThrow - Whether to throw an error if the reviewer is not found.
+     * @param options - The options to use when finding the reviewer.
      * @returns The reviewer with the specified email.
      * @throws ValidationError if validation fails.
      * @throws ServerError if reviewer retrieval fails.
      */
-    public async fetchByEmail(body: {}, shouldThrow: boolean = true): Promise<IReviewer>
+    public async fetchByEmail(body: {}, shouldThrow: boolean = true, options: FindOptions = {}): Promise<IReviewer>
     {
         const validation: ValidationResult = ReviewerDataValidator.validateFetchReviewerByEmailRequestBody(body);
 
@@ -205,7 +207,7 @@ export class ReviewerServiceImpl implements ReviewerService
 
         try
         {
-            reviewer = await Reviewer.findOne({ where: { email: validation.value.email } });
+            reviewer = await Reviewer.findOne({ where: { email: validation.value.email }, ...options });
         }
         catch (error)
         {

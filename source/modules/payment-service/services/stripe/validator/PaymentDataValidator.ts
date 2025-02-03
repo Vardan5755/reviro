@@ -43,7 +43,7 @@ export class PaymentDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        stripe_id: joi.string().allow("").allow(null).required(),
+        stripe_id: joi.string().allow(null, "").required(),
         email: joi.string().email().required(),
         shipping: ShippingDataValidator.outputSchema.allow(null)
     });
@@ -66,7 +66,7 @@ export class PaymentDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        stripe_id: joi.string().allow("").allow(null).required(),
+        stripe_id: joi.string().allow(null, "").required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),
@@ -95,7 +95,7 @@ export class PaymentDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        stripe_id: joi.string().allow("").allow(null).required(),
+        stripe_id: joi.string().allow(null, "").required(),
         monthly_price_id: joi.string().required(),
         annual_price_id: joi.string().required(),
         one_off_price_id: joi.string().required(),
@@ -135,7 +135,7 @@ export class PaymentDataValidator
     private static getInvoicesByStripeIdRequestQuerySchema: ObjectSchema = joi.object().keys({
         page: joi.number().allow(null).default(1),
         limit: joi.number().allow(null).default(10),
-        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null).allow(""),
+        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null, ""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
@@ -267,7 +267,7 @@ export class PaymentDataValidator
                 interval: joi.string().valid("day", "month", "week", "year").required(),
                 interval_count: joi.number().required()
             }),
-            otherwise: joi.string().allow(null).allow("")
+            otherwise: joi.string().allow(null, "")
         })
     });
 
@@ -302,7 +302,7 @@ export class PaymentDataValidator
 
     public static subscriptionScheduleOutputSchema: ObjectSchema = joi.object({
         id: joi.string().required(),
-        object: joi.string().allow(null).allow(""),
+        object: joi.string().allow(null, ""),
         subscription: joi.string().allow(null)
     });
 

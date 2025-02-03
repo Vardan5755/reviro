@@ -46,12 +46,6 @@ export default class Review extends Model<IReview, ReviewCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare review_hash: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-    declare first_name: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare last_name: string;
-
     @Column({ type: DataType.STRING, allowNull: true })
     declare author_url: string;
 

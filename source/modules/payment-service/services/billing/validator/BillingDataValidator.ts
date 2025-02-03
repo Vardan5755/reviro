@@ -18,7 +18,7 @@ export class BillingDataValidator
         city: joi.string().required(),
         country: joi.string().required(),
         postcode: joi.string().required(),
-        vat_number: joi.string().allow("").allow(null)
+        vat_number: joi.string().allow(null, "")
     });
 
     /**
@@ -29,29 +29,29 @@ export class BillingDataValidator
         city: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         country: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         postcode: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
     }).required();
 
     /**
      * Schema for validating the request body of billing when self onboarding a customer.
      */
     public static selfOnboardBillingSchema: ObjectSchema = joi.object().keys({
-        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")
+        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
     }).allow(null);
 
     /**
      * Schema for validating the request body of update billing.
      */
     public static updateBillingRequestBodySchema: ObjectSchema = joi.object().keys({
-        street: joi.string().allow("").allow(null),
-        city: joi.string().allow("").allow(null),
-        country: joi.string().allow("").allow(null),
-        postcode: joi.string().allow("").allow(null),
-        vat_number: joi.string().allow("").allow(null)
+        street: joi.string().allow(null, ""),
+        city: joi.string().allow(null, ""),
+        country: joi.string().allow(null, ""),
+        postcode: joi.string().allow(null, ""),
+        vat_number: joi.string().allow(null, "")
     });
 
     /**
@@ -94,7 +94,7 @@ export class BillingDataValidator
         city: joi.string().required(),
         country: joi.string().required(),
         postcode: joi.string().required(),
-        vat_number: joi.string().allow("").allow(null),
+        vat_number: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -106,20 +106,20 @@ export class BillingDataValidator
         billing_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
+        }).allow(null, ""),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
+        }).allow(null, ""),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
-        street: joi.string().allow("").allow(null),
-        city: joi.string().allow("").allow(null),
-        country: joi.string().allow("").allow(null),
-        postcode: joi.string().allow("").allow(null),
-        vat_number: joi.string().allow("").allow(null),
+        }).allow(null, ""),
+        street: joi.string().allow(null, ""),
+        city: joi.string().allow(null, ""),
+        country: joi.string().allow(null, ""),
+        postcode: joi.string().allow(null, ""),
+        vat_number: joi.string().allow(null, ""),
         created_at: joi.number().allow(null),
         updated_at: joi.number().allow(null)
     });

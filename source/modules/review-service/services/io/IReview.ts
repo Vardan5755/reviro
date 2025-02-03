@@ -1,10 +1,9 @@
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 
-export interface IReview
+export interface IReview extends Partial<IReviewer>
 {
     id?: string;
-    email?: string;
     review_id?: string;
     location_id: string;
     full_address: string;
@@ -12,8 +11,6 @@ export interface IReview
     reviewer_id: string;
     review_hash: string;
     text?: string;
-    first_name: string;
-    last_name: string;
     author_url?: string;
     certificate?: string;
     rating: number;
@@ -23,8 +20,8 @@ export interface IReview
     payable: boolean;
     source: ReviewSource;
     reviewer?: Partial<IReviewer>;
-    updated_at?: number;
     created_at?: number;
+    updated_at?: number;
 }
 
 export interface IReviewTask

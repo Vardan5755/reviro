@@ -30,13 +30,6 @@ module.exports = {
                 unique: true,
                 allowNull: false
             },
-            first_name: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
-            last_name: {
-                type: Sequelize.STRING
-            },
             author_url: {
                 type: Sequelize.STRING
             },

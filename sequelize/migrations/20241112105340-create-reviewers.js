@@ -42,8 +42,7 @@ module.exports = {
                 unique: true
             },
             profile_picture: {
-                type: Sequelize.STRING,
-                allowNull: true
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

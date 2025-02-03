@@ -15,7 +15,7 @@ export class SendgridDataValidator
     private static baseEmailBodySchema: ObjectSchema = joi.object().keys({
         from: joi.string().email().required(),
         to: joi.string().email().required(),
-        subject: joi.string().allow("").allow(null),
+        subject: joi.string().allow(null, ""),
         data: joi.object().keys({
             action: joi.string().valid(...Object.values(Actions)).required()
         })
@@ -36,12 +36,12 @@ export class SendgridDataValidator
         first_name: joi.when("action", {
             is: Actions.ONBOARD_CUSTOMER,
             then: joi.string().required(),
-            otherwise: joi.string().allow("").allow(null)
+            otherwise: joi.string().allow(null, "")
         }),
         last_name: joi.when("action", {
             is: Actions.ONBOARD_CUSTOMER,
             then: joi.string().required(),
-            otherwise: joi.string().allow("").allow(null)
+            otherwise: joi.string().allow(null, "")
         })
     });
 

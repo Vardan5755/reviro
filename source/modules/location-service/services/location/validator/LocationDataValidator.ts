@@ -27,13 +27,13 @@ export class LocationDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean(),
-        image: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
         is_initial_fetch: joi.boolean().default(true),
@@ -45,13 +45,13 @@ export class LocationDataValidator
      */
     private static createSelfRequestBodySchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean().allow(null),
-        image: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         same_as_billing: joi.boolean().allow(null),
         is_heroboard_active: joi.boolean().default(true),
         is_initial_fetch: joi.boolean().default(true)
@@ -64,13 +64,13 @@ export class LocationDataValidator
      */
     public static locationOnboardingSchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean(),
-        image: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
         is_initial_fetch: joi.boolean().default(true),
@@ -84,13 +84,13 @@ export class LocationDataValidator
      */
     public static locationSelfOnboardingSchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean(),
-        image: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
         is_initial_fetch: joi.boolean().default(true),
@@ -153,18 +153,18 @@ export class LocationDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         startup_box: joi.boolean(),
-        image: joi.string().allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null),
         shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
         subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),
-        stripe_subscription_id: joi.string().allow(null).allow("")
+        stripe_subscription_id: joi.string().allow(null, "")
     });
 
     /**
@@ -183,20 +183,20 @@ export class LocationDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        image: joi.string().allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        image: joi.string().allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         shipping: ShippingDataValidator.outputSchema.allow(null),
         subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
-        is_initial_fetch: joi.boolean().allow(null).allow(""),
+        is_initial_fetch: joi.boolean().allow(null, ""),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
-        stripe_subscription_id: joi.string().allow(null).allow(""),
+        stripe_subscription_id: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -208,29 +208,29 @@ export class LocationDataValidator
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
-        licence_fee: joi.number().allow(null).allow(""),
-        currency: joi.string().allow(null).allow(""),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        image: joi.string().allow(null).allow(""),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        stripe_subscription_id: joi.string().allow(null).allow(""),
+        }).allow(null, ""),
+        licence_fee: joi.number().allow(null, ""),
+        currency: joi.string().allow(null, ""),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        image: joi.string().allow(null, ""),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        stripe_subscription_id: joi.string().allow(null, ""),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null),
-        created_at: joi.number().allow(null).allow(""),
-        updated_at: joi.number().allow(null).allow("")
+        created_at: joi.number().allow(null, ""),
+        updated_at: joi.number().allow(null, "")
     });
 
     /**

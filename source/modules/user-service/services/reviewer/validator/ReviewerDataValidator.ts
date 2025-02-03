@@ -24,7 +24,7 @@ export class ReviewerDataValidator
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
+        }).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
@@ -81,15 +81,15 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
+        }).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(
@@ -134,22 +134,22 @@ export class ReviewerDataValidator
         reviewer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        }).allow(null, ""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow("").allow(null),
-        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
-        email: joi.string().email().allow(null).allow(""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        }).allow(null, ""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        email: joi.string().email().allow(null, ""),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
         roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
         groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
-        created_at: joi.number().allow(null).allow(""),
-        updated_at: joi.number().allow(null).allow("")
+        created_at: joi.number().allow(null, ""),
+        updated_at: joi.number().allow(null, "")
     });
 
     /**

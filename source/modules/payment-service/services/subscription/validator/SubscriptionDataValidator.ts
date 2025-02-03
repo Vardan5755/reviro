@@ -18,22 +18,22 @@ export class SubscriptionDataValidator
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         duration: joi.number().required(),
         start_date: joi.number().required(),
         trial_duration: joi.number().allow(null),
         licence_fee: joi.number().required(),
         currency: joi.string().required(),
         price_id: joi.string().required(),
-        social_contribution_fee: joi.string().allow(null).allow(""),
+        social_contribution_fee: joi.string().allow(null, ""),
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -53,7 +53,7 @@ export class SubscriptionDataValidator
         licence_fee: joi.number().required(),
         currency: joi.string().required(),
         price_id: joi.string().required(),
-        social_contribution_fee: joi.string().allow(null).allow(""),
+        social_contribution_fee: joi.string().allow(null, ""),
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -73,7 +73,7 @@ export class SubscriptionDataValidator
         licence_fee: joi.number().required(),
         currency: joi.string().required(),
         price_id: joi.string().required(),
-        social_contribution_fee: joi.string().allow(null).allow(""),
+        social_contribution_fee: joi.string().allow(null, ""),
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -98,7 +98,7 @@ export class SubscriptionDataValidator
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         trial_duration: joi.number(),
         duration: joi.number(),
         start_date: joi.number(),
@@ -155,7 +155,7 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         trial_duration: joi.number().allow(null),
-        social_contribution_fee: joi.string().allow(null).allow(""),
+        social_contribution_fee: joi.string().allow(null, ""),
         licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()

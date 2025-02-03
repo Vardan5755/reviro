@@ -6,7 +6,7 @@ import { FindOptions } from "sequelize";
 
 export interface ReviewerService extends Service
 {
-    create(body: Partial<IReviewer>): Promise<IReviewer>;
+    create(body: Partial<IReviewer>, options?: FindOptions): Promise<IReviewer>;
 
     update(body: Partial<IReviewer>): Promise<IReviewer>;
 
@@ -14,7 +14,7 @@ export interface ReviewerService extends Service
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReviewer>>;
 
-    fetchByEmail(params: {}, shouldThrow?: boolean): Promise<IReviewer>;
+    fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IReviewer>;
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<IReviewer>;
 }

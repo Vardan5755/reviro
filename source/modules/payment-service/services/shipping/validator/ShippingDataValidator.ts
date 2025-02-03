@@ -26,10 +26,10 @@ export class ShippingDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        street: joi.string().allow(null).allow(""),
-        city: joi.string().allow(null).allow(""),
-        country: joi.string().allow(null).allow(""),
-        postcode: joi.string().allow(null).allow("")
+        street: joi.string().allow(null, ""),
+        city: joi.string().allow(null, ""),
+        country: joi.string().allow(null, ""),
+        postcode: joi.string().allow(null, "")
     });
 
     /**
@@ -38,18 +38,18 @@ export class ShippingDataValidator
     public static createShippingWithConditionsRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
         then: joi.object({
-            street: joi.string().allow(null).allow(""),
-            city: joi.string().allow(null).allow(""),
-            country: joi.string().allow(null).allow(""),
-            postcode: joi.string().allow(null).allow("")
+            street: joi.string().allow(null, ""),
+            city: joi.string().allow(null, ""),
+            country: joi.string().allow(null, ""),
+            postcode: joi.string().allow(null, "")
         }).default({}),
         otherwise: joi.when("startup_box", {
             is: false,
             then: joi.object({
-                street: joi.string().allow(null).allow(""),
-                city: joi.string().allow(null).allow(""),
-                country: joi.string().allow(null).allow(""),
-                postcode: joi.string().allow(null).allow("")
+                street: joi.string().allow(null, ""),
+                city: joi.string().allow(null, ""),
+                country: joi.string().allow(null, ""),
+                postcode: joi.string().allow(null, "")
             }).default({}),
             otherwise: joi.object({
                 street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -66,18 +66,18 @@ export class ShippingDataValidator
     public static onboardShippingRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
         then: joi.object({
-            street: joi.string().allow(null).allow(""),
-            city: joi.string().allow(null).allow(""),
-            country: joi.string().allow(null).allow(""),
-            postcode: joi.string().allow(null).allow("")
+            street: joi.string().allow(null, ""),
+            city: joi.string().allow(null, ""),
+            country: joi.string().allow(null, ""),
+            postcode: joi.string().allow(null, "")
         }).default({}),
         otherwise: joi.when("startup_box", {
             is: false,
             then: joi.object({
-                street: joi.string().allow(null).allow(""),
-                city: joi.string().allow(null).allow(""),
-                country: joi.string().allow(null).allow(""),
-                postcode: joi.string().allow(null).allow("")
+                street: joi.string().allow(null, ""),
+                city: joi.string().allow(null, ""),
+                country: joi.string().allow(null, ""),
+                postcode: joi.string().allow(null, "")
             }).default({}),
             otherwise: joi.object({
                 street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -94,18 +94,18 @@ export class ShippingDataValidator
     public static selfOnboardShippingRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
         then: joi.object({
-            street: joi.string().allow(null).allow(""),
-            city: joi.string().allow(null).allow(""),
-            country: joi.string().allow(null).allow(""),
-            postcode: joi.string().allow(null).allow("")
+            street: joi.string().allow(null, ""),
+            city: joi.string().allow(null, ""),
+            country: joi.string().allow(null, ""),
+            postcode: joi.string().allow(null, "")
         }).default({}),
         otherwise: joi.when("startup_box", {
             is: false,
             then: joi.object({
-                street: joi.string().allow(null).allow(""),
-                city: joi.string().allow(null).allow(""),
-                country: joi.string().allow(null).allow(""),
-                postcode: joi.string().allow(null).allow("")
+                street: joi.string().allow(null, ""),
+                city: joi.string().allow(null, ""),
+                country: joi.string().allow(null, ""),
+                postcode: joi.string().allow(null, "")
             }).default({}),
             otherwise: joi.object({
                 street: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -130,10 +130,10 @@ export class ShippingDataValidator
      * Schema for validating the request body of update shipping.
      */
     public static updateShippingRequestBodySchema: ObjectSchema = joi.object().keys({
-        street: joi.string().allow(null).allow(""),
-        city: joi.string().allow(null).allow(""),
-        country: joi.string().allow(null).allow(""),
-        postcode: joi.string().allow(null).allow("")
+        street: joi.string().allow(null, ""),
+        city: joi.string().allow(null, ""),
+        country: joi.string().allow(null, ""),
+        postcode: joi.string().allow(null, "")
     });
 
     /**
@@ -176,10 +176,10 @@ export class ShippingDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        street: joi.string().allow(null).allow(""),
-        city: joi.string().allow(null).allow(""),
-        country: joi.string().allow(null).allow(""),
-        postcode: joi.string().allow(null).allow(""),
+        street: joi.string().allow(null, ""),
+        city: joi.string().allow(null, ""),
+        country: joi.string().allow(null, ""),
+        postcode: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
