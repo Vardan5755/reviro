@@ -179,6 +179,7 @@ export class CustomerServiceImpl implements CustomerService
                 self_onboarded: false,
                 must_change_password: true,
                 gender: customerOnboarding.customer.gender,
+                title: customerOnboarding.customer.title,
                 landline_number: customerOnboarding.customer.landline_number,
                 source_of_client: customerOnboarding.customer.source_of_client,
                 stripe_account: customerOnboarding.customer.stripe_account,
@@ -235,6 +236,7 @@ export class CustomerServiceImpl implements CustomerService
                 self_onboarded: true,
                 must_change_password: true,
                 gender: customerOnboarding.customer.gender,
+                title: customerOnboarding.customer.title,
                 landline_number: customerOnboarding.customer.landline_number,
                 source_of_client: customerOnboarding.customer.source_of_client,
                 stripe_account: customerOnboarding.customer.stripe_account,
@@ -476,7 +478,7 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Gets a customer by google ID.
+     * Gets a customer by Google ID.
      *
      * @param body - The request body containing google ID.
      * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
@@ -642,7 +644,8 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Create company and associated entities (locations, billings, subscriptions) for self onboarded customer.
+     * Create company and associated entities
+     * (locations, billings, subscriptions) for self-onboarded customer.
      *
      * @param companyData - The company data.
      * @param customerId - The customer ID.

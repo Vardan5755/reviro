@@ -106,7 +106,8 @@ export class LocationMetricsDataValidator
      * @private
      */
     private static fetchLocationMetricsWithFilterQuerySchema: ObjectSchema = joi.object().keys({
-        days: joi.number().allow(null)
+        start_date: joi.number().allow(null),
+        end_date: joi.number().allow(null)
     });
 
     /**

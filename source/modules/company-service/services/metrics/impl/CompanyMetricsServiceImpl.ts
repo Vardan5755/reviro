@@ -169,15 +169,12 @@ export class CompanyMetricsServiceImpl implements CompanyMetricsService
      */
     public async fetchWithFilters(params: Partial<IMetricParams>, options: FindOptions = {}): Promise<ICompanyMetrics>
     {
-        const { id, days } = params;
+        const { id, start_date, end_date } = params;
 
-        const isDaysFilterExists: boolean = !!days;
+        const isDateRangeFilterExists: boolean = !!start_date && !!end_date;
 
         try
         {
-            const currentTime: number = Date.now();
-            const cutoffTime: number = isDaysFilterExists ? currentTime - Number(days) * 24 * 60 * 60 * 1000 : undefined;
-
             const metric: CompanyMetrics = await CompanyMetrics.findOne({ where: { company_id: id }, ...options });
 
             if (!metric)
@@ -186,8 +183,21 @@ export class CompanyMetricsServiceImpl implements CompanyMetricsService
             }
 
             const metricsData: ICompanyMetrics = metric.toJSON<ICompanyMetrics>();
-            const filteredChartData: IChartData[] = isDaysFilterExists ? (metricsData.chart_data || []).filter((data: IChartData): boolean => data.timestamp >= cutoffTime) : metricsData.chart_data;
-            metricsData.chart_data = isDaysFilterExists ? this.fillMissingDays(filteredChartData, cutoffTime, days) : filteredChartData;
+
+            let filteredChartData: IChartData[] = metricsData.chart_data || [];
+
+            if (isDateRangeFilterExists)
+            {
+                filteredChartData = filteredChartData.filter(
+                    (data: IChartData): boolean =>
+                        data.timestamp >= start_date! &&
+                        data.timestamp <= end_date!
+                );
+
+                filteredChartData = this.fillMissingDaysInRange(filteredChartData, start_date, end_date);
+            }
+
+            metricsData.chart_data = filteredChartData;
 
             return <ICompanyMetrics> this.validateOutput(metricsData);
         }
@@ -208,15 +218,12 @@ export class CompanyMetricsServiceImpl implements CompanyMetricsService
      */
     public async fetchCustomerMetrics(params: Partial<IMetricParams>, options: FindOptions = {}): Promise<ICustomerMetrics>
     {
-        const { id, days } = params;
+        const { id, start_date, end_date } = params;
 
-        const isDaysFilterExists: boolean = !!days;
+        const isDateRangeFilterExists: boolean = !!start_date && !!end_date;
 
         try
         {
-            const currentTime: number = Date.now();
-            const cutoffTime: number = isDaysFilterExists ? currentTime - Number(days) * 24 * 60 * 60 * 1000 : undefined;
-
             const metric: CustomerMetrics = await CustomerMetrics.findOne({ where: { customer_id: id }, ...options });
 
             if (!metric)
@@ -225,8 +232,21 @@ export class CompanyMetricsServiceImpl implements CompanyMetricsService
             }
 
             const metricsData: ICustomerMetrics = metric.toJSON<ICustomerMetrics>();
-            const filteredChartData: IChartData[] = isDaysFilterExists ? (metricsData.chart_data || []).filter((data: IChartData): boolean => data.timestamp >= cutoffTime) : metricsData.chart_data;
-            metricsData.chart_data = isDaysFilterExists ? this.fillMissingDays(filteredChartData, cutoffTime, days) : filteredChartData;
+
+            let filteredChartData: IChartData[] = metricsData.chart_data || [];
+
+            if (isDateRangeFilterExists)
+            {
+                filteredChartData = filteredChartData.filter(
+                    (data: IChartData): boolean =>
+                        data.timestamp >= start_date! &&
+                        data.timestamp <= end_date!
+                );
+
+                filteredChartData = this.fillMissingDaysInRange(filteredChartData, start_date, end_date);
+            }
+
+            metricsData.chart_data = filteredChartData;
 
             return <ICustomerMetrics> this.validateOutput(metricsData, ValidationTypes.CUSTOMER_METRICS_SINGLE);
         }
@@ -239,26 +259,30 @@ export class CompanyMetricsServiceImpl implements CompanyMetricsService
     /**
      * Fills missing days in the `chart_data` with zeroed values.
      * @param chartData - The chart data.
-     * @param cutoffTime - The cutoff time.
-     * @param days - The number of days to fill.
+     * @param startDate - The start date.
+     * @param endDate - The end date.
      * @private
      */
-    private fillMissingDays(chartData: IChartData[], cutoffTime: number, days: number): any[]
+    private fillMissingDaysInRange(chartData: IChartData[], startDate: number, endDate: number): IChartData[]
     {
         const dayInMs: number = 24 * 60 * 60 * 1000;
         const filledData: IChartData[] = [];
+
         const timestamps = chartData.map(
             (data: IChartData) => ({
                 ...data,
                 day: Math.floor(data.timestamp / dayInMs)
             }));
 
-        for (let i = 0; i < days; i++)
+        const totalDays: number = Math.floor((endDate - startDate) / dayInMs) + 1;
+
+        for (let i = 0; i < totalDays; i++)
         {
-            const dayTimestamp: number = cutoffTime + i * dayInMs;
+            const dayTimestamp: number = startDate + i * dayInMs;
+            const dayValue: number = Math.floor(dayTimestamp / dayInMs);
 
             const existingData = timestamps.find(
-                data => Math.floor(data.timestamp / dayInMs) === Math.floor(dayTimestamp / dayInMs)
+                timestamp => timestamp.day === dayValue
             );
 
             let dayData: IChartData = {
