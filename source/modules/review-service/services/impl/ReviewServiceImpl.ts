@@ -570,7 +570,8 @@ export class ReviewServiceImpl implements ReviewService
             query: [uniquePlace.placeId],
             reviewsLimit: 0,
             webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
-            language: "en"
+            language: "en",
+            fields: "name,full_address,rating,reviews,reviews_data,google_id,place_id,reviews_link,reviews_id,location_link"
         };
 
         if (!uniquePlace.is_initial_fetch)
