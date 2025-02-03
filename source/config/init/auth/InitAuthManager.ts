@@ -229,6 +229,10 @@ export class InitAuthManager extends ServiceManager
                 where: { email: "test_customer@reviro.co" }
             });
 
+            const customer3: Customer = await Customer.findOne({
+                where: { email: "levon.safaryan@reviro.co" }
+            });
+
             const role: Role = await Role.findOne({
                 where: { name: IRoleTypes.SuperAdmin },
                 transaction
@@ -245,6 +249,7 @@ export class InitAuthManager extends ServiceManager
             await testSuperAdmin3.$set("roles", [role], { transaction });
             await customer.$set("roles", [roleCustomer], { transaction });
             await customer2.$set("roles", [roleCustomer], { transaction });
+            await customer3.$set("roles", [roleCustomer], { transaction });
         }
         catch (error)
         {
