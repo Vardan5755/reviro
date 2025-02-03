@@ -15,7 +15,7 @@ export class GmailDataValidator
     private static sendOnboardingEmailBodySchema: ObjectSchema = joi.object().keys({
         from: joi.string().email().required(),
         to: joi.string().email().required(),
-        subject: joi.string().allow("").allow(null),
+        subject: joi.string().allow(null, ""),
         data: joi.object({
             action: joi.string().valid(Actions.ONBOARD_CUSTOMER).required(),
             customer_id: joi.string().uuid({

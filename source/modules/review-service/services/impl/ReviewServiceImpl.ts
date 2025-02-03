@@ -27,9 +27,13 @@ import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
+import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
     ReviewerConstants
 } from "@modules/user-service/services/io/ReviewerConstants";
+import {
+    ReviewerServiceImpl
+} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { HashUtils } from "@utils/hash/HashUtils";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
@@ -77,9 +81,9 @@ export class ReviewServiceImpl implements ReviewService
     private static instance: ReviewService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
@@ -126,21 +130,59 @@ export class ReviewServiceImpl implements ReviewService
         let review: Review;
         let plainReview: IReview;
 
+        const {
+            first_name,
+            last_name,
+            email,
+            location_id,
+            company_id,
+            rating,
+            source,
+            sentiment,
+            text,
+            time
+        } = body;
+
         try
         {
-            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: body.location_id }, {
+            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 transaction,
                 attributes: ["is_heroboard_active"]
             });
 
-            if (!body.time)
+            const reviewBody: Partial<IReview> = {
+                location_id,
+                company_id,
+                rating,
+                source,
+                text,
+                sentiment
+            };
+
+            if (!time)
             {
-                body.time = Date.now();
+                reviewBody.time = Date.now();
             }
 
-            body.payable = !!location.is_heroboard_active;
-            body.review_hash = HashUtils.generateHash(`${body.first_name} ${body.last_name}-${body.time}-${body.text}`);
-            review = await Review.create(body, { transaction });
+            reviewBody.payable = !!location.is_heroboard_active;
+            reviewBody.review_hash = HashUtils.generateHash(`${first_name} ${last_name}-${time}-${text}`);
+
+            let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByEmail({ email }, false, { transaction });
+
+            if (!reviewer)
+            {
+                reviewer = await ReviewerServiceImpl.getInstance().create({
+                    google_id: null,
+                    location_id,
+                    email,
+                    first_name,
+                    last_name
+                }, { transaction });
+            }
+
+            reviewBody.reviewer_id = reviewer.reviewer_id;
+            review = await Review.create(reviewBody, { transaction });
+
             plainReview = review.toJSON<IReview>();
 
             const company: ICompany = await CompanyServiceImpl.getInstance().fetchById({ id: plainReview.company_id }, {
@@ -151,13 +193,13 @@ export class ReviewServiceImpl implements ReviewService
             await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
             await RabbitManager.getInstance().publish({
                 from: process.env.FROM_MAIL,
-                to: body.email,
+                to: email,
                 subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
                 data: {
                     action: Actions.SEND_CERTIFICATE,
-                    first_name: body.first_name,
-                    last_name: body.last_name,
-                    email: body.email,
+                    first_name: first_name,
+                    last_name: last_name,
+                    email: email,
                     company_name: company.name,
                     review_id: review.review_id
                 }

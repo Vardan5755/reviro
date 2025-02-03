@@ -66,7 +66,7 @@ export class TemplateDataValidator
      * @private
      */
     private static fetchByLocationIdRequestQuerySchema: ObjectSchema = joi.object().keys({
-        locale: joi.string().allow(null).allow("")
+        locale: joi.string().allow(null, "")
     });
 
     /**

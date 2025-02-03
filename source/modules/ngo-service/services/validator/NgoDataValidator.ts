@@ -97,18 +97,18 @@ export class NgoDataValidator
         ngo_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
-        reviewer_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        }).allow(null, ""),
+        reviewer_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
+        }).allow(null, ""),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null).allow(""),
-        created_at: joi.number().allow(null).allow(""),
-        updated_at: joi.number().allow(null).allow("")
+        }).allow(null, ""),
+        created_at: joi.number().allow(null, ""),
+        updated_at: joi.number().allow(null, "")
     });
 
     /**

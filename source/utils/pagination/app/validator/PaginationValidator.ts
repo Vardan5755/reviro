@@ -13,9 +13,9 @@ export class PaginationValidator
     private static paginationInputSchema: ObjectSchema = joi.object({
         page: joi.number().allow(null).default(1),
         limit: joi.number().allow(null).default(10),
-        sortBy: joi.string().allow("").allow(null),
+        sortBy: joi.string().allow(null, ""),
         fromCache: joi.boolean().allow(null).default(false),
-        filters: joi.string().allow("").allow(null),
+        filters: joi.string().allow(null, ""),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),
         search_value: joi.string().max(Constants.MAX_STRING_LENGTH)
     });

@@ -14,7 +14,7 @@ export class WebhookDataValidator
         user_id: joi.string().required(),
         status: joi.string().valid("SUCCESS", "FAILED").required(),
         api_task: joi.boolean().required(),
-        results_location: joi.string().allow(null).allow(""),
+        results_location: joi.string().allow(null, ""),
         quota_usage: joi.array()
             .items(
                 joi.object({
