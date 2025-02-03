@@ -27,7 +27,7 @@ export class ReviewerDataValidator
         }).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        email: joi.string().email().required(),
+        email: joi.string().email().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
@@ -88,7 +88,7 @@ export class ReviewerDataValidator
         }).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        email: joi.string().email().required(),
+        email: joi.string().email().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),

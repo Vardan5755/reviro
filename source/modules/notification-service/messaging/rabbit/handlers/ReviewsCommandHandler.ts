@@ -281,17 +281,20 @@ export class ReviewsCommandHandler implements Consumer
 
                 for (const review of newReviews)
                 {
-                    let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByEmail({ email: review.email }, false, { transaction });
-
-                    if (!reviewer)
+                    if (review.email)
                     {
-                        reviewer = await ReviewerServiceImpl.getInstance().create({
-                            google_id: null,
-                            location_id: review.location_id,
-                            email: review.email,
-                            first_name: review.first_name,
-                            last_name: review.last_name
-                        }, { transaction });
+                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByEmail({ email: review.email }, false, { transaction });
+
+                        if (!reviewer)
+                        {
+                            reviewer = await ReviewerServiceImpl.getInstance().create({
+                                google_id: null,
+                                location_id: review.location_id,
+                                email: review.email,
+                                first_name: review.first_name,
+                                last_name: review.last_name
+                            }, { transaction });
+                        }
                     }
                 }
             }
