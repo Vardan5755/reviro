@@ -78,7 +78,7 @@ module.exports = {
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
-        ].filter((customer) => !existingCustomerIds.includes(customer.customer_id));
+        ];
 
         if (companies.length > 0)
         {
