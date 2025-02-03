@@ -48,7 +48,7 @@ import cron from "node-cron";
 import { ChildProcess, fork, Serializable } from "node:child_process";
 import path from "node:path";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction } from "sequelize";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
@@ -448,8 +448,7 @@ export class ReviewServiceImpl implements ReviewService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "review_id",
-            searchFields: ["first_name"]
+            defaultSortBy: "review_id"
         });
 
         let reviews: IPaginatedResult<IReview>;
@@ -462,7 +461,10 @@ export class ReviewServiceImpl implements ReviewService
                 include: [
                     {
                         model: Reviewer,
-                        attributes: [ReviewerConstants.EMAIL]
+                        attributes: [ReviewerConstants.EMAIL],
+                        where: {
+                            [Op.or]: [{ "first_name": { [Op.iLike]: `%${params["search_value"]}%` } }]
+                        }
                     }
                 ]
             });
