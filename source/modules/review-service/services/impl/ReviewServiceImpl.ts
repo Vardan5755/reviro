@@ -461,9 +461,13 @@ export class ReviewServiceImpl implements ReviewService
                 include: [
                     {
                         model: Reviewer,
-                        attributes: [ReviewerConstants.EMAIL],
+                        attributes: [
+                            ReviewerConstants.EMAIL,
+                            ReviewerConstants.FIRST_NAME,
+                            ReviewerConstants.LAST_NAME
+                        ],
                         where: {
-                            [Op.or]: [{ "first_name": { [Op.iLike]: `%${params["search_value"]}%` } }]
+                            [Op.or]: [{ [ReviewerConstants.FIRST_NAME]: { [Op.iLike]: `%${params["search_value"]}%` } }]
                         }
                     }
                 ]
