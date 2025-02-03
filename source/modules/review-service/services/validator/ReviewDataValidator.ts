@@ -143,8 +143,8 @@ export class ReviewDataValidator
                 separator: Constants.SEPARATOR
             }).allow(null, ""),
             email: joi.string().email().allow(null, ""),
-            first_name: joi.string().email().allow(null, ""),
-            last_name: joi.string().email().allow(null, "")
+            first_name: joi.string().allow(null, ""),
+            last_name: joi.string().allow(null, "")
         }).allow(null),
         location: joi.object().keys({
             name: joi.string().allow(null, ""),
@@ -189,8 +189,8 @@ export class ReviewDataValidator
                 separator: Constants.SEPARATOR
             }).allow(null, ""),
             email: joi.string().email().allow(null, ""),
-            first_name: joi.string().email().allow(null, ""),
-            last_name: joi.string().email().allow(null, "")
+            first_name: joi.string().allow(null, ""),
+            last_name: joi.string().allow(null, "")
         }).allow(null),
         location: joi.object().keys({
             name: joi.string().allow(null, ""),
