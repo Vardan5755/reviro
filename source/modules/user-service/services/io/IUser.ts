@@ -13,6 +13,7 @@ export interface IUser
     first_name: string;
     last_name: string;
     gender: string;
+    title: string;
     phone_number?: string;
     landline_number?: string;
     image?: string;

@@ -25,6 +25,7 @@ export interface ICustomer
     password?: string;
     profile_picture?: string;
     gender: string;
+    title: string;
     landline_number: string;
     source_of_client: string;
     stripe_account: string;

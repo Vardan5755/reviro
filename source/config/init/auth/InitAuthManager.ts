@@ -189,6 +189,7 @@ export class InitAuthManager extends ServiceManager
                 first_name: "Super",
                 last_name: "Admin",
                 gender: "male",
+                title: "Mr",
                 email: "superadmin@gmail.com"
             }, { transaction });
 
@@ -198,6 +199,7 @@ export class InitAuthManager extends ServiceManager
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 gender: "female",
+                title: "Ms",
                 email: "ernest.chakhoyan@reviro.co"
             }, { transaction });
 
@@ -206,6 +208,7 @@ export class InitAuthManager extends ServiceManager
                 first_name: "Test",
                 last_name: "User",
                 gender: "male",
+                title: "Mr",
                 email: "test@reviro.co"
             }, { transaction });
 
@@ -214,6 +217,7 @@ export class InitAuthManager extends ServiceManager
                 first_name: "Levon",
                 last_name: "Safaryan",
                 gender: "male",
+                title: "Mr",
                 email: "levon.safaryan@reviro.co"
             }, { transaction });
 

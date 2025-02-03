@@ -55,6 +55,9 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare gender: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare title: string;
+
     @Index("customer_email_index")
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare email: string;

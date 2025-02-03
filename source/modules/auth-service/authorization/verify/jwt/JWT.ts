@@ -239,6 +239,7 @@ export class JWT
             first_name: user.first_name,
             last_name: user.last_name,
             gender: user["gender"] || "",
+            title: user["title"] || "",
             phone_number: user["phone_number"] || "",
             landline_number: user["landline_number"] || "",
             email: user.email,

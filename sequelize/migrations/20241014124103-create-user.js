@@ -25,6 +25,9 @@ module.exports = {
             gender: {
                 type: Sequelize.STRING
             },
+            title: {
+                type: Sequelize.STRING
+            },
             phone_number: {
                 type: Sequelize.STRING
             },

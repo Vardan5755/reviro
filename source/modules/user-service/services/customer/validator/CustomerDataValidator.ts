@@ -33,6 +33,7 @@ export class CustomerDataValidator
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).required(),
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
@@ -49,6 +50,7 @@ export class CustomerDataValidator
      */
     private static customerOnboardingSchema: ObjectSchema = joi.object().keys({
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
@@ -69,6 +71,7 @@ export class CustomerDataValidator
      */
     private static customerSelfOnboardingSchema: ObjectSchema = joi.object().keys({
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null).allow(""),
@@ -137,6 +140,7 @@ export class CustomerDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -176,6 +180,7 @@ export class CustomerDataValidator
         password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         landline_number: joi.string().required(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
@@ -206,6 +211,7 @@ export class CustomerDataValidator
         must_change_password: joi.boolean().allow(null).allow(""),
         email: joi.string().email().allow(null).allow(""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         landline_number: joi.string().allow(null),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow(""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).allow(null).allow(""),
