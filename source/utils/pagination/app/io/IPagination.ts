@@ -5,6 +5,7 @@ export interface PaginationParams
     sortBy?: string;
     fromCache?: boolean;
     sortOrder?: "ASC" | "DESC";
+    search_value?: string;
 }
 
 export interface IResponsePages
