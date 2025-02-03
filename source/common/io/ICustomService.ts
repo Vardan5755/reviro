@@ -30,5 +30,6 @@ export interface ICommonParams
 export interface IMetricParams
 {
     id: string;
-    days: number;
+    start_date: number;
+    end_date: number;
 }

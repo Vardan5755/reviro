@@ -478,7 +478,7 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Gets a customer by google ID.
+     * Gets a customer by Google ID.
      *
      * @param body - The request body containing google ID.
      * @param shouldThrow - A flag to determine if an error should be thrown if the customer is not found.
@@ -644,7 +644,8 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Create company and associated entities (locations, billings, subscriptions) for self onboarded customer.
+     * Create company and associated entities
+     * (locations, billings, subscriptions) for self-onboarded customer.
      *
      * @param companyData - The company data.
      * @param customerId - The customer ID.
