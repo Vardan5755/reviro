@@ -44,7 +44,7 @@ module.exports = {
             must_change_password: {
                 type: Sequelize.BOOLEAN
             },
-            self_onboarded: {
+            is_self_onboarded: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false
             },

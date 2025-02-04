@@ -40,7 +40,7 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        self_onboarded: joi.boolean().allow(null)
+        is_self_onboarded: joi.boolean().allow(null)
     });
 
     /**
@@ -153,7 +153,7 @@ export class CustomerDataValidator
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         image: joi.string(),
         password: joi.string().max(Constants.MAX_STRING_LENGTH),
-        self_onboarded: joi.boolean(),
+        is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
@@ -171,7 +171,7 @@ export class CustomerDataValidator
         }),
         phone_number: joi.string().required(),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
-        self_onboarded: joi.boolean(),
+        is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -202,7 +202,7 @@ export class CustomerDataValidator
         }).allow(null, ""),
         phone_number: joi.string().allow(null, ""),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).allow(null, ""),
-        self_onboarded: joi.boolean().allow(null, ""),
+        is_self_onboarded: joi.boolean().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),

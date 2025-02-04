@@ -27,7 +27,7 @@ const mockData = {
         'Goal 2'
     ],
     lead_id: 'lead-123',
-    self_onboarded: true
+    is_self_onboarded: true
 };
 
 const mockCustomerWithCompanies = {
@@ -249,7 +249,7 @@ describe('CustomerDataValidator', (): void =>
             first_name: 'John',
             last_name: 'Doe',
             phone_number: '1234567890',
-            self_onboarded: true
+            is_self_onboarded: true
         };
 
         it('validates a valid update request body', (): void =>
