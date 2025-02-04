@@ -298,9 +298,10 @@ export class ReviewsCommandHandler implements Consumer
                     }
                 }
 
-                await transaction.commit();
                 await this.butchPublishReviews(newReviews);
             }
+
+            await transaction.commit();
         }
         catch (error)
         {
