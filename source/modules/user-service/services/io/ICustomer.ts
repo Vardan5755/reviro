@@ -21,7 +21,7 @@ export interface ICustomer
     image?: string;
     must_change_password?: boolean;
     email: string;
-    self_onboarded?: boolean;
+    is_self_onboarded?: boolean;
     password?: string;
     profile_picture?: string;
     gender: string;

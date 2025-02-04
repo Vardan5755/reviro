@@ -69,7 +69,7 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     declare must_change_password: boolean;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
-    declare self_onboarded: boolean;
+    declare is_self_onboarded: boolean;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare profile_picture: string;
