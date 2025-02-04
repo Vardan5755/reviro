@@ -298,9 +298,10 @@ export class ReviewsCommandHandler implements Consumer
                     }
                 }
 
-                await transaction.commit();
                 await this.butchPublishReviews(newReviews);
             }
+
+            await transaction.commit();
         }
         catch (error)
         {
@@ -343,6 +344,7 @@ export class ReviewsCommandHandler implements Consumer
                 const {
                     author_title,
                     author_link,
+                    author_id,
                     review_timestamp,
                     review_text,
                     review_rating
@@ -351,7 +353,7 @@ export class ReviewsCommandHandler implements Consumer
                 let payable: boolean = true;
                 let email: string = null;
                 let reviewer_id: string = null;
-                const google_id: string = this.extractGoogleId(author_link);
+                const google_id: string = author_id;
                 const reviewerMapping: {
                     reviewer_id: string;
                     email: string;
@@ -621,19 +623,6 @@ export class ReviewsCommandHandler implements Consumer
         const value: string = `${review.author_title}-${review.review_timestamp * 1000}-${review.review_text}`;
 
         return HashUtils.generateHash(value);
-    }
-
-    /**
-     * Extracts the Google ID from the author URL.
-     *
-     * @param authorUrl - The author URL to extract the Google ID from.
-     * @private
-     */
-    private extractGoogleId(authorUrl: string): string
-    {
-        const match: RegExpMatchArray = authorUrl.match(/\/(\d+)\?/);
-
-        return match ? match[1] : null;
     }
 
     /**
