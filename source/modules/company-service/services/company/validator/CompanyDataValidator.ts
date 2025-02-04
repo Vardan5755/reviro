@@ -136,7 +136,7 @@ export class CompanyDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         card_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         billing: BillingDataValidator.outputSchema.allow(null),
         company_metrics: CompanyMetricsDataValidator.outputSchema.allow(null),
