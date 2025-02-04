@@ -264,7 +264,7 @@ export class ReviewsCommandHandler implements Consumer
                 locations,
                 reviewers,
                 existingHashes
-            ] = await this.fetchInitialData(transaction);
+            ] = await this.fetchInitialData();
 
             const reviewersMap: IGoogleIdToReviewMap = this.mapReviewers(reviewers);
             const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
@@ -277,18 +277,17 @@ export class ReviewsCommandHandler implements Consumer
             if (newReviews.length)
             {
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews, { transaction });
-                await this.butchPublishReviews(newReviews);
 
                 for (const review of newReviews)
                 {
-                    if (review.email)
+                    if (review.google_id)
                     {
-                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByEmail({ email: review.email }, false, { transaction });
+                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByGoogleId({ google_id: review.google_id }, false, { transaction });
 
                         if (!reviewer)
                         {
                             reviewer = await ReviewerServiceImpl.getInstance().create({
-                                google_id: null,
+                                google_id: review.google_id,
                                 location_id: review.location_id,
                                 email: review.email,
                                 first_name: review.first_name,
@@ -297,9 +296,10 @@ export class ReviewsCommandHandler implements Consumer
                         }
                     }
                 }
-            }
 
-            await transaction.commit();
+                await transaction.commit();
+                await this.butchPublishReviews(newReviews);
+            }
         }
         catch (error)
         {
@@ -392,6 +392,7 @@ export class ReviewsCommandHandler implements Consumer
                     reviewer_id,
                     first_name,
                     last_name,
+                    google_id,
                     full_address: placeResult.full_address,
                     author_url: author_link,
                     time: review_timestamp * 1000,
@@ -425,7 +426,7 @@ export class ReviewsCommandHandler implements Consumer
      * @param transaction
      * @private
      */
-    private async fetchInitialData(transaction: Transaction): Promise<[ILocation[], IReviewer[], IReview[]]>
+    private async fetchInitialData(transaction: Transaction = null): Promise<[ILocation[], IReviewer[], IReview[]]>
     {
         return Promise.all([
             this.fetchLocations(transaction),
