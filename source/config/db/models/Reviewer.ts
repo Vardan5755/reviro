@@ -49,7 +49,7 @@ export default class Reviewer extends Model<IReviewer, ReviewerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: false, unique: true })
+    @Column({ type: DataType.STRING, allowNull: true, unique: true })
     declare email: string;
 
     @Column({ type: DataType.STRING, allowNull: true })

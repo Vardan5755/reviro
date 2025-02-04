@@ -16,5 +16,5 @@ export interface ReviewerService extends Service
 
     fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IReviewer>;
 
-    fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<IReviewer>;
+    fetchByGoogleId(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IReviewer>;
 }

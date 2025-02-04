@@ -2,6 +2,7 @@ import { LoginManager } from "@config/auth/LoginManager";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InitAuthManager } from "@config/init/auth/InitAuthManager";
+import { JobStarterManager } from "@config/job/JobStarterManager";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
@@ -22,5 +23,6 @@ new App(
     EmailManager.getInstance(),
     AxiosManager.getInstance(),
     SocketManager.getInstance(),
-    InitAuthManager.getInstance()
+    InitAuthManager.getInstance(),
+    JobStarterManager.getInstance()
 ).listen();

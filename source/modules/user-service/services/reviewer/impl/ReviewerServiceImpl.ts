@@ -231,12 +231,13 @@ export class ReviewerServiceImpl implements ReviewerService
      * Gets a reviewer by google ID.
      *
      * @param body - The request body containing google ID.
-     * @param shouldThrow
+     * @param shouldThrow - Whether to throw an error if the reviewer is not found.
+     * @param options - The options to use when finding the reviewer.
      * @returns The reviewer with the specified Google ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if reviewer retrieval fails.
      */
-    public async fetchByGoogleId(body: {}, shouldThrow: boolean = true): Promise<IReviewer>
+    public async fetchByGoogleId(body: {}, shouldThrow: boolean = true, options: FindOptions = {}): Promise<IReviewer>
     {
         const validation: ValidationResult = ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody(body);
 
@@ -249,7 +250,7 @@ export class ReviewerServiceImpl implements ReviewerService
 
         try
         {
-            reviewer = await Reviewer.findOne({ where: { google_id: validation.value.google_id } });
+            reviewer = await Reviewer.findOne({ where: { google_id: validation.value.google_id }, ...options });
         }
         catch (error)
         {

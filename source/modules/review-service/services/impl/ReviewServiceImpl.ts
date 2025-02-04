@@ -45,10 +45,8 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
 import { ValidationResult } from "joi";
 import cron from "node-cron";
-import { ChildProcess, fork, Serializable } from "node:child_process";
-import path from "node:path";
 import pino from "pino";
-import { FindOptions, Op, Transaction } from "sequelize";
+import { FindOptions, Includeable, Op, Transaction } from "sequelize";
 import Review from "../../../../config/db/models/Review";
 import Config from "../../../../config/system-config/Config";
 import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
@@ -104,12 +102,6 @@ export class ReviewServiceImpl implements ReviewService
         if (!ReviewServiceImpl.instance)
         {
             ReviewServiceImpl.instance = new ReviewServiceImpl(Enforce);
-        }
-
-        if (!ReviewServiceImpl.cronJobInitialized)
-        {
-            ReviewServiceImpl.cronJobInitialized = true;
-            this.startCronJob();
         }
 
         return ReviewServiceImpl.instance;
@@ -455,22 +447,41 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
-            reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
-                where: filters,
-                ...options,
-                include: [
-                    {
-                        model: Reviewer,
-                        attributes: [
-                            ReviewerConstants.EMAIL,
-                            ReviewerConstants.FIRST_NAME,
-                            ReviewerConstants.LAST_NAME
-                        ],
-                        where: {
-                            [Op.or]: [{ [ReviewerConstants.FIRST_NAME]: { [Op.iLike]: `%${params["search_value"]}%` } }]
-                        }
-                    }
+            const whereCondition = { ...filters };
+
+            const reviewerInclude: Includeable = {
+                model: Reviewer,
+                attributes: [
+                    ReviewerConstants.EMAIL,
+                    ReviewerConstants.FIRST_NAME,
+                    ReviewerConstants.LAST_NAME
                 ]
+            };
+
+            const searchValue: string = params["search_value"];
+
+            if (searchValue)
+            {
+                reviewerInclude.where = {
+                    [Op.or]: [
+                        {
+                            [ReviewerConstants.FIRST_NAME]: {
+                                [Op.iLike]: `%${searchValue}%`
+                            }
+                        },
+                        {
+                            [ReviewerConstants.LAST_NAME]: {
+                                [Op.iLike]: `%${searchValue}%`
+                            }
+                        }
+                    ]
+                };
+            }
+
+            reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
+                where: whereCondition,
+                include: [reviewerInclude],
+                ...options
             });
         }
         catch (error)
@@ -670,46 +681,57 @@ export class ReviewServiceImpl implements ReviewService
     }
 
     /**
-     * Starts a cron job to sync place details every fifteen minutes.
+     * Starts to initialize the fetch reviews job.
+     */
+    public async start(): Promise<void>
+    {
+        logger.info("🔄 Initializing ReviewService...");
+
+        try
+        {
+            await this.initiateFetchReviewsJob();
+            logger.info("✅ Initial fetch job completed.");
+        }
+        catch (error)
+        {
+            logger.error(`❌ Error in initial fetch job: ${error.message}`);
+        }
+
+        this.startCronJob();
+    }
+
+    /**
+     * Starts a cron job to initialize a fetch review process every fifteen minutes.
      *
      * @private
      */
-    private static startCronJob(): void
+    private startCronJob(): void
     {
-        if (process.env.DISABLE_CRON === "true")
+        if (ReviewServiceImpl.cronJobInitialized)
         {
+            logger.info("⚠️ Cron job is already initialized. Skipping reinitialization.");
+
             return;
         }
 
-        cron.schedule("*/15 * * * *", (): void =>
+        ReviewServiceImpl.cronJobInitialized = true;
+
+        cron.schedule("*/15 * * * *", async () =>
         {
-            const workerPath: string = process.env.NODE_ENV !== "development"
-                ? path.resolve(__dirname, "..", "..", "..", "..", "workers", "InitiateFetchReviewsWorker.js")
-                : path.resolve(__dirname, "..", "..", "..", "..", "workers", "InitiateFetchReviewsWorker.ts");
+            logger.info("🔄 Running scheduled job: Fetching reviews...");
 
-            const child: ChildProcess = fork(workerPath, [
-                "-r",
-                "ts-node/register"
-            ]);
-
-            child.on("message", (message: Serializable): void =>
+            try
             {
-                logger.info(`Child Process message: ${message}`);
-            });
-
-            child.on("error", (error: Error): void =>
+                await this.initiateFetchReviewsJob();
+                logger.info("✅ Successfully fetched reviews.");
+            }
+            catch (error)
             {
-                logger.error(`Child Process error: ${error.message}`);
-            });
-
-            child.on("exit", (code: number): void =>
-            {
-                if (code !== 0)
-                {
-                    logger.error(`Child Process stopped with exit code ${code}`);
-                }
-            });
+                logger.error(`❌ Error fetching reviews: ${error.message}`);
+            }
         });
+
+        logger.info("✅ Cron job initialized. Fetching reviews every 15 minutes.");
     }
 
     /**
