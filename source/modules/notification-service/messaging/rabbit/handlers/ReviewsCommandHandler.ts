@@ -287,6 +287,7 @@ export class ReviewsCommandHandler implements Consumer
                         if (!reviewer)
                         {
                             reviewer = await ReviewerServiceImpl.getInstance().create({
+                                reviewer_id: review.reviewer_id,
                                 google_id: review.google_id,
                                 location_id: review.location_id,
                                 email: review.email,
