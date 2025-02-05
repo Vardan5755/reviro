@@ -339,6 +339,11 @@ export class ReviewsCommandHandler implements Consumer
                 continue;
             }
 
+            if (!placeResult?.reviews_data)
+            {
+                continue;
+            }
+
             const adaptedReviews: IReview[] = (placeResult.reviews_data || []).map((review: IReviewData): IReview =>
             {
                 const {
