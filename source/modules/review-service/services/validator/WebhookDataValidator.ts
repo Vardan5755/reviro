@@ -35,7 +35,7 @@ export class WebhookDataValidator
                 name: joi.string().allow(null, ""),
                 full_address: joi.string().allow(null, ""),
                 rating: joi.number().min(0).max(5).allow(null),
-                reviews: joi.number().integer().min(0).allow(null).required(),
+                reviews: joi.number().integer().min(0).allow(null),
                 reviews_data: joi.array().items(
                     joi.object({
                         google_id: joi.string().required(),
