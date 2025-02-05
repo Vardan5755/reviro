@@ -1,8 +1,5 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    GeneratorContext
-} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
-import {
     RenderCase
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import {
@@ -98,11 +95,11 @@ export class PDFGeneratorImpl implements TemplateGenerator
             switch (renderCase)
             {
                 case RenderCase.URL_ONLY:
-                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y);
+                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y, text_input_width);
                     break;
                 case RenderCase.QR_AND_URL:
                     await this.addQrToPdf(pdfDoc, firstPage, qrCodeBuffer, x, y, width, height);
-                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y);
+                    this.addUrlToPdf(firstPage, qrCodeContent, text_x, text_y, text_input_width);
                     break;
                 case RenderCase.QR_ONLY:
                     await this.addQrToPdf(pdfDoc, firstPage, qrCodeBuffer, x, y, width, height);
@@ -129,22 +126,36 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * @param url - The URL to add.
      * @param x - The X-coordinate to place the URL.
      * @param y - The Y-coordinate to place the URL.
+     * @param text_input_width - The width of the green sidebar.
      * @private
      */
     private addUrlToPdf(
         page: any,
         url: string,
         x: number,
-        y: number
+        y: number,
+        text_input_width: number
     ): void
     {
         try
         {
-            const slug: string = url.split("/").pop() || "";
-            const fontSize: number = GeneratorContext.getFontSizeBasedOnSlug(slug, false);
+            let fontSize: number = this.calculateFontSizeForPdf(url, text_input_width);
+
+            let estimatedCharWidth: number = fontSize * 0.55;
+            let estimatedTextWidth: number = url.length * estimatedCharWidth;
+
+            while (estimatedTextWidth > text_input_width && fontSize > 8)
+            {
+                fontSize -= 0.5;
+                estimatedCharWidth = fontSize * 0.55;
+                estimatedTextWidth = url.length * estimatedCharWidth;
+            }
+
+            const centeredTextX: number = x + (text_input_width / 2) - (estimatedTextWidth / 2);
+            const finalTextX: number = Math.max(x, centeredTextX);
 
             page.drawText(url, {
-                x,
+                x: finalTextX,
                 y,
                 size: fontSize,
                 color: rgb(1, 1, 1)
@@ -193,6 +204,27 @@ export class PDFGeneratorImpl implements TemplateGenerator
         {
             throw error;
         }
+    }
+
+    /**
+     * Dynamically calculates font size based on URL length and sidebar width.
+     *
+     * @param url The URL to calculate font size for.
+     * @param text_input_width The width of the green sidebar.
+     * @returns The calculated font size.
+     */
+    private calculateFontSizeForPdf(url: string, text_input_width: number): number
+    {
+        const minFontSize = 7;
+        const maxFontSize = 50;
+        const baseFontSize = 40;
+
+        const estimatedCharWidth: number = 0.65 * baseFontSize;
+        const estimatedTextWidth: number = url.length * estimatedCharWidth;
+
+        const scaledFontSize: number = (text_input_width / estimatedTextWidth) * baseFontSize;
+
+        return Math.max(minFontSize, Math.min(maxFontSize, scaledFontSize));
     }
 }
 

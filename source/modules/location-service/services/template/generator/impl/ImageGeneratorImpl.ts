@@ -176,7 +176,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
      * @param url The URL to composite.
      * @param text_x The x-coordinate to place the text.
      * @param text_y The y-coordinate to place the text.
-     * @param text_input_width The width of the text input.
+     * @param text_input_width The width of the green sidebar (text space).
      * @private
      */
     private async prepareUrlComposite(
@@ -194,28 +194,33 @@ export class ImageGeneratorImpl implements TemplateGenerator
 
             const fontSize: number = this.calculateFontSizeForImage(url, text_input_width);
 
-            // const fontBase64: string = fsExtra.readFileSync(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/template_url_font.ttf`).toString("base64");
-            const svgText: string = `
-              <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
-                <text x="${text_x}" y="${text_y}" 
-                  font-size="${fontSize}" fill="white" font-family="Arial">${url}</text>
-              </svg>
-            `;
+            const fontPath: string = path.resolve(__dirname, `${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/template_url_font.ttf`);
+            const fontBase64: string = fsExtra.readFileSync(fontPath).toString("base64");
 
-            // const svgText: string = `
-            //   <svg xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
-            //     <style>
-            //       @font-face {
-            //         font-family: 'CustomFont';
-            //         src: url(data:font/truetype;charset=utf-8;base64,${fontBase64}) format('truetype');
-            //       }
-            //       text {
-            //         font-family: 'CustomFont';
-            //         fill: white;
-            //       }
-            //     </style>
-            //     <text x="${text_x}" y="${text_y}" font-size="${fontSize}">${url}</text>
-            //   </svg>`;
+            const estimatedCharWidth: number = fontSize * 0.54;
+            const estimatedTextWidth: number = url.length * estimatedCharWidth;
+
+            const centeredTextX: number = text_x + (text_input_width / 2) - (estimatedTextWidth / 2);
+            const svgText: string =
+                `
+                <svg
+                    xmlns="http://www.w3.org/2000/svg" width="${imageWidth}" height="${imageHeight}">
+                    <defs>
+                        <style>
+                                @font-face {
+                                  font-family: 'CustomFont';
+                                  src: url(data:font/ttf;base64,${fontBase64}) format('truetype');
+                                }
+                                text {
+                                  font-family: 'CustomFont', Arial, sans-serif;
+                                  fill: white;
+                                  font-size: ${fontSize}px;
+                                }
+                              </style>
+                    </defs>
+                    <text x="${centeredTextX}" y="${text_y}" text-anchor="start" dominant-baseline="middle">${url}</text>
+                </svg>
+                        `;
 
             return {
                 input: Buffer.from(svgText),
@@ -230,20 +235,23 @@ export class ImageGeneratorImpl implements TemplateGenerator
     }
 
     /**
-     * Calculates the font size for the image.
+     * Calculates the dynamic font size for the image.
      *
      * @param url The URL to calculate the font size for.
-     * @param greenBarWidth The width of the green bar.
+     * @param greenBarWidth The width of the green sidebar where the text is placed.
      * @private
      */
     private calculateFontSizeForImage(url: string, greenBarWidth: number): number
     {
-        const charWidthEstimate: number = 10;
-        const urlLength: number = url.length;
+        const minFontSize = 16;
+        const maxFontSize = 50;
+        const baseFontSize = 40;
 
-        const estimatedFontSize: number = (greenBarWidth / (urlLength * charWidthEstimate)) * 10;
+        const estimatedCharWidth: number = 0.55 * baseFontSize;
+        const estimatedTextWidth: number = url.length * estimatedCharWidth;
+        const scaledFontSize: number = (greenBarWidth / estimatedTextWidth) * baseFontSize;
 
-        return Math.max(8, Math.min(50, estimatedFontSize)) * 2;
+        return Math.max(minFontSize, Math.min(maxFontSize, scaledFontSize));
     }
 }
 
