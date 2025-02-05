@@ -143,6 +143,22 @@ export class SocketManager extends ServiceManager
 
         this._io.emit(event, message);
     }
+
+    /**
+     * Gets the Socket.IO server instance.
+     *
+     * @returns {SocketIOServer} The Socket.IO server instance.
+     * @throws {ServerError} Will throw an error if the Socket.IO server is not initialized.
+     */
+    public get io(): SocketIOServer
+    {
+        if (!this._io)
+        {
+            throw new ServerError(ServerError.INTERNAL, "Socket.IO server instance not initialized.");
+        }
+
+        return this._io;
+    }
 }
 
 /**

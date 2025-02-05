@@ -9,6 +9,10 @@ import {
 } from "@common/middleware/PrometheusMiddleware";
 import { ApiRouter } from "@common/routes/ApiRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SocketEventManager
+} from "@config/messaging/socket/SocketEventManager";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { ServiceManager } from "@config/ServiceManager";
 import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
@@ -189,11 +193,25 @@ export class App
     }
 
     /**
-     * Initializes managers
+     * Initializes managers with parallel execution
+     * while ensuring SocketManager is initialized first.
      */
     private async initializeManagers(): Promise<void>
     {
-        await Promise.all(this.serviceManagers.map((serviceManager: ServiceManager): Promise<void> => serviceManager.initialize(this.server)));
+        const socketManager: ServiceManager = this.serviceManagers.find((manager: ServiceManager): boolean => manager instanceof SocketManager);
+
+        if (socketManager)
+        {
+            await socketManager.initialize(this.server);
+        }
+
+        await Promise.all(
+            this.serviceManagers
+                .filter((manager: ServiceManager): boolean => !(manager instanceof SocketManager))
+                .map((manager: ServiceManager): Promise<void> => manager.initialize(this.server))
+        );
+
+        await SocketEventManager.getInstance().initialize();
     }
 
     /**
