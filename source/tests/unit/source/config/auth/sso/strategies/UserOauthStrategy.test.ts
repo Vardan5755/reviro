@@ -75,6 +75,7 @@ describe("UserOauthStrategy", (): void => {
             email: "test@example.com",
             first_name: "test",
             last_name: "test",
+            gender:"male",
             created_at:Date.now(),
             updated_at:Date.now(),
         };

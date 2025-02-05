@@ -6,9 +6,6 @@ import {
     ShippingDataValidator
 } from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
 import {
-    SubscriptionDataValidator
-} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
-import {
     ReviewDataValidator
 } from "@modules/review-service/services/validator/ReviewDataValidator";
 import {
@@ -109,8 +106,7 @@ export class LocationDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required(),
-        subscription: SubscriptionDataValidator.createSubscriptionRequestBodySchema.required()
+        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required()
     });
 
     /**
@@ -162,9 +158,7 @@ export class LocationDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null),
-        shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null),
-        subscription: SubscriptionDataValidator.updateSubscriptionRequestBodySchema.allow(null),
-        stripe_subscription_id: joi.string().allow(null, "")
+        shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(null)
     });
 
     /**
@@ -191,12 +185,10 @@ export class LocationDataValidator
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         shipping: ShippingDataValidator.outputSchema.allow(null),
-        subscription: SubscriptionDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null, ""),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
-        stripe_subscription_id: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -226,7 +218,6 @@ export class LocationDataValidator
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        stripe_subscription_id: joi.string().allow(null, ""),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null),
         created_at: joi.number().allow(null, ""),

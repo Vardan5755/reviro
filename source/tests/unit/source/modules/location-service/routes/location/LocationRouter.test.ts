@@ -1,127 +1,66 @@
 import { LocationRouter } from "@modules/location-service/routes/location/LocationRouter";
 import { LocationControllerImpl } from "@modules/location-service/controllers/location/impl/LocationControllerImpl";
+import { LocationRouterSelf } from "@modules/location-service/routes/location/LocationRouterSelf";
 import { InstantiationError } from "@errors/InstantiationError";
+import express from "express";
 
-jest.mock("@modules/location-service/controllers/location/impl/LocationControllerImpl", () =>
-{
-    return {
-        LocationControllerImpl: {
-            getInstance: jest.fn(() => ({
-                fetchAllHandler: jest.fn(),
-                createHandler: jest.fn(),
-                fetchByIdHandler: jest.fn(),
-                updateHandler: jest.fn(),
-                deleteHandler: jest.fn()
-            }))
-        }
-    };
-});
-
-describe("LocationRouter", (): void =>
-{
-    let routerInstance: LocationRouter;
+describe("LocationRouter", ():void => {
     let mockController: jest.Mocked<LocationControllerImpl>;
 
-    beforeEach((): void =>
-    {
+    beforeEach(():void => {
+        mockController = {
+            fetchAllHandler: jest.fn(),
+            createHandler: jest.fn(),
+            fetchByIdHandler: jest.fn(),
+            updateHandler: jest.fn(),
+            deleteHandler: jest.fn(),
+        } as any;
+    });
+
+    afterEach(():void => {
         jest.clearAllMocks();
-        mockController = LocationControllerImpl.getInstance() as jest.Mocked<LocationControllerImpl>;
     });
 
-    afterEach((): void =>
-    {
-        jest.clearAllMocks();
+    it("should apply middlewares and handlers correctly", ():void => {
+        const mockRouter = {
+            use: jest.fn(),
+            route: jest.fn().mockReturnValue({
+                all: jest.fn().mockReturnThis(),
+                get: jest.fn().mockReturnThis(),
+                post: jest.fn().mockReturnThis(),
+                put: jest.fn().mockReturnThis(),
+                delete: jest.fn().mockReturnThis(),
+            }),
+        };
+
+        jest.spyOn(express, "Router").mockReturnValue(mockRouter as any);
+
+        jest.spyOn(LocationRouterSelf, "getInstance").mockReturnValue({
+            getRouter: jest.fn().mockReturnValue(mockRouter),
+        } as any);
+
+        LocationRouter.getInstance();
+
+        expect(mockRouter.use).toHaveBeenCalledWith("/self", expect.anything());
+        expect(mockRouter.route).toHaveBeenCalledWith("/");
+        expect(mockRouter.route).toHaveBeenCalledWith("/create");
+        expect(mockRouter.route).toHaveBeenCalledWith("/:id");
     });
 
-    describe("Constructor", (): void =>
-    {
-        it("should create a single instance of CustomerRouter", (): void =>
-        {
-            routerInstance = LocationRouter.getInstance();
-            expect(routerInstance).toBeInstanceOf(LocationRouter);
-
-            const secondInstance: LocationRouter = LocationRouter.getInstance();
-            expect(secondInstance).toBe(routerInstance);
-        });
-
-        it("should throw InstantiationError if new is used directly", (): void =>
-        {
-            expect((): LocationRouter => new LocationRouter(mockController, (): void =>
-            {
-            })).toThrow(InstantiationError);
-        });
+    it("should throw an error when instantiated directly", ():void => {
+        expect(():LocationRouter => new LocationRouter(mockController, ():void => {})).toThrow(InstantiationError);
     });
 
-    describe("initializeRoutes", (): void =>
-    {
-        beforeEach((): void =>
-        {
-            routerInstance = LocationRouter.getInstance();
-        });
-
-        it("Should define the correct routes and middlewares", (): void =>
-        {
-            const routeSpy = jest.spyOn(routerInstance["router"], "route");
-
-            routerInstance["initializeRoutes"]();
-            expect(routeSpy).toHaveBeenCalledWith("/");
-            expect(routeSpy).toHaveBeenCalledWith("/create");
-            expect(routeSpy).toHaveBeenCalledWith("/:id");
-        });
+    it("should return the same instance on multiple calls to getInstance", ():void => {
+        const instance1:LocationRouter = LocationRouter.getInstance();
+        const instance2:LocationRouter = LocationRouter.getInstance();
+        expect(instance1).toBe(instance2);
     });
 
-    describe("Routes", (): void =>
-    {
-        let route: jest.Mock;
-        let all: jest.Mock;
-        let getMock: jest.Mock;
-        let postMock: jest.Mock;
-        let putMock: jest.Mock;
-        let deleteMock: jest.Mock;
+    it("should initialize routes correctly", ():void => {
+        jest.spyOn(LocationRouterSelf, "getInstance").mockReturnValue({ getRouter: jest.fn() } as any);
 
-        beforeEach((): void =>
-        {
-            route = jest.fn(() => ({
-                all: all,
-                get: getMock,
-                post: postMock,
-                put: putMock,
-                delete: deleteMock
-            }));
-
-            all = jest.fn().mockReturnThis();
-            getMock = jest.fn().mockReturnThis();
-            postMock = jest.fn().mockReturnThis();
-            putMock = jest.fn().mockReturnThis();
-            deleteMock = jest.fn().mockReturnThis();
-
-            routerInstance = LocationRouter.getInstance();
-            routerInstance["router"] = { route: route } as any;
-            routerInstance["initializeRoutes"]();
-        });
-
-        it("should call route with '/' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(getMock).toHaveBeenCalled();
-        });
-
-        it("should call route with '/create' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/create");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(postMock).toHaveBeenCalled();
-        });
-
-        it("should call route with '/:id' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/:id");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(getMock).toHaveBeenCalled();
-            expect(putMock).toHaveBeenCalled();
-            expect(deleteMock).toHaveBeenCalled();
-        });
+        const routerInstance:LocationRouter = LocationRouter.getInstance();
+        expect(routerInstance).toBeInstanceOf(LocationRouter);
     });
 });
-

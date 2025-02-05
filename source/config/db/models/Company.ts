@@ -1,6 +1,7 @@
 import Billing from "@config/db/models/Billing";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import Review from "@config/db/models/Review";
+import Subscription from "@config/db/models/Subscription";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     BelongsTo,
@@ -39,7 +40,7 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     declare customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    declare stripe_id: string;
+    declare stripe_customer_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare payment_method_id: string;
@@ -60,7 +61,13 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     declare stripe_account: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    declare card_last_4: string;
+    declare stripe_subscription_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare payment_method_last_4: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare payment_method_type: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
@@ -87,6 +94,12 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
 
     @HasOne(() => Billing)
     declare billing: Billing;
+
+    @HasOne(() => Subscription, {
+        foreignKey: "company_id",
+        as: "subscription"
+    })
+    declare subscription: Subscription;
 
     @HasOne(() => CompanyMetrics)
     declare company_metrics: CompanyMetrics;

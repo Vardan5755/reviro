@@ -16,7 +16,7 @@ export interface IById extends Partial<PaginationParams>, Partial<ICommonParams>
     reviewer_id: string;
     review_id: string;
     ngo_id: string;
-    stripe_id: string;
+    stripe_customer_id: string;
     heroboard_id: string;
 }
 

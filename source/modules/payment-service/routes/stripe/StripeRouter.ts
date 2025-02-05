@@ -17,6 +17,9 @@ import {
     StripeMiddlewares
 } from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
 import {
+    StripeSelfRouter
+} from "@modules/payment-service/routes/stripe/StripeSelfRouter";
+import {
     StripeWebhookRouter
 } from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
 
@@ -88,17 +91,13 @@ export class StripeRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
 
-        this.route("/invoice/:stripe_id")
+        this.route("/invoice/:stripe_customer_id")
             .all(...StripeMiddlewares.common.fetchInvoicesByStripeId)
             .get(...StripeMiddlewares.fetch.fetchInvoicesByStripeId, this.controller.fetchInvoicesHandler);
 
         this.route("/payment-method/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.ADD_PAYMENT_METHOD), this.controller.addPaymentMethodHandler);
-
-        this.route("/checkout-session")
-            .all(...StripeMiddlewares.common.createCheckoutSession)
-            .post(...StripeMiddlewares.create.createCheckoutSession, this.controller.createStripeCheckoutSessionHandler);
 
         this.route("/customer/:id")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
@@ -110,6 +109,13 @@ export class StripeRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/webhook", StripeWebhookRouter.getInstance());
+
+        /**
+         * Use the `StripeSelfRouter` for handling `/self` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/self", StripeSelfRouter.getInstance());
     }
 }
 

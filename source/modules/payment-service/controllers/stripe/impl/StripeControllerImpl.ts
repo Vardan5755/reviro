@@ -113,7 +113,7 @@ export class StripeControllerImpl implements StripeController
     {
         try
         {
-            await this.service.createCustomerSubscriptions(req.body);
+            await this.service.createOrUpdateCompanySubscription(req.body);
         }
         catch (error)
         {
@@ -180,32 +180,6 @@ export class StripeControllerImpl implements StripeController
         }
 
         this.handleSuccessResponse(res, { url: portalUrl }, false, HttpStatuses.HTTP_STATUS_CREATED);
-    };
-
-    /**
-     * Generate Stripe Checkout Session requests.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public createStripeCheckoutSessionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        let session: IStripeEntity;
-
-        try
-        {
-            session = await this.service.createStripeCheckoutSession(req.body);
-        }
-        catch (error)
-        {
-            logger.error(`Failed to generate stripe checkout session with error: ${error.message}`);
-            next(error);
-
-            return;
-        }
-
-        this.handleSuccessResponse(res, session, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

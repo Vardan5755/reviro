@@ -11,7 +11,7 @@ import { UserService } from '@modules/user-service/services/user/UserService';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { NextFunction, Request, Response } from 'express';
 import pino from "pino";
-import {createLogger} from "../../../../../../../../utils/logger/Log";
+import {createLogger} from "@utils/logger/Log";
 import {ServiceResponse} from "@utils/response/ServiceResponse";
 
 jest.mock('bcrypt', () => ({
@@ -20,7 +20,7 @@ jest.mock('bcrypt', () => ({
 
 jest.mock('@utils/response/ServiceResponse', () => {
     return {
-        ServiceResponse: jest.fn().mockImplementation(function (res: any) {
+        ServiceResponse: jest.fn().mockImplementation(function ():void {
             this.setOutcome = jest.fn().mockReturnThis();
             this.setStatus = jest.fn().mockReturnThis();
             this.send = jest.fn().mockReturnThis();
@@ -92,6 +92,7 @@ const mockUser: IUser = {
     first_name: 'John',
     last_name: 'Doe',
     password: '12334',
+    gender:"male",
     email: 'john.doe@example.com',
     google_id: '123',
     created_at: Date.now(),

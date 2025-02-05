@@ -1,11 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    ShippingDataValidator
-} from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
+    BillingDataValidator
+} from "@modules/payment-service/services/billing/validator/BillingDataValidator";
 import {
     SubscriptionDataValidator
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
@@ -29,7 +26,6 @@ export class PaymentDataValidator
      * Schema for validating the request body of creating a customer.
      */
     private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        action: joi.string().valid("create-payment").required(),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -43,16 +39,15 @@ export class PaymentDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        stripe_id: joi.string().allow(null, "").required(),
+        stripe_customer_id: joi.string().allow(null, "").required(),
         email: joi.string().email().required(),
-        shipping: ShippingDataValidator.outputSchema.allow(null)
+        billing: BillingDataValidator.outputSchema.allow(null)
     });
 
     /**
      * Schema for validating the request body of creating a payment.
      */
     public static createPaymentSchema: ObjectSchema = joi.object().keys({
-        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -61,27 +56,34 @@ export class PaymentDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         name: joi.string().required(),
-        stripe_id: joi.string().allow(null, "").required(),
+        stripe_customer_id: joi.string().allow(null, "").required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
+        locationsCount: joi.number().required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             price_id: joi.string().required()
         }).default([]),
         subscription: SubscriptionDataValidator.outputSchema.required(),
-        shipping: ShippingDataValidator.outputSchema.required()
+        billing: BillingDataValidator.outputSchema.required()
+    });
+
+    /**
+     * Schema for validating the message body of incrementing subscription quantity.
+     */
+    public static incrementSubscriptionQuantitySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        increment_by: joi.number().required()
     });
 
     public static createCheckoutSessionSchema: ObjectSchema = joi.object().keys({
-        action: joi.string().valid(Actions.CREATE_PAYMENT).required(),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -90,14 +92,10 @@ export class PaymentDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         name: joi.string().required(),
-        stripe_id: joi.string().allow(null, "").required(),
-        monthly_price_id: joi.string().required(),
-        annual_price_id: joi.string().required(),
+        stripe_customer_id: joi.string().allow(null, "").required(),
+        monthly_price_id: joi.string(),
+        annual_price_id: joi.string(),
         one_off_price_id: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
@@ -109,7 +107,7 @@ export class PaymentDataValidator
             price_id: joi.string().required()
         }).default([]),
         subscription: SubscriptionDataValidator.subscriptionCheckoutSessionSchema.required()
-    });
+    }).xor("monthly_price_id", "annual_price_id");
 
     /**
      * Schema for validating the request body of creating a product.
@@ -143,7 +141,7 @@ export class PaymentDataValidator
      * Schema for validating the request params of getting invoices by stripe id.
      */
     private static getInvoicesByStripeIdRequestParamsSchema: ObjectSchema = joi.object().keys({
-        stripe_id: joi.string().required()
+        stripe_customer_id: joi.string().required()
     });
 
     /**

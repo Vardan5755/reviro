@@ -685,6 +685,13 @@ export class ReviewServiceImpl implements ReviewService
      */
     public async start(): Promise<void>
     {
+        const disableCron: boolean = process.env.DISABLE_CRON === "true";
+
+        if (disableCron)
+        {
+            return;
+        }
+
         logger.info("🔄 Initializing ReviewService...");
 
         try

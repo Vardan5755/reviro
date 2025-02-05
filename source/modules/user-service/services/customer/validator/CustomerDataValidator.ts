@@ -216,7 +216,7 @@ export class CustomerDataValidator
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).allow(null, ""),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null).allow("")).allow(null),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")).allow(null),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         status: joi.boolean().allow(null),
         roles: JwtValidator.outputRolesSchema.allow(null),

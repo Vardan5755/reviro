@@ -3,6 +3,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
+import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -14,6 +15,9 @@ import {
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
+import {
+    ISubscription
+} from "@modules/payment-service/services/io/ISubscription";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -81,7 +85,10 @@ export class CompanyServiceImpl implements CompanyService
         {
             if (!options.include || !Object.keys(options.include).length)
             {
-                options.include = [{ model: Billing, as: "billing" }];
+                options.include = [
+                    { model: Billing, as: "billing" },
+                    { model: Subscription, as: "subscription" }
+                ];
             }
 
             const { customer_id, ...validData } = body;
@@ -92,12 +99,14 @@ export class CompanyServiceImpl implements CompanyService
                 billing: {
                     customer_id,
                     ...validData.billing
+                },
+                subscription: {
+                    customer_id,
+                    ...validData.subscription
                 }
             };
 
-            {
-                company = await Company.create(companyData, options);
-            }
+            company = await Company.create(companyData, options);
         }
         catch (error)
         {
@@ -184,7 +193,7 @@ export class CompanyServiceImpl implements CompanyService
      */
     public async update(body: Partial<ICompany>, options: FindOptions = {}): Promise<ICompany>
     {
-        const { id, billing, ...updatedValues } = body;
+        const { id, billing, subscription, ...updatedValues } = body;
 
         let updatedCompany: Company;
 
@@ -194,7 +203,8 @@ export class CompanyServiceImpl implements CompanyService
                 ...options,
                 include: [
                     CompanyMetrics,
-                    Billing
+                    Billing,
+                    Subscription
                 ]
             });
         }
@@ -208,7 +218,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }
 
-        await this.updateAssociatedEntities(updatedCompany, billing, updatedValues, options);
+        await this.updateAssociatedEntities(updatedCompany, billing, subscription, updatedValues, options);
 
         await updatedCompany.update(updatedValues, {
             returning: true,
@@ -236,14 +246,14 @@ export class CompanyServiceImpl implements CompanyService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { stripe_id, ...updatedValues } = validation.value;
+        const { stripe_customer_id, ...updatedValues } = validation.value;
 
         let updatedCompany: Company;
 
         try
         {
             updatedCompany = await Company.findOne({
-                where: { stripe_id },
+                where: { stripe_customer_id },
                 ...options
             });
         }
@@ -254,7 +264,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (!updatedCompany)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_customer_id} not found.`);
         }
 
         await updatedCompany.update(updatedValues, {
@@ -286,6 +296,7 @@ export class CompanyServiceImpl implements CompanyService
                 ...options,
                 include: [
                     Billing,
+                    Subscription,
                     CompanyMetrics
                 ]
             });
@@ -321,14 +332,14 @@ export class CompanyServiceImpl implements CompanyService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { stripe_id } = validation.value;
+        const { stripe_customer_id } = validation.value;
 
         let company: Company;
 
         try
         {
             company = await Company.findOne({
-                where: { stripe_id },
+                where: { stripe_customer_id },
                 ...options
             });
         }
@@ -339,7 +350,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (!company)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_customer_id} not found.`);
         }
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
@@ -416,11 +427,12 @@ export class CompanyServiceImpl implements CompanyService
      *
      * @param updatedCompany - The updated company.
      * @param billing - The billing data.
+     * @param subscription - The subscription data.
      * @param updatedValues - The updated values.
      * @param options - The options for the query.
      * @throws ServerError if update fails.
      */
-    private async updateAssociatedEntities(updatedCompany: Company, billing: IBilling, updatedValues: Partial<ICompany>, options: FindOptions): Promise<void>
+    private async updateAssociatedEntities(updatedCompany: Company, billing: IBilling, subscription: ISubscription, updatedValues: Partial<ICompany>, options: FindOptions): Promise<void>
     {
         try
         {
@@ -441,9 +453,37 @@ export class CompanyServiceImpl implements CompanyService
                         returning: true
                     });
                 }
+            }
 
+            if (subscription)
+            {
+                if (updatedCompany.subscription)
+                {
+                    await updatedCompany.subscription.update(subscription, {
+                        transaction: options.transaction,
+                        returning: true
+                    });
+                }
+                else
+                {
+                    await updatedCompany.$create("subscription", {
+                        company_id: updatedCompany.company_id,
+                        customer_id: updatedCompany.customer_id,
+                        ...subscription
+                    }, {
+                        transaction: options.transaction,
+                        returning: true
+                    });
+                }
+            }
+
+            if (subscription || billing)
+            {
                 await updatedCompany.reload({
-                    include: [Billing],
+                    include: [
+                        Billing,
+                        Subscription
+                    ],
                     transaction: options.transaction
                 });
             }

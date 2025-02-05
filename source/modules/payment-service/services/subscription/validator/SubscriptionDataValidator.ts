@@ -15,10 +15,6 @@ export class SubscriptionDataValidator
      * Schema for validating the request body of create subscription.
      */
     public static createSubscriptionRequestBodySchema: ObjectSchema = joi.object().keys({
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(null, ""),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -134,10 +130,6 @@ export class SubscriptionDataValidator
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
         subscription_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),

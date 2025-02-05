@@ -173,6 +173,15 @@ describe('LocationDataValidator', (): void =>
         expect(validationResult).toBeDefined();
     });
 
+    it('should validate validateBulkCreateSelfRequestBody with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = LocationDataValidator.validateBulkCreateSelfRequestBody(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
     it('should validate updateRequestBodySchema with valid data', (): void =>
     {
         const validData = {

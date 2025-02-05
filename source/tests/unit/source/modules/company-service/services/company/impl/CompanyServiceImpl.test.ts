@@ -19,6 +19,7 @@ import {ValidationTypes} from "@common/io/ResponseTypes";
 import {ValidationResult} from "joi";
 import {IBilling} from "@modules/payment-service/services/io/IBilling";
 import Billing from "@config/db/models/Billing";
+import {IById} from "@common/io/ICustomService";
 
 jest.mock('@utils/pagination/app/PaginationUtils');
 
@@ -296,6 +297,128 @@ describe('CompanyServiceImpl', (): void =>
             Company.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(companyService.update(body)).rejects.toThrow(ServerError);
+        });
+    });
+
+    describe('createSelf()', (): void => {
+        it('should create a company successfully', async (): Promise<void> => {
+            const body: Partial<ICompany> = {
+                company_id: 'company123',
+                customer_id: 'customer123',
+                name: 'Self Created Company',
+                website: 'https://selfcreated.com',
+                size: 'medium',
+            };
+
+            (Company.create as jest.Mock).mockResolvedValue({
+                ...body,
+                toJSON: jest.fn().mockReturnValue({
+                    ...body,
+                }),
+            });
+
+            jest.spyOn(companyService, 'validateOutput').mockReturnValue({
+                ...createdCompany,
+            });
+
+            const result: ICompany = await companyService.createSelf(body);
+
+            expect(Company.create).toHaveBeenCalledWith(body, {});
+            expect(result).toEqual(createdCompany);
+        });
+
+        it('should throw a ServerError if company creation fails', async (): Promise<void> => {
+            const body: Partial<ICompany> = { name: 'Test Company' };
+
+            Company.create = jest.fn().mockRejectedValue(new Error('Failed to self-create company'));
+
+            await expect(companyService.createSelf(body)).rejects.toThrow(
+                new ServerError(
+                    ServerError.INTERNAL,
+                    'Failed to self create company with error:  Failed to self-create company'
+                )
+            );
+        });
+    });
+
+
+    describe('fetchByStripeId()', (): void => {
+        it('should fetch a company by stripe_id successfully', async (): Promise<void> => {
+            const body: Partial<IById> = { stripe_id: 'stripe123' };
+
+            jest.spyOn(CompanyDataValidator, 'validateFetchByStripeId').mockReturnValue({
+                error: null,
+                value: { stripe_id: 'stripe123' },
+            });
+
+            const sequelizeCompanyMock = {
+                ...createdCompany,
+                toJSON: jest.fn().mockReturnValue(createdCompany),
+            };
+
+            (Company.findOne as jest.Mock).mockResolvedValue(sequelizeCompanyMock);
+
+            jest.spyOn(companyService, 'validateOutput').mockReturnValue(createdCompany);
+
+            const result: ICompany = await companyService.fetchByStripeId(body);
+
+            expect(Company.findOne).toHaveBeenCalledWith({
+                where: { stripe_id: 'stripe123' },
+            });
+            expect(result).toEqual(createdCompany);
+        });
+
+        it('should throw a ValidationError if validation fails', async (): Promise<void> => {
+            const body: Partial<IById> = { stripe_id: '' };
+
+            jest.spyOn(CompanyDataValidator, 'validateFetchByStripeId').mockReturnValue({
+                error: {
+                    message: 'Invalid stripe_id',
+                    name: 'ValidationError',
+                    isJoi: false,
+                    details: [],
+                    annotate: function (): string {
+                        throw new Error('Function not implemented.');
+                    },
+                    _original: undefined
+                },
+                value: undefined,
+            });
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ValidationError(ValidationError.INPUT, 'Invalid stripe_id')
+            );
+        });
+
+        it('should throw a ServerError if company is not found', async (): Promise<void> => {
+            const body: Partial<IById> = { stripe_id: 'stripe999' };
+
+            jest.spyOn(CompanyDataValidator, 'validateFetchByStripeId').mockReturnValue({
+                error: null,
+                value: { stripe_id: 'stripe999' },
+            });
+
+            (Company.findOne as jest.Mock).mockResolvedValue(null);
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, 'Company with stripe ID stripe999 not found.')
+            );
+        });
+
+        it('should throw a ServerError if database query fails', async (): Promise<void> => {
+            const body: Partial<IById> = { stripe_id: 'stripe123' };
+
+            jest.spyOn(CompanyDataValidator, 'validateFetchByStripeId').mockReturnValue({
+                error: null,
+                value: { stripe_id: 'stripe123' },
+            });
+
+            const errorMessage = 'Database query failed';
+            (Company.findOne as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${errorMessage}`)
+            );
         });
     });
 

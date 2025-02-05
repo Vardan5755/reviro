@@ -46,7 +46,6 @@ describe("Config File Reading", ():void => {
     test("should read and validate configuration files successfully", ():void => {
         const instance:Config = Config.getInstance();
         expect(instance.appConfig).toEqual({ key: "value" });
-        expect(instance.postgresConfig).toEqual({ key: "value" });
     });
 
     test("should log error when configuration validation fails", ():void => {
@@ -68,6 +67,14 @@ describe("Config File Reading", ():void => {
         (Config.getInstance() as any).authConfig = mockAuthConfig;
 
         expect((Config.getInstance() as any)._authConfig).toEqual(mockAuthConfig);
+    });
+
+    test("should set postgresConfig correctly", (): void => {
+        const mockPostgresConfig = { port: 8000, username: "postgres" };
+
+        (Config.getInstance() as any)._postgresConfig = mockPostgresConfig;
+
+        expect((Config.getInstance() as any).postgresConfig).toEqual(mockPostgresConfig);
     });
 
     test("should return stripeConfig correctly", (): void => {

@@ -154,6 +154,7 @@ describe('Configuration Validators', (): void =>
                 callbackUrl: 'http://example.com/callback',
                 sessionSecret: 'session-secret',
                 frontend_url: 'http://example.com',
+                reviro_host:"reviro.com",
                 jwt_secret: 'super-secret-key'
             };
 

@@ -96,6 +96,7 @@ const createdUser: IUser = {
     user_id: '123',
     first_name: 'John',
     last_name: 'Doe',
+    gender:"male",
     email: 'john.doe@example.com',
     google_id: '123',
     created_at: Date.now(),
@@ -331,6 +332,7 @@ describe('UserServiceImpl', (): void =>
                 first_name:"test",
                 last_name:"test",
                 email:"test@test.com",
+                gender:"male",
                 created_at:Date.now(),
                 updated_at:Date.now(),
                 image: 'new-image.jpg'

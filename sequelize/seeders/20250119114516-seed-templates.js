@@ -143,8 +143,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -163,8 +165,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -183,8 +187,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -203,8 +209,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -223,8 +231,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -243,8 +253,10 @@ module.exports = {
                 default_x: 670,
                 default_y: 2837,
                 default_text_x: 570,
-                default_text_y: 4220,
-                text_input_width: 1073,
+                default_text_y: 4225,
+                // In desighn should be - text_input_width: 1073.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1037,
                 default_width: 780,
                 default_height: 780,
                 created_at: Date.now(),
@@ -263,8 +275,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -283,8 +297,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -303,8 +319,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -323,8 +341,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -343,8 +363,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -363,8 +385,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 3970,
-                text_input_width: 1276,
+                default_text_y: 3980,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -383,8 +407,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -403,8 +429,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -423,8 +451,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -443,8 +473,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -463,8 +495,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),
@@ -483,8 +517,10 @@ module.exports = {
                 default_x: 30,
                 default_y: 20,
                 default_text_x: 480,
-                default_text_y: 2910,
-                text_input_width: 1276,
+                default_text_y: 2920,
+                // In desighn should be - text_input_width: 1276.
+                // In the code is the adjusted number to fit the design.
+                text_input_width: 1260,
                 default_width: 0,
                 default_height: 0,
                 created_at: Date.now(),

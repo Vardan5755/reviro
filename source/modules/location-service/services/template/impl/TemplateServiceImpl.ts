@@ -147,12 +147,12 @@ export class TemplateServiceImpl implements TemplateService
                 })
             );
 
-            await transaction.commit();
-
             const {
                 web,
                 physical
             } = this.groupTemplates(generatedTemplates);
+
+            await transaction.commit();
 
             return { web, physical };
         }
@@ -241,7 +241,7 @@ export class TemplateServiceImpl implements TemplateService
             const qrCodeContent = `${process.env.REVIRO_HOST || config.reviro_host}/heroboard/${location.slug || location.location_id}`;
             const qrCodeBuffer: Buffer = await QRCode.toBuffer(qrCodeContent);
 
-            const filePath: string = `/templates/${location.location_id}-template-${templateDefault.template_id}-${templateDefault.export_format}.${templateDefault.export_format}`;
+            const filePath: string = `/templates/${location.location_id}-template-${templateDefault.template_id}-${templateDefault.name}-${templateDefault.locale}.${templateDefault.export_format}`;
             const outputPath = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/${filePath}`;
 
             const x: number = overrides.x ?? templateDefault.default_x;

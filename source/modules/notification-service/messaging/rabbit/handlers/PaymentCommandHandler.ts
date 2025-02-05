@@ -1,6 +1,13 @@
 import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
     Consumer
 } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import {
+    IBaseEvent,
+    IBaseEventData
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
     MessageValidator
 } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
@@ -58,7 +65,7 @@ export class PaymentCommandHandler implements Consumer
      */
     public async handle(message: Message): Promise<void>
     {
-        const messageData: {} = StringFormatter.toJson(message?.content?.toString());
+        const messageData: IBaseEvent<IBaseEventData> = StringFormatter.toJson(message?.content?.toString()) as IBaseEvent<IBaseEventData>;
 
         if (!messageData)
         {
@@ -67,7 +74,7 @@ export class PaymentCommandHandler implements Consumer
             return;
         }
 
-        const validation: ValidationResult = MessageValidator.validateCreatePayment(messageData);
+        const validation: ValidationResult = MessageValidator.validateBaseEvent(messageData);
 
         if (validation.error)
         {
@@ -77,9 +84,74 @@ export class PaymentCommandHandler implements Consumer
             return;
         }
 
+        switch (validation.value.eventName)
+        {
+            case Actions.CREATE_PAYMENT:
+                await this.createPayment(messageData, message);
+                break;
+            case Actions.CREATE_LOCATION:
+                await this.incrementSubscriptionQuantity(messageData, message);
+                break;
+            default:
+                logger.warn(`Unknown action '${messageData.eventName}'. Acknowledging and discarding message.`);
+                this.channel.ack(message);
+                break;
+        }
+    }
+
+    /**
+     * Creates a payment.
+     *
+     * @param messageData The message data.
+     * @param message The message.
+     */
+    private async createPayment(messageData: IBaseEvent<IBaseEventData>, message: Message): Promise<void>
+    {
+        const validation: ValidationResult = MessageValidator.validateCreatePayment(messageData.eventData);
+
+        if (validation.error)
+        {
+            logger.error(`PaymentCommandHandler: action: ${messageData.eventName}, Invalid message data: ${validation.error.message}`);
+            this.channel.ack(message);
+
+            return;
+        }
+
         try
         {
-            await StripeServiceImpl.getInstance().createCustomerSubscriptions(validation.value);
+            await StripeServiceImpl.getInstance().createOrUpdateCompanySubscription(validation.value);
+            this.channel.ack(message);
+        }
+        catch (error)
+        {
+            logger.error(error.message);
+            this.channel.nack(message);
+        }
+    }
+
+    /**
+     * Increments the quantity of a subscription.
+     *
+     * @param messageData The message data.
+     * @param message The message.
+     */
+    private async incrementSubscriptionQuantity(messageData: IBaseEvent<IBaseEventData>, message: Message): Promise<void>
+    {
+        const validation: ValidationResult = MessageValidator.validateIncrementSubscriptionQuantity(messageData.eventData);
+
+        if (validation.error)
+        {
+            logger.error(`PaymentCommandHandler: action: ${messageData.eventName}, Invalid message data: ${validation.error.message}`);
+            this.channel.ack(message);
+
+            return;
+        }
+
+        const { company_id, increment_by } = validation.value;
+
+        try
+        {
+            await StripeServiceImpl.getInstance().adjustLocationsMidSubscription(company_id, increment_by);
             this.channel.ack(message);
         }
         catch (error)

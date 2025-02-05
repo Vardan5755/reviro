@@ -9,10 +9,10 @@ import {
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IMessage";
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+    StripeServiceSelfImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
 import {
     StripeEventTypes
 } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
@@ -22,6 +22,9 @@ import {
 import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
+import {
+    SubscriptionServiceImpl
+} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -105,11 +108,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         switch (event.type)
         {
-            case StripeEventTypes.INVOICE_CREATED:
-                await this.handleInvoiceCreated(event, validation.value.stripe_account);
+            case StripeEventTypes.SUBSCRIPTION_UPDATED:
+                await this.handleSubscriptionUpdated(event, validation.value.stripe_account);
                 break;
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
-                await this.handlePaymentMethodAttached(event);
+                await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
                 break;
             case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
                 await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
@@ -127,21 +130,16 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      * @param stripe_account - The stripe account to use.
      * @returns The void.
      */
-    private async handleInvoiceCreated(event: Stripe.Event, stripe_account: string): Promise<void>
+    private async handleSubscriptionUpdated(event: Stripe.Event, stripe_account: string): Promise<void>
     {
         logger.info(event, "Handling invoice created event");
 
         try
         {
             const stripeClient = this.stripeManager.stripeClient(stripe_account);
+            const subscription = event.data.object as Stripe.Subscription;
 
-            const invoice = event.data.object as Stripe.Invoice;
-            const subscriptionId = invoice.subscription as string;
-            const subscription: Stripe.Subscription = subscriptionId
-                ? await stripeClient.subscriptions.retrieve(subscriptionId)
-                : null;
-
-            if (!subscription || subscription.metadata?.needs_trial_backcharge === "false")
+            if (subscription.status !== "active" || subscription.metadata?.needs_trial_backcharge !== "true")
             {
                 return;
             }
@@ -154,19 +152,33 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             const dailyRate: number = unitAmount / cycleDays;
             const trialCharge: number = Math.round(dailyRate * trialDays);
 
-            if (trialCharge > 0 && invoice.customer)
+            if (trialCharge > 0 && subscription.customer)
             {
-                await stripeClient.invoiceItems.create({
-                    customer: invoice.customer.toString(),
-                    amount: trialCharge,
-                    currency: invoice.currency,
-                    invoice: invoice.id
+                const invoices: Stripe.ApiList<Stripe.Invoice> = await stripeClient.invoices.list({
+                    customer: subscription.customer.toString(),
+                    subscription: subscription.id,
+                    status: "draft",
+                    limit: 5
                 });
-            }
 
-            if (invoice.status === "draft")
-            {
-                await stripeClient.invoices.finalizeInvoice(invoice.id);
+                const firstInvoice = invoices.data.find(invoice => invoice.subscription === subscription.id);
+
+                if (!firstInvoice)
+                {
+                    logger.warn(`No draft invoice found for subscription ${subscription.id}, skipping trial charge.`);
+
+                    return;
+                }
+
+                await stripeClient.invoiceItems.create({
+                    customer: subscription.customer.toString(),
+                    amount: trialCharge,
+                    currency: subscription.currency,
+                    invoice: firstInvoice.id,
+                    description: `Adjustment for ${trialDays} trial days`
+                });
+
+                await stripeClient.invoices.finalizeInvoice(firstInvoice.id);
             }
 
             await stripeClient.subscriptions.update(subscription.id, {
@@ -178,7 +190,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         }
         catch (error)
         {
-            const errMessage: string = `Failed to update invoice with error: ${error.message}`;
+            const errMessage: string = `Failed to process trial charge with error: ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
@@ -188,9 +200,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      * Handles the payment method attached event.
      *
      * @param event - The event to handle.
+     * @param stripe_account - The stripe account to use.
      * @returns The void.
      */
-    private async handlePaymentMethodAttached(event: Stripe.Event): Promise<void>
+    private async handlePaymentMethodAttached(event: Stripe.Event, stripe_account: string): Promise<void>
     {
         logger.info(event, "Handling payment method attached event");
 
@@ -200,13 +213,25 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         try
         {
             const company: Partial<ICompany> = {
-                stripe_id: customerId,
+                stripe_customer_id: customerId,
                 payment_method_id: paymentMethod.id
             };
 
-            if (paymentMethod?.card?.last4)
+            const paymentMethodType: string = paymentMethod.type;
+
+            const last4: string | null = paymentMethod?.[paymentMethodType]?.last4;
+
+            if (last4)
             {
-                company.card_last_4 = paymentMethod.card.last4;
+                company.payment_method_last_4 = last4;
+                company.payment_method_type = paymentMethodType;
+            }
+
+            if (paymentMethod.customer)
+            {
+                await this.stripeManager.stripeClient(stripe_account).customers.update(paymentMethod.customer.toString(), {
+                    invoice_settings: { default_payment_method: paymentMethod.id }
+                });
             }
 
             await CompanyServiceImpl.getInstance().addPaymentMethod(company);
@@ -246,14 +271,13 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 const paymentDataRaw: string = session.metadata.create_payment;
                 const paymentData: Partial<ICreatePayment> = JSON.parse(paymentDataRaw);
 
-                await StripeServiceImpl.getInstance().createScheduleForExistingSubscription(paymentData, subscriptionId);
+                await StripeServiceSelfImpl.getInstance().createCompanySubscriptionSchedule(paymentData, subscriptionId, stripe_account);
 
-                //           await SubscriptionServiceImpl.getInstance().create({
-                //                 customer_id: payment.customer_id,
-                //                 company_id: payment.company_id,
-                //                 location_id: payment.location_id,
-                //                 ...payment.subscription
-                //             });
+                await SubscriptionServiceImpl.getInstance().create({
+                    customer_id: paymentData.customer_id,
+                    company_id: paymentData.company_id,
+                    ...paymentData.subscription
+                });
             }
             catch (err: any)
             {

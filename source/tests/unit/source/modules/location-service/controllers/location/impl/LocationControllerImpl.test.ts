@@ -12,18 +12,30 @@ import {
 } from '@modules/location-service/controllers/location/LocationController';
 import { constants as HttpStatuses } from 'node:http2';
 import { PostgresManager } from '@config/db/PostgresManager';
+import {ImageUtils} from "@utils/image/ImageUtils";
+import pino from "pino";
+import {createLogger} from "@utils/logger/Log";
 
 jest.mock('@modules/location-service/services/location/impl/LocationServiceImpl');
 jest.mock('@config/db/PostgresManager');
 jest.mock('@utils/image/ImageUtils');
 jest.mock('@utils/response/ServiceResponse');
+jest.mock("@utils/logger/Log", () => ({
+    createLogger: jest.fn().mockReturnValue({
+        warn: jest.fn(),
+        error: jest.fn(),
+    })
+}));
+
+const logger: pino.Logger = createLogger(module);
 
 const mockService = {
     create: jest.fn(),
     delete: jest.fn(),
     update: jest.fn(),
     fetchById: jest.fn(),
-    fetchAll: jest.fn()
+    fetchAll: jest.fn(),
+    createSelf: jest.fn(),
 };
 
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
@@ -89,6 +101,32 @@ describe('LocationControllerImpl', (): void =>
             await controller.createHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.create).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
+        });
+    });
+
+    describe('createSelfHandler', (): void => {
+        it('should call ImageUtils.saveEntityImages and service.createSelf, then handle success', async (): Promise<void> => {
+            const mockLocations:{id:number, name:string}[] = [{ id: 1, name: 'Location 1' }];
+            ImageUtils.saveEntityImages = jest.fn().mockResolvedValue(undefined);
+            mockService.createSelf.mockResolvedValue(mockLocations);
+
+            await controller.createSelfHandler(mockReq, mockRes, mockNext);
+
+            expect(ImageUtils.saveEntityImages).toHaveBeenCalledWith(mockReq.body);
+            expect(mockService.createSelf).toHaveBeenCalledWith(mockReq.body);
+            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(mockLocations);
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
+
+        it('should log the error and call next if an error occurs during createSelf or saveEntityImages', async (): Promise<void> => {
+            const error = new Error('Create Self Error');
+            ImageUtils.saveEntityImages = jest.fn().mockRejectedValue(error);
+
+            await controller.createSelfHandler(mockReq, mockRes, mockNext);
+
+            expect(logger.error).toHaveBeenCalledWith(`Failed to create location self with error: ${error.message}`);
             expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
