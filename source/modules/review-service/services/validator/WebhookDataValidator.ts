@@ -32,8 +32,8 @@ export class WebhookDataValidator
         status: joi.string().valid("Success", "Failure", "Pending").required(),
         data: joi.array().items(
             joi.object({
-                name: joi.string().required(),
-                full_address: joi.string().required(),
+                name: joi.string().allow(null, ""),
+                full_address: joi.string().allow(null, ""),
                 rating: joi.number().min(0).max(5).allow(null).required(),
                 reviews: joi.number().integer().min(0).allow(null).required(),
                 reviews_data: joi.array().items(
