@@ -68,6 +68,20 @@ describe("CustomerMiddlewares", ():void => {
         expect(validate).toHaveBeenCalled();
     });
 
+    it("should define emailMiddlewares middlewares", async ():Promise<void> => {
+        const [authMiddleware, validationMiddleware] = CustomerMiddlewares.create.emailMiddlewares;
+
+        const req = { body: {} } as any;
+        const res = {} as any;
+        const next = jest.fn();
+
+        await authMiddleware(req, res, next);
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(CustomerPermissions.ONBOARD_CUSTOMER);
+        expect(validate).toHaveBeenCalled();
+    });
+
     it("should define fetch middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.fetch.fetchByIdMiddlewares;
 

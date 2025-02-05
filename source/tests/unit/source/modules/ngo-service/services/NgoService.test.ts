@@ -15,6 +15,23 @@ describe("NgoService", (): void =>
 {
     let ngoService: NgoService;
 
+    const ngo = {
+        company_id: "company123",
+        ngo_id: "ngo123",
+        location_id: "location123",
+        user_id: "user123"
+    };
+
+    const createdNgo: INgo = {
+        id: "123",
+        company_id: "company123",
+        ngo_id: "ngo123",
+        location_id: "location123",
+        user_id: "user123",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
     beforeEach((): void =>
     {
         ngoService = {
@@ -31,28 +48,12 @@ describe("NgoService", (): void =>
     {
         it("should create a ngo successfully", async (): Promise<void> =>
         {
-            const body: Partial<INgo> = {
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123"
-            };
-            const createdLocation: INgo = {
-                id: "123",
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
+            mockCreate.mockResolvedValue(createdNgo);
 
-            mockCreate.mockResolvedValue(createdLocation);
+            const result: INgo = await ngoService.create(ngo);
 
-            const result: INgo = await ngoService.create(body);
-
-            expect(result).toEqual(createdLocation);
-            expect(mockCreate).toHaveBeenCalledWith(body);
+            expect(result).toEqual(createdNgo);
+            expect(mockCreate).toHaveBeenCalledWith(ngo);
             expect(mockCreate).toHaveBeenCalledTimes(1);
         });
     });
@@ -61,29 +62,12 @@ describe("NgoService", (): void =>
     {
         it("should update a ngo successfully", async (): Promise<void> =>
         {
-            const body: Partial<INgo> = {
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123"
-            };
+            mockUpdate.mockResolvedValue(createdNgo);
 
-            const updatedLocation: INgo = {
-                id: "123",
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
+            const result: INgo = await ngoService.update(ngo);
 
-            mockUpdate.mockResolvedValue(updatedLocation);
-
-            const result: INgo = await ngoService.update(body);
-
-            expect(result).toEqual(updatedLocation);
-            expect(mockUpdate).toHaveBeenCalledWith(body);
+            expect(result).toEqual(createdNgo);
+            expect(mockUpdate).toHaveBeenCalledWith(ngo);
             expect(mockUpdate).toHaveBeenCalledTimes(1);
         });
     });
@@ -93,21 +77,12 @@ describe("NgoService", (): void =>
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
             const params: Partial<IById> = { id: "123" };
-            const ngo: INgo = {
-                id: "123",
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockFetchById.mockResolvedValue(ngo);
+            mockFetchById.mockResolvedValue(createdNgo);
 
             const result: INgo = await ngoService.fetchById(params);
 
-            expect(result).toEqual(ngo);
+            expect(result).toEqual(createdNgo);
             expect(mockFetchById).toHaveBeenCalledWith(params);
             expect(mockFetchById).toHaveBeenCalledTimes(1);
         });
@@ -118,21 +93,12 @@ describe("NgoService", (): void =>
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
             const params: Partial<IById> = { id: "123" };
-            const ngo: INgo = {
-                id: "123",
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockFetchByCompanyId.mockResolvedValue(ngo);
+            mockFetchByCompanyId.mockResolvedValue(createdNgo);
 
             const result: INgo[] = await ngoService.fetchByCompanyId(params);
 
-            expect(result).toEqual(ngo);
+            expect(result).toEqual(createdNgo);
             expect(mockFetchByCompanyId).toHaveBeenCalledWith(params);
             expect(mockFetchByCompanyId).toHaveBeenCalledTimes(1);
         });
@@ -143,21 +109,12 @@ describe("NgoService", (): void =>
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
             const params: Partial<IById> = { id: "123" };
-            const ngo: INgo = {
-                id: "123",
-                company_id: "company123",
-                ngo_id: "ngo123",
-                location_id: "location123",
-                user_id: "user123",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            };
 
-            mockFetchByLocationId.mockResolvedValue(ngo);
+            mockFetchByLocationId.mockResolvedValue(createdNgo);
 
             const result: INgo[] = await ngoService.fetchByLocationId(params);
 
-            expect(result).toEqual(ngo);
+            expect(result).toEqual(createdNgo);
             expect(mockFetchByLocationId).toHaveBeenCalledWith(params);
             expect(mockFetchByLocationId).toHaveBeenCalledTimes(1);
         });
@@ -172,15 +129,7 @@ describe("NgoService", (): void =>
             const options: FindOptions = {};
             const paginatedResult: IPaginatedResult<INgo> = {
                 data: [
-                    {
-                        id: "123",
-                        company_id: "company123",
-                        ngo_id: "ngo123",
-                        location_id: "location123",
-                        user_id: "user123",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
-                    }
+                    createdNgo
                 ],
                 pages: {
                     current: 1,

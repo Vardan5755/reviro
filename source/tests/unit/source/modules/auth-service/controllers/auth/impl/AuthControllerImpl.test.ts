@@ -177,36 +177,6 @@ describe("LocalLoginController", (): void => {
         });
     });
 
-    describe("refreshJwtTokenHandler", ():void => {
-        it("should log error and handle fail response when an error occurs", async ():Promise<void> => {
-            const mockError = new Error("Test error");
-
-            const controller: AuthController = AuthControllerImpl.getInstance();
-            controller["handleFailResponse"] = jest.fn();
-
-            const req = { service_data: { verified_user: {} } };
-            const res = {
-                status: jest.fn().mockReturnThis(),
-                send: jest.fn(),
-            };
-
-            const next = jest.fn();
-
-            jest.spyOn(JWT, "generateJWT").mockImplementationOnce(():never => { throw mockError; });
-
-            await controller.refreshJwtTokenHandler(req as any, res as any, next);
-
-            expect(logger.error).toHaveBeenCalledWith(`Error refreshing JWT token: ${mockError.message}`);
-
-            expect(controller["handleFailResponse"]).toHaveBeenCalledWith(
-                res,
-                new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"),
-                HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
-            );
-        });
-
-    })
-
     describe("createHandler", ():void => {
         it("should call next with a validation error if password validation fails", async ():Promise<void> => {
             const mockValidationError = {
@@ -233,6 +203,7 @@ describe("LocalLoginController", (): void => {
 
             (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
             (PasswordUtils.generatePassword as jest.Mock).mockRejectedValue(mockError);
+            (CustomerServiceImpl.getInstance().update as jest.Mock).mockRejectedValue(mockError);
 
             const req = { body: { password: "password123" }, service_data: { verified_user: { id: "testId" } } };
             const res = {};
@@ -271,6 +242,36 @@ describe("LocalLoginController", (): void => {
             expect(controller["handleSuccessResponse"]).toHaveBeenCalledWith(res, req.service_data.verified_user, false, HttpStatuses.HTTP_STATUS_CREATED);
         });
     });
+
+    describe("refreshJwtTokenHandler", ():void => {
+        it("should log error and handle fail response when an error occurs", async ():Promise<void> => {
+            const mockError = new Error("Test error");
+
+            const controller: AuthController = AuthControllerImpl.getInstance();
+            controller["handleFailResponse"] = jest.fn();
+
+            const req = { service_data: { verified_user: {} } };
+            const res = {
+                status: jest.fn().mockReturnThis(),
+                send: jest.fn(),
+            };
+
+            const next = jest.fn();
+
+            jest.spyOn(JWT, "generateJWT").mockImplementationOnce(():never => { throw mockError; });
+
+            await controller.refreshJwtTokenHandler(req as any, res as any, next);
+
+            expect(logger.error).toHaveBeenCalledWith(`Error refreshing JWT token: ${mockError.message}`);
+
+            expect(controller["handleFailResponse"]).toHaveBeenCalledWith(
+                res,
+                new HttpError(HttpError.NOT_AUTHORIZED, "Internal server error"),
+                HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
+            );
+        });
+
+    })
 
     describe("forgotHandler", ():void => {
         it("should call next with a ValidationError if validation fails", async ():Promise<void> => {

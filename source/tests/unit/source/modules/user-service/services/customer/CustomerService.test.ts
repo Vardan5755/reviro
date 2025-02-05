@@ -42,7 +42,8 @@ const mockCustomerService: jest.Mocked<CustomerService> = {
     fetchByGoogleId: jest.fn().mockResolvedValue(mockCustomer),
     onboard: jest.fn().mockResolvedValue(mockCustomer),
     selfOnboard: jest.fn().mockResolvedValue(mockCustomer),
-
+    fetchCurrentStateByEmail: jest.fn().mockResolvedValue(mockCustomer),
+    resendOnboardingEmail: jest.fn().mockResolvedValue(mockCustomer),
     delete: jest.fn(),
     validateOutput: jest.fn()
 };

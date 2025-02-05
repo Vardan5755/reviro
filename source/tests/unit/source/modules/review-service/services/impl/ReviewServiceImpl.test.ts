@@ -127,6 +127,7 @@ jest.mock("@modules/review-service/services/validator/ReviewDataValidator", () =
         outputAttributesValidate:jest.fn(),
         outputArrayValidate: jest.fn(),
         outputValidate:jest.fn(),
+        validateOutput:jest.fn(),
         outputBulkValidate:jest.fn(),
         validateUpdateRequestBody: jest.fn(),
         outputSchema: jest.fn(),
@@ -886,7 +887,6 @@ describe("ReviewServiceImpl", (): void =>
 
     describe("fetchByHeroboardId()", (): void =>
     {
-
         it("should throw a ServerError if no reviews are found for the given heroboard_id", async (): Promise<void> => {
             const params = { heroboard_id: "some-heroboard-id" };
             const options = {};
@@ -909,12 +909,24 @@ describe("ReviewServiceImpl", (): void =>
                 data: []
             });
 
-            await expect(reviewService.fetchByHeroboardId(params, options))
+            jest.spyOn(reviewService, "validateOutput").mockReturnValueOnce({
+                pages: {
+                    total_items: 0,
+                    current: 0,
+                    hasNext: false,
+                    hasPrev: false,
+                    next: 0,
+                    prev: 0,
+                    total_pages: 0
+                },
+                data: []
+            });
+
+            await expect(reviewService.fetchByHeroboardId(params, options, true))
                 .rejects
-                .toThrow(
-                    new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${params.heroboard_id} not found.`)
-                );
+                .toThrow(new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${params.heroboard_id} not found.`));
         });
+
 
         it("should fetch all reviews successfully", async (): Promise<void> =>
         {
