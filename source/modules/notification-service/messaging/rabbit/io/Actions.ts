@@ -6,4 +6,5 @@ export enum Actions
     FORGOT_PASSWORD = "forgot-password",
     SEND_CERTIFICATE = "send-certificate",
     PROCESS_REVIEWS_WEBHOOK = "process-reviews-webhook",
+    CREATE_LOCATION = "create-location",
 }

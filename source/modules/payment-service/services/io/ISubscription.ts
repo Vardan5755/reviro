@@ -2,7 +2,6 @@ export interface ISubscription
 {
     id?: string;
     subscription_id?: string;
-    location_id?: string;
     customer_id?: string;
     company_id?: string;
     duration: number;

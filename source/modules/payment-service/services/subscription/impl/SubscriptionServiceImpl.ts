@@ -218,18 +218,18 @@ export class SubscriptionServiceImpl implements SubscriptionService
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription retrieval fails.
      */
-    public async fetchByLocationId(body: Partial<IById>): Promise<ISubscription>
+    public async fetchByCompanyId(body: Partial<IById>): Promise<ISubscription>
     {
         const { id } = body;
         let subscription: Subscription;
 
         try
         {
-            subscription = await Subscription.findOne({ where: { location_id: id } });
+            subscription = await Subscription.findOne({ where: { company_id: id } });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get subscription by location id with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get subscription by company id with error:  ${error.message}`);
         }
 
         if (!subscription)

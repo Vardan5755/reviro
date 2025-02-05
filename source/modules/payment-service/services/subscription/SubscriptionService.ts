@@ -16,5 +16,5 @@ export interface SubscriptionService extends Service
 
     fetchById(params: Partial<IById>): Promise<ISubscription>;
 
-    fetchByLocationId(body: Partial<IById>): Promise<ISubscription>;
+    fetchByCompanyId(body: Partial<IById>): Promise<ISubscription>;
 }

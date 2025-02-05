@@ -10,7 +10,7 @@ import { FindOptions } from "sequelize";
 
 export interface LocationService extends Service
 {
-    create(body: Partial<ILocationBulk>, options?: FindOptions): Promise<ILocation[]>;
+    create(body: Partial<ILocationBulk>, options?: FindOptions, isOnboardingFlow?: boolean): Promise<ILocation[]>;
 
     createSelf(body: ILocationBulkSelf, options?: FindOptions): Promise<ILocation[]>;
 

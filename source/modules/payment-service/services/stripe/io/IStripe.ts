@@ -25,7 +25,8 @@ export interface IRecurring
 export interface ICreateSubscriptionScheduleParams
 {
     stripeCustomerId?: string;
-    locationId: string;
+    companyId: string;
+    quantity: number;
     startDate: number;
     trialDurationDays: number;
     stripeAccount: string;

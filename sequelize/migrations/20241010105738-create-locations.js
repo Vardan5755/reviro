@@ -32,9 +32,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 unique: true
             },
-            stripe_subscription_id: {
-                type: Sequelize.STRING
-            },
             address: {
                 type: Sequelize.STRING
             },

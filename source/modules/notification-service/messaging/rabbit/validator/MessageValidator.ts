@@ -1,18 +1,30 @@
 import { Constants } from "@common/io/Constants";
 import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
 import { setupValidator } from "@utils/validator/SetupValidator";
-import joi, { ArraySchema, ValidationResult } from "joi";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class responsible for validating message payloads.
  */
 export class MessageValidator
 {
+    /**
+     * Schema for validating a base event.
+     * @private
+     */
+    public static baseEventSchema: ObjectSchema = joi.object().keys({
+        eventName: joi.string().valid(...Object.values(Actions)).required(),
+        eventData: joi.any().required()
+    });
+
     /**
      * Schema for validating an update metrics message.
      * @private
@@ -77,5 +89,24 @@ export class MessageValidator
     public static validateCreatePayment(data: {} | {}[]): ValidationResult
     {
         return setupValidator(data, MessageValidator.createPaymentArraySchema);
+    }
+
+    /**
+     * Schema for validating an increment subscription quantity message.
+     * @private
+     */
+    public static validateIncrementSubscriptionQuantity(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.incrementSubscriptionQuantitySchema);
+    }
+
+    /**
+     * Schema for validating a payment message base.
+     *
+     * @private
+     */
+    public static validateBaseEvent(data: {}): ValidationResult
+    {
+        return setupValidator(data, MessageValidator.baseEventSchema, false);
     }
 }

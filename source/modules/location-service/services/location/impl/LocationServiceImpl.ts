@@ -6,10 +6,11 @@ import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
-import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -24,6 +25,13 @@ import {
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    IBaseEvent,
+    ISubscriptionQuantityIncrement
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 // import {
 //     IGenerateTemplateGroup
 // } from "@modules/location-service/services/template/generator/io/IGenerator";
@@ -31,9 +39,6 @@ import {
 //     TemplateServiceImpl
 // } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
 import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
@@ -96,39 +101,32 @@ export class LocationServiceImpl implements LocationService
      *
      * @param body - The request body containing location data.
      * @param options - The options for the query.
+     * @param isOnboardingFlow - Whether the location creation is part of the onboarding flow.
      * @returns The created location.
      * @throws ValidationError if validation fails.
      * @throws ServerError if location creation fails.
      */
-    public async create(body: Partial<ILocationBulk>, options: FindOptions = {}): Promise<ILocation[]>
+    public async create(body: Partial<ILocationBulk>, options: FindOptions = {}, isOnboardingFlow: boolean = false): Promise<ILocation[]>
     {
         let locations: Location[];
+
+        const {
+            customer_id,
+            company_id,
+            ...validData
+        } = body;
 
         try
         {
             if (!options.include || !Object.keys(options.include).length)
             {
-                options.include = [
-                    { model: Subscription, as: "subscription" },
-                    { model: Shipping, as: "shipping" }
-                ];
+                options.include = [{ model: Shipping, as: "shipping" }];
             }
-
-            const {
-                customer_id,
-                company_id,
-                ...validData
-            } = body;
 
             const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
                 ...location,
                 shipping: {
                     ...location.shipping,
-                    company_id,
-                    customer_id
-                },
-                subscription: {
-                    ...validData.subscription,
                     company_id,
                     customer_id
                 },
@@ -143,6 +141,23 @@ export class LocationServiceImpl implements LocationService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${JSON.stringify(error.errors) || error.message}`);
+        }
+
+        if (!isOnboardingFlow)
+        {
+            const { queues } = RabbitConfig;
+
+            const event: IBaseEvent<ISubscriptionQuantityIncrement> = {
+                eventName: Actions.CREATE_LOCATION,
+                eventData: {
+                    company_id,
+                    increment_by: locations.length
+                }
+            };
+
+            logger.info(event, "Create location payment data");
+
+            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
         }
 
         const plainLocations: ILocation[] = [];
@@ -250,7 +265,7 @@ export class LocationServiceImpl implements LocationService
      */
     public async update(body: Partial<ILocation>, options: FindOptions = {}): Promise<ILocation>
     {
-        const { id, shipping, subscription, ...updatedValues } = body;
+        const { id, shipping, ...updatedValues } = body;
 
         let updatedLocation: Location;
 
@@ -260,8 +275,7 @@ export class LocationServiceImpl implements LocationService
                 ...options,
                 include: [
                     LocationMetrics,
-                    Shipping,
-                    Subscription
+                    Shipping
                 ]
             });
         }
@@ -275,7 +289,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
         }
 
-        await this.updateAssociatedEntities(updatedLocation, subscription, shipping, updatedValues, options);
+        await this.updateAssociatedEntities(updatedLocation, shipping, updatedValues, options);
 
         await updatedLocation.update(updatedValues, {
             transaction: options.transaction,
@@ -324,6 +338,20 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
+        const { queues } = RabbitConfig;
+
+        const event: IBaseEvent<ISubscriptionQuantityIncrement> = {
+            eventName: Actions.CREATE_LOCATION,
+            eventData: {
+                company_id: location.company_id,
+                increment_by: -1
+            }
+        };
+
+        logger.info(event, "Create location payment data");
+
+        await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+
         return { id };
     };
 
@@ -360,7 +388,6 @@ export class LocationServiceImpl implements LocationService
                 include: [
                     Review,
                     Shipping,
-                    Subscription,
                     LocationMetrics
                 ],
                 ...options
@@ -411,7 +438,6 @@ export class LocationServiceImpl implements LocationService
                 where: filters,
                 ...options,
                 include: [
-                    Subscription,
                     Shipping,
                     LocationMetrics,
                     {
@@ -467,38 +493,14 @@ export class LocationServiceImpl implements LocationService
      * Updates the associated entities of a location.
      *
      * @param updatedLocation - The updated location.
-     * @param subscription - The updated subscription.
      * @param shipping - The updated shipping.
      * @param options - The options for the query.
      * @param updatedValues - The updated values.
      */
-    private async updateAssociatedEntities(updatedLocation: Location, subscription: ISubscription, shipping: IShipping, updatedValues: Partial<ILocation>, options: FindOptions): Promise<void>
+    private async updateAssociatedEntities(updatedLocation: Location, shipping: IShipping, updatedValues: Partial<ILocation>, options: FindOptions): Promise<void>
     {
         try
         {
-            if (subscription)
-            {
-                if (updatedLocation.subscription)
-                {
-                    await updatedLocation.subscription.update(subscription, {
-                        transaction: options.transaction,
-                        returning: true
-                    });
-                }
-                else
-                {
-                    await updatedLocation.$create("subscription", {
-                        location_id: updatedLocation.location_id,
-                        company_id: updatedLocation.company_id,
-                        customer_id: updatedLocation.customer_id,
-                        ...subscription
-                    }, {
-                        transaction: options.transaction,
-                        returning: true
-                    });
-                }
-            }
-
             if (shipping)
             {
                 if (updatedLocation.shipping)
@@ -519,12 +521,11 @@ export class LocationServiceImpl implements LocationService
                 }
             }
 
-            if (subscription || shipping)
+            if (shipping)
             {
                 await updatedLocation.reload({
                     include: [
                         Shipping,
-                        Subscription,
                         LocationMetrics
                     ],
                     transaction: options.transaction
