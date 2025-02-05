@@ -383,6 +383,7 @@ export class CompanyServiceImpl implements CompanyService
                 where: filters, ...options,
                 include: [
                     { model: Billing },
+                    { model: Subscription },
                     { model: CompanyMetrics }
                 ]
             });
