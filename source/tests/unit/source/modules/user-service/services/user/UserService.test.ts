@@ -8,6 +8,7 @@ const mockUser: IUser = {
     first_name: "John",
     last_name: "Doe",
     email: "john.doe@example.com",
+    gender: "male",
     google_id: "123",
     created_at: Date.now(),
     updated_at: Date.now()

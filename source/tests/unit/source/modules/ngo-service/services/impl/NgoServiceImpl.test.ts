@@ -14,50 +14,32 @@ jest.mock("@utils/pagination/app/PaginationUtils");
 
 jest.mock("@config/db/models/Ngo", () =>
 {
+    const ngo = {
+        ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
     return {
         create: jest.fn().mockResolvedValue({
-            ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            created_at: Date.now(),
-            updated_at: Date.now(),
+            ...ngo,
             dataValues: {
-                ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...ngo,
             },
             toJSON: jest.fn().mockReturnValue({
-                ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...ngo,
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                reviewer_id:"396efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...ngo,
             })
         }),
         findOne: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                created_at: Date.now(),
-                updated_at: Date.now()
+                ...ngo,
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -69,20 +51,13 @@ jest.mock("@config/db/models/Ngo", () =>
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
+                        ...ngo,
                     })
                 }
             ]
         ])
     };
 });
-
-jest.mock("@utils/logger/Log");
 
 const createdNgo = {
     ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -140,6 +115,8 @@ describe("NgoServiceImpl", (): void =>
 
     describe("fetchById()", (): void =>
     {
+        const body = { id: "1" };
+
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             const body = { reviewer_id: "1" };
@@ -150,7 +127,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should fetch a ngo by ID successfully", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             const mockLocation = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
@@ -166,7 +142,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            const body = { id: "1" };
             const errorMessage = "Database error";
 
             Ngo.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
@@ -177,8 +152,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
-            const body = { id: "1" };
-
             Ngo.findOne = jest.fn().mockResolvedValue(null);
 
             await expect(ngoService.fetchById(body)).rejects.toThrow(
@@ -309,20 +282,21 @@ describe("NgoServiceImpl", (): void =>
 
     describe("create()", (): void =>
     {
+        const mockNgo = {
+            location_id: "test_location_id",
+            company_id: "test_company_id",
+            user_id: "test_user_id"
+        }
         it("should create a ngo successfully", async (): Promise<void> =>
         {
             jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
 
             const result: INgo = await ngoService.create({
-                location_id: "test_location_id",
-                company_id: "test_company_id",
-                user_id: "test_user_id"
+                ...mockNgo,
             });
 
             expect(Ngo.create).toHaveBeenCalledWith({
-                location_id: "test_location_id",
-                company_id: "test_company_id",
-                user_id: "test_user_id"
+                ...mockNgo,
             });
             expect(result).toEqual(createdNgo);
         });
@@ -338,16 +312,16 @@ describe("NgoServiceImpl", (): void =>
 
     describe("delete()", (): void =>
     {
+        const body = { id: "1" };
+
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             Ngo.destroy = jest.fn().mockResolvedValue(null);
 
             await expect(ngoService.delete(body)).rejects.toThrow(ServerError);
         });
 
         it("should throw an error if Ngo.destroy fails", async (): Promise<void> => {
-            const body = { id: "1" };
             const errorMessage = "Database error";
             Ngo.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
@@ -357,7 +331,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> => {
-            const body = { id: "1" };
             const deleteCount = 1;
             Ngo.destroy = jest.fn().mockResolvedValue(deleteCount);
 
@@ -370,11 +343,12 @@ describe("NgoServiceImpl", (): void =>
 
     describe("update()", (): void =>
     {
+        const body: Partial<INgo> = {
+            ngo_id: "1"
+        };
+
         it("should update a ngo successfully", async (): Promise<void> =>
         {
-            const body: Partial<INgo> = {
-                ngo_id: "1"
-            };
 
             const mockLocation = {
                 update: jest.fn().mockResolvedValue(body),
@@ -392,9 +366,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should throw an error if ngo update fails", async (): Promise<void> =>
         {
-            const body: Partial<INgo> = {
-                ngo_id: "1"
-            };
             Ngo.update = jest.fn().mockRejectedValue(new Error("Update failed"));
 
             await expect(ngoService.update(body)).rejects.toThrow(ServerError);
@@ -414,9 +385,16 @@ describe("NgoServiceImpl", (): void =>
 
     describe("fetchAll()", (): void =>
     {
+        const params = { page: 1, size: 10 };
+        const mockPaginate = {
+            rows: [],
+            count: 0,
+            page: 1,
+            totalPages: 0
+        };
+
         it("should fetch all ngos successfully", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
             const options = {};
             const mockUser = {
                 rows: [
@@ -448,7 +426,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should throw an error if fetching ngos fails", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
             const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
@@ -456,28 +433,13 @@ describe("NgoServiceImpl", (): void =>
                 filters: { where: { name: "Nonexistent" } }
             });
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockPaginate);
 
-            const validateOutputMock = jest.spyOn(ngoService, "validateOutput").mockReturnValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            } as unknown as IPaginatedResult<INgo>);
+            const validateOutputMock = jest.spyOn(ngoService, "validateOutput").mockReturnValue(mockPaginate as unknown as IPaginatedResult<INgo>);
 
             const result: IPaginatedResult<INgo> = await ngoService.fetchAll(params, options);
 
-            expect(result).toEqual({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            expect(result).toEqual(mockPaginate);
 
             expect(validateOutputMock).toHaveBeenCalled();
 
@@ -489,7 +451,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
-            const params = { page: 1, size: 10 };
             const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
@@ -503,7 +464,5 @@ describe("NgoServiceImpl", (): void =>
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all ngos with error:  Database connection failed"));
         });
-
     });
-
 });

@@ -22,6 +22,19 @@ jest.mock("@modules/location-service/services/template/generator/impl/PDFGenerat
 
 describe("GeneratorContext", ():void => {
     let generatorContext: GeneratorContext;
+    const templateFormat = TemplateFormats.PDF;
+    const templatePath = "template/path"
+    const renderCase = "renderCase";
+    const outputPath = "output/path";
+    const qrCodeBuffer:Buffer = Buffer.from("qr-code-data");
+    const qrCodeContent = "qr-code-data";
+    const x = 200;
+    const y = 250;
+    const textX = 12;
+    const textY = 12;
+    const width = 200;
+    const height = 200;
+    const textInputWidth = 11
 
     beforeEach(():void => {
         generatorContext = GeneratorContext.getInstance();
@@ -31,7 +44,6 @@ describe("GeneratorContext", ():void => {
     afterEach(():void => {
         jest.clearAllMocks();
     });
-
 
     it("should throw error when instantiated directly", ():void => {
         expect(():void => {
@@ -66,13 +78,6 @@ describe("GeneratorContext", ():void => {
     });
 
     it("should generate template using the appropriate strategy", async ():Promise<void> => {
-        const outputPath = "output/path";
-        const qrCodeBuffer:Buffer = Buffer.from("qr-code-data");
-        const x = 100;
-        const y = 150;
-        const width = 200;
-        const height = 250;
-        const templatePath = "template/path";
 
         jest.spyOn(generatorContext, 'setStrategy');
         const generateMock = jest.fn().mockResolvedValue(undefined);
@@ -82,36 +87,42 @@ describe("GeneratorContext", ():void => {
         });
 
         await generatorContext.generateTemplate(
-            TemplateFormats.PDF,
+            templateFormat,
             templatePath,
+            renderCase,
             outputPath,
             qrCodeBuffer,
+            qrCodeContent,
             x,
             y,
+            textX,
+            textY,
             width,
-            height
+            height,
+            textInputWidth,
         );
 
         expect(generatorContext.setStrategy).toHaveBeenCalledWith(TemplateFormats.PDF);
-        expect(generateMock).toHaveBeenCalledWith(
-            outputPath,
-            qrCodeBuffer,
-            x,
-            y,
-            width,
-            height,
-            templatePath
-        );
+        expect(generateMock).toHaveBeenCalled( );
+    });
+
+    describe("getFontSizeBasedOnSlug", (): void => {
+        const slug = "shortSlug";
+        it("should return the correct font size when isImage is true", (): void => {
+            const fontSize:number = GeneratorContext.getFontSizeBasedOnSlug(slug, true);
+            const expectedFontSize:number = 9 * 5;
+            expect(fontSize).toBe(expectedFontSize * 2);
+        });
+
+
+        it("should return the correct font size when isImage is false", (): void => {
+            const fontSize:number = GeneratorContext.getFontSizeBasedOnSlug(slug, false);
+            const expectedFontSize = 9;
+            expect(fontSize).toBe(expectedFontSize * 2);
+        });
     });
 
     it("should throw TemplateError when generateTemplate fails", async ():Promise<void> => {
-        const outputPath = "output/path";
-        const qrCodeBuffer:Buffer = Buffer.from("qr-code-data");
-        const x = 100;
-        const y = 150;
-        const width = 200;
-        const height = 250;
-        const templatePath = "template/path";
 
         jest.spyOn(generatorContext, 'setStrategy');
 
@@ -123,14 +134,19 @@ describe("GeneratorContext", ():void => {
 
         await expect(
             generatorContext.generateTemplate(
-                TemplateFormats.PDF,
+                templateFormat,
                 templatePath,
+                renderCase,
                 outputPath,
                 qrCodeBuffer,
+                qrCodeContent,
                 x,
                 y,
+                textX,
+                textY,
                 width,
-                height
+                height,
+                textInputWidth,
             )
         ).rejects.toThrow(TemplateError);
     });

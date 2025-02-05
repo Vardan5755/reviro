@@ -306,6 +306,37 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
+    describe('validateSelfOnboardCustomerRequestBody', (): void =>
+    {
+        const validParams = {
+            customer: {
+                gender: 'male',
+                first_name: 'John',
+                last_name: 'Doe',
+                phone_number: '1234567890',
+                email:"test@example.com",
+                stripe_account:"reviro",
+            },
+            companies:[{
+                name:"Reviro",
+            }]
+        };
+
+        it('validates a valid self onboard customer request body', (): void =>
+        {
+            const result: ValidationResult = CustomerDataValidator.validateSelfOnboardCustomerRequestBody(validParams);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing id field', (): void =>
+        {
+            const invalidData = {}; // Missing id
+            const result: ValidationResult = CustomerDataValidator.validateSelfOnboardCustomerRequestBody(invalidData);
+            expectValidationError(result, 'companies');
+        });
+    });
+
+
     describe('outputAttributesValidate', (): void =>
     {
         const validAttributes = {

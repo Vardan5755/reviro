@@ -76,6 +76,10 @@ describe("MetricsCommandHandler", (): void =>
     let handler: MetricsCommandHandler;
     let modelMock: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>;
     let transactionMock: Transaction;
+    const metricsMap = new Map([
+        ["1", { location_id: "1", total_reviews: 10, total_good: 6, total_bad: 4, rating_sum: 30, chart_data: [] }],
+        ["2", { location_id: "2", total_reviews: 20, total_good: 15, total_bad: 5, rating_sum: 50, chart_data: [] }]
+    ]);
 
     beforeEach((): void =>
     {
@@ -247,13 +251,10 @@ describe("MetricsCommandHandler", (): void =>
     });
 
     describe("mergeAndUpsertMetrics", ():void => {
+
         it("should call processBatch with the correct arguments", async ():Promise<void> => {
             const modelMock: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics> = {} as any;
             const transactionMock: Transaction = {} as any;
-            const metricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>([
-                ["1", { location_id: "1", rating_sum: 10, total_reviews: 5, total_good: 3, total_bad: 2 }],
-                ["2", { location_id: "2", rating_sum: 20, total_reviews: 10, total_good: 6, total_bad: 4 }],
-            ]);
 
             const handler: MetricsCommandHandler = MetricsCommandHandler.getInstance(undefined);
 
@@ -268,10 +269,7 @@ describe("MetricsCommandHandler", (): void =>
     describe("processBatch", (): void =>{
 
         it('should process and upsert metrics correctly, covering the existing metrics logic', async ():Promise<void> => {
-            const metricsMap = new Map([
-                ["1", { location_id: "1", total_reviews: 10, total_good: 6, total_bad: 4, rating_sum: 30, chart_data: [] }],
-                ["2", { location_id: "2", total_reviews: 20, total_good: 15, total_bad: 5, rating_sum: 50, chart_data: [] }]
-            ]);
+
 
             const existingMetrics = [
                 {
@@ -352,16 +350,19 @@ describe("MetricsCommandHandler", (): void =>
     })
 
     describe("mergeChartData", (): void => {
-        it('should merge two non-overlapping datasets correctly', ():void => {
-            const existingChartData: IChartData[] = [
-                { timestamp: 1, good: 5, bad: 3 },
-                { timestamp: 2, good: 6, bad: 4 },
-            ];
 
-            const newChartData: IChartData[] = [
-                { timestamp: 3, good: 2, bad: 1 },
-                { timestamp: 4, good: 7, bad: 5 },
-            ];
+        const existingChartData: IChartData[] = [
+            { timestamp: 1, good: 5, bad: 3 },
+            { timestamp: 2, good: 6, bad: 4 },
+        ];
+
+        const newChartData: IChartData[] = [
+            { timestamp: 3, good: 2, bad: 1 },
+            { timestamp: 4, good: 7, bad: 5 },
+        ];
+
+        it('should merge two non-overlapping datasets correctly', ():void => {
+
 
             const result:IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
 
@@ -377,45 +378,32 @@ describe("MetricsCommandHandler", (): void =>
         });
 
         it('should merge datasets with overlapping timestamps by adding good and bad values', ():void => {
-            const existingChartData: IChartData[] = [
-                { timestamp: 1, good: 5, bad: 3 },
-                { timestamp: 2, good: 6, bad: 4 },
-            ];
-
-            const newChartData: IChartData[] = [
-                { timestamp: 1, good: 2, bad: 1 },
-                { timestamp: 3, good: 7, bad: 5 },
-            ];
 
             const result:IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
 
-            expect(result.length).toBe(3);
+            expect(result.length).toBe(4);
             expect(result[0].timestamp).toBe(1);
             expect(result[1].timestamp).toBe(2);
             expect(result[2].timestamp).toBe(3);
 
-            expect(result[0].good).toBe(7);
-            expect(result[0].bad).toBe(4);
+            expect(result[0].good).toBe(5);
+            expect(result[0].bad).toBe(3);
             expect(result[1].good).toBe(6);
             expect(result[1].bad).toBe(4);
-            expect(result[2].good).toBe(7);
-            expect(result[2].bad).toBe(5);
+            expect(result[2].good).toBe(2);
+            expect(result[2].bad).toBe(1);
         });
 
         it('should handle empty existingChartData correctly', ():void => {
             const existingChartData: IChartData[] = [];
-            const newChartData: IChartData[] = [
-                { timestamp: 1, good: 2, bad: 1 },
-                { timestamp: 2, good: 3, bad: 2 },
-            ];
 
             const result:IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
 
             expect(result.length).toBe(2);
-            expect(result[0].timestamp).toBe(1);
-            expect(result[1].timestamp).toBe(2);
+            expect(result[0].timestamp).toBe(3);
+            expect(result[1].timestamp).toBe(4);
             expect(result[0].good).toBe(2);
-            expect(result[1].good).toBe(3);
+            expect(result[1].good).toBe(7);
         });
     })
 

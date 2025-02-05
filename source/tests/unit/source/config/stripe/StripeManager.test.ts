@@ -17,7 +17,7 @@ jest.mock('@utils/logger/Log', () => ({
     })
 }));
 
-jest.mock('../../../../../config/system-config/Config', () => ({
+jest.mock('@config/system-config/Config', () => ({
     __esModule: true,
     default: {
         getInstance: jest.fn().mockReturnValue({
@@ -48,7 +48,7 @@ describe('StripeManager', (): void =>
         jest.clearAllMocks();
     });
 
-    afterEach(() =>
+    afterEach(():void =>
     {
         delete process.env.STRIPE_SECRET_KEY_REVIRO;
         delete process.env.STRIPE_SECRET_KEY_SOCIAL_WAVE;
@@ -86,8 +86,10 @@ describe('StripeManager', (): void =>
         stripeManager = StripeManager.getInstance();
         await stripeManager.connect();
 
-        expect(Stripe).toHaveBeenCalledWith('mocked-key-reviro');
-        expect(Stripe).toHaveBeenCalledWith('mocked-key-social-wave');
+        expect(Stripe).toHaveBeenNthCalledWith(1, "mocked-key-reviro", { apiVersion: "2024-10-28.acacia" });
+
+        expect(Stripe).toHaveBeenNthCalledWith(2, "mocked-key-social-wave", { apiVersion: "2024-10-28.acacia" });
+
     });
 
     it('should return the Stripe client for a registered account', (): void =>

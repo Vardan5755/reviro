@@ -23,6 +23,7 @@ jest.mock("@modules/location-service/services/template/validator/TemplateDataVal
     TemplateDataValidator: {
         validateFetchByLocationIdRequestParams: jest.fn(():boolean => true),
         validateFetchByLocationIdRequestBody: jest.fn(():boolean => true),
+        validateFetchByLocationIdRequestQuery: jest.fn(():boolean => true),
         generatedTemplateOutputValidate: jest.fn(():boolean => true),
         outputValidate: jest.fn(():boolean => true),
     }
@@ -36,7 +37,7 @@ describe("TemplateMiddlewares", ():void => {
     });
 
     it("should define fetch middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware, validationParamsMiddleware] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
+        const [authMiddleware, validationMiddleware, validationQueryMiddleware, validationBodyMiddleware] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
 
         const req = { params: { id: "123" } } as any;
         const res = {} as any;
@@ -46,7 +47,9 @@ describe("TemplateMiddlewares", ():void => {
 
         await validationMiddleware(req, res, next);
 
-        await validationParamsMiddleware(req, res, next);
+        await validationQueryMiddleware(req, res, next);
+
+        validationBodyMiddleware(req, res, next);
 
         expect(authorize).toHaveBeenCalledWith(
             TemplatePermissions.READ_TEMPLATE,
@@ -61,7 +64,12 @@ describe("TemplateMiddlewares", ():void => {
 
         expect(validate).toHaveBeenCalledWith(
             expect.any(Function),
-            ValidationTargets.PARAMS
+            ValidationTargets.QUERY
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
         );
     });
 

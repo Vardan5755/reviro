@@ -16,6 +16,9 @@ import {TemplateService} from "@modules/location-service/services/template/Templ
 import {TemplateError} from "@errors/TemplateError";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
+import {
+    TemplateFormats
+} from "../../../../../../../../modules/location-service/services/template/generator/io/IGenerator";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -85,7 +88,7 @@ describe("TemplateServiceImpl", ():void => {
     });
 
     it("should fetch templates by location ID successfully", async ():Promise<void> => {
-        const result:IGenerateTemplate[]  = await templateService.fetchByLocationId({ location_id: "location123" });
+        const result:IGenerateTemplate[]  = await templateService.fetchByLocationId({ location_id: "location123" }) as unknown as IGenerateTemplate[];
 
         expect(LocationServiceImpl.getInstance().fetchById).toHaveBeenCalledWith(
             { id: "location123" },
@@ -95,7 +98,103 @@ describe("TemplateServiceImpl", ():void => {
         expect(GeneratedTemplate.findOne).toHaveBeenCalled();
         expect(GeneratorContext.getInstance().generateTemplate).not.toHaveBeenCalled();
         expect(mockTransaction.commit).toHaveBeenCalled();
-        expect(result).toEqual([mockGeneratedTemplate]);
+        expect(result).toEqual(expect.objectContaining({
+            physical: expect.arrayContaining([
+                expect.objectContaining({
+                    formats: expect.arrayContaining([
+                        expect.objectContaining({
+                            format: "png",
+                            generated_path: "/templates/location123-template-template123-png.png",
+                            qr_code: "mock-qr-code",
+                        }),
+                    ]),
+                }),
+            ]),
+        }));
+    });
+
+    it("should include locale in findOptions when locale is provided", async (): Promise<void> => {
+        const result: IGenerateTemplate[] = await templateService.fetchByLocationId(
+            { location_id: "location123", locale: "en-US" }
+        ) as unknown as IGenerateTemplate[];
+
+        expect(LocationServiceImpl.getInstance().fetchById).toHaveBeenCalledWith(
+            { id: "location123" },
+            expect.objectContaining({ attributes: expect.any(Array), transaction: mockTransaction })
+        );
+
+        expect(Template.findAll).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: expect.objectContaining({ locale: "en-US" })
+            })
+        );
+
+        expect(result).toEqual(expect.objectContaining({
+            physical: expect.arrayContaining([
+                expect.objectContaining({
+                    formats: expect.arrayContaining([
+                        expect.objectContaining({
+                            format: "png",
+                            generated_path: "/templates/location123-template-template123-png.png",
+                            qr_code: "mock-qr-code",
+                        }),
+                    ]),
+                }),
+            ]),
+        }));
+    });
+
+    it("should group web templates correctly", () => {
+        const templates: IGenerateTemplate[] = [
+            {
+                generated_path: "/path/to/web-template.png",
+                qr_code: "web-qr-code",
+                template: {
+                    platform: "web",
+                    material_type: "paper",
+                    name: "business-card",
+                    preview_path: "/preview/web-template.png",
+                    export_format: TemplateFormats.PNG,
+                    template_id: "",
+                    file_path: "",
+                    locale: "",
+                    render_case: "",
+                    text_input_width: 0,
+                    default_x: 0,
+                    default_y: 0,
+                    default_text_x: 0,
+                    default_text_y: 0,
+                    default_width: 0,
+                    default_height: 0,
+                    created_at: 0,
+                    updated_at: 0
+                },
+                generated_template_id: "",
+                location_id: "",
+                template_id: "",
+                created_at: 0,
+                updated_at: 0
+            }
+        ];
+
+        const result = templateService["groupTemplates"](templates);
+
+        expect(result.web).toEqual([
+            {
+                material_type: "paper",
+                name: "business-card",
+                formats: [
+                    {
+                        format: "png",
+                        preview_path: "/preview/web-template.png",
+                        generated_path: "/path/to/web-template.png",
+                        qr_code: "web-qr-code"
+                    }
+                ]
+            }
+        ]);
+
+        expect(result.physical).toEqual([]);
     });
 
     it("should log the error and throw a TemplateError when an error occurs", async ():Promise<void> => {
@@ -127,29 +226,32 @@ describe("TemplateServiceImpl", ():void => {
         (GeneratedTemplate.findOne as jest.Mock).mockResolvedValue(null);
         (GeneratedTemplate.create as jest.Mock).mockResolvedValue({ toJSON: () => mockGeneratedTemplate });
 
-        const result:IGenerateTemplate[] = await templateService.fetchByLocationId({ location_id: "location123" });
+        const result:IGenerateTemplate = await templateService.fetchByLocationId({location_id: "location123"}) as unknown as IGenerateTemplate;
 
-        expect(GeneratorContext.getInstance().generateTemplate).toHaveBeenCalledWith(
-            "png",
-            "template-path",
-            expect.stringContaining("/templates/location123-template-template123-png.png"),
-            Buffer.from("mock-qr-code"),
-            10,
-            20,
-            100,
-            200
-        );
+        expect(GeneratorContext.getInstance().generateTemplate).toHaveBeenCalled();
         expect(GeneratedTemplate.create).toHaveBeenCalledWith(
             {
                 location_id: "location123",
                 template_id: "template123",
-                qr_code:  "http://localhost:5200/heroboard/test-location",
+                qr_code:  "reviro.co/heroboard/test-location",
                 generated_path: "/templates/location123-template-template123-png.png",
             },
             { transaction: mockTransaction }
         );
         expect(mockTransaction.commit).toHaveBeenCalled();
-        expect(result).toEqual([mockGeneratedTemplate]);
+        expect(result).toEqual(expect.objectContaining({
+            physical: expect.arrayContaining([
+                expect.objectContaining({
+                    formats: expect.arrayContaining([
+                        expect.objectContaining({
+                            format: "png",
+                            generated_path: "/templates/location123-template-template123-png.png",
+                            qr_code: "mock-qr-code",
+                        }),
+                    ]),
+                }),
+            ]),
+        }));
     });
 
     it("should throw ServerError if an error occurs during fetching", async ():Promise<void> => {

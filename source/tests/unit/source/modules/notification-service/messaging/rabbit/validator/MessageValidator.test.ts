@@ -127,7 +127,7 @@ describe('MessageValidator', (): void =>
 
             const result: ValidationResult = MessageValidator.validateCreatePayment(invalidData);
             expect(result.error).toBeDefined();
-            expect(result.error?.details[0].message).toContain('"[0].company_id" is required');
+            expect(result.error?.details[0].message).toContain('"[0].customer_id" is required');
         });
     });
 });

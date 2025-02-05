@@ -7,7 +7,7 @@ import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { EmailDataValidator } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { Constants } from "@common/io/Constants";
-import {StringFormatter} from "../../../../../../../../utils/formatter/string/StringFormatter";
+import {StringFormatter} from "@utils/formatter/string/StringFormatter";
 
 jest.mock("@utils/cache/RedisCacheUtils");
 jest.mock("@config/messaging/email/EmailManager");

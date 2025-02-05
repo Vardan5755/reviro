@@ -60,6 +60,15 @@ describe('TemplateDataValidator', (): void =>
         expect(validationResult).toBeDefined();
     });
 
+    it('should validate validateFetchByLocationIdRequestQuery with valid data', (): void =>
+    {
+        const validData  = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = TemplateDataValidator.validateFetchByLocationIdRequestQuery(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
     it('should validate validateFetchByLocationIdRequestBody with valid data', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };

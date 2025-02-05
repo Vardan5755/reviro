@@ -13,15 +13,17 @@ import {
 import {
     CustomerService
 } from '@modules/user-service/services/customer/CustomerService';
-import { ICustomer } from '@modules/user-service/services/io/ICustomer';
+import {ICustomer} from '@modules/user-service/services/io/ICustomer';
 import { CustomRequest } from '@utils/http/CustomRequest';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
 import { NextFunction, Request, Response } from 'express';
-import {ServiceResponse} from "../../../../../../../../utils/response/ServiceResponse";
-import {ImageUtils} from "../../../../../../../../utils/image/ImageUtils";
+import {ServiceResponse} from "@utils/response/ServiceResponse";
+import {ImageUtils} from "@utils/image/ImageUtils";
 import {
     TemplateServiceImpl
-} from "../../../../../../../../modules/location-service/services/template/impl/TemplateServiceImpl";
+} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import {SocketManager} from "@config/messaging/socket/SocketManager";
+import {ServerError} from "@errors/ServerError";
 
 const mockCustomer: ICustomer = {
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -300,7 +302,10 @@ describe('CustomerControllerImpl', (): void =>
             delete: jest.fn(),
             update: jest.fn(),
             fetchById: jest.fn(),
-            fetchAll: jest.fn()
+            fetchAll: jest.fn(),
+            selfOnboard:jest.fn(),
+            resendOnboardingEmail:jest.fn(),
+            fetchCurrentStateByEmail:jest.fn(),
         } as unknown as jest.Mocked<CustomerService>;
 
         req = {
@@ -428,6 +433,112 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
+    describe('selfOnboardHandler', (): void => {
+
+        it('should call next with an error when an error is thrown', async (): Promise<void> => {
+            const errorMessage = 'Failed to publish customer onboarded event: Cannot read properties of undefined (reading \'getChannel\')';
+
+            const mockCustomerInstance = {
+                toJSON: jest.fn().mockReturnValue(mockCustomer),
+                $set: jest.fn().mockResolvedValue(undefined),
+                setDataValue: jest.fn(),
+                get: jest.fn().mockReturnValue(mockCustomer)
+            };
+
+            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            } as unknown as ReturnType<typeof PostgresManager.getInstance>);
+
+            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
+
+            serviceMock.selfOnboard.mockRejectedValue(new Error(errorMessage));
+
+            req.body = {
+                customer: {},
+                companies: []
+            };
+
+            await controller.selfOnboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(next).toHaveBeenCalledWith(expect.objectContaining({
+                message: errorMessage,
+            }));
+        });
+
+        it('should handle successful self onboarding', async (): Promise<void> => {
+
+            const mockCustomerInstance = {
+                toJSON: jest.fn().mockReturnValue(mockCustomer),
+                $set: jest.fn().mockResolvedValue(undefined),
+                setDataValue: jest.fn(),
+                get: jest.fn().mockReturnValue(mockCustomer)
+            };
+
+            serviceMock.selfOnboard.mockResolvedValue(mockCustomer);
+
+            req.body = {
+                customer: {},
+                companies: []
+            };
+
+            const mockSocketInstance = {
+                broadcast: jest.fn()
+            };
+
+            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
+
+            const mockRoleInstance = {
+                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                name: IRoleTypes.Customer
+            };
+            (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
+
+            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+                publish: jest.fn()
+            } as unknown as RabbitManager);
+
+            jest.spyOn(SocketManager, 'getInstance').mockReturnValue(mockSocketInstance as unknown as SocketManager);
+
+            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            } as unknown as ReturnType<typeof PostgresManager.getInstance>);
+
+            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+                .mockImplementation((res: Response<any, Record<string, any>>): void =>
+                {
+                    res.status(201).send(mockCustomer);
+                });
+
+            await controller.selfOnboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.send).toHaveBeenCalledWith(mockCustomer);
+        });
+
+        it('should call saveBase64Image when customer image is provided', async (): Promise<void> => {
+            req.body = {
+                customer: { image: 'base64ImageString' },
+                companies: []
+            };
+
+            (ImageUtils.saveBase64Image as jest.Mock).mockResolvedValue('savedImagePath');
+
+            await controller.selfOnboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith('base64ImageString');
+        });
+    });
+
     describe('onboardHandler', (): void =>
     {
         it("should handle successful customer onboarding", async (): Promise<void> =>
@@ -504,7 +615,18 @@ describe('CustomerControllerImpl', (): void =>
 
             serviceMock.onboard.mockResolvedValue(mockCustomerWithCompanies.customer);
 
-            jest.spyOn(TemplateServiceImpl.getInstance(), 'fetchByLocationId').mockResolvedValue([]);
+            jest.spyOn(TemplateServiceImpl.getInstance(), 'fetchByLocationId').mockResolvedValue({
+                web:[{
+                    name: "asda",
+                    material_type: '',
+                    formats: []
+                }],
+                physical:[{
+                    name: "asda",
+                    material_type: '',
+                    formats: []
+                }]
+            });
 
             const mockRoleInstance = {
                 id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -526,6 +648,7 @@ describe('CustomerControllerImpl', (): void =>
             } as unknown as RabbitManager);
 
             req.body = mockCustomerWithCompanies;
+
 
             jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
                 .mockImplementation((res: Response, data: {}): void =>
@@ -555,6 +678,52 @@ describe('CustomerControllerImpl', (): void =>
             await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
 
             expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith('base64ImageString');
+        });
+
+    });
+
+    describe('resendOnboardingEmailHandler', (): void => {
+        it('should handle successful self onboarding resendOnboardingEmailHandler', async (): Promise<void> => {
+
+            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+                publish: jest.fn()
+            } as unknown as RabbitManager);
+
+            serviceMock.resendOnboardingEmail.mockResolvedValue(mockCustomer);
+
+            req.params = { customerId: '12345' };
+
+            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+                .mockImplementation((res: Response, data: {}): void =>
+                {
+                    res.status(201).send(data);
+                });
+
+            await controller.resendOnboardingEmailHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.send).toHaveBeenCalled();
+        });
+    });
+
+    describe('fetchCurrentStateByIdHandler', (): void => {
+        it('should call handleSuccessResponse when the service resolves', async (): Promise<void> => {
+            const mockCustomer = { id: '12345', email: 'john.doe@example.com' };
+
+            serviceMock.fetchCurrentStateByEmail.mockResolvedValue(mockCustomer);
+
+            req.params = { email: 'john.doe@example.com' };
+
+            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+                .mockImplementation((res: Response, data: Partial<ICustomer>): void =>
+                {
+                    res.status(200).send(data);
+                });
+
+            await controller.fetchCurrentStateByIdHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.send).toHaveBeenCalled();
         });
 
     });
@@ -624,7 +793,7 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe("errorHandler", (): void =>{
+    describe("errorHandler", (): void => {
         it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
             const createSpy = jest.spyOn(Customer, 'create').mockRejectedValue(new Error('Test error'));
 
@@ -671,6 +840,39 @@ describe('CustomerControllerImpl', (): void =>
             await controller.deleteHandler(req as Request, res as Response, next);
 
             expect(destroyMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should handle errors in resendOnboardingEmailHandler', async (): Promise<void> => {
+            const errorMessage = 'Some error occurred';
+            const serverErrorMessage = 'customer_id is required';
+            serviceMock.resendOnboardingEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
+            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+            const resendOnboardingEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+
+            Customer.findByPk = jest.fn().mockResolvedValue({
+                resendOnboardingEmail: resendOnboardingEmailMock,
+                toJSON: jest.fn().mockReturnValue({ resendOnboardingEmail: resendOnboardingEmailMock })
+            });
+
+            const error = new Error(serverErrorMessage);
+            error.name = 'ServerError';
+
+            await controller.resendOnboardingEmailHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(next).toHaveBeenCalledTimes(1);
+            expect(next).toHaveBeenCalledWith(expect.any(ServerError));
+        });
+
+        it('should call next with an error if the service.fetchCurrentStateByEmail throws an error', async (): Promise<void> => {
+            const errorMessage = 'Some error occurred';
+            serviceMock.fetchCurrentStateByEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const fetchCurrentStateByEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findOne = jest.fn().mockResolvedValue({ fetchCurrentStateByEmailMock: fetchCurrentStateByEmailMock });
+
+            await controller.fetchCurrentStateByIdHandler(req as Request, res as Response, next);
+
             expect(next).toHaveBeenCalled();
         });
 

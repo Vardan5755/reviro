@@ -164,6 +164,15 @@ describe('CompanyDataValidator', (): void =>
         expect(validationResult).toBeDefined();
     });
 
+    it('should validate validateUpdateRequestParams with valid data', (): void =>
+    {
+        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
+        const validationResult: ValidationResult = CompanyDataValidator.validateFetchByStripeId(validData);
+
+        expect(validationResult).toBeDefined();
+    });
+
     it('should validate outputCompanyAttributesSchema with valid data', (): void =>
     {
         const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };

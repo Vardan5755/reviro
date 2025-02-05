@@ -28,6 +28,7 @@ jest.mock("@modules/notification-service/messaging/email/factory/EmailProviderFa
 describe("EmailService", (): void =>
 {
     let emailService: EmailService;
+    const mockBody = { to: "test@example.com", subject: "Test", content: "Hello" };
     const mockProvider: jest.Mocked<IEmailProvider> = {
         sendEmail: jest.fn()
     } as any;
@@ -66,7 +67,6 @@ describe("EmailService", (): void =>
 
     it("should validate email body and send email successfully", async (): Promise<void> =>
     {
-        const mockBody = { to: "test@example.com", subject: "Test", content: "Hello" };
         (EmailDataValidator.validateSendEmailBody as jest.Mock).mockReturnValue({
             value: mockBody,
             error: null
@@ -93,7 +93,6 @@ describe("EmailService", (): void =>
 
     it("should throw EmailProviderError if provider fails to send email", async (): Promise<void> =>
     {
-        const mockBody = { to: "test@example.com", subject: "Test", content: "Hello" };
         (EmailDataValidator.validateSendEmailBody as jest.Mock).mockReturnValue({
             value: mockBody,
             error: null
