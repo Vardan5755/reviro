@@ -24,9 +24,9 @@ export class ReviewerServiceImpl implements ReviewerService
     private static instance: ReviewerService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
