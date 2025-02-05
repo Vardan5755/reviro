@@ -7,8 +7,6 @@ import {
     PDFGeneratorImpl
 } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import {
-    FontSizeMappings,
-    IFontSizeMapping,
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import {
@@ -123,23 +121,6 @@ export class GeneratorContext
         {
             throw new TemplateError(TemplateError.TEMPLATE_GENERATION_FAILED, `GeneratorContext: Error generating template: ${error.message}`);
         }
-    }
-
-    /**
-     * Gets the font size based on the slug length.
-     *
-     * @param slug The slug to get the font size for.
-     * @param isImage Whether the font size is for an image.
-     * @param scalingFactor The scaling factor for the font size if it is for an image.
-     * @returns The font size based on the slug length.
-     */
-    public static getFontSizeBasedOnSlug(slug: string, isImage: boolean = true, scalingFactor: number = 5): number
-    {
-        const length: number = slug.length;
-
-        const { fontSize } = FontSizeMappings.find(({ maxLength }: IFontSizeMapping): boolean => length <= maxLength) || { fontSize: 9 };
-
-        return isImage ? fontSize * scalingFactor : fontSize;
     }
 }
 

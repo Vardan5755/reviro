@@ -2,9 +2,14 @@ import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { ServiceManager } from "@config/ServiceManager";
 import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { ICustomer } from "@modules/user-service/services/io/ICustomer";
+    SocketEventHandlerImpl
+} from "@modules/notification-service/messaging/socket/impl/SocketEventHandlerImpl";
+import {
+    ISelfOnboardingFirstVisitEvent
+} from "@modules/notification-service/messaging/socket/io/IEvents";
+import {
+    SocketEventHandler
+} from "@modules/notification-service/messaging/socket/SocketEventHandler";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { Socket } from "socket.io";
@@ -19,6 +24,7 @@ export class SocketEventManager extends ServiceManager
 {
     private static instance: SocketEventManager;
     private _io: SocketManager | null = null;
+    private eventHandler: SocketEventHandler;
 
     private constructor(enforce: () => void)
     {
@@ -28,6 +34,8 @@ export class SocketEventManager extends ServiceManager
         {
             throw new Error("Use SocketEventManager.getInstance() instead of new.");
         }
+
+        this.eventHandler = SocketEventHandlerImpl.getInstance();
     }
 
     /**
@@ -98,41 +106,9 @@ export class SocketEventManager extends ServiceManager
      */
     private registerEvents(socket: Socket): void
     {
-        this.listenEvent<{
-            email: string;
-        }>(socket, SocketEvents.SELF_ONBOARDING_FIRST_VISIT, this.handleOnboardingEvent);
-    }
-
-    /**
-     * Handles the "SELF_ONBOARDING_FIRST_VISIT" event.
-     *
-     * @param data - The event data containing the customer's email.
-     * @param socket - The connected socket instance.
-     */
-    private async handleOnboardingEvent(data: {
-        email: string;
-    }, socket: Socket): Promise<void>
-    {
-        const { email } = data;
-        logger.info(`Processing onboarding for: ${email}`);
-
-        try
-        {
-            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, false);
-
-            socket.emit(SocketEvents.SELF_ONBOARDING_FIRST_VISIT, {
-                success: true,
-                customer: customer
-            });
-        }
-        catch (error)
-        {
-            logger.error(`Failed to fetch customer data for ${email}:`, error);
-            socket.emit(SocketEvents.SELF_ONBOARDING_FIRST_VISIT, {
-                success: false,
-                message: "Failed to retrieve customer data"
-            });
-        }
+        this.onEvent<ISelfOnboardingFirstVisitEvent>(
+            socket, SocketEvents.SELF_ONBOARDING_FIRST_VISIT, this.eventHandler.handleSelfOnboardingFirstVisitEvent
+        );
     }
 
     /**
@@ -142,9 +118,9 @@ export class SocketEventManager extends ServiceManager
      * @param event - The event name to listen for.
      * @param handler - The async callback function to execute when the event is received.
      */
-    private listenEvent<T>(socket: Socket, event: string, handler: (data: T, socket: Socket) => Promise<void>): void
+    private onEvent<T>(socket: Socket, event: string, handler: (data: T, socket: Socket) => Promise<void>): void
     {
-        socket.on(event, async (data: T) =>
+        socket.on(event, async (data: T): Promise<void> =>
         {
             logger.info(`Received event: ${event}, Data: ${JSON.stringify(data)}`);
 
