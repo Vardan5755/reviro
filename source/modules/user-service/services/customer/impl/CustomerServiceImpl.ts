@@ -5,6 +5,7 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import Role from "@config/db/models/Role";
+import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import {
@@ -30,8 +31,10 @@ import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
-    ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IMessage";
+    IBaseEvent,
+    ICreatePayment,
+    ICreatePaymentCompanyData
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
     CustomerService
 } from "@modules/user-service/services/customer/CustomerService";
@@ -194,9 +197,9 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ILocation[]> =>
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
             this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction)))
-            .then(async (allLocations: ILocation[][]): Promise<void> => await this.publishEvents(customer, allLocations))
+            .then(async (createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void> => await this.publishEvents(customer, createPaymentCompanyData))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -615,7 +618,7 @@ export class CustomerServiceImpl implements CustomerService
      * @param stripeAccount - The stripe account.
      * @param transaction - The transaction to use.
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ILocation[]>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ICreatePaymentCompanyData>
     {
         let company: ICompany;
 
@@ -625,22 +628,37 @@ export class CustomerServiceImpl implements CustomerService
                 ...companyData,
                 customer_id: customerId,
                 stripe_account: stripeAccount,
+                subscription: {
+                    ...companyData.subscription,
+                    customer_id: customerId
+                },
                 billing: { ...companyData.billing, customer_id: customerId }
-            }, { include: { model: Billing }, transaction });
+            }, {
+                include: [
+                    Billing,
+                    Subscription
+                ], transaction
+            });
         }
         catch (err)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create company: ${err.message}`);
         }
 
+        let locations: ILocation[];
+
         try
         {
-            return this.bulkCreateLocationsWithAssociations(companyData, company.company_id, company.stripe_id, customerId, transaction);
+            locations = await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction);
         }
         catch (err)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
         }
+
+        company.subscription.periods = companyData.subscription.periods;
+
+        return { company, locations };
     }
 
     /**
@@ -673,12 +691,11 @@ export class CustomerServiceImpl implements CustomerService
      *
      * @param companyData - The company data.
      * @param companyId - The company ID.
-     * @param stripeId - The stripe ID.
      * @param customerId - The customer ID.
      * @param transaction - The transaction.
      * @private
      */
-    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, stripeId: string, customerId: string, transaction: Transaction): Promise<ILocation[]>
+    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction): Promise<ILocation[]>
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
@@ -695,23 +712,11 @@ export class CustomerServiceImpl implements CustomerService
             customer_id: customerId
         }));
 
-        const createdLocations: ILocation[] = await LocationServiceImpl.getInstance().create({
+        return await LocationServiceImpl.getInstance().create({
             locations,
-            subscription: companyData.subscription,
             customer_id: customerId,
             company_id: companyId
-        }, { transaction });
-
-        return createdLocations.map((location: ILocation): ILocation =>
-        {
-            location.subscription.periods = companyData.subscription.periods;
-
-            return {
-                ...location,
-                stripe_id: stripeId,
-                company_name: companyData.name
-            };
-        });
+        }, { transaction }, true);
     }
 
     /**
@@ -771,16 +776,16 @@ export class CustomerServiceImpl implements CustomerService
      * Publishes events for the customer and its locations.
      *
      * @param customer - The customer.
-     * @param allLocations - The locations.
+     * @param createPaymentCompanyData - The company data.
      * @throws ServerError if publishing fails
      * @private
      */
-    private async publishEvents(customer: ICustomer, allLocations: ILocation[][]): Promise<void>
+    private async publishEvents(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
     {
         try
         {
             await this.publishCustomerOnboardedEvent(customer);
-            await this.publishCreatePaymentEvent(customer, allLocations);
+            await this.publishCreatePaymentEvent(customer, createPaymentCompanyData);
         }
         catch (error)
         {
@@ -792,36 +797,43 @@ export class CustomerServiceImpl implements CustomerService
      * Publishes events for create payment.
      *
      * @param customer - The customer.
-     * @param allLocations - The locations.
+     * @param createPaymentCompanyData - The company data.
      * @throws ServerError if publishing fails
      * @private
      */
-    private async publishCreatePaymentEvent(customer: ICustomer, allLocations: ILocation[][]): Promise<void>
+    private async publishCreatePaymentEvent(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
     {
         const { queues } = RabbitConfig;
 
         try
         {
-            const locations: ILocation[] = allLocations.flat();
-            const data: ICreatePayment[] = locations.map((location: ILocation): ICreatePayment => ({
-                action: Actions.CREATE_PAYMENT,
-                company_id: location.company_id,
-                customer_id: location.customer_id,
-                location_id: location.location_id,
-                stripe_id: location.stripe_id,
-                stripe_account: customer.stripe_account,
-                name: location.company_name,
-                first_name: customer.first_name,
-                last_name: customer.last_name,
-                phone: customer.phone_number,
-                email: customer.email,
-                shipping: location.shipping,
-                periods: location.subscription.periods,
-                subscription: location.subscription
-            }));
+            const data: ICreatePayment[] = createPaymentCompanyData.map((data: ICreatePaymentCompanyData): ICreatePayment =>
+            {
+                return {
+                    company_id: data.company.company_id,
+                    customer_id: customer.customer_id,
+                    stripe_customer_id: data.company.stripe_customer_id,
+                    stripe_account: customer.stripe_account,
+                    name: data.company.name,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    phone: customer.phone_number,
+                    email: customer.email,
+                    subscription: data.company.subscription,
+                    periods: data.company.subscription.periods,
+                    // TODO: shipping ? billing
+                    billing: data.company.billing,
+                    locationsCount: data.locations.length
+                };
+            });
 
-            logger.info(data, "Create payment data");
-            await RabbitManager.getInstance().publish(data, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+            const event: IBaseEvent<ICreatePayment[]> = {
+                eventName: Actions.CREATE_PAYMENT,
+                eventData: data
+            };
+
+            logger.info(event, "Create payment data");
+            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
         }
         catch (error)
         {

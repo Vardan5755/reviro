@@ -1,3 +1,4 @@
+import Company from "@config/db/models/Company";
 import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
@@ -12,7 +13,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import Location from "./Location";
 
 interface SubscriptionCreationAttributes extends Omit<ISubscription, "subscription_id" | "created_at" | "updated_at">
 {
@@ -30,15 +30,12 @@ export default class Subscription extends Model<ISubscription, SubscriptionCreat
     @Column({ type: DataType.STRING, allowNull: false })
     declare subscription_id: string;
 
-    @ForeignKey(() => Location)
+    @ForeignKey(() => Company)
     @Column({ type: DataType.STRING, allowNull: false })
-    declare location_id: string;
+    declare company_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
-    declare company_id: string;
 
     @Column({ type: DataType.NUMBER, allowNull: true })
     declare trial_duration: number;
@@ -78,6 +75,6 @@ export default class Subscription extends Model<ISubscription, SubscriptionCreat
     })
     declare updated_at: number;
 
-    @BelongsTo(() => Location)
-    declare location: Location;
+    @BelongsTo(() => Company)
+    declare company: Company;
 }

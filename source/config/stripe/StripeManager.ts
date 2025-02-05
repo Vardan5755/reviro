@@ -90,19 +90,19 @@ export class StripeManager extends ServiceManager
 
     /**
      * Gets the Stripe client instance for a specific account.
-     * @param sourceOfClient - The identifier for the Stripe account.
+     * @param stripeAccount - The identifier for the Stripe account.
      * @returns The Stripe client instance.
      * @throws Will throw an error if the Stripe client for the account is not initialized.
      */
-    public stripeClient(sourceOfClient: string): Stripe
+    public stripeClient(stripeAccount: string): Stripe
     {
-        const client = this.stripeClients.get(sourceOfClient);
+        const client = this.stripeClients.get(stripeAccount);
 
         if (!client)
         {
             throw new ServerError(
                 ServerError.NOT_FOUND,
-                `Stripe client for account '${sourceOfClient}' is not registered.`
+                `Stripe client for account '${stripeAccount}' is not registered.`
             );
         }
 

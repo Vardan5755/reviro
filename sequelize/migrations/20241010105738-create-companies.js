@@ -24,12 +24,15 @@ module.exports = {
             payment_method_id: {
                 type: Sequelize.STRING
             },
-            stripe_id: {
+            stripe_customer_id: {
                 type: Sequelize.STRING
             },
             stripe_account: {
                 type: Sequelize.STRING,
                 allowNull: false
+            },
+            stripe_subscription_id: {
+                type: Sequelize.STRING
             },
             name: {
                 type: Sequelize.STRING,
@@ -47,7 +50,10 @@ module.exports = {
             image: {
                 type: Sequelize.STRING
             },
-            card_last_4: {
+            payment_method_last_4: {
+                type: Sequelize.STRING
+            },
+            payment_method_type: {
                 type: Sequelize.STRING
             },
             created_at: {

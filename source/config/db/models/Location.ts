@@ -18,7 +18,6 @@ import Company from "./Company";
 import Ngo from "./Ngo";
 import Review from "./Review";
 import Shipping from "./Shipping";
-import Subscription from "./Subscription";
 
 interface LocationCreationAttributes extends Omit<ILocation, "location_id" | "created_at" | "updated_at">
 {
@@ -62,9 +61,6 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     declare link: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    declare stripe_subscription_id: string;
-
-    @Column({ type: DataType.STRING, allowNull: true })
     declare image: string;
 
     @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
@@ -92,12 +88,6 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
 
     @HasMany(() => Ngo, { foreignKey: "location_id", constraints: false })
     declare ngos: Ngo[];
-
-    @HasOne(() => Subscription, {
-        foreignKey: "location_id",
-        as: "subscription"
-    })
-    declare subscription: Subscription;
 
     @HasOne(() => Shipping, {
         foreignKey: "location_id",

@@ -14,8 +14,7 @@ export interface ILocation
     company_id?: string;
     customer_id?: string;
     company_name?: string;
-    stripe_id?: string;
-    stripe_subscription_id?: string;
+    stripe_customer_id?: string;
     place_id: string;
     image?: string;
     google_id: string;
@@ -27,7 +26,6 @@ export interface ILocation
     is_heroboard_active: boolean;
     is_initial_fetch: boolean;
     reviews?: IReview[];
-    subscription?: ISubscription;
     shipping?: IShipping;
     location_metrics?: ILocationMetrics;
     created_at?: number;

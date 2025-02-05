@@ -197,13 +197,13 @@ export class SubscriptionControllerImpl implements SubscriptionController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchByLocationId: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchByCompanyIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let subscription: ISubscription;
 
         try
         {
-            subscription = await this.service.fetchByLocationId(req.params);
+            subscription = await this.service.fetchByCompanyId(req.params);
         }
         catch (error)
         {

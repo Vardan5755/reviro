@@ -3,8 +3,6 @@ import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import Review from "@config/db/models/Review";
 import Subscription from "@config/db/models/Subscription";
-import { SocketEvents } from "@config/messaging/socket/io/ISocket";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -19,10 +17,9 @@ import {
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import {
     ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IMessage";
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
 import {
-    ICheckoutSession,
     ICreateSubscriptionScheduleParams,
     IPhase,
     IPrice,
@@ -33,12 +30,6 @@ import {
 import {
     StripeService
 } from "@modules/payment-service/services/stripe/StripeService";
-import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
-import {
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 import { createLogger } from "@utils/logger/Log";
 import {
@@ -139,8 +130,8 @@ export class StripeServiceImpl implements StripeService
             last_name,
             email,
             phone,
-            stripe_id,
-            shipping,
+            stripe_customer_id,
+            billing,
             stripe_account
         } = validation.value;
 
@@ -149,20 +140,20 @@ export class StripeServiceImpl implements StripeService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        if (stripe_id)
+        if (stripe_customer_id)
         {
-            return { id: stripe_id };
+            return { id: stripe_customer_id };
         }
 
         let customer: Stripe.Customer;
 
         try
         {
-            const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_id"] });
+            const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_customer_id"] });
 
-            if (existingRecord.stripe_id)
+            if (existingRecord.stripe_customer_id)
             {
-                return { id: existingRecord.stripe_id };
+                return { id: existingRecord.stripe_customer_id };
             }
 
             customer = await this.stripeManager.stripeClient(stripe_account).customers.create({
@@ -171,9 +162,9 @@ export class StripeServiceImpl implements StripeService
                 phone: phone,
                 shipping: {
                     address: {
-                        city: shipping?.city || null,
-                        country: shipping?.country || null,
-                        postal_code: shipping?.postcode || null
+                        city: billing?.city || null,
+                        country: billing?.country || null,
+                        postal_code: billing?.postcode || null
                     },
                     name: `${first_name} ${last_name}`,
                     phone: phone
@@ -182,7 +173,7 @@ export class StripeServiceImpl implements StripeService
 
             await CompanyServiceImpl.getInstance().update({
                 id: company_id,
-                stripe_id: customer.id
+                stripe_customer_id: customer.id
             });
         }
         catch (error)
@@ -194,32 +185,180 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Creates a new subscription.
-     *
-     * @param paymentData - The request body containing payment data.
-     * @returns The created stripeManager subscription.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription creation fails.
+     * Creates or updates a subscription for a company, setting the quantity to the total number of locations.
+     * Reuses your multi-phase logic, but the subscription is now at company level.
      */
-    public async createCustomerSubscriptions(paymentData: ICreatePayment[]): Promise<void>
+    public async createOrUpdateCompanySubscription(paymentData: ICreatePayment[]): Promise<void>
     {
-        try
+        for (const payment of paymentData)
         {
-            for (const payment of paymentData)
+            try
             {
-                const existingRecord: Partial<ILocation> = await LocationServiceImpl.getInstance().fetchById({ id: payment.location_id }, { attributes: ["stripe_subscription_id"] });
+                const existingSubscriptionId: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
+                    { id: payment.company_id },
+                    { attributes: ["stripe_subscription_id"] }
+                );
 
-                if (existingRecord.stripe_subscription_id)
+                if (existingSubscriptionId.stripe_subscription_id)
                 {
-                    continue;
+                    logger.info(`Company ${payment.company_id} already has subscription ${existingSubscriptionId}, skipping creation.`);
+
+                    return;
                 }
 
-                await this.createSubscription(payment);
+                await this.createCompanySubscriptionSchedule(payment);
             }
+            catch (error)
+            {
+                throw new ServerError(ServerError.INTERNAL, `Failed to create/update subscription for companies with error:  ${error.message}`);
+            }
+        }
+    }
+
+    /**
+     * Increment the subscription quantity for a company.
+     *
+     * @param companyId - The company id.
+     * @param locationDelta - The number of locations to increment the subscription quantity by.
+     * @returns The created subscription schedule.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if subscription schedule creation fails.
+     */
+    public async adjustLocationsMidSubscription(companyId: string, locationDelta: number = 1): Promise<void>
+    {
+        const existingSubscription: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
+            { id: companyId },
+            {
+                attributes: [
+                    "stripe_subscription_id",
+                    "stripe_account",
+                    "stripe_customer_id"
+                ]
+            }
+        );
+
+        const {
+            stripe_subscription_id,
+            stripe_account,
+            stripe_customer_id
+        } = existingSubscription;
+
+        const stripeClient = this.stripeManager.stripeClient(stripe_account);
+        let subscription: Stripe.Subscription;
+
+        try
+        {
+            subscription = await stripeClient.subscriptions.retrieve(stripe_subscription_id, { expand: ["schedule"] });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to retrieve subscription:  ${error.message}`);
+        }
+
+        if (!subscription.schedule)
+        {
+            throw new Error("This subscription has no associated schedule.");
+        }
+        try
+        {
+            const scheduleId: string = typeof subscription.schedule === "string" ? subscription.schedule : subscription.schedule.id;
+
+            const updatedItems = subscription.items.data.map((item) =>
+            {
+                const oldQty: number = item.quantity || 0;
+                const newQty: number = oldQty + locationDelta;
+
+                if (newQty < 0)
+                {
+                    throw new ServerError(ServerError.INTERNAL, `Cannot reduce locations below 0. Current: ${oldQty}, Tried to subtract: ${-locationDelta}`);
+                }
+
+                return {
+                    id: item.id,
+                    quantity: newQty
+                };
+            });
+
+            await stripeClient.subscriptions.update(stripe_subscription_id, {
+                proration_behavior: "create_prorations",
+                items: updatedItems
+            });
+
+            const updatedSubscription: Stripe.Subscription = await stripeClient.subscriptions.retrieve(stripe_subscription_id);
+
+            const finalQuantitiesByPriceId: Record<string, number> = {};
+            updatedSubscription.items.data.forEach((subItem) =>
+            {
+                finalQuantitiesByPriceId[subItem.price.id] = subItem.quantity ?? 1;
+            });
+
+            const schedule: Stripe.SubscriptionSchedule = await stripeClient.subscriptionSchedules.retrieve(scheduleId, {
+                expand: [
+                    "phases.items.price",
+                    "phases.add_invoice_items.price",
+                    "phases.add_invoice_items.discounts.coupon"
+                ]
+            });
+
+            const updatedPhases: Stripe.SubscriptionScheduleUpdateParams.Phase[] =
+                schedule.phases.map((phase) =>
+                {
+                    const updatedPhaseItems: Stripe.SubscriptionScheduleUpdateParams.Phase.Item[] =
+                        phase.items.map((item) =>
+                        {
+                            const priceId: string = typeof item.price === "string" ? item.price : item.price.id;
+
+                            const finalQty: number = finalQuantitiesByPriceId[priceId] ?? item.quantity ?? 1;
+
+                            return {
+                                price: priceId,
+                                quantity: finalQty
+                            };
+                        });
+
+                    const updatedAddInvoiceItems: Stripe.SubscriptionScheduleUpdateParams.Phase.AddInvoiceItem[] =
+                        phase.add_invoice_items?.map((aii) =>
+                        {
+                            const priceId: string = typeof aii.price === "string" ? aii.price : aii.price?.id;
+
+                            return {
+                                price: priceId,
+                                quantity: aii.quantity,
+                                discounts: aii.discounts?.map((d) =>
+                                {
+                                    const couponId: string = typeof d.coupon === "string" ? d.coupon : d.coupon?.id;
+
+                                    return { coupon: couponId };
+                                })
+                            };
+                        }) || [];
+
+                    return {
+                        start_date: phase.start_date,
+                        ...(phase.end_date ? { end_date: phase.end_date } : {}),
+                        items: updatedPhaseItems,
+                        ...(updatedAddInvoiceItems.length > 0
+                            ? { add_invoice_items: updatedAddInvoiceItems }
+                            : {})
+                    };
+                });
+
+            await stripeClient.subscriptionSchedules.update(schedule.id, {
+                phases: updatedPhases
+            });
+
+            await stripeClient.invoices.create({
+                customer: stripe_customer_id,
+                subscription: stripe_subscription_id,
+                auto_advance: true,
+                collection_method: "charge_automatically"
+            });
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to retrieve subscription:  ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
         }
     }
 
@@ -347,7 +486,7 @@ export class StripeServiceImpl implements StripeService
             throw new ServerError(ServerError.INTERNAL, `${error.message}`);
         }
 
-        if (!company.stripe_id)
+        if (!company.stripe_customer_id)
         {
             throw new ServerError(ServerError.INTERNAL, `Company ${id} does not have a stripe customer id.`);
         }
@@ -355,7 +494,10 @@ export class StripeServiceImpl implements StripeService
         try
         {
             const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient(validation.value.stripe_account).billingPortal.sessions.create({
-                customer: company.stripe_id,
+                customer: company.stripe_customer_id,
+                flow_data: {
+                    type: "payment_method_update"
+                },
                 return_url
             });
 
@@ -383,7 +525,7 @@ export class StripeServiceImpl implements StripeService
         {
             const paginationParams: StripePaginationParams = StripePaginationUtils.prepareStripeFetchOptions(params);
 
-            const options: Stripe.InvoiceListParams = { customer: body.stripe_id };
+            const options: Stripe.InvoiceListParams = { customer: body.stripe_customer_id };
 
             if (paginationParams.status)
             {
@@ -441,70 +583,6 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Generate a Stripe Checkout session.
-     *
-     * @param payment - The request body containing payment data.
-     * @returns The generated stripeManager checkout session.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if checkout session generation fails.
-     */
-    public async createStripeCheckoutSession(payment: ICreatePayment): Promise<ICheckoutSession>
-    {
-        try
-        {
-            const stripeCustomer: IStripeEntity = await this.createStripeCustomer(payment);
-
-            const firstPhasePriceId: string = payment.periods?.[0]?.price_id || payment.subscription.price_id;
-
-            const phasesMetadata: string = JSON.stringify({
-                periods: payment.periods,
-                subscription: payment.subscription,
-                location_id: payment.location_id,
-                stripe_account: payment.stripe_account
-            });
-
-            const checkoutSession: Stripe.Checkout.Session = await this.stripeManager.stripeClient(payment.stripe_account).checkout.sessions.create({
-                mode: "subscription",
-                customer: stripeCustomer.id,
-                line_items: [
-                    {
-                        price: payment.one_off_price_id,
-                        quantity: 1
-                    },
-                    {
-                        price: firstPhasePriceId,
-                        quantity: 1
-                    }
-                ],
-                // TODO: Add success and cancel URLs
-                success_url: "https://your-redirect-url.com/success?session_id={CHECKOUT_SESSION_ID}",
-                cancel_url: "https://your-redirect-url.com/cancel",
-                allow_promotion_codes: true,
-                metadata: {
-                    create_payment: phasesMetadata
-                }
-            });
-
-            const checkout: ICheckoutSession = <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
-
-            await SubscriptionServiceImpl.getInstance().create({
-                customer_id: payment.customer_id,
-                company_id: payment.company_id,
-                location_id: payment.location_id,
-                ...payment.subscription
-            });
-
-            return checkout;
-        }
-        catch (error)
-        {
-            const errMessage: string = `Failed to create checkout session:  ${error.message}`;
-            logger.error(errMessage);
-            throw new ServerError(ServerError.INTERNAL, errMessage);
-        }
-    }
-
-    /**
      * Process monthly invoices.
      *
      * @returns The process monthly invoices.
@@ -522,7 +600,7 @@ export class StripeServiceImpl implements StripeService
         try
         {
             await this.stripeManager.stripeClient(company.stripe_account).invoiceItems.create({
-                customer: company.stripe_id,
+                customer: company.stripe_customer_id,
                 amount: totalCharge,
                 currency: "eur",
                 description: "Charges for reviews across locations for last month"
@@ -586,13 +664,6 @@ export class StripeServiceImpl implements StripeService
                                                 [Op.lt]: now
                                             }
                                         }
-                                    },
-                                    {
-                                        model: Subscription,
-                                        required: true,
-                                        duplicating: false,
-                                        as: "subscription",
-                                        attributes: ["social_contribution_fee"]
                                     }
                                 ],
                                 attributes: [
@@ -602,28 +673,39 @@ export class StripeServiceImpl implements StripeService
                                         "reviewCount"
                                     ]
                                 ]
+                            },
+                            {
+                                model: Subscription,
+                                as: "subscription",
+                                required: true,
+                                duplicating: false,
+                                attributes: [
+                                    "subscription_id",
+                                    "social_contribution_fee"
+                                ]
                             }
                         ],
                         attributes: [
                             "company_id",
                             "name",
-                            "stripe_id"
+                            "stripe_customer_id"
                         ],
                         group: [
                             "Company.company_id",
-                            "locations.location_id",
-                            "locations->subscription.subscription_id"
+                            "subscription.subscription_id",
+                            "locations.location_id"
                         ]
                     });
 
                 for (const company of paginatedCompanies.data)
                 {
+                    const fee: number = NumberFormatter.extractNumericValue(company.subscription?.social_contribution_fee) || 0;
+
                     const totalCharge: number = company.locations.reduce((total: number, location: ILocation): number =>
                     {
                         const reviewCount: number = parseInt(location["reviewCount"] || 0, 10);
-                        const fee: number = NumberFormatter.extractNumericValue(location.subscription?.social_contribution_fee) || 0;
 
-                        return total + reviewCount * fee * 100;
+                        return total + (reviewCount * fee * 100);
                     }, 0);
 
                     try
@@ -641,7 +723,7 @@ export class StripeServiceImpl implements StripeService
             }
             catch (error)
             {
-                const errMessage: string = `Failed to process monthly invoices:  ${error.message}`;
+                const errMessage: string = `Failed to process monthly invoices: ${error.message}`;
                 logger.error(errMessage);
                 hasMore = false;
                 throw new ServerError(ServerError.INTERNAL, errMessage);
@@ -650,79 +732,18 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Create a subscription schedule for an existing subscription.
-     *
-     * @param payment - The request body containing payment data.
-     * @param subscriptionId - The subscription id.
-     * @returns The created subscription schedule.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription schedule creation fails.
-     */
-    public async createScheduleForExistingSubscription(payment: Partial<ICreatePayment>, subscriptionId: string): Promise<IStripeEntity>
-    {
-        let phases: IPhase[] = payment.periods.map((period: IPeriod): IPhase => ({
-            durationOfMonths: parseInt(period.period),
-            priceId: period.price_id
-        }));
-
-        if (!phases || phases.length === 0)
-        {
-            phases = [
-                {
-                    durationOfMonths: payment.subscription.duration,
-                    priceId: payment.subscription.price_id
-                }
-            ];
-        }
-
-        const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = payment.subscription.duration - sumOfProvidedPhases;
-
-        // FIXME:
-        //  If this error is thrown,
-        //  the event will be re-queued and retried, which is not a good idea in case of wrong data.
-        if (remainder < 0)
-        {
-            throw new Error("The sum of provided phases exceeds the total subscription duration.");
-        }
-
-        if (remainder > 0)
-        {
-            phases.push({
-                durationOfMonths: remainder,
-                priceId: payment.subscription.price_id
-            });
-        }
-
-        const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSchedule({
-            locationId: payment.location_id,
-            startDate: payment.subscription.start_date,
-            trialDurationDays: payment.subscription.trial_duration,
-            stripeAccount: payment.stripe_account,
-            subscriptionId,
-            phases
-        });
-
-        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
-            onboarding_status: OnboardingStatuses.PAYMENT_CREATED
-        });
-
-        return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
-    }
-
-    /**
      * Create subscription schedule.
      *
+     * @param paymentData - The request body containing payment data.
      * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails
-     * @param payment - The request body containing payment data.
      */
-    private async createSubscription(payment: ICreatePayment): Promise<IStripeEntity>
+    private async createCompanySubscriptionSchedule(paymentData: ICreatePayment): Promise<IStripeEntity>
     {
-        const stripeCustomer: IStripeEntity = await this.createStripeCustomer(payment);
+        const stripeCustomer: IStripeEntity = await this.createStripeCustomer(paymentData);
 
-        let phases: IPhase[] = payment.periods.map((period: IPeriod): IPhase => ({
+        let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase => ({
             durationOfMonths: parseInt(period.period),
             priceId: period.price_id
         }));
@@ -731,40 +752,37 @@ export class StripeServiceImpl implements StripeService
         {
             phases = [
                 {
-                    durationOfMonths: payment.subscription.duration,
-                    priceId: payment.subscription.price_id
+                    durationOfMonths: paymentData.subscription.duration,
+                    priceId: paymentData.subscription.price_id
                 }
             ];
         }
 
         const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = payment.subscription.duration - sumOfProvidedPhases;
+        const remainder: number = paymentData.subscription.duration - sumOfProvidedPhases;
 
-        // FIXME:
-        //  If this error is thrown,
-        //  the event will be re-queued and retried, which is not a good idea in case of wrong data.
         if (remainder < 0)
         {
             throw new Error("The sum of provided phases exceeds the total subscription duration.");
         }
-
         if (remainder > 0)
         {
             phases.push({
                 durationOfMonths: remainder,
-                priceId: payment.subscription.price_id
+                priceId: paymentData.subscription.price_id
             });
         }
 
         try
         {
             const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
+                companyId: paymentData.company_id,
                 stripeCustomerId: stripeCustomer.id,
-                locationId: payment.location_id,
-                startDate: payment.subscription.start_date,
-                trialDurationDays: payment.subscription.trial_duration,
-                stripeAccount: payment.stripe_account,
-                phases
+                startDate: paymentData.subscription.start_date,
+                trialDurationDays: paymentData.subscription.trial_duration,
+                stripeAccount: paymentData.stripe_account,
+                phases,
+                quantity: paymentData.locationsCount
             });
 
             return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
@@ -855,130 +873,25 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
-     * Create a subscription schedule for an existing subscription.
-     *
-     * @param params - The request body containing subscription schedule data.
-     * @returns The created subscription schedule.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription schedule creation fails.
-     */
-    public async createSchedule(params: ICreateSubscriptionScheduleParams): Promise<Partial<Stripe.SubscriptionSchedule>>
-    {
-        const {
-            locationId,
-            startDate,
-            trialDurationDays,
-            phases,
-            stripeAccount,
-            subscriptionId: existingSubscriptionId
-        } = params;
-
-        const startDateSec: number = Math.floor(startDate / 1000);
-
-        const phasesConfigs: Stripe.SubscriptionScheduleCreateParams.Phase[] = [];
-        let currentPhaseStart: number = startDateSec;
-
-        let trialPhaseData: {
-            trial_days: number;
-            unit_amount: number;
-            interval_count: number;
-        } | null = null;
-
-        for (let i = 0; i < phases.length; i++)
-        {
-            const phase: IPhase = phases[i];
-
-            const price: Stripe.Price = await this.stripeManager.stripeClient(stripeAccount).prices.retrieve(phase.priceId);
-
-            if (!price.recurring || !price.unit_amount)
-            {
-                throw new Error(`Price ${phase.priceId} is not a recurring price or has no unit_amount.`);
-            }
-
-            const intervalCount: number = price.recurring.interval_count;
-            const unitAmount: number = price.unit_amount;
-            const phaseSeconds: number = phase.durationOfMonths * 30 * 24 * 60 * 60;
-            const isLastPhase: boolean = (i === phases.length - 1);
-            const phaseEnd: number = !isLastPhase && phase.durationOfMonths > 0 ? currentPhaseStart + phaseSeconds : undefined;
-
-            const phaseConfig: Stripe.SubscriptionScheduleCreateParams.Phase = {
-                end_date: phaseEnd,
-                items: [{ price: phase.priceId, quantity: 1 }]
-            };
-
-            if (i === 0 && trialDurationDays && trialDurationDays > 0)
-            {
-                phaseConfig.trial_end = startDateSec + trialDurationDays * 24 * 60 * 60;
-
-                trialPhaseData = {
-                    trial_days: trialDurationDays,
-                    unit_amount: unitAmount,
-                    interval_count: intervalCount
-                };
-            }
-
-            phasesConfigs.push(phaseConfig);
-
-            if (phaseEnd)
-            {
-                currentPhaseStart = phaseEnd + 1;
-            }
-        }
-
-        const schedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient(stripeAccount).subscriptionSchedules.create({
-            from_subscription: existingSubscriptionId,
-            start_date: startDateSec,
-            end_behavior: "release"
-        });
-
-        const updatedSchedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient(stripeAccount).subscriptionSchedules.update(schedule.id, {
-            phases: phasesConfigs
-        });
-
-        let subscriptionId: string;
-
-        if (trialPhaseData && updatedSchedule.subscription)
-        {
-            subscriptionId = typeof updatedSchedule.subscription === "string" ? updatedSchedule.subscription : updatedSchedule.subscription.id;
-            await this.stripeManager.stripeClient(stripeAccount).subscriptions.update(subscriptionId, {
-                metadata: {
-                    needs_trial_backcharge: "true",
-                    trial_days: trialPhaseData.trial_days.toString(),
-                    unit_amount: trialPhaseData.unit_amount.toString(),
-                    interval_count: trialPhaseData.interval_count.toString()
-                }
-            });
-        }
-
-        await LocationServiceImpl.getInstance().update({
-            id: locationId,
-            stripe_subscription_id: subscriptionId || updatedSchedule.id
-        });
-
-        return updatedSchedule;
-    }
-
-    /**
      * Create a subscription schedule.
      *
-     * @param params - The request body containing subscription schedule data.
+     * @param params - The request body containing payment data.
      * @returns The created subscription schedule.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription schedule creation fails.
+     * @throws ServerError if subscription schedule creation fails
      */
     public async createSubscriptionSchedule(params: ICreateSubscriptionScheduleParams): Promise<Partial<Stripe.SubscriptionSchedule>>
     {
         const {
-            locationId,
+            companyId,
             stripeCustomerId,
             startDate,
             trialDurationDays,
             phases,
-            stripeAccount
+            stripeAccount,
+            quantity
         } = params;
 
         const startDateSec: number = Math.floor(startDate / 1000);
-
         const phasesConfigs: Stripe.SubscriptionScheduleCreateParams.Phase[] = [];
         let currentPhaseStart: number = startDateSec;
 
@@ -990,8 +903,7 @@ export class StripeServiceImpl implements StripeService
 
         for (let i = 0; i < phases.length; i++)
         {
-            const phase: IPhase = phases[i];
-
+            const phase = phases[i];
             const price: Stripe.Price = await this.stripeManager.stripeClient(stripeAccount).prices.retrieve(phase.priceId);
 
             if (!price.recurring || !price.unit_amount)
@@ -1007,7 +919,7 @@ export class StripeServiceImpl implements StripeService
 
             const phaseConfig: Stripe.SubscriptionScheduleCreateParams.Phase = {
                 end_date: phaseEnd,
-                items: [{ price: phase.priceId, quantity: 1 }]
+                items: [{ price: phase.priceId, quantity: quantity || 1 }]
             };
 
             if (i === 0 && trialDurationDays && trialDurationDays > 0)
@@ -1041,6 +953,7 @@ export class StripeServiceImpl implements StripeService
         if (trialPhaseData && schedule.subscription)
         {
             subscriptionId = typeof schedule.subscription === "string" ? schedule.subscription : schedule.subscription.id;
+
             await this.stripeManager.stripeClient(stripeAccount).subscriptions.update(subscriptionId, {
                 metadata: {
                     needs_trial_backcharge: "true",
@@ -1051,8 +964,8 @@ export class StripeServiceImpl implements StripeService
             });
         }
 
-        await LocationServiceImpl.getInstance().update({
-            id: locationId,
+        await CompanyServiceImpl.getInstance().update({
+            id: companyId,
             stripe_subscription_id: subscriptionId || schedule.id
         });
 
