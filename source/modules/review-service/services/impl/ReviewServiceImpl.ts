@@ -45,6 +45,7 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
 import { ValidationResult } from "joi";
 import cron from "node-cron";
+import process from "node:process";
 import pino from "pino";
 import { FindOptions, Includeable, Op, Transaction } from "sequelize";
 import Review from "../../../../config/db/models/Review";
@@ -694,14 +695,19 @@ export class ReviewServiceImpl implements ReviewService
 
         logger.info("🔄 Initializing ReviewService...");
 
-        try
+        const isFirstRun: boolean = process.env.IS_FIRST_RUN === "true";
+
+        if (isFirstRun)
         {
-            await this.initiateFetchReviewsJob();
-            logger.info("✅ Initial fetch job completed.");
-        }
-        catch (error)
-        {
-            logger.error(`❌ Error in initial fetch job: ${error.message}`);
+            try
+            {
+                await this.initiateFetchReviewsJob();
+                logger.info("✅ Initial fetch job completed.");
+            }
+            catch (error)
+            {
+                logger.error(`❌ Error in initial fetch job: ${error.message}`);
+            }
         }
 
         this.startCronJob();
