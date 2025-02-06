@@ -20,6 +20,9 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
+import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
@@ -259,7 +262,6 @@ export class CustomerServiceImpl implements CustomerService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
             this.createAssociationsSelf(companyData, customer.customer_id, customer.stripe_account, transaction)))
-            .then(async (): Promise<void> => await this.publishCustomerOnboardedEvent(customer))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -270,7 +272,15 @@ export class CustomerServiceImpl implements CustomerService
 
         SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
-        return customer;
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        }, customer.password);
+
+        return {
+            ...customer,
+            access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`
+        };
     }
 
     /**
@@ -471,7 +481,7 @@ export class CustomerServiceImpl implements CustomerService
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
 
-        return <ICustomer> this.validateOutput({ access_token, ...customer.toJSON<ICustomer>() }, ValidationTypes.SINGLE_ATTRIBUTES);
+        return <ICustomer> this.validateOutput({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...customer.toJSON<ICustomer>() }, ValidationTypes.SINGLE_ATTRIBUTES);
     }
 
     /**

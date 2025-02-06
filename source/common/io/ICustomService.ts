@@ -18,6 +18,7 @@ export interface IById extends Partial<PaginationParams>, Partial<ICommonParams>
     ngo_id: string;
     stripe_customer_id: string;
     heroboard_id: string;
+    contract_id: string;
 }
 
 export interface ICommonParams
