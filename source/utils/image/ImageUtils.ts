@@ -93,6 +93,11 @@ export class ImageUtils
      */
     public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = ImageUtils.IMAGE_DIRECTORY): Promise<string | undefined>
     {
+        if (!oldImagePath)
+        {
+            return;
+        }
+
         if (oldImagePath)
         {
             await ImageUtils.deleteImage(oldImagePath);
@@ -116,7 +121,12 @@ export class ImageUtils
     {
         try
         {
-            const absolutePath: string = path.join(folder.replace("/images", ""), imagePath || "");
+            if (!imagePath)
+            {
+                return;
+            }
+
+            const absolutePath: string = path.join(folder.replace("/images", ""), imagePath);
 
             if (fs.existsSync(absolutePath))
             {
