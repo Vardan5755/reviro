@@ -22,6 +22,11 @@ export class SocketError extends CustomError
     public static SETUP_FAILED: string = "SETUP_FAILED";
 
     /**
+     * Error code for not authorized errors.
+     */
+    public static NOT_AUTHORIZED: string = "NOT_AUTHORIZED";
+
+    /**
      * Constructs a new instance of the SocketError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -42,7 +47,8 @@ export class SocketError extends CustomError
     {
         const statusMap: Record<string, number> = {
             [SocketError.BROADCAST_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            [SocketError.SETUP_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
+            [SocketError.SETUP_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [SocketError.NOT_AUTHORIZED]: HttpStatuses.HTTP_STATUS_UNAUTHORIZED
         };
 
         const status: number = statusMap[this.code];
