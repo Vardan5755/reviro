@@ -96,7 +96,7 @@ export class SocketManager extends ServiceManager
             {
                 try
                 {
-                    const token: string = socket.handshake?.headers?.authorization?.split(" ")[1];
+                    const token: string = socket.handshake.auth?.token?.split(" ")[1];
 
                     if (!token)
                     {

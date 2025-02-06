@@ -42,6 +42,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>
 export interface ICustomerOnboardingSelf
 {
     is_role_needed: boolean;
+    access_token: string;
 }
 
 export interface ICustomerOnboarding
