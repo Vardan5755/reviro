@@ -77,7 +77,7 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare landline_number: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare source_of_client: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
