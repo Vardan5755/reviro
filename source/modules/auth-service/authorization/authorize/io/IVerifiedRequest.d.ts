@@ -41,6 +41,7 @@ export interface IUserProfile
     last_name: string;
     gender?: string;
     title?: string;
+    is_self_onboarded?: boolean;
     phone_number?: string;
     landline_number?: string;
     password?: string;

@@ -8,7 +8,7 @@ export interface CustomerService extends Service
 {
     create(body: Partial<ICustomer>, options?: FindOptions): Promise<ICustomer>;
 
-    update(body: Partial<ICustomer>): Promise<ICustomer>;
+    update(body: Partial<ICustomer>, options?: FindOptions): Promise<ICustomer>;
 
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
 

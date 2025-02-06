@@ -201,10 +201,14 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
+            const user: IUserProfile = req.service_data.verified_user;
+            const is_role_needed: boolean = user.is_self_onboarded;
+
             await CustomerServiceImpl.getInstance().update({
                 id: req.service_data.verified_user.id,
                 onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
-                password: validation.value.password
+                password: validation.value.password,
+                is_role_needed
             });
         }
         catch (error)

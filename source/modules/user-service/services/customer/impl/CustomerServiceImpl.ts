@@ -130,12 +130,15 @@ export class CustomerServiceImpl implements CustomerService
         {
             customer = await Customer.create(body, options);
 
-            const roleCustomer: Role = await Role.findOne({
-                where: { name: IRoleTypes.Customer },
-                transaction: options.transaction
-            });
+            if (!body.is_self_onboarded)
+            {
+                const roleCustomer: Role = await Role.findOne({
+                    where: { name: IRoleTypes.Customer },
+                    transaction: options.transaction
+                });
 
-            await customer.$set("roles", [roleCustomer], { transaction: options.transaction });
+                await customer.$set("roles", [roleCustomer], { transaction: options.transaction });
+            }
 
             if (transaction)
             {
@@ -317,13 +320,14 @@ export class CustomerServiceImpl implements CustomerService
      * Updates a customer.
      *
      * @param body - The request body containing customer data.
+     * @param options - The query options.
      * @returns The updated customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer update fails.
      */
-    public async update(body: Partial<ICustomer>): Promise<ICustomer>
+    public async update(body: Partial<ICustomer>, options: FindOptions = {}): Promise<ICustomer>
     {
-        const { id, ...updatedValues } = body;
+        const { id, is_role_needed = false, ...updatedValues } = body;
 
         let updatedCustomer: Customer;
 
@@ -354,14 +358,47 @@ export class CustomerServiceImpl implements CustomerService
             }
         }
 
-        if (updatedValues.image)
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
         {
-            updatedValues.image = await ImageUtils.updateImage(updatedCustomer.image, updatedValues.image);
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
         }
+        try
+        {
+            if (is_role_needed)
+            {
+                const roleCustomer: Role = await Role.findOne({
+                    where: { name: IRoleTypes.Customer },
+                    transaction: options.transaction
+                });
 
-        await updatedCustomer.update(updatedValues);
+                await updatedCustomer.$set("roles", [roleCustomer], { transaction: options.transaction });
+            }
 
-        return <ICustomer> this.validateOutput(updatedCustomer.toJSON<ICustomer>());
+            await updatedCustomer.update(updatedValues, { transaction: options.transaction });
+
+            if (updatedValues.image)
+            {
+                updatedValues.image = await ImageUtils.updateImage(updatedCustomer.image, updatedValues.image);
+            }
+
+            if (transaction)
+            {
+                await transaction.commit();
+            }
+
+            return <ICustomer> this.validateOutput(updatedCustomer.toJSON<ICustomer>());
+        }
+        catch (error)
+        {
+            if (transaction)
+            {
+                await transaction.rollback();
+            }
+            throw new ServerError(ServerError.INTERNAL, `Failed to update customer with error:  ${error.message}`);
+        }
     }
 
     /**
@@ -412,12 +449,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            customer = await Customer.findOne({
-                where: { email }, attributes: [
-                    "customer_id",
-                    "onboarding_status"
-                ]
-            });
+            customer = await Customer.findOne({ where: { email } });
         }
         catch (error)
         {
@@ -434,7 +466,12 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), ValidationTypes.SINGLE_ATTRIBUTES);
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        });
+
+        return <ICustomer> this.validateOutput({ access_token, ...customer.toJSON<ICustomer>() }, ValidationTypes.SINGLE_ATTRIBUTES);
     }
 
     /**

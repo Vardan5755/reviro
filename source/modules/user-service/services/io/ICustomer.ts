@@ -9,7 +9,7 @@ import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
 
-export interface ICustomer
+export interface ICustomer extends Partial<ICustomerOnboardingSelf>
 {
     id?: string;
     customer_id: string;
@@ -37,6 +37,11 @@ export interface ICustomer
     roles?: IRole[];
     created_at?: number;
     updated_at?: number;
+}
+
+export interface ICustomerOnboardingSelf
+{
+    is_role_needed: boolean;
 }
 
 export interface ICustomerOnboarding

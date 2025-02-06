@@ -2,12 +2,15 @@ import { ServiceManager } from "@config/ServiceManager";
 import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import { SocketError } from "@errors/SocketError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import http from "http";
 import pino from "pino";
 import { Socket, Server as SocketIOServer } from "socket.io";
+import { ExtendedError } from "socket.io/dist/namespace";
 
 dotenv.config();
 
@@ -87,6 +90,29 @@ export class SocketManager extends ServiceManager
             this._io = new SocketIOServer(server, {
                 path: process.env.SOCKET_PATH || Config.getInstance().socketConfig.socket_path,
                 cors: CorsUtils.setupCorsSocket()
+            });
+
+            this._io.use(async (socket: Socket, next: (err?: ExtendedError) => void): Promise<void> =>
+            {
+                try
+                {
+                    const token: string = socket.handshake?.headers?.authorization?.split(" ")[1];
+
+                    if (!token)
+                    {
+                        next(new SocketError(SocketError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
+
+                        return;
+                    }
+
+                    (socket as any).verified_user = JWT.verifyJwt(token, false);
+
+                    next();
+                }
+                catch (error)
+                {
+                    next(error);
+                }
             });
 
             this._io.on("connection", (socket: Socket) =>
