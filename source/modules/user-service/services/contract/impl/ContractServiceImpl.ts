@@ -112,7 +112,7 @@ export class ContractServiceImpl implements ContractService
                 [Constants.X_API_KEY]: process.env.OUTSCRAPER_API_KEY
             },
             params: {
-                flat: true
+                token: process.env.ESIGNATURE_SECRET
             }
         };
         const payload = {
@@ -124,7 +124,7 @@ export class ContractServiceImpl implements ContractService
         try
         {
             response = await AxiosManager.getInstance().axiosClient.post(
-                `${process.env.CONTRACT_SERVICE_URL}/contracts?token=${process.env.ESIGNATURE_SECRET}`, payload, options
+                `${process.env.CONTRACT_SERVICE_URL}/contracts`, payload, options
             );
         }
         catch (error)
