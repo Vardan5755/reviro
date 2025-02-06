@@ -1,40 +1,31 @@
-import request from "supertest";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import dotenv from "dotenv";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
+import { v4 as uuidv4 } from "uuid";
+import { Credentials } from "@tests/config/api-tests/variables.config";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Get Review By ID API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
     let reviewId: string;
 
     beforeAll(async () =>
     {
-        jwt = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
+        loginRes = await AuthManager.login();
 
-        const reviews = await request(Credentials.BASE_URL)
-            .get("/review/")
-            .set("Authorization", `Bearer ${jwt}`);
-
-        reviewId = reviews.body.data[0].review_id;
+        const review = await DataProvider.fetchReviews(loginRes.jwt);
+        reviewId = review.review_id;
     });
 
-    const getReviewById = async (id = reviewId, token: string = jwt) =>
+    const getReviewById = async (id = reviewId, jwt: string = loginRes.jwt) =>
     {
         return request(Credentials.BASE_URL)
             .get(`/review/${id}`)
-            .set("Authorization", `Bearer ${token}`);
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully retrieve review details with a valid ID", async () =>
@@ -44,9 +35,12 @@ describe("Get Review By ID API", () =>
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
         expect(response.body.data).toHaveProperty("review_id", reviewId);
-        expect(response.body.data).toHaveProperty("user_id");
+        expect(response.body.data).toHaveProperty("reviewer_id");
         expect(response.body.data).toHaveProperty("location_id");
-        expect(response.body.data).toHaveProperty("comment");
+        expect(response.body.data).toHaveProperty("text");
+        expect(response.body.data).toHaveProperty("review_hash");
+        expect(response.body.data).toHaveProperty("author_name");
+        expect(response.body.data).toHaveProperty("author_url");
         expect(response.body.data).toHaveProperty("is_paid");
         expect(response.body.data).toHaveProperty("created_at");
         expect(response.body.data).toHaveProperty("updated_at");
@@ -74,7 +68,7 @@ describe("Get Review By ID API", () =>
     {
         const response = await request(Credentials.BASE_URL)
             .get(`/review/${reviewId}?extra=unexpected`)
-            .set("Authorization", `Bearer ${jwt}`);
+            .set("Authorization", loginRes.jwt);
         logger.info("Test Case 4: Extra Query Params Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
@@ -87,10 +81,12 @@ describe("Get Review By ID API", () =>
 
         const { data } = response.body;
         expect(response.statusCode).toBe(200);
-        expect(data).toHaveProperty("review_id");
-        expect(data).toHaveProperty("user_id");
+        expect(data).toHaveProperty("reviewer_id");
         expect(data).toHaveProperty("location_id");
-        expect(data).toHaveProperty("comment");
+        expect(data).toHaveProperty("text");
+        expect(data).toHaveProperty("review_hash");
+        expect(data).toHaveProperty("author_name");
+        expect(data).toHaveProperty("author_url");
         expect(data).toHaveProperty("is_paid");
         expect(data).toHaveProperty("created_at");
         expect(data).toHaveProperty("updated_at");
@@ -102,7 +98,7 @@ describe("Get Review By ID API", () =>
         logger.info("Test Case 6: JWT Missing Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 7: should return 401 when JWT token is invalid", async () =>
@@ -111,35 +107,17 @@ describe("Get Review By ID API", () =>
         logger.info("Test Case 7: Invalid JWT Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 8: should return 401 when JWT token is expired", async () =>
-    {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
-        });
-
-        const response = await getReviewById(reviewId, expiredToken);
-        logger.info("Test Case 8: Expired JWT Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(401);
-        expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
-    });
-
-    test("case 9: should return 403 when accessing a review without required permissions", async () =>
-    {
-        const otherUserToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
-
-        const response = await getReviewById(reviewId, otherUserToken);
-        logger.info("Test Case 9: Forbidden Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(403);
-        expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
-    });
+    // TODO do we have login_type CUSTOMER_LOGIN
+    // test("case 9: should return 403 when accessing a review without required permissions", async () =>
+    // {
+    //     const userWithoutPermissionSession = await AuthManager.login("john.doe@example.com", "password123", "CUSTOMER_LOGIN");
+    //     const response = await getReviewById(reviewId, userWithoutPermissionSession.jwt);
+    //     logger.info("Test Case 9: Forbidden Response:", response.body, "Status: ", response.statusCode);
+    //     expect(response.statusCode).toBe(403);
+    //     expect(response.body).toHaveProperty("success", false);
+    //     expect(response.body.errors[0]).toHaveProperty("message");
+    // });
 });

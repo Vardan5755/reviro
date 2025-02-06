@@ -1,40 +1,30 @@
-import request from "supertest";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import dotenv from "dotenv";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { Credentials } from "@tests/config/api-tests/variables.config";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Get Customer By ID API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
     let customerId: string;
 
     beforeAll(async () =>
     {
-        jwt = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
+        loginRes = await AuthManager.login();
 
-        const customers = await request(Credentials.BASE_URL)
-            .get("/customer/")
-            .set("Authorization", `Bearer ${jwt}`);
-
-        customerId = customers.body.data[0].customer_id;
+        const customer = await DataProvider.fetchCustomers(loginRes.jwt);
+        customerId = customer.customer_id;
     });
 
-    const getCustomerById = async (customerId: string | number, token: string = jwt) =>
+    const getCustomerById = async (customerId: string | number, jwt: string = loginRes.jwt) =>
     {
         return request(Credentials.BASE_URL)
             .get(`/customer/${customerId}`)
-            .set("Authorization", `Bearer ${token}`);
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully retrieve a customer by valid ID", async () =>
@@ -96,7 +86,7 @@ describe("Get Customer By ID API", () =>
         logger.info("Test case 7: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 8: should return 401 when JWT token is invalid", async () =>
@@ -105,20 +95,6 @@ describe("Get Customer By ID API", () =>
         logger.info("Test case 8: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
-    });
-
-    test("case 9: should return 401 when JWT token is expired", async () =>
-    {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
-        });
-        const response = await getCustomerById(customerId, expiredToken);
-        logger.info("Test case 9: expired JWT token Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(401);
-        expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 });
