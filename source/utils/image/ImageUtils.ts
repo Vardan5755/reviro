@@ -1,9 +1,9 @@
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { ImageEntity } from "@utils/image/io/IFileUtils";
-import fs from "fs";
-import path from "path";
-import sharp from "sharp";
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import { ImageEntity } from '@utils/image/io/IFileUtils';
+import fs from 'fs';
+import path from 'path';
+import sharp from 'sharp';
 
 /**
  * File helper class
@@ -14,7 +14,7 @@ export class ImageUtils
      * Image directory
      * @private
      */
-    private static readonly IMAGE_DIRECTORY: string = path.resolve(__dirname, "../../../public/images");
+    private static readonly IMAGE_DIRECTORY: string = path.resolve(__dirname, '../../../public/images');
 
     /**
      * Save base64 image
@@ -29,13 +29,13 @@ export class ImageUtils
 
         if (!matches || matches.length !== 3)
         {
-            throw new ValidationError(ValidationError.INPUT, "Invalid Base64 image format");
+            throw new ValidationError(ValidationError.INPUT, 'Invalid Base64 image format');
         }
 
         try
         {
-            const imageBuffer: Buffer = Buffer.from(matches[2], "base64");
-            const mimeType: string = matches[1].split("/")[1];
+            const imageBuffer: Buffer = Buffer.from(matches[2], 'base64');
+            const mimeType: string = matches[1].split('/')[1];
             const fileName: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${mimeType}`;
             const filePath: string = path.join(folder, fileName);
 
@@ -44,8 +44,7 @@ export class ImageUtils
             await fs.promises.writeFile(filePath, imageBuffer);
 
             return `/images/${fileName}`;
-        }
-        catch (error)
+        } catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Error saving image ${error.message}`);
         }
@@ -61,14 +60,14 @@ export class ImageUtils
     {
         const processEntity: (entity: ImageEntity) => Promise<void> = async (entity: ImageEntity): Promise<void> =>
         {
-            if (entity.image && typeof entity.image === "string")
+            if (entity.image && typeof entity.image === 'string')
             {
                 entity.image = await ImageUtils.saveBase64Image(entity.image);
             }
 
             await Promise.all(
                 Object.values(entity)
-                    .filter((value: any): value is ImageEntity | ImageEntity[] => typeof value === "object")
+                    .filter((value: any): value is ImageEntity | ImageEntity[] => typeof value === 'object')
                     .map((value: ImageEntity | ImageEntity[]): Promise<void> => ImageUtils.saveEntityImages(value, imageFolder))
             );
         };
@@ -93,11 +92,6 @@ export class ImageUtils
      */
     public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = ImageUtils.IMAGE_DIRECTORY): Promise<string | undefined>
     {
-        if (!oldImagePath)
-        {
-            return;
-        }
-
         if (oldImagePath)
         {
             await ImageUtils.deleteImage(oldImagePath);
@@ -126,14 +120,13 @@ export class ImageUtils
                 return;
             }
 
-            const absolutePath: string = path.join(folder.replace("/images", ""), imagePath);
+            const absolutePath: string = path.join(folder.replace('/images', ''), imagePath);
 
             if (fs.existsSync(absolutePath))
             {
                 await fs.promises.unlink(absolutePath);
             }
-        }
-        catch (error)
+        } catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete image at path ${imagePath} with error: ${error.message}`);
         }
@@ -148,7 +141,7 @@ export class ImageUtils
      */
     public static async compressImage(image: string, quality: number = 70): Promise<Buffer>
     {
-        const imageBuffer: Buffer = Buffer.from(image, "base64");
+        const imageBuffer: Buffer = Buffer.from(image, 'base64');
 
         try
         {
@@ -156,8 +149,7 @@ export class ImageUtils
                 .resize({ width: 500 })
                 .png({ quality })
                 .toBuffer();
-        }
-        catch (error)
+        } catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Error compressing image ${error.message}`);
         }
