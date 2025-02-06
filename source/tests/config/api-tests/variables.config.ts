@@ -11,5 +11,11 @@ export const Credentials = {
     VERIFICATION_TOKEN: process.env.VERIFICATION_TOKEN,
     INVALID_ACCESS_TOKEN: process.env.INVALID_ACCESS_TOKEN,
     DELAY: process.env.DELAY,
-    LONG_STR: process.env.LONG_STR
+    LONG_STR: process.env.LONG_STR,
+    SUPER_USER_EMAIL: process.env.SUPER_USER_EMAIL,
+    SUPER_USER_PASS: process.env.SUPER_USER_PASS
+};
+
+export const CommonValues = {
+    STRIPE_ACCOUNT: ["reviro", "social_wave"],
 };

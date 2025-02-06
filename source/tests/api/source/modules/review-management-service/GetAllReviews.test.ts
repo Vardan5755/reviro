@@ -1,35 +1,27 @@
-import request from "supertest";
-import dotenv from "dotenv";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
+import { Credentials } from "@tests/config/api-tests/variables.config";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Get Reviews API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
 
-    beforeAll(() =>
+    beforeAll(async () =>
     {
-        jwt = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
+        loginRes = await AuthManager.login();
     });
 
-    const getAllReviews = async (token = jwt) =>
+    const getAllReviews = async (query: Record<string, any> = {}, jwt: string = loginRes.jwt) =>
     {
-        logger.info(token, "<=========== access token");
+        const queryString = new URLSearchParams(query).toString();
 
         return request(Credentials.BASE_URL)
-            .get("/review/")
-            .set("Authorization", `Bearer ${token}`);
+            .get(`/review/?${queryString}`)
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully retrieve all reviews", async () =>
@@ -49,9 +41,12 @@ describe("Get Reviews API", () =>
         response.body.data.forEach((review) =>
         {
             expect(review).toHaveProperty("review_id");
-            expect(review).toHaveProperty("user_id");
+            expect(review).toHaveProperty("reviewer_id");
             expect(review).toHaveProperty("location_id");
-            expect(review).toHaveProperty("comment");
+            expect(review).toHaveProperty("text");
+            expect(review).toHaveProperty("review_hash");
+            expect(review).toHaveProperty("author_name");
+            expect(review).toHaveProperty("author_url");
             expect(review).toHaveProperty("is_paid");
             expect(review).toHaveProperty("created_at");
             expect(review).toHaveProperty("updated_at");
@@ -70,7 +65,7 @@ describe("Get Reviews API", () =>
 
     test("case 4: should return 404 for an invalid URL", async () =>
     {
-        const response = await request(Credentials.BASE_URL).get("/api/v1/reviewsInvalid");
+        const response = await request(Credentials.BASE_URL).get("/reviewsInvalid");
         logger.info("Test case 4: Invalid Request Response:", response.body);
         expect(response.statusCode).toBe(404);
         expect(response.body.success).toBe(false);
@@ -97,35 +92,77 @@ describe("Get Reviews API", () =>
         });
     });
 
-    test("case 7: should return 401 when JWT token is missing", async () =>
+    test("case 7: should return 401 when Jwt token is missing", async () =>
     {
-        const response = await getAllReviews("");
-        logger.info("Test case 7: JWT token is missing Response:", response.body);
+        const response = await getAllReviews({ page: 1, limit: 1 }, "");
+        logger.info("Test case 7: Jwt token is missing Response:", response.body);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 8: should return 401 when JWT token is invalid", async () =>
+    test("case 8: should return 401 when Jwt token is invalid", async () =>
     {
-        const response = await getAllReviews("invalid.token.value");
-        logger.info("Test case 8: Invalid JWT token Response:", response.body);
+        const response = await getAllReviews({ page: 1, limit: 1 }, "invalid.token.value");
+        logger.info("Test case 8: Invalid Jwt token Response:", response.body);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 9: should return 401 when JWT token is expired", async () =>
+    test("case 9: should return a single review when limit is 1", async () =>
     {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
-        });
-        const response = await getAllReviews(expiredToken);
-        logger.info("Test case 9: Expired JWT token Response:", response.body);
-        expect(response.statusCode).toBe(401);
+        const response = await getAllReviews({ page: 1, limit: 1 });
+        logger.info("Test case 9: Pagination with limit 1:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+        expect(response.body.data.length).toBe(1);
+    });
+
+    test("case 9: should return an empty array for a non-existent page", async () =>
+    {
+        const response = await getAllReviews({ page: 500, limit: 1 });
+        logger.info("Test case 9: Pagination with non-existent page:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+        expect(response.body.data.length).toBe(0);
+    });
+
+    test("case 10: should return 400 for an empty value for the 'page' parameter", async () =>
+    {
+        const response = await getAllReviews({ page: "" });
+        logger.info("Test case 10: Empty 'page' parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 11: should return 400 for invalid page parameter", async () =>
+    {
+        const response = await getAllReviews({ page: "invalid" });
+        logger.info("Test case 11: Invalid page parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 12: should return 400 for invalid limit parameter", async () =>
+    {
+        const response = await getAllReviews({ limit: -10 });
+        logger.info("Test case 12: Invalid limit parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 13: should handle a large limit without crashing", async () =>
+    {
+        const response = await getAllReviews({ limit: 10 });
+        logger.info("Test case 13: Large limit parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
     });
 });

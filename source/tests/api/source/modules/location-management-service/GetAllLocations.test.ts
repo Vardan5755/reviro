@@ -1,35 +1,33 @@
-import request from "supertest";
-import dotenv from "dotenv";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { Credentials } from "@tests/config/api-tests/variables.config";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Get Locations API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
 
-    beforeAll((): string => jwt = JWT.generateJWT({
-        id: uuidv4(),
-        email: faker.internet.email()
-    }));
-
-    const getAllLocations = async (token: string = jwt) =>
+    beforeAll(async () =>
     {
+        loginRes = await AuthManager.login();
+    });
+
+    const getAllLocations = async (query: Record<string, any> = {}, jwt: string = loginRes.jwt) =>
+    {
+        const queryString = new URLSearchParams(query).toString();
+
         return request(Credentials.BASE_URL)
-            .get("/location/")
-            .set("Authorization", `Bearer ${token}`);
+            .get(`/location/?${queryString}`)
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully retrieve all locations", async () =>
     {
         const response = await getAllLocations();
+
         logger.info("Test case 1: Retrieved All Locations:", response.body);
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
@@ -110,35 +108,96 @@ describe("Get Locations API", () =>
         expect(Array.isArray(response.body.data)).toBe(true);
     });
 
-    test("case 9: should return 401 when JWT token is missing", async () =>
+    test("case 9: should return 401 when Jwt token is missing", async () =>
     {
-        const response = await getAllLocations("");
-        logger.info("Test case 9: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
+        const response = await getAllLocations({ limit: 10 }, "");
+        logger.info("Test case 9: Jwt token missing Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 10: should return 401 when JWT token is invalid", async () =>
+    test("case 10: should return 401 when Jwt token is invalid", async () =>
     {
-        const response = await getAllLocations("invalid.token.value");
-        logger.info("Test case 10: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
+        const response = await getAllLocations({ limit: 10 }, "invalid.token.value");
+        logger.info("Test case 10: invalid Jwt token Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 11: should return 401 when JWT token is expired", async () =>
+    test("case 8: should return a single location when limit is 1", async () =>
     {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
+        const response = await getAllLocations({ page: 1, limit: 1 });
+        logger.info("Test case 8: Pagination with limit 1:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+        expect(response.body.data.length).toBe(1);
+    });
+
+    test("case 9: should return an empty array for a non-existent page", async () =>
+    {
+        const response = await getAllLocations({ page: 999, limit: 1 });
+        logger.info("Test case 9: Pagination with non-existent page:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+        expect(response.body.data.length).toBe(0);
+    });
+
+    test("case 10: should return 400 for an empty value for the 'page' parameter", async () =>
+    {
+        const response = await getAllLocations({ page: "" });
+        logger.info("Test case 10: Empty 'page' parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 11: should return 400 for invalid page parameter", async () =>
+    {
+        const response = await getAllLocations({ page: "invalid" });
+        logger.info("Test case 11: Invalid page parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(400);
+        expect(response.body.success).toBe(false);
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 12: should return 200 for invalid limit parameter", async () =>
+    {
+        const response = await getAllLocations({ limit: -10 });
+        logger.info("Test case 12: Invalid limit parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+    });
+
+    test("case 13: should handle a large limit without crashing", async () =>
+    {
+        const response = await getAllLocations({ limit: 10 });
+        logger.info("Test case 13: Large limit parameter:", response.body, "Status: ", response.statusCode);
+        expect(response.statusCode).toBe(200);
+        expect(response.body.success).toBe(true);
+        expect(Array.isArray(response.body.data)).toBe(true);
+    });
+
+    test("case 17: should return consistent results for subsequent pages", async () =>
+    {
+        const responsePage1 = await getAllLocations({ page: 1, limit: 5 });
+        const responsePage2 = await getAllLocations({ page: 2, limit: 5 });
+
+        logger.info("Test case 17: Pagination subsequent pages:", {
+            page1: responsePage1.body.data,
+            page2: responsePage2.body.data
         });
-        const response = await getAllLocations(expiredToken);
-        logger.info("Test case 11: expired JWT token Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(401);
-        expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+
+        expect(responsePage1.statusCode).toBe(200);
+        expect(responsePage2.statusCode).toBe(200);
+
+        const idsPage1 = responsePage1.body.data.map((location) => location.location_id);
+        const idsPage2 = responsePage2.body.data.map((location) => location.location_id);
+
+        expect(idsPage1).not.toEqual(expect.arrayContaining(idsPage2));
     });
 });

@@ -85,10 +85,7 @@ export class CompanyServiceImpl implements CompanyService
         {
             if (!options.include || !Object.keys(options.include).length)
             {
-                options.include = [
-                    { model: Billing, as: "billing" },
-                    { model: Subscription, as: "subscription" }
-                ];
+                options.include = [{ model: Billing, as: "billing" }];
             }
 
             const { customer_id, ...validData } = body;
@@ -99,10 +96,6 @@ export class CompanyServiceImpl implements CompanyService
                 billing: {
                     customer_id,
                     ...validData.billing
-                },
-                subscription: {
-                    customer_id,
-                    ...validData.subscription
                 }
             };
 
