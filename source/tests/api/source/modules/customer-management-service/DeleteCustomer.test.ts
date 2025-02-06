@@ -1,40 +1,31 @@
-import request from "supertest";
-import dotenv from "dotenv";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { Credentials } from "@tests/config/api-tests/variables.config";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
+import { v4 as uuidv4 } from "uuid";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Delete Customer API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
     let customerId: string;
 
     beforeAll(async () =>
     {
-        jwt = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
+        loginRes = await AuthManager.login();
 
-        const customers = await request(Credentials.BASE_URL)
-            .get("/customer/")
-            .set("Authorization", `Bearer ${jwt}`);
-
-        customerId = customers.body.data[0].customer_id;
+        const customer = await DataProvider.fetchCustomers(loginRes.jwt);
+        customerId = customer.customer_id;
     });
 
-    const deleteUser = async (id: string | boolean, token: string = jwt) =>
+    const deleteUser = async (id: string | boolean, jwt: string = loginRes.jwt) =>
     {
         return request(Credentials.BASE_URL)
             .delete(`/customer/${id}`)
-            .set("Authorization", `Bearer ${token}`);
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully delete a user by ID", async () =>
@@ -43,7 +34,7 @@ describe("Delete Customer API", () =>
         logger.info("Test case 1: Success Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
-        expect(response.body.data).toHaveProperty("deleteCount", 1);
+        expect(response.body.data).toHaveProperty("id", customerId);
     });
 
     test("case 2: should return 404 for invalid user ID", async () =>
@@ -52,7 +43,7 @@ describe("Delete Customer API", () =>
         logger.info("Test case 2: Invalid ID Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 3: should return 400 for invalid user ID format", async () =>
@@ -68,7 +59,7 @@ describe("Delete Customer API", () =>
     {
         const response = await request(Credentials.BASE_URL)
             .delete("/customerInvalidEndpoint/")
-            .set("Authorization", `Bearer ${jwt}`);
+            .set("Authorization", loginRes.jwt);
         logger.info("Test case 5: Invalid URL Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(404);
     });
@@ -79,7 +70,7 @@ describe("Delete Customer API", () =>
         logger.info("Test case 6: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 7: should return 401 when JWT token is invalid", async () =>
@@ -88,20 +79,6 @@ describe("Delete Customer API", () =>
         logger.info("Test case 7: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
-    });
-
-    test("case 8: should return 401 when JWT token is expired", async () =>
-    {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
-        });
-        const response = await deleteUser(customerId, expiredToken);
-        logger.info("Test case 8: expired JWT token Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(401);
-        expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 });

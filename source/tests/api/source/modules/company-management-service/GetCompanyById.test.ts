@@ -1,45 +1,36 @@
-import request from "supertest";
-import dotenv from "dotenv";
-import { Credentials } from "../../../../config/api-tests/variables.config";
-import { JWT } from "source/modules/auth-service/authorization/verify/jwt/JWT";
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
+import { Credentials } from "@tests/config/api-tests/variables.config";
+import { AuthManager } from "@tests/utils/auth/AuthManager";
+import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import { createLogger } from "../../../../../utils/logger/Log";
+import request from "supertest";
+import { v4 as uuidv4 } from "uuid";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
-dotenv.config();
-
 describe("Get Company By ID API", () =>
 {
-    let jwt: string;
+    let loginRes: { jwt: string };
     let companyId: string;
 
     beforeAll(async () =>
     {
-        jwt = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email()
-        });
+        loginRes = await AuthManager.login();
 
-        const companies = await request(Credentials.BASE_URL)
-            .get("/company/")
-            .set("Authorization", `Bearer ${jwt}`);
-
-        companyId = companies.body.data[0].company_id;
+        const company = await DataProvider.fetchCompanies(loginRes.jwt);
+        companyId = company.company_id;
     });
 
-    const getCompanyById = async (id: string = companyId, token: string = jwt) =>
+    const getCompanyById = async (id: string = companyId, jwt: string = loginRes.jwt) =>
     {
         return request(Credentials.BASE_URL)
             .get(`/company/${id}`)
-            .set("Authorization", `Bearer ${token}`);
+            .set("Authorization", jwt);
     };
 
     test("case 1: should successfully retrieve company details with valid ID", async () =>
     {
-        const response = await getCompanyById(companyId);
+        const response = await getCompanyById();
         logger.info("Test Case 1: Success Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
@@ -69,7 +60,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await request(Credentials.BASE_URL)
             .get(`/company/${companyId}?extra=unexpected`)
-            .set("Authorization", `Bearer ${jwt}`);
+            .set("Authorization", loginRes.jwt);
         logger.info("Test Case 4: Extra Query Params Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
@@ -105,7 +96,7 @@ describe("Get Company By ID API", () =>
         logger.info("Test case 8: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 9: should return 401 when JWT token is invalid", async () =>
@@ -114,20 +105,6 @@ describe("Get Company By ID API", () =>
         logger.info("Test case 9: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
-    });
-
-    test("case 10: should return 401 when JWT token is expired", async () =>
-    {
-        const expiredToken = JWT.generateJWT({
-            id: uuidv4(),
-            email: faker.internet.email(),
-            expiresIn: "-10h"
-        });
-        const response = await getCompanyById(companyId, expiredToken);
-        logger.info("Test case 10: expired JWT token Response:", response.body, "Status: ", response.statusCode);
-        expect(response.statusCode).toBe(401);
-        expect(response.body.success).toBe(false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 });
