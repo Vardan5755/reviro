@@ -1,3 +1,5 @@
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -25,6 +27,9 @@ import {
 import {
     SubscriptionServiceImpl
 } from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+import {
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -277,6 +282,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                     customer_id: paymentData.customer_id,
                     company_id: paymentData.company_id,
                     ...paymentData.subscription
+                });
+
+                SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
+                    onboarding_status: OnboardingStatuses.PAYMENT_CREATED
                 });
             }
             catch (err: any)

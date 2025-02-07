@@ -31,6 +31,10 @@ export class CompanyMetricsDataValidator
      * @private
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
+        company_metrics_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
