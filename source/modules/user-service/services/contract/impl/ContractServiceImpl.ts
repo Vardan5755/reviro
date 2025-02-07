@@ -14,10 +14,15 @@ import {
     ContractDataValidator
 } from "@modules/user-service/services/contract/validator/ContractDataValidator";
 import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
     IContract,
     IContractResponse,
+    ICreateContract,
     IEsignatureStatus
 } from "@modules/user-service/services/io/IContract";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -80,9 +85,24 @@ export class ContractServiceImpl implements ContractService
      * @throws ValidationError if validation fails.
      * @throws ServerError if contract creation fails.
      */
-    public async create(body: Partial<IContract>): Promise<IContract>
+    public async create(body: Partial<ICreateContract>): Promise<IContract>
     {
-        const { email } = body;
+        const {
+            template_id,
+            company_name = "Reviro LLC",
+            customer_company,
+            customer_address,
+            customer_country,
+            customer_name,
+            customer_vat,
+            customer_zip,
+            start_date,
+            customer_city,
+            email,
+            logo_url = "https://front.meetchain.io/illustrations/logo.svg",
+            mobile = null,
+            locale = null
+        } = body;
 
         let contract: Contract;
 
@@ -116,9 +136,61 @@ export class ContractServiceImpl implements ContractService
             }
         };
         const payload = {
+            template_id,
+            locale,
+            // custom_webhook_url: process.env.CONTRACT_SERVICE_WEBHOOK_URL,
             test: process.env.TEST_MODE === "true",
-            custom_webhook_url: process.env.CONTRACT_SERVICE_WEBHOOK_URL,
-            ...body
+            custom_branding: {
+                company_name,
+                logo_url
+            },
+            signers: [
+                {
+                    name: customer_name,
+                    auto_sign: true,
+                    company_name,
+                    signed_document_delivery_method: "email",
+                    redirect_url: process.env.CONTRACT_SERVICE_REDIRECT_URL,
+                    email,
+                    mobile
+                }
+            ],
+            placeholder_fields: [
+                {
+                    api_key: "customer_company",
+                    value: customer_company
+                },
+                {
+                    api_key: "customer_address",
+                    value: customer_address
+                },
+                {
+                    api_key: "customer_country",
+                    value: customer_country
+                },
+                {
+                    api_key: "customer_vat",
+                    value: customer_vat
+                },
+                {
+                    api_key: "customer_zip",
+                    value: customer_zip
+                },
+                {
+                    api_key: "start_date",
+                    value: start_date
+                },
+                {
+                    api_key: "customer_city",
+                    value: customer_city
+                }
+            ],
+            emails: {
+                signature_request_subject: "Your document is ready to sign",
+                signature_request_text: "Hi __FULL_NAME__, \n\n To review and sign the contract please press the button below \n\n Kind Regards",
+                final_contract_subject: "Your document is signed",
+                final_contract_text: "Hi __FULL_NAME__, \n\n Your document is signed.\n\nKind Regards"
+            }
         };
 
         try
@@ -154,13 +226,13 @@ export class ContractServiceImpl implements ContractService
         {
             logger.error({
                 req: options,
-                res: response.data
+                res: response
             }, "Esignature: Create contract request failed");
 
-            throw new ServerError(ServerError.INTERNAL, "Esignature: Create contract request failed");
+            throw new ServerError(ServerError.INTERNAL, `Esignature: Create contract request failed: ${response.status}:${response.statusText}`);
         }
 
-        const validation: ValidationResult = ContractDataValidator.validateCreateResponseBody(body);
+        const validation: ValidationResult = ContractDataValidator.validateCreateResponseBody(response.data);
 
         if (validation.error)
         {
@@ -171,11 +243,15 @@ export class ContractServiceImpl implements ContractService
 
         try
         {
+            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, { attributes: ["customer_id"] });
+
             const contract: Contract = await Contract.create({
                 id: contractResponse.data.contract.id,
-                customer_id: body.customer_id,
+                template_id,
+                email,
+                locale,
+                customer_id: customer.customer_id,
                 name: contractResponse.data.contract.title,
-                email: contractResponse.data.contract.signers[0].email,
                 mobile: contractResponse.data.contract.signers[0].mobile,
                 company_name: contractResponse.data.contract.signers[0].company_name,
                 signing_order: contractResponse.data.contract.signers[0].id,

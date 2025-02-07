@@ -1,9 +1,11 @@
 export interface IContract
 {
     id: string;
+    template_id: string;
     contract_id: string;
     customer_id: string;
     name: string;
+    locale: string;
     email: string;
     mobile: string;
     company_name: string;
@@ -13,6 +15,24 @@ export interface IContract
     sign_page_url: string;
     created_at: number;
     updated_at: number;
+}
+
+export interface ICreateContract
+{
+    template_id: string;
+    email: string;
+    mobile: string;
+    locale: string;
+    logo_url: string;
+    company_name: string;
+    customer_company: string;
+    customer_address: string;
+    customer_zip: string;
+    customer_city: string;
+    customer_country: string;
+    customer_name: string;
+    customer_vat: string;
+    start_date: string;
 }
 
 export interface ICreateContractRequest

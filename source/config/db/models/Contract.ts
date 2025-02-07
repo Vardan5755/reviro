@@ -27,13 +27,22 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare contract_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
     declare id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare customer_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare template_id: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
+    declare locale: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
     declare email: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
@@ -51,7 +60,7 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare redirect_url: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING, allowNull: false })
     declare sign_page_url: string;
 
     @Column({
