@@ -6,6 +6,9 @@ import {
     ContractControllerImpl
 } from "@modules/user-service/controllers/contract/impl/ContractControllerImpl";
 import {
+    ContractWebhookRouter
+} from "@modules/user-service/routes/contract/ContractWebhookRouter";
+import {
     ContractMiddlewares
 } from "@modules/user-service/routes/contract/io/ContractMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
@@ -66,6 +69,13 @@ export class ContractRouter extends CustomRouter
      */
     private initializeRoutes(): void
     {
+        /**
+         * Use the `ContractWebhookRouter` for handling `/contract` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/webhook", ContractWebhookRouter.getInstance());
+
         this.route("/")
             .all(...ContractMiddlewares.common.fetchAllMiddlewares)
             .get(this.controller.fetchAllHandler);

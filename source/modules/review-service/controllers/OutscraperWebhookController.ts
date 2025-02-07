@@ -1,9 +1,8 @@
-import { NextFunction, Request, Response } from "express";
+import { WebhookController } from "@common/io/WebhookController";
 
 /**
  * Interface for the Outscraper webhook management controller.
  */
-export interface OutscraperWebhookController
+export interface OutscraperWebhookController extends WebhookController
 {
-    handleWebhook(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

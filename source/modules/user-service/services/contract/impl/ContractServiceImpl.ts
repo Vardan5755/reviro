@@ -19,6 +19,7 @@ import {
 import {
     IContract,
     IContractResponse,
+    IContractStatus,
     ICreateContract,
     IEsignatureStatus
 } from "@modules/user-service/services/io/IContract";
@@ -33,6 +34,7 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions } from "sequelize";
+import { WhereOptions } from "sequelize/types/model";
 
 dotenv.config();
 
@@ -138,7 +140,7 @@ export class ContractServiceImpl implements ContractService
         const payload = {
             template_id,
             locale,
-            // custom_webhook_url: process.env.CONTRACT_SERVICE_WEBHOOK_URL,
+            custom_webhook_url: process.env.CONTRACT_SERVICE_WEBHOOK_URL,
             test: process.env.TEST_MODE === "true",
             custom_branding: {
                 company_name,
@@ -150,7 +152,7 @@ export class ContractServiceImpl implements ContractService
                     auto_sign: true,
                     company_name,
                     signed_document_delivery_method: "email",
-                    redirect_url: process.env.CONTRACT_SERVICE_REDIRECT_URL,
+                    redirect_url: process.env.FRONTEND_HOST,
                     email,
                     mobile
                 }
@@ -250,6 +252,7 @@ export class ContractServiceImpl implements ContractService
                 template_id,
                 email,
                 locale,
+                status: IContractStatus.PENDING,
                 customer_id: customer.customer_id,
                 name: contractResponse.data.contract.title,
                 mobile: contractResponse.data.contract.signers[0].mobile,
@@ -299,6 +302,54 @@ export class ContractServiceImpl implements ContractService
         }
 
         return <IContract> this.validateOutput(contract.toJSON<IContract>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    }
+
+    /**
+     * Gets a contract by external ID.
+     *
+     * @param body - The request body containing contract ID.
+     * @param options  - The query options.
+     * @param shouldThrow - A flag to determine if an error should be thrown if the contract is not found.
+     * @returns The contract with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if contract retrieval fails.
+     */
+    public async fetchByExternalId(body: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = true): Promise<Contract>
+    {
+        const { id } = body;
+
+        let contract: Contract;
+
+        const where: WhereOptions = {
+            id,
+            ...options.where
+        };
+
+        if (options.where)
+        {
+            delete options.where;
+        }
+
+        try
+        {
+            contract = await Contract.findOne({ where, ...options });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get contract by external id: ${error.message}`);
+        }
+
+        if (!contract)
+        {
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Contract with external id: ${id} does not exist`);
+            }
+
+            return null;
+        }
+
+        return contract;
     }
 
     /**

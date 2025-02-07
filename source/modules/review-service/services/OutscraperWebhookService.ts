@@ -1,7 +1,8 @@
+import { WebhookService } from "@common/io/WebhookService";
+
 /**
  * Service interface for handling Outscraper webhooks.
  */
-export interface OutscraperWebhookService
+export interface OutscraperWebhookService extends WebhookService
 {
-    handleWebhook(data: {}): Promise<void>;
 }

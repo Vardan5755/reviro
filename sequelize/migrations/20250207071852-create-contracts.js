@@ -31,6 +31,9 @@ module.exports = {
             name: {
                 type: Sequelize.STRING
             },
+            status: {
+                type: Sequelize.STRING
+            },
             locale: {
                 type: Sequelize.STRING
             },

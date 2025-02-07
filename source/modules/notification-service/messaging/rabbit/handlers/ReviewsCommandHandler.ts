@@ -39,8 +39,8 @@ import {
     ReviewConstants
 } from "@modules/review-service/services/io/ReviewConstants";
 import {
-    WebhookDataValidator
-} from "@modules/review-service/services/validator/WebhookDataValidator";
+    OutscraperWebhookDataValidator
+} from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
 import {
     ReviewerConstants
@@ -124,7 +124,7 @@ export class ReviewsCommandHandler implements Consumer
             return;
         }
 
-        const validation: ValidationResult = WebhookDataValidator.validateWebhookResponse(messageData);
+        const validation: ValidationResult = OutscraperWebhookDataValidator.validateWebhookResponse(messageData);
 
         if (validation.error)
         {
@@ -240,7 +240,7 @@ export class ReviewsCommandHandler implements Consumer
             throw new ServerError(ServerError.INTERNAL, "Outscraper: Fetch Reviews request failed");
         }
 
-        const validation: ValidationResult = WebhookDataValidator.validateRequestReviewsResponse(response?.data);
+        const validation: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(response?.data);
 
         if (validation.error)
         {

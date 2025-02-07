@@ -5,6 +5,7 @@ export interface IContract
     contract_id: string;
     customer_id: string;
     name: string;
+    status: string;
     locale: string;
     email: string;
     mobile: string;
@@ -35,39 +36,34 @@ export interface ICreateContract
     start_date: string;
 }
 
-export interface ICreateContractRequest
+export interface IContractSignedWebhookResponse
 {
-    template_id: string;
-    signers: [
-        {
-            email: string;
-            name: string;
-            fields: {
-                customer_vat: string;
-                customer_zip: string;
-                customer_city: string;
-                customer_leadID: string;
-                customer_address: string;
-                customer_company: string;
-                customer_country: string;
-                redirect_url: string;
-                sign_now: boolean;
-                auto_generate_signer_signature: boolean;
-                signed_document_delivery_method: "email" | "sms";
-            };
-        },
-    ];
-    test: boolean;
-    placeholder_fields: { api_key: string; value: string }[];
-    emails: {
-        signature_request_subject: string;
-        signature_request_text: string;
-        final_contract_subject: string;
-        final_contract_text: string;
-    };
-    custom_branding: {
-        company_name: string;
-        logo_url: string;
+    status: string;
+    secret_token: string;
+    data: {
+        contract: {
+            id: string;
+            title: string;
+            metadata: string;
+            source: string;
+            test: string;
+            contract_pdf_url: string;
+            signers: Array<{
+                id: string;
+                name: string;
+                email: string;
+                mobile: string;
+                company_name: string;
+                events: Array<{
+                    event: string;
+                    timestamp: string;
+                }>;
+                signer_field_values: {
+                    city: string;
+                    preferred_contact: string;
+                };
+            }>;
+        };
     };
 }
 
@@ -104,6 +100,19 @@ export enum ContractType
 {
     YEARLY = "yearly",
     MONTHLY = "monthly"
+}
+
+export enum IContractWebhookStatus
+{
+    ERROR = "error",
+    CONTRACT_SIGNED = "contract-signed"
+}
+
+export enum IContractStatus
+{
+    PENDING = "pending",
+    SIGNED = "signed",
+    FAILED = "failed"
 }
 
 export const ContractTemplates: Partial<Record<ContractType, Record<string, string>>> = {

@@ -4,7 +4,7 @@ import joi, { ObjectSchema, ValidationResult } from "joi";
 /**
  * Class for validating review data using joi schemas.
  */
-export class WebhookDataValidator
+export class OutscraperWebhookDataValidator
 {
     /**
      * Schema for validating the request body of creating a review.
@@ -72,7 +72,7 @@ export class WebhookDataValidator
      */
     public static validateWebhookResponse(data: {}): ValidationResult
     {
-        return setupValidator(data, WebhookDataValidator.webhookResponseSchema);
+        return setupValidator(data, OutscraperWebhookDataValidator.webhookResponseSchema);
     }
 
     /**
@@ -83,6 +83,6 @@ export class WebhookDataValidator
      */
     public static validateRequestReviewsResponse(data: {}): ValidationResult
     {
-        return setupValidator(data, WebhookDataValidator.requestReviewsResponseSchema);
+        return setupValidator(data, OutscraperWebhookDataValidator.requestReviewsResponseSchema);
     }
 }

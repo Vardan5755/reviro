@@ -1,4 +1,5 @@
-export interface StripeWebhookService
+import { WebhookService } from "@common/io/WebhookService";
+
+export interface StripeWebhookService extends WebhookService
 {
-    handleWebhook(data: {}): Promise<void>;
 }

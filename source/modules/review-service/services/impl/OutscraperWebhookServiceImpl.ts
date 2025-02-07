@@ -9,8 +9,8 @@ import {
     OutscraperWebhookService
 } from "@modules/review-service/services/OutscraperWebhookService";
 import {
-    WebhookDataValidator
-} from "@modules/review-service/services/validator/WebhookDataValidator";
+    OutscraperWebhookDataValidator
+} from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -66,7 +66,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
     public async handleWebhook(data: {}): Promise<void>
     {
         logger.info(data, "Processing webhook data.");
-        const validation: ValidationResult = WebhookDataValidator.validateWebhookResponse(data);
+        const validation: ValidationResult = OutscraperWebhookDataValidator.validateWebhookResponse(data);
 
         if (validation.error)
         {

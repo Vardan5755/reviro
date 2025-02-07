@@ -40,6 +40,9 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
     declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
+    declare status: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
     declare locale: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

@@ -1,9 +1,8 @@
-import { NextFunction, Request, Response } from "express";
+import { WebhookController } from "@common/io/WebhookController";
 
 /**
  * Interface for the Stripe webhook management controller.
  */
-export interface StripeWebhookController
+export interface StripeWebhookController extends WebhookController
 {
-    handleWebhook(req: Request, res: Response, next: NextFunction): Promise<void>;
 }
