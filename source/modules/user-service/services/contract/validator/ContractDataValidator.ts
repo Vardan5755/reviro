@@ -15,6 +15,7 @@ export class ContractDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object({
         template_id: joi.string().required(),
         email: joi.string().required(),
+        redirect_url: joi.string().required(),
         company_name: joi.string().allow(null, ""),
         logo_url: joi.string().allow(null, ""),
         mobile: joi.string().allow(null, ""),

@@ -98,6 +98,7 @@ export class ContractServiceImpl implements ContractService
             customer_name,
             customer_vat,
             customer_zip,
+            redirect_url,
             start_date,
             customer_city,
             email,
@@ -163,6 +164,7 @@ export class ContractServiceImpl implements ContractService
                     auto_sign: true,
                     company_name,
                     signed_document_delivery_method: "email",
+                    redirect_url,
                     email,
                     mobile
                 }

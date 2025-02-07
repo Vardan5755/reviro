@@ -24,6 +24,7 @@ export interface ICreateContract
     mobile: string;
     locale: string;
     logo_url: string;
+    redirect_url: string;
     company_name: string;
     customer_company: string;
     customer_address: string;
