@@ -10,7 +10,6 @@ import {
 } from "@modules/user-service/services/contract/impl/ContractServiceImpl";
 
 import { IContract } from "@modules/user-service/services/io/IContract";
-import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -84,11 +83,6 @@ export class ContractControllerImpl implements ContractController
 
         try
         {
-            if (req.body.image)
-            {
-                req.body.image = await ImageUtils.saveBase64Image(req.body);
-            }
-
             contract = await this.service.create(req.body);
         }
         catch (error)
@@ -188,8 +182,9 @@ export class ContractControllerImpl implements ContractController
      */
     public handleSuccessResponse(res: Response, outcome: {}, pagination: boolean = false, status: number = HttpStatuses.HTTP_STATUS_OK): void
     {
-        const serviceResponse: ServiceResponse = new ServiceResponse(res)
-            .setStatus(status);
+        const serviceResponse: ServiceResponse =
+            new ServiceResponse(res)
+                .setStatus(status);
 
         if (pagination)
         {

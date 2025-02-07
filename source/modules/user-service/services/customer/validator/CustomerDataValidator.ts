@@ -214,7 +214,7 @@ export class CustomerDataValidator
         email: joi.string().email().allow(null, ""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        landline_number: joi.string().allow(null),
+        landline_number: joi.string().allow(null, ""),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).allow(null, ""),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
