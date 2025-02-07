@@ -90,7 +90,7 @@ export class CustomerControllerImpl implements CustomerController
         {
             if (req.body.image)
             {
-                req.body.image = await ImageUtils.saveBase64Image(req.body);
+                req.body.image = await ImageUtils.saveBase64Image(req.body.image);
             }
 
             customer = await this.service.create(req.body);
