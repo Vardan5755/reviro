@@ -60,9 +60,6 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare auto_sign: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare redirect_url: string;
-
     @Column({ type: DataType.STRING, allowNull: false })
     declare sign_page_url: string;
 

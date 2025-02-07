@@ -53,9 +53,6 @@ module.exports = {
             auto_sign: {
                 type: Sequelize.STRING
             },
-            redirect_url: {
-                type: Sequelize.STRING
-            },
             sign_page_url: {
                 type: Sequelize.STRING,
                 allowNull: false

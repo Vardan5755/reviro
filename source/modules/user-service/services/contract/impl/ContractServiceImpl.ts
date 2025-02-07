@@ -163,7 +163,6 @@ export class ContractServiceImpl implements ContractService
                     auto_sign: true,
                     company_name,
                     signed_document_delivery_method: "email",
-                    redirect_url: process.env.FRONTEND_HOST,
                     email,
                     mobile
                 }
@@ -271,7 +270,6 @@ export class ContractServiceImpl implements ContractService
                 company_name: contractResponse.data.contract.signers[0].company_name,
                 signing_order: contractResponse.data.contract.signers[0].id,
                 auto_sign: contractResponse.data.contract.test,
-                redirect_url: contractResponse.data.contract.source,
                 sign_page_url: contractResponse.data.contract.signers[0].sign_page_url
             });
 

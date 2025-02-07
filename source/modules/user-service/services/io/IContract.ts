@@ -12,7 +12,6 @@ export interface IContract
     company_name: string;
     signing_order: string;
     auto_sign: string;
-    redirect_url: string;
     sign_page_url: string;
     created_at: number;
     updated_at: number;
