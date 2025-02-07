@@ -122,6 +122,17 @@ export class ContractServiceImpl implements ContractService
             return <IContract> this.validateOutput(contract.toJSON<IContract>(), ValidationTypes.SINGLE);
         }
 
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, { attributes: ["customer_id"] });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${email}, error: ${error.message}`);
+        }
+
         let response: AxiosResponse<IAxiosResponse>;
 
         const options: AxiosRequestConfig = {
@@ -192,7 +203,10 @@ export class ContractServiceImpl implements ContractService
                 signature_request_text: "Hi __FULL_NAME__, \n\n To review and sign the contract please press the button below \n\n Kind Regards",
                 final_contract_subject: "Your document is signed",
                 final_contract_text: "Hi __FULL_NAME__, \n\n Your document is signed.\n\nKind Regards"
-            }
+            },
+            metadata: JSON.stringify({
+                customer_id: customer.customer_id
+            })
         };
 
         try
@@ -245,8 +259,6 @@ export class ContractServiceImpl implements ContractService
 
         try
         {
-            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, { attributes: ["customer_id"] });
-
             const contract: Contract = await Contract.create({
                 id: contractResponse.data.contract.id,
                 template_id,

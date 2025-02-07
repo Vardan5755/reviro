@@ -18,13 +18,18 @@ import {
     ContractWebhookDataValidator
 } from "@modules/user-service/services/contract/validator/ContractWebhookDataValidator";
 import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
     IContractSignedWebhookResponse,
     IContractStatus,
     IContractWebhookStatus
 } from "@modules/user-service/services/io/IContract";
 import {
+    ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import process from "node:process";
@@ -151,7 +156,15 @@ export class ContractWebhookServiceImpl implements ContractWebhookService
 
         try
         {
+            const metadata: Partial<ICustomer> = StringFormatter.toJson(contractData.data.contract.metadata) as Partial<ICustomer>;
             await contract.update({ status: IContractStatus.SIGNED });
+
+            await CustomerServiceImpl.getInstance().update(
+                {
+                    id: metadata.customer_id,
+                    onboarding_status: OnboardingStatuses.CONTRACT_SIGNED
+                }
+            );
 
             SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
                 onboarding_status: OnboardingStatuses.CONTRACT_SIGNED

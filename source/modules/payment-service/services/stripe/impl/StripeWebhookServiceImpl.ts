@@ -28,6 +28,9 @@ import {
     SubscriptionServiceImpl
 } from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
 import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
@@ -282,6 +285,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                     customer_id: paymentData.customer_id,
                     company_id: paymentData.company_id,
                     ...paymentData.subscription
+                });
+
+                await CustomerServiceImpl.getInstance().update({
+                    id: paymentData.customer_id,
+                    onboarding_status: OnboardingStatuses.PAYMENT_CREATED
                 });
 
                 SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
