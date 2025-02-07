@@ -243,10 +243,10 @@ export class ContractServiceImpl implements ContractService
         {
             logger.error({
                 req: options,
-                res: response
+                res: response.data
             }, "Esignature: Create contract request failed");
 
-            throw new ServerError(ServerError.INTERNAL, `Esignature: Create contract request failed: ${response.status}:${response.statusText}`);
+            throw new ServerError(ServerError.INTERNAL, `Esignature: Create contract request failed: ${response.status}:${response.statusText}: ${JSON.stringify(response.data?.data || response.data)}`);
         }
 
         const validation: ValidationResult = ContractDataValidator.validateCreateResponseBody(response.data);
