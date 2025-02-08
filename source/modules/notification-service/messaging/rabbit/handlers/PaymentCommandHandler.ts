@@ -15,6 +15,9 @@ import {
 import {
     StripeServiceImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import {
+    PaymentDataValidator
+} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -79,7 +82,7 @@ export class PaymentCommandHandler implements Consumer
 
         if (validation.error)
         {
-            logger.error(`PaymentCommandHandler: Invalid message data: ${validation.error.message}`);
+            logger.error(`PaymentCommandHandler: Invalid message data: eventName: ${validation.value.eventName}: ${validation.error.message}`);
             this.channel.ack(message);
 
             return;
@@ -90,6 +93,9 @@ export class PaymentCommandHandler implements Consumer
             case Actions.CREATE_PAYMENT:
                 await this.createPayment(messageData, message);
                 break;
+            case Actions.CREATE_STRIPE_CUSTOMER:
+                await this.handleCreateStripeCustomer(messageData, message);
+                break;
             case Actions.CREATE_LOCATION:
                 await this.incrementSubscriptionQuantity(messageData, message);
                 break;
@@ -97,6 +103,44 @@ export class PaymentCommandHandler implements Consumer
                 logger.warn(`Unknown action '${messageData.eventName}'. Acknowledging and discarding message.`);
                 this.channel.ack(message);
                 break;
+        }
+    }
+
+    /**
+     * Handles the creation of a Stripe customer.
+     *
+     * @param messageData The message data.
+     * @param message The message.
+     */
+    private async handleCreateStripeCustomer(messageData: IBaseEvent<IBaseEventData>, message: Message): Promise<void>
+    {
+        const validation: ValidationResult = PaymentDataValidator.validateCreateCustomersRequestBody(messageData.eventData);
+
+        if (validation.error)
+        {
+            logger.error(`PaymentCommandHandler: action: ${messageData.eventName}, Invalid message data: ${validation.error.message}`);
+            this.channel.ack(message);
+
+            return;
+        }
+
+        try
+        {
+            await StripeServiceImpl.getInstance().createStripeCustomers(validation.value);
+            this.channel.ack(message);
+        }
+        catch (error)
+        {
+            logger.error(error.message);
+
+            if (error instanceof ValidationError)
+            {
+                this.channel.ack(message);
+
+                return;
+            }
+
+            this.channel.nack(message);
         }
     }
 

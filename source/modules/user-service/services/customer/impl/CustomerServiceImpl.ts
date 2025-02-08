@@ -266,8 +266,9 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to self onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<void> =>
+        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICompany> =>
             this.createAssociationsSelf(companyData, customer.customer_id, customer.stripe_account, transaction)))
+            .then(async (company: ICompany[]): Promise<void> => await this.publishCreateStripeCustomerEvent(customer, company))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -723,11 +724,11 @@ export class CustomerServiceImpl implements CustomerService
      * @param stripeAccount - The stripe account.
      * @param transaction - The transaction to use.
      */
-    private async createAssociationsSelf(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<void>
+    private async createAssociationsSelf(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ICompany>
     {
         try
         {
-            await CompanyServiceImpl.getInstance().createSelf({
+            return await CompanyServiceImpl.getInstance().createSelf({
                 ...companyData,
                 customer_id: customerId,
                 stripe_account: stripeAccount
@@ -874,7 +875,6 @@ export class CustomerServiceImpl implements CustomerService
                     email: customer.email,
                     subscription: data.company.subscription,
                     periods: data.company.subscription.periods,
-                    // TODO: shipping ? billing
                     billing: data.company.billing,
                     locationsCount: data.locations.length
                 };
@@ -891,6 +891,49 @@ export class CustomerServiceImpl implements CustomerService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to publish create payment event: ${error.message}`);
+        }
+    }
+
+    /**
+     * Publishes events for create stripe customer.
+     *
+     * @param customer - The customer.
+     * @param companies
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishCreateStripeCustomerEvent(customer: ICustomer, companies: ICompany[]): Promise<void>
+    {
+        const { queues } = RabbitConfig;
+
+        try
+        {
+            const data: Partial<ICreatePayment>[] = companies.map((company: ICompany): Partial<ICreatePayment> =>
+            {
+                return {
+                    company_id: company.company_id,
+                    customer_id: customer.customer_id,
+                    stripe_account: customer.stripe_account,
+                    name: company.name,
+                    phone: customer.phone_number,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    email: customer.email,
+                    billing: company.billing
+                };
+            });
+
+            const event: IBaseEvent<Partial<ICreatePayment>[]> = {
+                eventName: Actions.CREATE_STRIPE_CUSTOMER,
+                eventData: data
+            };
+
+            logger.info(event, "Create stripe customer data");
+            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish create stripe customer event: ${error.message}`);
         }
     }
 

@@ -121,11 +121,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             case StripeEventTypes.SUBSCRIPTION_UPDATED:
                 await this.handleSubscriptionUpdated(event, validation.value.stripe_account);
                 break;
-            case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
-                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
-                break;
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
                 await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
+                break;
+            case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
+                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
                 break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
@@ -244,17 +244,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         try
         {
-            const stripeCustomer: Stripe.Customer = await this.stripeManager.stripeClient(stripe_account).customers.update(paymentMethod.customer.toString(), {
+            await this.stripeManager.stripeClient(stripe_account).customers.update(paymentMethod.customer.toString(), {
                 invoice_settings: { default_payment_method: paymentMethod.id }
             });
 
-            if (last4 && paymentMethodType)
-            {
-                await CompanyServiceImpl.getInstance().addPaymentMethod({
-                    ...company,
-                    stripe_customer_id: stripeCustomer.id
-                });
-            }
+            await CompanyServiceImpl.getInstance().addPaymentMethod(company);
         }
         catch (error)
         {
@@ -308,11 +302,6 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 await CustomerServiceImpl.getInstance().update({
                     id: paymentData.customer_id,
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED
-                });
-
-                await CompanyServiceImpl.getInstance().update({
-                    id: paymentData.company_id,
-                    stripe_customer_id: customer.id
                 });
 
                 SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {

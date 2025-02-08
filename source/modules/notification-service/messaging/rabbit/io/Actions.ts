@@ -7,4 +7,5 @@ export enum Actions
     SEND_CERTIFICATE = "send-certificate",
     PROCESS_REVIEWS_WEBHOOK = "process-reviews-webhook",
     CREATE_LOCATION = "create-location",
+    CREATE_STRIPE_CUSTOMER = "create-stripe-customer",
 }

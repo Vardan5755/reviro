@@ -11,7 +11,7 @@ import {
 
 export interface IBaseEvent<T>
 {
-    eventName?: Actions;
+    eventName: Actions;
     eventData: T;
 }
 

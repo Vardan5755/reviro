@@ -25,7 +25,7 @@ export class PaymentDataValidator
     /**
      * Schema for validating the request body of creating a customer.
      */
-    private static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static createStripeCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -43,6 +43,11 @@ export class PaymentDataValidator
         email: joi.string().email().required(),
         billing: BillingDataValidator.outputSchema.allow(null)
     });
+
+    /**
+     * Schema for validating the request body of creating customers.
+     */
+    private static createStripeCustomersRequestBodySchema: ArraySchema = joi.array().items(PaymentDataValidator.createStripeCustomerRequestBodySchema).min(1).required();
 
     /**
      * Schema for validating the request body of creating a payment.
@@ -309,9 +314,9 @@ export class PaymentDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateCreateCustomerRequestBody(data: {}): ValidationResult
+    public static validateCreateCustomersRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, PaymentDataValidator.createStripeCustomerRequestBodySchema);
+        return setupValidator(data, PaymentDataValidator.createStripeCustomersRequestBodySchema);
     }
 
     /**

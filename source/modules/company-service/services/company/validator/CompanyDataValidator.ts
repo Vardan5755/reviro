@@ -110,7 +110,7 @@ export class CompanyDataValidator
         stripe_customer_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         payment_method_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
     });
 
     /**

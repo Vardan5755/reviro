@@ -21,7 +21,6 @@ module.exports = {
                 nature_of_business: "Technology",
                 size: "size1",
                 name: "Tech Corp",
-                stripe_customer_id: "cus_RSnXpDBr2d3i98",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -34,7 +33,6 @@ module.exports = {
                 nature_of_business: "Business",
                 size: "size2",
                 name: "Business Solutions Inc",
-                stripe_customer_id: "cus_RSnXpDBr2d3i98",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -47,7 +45,6 @@ module.exports = {
                 nature_of_business: "Business 2",
                 size: "size",
                 name: "Business Solutions Inc 2",
-                stripe_customer_id: "cus_RSnXpDBr2d3i98",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -60,7 +57,6 @@ module.exports = {
                 nature_of_business: "Business",
                 size: "size2",
                 name: "Business Solutions Inc 3",
-                stripe_customer_id: "cus_RSnXpDBr2d3i98",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -73,7 +69,6 @@ module.exports = {
                 nature_of_business: "Business 4",
                 size: "size",
                 name: "Business Solutions Inc 4",
-                stripe_customer_id: "cus_RSnXpDBr2d3i98",
                 stripe_account: "reviro",
                 created_at: Date.now(),
                 updated_at: Date.now()

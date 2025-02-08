@@ -113,18 +113,39 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
+     * Create multiple stripeManager customers.
+     *
+     * @param body - The request body containing payment data.
+     * @returns The created stripeManager customers.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if payment creation fails.
+     */
+    public async createStripeCustomers(body: ICreatePayment[]): Promise<void>
+    {
+        for (const payment of body)
+        {
+            try
+            {
+                await this.createStripeCustomer(payment);
+            }
+            catch (error)
+            {
+                throw error;
+            }
+        }
+    }
+
+    /**
      * Creates a new stripeManager customer.
      *
      * @param body - The request body containing payment data.
-     * @param is_self_onboarding - The request body containing self onboarding data.
+     * @param is_checkout_request - A flag to indicate if the request is a checkout request.
      * @returns The created stripeManager customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeCustomer(body: {}, is_self_onboarding: boolean = false): Promise<IStripeEntity>
+    public async createStripeCustomer(body: ICreatePayment, is_checkout_request: boolean = false): Promise<IStripeEntity>
     {
-        const validation: ValidationResult = PaymentDataValidator.validateCreateCustomerRequestBody(body);
-
         const {
             company_id,
             name,
@@ -132,15 +153,10 @@ export class StripeServiceImpl implements StripeService
             last_name,
             email,
             phone,
-            stripe_customer_id,
+            stripe_customer_id = null,
             billing,
             stripe_account
-        } = validation.value;
-
-        if (validation.error)
-        {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
-        }
+        } = body;
 
         if (stripe_customer_id)
         {
@@ -188,7 +204,7 @@ export class StripeServiceImpl implements StripeService
 
             customer = await this.stripeManager.stripeClient(stripe_account).customers.create(params);
 
-            if (!is_self_onboarding)
+            if (!is_checkout_request)
             {
                 await CompanyServiceImpl.getInstance().update({
                     id: company_id,

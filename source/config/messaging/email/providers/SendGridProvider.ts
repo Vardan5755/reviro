@@ -96,23 +96,7 @@ export class SendGridProvider implements IEmailProvider
         {
             case Actions.ONBOARD_CUSTOMER:
             case Actions.FORGOT_PASSWORD:
-                const validation: ValidationResult = SendgridDataValidator.validateSendOnboardingEmailBody(data);
-
-                if (validation.error)
-                {
-                    throw new ValidationError(ValidationError.INPUT, validation.error.message);
-                }
-
-                const {
-                    access_token,
-                    first_name,
-                    last_name
-                } = validation.value;
-
-                emailBody.dynamicTemplateData = {
-                    name: `${first_name} ${last_name}`,
-                    url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
-                };
+                await this.handleCustomerPasswordFlow(data, emailBody);
                 break;
             case Actions.SEND_CERTIFICATE:
                 await this.handleSendCertificate(data, emailBody);
@@ -124,7 +108,7 @@ export class SendGridProvider implements IEmailProvider
 
         try
         {
-            // await SendgridClient.send(emailBody);
+            await SendgridClient.send(emailBody);
         }
         catch (error)
         {
@@ -132,6 +116,33 @@ export class SendGridProvider implements IEmailProvider
             logger.error(errMessage);
             throw new EmailProviderError(EmailProviderError.FAILED_TO_SEND_EMAIL, errMessage);
         }
+    }
+
+    /**
+     * Handles sending an onboarding email.
+     *
+     * @param data - The data to validate.
+     * @param emailBody - The email body.
+     */
+    private async handleCustomerPasswordFlow(data: {}, emailBody: MailDataRequired): Promise<void>
+    {
+        const validation: ValidationResult = SendgridDataValidator.validateSendOnboardingEmailBody(data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const {
+            access_token,
+            first_name,
+            last_name
+        } = validation.value;
+
+        emailBody.dynamicTemplateData = {
+            name: `${first_name} ${last_name}`,
+            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
+        };
     }
 
     /**
