@@ -270,12 +270,12 @@ export class CustomerServiceImpl implements CustomerService
                 throw err;
             });
 
-        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
-
         const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
             subject: customer.customer_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
+
+        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
         return {
             ...customer,

@@ -124,7 +124,7 @@ export class SendGridProvider implements IEmailProvider
 
         try
         {
-            await SendgridClient.send(emailBody);
+            // await SendgridClient.send(emailBody);
         }
         catch (error)
         {
@@ -161,14 +161,17 @@ export class SendGridProvider implements IEmailProvider
         };
 
         const certificateData = {
-            certificateTitle: "Certificate",
-            thanksMessage: "Thank you",
+            charity_link_url: "https://onetreeplanted.org",
+            charity_chunk_1: "Hiermit bestätigen wir dir, dass für deine Bewertung am Sep. 9, 2024 zusammen mit Reviro und",
+            charity_chunk_2: "ein Baum gepflanzt wird.",
+            charity_link_text: "Onetreeplanted",
             userName: `${first_name} ${last_name}`,
             createdAt: DateFormatter.formatDate(new Date()),
             companyName: company_name,
             reviewId: review_id
         };
 
+        HandlebarsUtils.registerLink();
         const html: string = await HandlebarsUtils.renderHtml(certificateData);
         const pdfPath: {
             outputPath: string;

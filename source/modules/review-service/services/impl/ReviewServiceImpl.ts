@@ -158,7 +158,7 @@ export class ReviewServiceImpl implements ReviewService
             }
 
             reviewBody.payable = !!location.is_heroboard_active;
-            reviewBody.review_hash = HashUtils.generateHash(`${first_name} ${last_name}-${time}-${text}`);
+            reviewBody.review_hash = HashUtils.generateHash(`${first_name} ${last_name}-${reviewBody.time}-${text}`);
 
             let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByEmail({ email }, false, { transaction });
 

@@ -186,7 +186,7 @@ export class StripeServiceImpl implements StripeService
 
     /**
      * Creates or updates a subscription for a company, setting the quantity to the total number of locations.
-     * Reuses your multi-phase logic, but the subscription is now at company level.
+     * Reuses your multiphase logic, but the subscription is now at company level.
      */
     public async createOrUpdateCompanySubscription(paymentData: ICreatePayment[]): Promise<void>
     {
@@ -210,7 +210,7 @@ export class StripeServiceImpl implements StripeService
             }
             catch (error)
             {
-                throw new ServerError(ServerError.INTERNAL, `Failed to create/update subscription for companies with error:  ${error.message}`);
+                throw error;
             }
         }
     }
@@ -743,10 +743,22 @@ export class StripeServiceImpl implements StripeService
     {
         const stripeCustomer: IStripeEntity = await this.createStripeCustomer(paymentData);
 
-        let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase => ({
-            durationOfMonths: parseInt(period.period),
-            priceId: period.price_id
-        }));
+        let phasesCount: number = 0;
+
+        let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase =>
+        {
+            phasesCount += parseInt(period.period);
+
+            return {
+                durationOfMonths: parseInt(period.period),
+                priceId: period.price_id
+            };
+        });
+
+        if (phasesCount > 6)
+        {
+            throw new ValidationError(ValidationError.INPUT, "The total phases duration cannot exceed 6 months.");
+        }
 
         if (!phases || phases.length === 0)
         {
@@ -765,6 +777,7 @@ export class StripeServiceImpl implements StripeService
         {
             throw new Error("The sum of provided phases exceeds the total subscription duration.");
         }
+
         if (remainder > 0)
         {
             phases.push({

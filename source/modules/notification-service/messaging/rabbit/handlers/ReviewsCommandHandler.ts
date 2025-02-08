@@ -141,15 +141,15 @@ export class ReviewsCommandHandler implements Consumer
         }
         catch (error)
         {
+            logger.error(error.message);
+
             if (error instanceof ValidationError)
             {
-                logger.error(error.message);
                 this.channel.ack(message);
 
                 return;
             }
 
-            logger.error(error.message);
             this.channel.nack(message);
         }
     }

@@ -1,3 +1,4 @@
+import { ValidationError } from "@errors/ValidationError";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -125,6 +126,14 @@ export class PaymentCommandHandler implements Consumer
         catch (error)
         {
             logger.error(error.message);
+
+            if (error instanceof ValidationError)
+            {
+                this.channel.ack(message);
+
+                return;
+            }
+
             this.channel.nack(message);
         }
     }

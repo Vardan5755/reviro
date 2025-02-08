@@ -33,4 +33,18 @@ export class HandlebarsUtils
             throw new HandlebarsError(HandlebarsError.RENDERING_ERROR, `Error rendering template: ${error.message}`);
         }
     }
+
+    /**
+     * Registers the Handlebars link helper.
+     */
+    public static registerLink(): void
+    {
+        Handlebars.registerHelper("link", function(text, url)
+        {
+            const urlToSet: string = Handlebars.escapeExpression(url);
+            const textToSet: string = Handlebars.escapeExpression(text);
+
+            return new Handlebars.SafeString("<a href='" + urlToSet + "'>" + textToSet + "</a>");
+        });
+    }
 }
