@@ -244,7 +244,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 });
             }
 
-            await CompanyServiceImpl.getInstance().addPaymentMethod(company);
+            if (last4 && paymentMethodType)
+            {
+                await CompanyServiceImpl.getInstance().addPaymentMethod(company);
+            }
         }
         catch (error)
         {

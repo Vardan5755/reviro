@@ -42,7 +42,7 @@ export interface IPhase
 
 export interface ICheckoutSession extends IStripeEntity
 {
-    url: string;
+    client_secret: string;
 }
 
 export type InvoiceStatus =

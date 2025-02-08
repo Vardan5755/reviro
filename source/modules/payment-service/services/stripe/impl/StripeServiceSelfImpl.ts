@@ -143,11 +143,10 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                         quantity: 1
                     }
                 ],
-                // TODO: Add success and cancel URLs
-                success_url: "https://your-redirect-url.com/success?session_id={CHECKOUT_SESSION_ID}",
-                cancel_url: "https://your-redirect-url.com/cancel",
                 allow_promotion_codes: true,
                 payment_method_collection: "always",
+                ui_mode: "embedded",
+                redirect_on_completion: "never",
                 metadata: {
                     create_payment: phasesMetadata
                 }

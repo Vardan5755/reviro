@@ -300,7 +300,7 @@ export class PaymentDataValidator
      * Schema for validating the output of a checkout session.
      */
     public static checkoutSessionOutputSchema: ObjectSchema = joi.object({
-        url: joi.string().required()
+        client_secret: joi.string().required()
     });
 
     /**
