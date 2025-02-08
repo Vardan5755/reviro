@@ -266,6 +266,8 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      */
     private async handleCheckoutSessionCompleted(event: Stripe.Event, stripe_account: string): Promise<void>
     {
+        logger.info(event, "Handling checkout session completed");
+
         const session = event.data.object as Stripe.Checkout.Session;
 
         if (session.mode === "subscription" && session.subscription)
