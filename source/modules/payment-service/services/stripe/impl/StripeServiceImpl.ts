@@ -25,7 +25,8 @@ import {
     IPrice,
     IStripeEntity,
     LicenceBillingCycleMap,
-    StripeEntityValidationTypes
+    StripeEntityValidationTypes,
+    TaxIdDatumType
 } from "@modules/payment-service/services/stripe/io/IStripe";
 import {
     StripeService
@@ -168,7 +169,13 @@ export class StripeServiceImpl implements StripeService
                     },
                     name: `${first_name} ${last_name}`,
                     phone: phone
-                }
+                },
+                tax_id_data: [
+                    {
+                        type: TaxIdDatumType.EU_VAT,
+                        value: billing?.vat_number || null
+                    }
+                ]
             });
 
             await CompanyServiceImpl.getInstance().update({

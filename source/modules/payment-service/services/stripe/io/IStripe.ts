@@ -81,3 +81,8 @@ export enum StripeEntityValidationTypes
     ALL_INVOICES = "ALL_INVOICES",
     CHECKOUT_SESSION = "CHECKOUT_SESSION"
 }
+
+export enum TaxIdDatumType
+{
+    EU_VAT = "eu_vat"
+}
