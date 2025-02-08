@@ -74,7 +74,7 @@ h1 {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 2.5mm;
+    gap: 1.5mm;
 }
 
 .text {
@@ -97,20 +97,22 @@ h1 {
 .charity {
     font-size: 18px;
     text-align: center;
-    max-width: 80%;
+    line-height: 24px;
+    max-width: 590px;
     width: 100%;
     color: #8E8E93;
 }
 
 .charity a {
     text-decoration: underline;
+    color: #8E8E93;
 }
 
 .number {
     color: #8E8E93;
-    font-size: 22px;
+    font-size: 14px;
     text-align: center;
-    max-width: 80%;
+    max-width: 560px;
     width: 100%;
     margin-top: 2mm;
 }
