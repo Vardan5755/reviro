@@ -178,6 +178,8 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
+            const password: PasswordPayload = await PasswordUtils.generatePassword();
+
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
@@ -187,6 +189,7 @@ export class CustomerServiceImpl implements CustomerService
                 onboarding_status: OnboardingStatuses.CREATED,
                 is_self_onboarded: false,
                 must_change_password: true,
+                password: password.hashedPassword,
                 gender: customerOnboarding.customer.gender,
                 title: customerOnboarding.customer.title,
                 landline_number: customerOnboarding.customer.landline_number,
@@ -235,6 +238,8 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
+            const password: PasswordPayload = await PasswordUtils.generatePassword();
+
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
@@ -244,6 +249,7 @@ export class CustomerServiceImpl implements CustomerService
                 onboarding_status: OnboardingStatuses.CREATED,
                 is_self_onboarded: true,
                 must_change_password: true,
+                password: password.hashedPassword,
                 gender: customerOnboarding.customer.gender,
                 title: customerOnboarding.customer.title,
                 landline_number: customerOnboarding.customer.landline_number,

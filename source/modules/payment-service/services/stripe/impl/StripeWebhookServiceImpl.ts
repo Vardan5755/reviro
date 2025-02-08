@@ -121,11 +121,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             case StripeEventTypes.SUBSCRIPTION_UPDATED:
                 await this.handleSubscriptionUpdated(event, validation.value.stripe_account);
                 break;
-            case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
-                await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
-                break;
             case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
                 await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
+                break;
+            case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
+                await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
                 break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
@@ -220,33 +220,40 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         const paymentMethod = event.data.object as Stripe.PaymentMethod;
         const customerId = paymentMethod.customer as string;
 
+        const company: Partial<ICompany> = {
+            stripe_customer_id: customerId,
+            payment_method_id: paymentMethod.id
+        };
+
+        const paymentMethodType: string = paymentMethod.type;
+
+        const last4: string | null = paymentMethod?.[paymentMethodType]?.last4;
+
+        if (last4)
+        {
+            company.payment_method_last_4 = last4;
+            company.payment_method_type = paymentMethodType;
+        }
+
+        if (!paymentMethod.customer)
+        {
+            const errMessage: string = `No customer found for payment method ${paymentMethod.id}`;
+            logger.error(errMessage);
+            throw new StripeError(StripeError.CUSTOMER_NOT_FOUND, errMessage);
+        }
+
         try
         {
-            const company: Partial<ICompany> = {
-                stripe_customer_id: customerId,
-                payment_method_id: paymentMethod.id
-            };
-
-            const paymentMethodType: string = paymentMethod.type;
-
-            const last4: string | null = paymentMethod?.[paymentMethodType]?.last4;
-
-            if (last4)
-            {
-                company.payment_method_last_4 = last4;
-                company.payment_method_type = paymentMethodType;
-            }
-
-            if (paymentMethod.customer)
-            {
-                await this.stripeManager.stripeClient(stripe_account).customers.update(paymentMethod.customer.toString(), {
-                    invoice_settings: { default_payment_method: paymentMethod.id }
-                });
-            }
+            const stripeCustomer: Stripe.Customer = await this.stripeManager.stripeClient(stripe_account).customers.update(paymentMethod.customer.toString(), {
+                invoice_settings: { default_payment_method: paymentMethod.id }
+            });
 
             if (last4 && paymentMethodType)
             {
-                await CompanyServiceImpl.getInstance().addPaymentMethod(company);
+                await CompanyServiceImpl.getInstance().addPaymentMethod({
+                    ...company,
+                    stripe_customer_id: stripeCustomer.id
+                });
             }
         }
         catch (error)

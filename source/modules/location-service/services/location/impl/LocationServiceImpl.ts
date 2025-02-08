@@ -20,6 +20,9 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
+import {
     ILocation,
     ILocationBulk,
     ILocationBulkSelf
@@ -249,7 +252,7 @@ export class LocationServiceImpl implements LocationService
 
         for (const location of locations)
         {
-            plainLocations.push({ access_token, ...location.toJSON<ILocation>() });
+            plainLocations.push({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...location.toJSON<ILocation>() });
         }
 
         await CustomerServiceImpl.getInstance().update({

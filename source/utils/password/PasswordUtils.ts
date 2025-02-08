@@ -13,7 +13,7 @@ export class PasswordUtils
      *
      * @returns The hashed password
      */
-    public static async generatePassword(otp: string): Promise<PasswordPayload>
+    public static async generatePassword(otp?: string): Promise<PasswordPayload>
     {
         try
         {

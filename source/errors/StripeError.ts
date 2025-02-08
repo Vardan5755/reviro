@@ -33,6 +33,11 @@ export class StripeError extends CustomError
     public static readonly METADATA_NOT_FOUND: string = "METADATA_NOT_FOUND";
 
     /**
+     * Error code for customer not found.
+     */
+    public static readonly CUSTOMER_NOT_FOUND: string = "CUSTOMER_NOT_FOUND";
+
+    /**
      * Constructs a new instance of the StripeError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -56,7 +61,8 @@ export class StripeError extends CustomError
             [StripeError.PAGE_NOT_FOUND]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
             [StripeError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
             [StripeError.FETCH_ERROR]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            [StripeError.METADATA_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND
+            [StripeError.METADATA_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
+            [StripeError.CUSTOMER_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND
         };
 
         const retStatus: number = statusMap[this.code];
