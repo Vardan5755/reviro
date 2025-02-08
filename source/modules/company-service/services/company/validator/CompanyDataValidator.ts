@@ -67,7 +67,8 @@ export class CompanyDataValidator
         image: joi.string().allow(null, ""),
         website: joi.string().uri().allow(null, ""),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        billing: BillingDataValidator.selfOnboardBillingSchema.allow(null)
     });
 
     /**

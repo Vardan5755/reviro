@@ -157,7 +157,7 @@ export class StripeServiceImpl implements StripeService
                 return { id: existingRecord.stripe_customer_id };
             }
 
-            customer = await this.stripeManager.stripeClient(stripe_account).customers.create({
+            const params: Stripe.CustomerCreateParams = {
                 email: email,
                 name: name,
                 phone: phone,
@@ -169,14 +169,20 @@ export class StripeServiceImpl implements StripeService
                     },
                     name: `${first_name} ${last_name}`,
                     phone: phone
-                },
-                tax_id_data: [
+                }
+            };
+
+            if (billing?.vat_number)
+            {
+                params.tax_id_data = [
                     {
                         type: TaxIdDatumType.EU_VAT,
-                        value: billing?.vat_number || null
+                        value: billing?.vat_number || ""
                     }
-                ]
-            });
+                ];
+            }
+
+            customer = await this.stripeManager.stripeClient(stripe_account).customers.create(params);
 
             await CompanyServiceImpl.getInstance().update({
                 id: company_id,
@@ -185,7 +191,7 @@ export class StripeServiceImpl implements StripeService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to generate OTP with error: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create stripe customer:  ${error.message}`);
         }
 
         return <IStripeEntity> this.validate(customer);

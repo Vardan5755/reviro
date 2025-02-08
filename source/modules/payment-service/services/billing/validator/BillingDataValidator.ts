@@ -36,11 +36,11 @@ export class BillingDataValidator
      * Schema for validating the request body of billing when self onboarding a customer.
      */
     public static selfOnboardBillingSchema: ObjectSchema = joi.object().keys({
-        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
+        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default("")
     }).allow(null);
 
     /**
