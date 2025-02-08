@@ -303,6 +303,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED
                 });
 
+                await CompanyServiceImpl.getInstance().update({
+                    id: paymentData.company_id,
+                    stripe_customer_id: customer.id
+                });
+
                 SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED
                 });
