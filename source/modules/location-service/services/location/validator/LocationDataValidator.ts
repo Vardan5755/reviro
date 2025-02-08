@@ -187,6 +187,7 @@ export class LocationDataValidator
         shipping: ShippingDataValidator.outputSchema.allow(null),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null, ""),
+        access_token: joi.string().allow(null, ""),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
@@ -220,6 +221,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         is_heroboard_active: joi.boolean().allow(null),
         is_initial_fetch: joi.boolean().allow(null),
+        access_token: joi.string().allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
     });

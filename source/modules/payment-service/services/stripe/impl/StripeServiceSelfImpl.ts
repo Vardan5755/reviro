@@ -100,7 +100,7 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
 
         try
         {
-            customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: payment.email }, true, { include: [Company] });
+            customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: payment.email }, false, { include: [Company] });
         }
         catch (error)
         {
@@ -109,17 +109,15 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        if (!customer.companies)
+        if (customer && customer.companies)
         {
-            throw new ServerError(ServerError.INTERNAL, "Customer has no companies.");
+            payment.customer_id = customer.customer_id;
+            payment.company_id = customer.companies[0].company_id;
         }
-
-        payment.customer_id = customer.customer_id;
-        payment.company_id = customer.companies[0].company_id;
 
         try
         {
-            const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment);
+            const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment, true);
 
             const phasesMetadata: string = JSON.stringify({
                 email: payment.email,

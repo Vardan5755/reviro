@@ -29,11 +29,11 @@ export class PaymentDataValidator
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).allow(null, ""),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }).allow(null, ""),
         name: joi.string().required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),

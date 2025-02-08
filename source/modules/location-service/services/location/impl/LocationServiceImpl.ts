@@ -1,5 +1,6 @@
 import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
@@ -7,6 +8,9 @@ import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
 import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
@@ -14,6 +18,7 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     ILocation,
     ILocationBulk,
@@ -182,7 +187,7 @@ export class LocationServiceImpl implements LocationService
     public async createSelf(body: ILocationBulkSelf, options: FindOptions = {}): Promise<ILocation[]>
     {
         let locations: Location[];
-        let customer: Partial<ICustomer>;
+        let customer: ICustomer;
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         const {
@@ -193,7 +198,6 @@ export class LocationServiceImpl implements LocationService
         try
         {
             customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, {
-                attributes: ["customer_id"],
                 include: [{ model: Company, attributes: ["company_id"] }],
                 transaction
             });
@@ -212,6 +216,11 @@ export class LocationServiceImpl implements LocationService
         const customer_id: string = customer.customer_id;
         const company_id: string = customer.companies[0].company_id;
 
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        }, customer.password);
+
         try
         {
             const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
@@ -225,6 +234,7 @@ export class LocationServiceImpl implements LocationService
                 transaction
             });
 
+            await this.publishCustomerOnboardedEvent(customer, access_token);
             // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
 
             await transaction.commit();
@@ -239,7 +249,7 @@ export class LocationServiceImpl implements LocationService
 
         for (const location of locations)
         {
-            plainLocations.push(location.toJSON<ILocation>());
+            plainLocations.push({ access_token, ...location.toJSON<ILocation>() });
         }
 
         await CustomerServiceImpl.getInstance().update({
@@ -487,6 +497,46 @@ export class LocationServiceImpl implements LocationService
         }
 
         return outputValidation.value;
+    }
+
+    /**
+     * Publishes events for the customer onboarded.
+     *
+     * @param customer - The customer.
+     * @param access_token - The access token.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishCustomerOnboardedEvent(customer: ICustomer, access_token: string): Promise<void>
+    {
+        const { queues } = RabbitConfig;
+
+        try
+        {
+            const onboardCustomerData = {
+                from: process.env.FROM_MAIL,
+                to: customer.email,
+                subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
+                data: {
+                    action: Actions.ONBOARD_CUSTOMER,
+                    customer_id: customer.customer_id,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    access_token: access_token
+                }
+            };
+
+            logger.info(onboardCustomerData, "Onboard customer data");
+
+            await RabbitManager.getInstance().publish(onboardCustomerData,
+                queues.notificationCommand.exchange,
+                queues.notificationCommand.bindingKey
+            );
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish customer onboarded event: ${error.message}`);
+        }
     }
 
     /**

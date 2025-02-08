@@ -6,7 +6,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 
 export interface StripeService
 {
-    createStripeCustomer(body: {}): Promise<IStripeEntity>;
+    createStripeCustomer(body: {}, is_self_onboarding: boolean): Promise<IStripeEntity>;
 
     createOrUpdateCompanySubscription(body: {}): Promise<void>;
 

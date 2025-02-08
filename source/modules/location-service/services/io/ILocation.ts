@@ -25,6 +25,7 @@ export interface ILocation
     link?: string;
     is_heroboard_active: boolean;
     is_initial_fetch: boolean;
+    access_token?: string;
     reviews?: IReview[];
     shipping?: IShipping;
     location_metrics?: ILocationMetrics;

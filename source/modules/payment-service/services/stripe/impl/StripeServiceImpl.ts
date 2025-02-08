@@ -116,11 +116,12 @@ export class StripeServiceImpl implements StripeService
      * Creates a new stripeManager customer.
      *
      * @param body - The request body containing payment data.
+     * @param is_self_onboarding - The request body containing self onboarding data.
      * @returns The created stripeManager customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeCustomer(body: {}): Promise<IStripeEntity>
+    public async createStripeCustomer(body: {}, is_self_onboarding: boolean = false): Promise<IStripeEntity>
     {
         const validation: ValidationResult = PaymentDataValidator.validateCreateCustomerRequestBody(body);
 
@@ -150,11 +151,14 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_customer_id"] });
-
-            if (existingRecord.stripe_customer_id)
+            if (company_id)
             {
-                return { id: existingRecord.stripe_customer_id };
+                const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_customer_id"] });
+
+                if (existingRecord.stripe_customer_id)
+                {
+                    return { id: existingRecord.stripe_customer_id };
+                }
             }
 
             const params: Stripe.CustomerCreateParams = {
@@ -184,10 +188,13 @@ export class StripeServiceImpl implements StripeService
 
             customer = await this.stripeManager.stripeClient(stripe_account).customers.create(params);
 
-            await CompanyServiceImpl.getInstance().update({
-                id: company_id,
-                stripe_customer_id: customer.id
-            });
+            if (!is_self_onboarding)
+            {
+                await CompanyServiceImpl.getInstance().update({
+                    id: company_id,
+                    stripe_customer_id: customer.id
+                });
+            }
         }
         catch (error)
         {
