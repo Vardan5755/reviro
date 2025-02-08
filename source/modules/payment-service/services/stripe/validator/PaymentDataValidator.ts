@@ -39,7 +39,7 @@ export class PaymentDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        stripe_customer_id: joi.string().allow(null, "").required(),
+        stripe_customer_id: joi.string().allow(null, ""),
         email: joi.string().email().required(),
         billing: BillingDataValidator.outputSchema.allow(null)
     });
@@ -84,16 +84,8 @@ export class PaymentDataValidator
     });
 
     public static createCheckoutSessionSchema: ObjectSchema = joi.object().keys({
-        customer_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        company_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
         name: joi.string().required(),
-        stripe_customer_id: joi.string().allow(null, "").required(),
+        stripe_customer_id: joi.string().allow(null, ""),
         monthly_price_id: joi.string(),
         annual_price_id: joi.string(),
         one_off_price_id: joi.string().required(),

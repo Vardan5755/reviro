@@ -1,3 +1,4 @@
+import Company from "@config/db/models/Company";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { StripeManager } from "@config/stripe/StripeManager";
@@ -31,6 +32,7 @@ import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
+    ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
@@ -278,6 +280,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             {
                 const paymentDataRaw: string = session.metadata.create_payment;
                 const paymentData: Partial<ICreatePayment> = JSON.parse(paymentDataRaw);
+
+                const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentData.email }, true, { include: [Company] });
+                paymentData.customer_id = customer.customer_id;
+                paymentData.company_id = customer.companies[0].company_id;
 
                 await StripeServiceSelfImpl.getInstance().createCompanySubscriptionSchedule(paymentData, subscriptionId, stripe_account);
 

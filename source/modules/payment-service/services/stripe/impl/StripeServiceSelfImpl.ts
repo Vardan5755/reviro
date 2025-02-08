@@ -1,3 +1,4 @@
+import Company from "@config/db/models/Company";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -26,8 +27,9 @@ import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ValidationResult } from "joi";
@@ -94,15 +96,35 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
      */
     public async createStripeCheckoutSession(payment: ICreatePayment): Promise<ICheckoutSession>
     {
+        let customer: ICustomer;
+
+        try
+        {
+            customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: payment.email }, true, { include: [Company] });
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to fetch customer:  ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
+
+        if (!customer.companies)
+        {
+            throw new ServerError(ServerError.INTERNAL, "Customer has no companies.");
+        }
+
+        payment.customer_id = customer.customer_id;
+        payment.company_id = customer.companies[0].company_id;
+
         try
         {
             const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment);
 
             const phasesMetadata: string = JSON.stringify({
+                email: payment.email,
                 periods: payment.periods,
                 subscription: payment.subscription,
-                company_id: payment.company_id,
-                customer_id: payment.customer_id,
                 stripe_account: payment.stripe_account
             });
 
@@ -131,15 +153,7 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                 }
             });
 
-            const checkout: ICheckoutSession = <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
-
-            await SubscriptionServiceImpl.getInstance().create({
-                customer_id: payment.customer_id,
-                company_id: payment.company_id,
-                ...payment.subscription
-            });
-
-            return checkout;
+            return <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
         }
         catch (error)
         {
