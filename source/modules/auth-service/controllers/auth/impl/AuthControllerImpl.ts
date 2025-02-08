@@ -9,6 +9,7 @@ import Config from "@config/system-config/Config";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     IUserProfile,
@@ -35,6 +36,7 @@ import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
+    ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
@@ -204,12 +206,14 @@ export class AuthControllerImpl implements AuthController
             const user: IUserProfile = req.service_data.verified_user;
             const is_role_needed: boolean = user.is_self_onboarded;
 
-            await CustomerServiceImpl.getInstance().update({
+            const customer: ICustomer = await CustomerServiceImpl.getInstance().update({
                 id: req.service_data.verified_user.id,
                 onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
                 password: validation.value.password,
                 is_role_needed
             });
+
+            await this.publishCustomerOnboardedEvent(customer);
         }
         catch (error)
         {
@@ -277,6 +281,49 @@ export class AuthControllerImpl implements AuthController
             .setOutcome(outcome)
             .send();
     };
+
+    /**
+     * Publishes events for the customer onboarded.
+     *
+     * @param customer - The customer.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishCustomerOnboardedEvent(customer: ICustomer): Promise<void>
+    {
+        const { queues } = RabbitConfig;
+
+        try
+        {
+            const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+                subject: customer.customer_id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            }, customer.password);
+
+            const onboardCustomerData = {
+                from: process.env.FROM_MAIL,
+                to: customer.email,
+                subject: SendGridTemplates[Actions.ONBOARD_CUSTOMER].subject,
+                data: {
+                    action: Actions.ONBOARD_CUSTOMER,
+                    customer_id: customer.customer_id,
+                    first_name: customer.first_name,
+                    last_name: customer.last_name,
+                    access_token: access_token
+                }
+            };
+            logger.info(onboardCustomerData, "Onboard customer data");
+
+            await RabbitManager.getInstance().publish(onboardCustomerData,
+                queues.notificationCommand.exchange,
+                queues.notificationCommand.bindingKey
+            );
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish customer onboarded event: ${error.message}`);
+        }
+    }
 
     /**
      * Handles the failure service response.
