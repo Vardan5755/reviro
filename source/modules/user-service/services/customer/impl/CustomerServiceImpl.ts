@@ -15,7 +15,6 @@ import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -63,7 +62,6 @@ import { ValidationResult } from "joi";
 
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import Stripe from "stripe";
 
 dotenv.config();
 
@@ -911,6 +909,14 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
+            // const checkoutSession: Stripe.Checkout.Session = await StripeManager.getInstance().stripeClient(customer.stripe_account).checkout.sessions.retrieve(stripe_client_secret);
+            //
+            // // TODO: Optimize and clean up this code later
+            // await CompanyServiceImpl.getInstance().update({
+            //     id: companies[0].company_id,
+            //     stripe_customer_id: typeof checkoutSession.customer === "string" ? checkoutSession.customer : checkoutSession.customer.id
+            // });
+
             const data: Partial<ICreatePayment>[] = companies.map((company: ICompany): Partial<ICreatePayment> =>
             {
                 return {
@@ -933,14 +939,6 @@ export class CustomerServiceImpl implements CustomerService
 
             logger.info(event, "Create stripe customer data");
             await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
-
-            const checkoutSession: Stripe.Checkout.Session = await StripeManager.getInstance().stripeClient(customer.stripe_account).checkout.sessions.retrieve(stripe_client_secret);
-
-            // TODO: Optimize and clean up this code later
-            await CompanyServiceImpl.getInstance().update({
-                id: companies[0].company_id,
-                stripe_customer_id: typeof checkoutSession.customer === "string" ? checkoutSession.customer : checkoutSession.customer.id
-            });
         }
         catch (error)
         {
