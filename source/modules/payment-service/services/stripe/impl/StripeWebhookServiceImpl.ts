@@ -248,9 +248,35 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 invoice_settings: { default_payment_method: paymentMethod.id }
             });
 
-            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentMethod.billing_details.email }, true, { include: [Company] });
-            company.customer_id = customer.customer_id;
-            company.company_id = customer.companies[0].company_id;
+            const existingCompany: ICompany = await CompanyServiceImpl.getInstance().fetchByStripeId(
+                { stripe_customer_id: customerId },
+                {
+                    attributes: [
+                        "company_id",
+                        "customer_id",
+                        "stripe_customer_id"
+                    ]
+                },
+                false
+            );
+
+            let customer_id: string;
+            let company_id: string;
+
+            if (existingCompany.stripe_customer_id)
+            {
+                customer_id = existingCompany.customer_id;
+                company_id = existingCompany.company_id;
+            }
+            else
+            {
+                const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentMethod.billing_details.email }, false, { include: [Company] });
+                customer_id = customer.customer_id;
+                company_id = customer.companies[0].company_id;
+            }
+
+            company.customer_id = customer_id;
+            company.company_id = company_id;
 
             await CompanyServiceImpl.getInstance().addPaymentMethod(company);
         }

@@ -14,7 +14,7 @@ export interface CompanyService extends Service
 
     fetchById(params: Partial<IById>, options?: FindOptions): Promise<ICompany>;
 
-    fetchByStripeId(params: Partial<IById>, options?: FindOptions): Promise<ICompany>;
+    fetchByStripeId(params: Partial<IById>, options?: FindOptions, shouldThrow?: boolean): Promise<ICompany>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<ICompany>>;
 

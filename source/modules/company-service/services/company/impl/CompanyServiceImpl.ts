@@ -312,11 +312,12 @@ export class CompanyServiceImpl implements CompanyService
      *
      * @param body - The request body containing stripe ID.
      * @param options - The options for the query.
+     * @param shouldThrow - Whether to throw an error if the company is not found.
      * @returns The company with the specified stripe ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if company retrieval fails.
      */
-    public async fetchByStripeId(body: Partial<IById>, options: FindOptions = {}): Promise<ICompany>
+    public async fetchByStripeId(body: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = true): Promise<ICompany>
     {
         const validation: ValidationResult = CompanyDataValidator.validateFetchByStripeId(body);
 
@@ -343,7 +344,12 @@ export class CompanyServiceImpl implements CompanyService
 
         if (!company)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_customer_id} not found.`);
+            if (shouldThrow)
+            {
+                throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_customer_id} not found.`);
+            }
+
+            return null;
         }
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
