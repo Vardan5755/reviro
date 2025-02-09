@@ -239,14 +239,14 @@ export class CompanyServiceImpl implements CompanyService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { stripe_customer_id, ...updatedValues } = validation.value;
+        const { company_id, ...updatedValues } = validation.value;
 
         let updatedCompany: Company;
 
         try
         {
             updatedCompany = await Company.findOne({
-                where: { stripe_customer_id },
+                where: { company_id },
                 ...options
             });
         }
@@ -257,7 +257,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (!updatedCompany)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${stripe_customer_id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Company with stripe ID ${company_id} not found.`);
         }
 
         await updatedCompany.update(updatedValues, {

@@ -248,6 +248,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 invoice_settings: { default_payment_method: paymentMethod.id }
             });
 
+            const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentMethod.billing_details.email }, true, { include: [Company] });
+            company.customer_id = customer.customer_id;
+            company.company_id = customer.companies[0].company_id;
+
             await CompanyServiceImpl.getInstance().addPaymentMethod(company);
         }
         catch (error)
@@ -302,6 +306,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 await CustomerServiceImpl.getInstance().update({
                     id: paymentData.customer_id,
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED
+                });
+
+                await CompanyServiceImpl.getInstance().update({
+                    id: paymentData.company_id,
+                    stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id
                 });
 
                 SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {

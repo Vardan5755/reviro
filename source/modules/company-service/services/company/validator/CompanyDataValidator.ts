@@ -107,6 +107,10 @@ export class CompanyDataValidator
      * Schema for validating the request body of adding a payment method.
      */
     private static addPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
         stripe_customer_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         payment_method_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         payment_method_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
