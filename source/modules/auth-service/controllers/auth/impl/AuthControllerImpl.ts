@@ -14,10 +14,16 @@ import {
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    IAuthJwtData
+} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     AuthController
 } from "@modules/auth-service/controllers/auth/AuthController";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
@@ -210,6 +216,16 @@ export class AuthControllerImpl implements AuthController
                 password: validation.value.password,
                 is_role_needed
             });
+
+            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+                subject: user.id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            });
+
+            req.headers.authorization = `${AuthConstants.BEARER_PREFIX}${jwt}`;
+            const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
+
+            this.handleSuccessResponse(res, authJwtData.user, false, HttpStatuses.HTTP_STATUS_CREATED);
         }
         catch (error)
         {
@@ -218,8 +234,6 @@ export class AuthControllerImpl implements AuthController
 
             return;
         }
-
-        this.handleSuccessResponse(res, req.service_data.verified_user, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

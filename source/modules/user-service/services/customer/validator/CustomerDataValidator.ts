@@ -72,6 +72,7 @@ export class CustomerDataValidator
     private static customerSelfOnboardingSchema: ObjectSchema = joi.object().keys({
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        stripe_client_secret: joi.string().allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null, ""),

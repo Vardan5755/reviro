@@ -32,6 +32,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>
     responsible_sales_agent: string;
     business_goals: string[];
     lead_id: string;
+    stripe_client_secret?: string;
     companies?: Partial<ICompany>[];
     groups?: IGroup[];
     roles?: IRole[];
