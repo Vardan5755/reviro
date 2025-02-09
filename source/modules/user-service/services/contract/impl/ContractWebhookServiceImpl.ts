@@ -120,6 +120,12 @@ export class ContractWebhookServiceImpl implements ContractWebhookService
         }
     }
 
+    /**
+     * Handles the contract signed webhook.
+     *
+     * @param data
+     * @private
+     */
     private async handleContractSignedWebhook(data: {}): Promise<void>
     {
         const validation: ValidationResult = ContractWebhookDataValidator.validateContractSignedWebhookResponse(data);

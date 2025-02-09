@@ -263,7 +263,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             let customer_id: string;
             let company_id: string;
 
-            if (existingCompany.stripe_customer_id)
+            if (existingCompany && existingCompany.stripe_customer_id)
             {
                 customer_id = existingCompany.customer_id;
                 company_id = existingCompany.company_id;
