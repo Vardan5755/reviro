@@ -14,7 +14,7 @@ export interface UserService extends Service
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IUser>>;
 
-    fetchByEmail(params: {}, shouldThrow?: boolean): Promise<IUser>;
+    fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IUser>;
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<IUser>;
 }

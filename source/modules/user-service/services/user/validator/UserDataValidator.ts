@@ -179,10 +179,10 @@ export class UserDataValidator
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
-        reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
-        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
-        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
+        locations: joi.array().items(LocationDataValidator.outputSchema.allow(null)).allow(null),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema.allow(null)).allow(null),
+        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")).allow(null),
+        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")).allow(null),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
     });
@@ -306,5 +306,16 @@ export class UserDataValidator
     public static outputAttributesValidate(data: {}): ValidationResult
     {
         return setupValidator(data, UserDataValidator.outputUserAttributesSchema);
+    }
+
+    /**
+     * Validates the output of a user single attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputSingleAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, UserDataValidator.outputAttributesSchema);
     }
 }

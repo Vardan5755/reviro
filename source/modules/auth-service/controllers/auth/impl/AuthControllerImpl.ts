@@ -9,6 +9,7 @@ import Config from "@config/system-config/Config";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     IUserProfile,
@@ -41,8 +42,13 @@ import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
+    ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
+import { IUser } from "@modules/user-service/services/io/IUser";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -252,12 +258,30 @@ export class AuthControllerImpl implements AuthController
             next(new ValidationError(ValidationError.INPUT, validation.error.message));
         }
 
-        const userProfile: IUserProfile = req.service_data.verified_user;
+        // TODO: Optimize and clean up this code
+        let login_type: string = LoginTypes.CUSTOMER_LOGIN;
+        const customer: Partial<ICustomer> = await CustomerServiceImpl.getInstance().fetchByEmail({ email: validation.value.email }, false, {});
+        let id: string = customer?.customer_id;
+        let password: string = customer?.password;
 
-        const access_token: string = JWT.generateJWT({ login_type: userProfile.login_type }, {
-            subject: userProfile.id,
+        if (!customer)
+        {
+            const user: Partial<IUser> = await UserServiceImpl.getInstance().fetchByEmail({ email: validation.value.email }, false);
+
+            if (!user)
+            {
+                throw new UserError(UserError.USER_NOT_FOUND, `User with email: ${validation.value.email} does not exist`);
+            }
+
+            login_type = LoginTypes.USER_LOGIN;
+            id = user.user_id;
+            password = user.password;
+        }
+
+        const access_token: string = JWT.generateJWT({ login_type }, {
+            subject: id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-        }, userProfile.password);
+        }, password);
 
         const { queues } = RabbitConfig;
 
@@ -267,13 +291,15 @@ export class AuthControllerImpl implements AuthController
             subject: SendGridTemplates[Actions.FORGOT_PASSWORD].subject,
             data: {
                 action: Actions.FORGOT_PASSWORD,
-                customer_id: userProfile.id,
+                customer_id: id,
                 access_token: access_token
             }
         },
         queues.notificationCommand.exchange,
         queues.notificationCommand.bindingKey
         );
+
+        this.handleSuccessResponse(res, {}, false, HttpStatuses.HTTP_STATUS_CREATED);
     };
 
     /**

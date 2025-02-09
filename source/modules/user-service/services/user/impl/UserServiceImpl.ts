@@ -212,12 +212,13 @@ export class UserServiceImpl implements UserService
      * Gets a user by Email.
      *
      * @param body - The request body containing email.
-     * @param shouldThrow
+     * @param shouldThrow - Whether to throw an error if the user is not found.
+     * @param options - The options to use when finding the user.
      * @returns The user with the specified email.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchByEmail(body: {}, shouldThrow: boolean = true): Promise<IUser>
+    public async fetchByEmail(body: {}, shouldThrow: boolean = true, options: FindOptions = {}): Promise<IUser>
     {
         const validation: ValidationResult = UserDataValidator.validateFetchUserByEmailRequestBody(body);
 
@@ -230,7 +231,7 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            user = await User.findOne({ where: { email: validation.value.email } });
+            user = await User.findOne({ where: { email: validation.value.email }, ...options });
         }
         catch (error)
         {
@@ -247,7 +248,7 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>());
+        return <IUser> this.validateOutput(user.toJSON<IUser>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -339,7 +340,8 @@ export class UserServiceImpl implements UserService
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: UserDataValidator.outputValidate,
             [ValidationTypes.ALL]: UserDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: UserDataValidator.outputAttributesValidate
+            [ValidationTypes.ATTRIBUTES]: UserDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: UserDataValidator.outputSingleAttributesValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](user);
