@@ -270,7 +270,7 @@ export class CustomerServiceImpl implements CustomerService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICompany> =>
             this.createAssociationsSelf(companyData, customer.customer_id, customer.stripe_account, transaction)))
-            .then(async (company: ICompany[]): Promise<void> => await this.publishCreateStripeCustomerEvent(customer, company))
+            .then(async (company: ICompany[]): Promise<void> => await this.publishCreateStripeCustomerEvent(customer, company, customerOnboarding.customer.stripe_client_secret))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -900,11 +900,12 @@ export class CustomerServiceImpl implements CustomerService
      * Publishes events for create stripe customer.
      *
      * @param customer - The customer.
-     * @param companies
+     * @param companies - The companies.
+     * @param stripe_client_secret - The stripe client secret.
      * @throws ServerError if publishing fails
      * @private
      */
-    private async publishCreateStripeCustomerEvent(customer: ICustomer, companies: ICompany[]): Promise<void>
+    private async publishCreateStripeCustomerEvent(customer: ICustomer, companies: ICompany[], stripe_client_secret: string): Promise<void>
     {
         const { queues } = RabbitConfig;
 
@@ -933,7 +934,7 @@ export class CustomerServiceImpl implements CustomerService
             logger.info(event, "Create stripe customer data");
             await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
 
-            const checkoutSession: Stripe.Checkout.Session = await StripeManager.getInstance().stripeClient(customer.stripe_account).checkout.sessions.retrieve(customer.stripe_client_secret);
+            const checkoutSession: Stripe.Checkout.Session = await StripeManager.getInstance().stripeClient(customer.stripe_account).checkout.sessions.retrieve(stripe_client_secret);
 
             // TODO: Optimize and clean up this code later
             await CompanyServiceImpl.getInstance().update({
