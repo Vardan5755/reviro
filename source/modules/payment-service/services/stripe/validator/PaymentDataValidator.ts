@@ -62,7 +62,7 @@ export class PaymentDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        stripe_customer_id: joi.string().allow(null, "").required(),
+        stripe_customer_id: joi.string().allow(null, ""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),

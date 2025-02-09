@@ -268,7 +268,6 @@ export class CustomerServiceImpl implements CustomerService
 
         await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICompany> =>
             this.createAssociationsSelf(companyData, customer.customer_id, customer.stripe_account, transaction)))
-            .then(async (company: ICompany[]): Promise<void> => await this.publishCreateStripeCustomerEvent(customer, company, customerOnboarding.customer.stripe_client_secret))
             .then(async (): Promise<void> => await transaction.commit())
             .catch(async (err): Promise<void> =>
             {
@@ -903,6 +902,7 @@ export class CustomerServiceImpl implements CustomerService
      * @throws ServerError if publishing fails
      * @private
      */
+    // @ts-ignore
     private async publishCreateStripeCustomerEvent(customer: ICustomer, companies: ICompany[], stripe_client_secret: string): Promise<void>
     {
         const { queues } = RabbitConfig;

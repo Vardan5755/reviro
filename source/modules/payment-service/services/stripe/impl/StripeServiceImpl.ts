@@ -153,7 +153,7 @@ export class StripeServiceImpl implements StripeService
             last_name,
             email,
             phone,
-            stripe_customer_id = null,
+            stripe_customer_id,
             billing,
             stripe_account
         } = body;
