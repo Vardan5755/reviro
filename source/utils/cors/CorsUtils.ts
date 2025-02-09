@@ -88,7 +88,7 @@ export class CorsUtils
 
             if (!enabled)
             {
-                return;
+                return [];
             }
 
             const domains: string[] = process.env.CORS_DOMAINS ? process.env.CORS_DOMAINS.split(",") : appConfig.origins.domains;

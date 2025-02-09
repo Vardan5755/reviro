@@ -125,6 +125,11 @@ export class SocketManager extends ServiceManager
                 });
             });
 
+            this._io.on("connect_error", (error: Error) =>
+            {
+                logger.error(`Socket.IO server error: ${error.message}`);
+            });
+
             logger.info("Socket.IO server connected successfully.");
 
             resolve();
