@@ -237,6 +237,7 @@ export class CustomerDataValidator
         is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         access_token: joi.string().allow(null, ""),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
