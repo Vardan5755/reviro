@@ -2,7 +2,6 @@ import { IById } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import { Template } from "@config/db/models/Template";
-import { PostgresManager } from "@config/db/PostgresManager";
 import Config from "@config/system-config/Config";
 import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -40,7 +39,7 @@ import { ValidationResult } from "joi";
 import path from "node:path";
 import pino from "pino";
 import QRCode from "qrcode";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -88,8 +87,6 @@ export class TemplateServiceImpl implements TemplateService
      */
     public async fetchByLocationId(params: Partial<IById>, body: Partial<ITemplate> = {}, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
-        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
-
         try
         {
             const { location_id, locale = null } = params;
@@ -99,11 +96,10 @@ export class TemplateServiceImpl implements TemplateService
                 attributes: [
                     "location_id",
                     "slug"
-                ],
-                transaction
+                ]
             });
 
-            const findOptions: FindOptions = { transaction, ...options };
+            const findOptions: FindOptions = { ...options };
 
             if (locale)
             {
@@ -129,8 +125,7 @@ export class TemplateServiceImpl implements TemplateService
                         where: {
                             location_id: location.location_id,
                             template_id: template.template_id
-                        },
-                        transaction
+                        }
                     });
 
                     if (generatedTemplate)
@@ -141,7 +136,7 @@ export class TemplateServiceImpl implements TemplateService
                         };
                     }
 
-                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, template, body, transaction);
+                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, template, body);
 
                     return { ...newGeneratedTemplate, template };
                 })
@@ -152,14 +147,10 @@ export class TemplateServiceImpl implements TemplateService
                 physical
             } = this.groupTemplates(generatedTemplates);
 
-            await transaction.commit();
-
             return { web, physical };
         }
         catch (error)
         {
-            await transaction.rollback();
-
             const errMessage: string = `Error fetching templates for location: ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
@@ -229,10 +220,9 @@ export class TemplateServiceImpl implements TemplateService
      * @param location - The location for which to generate the template.
      * @param templateDefault - The default values for the template.
      * @param overrides - Overrides for the template.
-     * @param transaction - The transaction to use for the operation.
      * @private
      */
-    private async generateTemplateForLocation(location: ILocation, templateDefault: ITemplateDefault, overrides: Partial<ITemplate>, transaction: Transaction): Promise<IGenerateTemplate>
+    private async generateTemplateForLocation(location: ILocation, templateDefault: ITemplateDefault, overrides: Partial<ITemplate>): Promise<IGenerateTemplate>
     {
         try
         {
@@ -273,7 +263,7 @@ export class TemplateServiceImpl implements TemplateService
                 template_id: templateDefault.template_id,
                 qr_code: qrCodeContent,
                 generated_path: filePath
-            }, { transaction });
+            });
 
             return <IGenerateTemplate> this.validateOutput(generatedTemplate.toJSON<IGenerateTemplate>(), ValidationTypes.SINGLE);
         }

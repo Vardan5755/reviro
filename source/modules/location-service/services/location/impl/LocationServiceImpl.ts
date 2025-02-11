@@ -7,7 +7,6 @@ import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
-import { PostgresManager } from "@config/db/PostgresManager";
 import {
     SendGridTemplates
 } from "@config/messaging/email/io/ISendGridTemplates";
@@ -60,7 +59,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -192,7 +191,6 @@ export class LocationServiceImpl implements LocationService
         let locations: Location[];
         let customer: ICustomer;
 
-        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         const {
             email,
             ...validData
@@ -201,13 +199,11 @@ export class LocationServiceImpl implements LocationService
         try
         {
             customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, {
-                include: [{ model: Company, attributes: ["company_id"] }],
-                transaction
+                include: [{ model: Company, attributes: ["company_id"] }]
             });
         }
         catch (error)
         {
-            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${error.message}`);
         }
 
@@ -233,18 +229,14 @@ export class LocationServiceImpl implements LocationService
             }));
 
             locations = await Location.bulkCreate(locationData, {
-                ...options,
-                transaction
+                ...options
             });
 
             await this.publishCustomerOnboardedEvent(customer, access_token);
             // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
-
-            await transaction.commit();
         }
         catch (error)
         {
-            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 

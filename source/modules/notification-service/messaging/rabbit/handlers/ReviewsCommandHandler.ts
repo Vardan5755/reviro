@@ -2,7 +2,6 @@ import { Constants } from "@common/io/Constants";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import ReviewTask from "@config/db/models/ReviewTask";
-import { PostgresManager } from "@config/db/PostgresManager";
 import {
     SendGridTemplates
 } from "@config/messaging/email/io/ISendGridTemplates";
@@ -264,8 +263,6 @@ export class ReviewsCommandHandler implements Consumer
             return;
         }
 
-        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
-
         try
         {
             const [
@@ -284,13 +281,11 @@ export class ReviewsCommandHandler implements Consumer
 
             if (newReviews.length)
             {
-                await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews, { transaction });
-
                 for (const review of newReviews)
                 {
                     if (review.google_id)
                     {
-                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByGoogleId({ google_id: review.google_id }, false, { transaction });
+                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByGoogleId({ google_id: review.google_id }, false);
 
                         if (!reviewer)
                         {
@@ -301,21 +296,17 @@ export class ReviewsCommandHandler implements Consumer
                                 email: review.email,
                                 first_name: review.first_name,
                                 last_name: review.last_name
-                            }, { transaction });
+                            });
                         }
                     }
                 }
 
                 await this.butchPublishReviews(newReviews);
             }
-
-            await transaction.commit();
         }
         catch (error)
         {
             logger.error(error.message, error);
-            await transaction.rollback();
-
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
     }

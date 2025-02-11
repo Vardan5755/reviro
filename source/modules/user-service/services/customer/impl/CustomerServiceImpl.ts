@@ -167,6 +167,7 @@ export class CustomerServiceImpl implements CustomerService
             {
                 await transaction.rollback();
             }
+
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
