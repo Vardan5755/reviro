@@ -11,4 +11,6 @@ export interface CustomerController extends Controller
     selfOnboardHandler(req: CustomRequest, res: Response, next: NextFunction): Promise<void>;
 
     fetchCurrentStateByIdHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
+
+    buildSelfOnboardingURLHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 }

@@ -1,3 +1,4 @@
+import { ICommonConfig } from "@config/system-config/io/ICommonConfig";
 import {
     IRabbitConnectionConfig
 } from "@config/system-config/io/IRabbitConnectionConfig";
@@ -18,6 +19,7 @@ import pino from "pino";
 import {
     validateAppConfig,
     validateAuthConfig,
+    validateCommonConfig,
     validatePostgresConfig,
     validateRabbitConnectionConfig,
     validateRabbitQueueConfig,
@@ -49,12 +51,13 @@ export default class Config
     private readonly _socketConfig: ISocketConfig;
     private readonly _postgresConfig: IPostgresConfig;
     private readonly _redisConfig: IRedisConfig;
-    private _authConfig: IAuthConfig;
+    private readonly _authConfig: IAuthConfig;
     private readonly _reviewsConfig: IReviewsConfig;
     private readonly _stripeConfig: IStripeConfig;
     private readonly _rabbitConnectionConfig: IRabbitConnectionConfig;
     private readonly _rabbitExchangeConfig: IRabbitExchangeConfig;
     private readonly _rabbitQueueConfig: IRabbitQueueConfig;
+    private readonly _commonConfig: ICommonConfig;
 
     /**
      * Constructs a new instance of the Config class.
@@ -80,6 +83,7 @@ export default class Config
             this._authConfig = this.readConfigFile<IAuthConfig>("auth.json", validateAuthConfig);
             this._reviewsConfig = this.readConfigFile<IReviewsConfig>("google-apis.json", validateReviewsConfig);
             this._stripeConfig = this.readConfigFile<IStripeConfig>("stripe.json", validateStripeConfig);
+            this._commonConfig = this.readConfigFile<ICommonConfig>("common.json", validateCommonConfig);
         }
         catch (error)
         {
@@ -160,15 +164,6 @@ export default class Config
     }
 
     /**
-     * Sets the authentication configuration.
-     * @param value - The authentication configuration.
-     */
-    public set authConfig(value: IAuthConfig)
-    {
-        this._authConfig = value;
-    }
-
-    /**
      * Gets the places configuration.
      * @returns The reviews configuration.
      */
@@ -184,6 +179,15 @@ export default class Config
     public get stripeConfig(): IStripeConfig
     {
         return this._stripeConfig;
+    }
+
+    /**
+     * Gets the common configuration.
+     * @returns The common configuration.
+     */
+    public get commonConfig(): ICommonConfig
+    {
+        return this._commonConfig;
     }
 
     /**

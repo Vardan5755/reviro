@@ -1,5 +1,7 @@
+import { ApiKeyHeader } from "@common/io/IApiKeys";
 import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
+    authenticateApiKey,
     authorize,
     verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
@@ -12,7 +14,10 @@ import {
     CustomerDataValidator
 } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
+import dotenv from "dotenv";
 import { NextFunction, Request, Response } from "express";
+
+dotenv.config();
 
 export const CustomerMiddlewares = {
     common: {
@@ -31,6 +36,10 @@ export const CustomerMiddlewares = {
         onboardMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
             verifyJwtToken()
+        ],
+        buildSelfOnboardingURLMiddlewares: [
+            supportedHttpMethods(HttpMethods.POST),
+            authenticateApiKey(process.env.ADVERSUS_API_KEY, ApiKeyHeader.X_API_KEY)
         ]
     },
     create: {
@@ -45,7 +54,8 @@ export const CustomerMiddlewares = {
         emailMiddlewares: [
             authorize(CustomerPermissions.RESEND_ONBOARDING_EMAIL),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
-        ]
+        ],
+        buildSelfOnboardingURLMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateBuildSelfOnboardingURLRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)]
     },
     fetch: {
         fetchByIdMiddlewares: [

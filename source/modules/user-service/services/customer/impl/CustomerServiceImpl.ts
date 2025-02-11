@@ -15,6 +15,7 @@ import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
+import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -39,11 +40,21 @@ import {
     ICreatePaymentCompanyData
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
+    StripeServiceSelfImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import {
+    ICheckoutSession
+} from "@modules/payment-service/services/stripe/io/IStripe";
+import {
     CustomerService
 } from "@modules/user-service/services/customer/CustomerService";
 import {
     CustomerDataValidator
 } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import {
+    IAdversusPayload,
+    IAdversusResponse
+} from "@modules/user-service/services/io/IAdversus";
 import {
     ICompanyOnboarding,
     ICustomer,
@@ -51,6 +62,8 @@ import {
     ISpot,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
+import { PaymentUtils } from "@utils/common/PaymentUtils";
+import { FilterUtils } from "@utils/filters/FilterUtils";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -664,6 +677,131 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
+     * Builds self-onboarding URL.
+     * @param body
+     * @returns The self-onboarding URL.
+     * @throws ServerError if self-onboarding URL generation fails.
+     * @throws ValidationError if output validation fails.
+     */
+    public async buildSelfOnboardingURL(body: Partial<IAdversusPayload>): Promise<IAdversusResponse>
+    {
+        let self_onboarding_url: string;
+
+        try
+        {
+            const baseURL: string = process.env.SELF_ONBOARDING_HOST || Config.getInstance().commonConfig.self_onboarding_host;
+            const params: Partial<IAdversusPayload> = {
+                gender: body.gender,
+                title: body.title,
+                stripe_client_secret: body.stripe_client_secret,
+                first_name: body.first_name,
+                last_name: body.last_name,
+                phone_number: body.phone_number,
+                landline_number: body.landline_number,
+                email: body.email,
+                source_of_client: body.source_of_client,
+                stripe_account: body.stripe_account,
+                responsible_sales_agent: body.responsible_sales_agent,
+                business_goals: body.business_goals,
+                lead_id: body.lead_id,
+                name: body.company_name,
+                website: body.website,
+                nature_of_business: body.nature_of_business,
+                size: body.size,
+                street: body.street,
+                city: body.city,
+                country: body.country,
+                postcode: body.postcode,
+                vat_number: body.vat_number
+            };
+
+            const validParams: Record<string, any> = FilterUtils.filterValidObjectValues(params);
+
+            const paymentData: ICreatePayment = {
+                customer_id: null,
+                company_id: null,
+                stripe_account: body.stripe_account,
+                name: body.company_name,
+                first_name: body.first_name,
+                last_name: body.last_name,
+                phone: body.phone_number,
+                email: body.email,
+                one_off_price_id: body.one_off_price_id,
+                annual_price_id: body.annual_price_id,
+                subscription: {
+                    duration: body.duration,
+                    start_date: body.start_date,
+                    trial_duration: body.trial_duration,
+                    licence_fee: body.licence_fee,
+                    currency: body.currency,
+                    price_id: body.price_id,
+                    social_contribution_fee: body.social_contribution_fee,
+                    licence_billing_cycle: body.licence_billing_cycle
+                },
+                billing: {
+                    street: body.street,
+                    city: body.city,
+                    country: body.country,
+                    postcode: body.postcode,
+                    vat_number: body.vat_number
+                },
+                locationsCount: 1,
+                periods: PaymentUtils.reconstructPeriods(body)
+            };
+
+            const checkoutSession: ICheckoutSession = await StripeServiceSelfImpl.getInstance().createStripeCheckoutSession(paymentData) as ICheckoutSession;
+
+            validParams.stripe_key = checkoutSession.client_secret;
+            const queryParams: string = new URLSearchParams(validParams).toString();
+
+            self_onboarding_url = `${baseURL}?${queryParams}`;
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to generate self-onboarding URL with error: ${error.message}`);
+        }
+
+        const validation: ValidationResult = CustomerDataValidator.validateOnboardingURLOutput({ self_onboarding_url });
+
+        if (validation.error)
+        {
+            const errMessage: string = `Failed to generate self-onboarding URL with error: ${validation.error.message}`;
+            logger.error(errMessage);
+            throw new ValidationError(ValidationError.OUTPUT, errMessage);
+        }
+
+        return <IAdversusResponse>validation.value;
+    }
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param customer - The customer to validate.
+     * @param type - The type of validation to perform.
+     */
+    public validateOutput(customer: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[] | IPaginatedResult<ICustomer>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,
+            [ValidationTypes.ALL]: CustomerDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: CustomerDataValidator.outputSingleAttributesValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](customer);
+
+        if (outputValidation.error)
+        {
+            logger.error(`CustomerService: Output validation error: ${outputValidation.error.message}`);
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    }
+
+    /**
      * Create company and associated entities (locations, billings, subscriptions).
      *
      * @param companyData - The company data.
@@ -799,33 +937,6 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Validates the output model and returns the validated model or throws an error if validation fails.
-     *
-     * @returns The validated model.
-     * @throws ValidationError if output validation fails.
-     * @param customer - The customer to validate.
-     * @param type - The type of validation to perform.
-     */
-    public validateOutput(customer: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): ICustomer | ICustomer[] | IPaginatedResult<ICustomer>
-    {
-        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
-            [ValidationTypes.SINGLE]: CustomerDataValidator.outputValidate,
-            [ValidationTypes.ALL]: CustomerDataValidator.outputArrayValidate,
-            [ValidationTypes.ATTRIBUTES]: CustomerDataValidator.outputAttributesValidate,
-            [ValidationTypes.SINGLE_ATTRIBUTES]: CustomerDataValidator.outputSingleAttributesValidate
-        };
-
-        const outputValidation: ValidationResult = validationMethods[type](customer);
-
-        if (outputValidation.error)
-        {
-            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
-        }
-
-        return outputValidation.value;
-    }
-
-    /**
      * Publishes events for the customer and its locations.
      *
      * @param customer - The customer.
@@ -890,51 +1001,6 @@ export class CustomerServiceImpl implements CustomerService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to publish create payment event: ${error.message}`);
-        }
-    }
-
-    /**
-     * Publishes events for create stripe customer.
-     *
-     * @param customer - The customer.
-     * @param companies - The companies.
-     * @param stripe_client_secret - The stripe client secret.
-     * @throws ServerError if publishing fails
-     * @private
-     */
-    // @ts-ignore
-    private async publishCreateStripeCustomerEvent(customer: ICustomer, companies: ICompany[], stripe_client_secret: string): Promise<void>
-    {
-        const { queues } = RabbitConfig;
-
-        try
-        {
-            const data: Partial<ICreatePayment>[] = companies.map((company: ICompany): Partial<ICreatePayment> =>
-            {
-                return {
-                    company_id: company.company_id,
-                    customer_id: customer.customer_id,
-                    stripe_account: customer.stripe_account,
-                    name: company.name,
-                    phone: customer.phone_number,
-                    first_name: customer.first_name,
-                    last_name: customer.last_name,
-                    email: customer.email,
-                    billing: company.billing
-                };
-            });
-
-            const event: IBaseEvent<Partial<ICreatePayment>[]> = {
-                eventName: Actions.CREATE_STRIPE_CUSTOMER,
-                eventData: data
-            };
-
-            logger.info(event, "Create stripe customer data");
-            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to publish create stripe customer event: ${error.message}`);
         }
     }
 

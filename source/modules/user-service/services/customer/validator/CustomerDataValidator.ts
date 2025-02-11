@@ -87,6 +87,61 @@ export class CustomerDataValidator
     });
 
     /**
+     * Schema for validating the request body of building self onboarding URL.
+     *
+     * @private
+     */
+    private static buildSelfOnboardingURLRequestBody: ObjectSchema = joi.object().keys({
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        stripe_client_secret: joi.string().allow(null, ""),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        phone_number: joi.string().required(),
+        landline_number: joi.string().allow(null, ""),
+        email: joi.string().email().required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()).allow(null).default([]),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        company_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        website: joi.string().uri().allow(null, ""),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        street: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        city: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        country: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        postcode: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        vat_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "").default(""),
+        stripe_customer_id: joi.string().allow(null, ""),
+        monthly_price_id: joi.string(),
+        annual_price_id: joi.string(),
+        one_off_price_id: joi.string().required(),
+        phone: joi.string().required(),
+        duration: joi.number().required(),
+        start_date: joi.number().required(),
+        trial_duration: joi.number().allow(null),
+        licence_fee: joi.number().required(),
+        currency: joi.string().required(),
+        price_id: joi.string().required(),
+        social_contribution_fee: joi.string().allow(null, ""),
+        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        period_1: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_1: joi.string().max(Constants.MAX_STRING_LENGTH),
+        period_2: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_2: joi.string().max(Constants.MAX_STRING_LENGTH),
+        period_3: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_3: joi.string().max(Constants.MAX_STRING_LENGTH),
+        period_4: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_4: joi.string().max(Constants.MAX_STRING_LENGTH),
+        period_5: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_5: joi.string().max(Constants.MAX_STRING_LENGTH),
+        period_6: joi.string().max(Constants.MAX_STRING_LENGTH),
+        price_id_6: joi.string().max(Constants.MAX_STRING_LENGTH)
+    }).xor("monthly_price_id", "annual_price_id");
+
+    /**
      * Schema for validating the request body of onboarding a customer.
      */
     private static onboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -127,6 +182,13 @@ export class CustomerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required()
+    });
+
+    /**
+     * Schema for validating the output of onboarding URI.
+     */
+    private static outputOnboardingURISchema: ObjectSchema = joi.object().keys({
+        self_onboarding_url: joi.string().required()
     });
 
     /**
@@ -179,7 +241,6 @@ export class CustomerDataValidator
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null, ""),
-        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -343,6 +404,28 @@ export class CustomerDataValidator
     public static validateUpdateRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of onboarding URI.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateOnboardingURLOutput(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.outputOnboardingURISchema);
+    }
+
+    /**
+     * Validates the request body for self onboarding a customer.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateBuildSelfOnboardingURLRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.buildSelfOnboardingURLRequestBody);
     }
 
     /**

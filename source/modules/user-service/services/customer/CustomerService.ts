@@ -1,5 +1,9 @@
 import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
+import {
+    IAdversusPayload,
+    IAdversusResponse
+} from "@modules/user-service/services/io/IAdversus";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
@@ -25,4 +29,6 @@ export interface CustomerService extends Service
     selfOnboard(params: {}): Promise<Partial<ICustomer>>;
 
     resendOnboardingEmail(params: Partial<IById>, options?: FindOptions): Promise<ICustomer>;
+
+    buildSelfOnboardingURL(body: Partial<IAdversusPayload>): Promise<IAdversusResponse>;
 }

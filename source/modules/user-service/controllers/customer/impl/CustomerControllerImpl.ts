@@ -9,6 +9,7 @@ import {
 import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
 import {
     ICustomer,
     ICustomerOnboarding
@@ -324,6 +325,32 @@ export class CustomerControllerImpl implements CustomerController
         }
 
         this.handleSuccessResponse(res, customers, true);
+    };
+
+    /**
+     * Handles building the self-onboarding URL for a customer.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public buildSelfOnboardingURLHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let adversusResponse: IAdversusResponse;
+
+        try
+        {
+            adversusResponse = await this.service.buildSelfOnboardingURL(req.body);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to build adversus response with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, adversusResponse);
     };
 
     /**

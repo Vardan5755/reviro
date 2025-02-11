@@ -15,11 +15,11 @@ import {
     ReviewServiceImpl
 } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
-import { HandlebarsUtils } from "@utils/certificate/HandlebarsUtils";
 import { DateFormatter } from "@utils/date/DateFormatter";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { PdfUtils } from "@utils/pdf/PdfUtils";
+import { HandlebarsUtils } from "@utils/rendering/HandlebarsUtils";
 import dotenv from "dotenv";
 import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
@@ -146,7 +146,7 @@ export class SendGridProvider implements IEmailProvider
     }
 
     /**
-     * Handles sending a certificate email.
+     * Handles sending a rendering email.
      *
      * @param data - The data to validate.
      * @param emailBody - The email body.
@@ -193,7 +193,7 @@ export class SendGridProvider implements IEmailProvider
         emailBody.attachments = [
             {
                 content: StringFormatter.toBase64(attachment),
-                filename: "certificate.pdf",
+                filename: "rendering.pdf",
                 type: "application/pdf",
                 disposition: "attachment"
             }

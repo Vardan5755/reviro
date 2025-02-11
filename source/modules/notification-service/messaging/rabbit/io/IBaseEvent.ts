@@ -36,7 +36,7 @@ export interface ICreatePayment
     annual_price_id?: string;
     periods?: IPeriod[];
     subscription: ISubscription;
-    billing: IBilling;
+    billing: Partial<IBilling>;
     locationsCount: number;
 }
 

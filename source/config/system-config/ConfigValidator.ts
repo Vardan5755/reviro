@@ -131,6 +131,13 @@ const rabbitQueueSchema: ObjectSchema = joi.object().keys({
 });
 
 /**
+ * Schema for onboarding configuration.
+ */
+const onboardingConfigSchema: ObjectSchema = joi.object().keys({
+    self_onboarding_host: joi.string().required()
+});
+
+/**
  * Validates the application configuration.
  *
  * @param data - The application configuration data to validate.
@@ -229,4 +236,15 @@ export function validateRabbitSystemExchangeConfig(data: {}): ValidationResult
 export function validateRabbitQueueConfig(data: {}): ValidationResult
 {
     return setupValidator(data, rabbitQueueSchema);
+}
+
+/**
+ * Validates the onboarding configuration.
+ *
+ * @param data - The onboarding configuration data to validate.
+ * @returns The validation result.
+ */
+export function validateCommonConfig(data: {}): ValidationResult
+{
+    return setupValidator(data, onboardingConfigSchema);
 }

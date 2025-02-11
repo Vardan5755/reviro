@@ -178,3 +178,26 @@ export function verifyIfFirstAttempt(): (req: Request, res: Response, next: Next
         }
     };
 }
+
+/**
+ * Middleware to authenticate API key
+ *
+ * @param apiKey - The API key to authenticate
+ * @param header - The header to check for the API key
+ */
+export function authenticateApiKey(apiKey: string, header: string): (req: Request, res: Response, next: NextFunction) => void
+{
+    return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    {
+        const receivedApiKey: string = req.headers[header] as string;
+
+        if (!apiKey || apiKey !== receivedApiKey)
+        {
+            next(new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized"));
+
+            return;
+        }
+
+        next();
+    };
+}

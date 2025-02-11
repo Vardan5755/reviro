@@ -102,6 +102,10 @@ export class CustomerRouter extends CustomRouter
             .all(...CustomerMiddlewares.common.onboardMiddlewares)
             .post(...CustomerMiddlewares.create.emailMiddlewares, this.controller.resendOnboardingEmailHandler);
 
+        this.route("/adversus/self-onboarding-url")
+            .all(...CustomerMiddlewares.common.buildSelfOnboardingURLMiddlewares)
+            .post(...CustomerMiddlewares.create.buildSelfOnboardingURLMiddlewares, this.controller.buildSelfOnboardingURLHandler);
+
         this.route("/:id")
             .all(...CustomerMiddlewares.common.idRouteMiddlewares)
             .get(...CustomerMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
