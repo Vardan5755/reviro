@@ -11,7 +11,7 @@ export class HandlebarsUtils
     /**
      * The path to the Handlebars template.
      */
-    public static readonly TEMPLATE_PATH: string = path.resolve(__dirname, "../../../assets/rendering/rendering.html");
+    public static readonly TEMPLATE_PATH: string = path.resolve(__dirname, "../../../assets/rendering/certificate.html");
 
     /**
      * Renders a Handlebars template.
