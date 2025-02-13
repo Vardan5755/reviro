@@ -376,6 +376,14 @@ export class ReviewServiceImpl implements ReviewService
                             "name",
                             "heroboard_name"
                         ]
+                    },
+                    {
+                        model: Reviewer,
+                        attributes: [
+                            ReviewerConstants.EMAIL,
+                            ReviewerConstants.FIRST_NAME,
+                            ReviewerConstants.LAST_NAME
+                        ]
                     }
                 ],
                 ...options
@@ -394,6 +402,14 @@ export class ReviewServiceImpl implements ReviewService
                             attributes: [
                                 "name",
                                 "heroboard_name"
+                            ]
+                        },
+                        {
+                            model: Reviewer,
+                            attributes: [
+                                ReviewerConstants.EMAIL,
+                                ReviewerConstants.FIRST_NAME,
+                                ReviewerConstants.LAST_NAME
                             ]
                         }
                     ],
