@@ -467,8 +467,6 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
-            const whereCondition = { ...filters };
-
             const reviewerInclude: Includeable = {
                 model: Reviewer,
                 attributes: [
@@ -499,8 +497,17 @@ export class ReviewServiceImpl implements ReviewService
             }
 
             reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
-                where: whereCondition,
-                include: [reviewerInclude],
+                where: filters,
+                include: [
+                    reviewerInclude,
+                    {
+                        model: Location,
+                        attributes: [
+                            "name",
+                            "heroboard_name"
+                        ]
+                    }
+                ],
                 ...options
             });
         }
