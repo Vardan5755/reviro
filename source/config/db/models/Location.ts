@@ -58,6 +58,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     declare heroboard_name: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
+    declare heroboard_default_locale: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
     declare link: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
