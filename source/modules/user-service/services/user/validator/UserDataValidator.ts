@@ -30,7 +30,7 @@ export class UserDataValidator
         password: joi.string().required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
-        title: joi.string().max(Constants.MAX_STRING_LENGTH),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email().required(),

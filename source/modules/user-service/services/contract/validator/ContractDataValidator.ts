@@ -40,7 +40,7 @@ export class ContractDataValidator
             contract: joi.object({
                 id: joi.string().required(),
                 status: joi.string().required(),
-                title: joi.string().required(),
+                title: joi.string().allow(null, ""),
                 metadata: joi.string().allow(null, ""),
                 source: joi.string().allow(null, ""),
                 test: joi.string().allow(null, ""),
