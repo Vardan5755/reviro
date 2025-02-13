@@ -686,6 +686,7 @@ export class CustomerServiceImpl implements CustomerService
      */
     public async buildSelfOnboardingURL(body: Partial<IAdversusPayload>): Promise<IAdversusResponse>
     {
+        logger.info(body, "Building self-onboarding URL Params");
         let self_onboarding_url: string;
 
         try
@@ -700,12 +701,13 @@ export class CustomerServiceImpl implements CustomerService
                 phone_number: body.phone_number,
                 landline_number: body.landline_number,
                 email: body.email,
+                quantity: body.location_count,
                 source_of_client: body.source_of_client,
                 stripe_account: body.stripe_account,
                 responsible_sales_agent: body.responsible_sales_agent,
                 business_goals: body.business_goals,
                 lead_id: body.lead_id,
-                name: body.company_name,
+                company_name: body.company_name,
                 website: body.website,
                 nature_of_business: body.nature_of_business,
                 size: body.size,

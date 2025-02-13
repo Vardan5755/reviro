@@ -27,6 +27,8 @@ export interface IAdversusPayload
     monthly_price_id: string;
     annual_price_id: string;
     one_off_price_id: string;
+    location_count?: number;
+    quantity: number;
     phone: string;
     duration: number;
     start_date: number;
