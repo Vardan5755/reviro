@@ -100,7 +100,6 @@ export class CustomerDataValidator
         phone_number: joi.string().required(),
         landline_number: joi.string().allow(null, ""),
         email: joi.string().email().required(),
-        address: joi.string().required(),
         esign_template_id: joi.string().required(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),

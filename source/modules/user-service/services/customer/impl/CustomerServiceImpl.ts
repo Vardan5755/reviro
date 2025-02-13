@@ -703,7 +703,7 @@ export class CustomerServiceImpl implements CustomerService
                 email: body.email,
                 contract_start_date: body.start_date,
                 customer_country: body.country,
-                customer_address: body.address,
+                customer_address: body.street,
                 customer_vat: body.vat_number,
                 customer_zip: body.postcode,
                 start_date: body.start_date,
