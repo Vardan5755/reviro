@@ -122,7 +122,7 @@ export class CustomerDataValidator
         one_off_price_id: joi.string().required(),
         location_count: joi.number().required(),
         duration: joi.number().required(),
-        start_date: joi.number().required(),
+        start_date: joi.string().required(),
         trial_duration: joi.number().allow(null),
         licence_fee: joi.number().required(),
         currency: joi.string().required(),
