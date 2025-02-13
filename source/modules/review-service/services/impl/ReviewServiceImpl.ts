@@ -325,7 +325,21 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
-            review = await Review.findByPk(id);
+            review = await Review.findByPk(id, {
+                include: [
+                    {
+                        model: Location
+                    },
+                    {
+                        model: Reviewer,
+                        attributes: [
+                            ReviewerConstants.EMAIL,
+                            ReviewerConstants.FIRST_NAME,
+                            ReviewerConstants.LAST_NAME
+                        ]
+                    }
+                ]
+            });
         }
         catch (error)
         {
