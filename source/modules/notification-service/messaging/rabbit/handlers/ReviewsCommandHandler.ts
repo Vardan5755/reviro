@@ -281,6 +281,8 @@ export class ReviewsCommandHandler implements Consumer
 
             if (newReviews.length)
             {
+                await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
+
                 for (const review of newReviews)
                 {
                     if (review.google_id)
