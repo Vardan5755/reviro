@@ -124,9 +124,9 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
                 await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
                 break;
-            case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
-                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
-                break;
+            // case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
+            //     await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
+            //     break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
                 break;
@@ -295,6 +295,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      * @param stripe_account - The stripe account to use.
      * @returns The void.
      */
+    // @ts-ignore
     private async handleCheckoutSessionCompleted(event: Stripe.Event, stripe_account: string): Promise<void>
     {
         logger.info(event, "Handling checkout session completed");

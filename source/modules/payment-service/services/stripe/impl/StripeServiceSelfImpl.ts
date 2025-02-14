@@ -9,7 +9,10 @@ import {
 import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
+import {
+    IntervalCount,
+    IPeriod
+} from "@modules/payment-service/services/io/ISubscription";
 import {
     StripeServiceImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
@@ -104,12 +107,12 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
         }
         catch (error)
         {
-            const errMessage: string = `Failed to fetch customer:  ${error.message}`;
+            const errMessage: string = `Failed to fetch customer: ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        if (customer && customer.companies)
+        if (customer?.companies?.length)
         {
             payment.customer_id = customer.customer_id;
             payment.company_id = customer.companies[0].company_id;
@@ -118,17 +121,63 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
         try
         {
             const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment, true);
-
-            const phasesMetadata: string = JSON.stringify({
-                email: payment.email,
-                periods: payment.periods,
-                subscription: payment.subscription,
-                stripe_account: payment.stripe_account
-            });
+            const stripeClient = this.stripeManager.stripeClient(payment.stripe_account);
 
             const billingIntervalPriceId: string = payment.annual_price_id ? payment.annual_price_id : payment.monthly_price_id;
+            const baseTotalPrice: number = payment.subscription.licence_fee;
+            const licenceBillingCycle: string = payment.subscription.licence_billing_cycle;
+            const baseDuration: number = IntervalCount[licenceBillingCycle];
+            const trialDays: number = payment.subscription.trial_duration || 0;
 
-            const checkoutSession: Stripe.Checkout.Session = await this.stripeManager.stripeClient(payment.stripe_account).checkout.sessions.create({
+            let totalDiscount: number = 0;
+
+            for (const phase of payment.periods)
+            {
+                const phaseMonths: number = parseInt(phase.period);
+                const phasePricePerMonth: number = phase.amount;
+                const phaseTotalPrice: number = phasePricePerMonth * phaseMonths;
+                const normalPriceForPhase: number = Math.round((baseTotalPrice / baseDuration) * phaseMonths * 100) / 100;
+
+                if (normalPriceForPhase > phaseTotalPrice)
+                {
+                    const discountForPhase: number = normalPriceForPhase - phaseTotalPrice;
+                    totalDiscount += discountForPhase;
+                }
+            }
+
+            totalDiscount = Math.round(totalDiscount * 100) / 100;
+            const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
+
+            const metadata = {
+                email: payment.email,
+                subscription: JSON.stringify(payment.subscription),
+                locationsCount: 1,
+                stripe_account: payment.stripe_account,
+                total_amount: totalAmount.toFixed(2),
+                duration: baseDuration.toString(),
+                unit_amount: (totalAmount / baseDuration).toFixed(2)
+            };
+
+            const sessionCreateParams: Stripe.Checkout.SessionCreateParams = { metadata, subscription_data:{} };
+
+            if (trialDays > 0)
+            {
+                sessionCreateParams.subscription_data = {
+                    trial_end : Math.floor(Date.now() / 1000) + trialDays * 24 * 60 * 60,
+                    metadata: {
+                        trial_days : trialDays.toString(),
+                        needs_trial_backcharge : "true"
+                    }
+                };
+            }
+
+            if (totalAmount < baseTotalPrice)
+            {
+                const coupon: Stripe.Coupon = await this.createDiscountCoupon(payment.stripe_account, totalDiscount);
+                sessionCreateParams.discounts = [{ coupon: coupon.id }];
+            }
+
+            const checkoutSession: Stripe.Checkout.Session = await stripeClient.checkout.sessions.create({
                 mode: "subscription",
                 customer: stripeCustomer.id,
                 line_items: [
@@ -145,19 +194,33 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                 payment_method_collection: "always",
                 ui_mode: "embedded",
                 redirect_on_completion: "never",
-                metadata: {
-                    create_payment: phasesMetadata
-                }
+                ...sessionCreateParams,
+                metadata
             });
 
             return <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
         }
         catch (error)
         {
-            const errMessage: string = `Failed to create checkout session:  ${error.message}`;
+            const errMessage: string = `Failed to create checkout session: ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+    }
+
+    /**
+     * Creates a discount coupon in Stripe.
+     *
+     * @param stripeAccount - The source of the client.
+     * @param discountAmount - The amount to discount.
+     * @private
+     */
+    private async createDiscountCoupon(stripeAccount: string, discountAmount: number): Promise<Stripe.Coupon>
+    {
+        return await this.stripeManager.stripeClient(stripeAccount).coupons.create({
+            amount_off: Math.round(discountAmount * 100 * 100) / 100,
+            currency: "EUR"
+        });
     }
 
     /**

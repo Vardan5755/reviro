@@ -266,124 +266,53 @@ export class StripeServiceImpl implements StripeService
     {
         const existingSubscription: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
             { id: companyId },
-            {
-                attributes: [
-                    "stripe_subscription_id",
-                    "stripe_account",
-                    "stripe_customer_id"
-                ]
-            }
+            { attributes: [
+                "stripe_subscription_id",
+                "stripe_account",
+                "stripe_customer_id"
+            ] }
         );
 
-        const {
-            stripe_subscription_id,
-            stripe_account,
-            stripe_customer_id
-        } = existingSubscription;
+        const { stripe_subscription_id, stripe_account, stripe_customer_id } = existingSubscription;
+
+        if (!stripe_subscription_id)
+        {
+            throw new Error(`No active subscription found for company ${companyId}`);
+        }
 
         const stripeClient = this.stripeManager.stripeClient(stripe_account);
         let subscription: Stripe.Subscription;
 
         try
         {
-            subscription = await stripeClient.subscriptions.retrieve(stripe_subscription_id, { expand: ["schedule"] });
+            subscription = await stripeClient.subscriptions.retrieve(stripe_subscription_id);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to retrieve subscription:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to retrieve subscription: ${error.message}`);
         }
 
-        if (!subscription.schedule)
+        const updatedItems = subscription.items.data.map((item) =>
         {
-            throw new Error("This subscription has no associated schedule.");
-        }
+            const oldQty: number = item.quantity || 0;
+            const newQty: number = oldQty + locationDelta;
+
+            if (newQty < 1)
+            {
+                throw new ServerError(ServerError.INTERNAL, `Cannot reduce locations below 1. Current: ${oldQty}, Tried to subtract: ${-locationDelta}`);
+            }
+
+            return { id: item.id, quantity: newQty };
+        });
+
         try
         {
-            const scheduleId: string = typeof subscription.schedule === "string" ? subscription.schedule : subscription.schedule.id;
-
-            const updatedItems = subscription.items.data.map((item) =>
-            {
-                const oldQty: number = item.quantity || 0;
-                const newQty: number = oldQty + locationDelta;
-
-                if (newQty < 0)
-                {
-                    throw new ServerError(ServerError.INTERNAL, `Cannot reduce locations below 0. Current: ${oldQty}, Tried to subtract: ${-locationDelta}`);
-                }
-
-                return {
-                    id: item.id,
-                    quantity: newQty
-                };
-            });
-
             await stripeClient.subscriptions.update(stripe_subscription_id, {
                 proration_behavior: "create_prorations",
                 items: updatedItems
             });
 
-            const updatedSubscription: Stripe.Subscription = await stripeClient.subscriptions.retrieve(stripe_subscription_id);
-
-            const finalQuantitiesByPriceId: Record<string, number> = {};
-            updatedSubscription.items.data.forEach((subItem) =>
-            {
-                finalQuantitiesByPriceId[subItem.price.id] = subItem.quantity ?? 1;
-            });
-
-            const schedule: Stripe.SubscriptionSchedule = await stripeClient.subscriptionSchedules.retrieve(scheduleId, {
-                expand: [
-                    "phases.items.price",
-                    "phases.add_invoice_items.price",
-                    "phases.add_invoice_items.discounts.coupon"
-                ]
-            });
-
-            const updatedPhases: Stripe.SubscriptionScheduleUpdateParams.Phase[] =
-                schedule.phases.map((phase) =>
-                {
-                    const updatedPhaseItems: Stripe.SubscriptionScheduleUpdateParams.Phase.Item[] =
-                        phase.items.map((item) =>
-                        {
-                            const priceId: string = typeof item.price === "string" ? item.price : item.price.id;
-
-                            const finalQty: number = finalQuantitiesByPriceId[priceId] ?? item.quantity ?? 1;
-
-                            return {
-                                price: priceId,
-                                quantity: finalQty
-                            };
-                        });
-
-                    const updatedAddInvoiceItems: Stripe.SubscriptionScheduleUpdateParams.Phase.AddInvoiceItem[] =
-                        phase.add_invoice_items?.map((aii) =>
-                        {
-                            const priceId: string = typeof aii.price === "string" ? aii.price : aii.price?.id;
-
-                            return {
-                                price: priceId,
-                                quantity: aii.quantity,
-                                discounts: aii.discounts?.map((d) =>
-                                {
-                                    const couponId: string = typeof d.coupon === "string" ? d.coupon : d.coupon?.id;
-
-                                    return { coupon: couponId };
-                                })
-                            };
-                        }) || [];
-
-                    return {
-                        start_date: phase.start_date,
-                        ...(phase.end_date ? { end_date: phase.end_date } : {}),
-                        items: updatedPhaseItems,
-                        ...(updatedAddInvoiceItems.length > 0
-                            ? { add_invoice_items: updatedAddInvoiceItems }
-                            : {})
-                    };
-                });
-
-            await stripeClient.subscriptionSchedules.update(schedule.id, {
-                phases: updatedPhases
-            });
+            logger.info(`Subscription ${stripe_subscription_id} updated successfully. New quantity: ${updatedItems[0].quantity}`);
 
             await stripeClient.invoices.create({
                 customer: stripe_customer_id,
@@ -391,12 +320,12 @@ export class StripeServiceImpl implements StripeService
                 auto_advance: true,
                 collection_method: "charge_automatically"
             });
+
+            logger.info(`Invoice created for additional locations on subscription ${stripe_subscription_id}.`);
         }
         catch (error)
         {
-            const errMessage: string = `Failed to retrieve subscription:  ${error.message}`;
-            logger.error(errMessage);
-            throw new ServerError(ServerError.INTERNAL, errMessage);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update subscription: ${error.message}`);
         }
     }
 
