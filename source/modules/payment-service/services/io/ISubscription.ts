@@ -1,3 +1,7 @@
+import {
+    IRecurring
+} from "@modules/payment-service/services/stripe/io/IStripe";
+
 export interface ISubscription
 {
     id?: string;
@@ -30,5 +34,28 @@ export const IntervalCount: Record<string, number> = {
     "semi-annually": 6,
     "annually": 12,
     "bi-annually": 24
+};
+
+export const BillingCycles: Record<string, IRecurring> = {
+    "monthly": {
+        interval: "month",
+        interval_count: 1
+    },
+    "quarterly": {
+        interval: "month",
+        interval_count: 3
+    },
+    "semi-annually": {
+        interval: "month",
+        interval_count: 6
+    },
+    "annually": {
+        interval: "year",
+        interval_count: 1
+    },
+    "bi-annually": {
+        interval: "year",
+        interval_count: 2
+    }
 };
 

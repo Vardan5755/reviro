@@ -783,7 +783,8 @@ export class StripeServiceImpl implements StripeService
 
         const basePriceId: string = paymentData.subscription.price_id;
         const baseTotalPrice: number = paymentData.subscription.licence_fee;
-        const baseDuration: number = IntervalCount[paymentData.subscription.duration];
+        const licenceBillingCycle: string = paymentData.subscription.licence_billing_cycle;
+        const baseDuration: number = IntervalCount[licenceBillingCycle];
         const trialDays: number = paymentData.subscription.trial_duration || 0;
 
         let totalDiscount: number = 0;
@@ -843,7 +844,7 @@ export class StripeServiceImpl implements StripeService
             metadata: {
                 total_amount: totalAmount.toFixed(2),
                 duration: durationInMonths.toString(),
-                unit_amount: (totalAmount / durationInMonths).toFixed(2) // Correct per-month price after discount
+                unit_amount: (totalAmount / durationInMonths).toFixed(2)
             }
         };
 
