@@ -71,6 +71,7 @@ export class PaymentDataValidator
         locationsCount: joi.number().required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+            amount: joi.number().required(),
             price_id: joi.string().required()
         }).default([]),
         subscription: SubscriptionDataValidator.outputSchema.required(),

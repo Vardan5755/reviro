@@ -20,10 +20,11 @@ export class PaymentUtils
         {
             const period: string = body[`period_${i}`];
             const price_id: string = body[`price_id_${i}`];
+            const amount: number = parseInt(body[`amount_${i}`]);
 
             if (period && price_id)
             {
-                periods.push({ period, price_id });
+                periods.push({ period, price_id, amount });
             }
         }
 

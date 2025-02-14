@@ -20,6 +20,7 @@ export interface ISubscription
 export interface IPeriod
 {
     period: string;
+    amount: number;
     price_id: string;
 }
 

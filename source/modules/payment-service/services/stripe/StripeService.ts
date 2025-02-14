@@ -1,5 +1,8 @@
 import { IById } from "@common/io/ICustomService";
 import {
+    ICreatePayment
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import {
     IStripeEntity
 } from "@modules/payment-service/services/stripe/io/IStripe";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -11,6 +14,8 @@ export interface StripeService
     createStripeCustomers(body: {}, is_self_onboarding?: boolean): Promise<void>;
 
     createOrUpdateCompanySubscription(body: {}): Promise<void>;
+
+    createCompanySubscription(paymentData: ICreatePayment): Promise<IStripeEntity>;
 
     adjustLocationsMidSubscription(companyId: string, incrementBy?: number): Promise<void>;
 

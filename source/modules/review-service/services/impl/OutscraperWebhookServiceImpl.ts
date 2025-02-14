@@ -56,7 +56,7 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
     }
 
     /**
-     * Webhook.
+     * Webhook handler for Outscraper.
      *
      * @param data - The request body containing webhook data.
      * @returns The void.

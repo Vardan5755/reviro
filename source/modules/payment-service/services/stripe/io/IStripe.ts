@@ -22,6 +22,19 @@ export interface IRecurring
     interval_count: number;
 }
 
+export interface ICreateSubscriptionParams
+{
+    stripeCustomerId: string;
+    priceId: string;
+    totalAmount: number;
+    durationInMonths: number;
+    stripeAccount: string;
+    quantity: number;
+    trialDays: number;
+    totalDiscount: number;
+    baseTotalPrice: number;
+}
+
 export interface ICreateSubscriptionScheduleParams
 {
     stripeCustomerId?: string;

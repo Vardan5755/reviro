@@ -18,10 +18,12 @@ import {
 import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
 import {
+    IntervalCount
+} from "@modules/payment-service/services/io/ISubscription";
+import {
+    ICreateSubscriptionParams,
     ICreateSubscriptionScheduleParams,
-    IPhase,
     IPrice,
     IStripeEntity,
     LicenceBillingCycleMap,
@@ -242,7 +244,7 @@ export class StripeServiceImpl implements StripeService
                     return;
                 }
 
-                await this.createCompanySubscriptionSchedule(payment);
+                await this.createCompanySubscription(payment);
             }
             catch (error)
             {
@@ -775,71 +777,105 @@ export class StripeServiceImpl implements StripeService
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails
      */
-    private async createCompanySubscriptionSchedule(paymentData: ICreatePayment): Promise<IStripeEntity>
+    public async createCompanySubscription(paymentData: ICreatePayment): Promise<IStripeEntity>
     {
         const stripeCustomer: IStripeEntity = await this.createStripeCustomer(paymentData);
 
-        let phasesCount: number = 0;
+        const basePriceId: string = paymentData.subscription.price_id;
+        const baseTotalPrice: number = paymentData.subscription.licence_fee;
+        const baseDuration: number = IntervalCount[paymentData.subscription.duration];
+        const trialDays: number = paymentData.subscription.trial_duration || 0;
 
-        let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase =>
+        let totalDiscount: number = 0;
+
+        for (const phase of paymentData.periods)
         {
-            phasesCount += parseInt(period.period);
+            const phaseMonths: number = parseInt(phase.period);
+            const phasePricePerMonth: number = phase.amount;
+            const phaseTotalPrice: number = phasePricePerMonth * phaseMonths;
+            const normalPriceForPhase: number = Math.round((baseTotalPrice / baseDuration) * phaseMonths * 100) / 100;
 
-            return {
-                durationOfMonths: parseInt(period.period),
-                priceId: period.price_id
-            };
-        });
-
-        if (phasesCount > 6)
-        {
-            throw new ValidationError(ValidationError.INPUT, "The total phases duration cannot exceed 6 months.");
+            if (normalPriceForPhase > phaseTotalPrice)
+            {
+                const discountForPhase: number = normalPriceForPhase - phaseTotalPrice;
+                totalDiscount += discountForPhase;
+            }
         }
 
-        if (!phases || phases.length === 0)
-        {
-            phases = [
-                {
-                    durationOfMonths: paymentData.subscription.duration,
-                    priceId: paymentData.subscription.price_id
-                }
-            ];
-        }
-
-        const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = paymentData.subscription.duration - sumOfProvidedPhases;
-
-        if (remainder < 0)
-        {
-            throw new Error("The sum of provided phases exceeds the total subscription duration.");
-        }
-
-        if (remainder > 0)
-        {
-            phases.push({
-                durationOfMonths: remainder,
-                priceId: paymentData.subscription.price_id
-            });
-        }
+        totalDiscount = Math.round(totalDiscount * 100) / 100;
+        const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
 
         try
         {
-            const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
-                companyId: paymentData.company_id,
+            const subscription: Stripe.Subscription = await this.createSubscription({
                 stripeCustomerId: stripeCustomer.id,
-                startDate: paymentData.subscription.start_date,
-                trialDurationDays: paymentData.subscription.trial_duration,
+                priceId: basePriceId,
+                totalAmount,
+                durationInMonths: baseDuration,
                 stripeAccount: paymentData.stripe_account,
-                phases,
-                quantity: paymentData.locationsCount
+                quantity: paymentData.locationsCount,
+                trialDays,
+                baseTotalPrice,
+                totalDiscount
             });
 
-            return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
+            return <IStripeEntity> this.validate(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create subscription: ${error.message}`);
         }
+    }
+
+    /**
+     * Creates a Stripe subscription with a fixed price and discount applied.
+     *
+     * @param params - The request body containing payment data.
+     * @private
+     */
+    private async createSubscription(params: ICreateSubscriptionParams): Promise<Stripe.Subscription>
+    {
+        const { stripeCustomerId, priceId, totalAmount, durationInMonths, stripeAccount, quantity, trialDays, totalDiscount, baseTotalPrice } = params;
+
+        const subscriptionParams: Stripe.SubscriptionCreateParams = {
+            customer: stripeCustomerId,
+            items: [{ price: priceId, quantity }],
+            metadata: {
+                total_amount: totalAmount.toFixed(2),
+                duration: durationInMonths.toString(),
+                unit_amount: (totalAmount / durationInMonths).toFixed(2) // Correct per-month price after discount
+            }
+        };
+
+        if (trialDays > 0)
+        {
+            subscriptionParams.trial_end = Math.floor(Date.now() / 1000) + trialDays * 24 * 60 * 60;
+            subscriptionParams.metadata["trial_days"] = trialDays.toString();
+            subscriptionParams.metadata["needs_trial_backcharge"] = "true";
+        }
+
+        if (totalAmount < baseTotalPrice)
+        {
+            const coupon: Stripe.Coupon = await this.createDiscountCoupon(stripeAccount, totalDiscount);
+            subscriptionParams.discounts = [{ coupon: coupon.id }];
+        }
+
+        return await this.stripeManager.stripeClient(stripeAccount).subscriptions.create(subscriptionParams);
+    }
+
+    /**
+     * Creates a discount coupon in Stripe.
+     *
+     * @param stripeAccount - The source of the client.
+     * @param discountAmount - The amount to discount.
+     * @private
+     */
+    private async createDiscountCoupon(stripeAccount: string, discountAmount: number): Promise<Stripe.Coupon>
+    {
+        return await this.stripeManager.stripeClient(stripeAccount).coupons.create({
+            amount_off: Math.round(discountAmount * 100 * 100) / 100,
+            currency: "EUR"
+        });
     }
 
     /**
