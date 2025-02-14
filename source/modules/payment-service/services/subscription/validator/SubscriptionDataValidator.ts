@@ -53,8 +53,7 @@ export class SubscriptionDataValidator
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-            amount: joi.number().required(),
-            price_id: joi.string().required()
+            amount: joi.number().required()
         }).default([])
     });
 
