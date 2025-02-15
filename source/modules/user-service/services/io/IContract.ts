@@ -19,7 +19,6 @@ export interface IContract
 
 export interface ICreateContract
 {
-    template_id: string;
     email: string;
     mobile: string;
     locale: string;
@@ -34,6 +33,14 @@ export interface ICreateContract
     customer_name: string;
     customer_vat: string;
     start_date: string;
+    period: string;
+    amount: number;
+    duration: number;
+    licence_billing_cycle: string;
+    licence_fee: number;
+    social_contribution_fee: number;
+    location_count: number;
+    one_off_price: number;
 }
 
 export interface IContractSignedWebhookResponse

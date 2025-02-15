@@ -129,17 +129,17 @@ export class CustomerDataValidator
         social_contribution_fee: joi.string().allow(null, ""),
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         period_1: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_1: joi.string().max(Constants.MAX_STRING_LENGTH),
+        amount_1: joi.number().max(Constants.MAX_STRING_LENGTH),
         period_2: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_2: joi.string().max(Constants.MAX_STRING_LENGTH),
+        amount_2: joi.number().max(Constants.MAX_STRING_LENGTH),
         period_3: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_3: joi.string().max(Constants.MAX_STRING_LENGTH),
+        amount_3: joi.number().max(Constants.MAX_STRING_LENGTH),
         period_4: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_4: joi.string().max(Constants.MAX_STRING_LENGTH),
+        amount_4: joi.number().max(Constants.MAX_STRING_LENGTH),
         period_5: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_5: joi.string().max(Constants.MAX_STRING_LENGTH),
+        amount_5: joi.number().max(Constants.MAX_STRING_LENGTH),
         period_6: joi.string().max(Constants.MAX_STRING_LENGTH),
-        price_id_6: joi.string().max(Constants.MAX_STRING_LENGTH)
+        amount_6: joi.number().max(Constants.MAX_STRING_LENGTH)
     }).xor("monthly_price_id", "annual_price_id");
 
     /**

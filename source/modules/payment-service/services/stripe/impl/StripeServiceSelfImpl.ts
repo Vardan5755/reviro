@@ -10,8 +10,7 @@ import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
-    IntervalCount,
-    IPeriod
+    IntervalCount
 } from "@modules/payment-service/services/io/ISubscription";
 import {
     StripeServiceImpl
@@ -235,54 +234,55 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
      */
     public async createCompanySubscriptionSchedule(paymentData: Partial<ICreatePayment>, subscriptionId: string, stripeAccount: string): Promise<IStripeEntity>
     {
-        let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase => ({
-            durationOfMonths: parseInt(period.period),
-            priceId: period.price_id
-        }));
-
-        if (!phases || phases.length === 0)
-        {
-            phases = [
-                {
-                    durationOfMonths: paymentData.subscription.duration,
-                    priceId: paymentData.subscription.price_id
-                }
-            ];
-        }
-
-        const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        const remainder: number = paymentData.subscription.duration - sumOfProvidedPhases;
-
-        if (remainder < 0)
-        {
-            throw new Error("The sum of provided phases exceeds the total subscription duration.");
-        }
-        if (remainder > 0)
-        {
-            phases.push({
-                durationOfMonths: remainder,
-                priceId: paymentData.subscription.price_id
-            });
-        }
-
-        try
-        {
-            const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
-                companyId: paymentData.company_id,
-                startDate: paymentData.subscription.start_date,
-                trialDurationDays: paymentData.subscription.trial_duration,
-                stripeAccount: stripeAccount || paymentData.stripe_account,
-                phases,
-                quantity: paymentData.locationsCount,
-                subscriptionId
-            });
-
-            return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
-        }
+        return {} as IStripeEntity;
+        // let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase => ({
+        //     durationOfMonths: parseInt(period.period),
+        //     priceId: period.price_id
+        // }));
+        //
+        // if (!phases || phases.length === 0)
+        // {
+        //     phases = [
+        //         {
+        //             durationOfMonths: paymentData.subscription.duration,
+        //             priceId: paymentData.subscription.price_id
+        //         }
+        //     ];
+        // }
+        //
+        // const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
+        // const remainder: number = paymentData.subscription.duration - sumOfProvidedPhases;
+        //
+        // if (remainder < 0)
+        // {
+        //     throw new Error("The sum of provided phases exceeds the total subscription duration.");
+        // }
+        // if (remainder > 0)
+        // {
+        //     phases.push({
+        //         durationOfMonths: remainder,
+        //         priceId: paymentData.subscription.price_id
+        //     });
+        // }
+        //
+        // try
+        // {
+        //     const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
+        //         companyId: paymentData.company_id,
+        //         startDate: paymentData.subscription.start_date,
+        //         trialDurationDays: paymentData.subscription.trial_duration,
+        //         stripeAccount: stripeAccount || paymentData.stripe_account,
+        //         phases,
+        //         quantity: paymentData.locationsCount,
+        //         subscriptionId
+        //     });
+        //
+        //     return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
+        // }
+        // catch (error)
+        // {
+        //     throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
+        // }
     }
 
     /**

@@ -31,6 +31,7 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
+import process from "node:process";
 
 import pino from "pino";
 import { FindOptions } from "sequelize";
@@ -90,7 +91,6 @@ export class ContractServiceImpl implements ContractService
     public async create(body: Partial<ICreateContract>): Promise<IContract>
     {
         const {
-            template_id,
             company_name = "Reviro LLC",
             customer_company,
             customer_address,
@@ -100,9 +100,17 @@ export class ContractServiceImpl implements ContractService
             customer_zip,
             redirect_url,
             start_date,
+            one_off_price,
             customer_city,
             email,
             logo_url = "https://front.meetchain.io/illustrations/logo.svg",
+            amount,
+            period,
+            duration,
+            licence_billing_cycle,
+            licence_fee,
+            social_contribution_fee,
+            location_count,
             mobile = null,
             locale = null
         } = body;
@@ -150,7 +158,7 @@ export class ContractServiceImpl implements ContractService
             }
         };
         const payload = {
-            template_id,
+            template_id: process.env.ESIGNATURE_TEMPLATE_ID,
             locale,
             custom_webhook_url: process.env.CONTRACT_SERVICE_WEBHOOK_URL,
             test: process.env.TEST_MODE === "true",
@@ -183,6 +191,10 @@ export class ContractServiceImpl implements ContractService
                     value: customer_country
                 },
                 {
+                    api_key: "customer_name",
+                    value: customer_name
+                },
+                {
                     api_key: "customer_vat",
                     value: customer_vat
                 },
@@ -197,6 +209,34 @@ export class ContractServiceImpl implements ContractService
                 {
                     api_key: "customer_city",
                     value: customer_city
+                },
+                {
+                    api_key: "special_promotion",
+                    value: period && amount ? `Sonderaktion: Die ersten ${period} Monate: ${amount} € pro Monat.` : ""
+                },
+                {
+                    api_key: "duration",
+                    value: duration
+                },
+                {
+                    api_key: "licence_billing_cycle",
+                    value: licence_billing_cycle
+                },
+                {
+                    api_key: "licence_fee",
+                    value: licence_fee
+                },
+                {
+                    api_key: "social_contribution_fee",
+                    value: social_contribution_fee
+                },
+                {
+                    api_key: "location_count",
+                    value: location_count
+                },
+                {
+                    api_key: "one_off_price",
+                    value: one_off_price
                 }
             ],
             emails: {
@@ -262,7 +302,7 @@ export class ContractServiceImpl implements ContractService
         {
             const contract: Contract = await Contract.create({
                 id: contractResponse.data.contract.id,
-                template_id,
+                template_id: process.env.ESIGNATURE_TEMPLATE_ID,
                 email,
                 locale,
                 status: IContractStatus.PENDING,

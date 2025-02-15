@@ -48,17 +48,17 @@ export interface IAdversusPayload
     social_contribution_fee: string;
     licence_billing_cycle: string;
     period_1: string;
-    price_id_1: string;
+    amount_1: number;
     period_2: string;
-    price_id_2: string;
+    amount_2: number;
     period_3: string;
-    price_id_3: string;
+    amount_3: number;
     period_4: string;
-    price_id_4: string;
+    amount_4: number;
     period_5: string;
-    price_id_5: string;
+    amount_5: number;
     period_6: string;
-    price_id_6: string;
+    amount_6: number;
 }
 
 export interface IAdversusResponse

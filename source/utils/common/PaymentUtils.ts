@@ -19,12 +19,11 @@ export class PaymentUtils
         for (let i = 1; i <= 6; i++)
         {
             const period: string = body[`period_${i}`];
-            const price_id: string = body[`price_id_${i}`];
             const amount: number = parseInt(body[`amount_${i}`]);
 
-            if (period && price_id)
+            if (period && amount)
             {
-                periods.push({ period, price_id, amount });
+                periods.push({ period, amount });
             }
         }
 

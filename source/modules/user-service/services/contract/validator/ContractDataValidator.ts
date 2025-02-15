@@ -13,7 +13,6 @@ export class ContractDataValidator
      * @private
      */
     private static createRequestBodySchema: ObjectSchema = joi.object({
-        template_id: joi.string().required(),
         email: joi.string().required(),
         redirect_url: joi.string().required(),
         company_name: joi.string().allow(null, ""),
@@ -26,7 +25,15 @@ export class ContractDataValidator
         customer_country: joi.string().allow(null, ""),
         customer_name: joi.string().allow(null, ""),
         customer_vat: joi.string().allow(null, ""),
-        start_date: joi.string().allow(null, "")
+        start_date: joi.string().allow(null, ""),
+        amount: joi.number().allow(null),
+        period: joi.string().allow(null, ""),
+        duration: joi.number().allow(null),
+        licence_billing_cycle: joi.string().allow(null),
+        licence_fee: joi.number().allow(null),
+        social_contribution_fee: joi.number().allow(null),
+        location_count: joi.number().allow(null),
+        one_off_price: joi.number().allow(null)
     });
 
     /**

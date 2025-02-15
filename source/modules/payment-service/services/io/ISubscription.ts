@@ -25,7 +25,6 @@ export interface IPeriod
 {
     period: string;
     amount: number;
-    price_id: string;
 }
 
 export const IntervalCount: Record<string, number> = {
