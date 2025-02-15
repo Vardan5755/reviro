@@ -32,36 +32,12 @@ module.exports = {
             {
                 billing_id: uuidv4(),
                 company_id: companyRows[1].company_id,
-                customer_id: customerRows[1].customer_id,
+                customer_id: customerRows[0].customer_id,
                 street: "Business Rd",
                 city: "Startup Town",
                 country: "US",
                 postcode: "67890",
                 vat_number: "VAT987654321",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            },
-            {
-                billing_id: uuidv4(),
-                company_id: companyRows[2].company_id,
-                customer_id: customerRows[1].customer_id,
-                street: "Business Rd 2222",
-                city: "Startup Town 2222",
-                country: "US",
-                postcode: "222222",
-                vat_number: "VAT98227654321",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            },
-            {
-                billing_id: uuidv4(),
-                company_id: companyRows[4].company_id,
-                customer_id: customerRows[3].customer_id,
-                street: "Business Rd 2222",
-                city: "Startup Town 2222",
-                country: "US",
-                postcode: "222222",
-                vat_number: "VAT98227654321",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

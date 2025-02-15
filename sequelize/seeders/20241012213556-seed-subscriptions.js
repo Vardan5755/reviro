@@ -32,7 +32,7 @@ module.exports = {
             },
             {
                 subscription_id: uuidv4(),
-                customer_id: customerRows[1].customer_id,
+                customer_id: customerRows[0].customer_id,
                 company_id: companyRows[1].company_id,
                 trial_duration: 5,
                 duration: 6,
@@ -40,34 +40,6 @@ module.exports = {
                 licence_fee: 59.9,
                 currency: "eur",
                 price_id: "price_1PslAwEnVgHngFo4boijaEfN",
-                social_contribution_fee: "100",
-                licence_billing_cycle: "monthly",
-                updated_at: Date.now()
-            },
-            {
-                subscription_id: uuidv4(),
-                customer_id: customerRows[1].customer_id,
-                company_id: companyRows[2].company_id,
-                trial_duration: 7,
-                duration: 6,
-                start_date: Date.now(),
-                licence_fee: 69.9,
-                currency: "eur",
-                price_id: "price_1PskcjEnVgHngFo4WV0M3Pfu",
-                social_contribution_fee: "100",
-                licence_billing_cycle: "monthly",
-                updated_at: Date.now()
-            },
-            {
-                subscription_id: uuidv4(),
-                company_id: companyRows[4].company_id,
-                customer_id: customerRows[3].customer_id,
-                trial_duration: 7,
-                duration: 6,
-                start_date: Date.now(),
-                licence_fee: 69.9,
-                currency: "eur",
-                price_id: "price_1PskcjEnVgHngFo4WV0M3Pfu",
                 social_contribution_fee: "100",
                 licence_billing_cycle: "monthly",
                 updated_at: Date.now()

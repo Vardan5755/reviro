@@ -16,7 +16,6 @@ module.exports = {
                 user_id: uuidv4(),
                 password: await bcrypt.hash("user-password-123", 10),
                 first_name: "John",
-                image: "bbb",
                 last_name: "Doe",
                 gender: "male",
                 title: "Mr",
@@ -35,7 +34,6 @@ module.exports = {
                 title: "Ms",
                 phone_number: "1234567890",
                 landline_number: "1234567890",
-                image: null,
                 email: "janedoe@example.com",
                 created_at: Date.now(),
                 updated_at: Date.now()
