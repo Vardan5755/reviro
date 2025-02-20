@@ -318,21 +318,23 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 paymentData.customer_id = customer.customer_id;
                 paymentData.company_id = customer.companies[0].company_id;
 
-                await SubscriptionServiceImpl.getInstance().create({
-                    customer_id: paymentData.customer_id,
-                    company_id: paymentData.company_id,
-                    ...paymentData.subscription
-                });
+                await Promise.all([
+                    await SubscriptionServiceImpl.getInstance().create({
+                        customer_id: paymentData.customer_id,
+                        company_id: paymentData.company_id,
+                        ...paymentData.subscription
+                    }),
 
-                await CustomerServiceImpl.getInstance().update({
-                    id: paymentData.customer_id,
-                    onboarding_status: OnboardingStatuses.PAYMENT_CREATED
-                });
+                    await CustomerServiceImpl.getInstance().update({
+                        id: paymentData.customer_id,
+                        onboarding_status: OnboardingStatuses.PAYMENT_CREATED
+                    }),
 
-                await CompanyServiceImpl.getInstance().update({
-                    id: paymentData.company_id,
-                    stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id
-                });
+                    await CompanyServiceImpl.getInstance().update({
+                        id: paymentData.company_id,
+                        stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id
+                    })
+                ]);
 
                 SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED

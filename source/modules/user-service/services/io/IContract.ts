@@ -121,12 +121,3 @@ export enum IContractStatus
     SIGNED = "signed",
     FAILED = "failed"
 }
-
-export const ContractTemplates: Partial<Record<ContractType, Record<string, string>>> = {
-    [ContractType.YEARLY]: {
-        template_id: "7fadc328-fe78-4e52-be03-c2a0336189e4"
-    },
-    [ContractType.MONTHLY]: {
-        template_id: "c58fe3d0-d6c4-4139-bad9-a57bc5182f1d"
-    }
-};

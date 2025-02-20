@@ -17,8 +17,6 @@ import {
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import {
     ICheckoutSession,
-    ICreateSubscriptionScheduleParams,
-    IPhase,
     IStripeEntity,
     StripeEntityValidationTypes
 } from "@modules/payment-service/services/stripe/io/IStripe";
@@ -199,6 +197,11 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                 metadata
             });
 
+            await CompanyServiceImpl.getInstance().update({
+                id: payment.company_id,
+                stripe_subscription_id: typeof checkoutSession.subscription === "string" ? checkoutSession.subscription : checkoutSession.subscription.id
+            });
+
             return <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
         }
         catch (error)
@@ -222,196 +225,6 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
             amount_off: Math.round(discountAmount * 100 * 100) / 100,
             currency: "EUR"
         });
-    }
-
-    /**
-     * Create subscription schedule.
-     *
-     * @param paymentData - The request body containing payment data.
-     * @param subscriptionId - The existing subscription id.
-     * @param stripeAccount - The stripe account to use.
-     * @returns The created subscription schedule.
-     * @throws ValidationError if validation fails.
-     * @throws ServerError if subscription schedule creation fails
-     */
-    public async createCompanySubscriptionSchedule(paymentData: Partial<ICreatePayment>, subscriptionId: string, stripeAccount: string): Promise<IStripeEntity>
-    {
-        return {} as IStripeEntity;
-        // let phases: IPhase[] = paymentData.periods.map((period: IPeriod): IPhase => ({
-        //     durationOfMonths: parseInt(period.period),
-        //     priceId: period.price_id
-        // }));
-        //
-        // if (!phases || phases.length === 0)
-        // {
-        //     phases = [
-        //         {
-        //             durationOfMonths: paymentData.subscription.duration,
-        //             priceId: paymentData.subscription.price_id
-        //         }
-        //     ];
-        // }
-        //
-        // const sumOfProvidedPhases: number = phases.reduce((sum: number, phase: IPhase): number => sum + phase.durationOfMonths, 0);
-        // const remainder: number = paymentData.subscription.duration - sumOfProvidedPhases;
-        //
-        // if (remainder < 0)
-        // {
-        //     throw new Error("The sum of provided phases exceeds the total subscription duration.");
-        // }
-        // if (remainder > 0)
-        // {
-        //     phases.push({
-        //         durationOfMonths: remainder,
-        //         priceId: paymentData.subscription.price_id
-        //     });
-        // }
-        //
-        // try
-        // {
-        //     const schedule: Partial<Stripe.SubscriptionSchedule> = await this.createSubscriptionSchedule({
-        //         companyId: paymentData.company_id,
-        //         startDate: paymentData.subscription.start_date,
-        //         trialDurationDays: paymentData.subscription.trial_duration,
-        //         stripeAccount: stripeAccount || paymentData.stripe_account,
-        //         phases,
-        //         quantity: paymentData.locationsCount,
-        //         subscriptionId
-        //     });
-        //
-        //     return <IStripeEntity> this.validate(schedule, StripeEntityValidationTypes.SUBSCRIPTION_SCHEDULE);
-        // }
-        // catch (error)
-        // {
-        //     throw new ServerError(ServerError.INTERNAL, `Failed to create subscription:  ${error.message}`);
-        // }
-    }
-
-    /**
-     * Create a subscription schedule.
-     *
-     * @param params - The request body containing subscription schedule data.
-     * @returns The created subscription schedule.
-     * @throws ServerError if subscription schedule creation fails.
-     */
-    public async createSubscriptionSchedule(params: ICreateSubscriptionScheduleParams): Promise<Partial<Stripe.SubscriptionSchedule>>
-    {
-        const {
-            companyId,
-            startDate,
-            trialDurationDays,
-            phases,
-            stripeAccount,
-            quantity,
-            subscriptionId: existingSubscriptionId
-        } = params;
-
-        const schedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient(stripeAccount).subscriptionSchedules.create({
-            from_subscription: existingSubscriptionId
-        });
-
-        const freshSchedule: Stripe.SubscriptionSchedule = await this.stripeManager.stripeClient(stripeAccount).subscriptionSchedules.retrieve(schedule.id, { expand: ["phases"] });
-
-        const existingPhases: Stripe.SubscriptionSchedule.Phase[] = freshSchedule.phases || [];
-        const newPhases: Stripe.SubscriptionScheduleUpdateParams.Phase[] = [];
-
-        let trialPhaseData: {
-            trial_days: number;
-            unit_amount: number;
-            interval_count: number;
-        } | null = null;
-
-        let currentAnchor: number;
-
-        if (existingPhases.length > 0)
-        {
-            const currentPhase = existingPhases[0];
-
-            currentAnchor = currentPhase.start_date;
-        }
-        else
-        {
-            currentAnchor = Math.floor(startDate / 1000);
-        }
-
-        let phaseStart: number = currentAnchor;
-
-        for (let i = 0; i < phases.length; i++)
-        {
-            const phaseInput: IPhase = phases[i];
-
-            const price: Stripe.Price = await this.stripeManager.stripeClient(stripeAccount).prices.retrieve(phaseInput.priceId);
-
-            if (!price.recurring || !price.unit_amount)
-            {
-                throw new Error(
-                    `Price ${phaseInput.priceId} is not a recurring price or has no unit_amount.`
-                );
-            }
-
-            const intervalCount: number = price.recurring.interval_count;
-            const unitAmount: number = price.unit_amount;
-
-            const phaseSeconds: number = phaseInput.durationOfMonths * 30 * 24 * 60 * 60;
-
-            const isLastPhase: boolean = i === phases.length - 1;
-            const phaseEnd: number = !isLastPhase && phaseInput.durationOfMonths > 0 ? phaseStart + phaseSeconds : undefined;
-
-            const phaseConfig: Stripe.SubscriptionScheduleUpdateParams.Phase = {
-                start_date: phaseStart,
-                ...(phaseEnd ? { end_date: phaseEnd } : {}),
-                items: [
-                    {
-                        price: phaseInput.priceId,
-                        quantity: quantity || 1
-                    }
-                ]
-            };
-
-            if (i === 0 && trialDurationDays && trialDurationDays > 0)
-            {
-                phaseConfig.trial_end = phaseStart + trialDurationDays * 24 * 60 * 60;
-
-                trialPhaseData = {
-                    trial_days: trialDurationDays,
-                    unit_amount: unitAmount,
-                    interval_count: intervalCount
-                };
-            }
-
-            newPhases.push(phaseConfig);
-
-            if (phaseEnd)
-            {
-                phaseStart = phaseEnd;
-            }
-        }
-
-        await this.stripeManager.stripeClient(stripeAccount).subscriptionSchedules.update(schedule.id, {
-            phases: newPhases,
-            end_behavior: "release"
-        });
-
-        const subscriptionId: string = typeof schedule.subscription === "string" ? schedule.subscription : schedule.subscription?.id;
-
-        if (trialPhaseData && subscriptionId)
-        {
-            await this.stripeManager.stripeClient(stripeAccount).subscriptions.update(subscriptionId, {
-                metadata: {
-                    needs_trial_backcharge: "true",
-                    trial_days: trialPhaseData.trial_days.toString(),
-                    unit_amount: trialPhaseData.unit_amount.toString(),
-                    interval_count: trialPhaseData.interval_count.toString()
-                }
-            });
-        }
-
-        await CompanyServiceImpl.getInstance().update({
-            id: companyId,
-            stripe_subscription_id: subscriptionId || schedule.id
-        });
-
-        return schedule;
     }
 
     /**
