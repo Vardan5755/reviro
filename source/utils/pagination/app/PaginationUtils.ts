@@ -64,7 +64,6 @@ export class PaginationUtils
             const validLimit: number = Math.min(Math.max(1, limit), 100);
             const offset: number = (validPage - 1) * validLimit;
 
-            const total_items: number = await model.count(Object.keys(options.where || {}).length > 0 ? { where: options.where } : undefined);
             const { rows, count } = await model.findAndCountAll({
                 ...options,
                 limit: validLimit,
@@ -97,7 +96,7 @@ export class PaginationUtils
                     next: hasNext ? validPage + 1 : validPage,
                     prev: hasPrev ? validPage - 1 : validPage,
                     total_pages: totalPages,
-                    total_items
+                    total_items: count
                 }
             };
 
