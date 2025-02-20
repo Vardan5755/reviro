@@ -319,12 +319,6 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 paymentData.company_id = customer.companies[0].company_id;
 
                 await Promise.all([
-                    await SubscriptionServiceImpl.getInstance().create({
-                        customer_id: paymentData.customer_id,
-                        company_id: paymentData.company_id,
-                        ...paymentData.subscription
-                    }),
-
                     await CustomerServiceImpl.getInstance().update({
                         id: paymentData.customer_id,
                         onboarding_status: OnboardingStatuses.PAYMENT_CREATED
@@ -332,7 +326,14 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
                     await CompanyServiceImpl.getInstance().update({
                         id: paymentData.company_id,
-                        stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id
+                        stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id,
+                        stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : session.subscription.id
+                    }),
+
+                    await SubscriptionServiceImpl.getInstance().create({
+                        customer_id: paymentData.customer_id,
+                        company_id: paymentData.company_id,
+                        ...paymentData.subscription
                     })
                 ]);
 

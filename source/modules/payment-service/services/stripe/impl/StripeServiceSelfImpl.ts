@@ -4,9 +4,6 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
@@ -195,11 +192,6 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                 redirect_on_completion: "never",
                 ...sessionCreateParams,
                 metadata
-            });
-
-            await CompanyServiceImpl.getInstance().update({
-                id: payment.company_id,
-                stripe_subscription_id: typeof checkoutSession.subscription === "string" ? checkoutSession.subscription : checkoutSession.subscription.id
             });
 
             return <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);
