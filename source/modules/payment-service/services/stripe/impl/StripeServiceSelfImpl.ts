@@ -148,13 +148,15 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
             const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
 
             const metadata = {
-                email: payment.email,
-                subscription: JSON.stringify(payment.subscription),
-                locationsCount: 1,
-                stripe_account: payment.stripe_account,
                 total_amount: totalAmount.toFixed(2),
                 duration: baseDuration.toString(),
-                unit_amount: (totalAmount / baseDuration).toFixed(2)
+                unit_amount: (totalAmount / baseDuration).toFixed(2),
+                create_payment: JSON.stringify({
+                    email: payment.email,
+                    periods: payment.periods,
+                    subscription: payment.subscription,
+                    stripe_account: payment.stripe_account
+                })
             };
 
             const sessionCreateParams: Stripe.Checkout.SessionCreateParams = { metadata, subscription_data:{} };
