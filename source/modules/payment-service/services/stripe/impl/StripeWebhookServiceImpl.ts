@@ -14,9 +14,6 @@ import {
     ICreatePayment
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import {
-    StripeServiceSelfImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import {
     StripeEventTypes
 } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
 import {
@@ -124,9 +121,9 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
                 await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
                 break;
-            // case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
-            //     await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
-            //     break;
+            case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
+                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
+                break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
                 break;
@@ -295,7 +292,6 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
      * @param stripe_account - The stripe account to use.
      * @returns The void.
      */
-    // @ts-ignore
     private async handleCheckoutSessionCompleted(event: Stripe.Event, stripe_account: string): Promise<void>
     {
         logger.info(event, "Handling checkout session completed");
@@ -321,8 +317,6 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentData.email }, true, { include: [Company] });
                 paymentData.customer_id = customer.customer_id;
                 paymentData.company_id = customer.companies[0].company_id;
-
-                await StripeServiceSelfImpl.getInstance().createCompanySubscriptionSchedule(paymentData, subscriptionId, stripe_account);
 
                 await SubscriptionServiceImpl.getInstance().create({
                     customer_id: paymentData.customer_id,
