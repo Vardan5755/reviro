@@ -426,6 +426,37 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
+     * Get a Price from Stripe.
+     *
+     * @param body - The request body containing price id.
+     * @returns The get price.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if get price fails.
+     */
+    public async getPrice(body: {}): Promise<IStripeEntity>
+    {
+        const validation: ValidationResult = PaymentDataValidator.validateGetPriceRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        let price: Stripe.Price;
+
+        try
+        {
+            price = await this.stripeManager.stripeClient(validation.value.stripe_account).prices.retrieve(validation.value.id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe price:  ${error.message}`);
+        }
+
+        return <IStripeEntity> this.validate(price, StripeEntityValidationTypes.PRICE);
+    }
+
+    /**
      * Creates a Stripe Customer Portal session URL for the given company
      * @param body - The request body
      * @returns {Promise<string>} - The URL to redirect the user to the Stripe Customer Portal

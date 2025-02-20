@@ -183,14 +183,26 @@ export class ContractWebhookServiceImpl implements ContractWebhookService
         }
     }
 
+    /**
+     * Handles the contract errored webhook.
+     *
+     * @param data - The data to process.
+     * @private
+     */
     private async handleContractErroredWebhook(data: {}): Promise<void>
     {
+        // TODO: This is a temporary implementation.
+        //  We need to understand what is the best way to handle errored webhooks.
         const validation: ValidationResult = ContractWebhookDataValidator.validateContractErroredWebhookResponse(data);
 
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
+
+        const errorMessage: string = JSON.stringify(validation.value.data);
+
+        logger.error(`Contract errored: ${errorMessage}`);
     }
 }
 

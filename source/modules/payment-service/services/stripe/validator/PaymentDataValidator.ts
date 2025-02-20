@@ -150,6 +150,14 @@ export class PaymentDataValidator
     });
 
     /**
+     * Schema for validating the request body of getting prices.
+     */
+    private static getStripePriceRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().required(),
+        stripe_account: joi.string().required()
+    });
+
+    /**
      * Schema for validating the request body of creating a payment method.
      */
     private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -372,6 +380,17 @@ export class PaymentDataValidator
     public static validateGetPricesRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.getStripePricesRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting stripe price.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetPriceRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.getStripePriceRequestBodySchema);
     }
 
     /**

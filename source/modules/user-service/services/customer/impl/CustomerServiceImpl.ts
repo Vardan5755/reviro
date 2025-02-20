@@ -39,11 +39,16 @@ import {
     ICreatePayment,
     ICreatePaymentCompanyData
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import {
     StripeServiceSelfImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
 import {
-    ICheckoutSession
+    ICheckoutSession,
+    IPrice
 } from "@modules/payment-service/services/stripe/io/IStripe";
 import {
     CustomerService
@@ -692,6 +697,10 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             const baseURL: string = process.env.SELF_ONBOARDING_HOST || Config.getInstance().commonConfig.self_onboarding_host;
+            const periods: IPeriod[] = PaymentUtils.reconstructPeriods(body);
+
+            const price: IPrice = <IPrice> await StripeServiceImpl.getInstance().getPrice({ id: body.price_id, stripe_account: body.stripe_account });
+
             const params: Partial<IAdversusPayload> = {
                 gender: body.gender,
                 title: body.title,
@@ -708,9 +717,10 @@ export class CustomerServiceImpl implements CustomerService
                 customer_zip: body.postcode,
                 start_date: body.start_date,
                 customer_city: body.city,
-                customer_name: body.name,
+                customer_name: `${body.first_name} ${body.last_name}`,
                 esign_template_id: body.esign_template_id,
                 quantity: body.location_count,
+                location_count: body.location_count,
                 source_of_client: body.source_of_client,
                 stripe_account: body.stripe_account,
                 responsible_sales_agent: body.responsible_sales_agent,
@@ -724,7 +734,14 @@ export class CustomerServiceImpl implements CustomerService
                 city: body.city,
                 country: body.country,
                 postcode: body.postcode,
-                vat_number: body.vat_number
+                vat_number: body.vat_number,
+                social_contribution_fee: body.social_contribution_fee,
+                licence_billing_cycle: body.licence_billing_cycle,
+                duration: body.duration,
+                licence_fee: body.licence_fee,
+                one_off_price: price.unit_amount / 100,
+                period: periods[0].period,
+                amount: periods[0].amount
             };
 
             const validParams: Record<string, any> = FilterUtils.filterValidObjectValues(params);
@@ -758,7 +775,7 @@ export class CustomerServiceImpl implements CustomerService
                     vat_number: body.vat_number
                 },
                 locationsCount: 1,
-                periods: PaymentUtils.reconstructPeriods(body)
+                periods
             };
 
             const checkoutSession: ICheckoutSession = await StripeServiceSelfImpl.getInstance().createStripeCheckoutSession(paymentData) as ICheckoutSession;

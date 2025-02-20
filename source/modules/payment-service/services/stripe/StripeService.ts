@@ -27,6 +27,8 @@ export interface StripeService
 
     getPrices(body: {}): Promise<Array<IStripeEntity>>;
 
+    getPrice(body: {}): Promise<IStripeEntity>;
+
     addPaymentMethod(body: {}): Promise<string>;
 
     fetchInvoices(body: Partial<IById>, params: {}): Promise<IPaginatedResult<IStripeEntity>>;

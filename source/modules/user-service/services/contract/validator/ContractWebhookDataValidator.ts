@@ -44,7 +44,7 @@ export class ContractWebhookDataValidator
         secret_token: joi.string().required(),
         data: joi.object({
             error_code: joi.string().required(),
-            error_message: joi.string().required(),
+            error_message: joi.string().allow(""),
             contract_id: joi.string().required(),
             metadata: joi.string().allow(null, "")
         })

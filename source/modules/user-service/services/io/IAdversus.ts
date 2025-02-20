@@ -43,10 +43,13 @@ export interface IAdversusPayload
     start_date: string;
     trial_duration: number;
     licence_fee: number;
+    one_off_price: number;
     currency: string;
     price_id: string;
     social_contribution_fee: string;
     licence_billing_cycle: string;
+    period: string;
+    amount: number;
     period_1: string;
     amount_1: number;
     period_2: string;
