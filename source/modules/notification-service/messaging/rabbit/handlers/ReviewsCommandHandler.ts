@@ -206,11 +206,6 @@ export class ReviewsCommandHandler implements Consumer
             throw error;
         }
 
-        logger.info({
-            options,
-            response
-        }, "Outscraper: Fetch Reviews response");
-
         if (!(response.data instanceof Object))
         {
             logger.error({
