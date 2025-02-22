@@ -79,7 +79,6 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
                 action: Actions.PROCESS_REVIEWS_WEBHOOK,
                 ...validation.value
             });
-            logger.info("Webhook data processed successfully.");
         }
         catch (error)
         {
