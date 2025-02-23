@@ -3,6 +3,7 @@ import { AuthBaseRouter } from "@modules/auth-service/routes/AuthBaseRouter";
 import {
     CompanyBaseRouter
 } from "@modules/company-service/routes/CompanyBaseRouter";
+import { FileRouter } from "@modules/file-service/routes/FileRouter";
 import {
     LocationBaseRouter
 } from "@modules/location-service/routes/LocationBaseRouter";
@@ -105,6 +106,13 @@ export class ApiRouter extends CustomRouter
          */
 
         this.use("/ngo", NgoRouter.getInstance());
+
+        /**
+         * Use the `FileRouter` for handling `/file` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/file", FileRouter.getInstance());
     }
 
     /**

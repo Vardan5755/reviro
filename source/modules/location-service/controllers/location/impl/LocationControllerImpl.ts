@@ -11,7 +11,6 @@ import {
 import {
     LocationService
 } from "@modules/location-service/services/location/LocationService";
-import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -84,8 +83,6 @@ export class LocationControllerImpl implements LocationController
 
         try
         {
-            await ImageUtils.saveEntityImages(req.body);
-
             locations = await this.service.create(req.body);
         }
         catch (error)
@@ -112,8 +109,6 @@ export class LocationControllerImpl implements LocationController
 
         try
         {
-            await ImageUtils.saveEntityImages(req.body);
-
             locations = await this.service.createSelf(req.body);
         }
         catch (error)

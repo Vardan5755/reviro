@@ -32,9 +32,6 @@ import {
 import {
     StripeService
 } from "@modules/payment-service/services/stripe/StripeService";
-import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 import { createLogger } from "@utils/logger/Log";
 import {
@@ -782,17 +779,10 @@ export class StripeServiceImpl implements StripeService
                 totalDiscount
             });
 
-            await Promise.all([
-                await SubscriptionServiceImpl.getInstance().create({
-                    customer_id: paymentData.customer_id,
-                    company_id: paymentData.company_id,
-                    ...paymentData.subscription
-                }),
-                await CompanyServiceImpl.getInstance().update({
-                    id: paymentData.company_id,
-                    stripe_subscription_id: subscription.id
-                })
-            ]);
+            await CompanyServiceImpl.getInstance().update({
+                id: paymentData.company_id,
+                stripe_subscription_id: subscription.id
+            });
 
             return <IStripeEntity> this.validate(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
         }

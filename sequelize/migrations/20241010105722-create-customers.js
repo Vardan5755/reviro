@@ -2,6 +2,7 @@
 
 /** @type {import("sequelize-cli").Migration} */
 
+const joi = require("joi");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
@@ -25,6 +26,9 @@ module.exports = {
             },
             phone_number: {
                 type: Sequelize.STRING
+            },
+            customer_call_date: {
+                type: Sequelize.BIGINT
             },
             onboarding_status: {
                 type: Sequelize.STRING,

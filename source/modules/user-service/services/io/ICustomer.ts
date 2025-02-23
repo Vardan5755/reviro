@@ -16,6 +16,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>
     google_id?: string;
     first_name: string;
     last_name: string;
+    customer_call_date: number;
     phone_number?: string;
     onboarding_status?: OnboardingStatuses;
     image?: string;

@@ -202,6 +202,7 @@ export class CustomerServiceImpl implements CustomerService
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
+                customer_call_date: customerOnboarding.customer.customer_call_date,
                 email: customerOnboarding.customer.email,
                 image: customerOnboarding.customer.image,
                 phone_number: customerOnboarding.customer.phone_number,
@@ -262,6 +263,7 @@ export class CustomerServiceImpl implements CustomerService
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
                 last_name: customerOnboarding.customer.last_name,
+                customer_call_date: customerOnboarding.customer.customer_call_date,
                 email: customerOnboarding.customer.email,
                 image: customerOnboarding.customer.image,
                 phone_number: customerOnboarding.customer.phone_number,
@@ -710,6 +712,7 @@ export class CustomerServiceImpl implements CustomerService
                 phone_number: body.phone_number,
                 landline_number: body.landline_number,
                 email: body.email,
+                customer_call_date: body.customer_call_date,
                 contract_start_date: body.start_date,
                 customer_country: body.country,
                 customer_address: body.street,

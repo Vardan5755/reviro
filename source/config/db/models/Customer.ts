@@ -49,6 +49,9 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: true })
     declare phone_number: string;
 
+    @Column({ type: DataType.BIGINT, allowNull: true })
+    declare customer_call_date: number;
+
     @Column({ type: DataType.STRING, allowNull: false })
     declare onboarding_status: string;
 

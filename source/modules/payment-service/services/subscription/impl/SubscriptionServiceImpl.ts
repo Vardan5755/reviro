@@ -139,7 +139,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed create subscription with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete subscription with error:  ${error.message}`);
         }
 
         if (!deleteCount)

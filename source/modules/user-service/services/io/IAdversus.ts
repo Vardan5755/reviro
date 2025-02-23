@@ -5,6 +5,7 @@ export interface IAdversusPayload
     stripe_client_secret: string;
     first_name: string;
     last_name: string;
+    customer_call_date: number;
     phone_number: string;
     landline_number: string;
     email: string;

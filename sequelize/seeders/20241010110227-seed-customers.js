@@ -16,6 +16,7 @@ module.exports = {
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 phone_number: "1234567834",
+                customer_call_date: 1740588249000,
                 onboarding_status: "PAYMENT_METHOD_ATTACHED",
                 email: "ernest.chakhoyan@reviro.co",
                 password: await bcrypt.hash("12345678", 10),

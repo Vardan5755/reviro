@@ -1,7 +1,9 @@
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { ImageEntity } from "@utils/image/io/IFileUtils";
+import { Request } from "express";
 import fs from "fs";
+import multer, { FileFilterCallback, Multer, StorageEngine } from "multer";
 import path from "path";
 import sharp from "sharp";
 
@@ -156,5 +158,36 @@ export class ImageUtils
         {
             throw new ServerError(ServerError.INTERNAL, `Error compressing image ${error.message}`);
         }
+    }
+
+    /**
+     * Setup image directory
+     *
+     * @returns Multer instance
+     */
+    public static setupImageDirectory(): Multer
+    {
+        const storage: StorageEngine = multer.diskStorage({
+            destination: ImageUtils.IMAGE_DIRECTORY,
+            filename: (req: Request, file: Express.Multer.File, cb: (error: (Error | null), destination: string) => void): void =>
+            {
+                const fileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}-${file.originalname}`;
+                req.body.image = `/images/${fileName}`;
+                cb(null, fileName);
+            }
+        });
+
+        return multer({
+            storage,
+            limits: { fileSize: 5 * 1024 * 1024 },
+            fileFilter: (_req: Request, file: Express.Multer.File, cb: FileFilterCallback): void =>
+            {
+                if (!file.mimetype.startsWith("image/"))
+                {
+                    return cb(new ValidationError(ValidationError.INPUT, "Only image files are allowed"));
+                }
+
+                cb(null, true);
+            } });
     }
 }

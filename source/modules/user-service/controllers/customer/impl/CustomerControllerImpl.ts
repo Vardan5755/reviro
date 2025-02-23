@@ -10,12 +10,8 @@ import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
-import {
-    ICustomer,
-    ICustomerOnboarding
-} from "@modules/user-service/services/io/ICustomer";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
-import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -89,11 +85,6 @@ export class CustomerControllerImpl implements CustomerController
 
         try
         {
-            if (req.body.image)
-            {
-                req.body.image = await ImageUtils.saveBase64Image(req.body.image);
-            }
-
             customer = await this.service.create(req.body);
         }
         catch (error)
@@ -120,16 +111,7 @@ export class CustomerControllerImpl implements CustomerController
 
         try
         {
-            const onboardingData: ICustomerOnboarding = req.body;
-
-            if (onboardingData.customer?.image)
-            {
-                onboardingData.customer.image = await ImageUtils.saveBase64Image(onboardingData.customer.image);
-            }
-
-            await ImageUtils.saveEntityImages(onboardingData.companies);
-
-            customer = await this.service.onboard(onboardingData);
+            customer = await this.service.onboard(req.body);
         }
         catch (error)
         {
@@ -154,16 +136,7 @@ export class CustomerControllerImpl implements CustomerController
 
         try
         {
-            const onboardingData: ICustomerOnboarding = req.body;
-
-            if (onboardingData.customer?.image)
-            {
-                onboardingData.customer.image = await ImageUtils.saveBase64Image(onboardingData.customer.image);
-            }
-
-            await ImageUtils.saveEntityImages(onboardingData.companies);
-
-            customer = await this.service.selfOnboard(onboardingData);
+            customer = await this.service.selfOnboard(req.body);
         }
         catch (error)
         {
