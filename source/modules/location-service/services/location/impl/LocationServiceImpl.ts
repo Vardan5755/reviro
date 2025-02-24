@@ -272,11 +272,11 @@ export class LocationServiceImpl implements LocationService
     {
         const { id, shipping, ...updatedValues } = body;
 
-        let updatedLocation: Location;
+        let locationToUpdate: Location;
 
         try
         {
-            updatedLocation = await Location.findByPk(id, {
+            locationToUpdate = await Location.findByPk(id, {
                 ...options,
                 include: [
                     LocationMetrics,
@@ -289,19 +289,19 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, `Failed to update location with error:  ${error.message}`);
         }
 
-        if (!updatedLocation)
+        if (!locationToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Location with ID ${id} not found.`);
         }
 
-        await this.updateAssociatedEntities(updatedLocation, shipping, updatedValues, options);
+        await this.updateAssociatedEntities(locationToUpdate, shipping, updatedValues, options);
 
-        await updatedLocation.update(updatedValues, {
+        await locationToUpdate.update(updatedValues, {
             transaction: options.transaction,
             returning: true
         });
 
-        return <ILocation>updatedLocation.toJSON<ILocation>();
+        return <ILocation>locationToUpdate.toJSON<ILocation>();
     }
 
     /**
@@ -537,27 +537,27 @@ export class LocationServiceImpl implements LocationService
     /**
      * Updates the associated entities of a location.
      *
-     * @param updatedLocation - The updated location.
+     * @param locationToUpdate - The updated location.
      * @param shipping - The updated shipping.
      * @param options - The options for the query.
      * @param updatedValues - The updated values.
      */
-    private async updateAssociatedEntities(updatedLocation: Location, shipping: IShipping, updatedValues: Partial<ILocation>, options: FindOptions): Promise<void>
+    private async updateAssociatedEntities(locationToUpdate: Location, shipping: IShipping, updatedValues: Partial<ILocation>, options: FindOptions): Promise<void>
     {
         try
         {
             if (shipping)
             {
-                if (updatedLocation.shipping)
+                if (locationToUpdate.shipping)
                 {
-                    await updatedLocation.shipping.update(shipping, options);
+                    await locationToUpdate.shipping.update(shipping, options);
                 }
                 else
                 {
-                    await updatedLocation.$create("shipping", {
-                        location_id: updatedLocation.location_id,
-                        company_id: updatedLocation.company_id,
-                        customer_id: updatedLocation.customer_id,
+                    await locationToUpdate.$create("shipping", {
+                        location_id: locationToUpdate.location_id,
+                        company_id: locationToUpdate.company_id,
+                        customer_id: locationToUpdate.customer_id,
                         ...shipping
                     }, {
                         transaction: options.transaction,
@@ -568,7 +568,7 @@ export class LocationServiceImpl implements LocationService
 
             if (shipping)
             {
-                await updatedLocation.reload({
+                await locationToUpdate.reload({
                     include: [
                         Shipping,
                         LocationMetrics
@@ -584,7 +584,7 @@ export class LocationServiceImpl implements LocationService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await ImageUtils.updateImage(updatedLocation.image, updatedValues.image);
+            await ImageUtils.deleteImage(locationToUpdate.image);
         }
     }
 }

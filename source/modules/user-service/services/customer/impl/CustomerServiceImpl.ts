@@ -366,18 +366,18 @@ export class CustomerServiceImpl implements CustomerService
     {
         const { id, is_role_needed = false, ...updatedValues } = body;
 
-        let updatedCustomer: Customer;
+        let customerToUpdate: Customer;
 
         try
         {
-            updatedCustomer = await Customer.findByPk(id);
+            customerToUpdate = await Customer.findByPk(id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to update customer with error:  ${error.message}`);
         }
 
-        if (!updatedCustomer)
+        if (!customerToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
         }
@@ -411,14 +411,14 @@ export class CustomerServiceImpl implements CustomerService
                     transaction: options.transaction
                 });
 
-                await updatedCustomer.$set("roles", [roleCustomer], { transaction: options.transaction });
+                await customerToUpdate.$set("roles", [roleCustomer], { transaction: options.transaction });
             }
 
-            await updatedCustomer.update(updatedValues, { transaction: options.transaction });
+            await customerToUpdate.update(updatedValues, { transaction: options.transaction });
 
             if (updatedValues.image)
             {
-                updatedValues.image = await ImageUtils.updateImage(updatedCustomer.image, updatedValues.image);
+                await ImageUtils.deleteImage(customerToUpdate.image);
             }
 
             if (transaction)
@@ -426,7 +426,7 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.commit();
             }
 
-            return <ICustomer> this.validateOutput(updatedCustomer.toJSON<ICustomer>());
+            return <ICustomer> this.validateOutput(customerToUpdate.toJSON<ICustomer>());
         }
         catch (error)
         {

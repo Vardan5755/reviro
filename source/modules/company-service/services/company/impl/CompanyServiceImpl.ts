@@ -188,11 +188,11 @@ export class CompanyServiceImpl implements CompanyService
     {
         const { id, billing, subscription, ...updatedValues } = body;
 
-        let updatedCompany: Company;
+        let companyToUpdate: Company;
 
         try
         {
-            updatedCompany = await Company.findByPk(id, {
+            companyToUpdate = await Company.findByPk(id, {
                 ...options,
                 include: [
                     CompanyMetrics,
@@ -206,19 +206,19 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to update company with error:  ${error.message}`);
         }
 
-        if (!updatedCompany)
+        if (!companyToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Company with ID ${id} not found.`);
         }
 
-        await this.updateAssociatedEntities(updatedCompany, billing, subscription, updatedValues, options);
+        await this.updateAssociatedEntities(companyToUpdate, billing, subscription, updatedValues, options);
 
-        await updatedCompany.update(updatedValues, {
+        await companyToUpdate.update(updatedValues, {
             returning: true,
             transaction: options.transaction
         });
 
-        return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
+        return <ICompany> this.validateOutput(companyToUpdate.toJSON<ICompany>());
     }
 
     /**
@@ -425,28 +425,28 @@ export class CompanyServiceImpl implements CompanyService
     /**
      * Function to update associated entities of a company.
      *
-     * @param updatedCompany - The updated company.
+     * @param companyToUpdate - The updated company.
      * @param billing - The billing data.
      * @param subscription - The subscription data.
      * @param updatedValues - The updated values.
      * @param options - The options for the query.
      * @throws ServerError if update fails.
      */
-    private async updateAssociatedEntities(updatedCompany: Company, billing: IBilling, subscription: ISubscription, updatedValues: Partial<ICompany>, options: FindOptions): Promise<void>
+    private async updateAssociatedEntities(companyToUpdate: Company, billing: IBilling, subscription: ISubscription, updatedValues: Partial<ICompany>, options: FindOptions): Promise<void>
     {
         try
         {
             if (billing)
             {
-                if (updatedCompany.billing)
+                if (companyToUpdate.billing)
                 {
-                    await updatedCompany.billing.update(billing, { transaction: options.transaction });
+                    await companyToUpdate.billing.update(billing, { transaction: options.transaction });
                 }
                 else
                 {
-                    await updatedCompany.$create("billing", {
-                        company_id: updatedCompany.company_id,
-                        customer_id: updatedCompany.customer_id,
+                    await companyToUpdate.$create("billing", {
+                        company_id: companyToUpdate.company_id,
+                        customer_id: companyToUpdate.customer_id,
                         ...billing
                     }, {
                         transaction: options.transaction,
@@ -457,18 +457,18 @@ export class CompanyServiceImpl implements CompanyService
 
             if (subscription)
             {
-                if (updatedCompany.subscription)
+                if (companyToUpdate.subscription)
                 {
-                    await updatedCompany.subscription.update(subscription, {
+                    await companyToUpdate.subscription.update(subscription, {
                         transaction: options.transaction,
                         returning: true
                     });
                 }
                 else
                 {
-                    await updatedCompany.$create("subscription", {
-                        company_id: updatedCompany.company_id,
-                        customer_id: updatedCompany.customer_id,
+                    await companyToUpdate.$create("subscription", {
+                        company_id: companyToUpdate.company_id,
+                        customer_id: companyToUpdate.customer_id,
                         ...subscription
                     }, {
                         transaction: options.transaction,
@@ -479,7 +479,7 @@ export class CompanyServiceImpl implements CompanyService
 
             if (subscription || billing)
             {
-                await updatedCompany.reload({
+                await companyToUpdate.reload({
                     include: [
                         Billing,
                         Subscription
@@ -495,7 +495,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await ImageUtils.updateImage(updatedCompany.image, updatedValues.image);
+            await ImageUtils.deleteImage(companyToUpdate.image);
         }
     }
 }

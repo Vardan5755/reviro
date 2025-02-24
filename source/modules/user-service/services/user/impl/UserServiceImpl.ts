@@ -138,18 +138,18 @@ export class UserServiceImpl implements UserService
     {
         const { id, ...updatedValues } = body;
 
-        let updatedUser: User;
+        let userToUpdate: User;
 
         try
         {
-            updatedUser = await User.findByPk(id);
+            userToUpdate = await User.findByPk(id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to update user with error:  ${error.message}`);
         }
 
-        if (!updatedUser)
+        if (!userToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
@@ -169,12 +169,12 @@ export class UserServiceImpl implements UserService
 
         if (updatedValues.image)
         {
-            updatedValues.image = await ImageUtils.updateImage(updatedUser.image, updatedValues.image);
+            await ImageUtils.deleteImage(userToUpdate.image);
         }
 
-        await updatedUser.update(updatedValues);
+        await userToUpdate.update(updatedValues);
 
-        return <IUser> this.validateOutput(updatedUser.toJSON<IUser>());
+        return <IUser> this.validateOutput(userToUpdate.toJSON<IUser>());
     }
 
     /**

@@ -25,7 +25,6 @@ module.exports = {
                 city: "Tech City",
                 country: "US",
                 postcode: "12345",
-                vat_number: "VAT123456789",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -37,7 +36,6 @@ module.exports = {
                 city: "Startup Town",
                 country: "US",
                 postcode: "67890",
-                vat_number: "VAT987654321",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }
