@@ -175,9 +175,15 @@ export class App
         );
         this.app.use(passport.initialize());
         this.app.use(passport.session());
-        const cors = CorsUtils.setupCors();
-        this.app.use(cors);
-        this.app.options("*", cors);
+        this.app.use(CorsUtils.setupCors());
+        this.app.options("*", (_req, res) =>
+        {
+            res.setHeader("Access-Control-Allow-Origin", "*");
+            res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+            res.setHeader("Access-Control-Allow-Credentials", "true");
+            res.sendStatus(200);
+        });
         this.initializeStaticPaths();
     }
 
