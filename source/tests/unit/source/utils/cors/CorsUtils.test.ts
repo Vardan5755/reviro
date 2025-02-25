@@ -1,10 +1,10 @@
-import { CorsUtils } from "@utils/cors/CorsUtils";
-import { ServerError } from "@errors/ServerError";
-import { createLogger } from "@utils/logger/Log";
-import dotenv from "dotenv";
-import cors from "cors";
-import pino from "pino";
-import Config from "@config/system-config/Config";
+import Config from '@config/system-config/Config';
+import { ServerError } from '@errors/ServerError';
+import { CorsUtils } from '@utils/cors/CorsUtils';
+import { createLogger } from '@utils/logger/Log';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import pino from 'pino';
 
 jest.mock("@config/system-config/Config", () => ({
     getInstance: jest.fn().mockReturnValue({
@@ -87,7 +87,7 @@ describe("CorsUtils", ():void => {
 
             allowedDomains = CorsUtils["getAllowedDomains"]();
 
-            expect(allowedDomains).toEqual([]); 
+            expect(allowedDomains).toEqual([]);
             expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("Error getting CORS domains"));
         });
 
@@ -120,6 +120,10 @@ describe("CorsUtils", ():void => {
             CorsUtils.setupCors();
 
             expect(cors).toHaveBeenCalledWith({
+                allowedHeaders:  [
+                    "Content-Type",
+                    "Authorization",
+                ],
                 optionsSuccessStatus: 200,
                 origin: [/example\.com/],
                 credentials: true
