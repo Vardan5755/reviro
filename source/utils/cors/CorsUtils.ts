@@ -35,7 +35,8 @@ export class CorsUtils
                 origin: allowCors.length > 0 ? allowCors : "*",
                 allowedHeaders: [
                     "Content-Type",
-                    "Authorization"
+                    "Authorization",
+                    "Access-Control-Allow-Credentials"
                 ],
                 credentials: true
             };

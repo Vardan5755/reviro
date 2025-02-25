@@ -177,15 +177,6 @@ export class App
         this.app.use(passport.session());
         this.app.use(CorsUtils.setupCors());
 
-        const allowedDomains: string[] = CorsUtils.getAllowedDomains();
-        this.app.options("*", (_req, res) =>
-        {
-            res.setHeader("Access-Control-Allow-Origin", allowedDomains.length > 0 ? allowedDomains : "*");
-            res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
-            res.setHeader("Access-Control-Allow-Credentials", "true");
-            res.sendStatus(200);
-        });
         this.initializeStaticPaths();
     }
 
@@ -194,6 +185,15 @@ export class App
      */
     private setupRoutes(): void
     {
+        this.app.options("*", (_req, res) =>
+        {
+            res.setHeader("Access-Control-Allow-Origin", "https://front.meetchain.io");
+            res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+            res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Access-Control-Allow-Credentials");
+            res.setHeader("Access-Control-Allow-Credentials", "true");
+            res.sendStatus(204);
+        });
+
         this.app.use("/api/v1", ApiRouter.getInstance().getRouter());
 
         setupPrometheusMonitoring(this.app);
