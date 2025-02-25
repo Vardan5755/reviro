@@ -1,7 +1,7 @@
 import { ValidationResult } from 'joi';
 import {
     OutscraperWebhookDataValidator
-} from 'source/modules/review-service/services/validator/OutscraperWebhookDataValidator';
+} from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 
 jest.mock('@utils/validator/SetupValidator', () => ({
     setupValidator: jest.fn((data: any, schema: any): any => schema.validate(data))
@@ -9,6 +9,8 @@ jest.mock('@utils/validator/SetupValidator', () => ({
 
 describe('WebhookDataValidator', (): void =>
 {
+    let result: ValidationResult;
+
     describe('validateWebhookResponse', (): void =>
     {
         it('should validate successfully with correct data', (): void =>
@@ -25,7 +27,7 @@ describe('WebhookDataValidator', (): void =>
                 ]
             };
 
-            const result: ValidationResult = OutscraperWebhookDataValidator.validateWebhookResponse(validData);
+            result = OutscraperWebhookDataValidator.validateWebhookResponse(validData);
             expect(result.error).toBeUndefined();
         });
 
@@ -36,7 +38,7 @@ describe('WebhookDataValidator', (): void =>
                 quota_usage: []
             };
 
-            const result: ValidationResult = OutscraperWebhookDataValidator.validateWebhookResponse(invalidData);
+            result = OutscraperWebhookDataValidator.validateWebhookResponse(invalidData);
             expect(result.error).toBeDefined();
             expect(result.error?.details[0].message).toContain('"id" is required');
         });
@@ -51,13 +53,12 @@ describe('WebhookDataValidator', (): void =>
                 quota_usage: 'not_an_array'
             };
 
-            const result: ValidationResult = OutscraperWebhookDataValidator.validateWebhookResponse(invalidData);
+            result = OutscraperWebhookDataValidator.validateWebhookResponse(invalidData);
             expect(result.error).toBeDefined();
         });
     });
 
-    describe('validateRequestReviewsResponse', (): void =>
-    {
+    describe('validateRequestReviewsResponse', (): void => {
         it('should validate successfully with correct data', (): void =>
         {
             const validData = {
@@ -97,7 +98,7 @@ describe('WebhookDataValidator', (): void =>
                 ]
             };
 
-            const result: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(validData);
+            result = OutscraperWebhookDataValidator.validateRequestReviewsResponse(validData);
             expect(result.error).toBeUndefined();
         });
 
@@ -117,7 +118,7 @@ describe('WebhookDataValidator', (): void =>
                 ]
             };
 
-            const result: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(invalidData);
+            result = OutscraperWebhookDataValidator.validateRequestReviewsResponse(invalidData);
             expect(result.error).toBeDefined();
         });
     });

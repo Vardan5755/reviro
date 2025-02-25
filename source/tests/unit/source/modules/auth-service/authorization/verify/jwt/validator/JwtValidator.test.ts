@@ -11,6 +11,7 @@ jest.mock('@utils/validator/SetupValidator', () => ({
 describe('JwtValidator', (): void =>
 {
     const { setupValidator } = require('@utils/validator/SetupValidator');
+    let result: ValidationResult;
 
     beforeEach((): void =>
     {
@@ -32,7 +33,7 @@ describe('JwtValidator', (): void =>
             value: null
         });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(invalidPayload);
+        result = JwtValidator.payloadValidate(invalidPayload);
 
         expect(result.error).toBeTruthy();
         expect(result.error.details[0].message).toBe('"exp" is required');
@@ -51,7 +52,7 @@ describe('JwtValidator', (): void =>
 
         setupValidator.mockReturnValue({ error: null, value: validPayload });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(validPayload);
+        result = JwtValidator.payloadValidate(validPayload);
 
         expect(result.error).toBeNull();
         expect(result.value).toBe(validPayload);
@@ -75,7 +76,7 @@ describe('JwtValidator', (): void =>
             value: null
         });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(invalidLoginTypePayload);
+        result = JwtValidator.payloadValidate(invalidLoginTypePayload);
 
         expect(result.error).toBeTruthy();
         expect(result.error.details[0].message).toBe('"login_type" must be one of [CUSTOMER_LOGIN, USER_LOGIN, REVIEWER_LOGIN]');
@@ -98,7 +99,7 @@ describe('JwtValidator', (): void =>
             value: null
         });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(missingSubPayload);
+        result = JwtValidator.payloadValidate(missingSubPayload);
 
         expect(result.error).toBeTruthy();
         expect(result.error.details[0].message).toBe('"sub" is required');
@@ -122,7 +123,7 @@ describe('JwtValidator', (): void =>
             value: null
         });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(invalidIatPayload);
+        result = JwtValidator.payloadValidate(invalidIatPayload);
 
         expect(result.error).toBeTruthy();
         expect(result.error.details[0].message).toBe('"iat" must be a number');
@@ -146,7 +147,7 @@ describe('JwtValidator', (): void =>
             value: null
         });
 
-        const result: ValidationResult = JwtValidator.payloadValidate(invalidExpPayload);
+        result = JwtValidator.payloadValidate(invalidExpPayload);
 
         expect(result.error).toBeTruthy();
         expect(result.error.details[0].message).toBe('"exp" must be a number');

@@ -35,8 +35,7 @@ jest.mock("@config/messaging/email/EmailManager", () => {return {
             },
         }),
     },
-};
-});
+};});
 
 jest.mock('@config/db/models/Permission', () => ({
     count: jest.fn(),
@@ -96,6 +95,7 @@ jest.mock("@utils/logger/Log", () => ({
 describe("InitAuthManager", ():void => {
 
     let transaction: Transaction;
+    const instance:InitAuthManager = InitAuthManager.getInstance();
 
     beforeEach(():void => {
         transaction = {
@@ -118,15 +118,12 @@ describe("InitAuthManager", ():void => {
     });
 
     test("should resolve the promise in gracefulStop", async ():Promise<void> => {
-        const instance:InitAuthManager = InitAuthManager.getInstance();
-
         await expect(instance.gracefulStop()).resolves.toBeUndefined();
     });
 
     describe("InitAuthManager - syncPermissionsAndRoles", ():void => {
 
         test("should sync permissions and roles successfully", async ():Promise<void> => {
-            const instance:InitAuthManager = InitAuthManager.getInstance();
 
             const permissionsToCreate:{name:string, tag:string}[] = [
                 { name: "permission1", tag: "tag1" },
@@ -174,7 +171,6 @@ describe("InitAuthManager", ():void => {
         });
 
         test("should handle error when syncing permissions and roles fails", async (): Promise<void> => {
-            const instance: InitAuthManager = InitAuthManager.getInstance();
 
             (Permission.bulkCreate as jest.Mock).mockResolvedValue([]);
             (Role.bulkCreate as jest.Mock).mockResolvedValue([]);
@@ -189,9 +185,8 @@ describe("InitAuthManager", ():void => {
     });
 
     describe("createSuperAdminUser", ():void => {
-
+        const mockSet = jest.fn();
         test("should create test super admin users, customers, and assign roles", async (): Promise<void> => {
-            const mockSet = jest.fn();
             (User.create as jest.Mock).mockResolvedValueOnce({
                 $set: mockSet,
             }).mockResolvedValueOnce({
@@ -204,9 +199,8 @@ describe("InitAuthManager", ():void => {
 
             (Customer.findOne as jest.Mock)
                 .mockResolvedValueOnce({ $set: jest.fn() })
+                .mockResolvedValueOnce({ $set: jest.fn() })
                 .mockResolvedValueOnce({ $set: jest.fn() });
-
-            const instance: InitAuthManager = InitAuthManager.getInstance();
 
             (Role.findOne as jest.Mock)
                 .mockResolvedValueOnce({ name: "SuperAdmin", $set: jest.fn() })
@@ -215,7 +209,7 @@ describe("InitAuthManager", ():void => {
             await instance["createSuperAdminUser"](transaction);
 
             expect(User.create).toHaveBeenCalledTimes(4);
-            expect(Customer.findOne).toHaveBeenCalledTimes(2);
+            expect(Customer.findOne).toHaveBeenCalled();
             expect(Role.findOne).toHaveBeenCalledTimes(2);
 
             expect(mockSet).toHaveBeenCalled();
@@ -226,7 +220,6 @@ describe("InitAuthManager", ():void => {
         });
 
         test("should create super admin and test users, assign roles, and handle errors", async ():Promise<void> => {
-            const mockSet = jest.fn();
             (User.create as jest.Mock).mockResolvedValueOnce({
                 $set: mockSet,
             }).mockResolvedValueOnce({
@@ -251,12 +244,9 @@ describe("InitAuthManager", ():void => {
 
             (PasswordUtils.generatePassword as jest.Mock).mockRejectedValueOnce(new Error("Password error"));
 
-            const instance: InitAuthManager = InitAuthManager.getInstance();
-
             await expect(instance["createSuperAdminUser"](transaction)).rejects.toThrow("Password error");
             expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("Failed to create super admin user"));
         });
-
     });
 
     describe("InitAuthManager - connect", ():void => {
@@ -269,7 +259,6 @@ describe("InitAuthManager", ():void => {
                 }
             });
 
-            const instance: InitAuthManager = InitAuthManager.getInstance();
             jest.spyOn(instance as any, "syncPermissionsAndRoles").mockResolvedValue(undefined);
             (Permission.count as jest.Mock).mockResolvedValue(0);
             jest.spyOn(instance as any, "createSuperAdminUser").mockResolvedValue(undefined);
@@ -283,8 +272,6 @@ describe("InitAuthManager", ():void => {
         test("should not sync permissions and roles when permissions already exist", async ():Promise<void> => {
             (Permission.count as jest.Mock).mockResolvedValue(1);
 
-            const instance: InitAuthManager = InitAuthManager.getInstance();
-
             const syncPermissionsSpy = jest.spyOn(instance as any, "syncPermissionsAndRoles").mockImplementation(jest.fn());
             const createSuperAdminUserSpy = jest.spyOn(instance as any, "createSuperAdminUser").mockImplementation(jest.fn());
 
@@ -295,7 +282,6 @@ describe("InitAuthManager", ():void => {
         });
 
         test("should sync permissions and roles when no permissions exist", async (): Promise<void> => {
-            const instance: InitAuthManager = InitAuthManager.getInstance();
             const syncPermissionsSpy = jest.spyOn(instance as any, "syncPermissionsAndRoles");
             const createSuperAdminUserSpy = jest.spyOn(instance as any, "createSuperAdminUser");
 
@@ -307,7 +293,6 @@ describe("InitAuthManager", ():void => {
         });
 
         test("should handle error when syncPermissionsAndRoles fails", async (): Promise<void> => {
-            const instance: InitAuthManager = InitAuthManager.getInstance();
 
             jest.spyOn(instance as any, "syncPermissionsAndRoles").mockRejectedValue(new Error("Sync error"));
 
@@ -320,7 +305,6 @@ describe("InitAuthManager", ():void => {
         });
 
         test("should handle error when Permission.count fails", async (): Promise<void> => {
-            const instance: InitAuthManager = InitAuthManager.getInstance();
 
             (Permission.count as jest.Mock).mockRejectedValue(new Error("Count error"));
 

@@ -27,11 +27,13 @@ describe("AxiosManager", ():void => {
     });
 
     describe("connect", ():void => {
+        const mockAxiosCreate = jest.fn();
+
+        beforeEach(():void => {
+            (axios.create as jest.Mock).mockImplementation(mockAxiosCreate);
+        });
 
         it("should initialize the Axios client", async ():Promise<void> => {
-            const mockAxiosCreate = jest.fn();
-            (axios.create as jest.Mock).mockImplementation(mockAxiosCreate);
-
             await axiosManager.connect();
 
             expect(mockAxiosCreate).toHaveBeenCalledWith({
@@ -43,9 +45,6 @@ describe("AxiosManager", ():void => {
         });
 
         it("should configure retries and retryCondition correctly", async (): Promise<void> => {
-            const mockAxiosCreate = jest.fn();
-            (axios.create as jest.Mock).mockImplementation(mockAxiosCreate);
-
             const mockAxiosRetry = jest.fn();
             (axiosRetry as unknown as jest.Mock) = mockAxiosRetry;
 

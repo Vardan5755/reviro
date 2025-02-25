@@ -21,6 +21,20 @@ describe("CustomerOauthStrategy", (): void => {
     let strategy: CustomerOauthStrategy;
     let mockCustomerService: jest.Mocked<CustomerServiceImpl>;
     let mockCustomer = { customer_id: 1, password: "hashedPassword" };
+    let localStrategy: Strategy;
+    let verificationFn: any
+    const mockDone = jest.fn();
+    const mockRequest = {
+        body: {
+            email: "test@example.com",
+            password: "password123",
+        },
+    };
+    const mockProfile = {
+        id: "google-profile-id",
+        emails: [{ value: "test@example.com" }],
+        photos: [{ value: "profile-picture-url" }],
+    };
 
     beforeEach((): void => {
         mockCustomerService = {
@@ -32,6 +46,10 @@ describe("CustomerOauthStrategy", (): void => {
         jest.spyOn(CustomerServiceImpl, "getInstance").mockReturnValue(mockCustomerService);
 
         strategy = CustomerOauthStrategy.getInstance();
+
+        localStrategy = strategy.getStrategy();
+
+        verificationFn = (localStrategy as any)._verify;
     });
 
     afterEach(():void => {
@@ -41,16 +59,6 @@ describe("CustomerOauthStrategy", (): void => {
     });
 
     it("should authenticate successfully with correct credentials", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "password123",
-            },
-        };
-
-        const localStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
 
@@ -63,12 +71,6 @@ describe("CustomerOauthStrategy", (): void => {
     });
 
     it("should handle case where user is found by email and update Google ID", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockProfile = {
-            id: "google-profile-id",
-            emails: [{ value: "test@example.com" }],
-            photos: [{ value: "profile-picture-url" }],
-        };
 
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockResolvedValue(null);
 
@@ -78,6 +80,8 @@ describe("CustomerOauthStrategy", (): void => {
             first_name: "test",
             last_name: "test",
             customer_id:"1",
+            customer_call_date:123,
+            title:"test",
             gender:"male",
             landline_number:"asd",
             source_of_client:"reviro",
@@ -90,11 +94,8 @@ describe("CustomerOauthStrategy", (): void => {
         };
         jest.spyOn(mockCustomerService, "fetchByEmail").mockResolvedValue(mockCustomer);
 
-        const updatedCustomer = { ...mockCustomer, google_id: "google-profile-id", profile_picture: "profile-picture-url" };
+        const updatedCustomer = { ...mockCustomer, google_id: "google-profile-id", profile_picture: "profile-picture-url",customer_call_date:123 };
         jest.spyOn(mockCustomerService, "update").mockResolvedValue(updatedCustomer);
-
-        const googleStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (googleStrategy as any)._verify;
 
         await verificationFn("accessToken", "refreshToken", mockProfile, mockDone);
 
@@ -113,19 +114,9 @@ describe("CustomerOauthStrategy", (): void => {
     });
 
     it("should handle case where user is not found by email and return an error", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockProfile = {
-            id: "google-profile-id",
-            emails: [{ value: "test@example.com" }],
-            photos: [{ value: "profile-picture-url" }],
-        };
-
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockResolvedValue(null);
 
         jest.spyOn(mockCustomerService, "fetchByEmail").mockResolvedValue(null);
-
-        const googleStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (googleStrategy as any)._verify;
 
         await verificationFn("accessToken", "refreshToken", mockProfile, mockDone);
 
@@ -138,19 +129,9 @@ describe("CustomerOauthStrategy", (): void => {
     });
 
     it("should handle errors during Google authentication and call logger.error", async (): Promise<void> => {
-        const mockDone = jest.fn();
         const mockError = new Error("Test error");
 
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockRejectedValue(mockError);
-
-        const mockProfile = {
-            id: "google-profile-id",
-            emails: [{ value: "test@example.com" }],
-            photos: [{ value: "profile-picture-url" }],
-        };
-
-        const googleStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (googleStrategy as any)._verify;
 
         await verificationFn(
             "accessToken",

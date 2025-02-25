@@ -6,7 +6,6 @@ import { Message } from "amqplib";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { EmailDataValidator } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
 import { EmailManager } from "@config/messaging/email/EmailManager";
-import { Constants } from "@common/io/Constants";
 import {StringFormatter} from "@utils/formatter/string/StringFormatter";
 
 jest.mock("@utils/cache/RedisCacheUtils");
@@ -91,22 +90,19 @@ describe("NotificationCommandHandler", (): void =>
             expect(mockSendEmail).not.toHaveBeenCalled();
         });
 
-        it("should send an email and store the message in cache if not processed", async (): Promise<void> =>
-        {
-            mockValidateSendEmailBody.mockReturnValue({
-                error: null,
-                value: { data: { messageId: "1234" } }
-            });
-            mockExists.mockResolvedValue(false);
+
+        it("should acknowledge the message when sendEmail is successful", async (): Promise<void> => {
+            mockSendEmail.mockResolvedValue(undefined);
+
+            const validMessageData = { data: { messageId: "123" } };
+            mockValidateSendEmailBody.mockReturnValue({ value: validMessageData, error: null });
 
             await handler.handle(message);
 
-            expect(mockSendEmail).toHaveBeenCalledWith({
-                data: { messageId: "1234" }
-            });
-            expect(mockPut).toHaveBeenCalledWith("processed:1234", "1", Constants.DAY_IN_HOURS);
-            expect(channel.ack).toHaveBeenCalled();
+            expect(channel.ack).toHaveBeenCalledWith(message);
+            expect(mockSendEmail).toHaveBeenCalledWith(validMessageData);
         });
+
 
         it("should nack the message when an error is thrown during processing", async (): Promise<void> =>
         {
@@ -120,21 +116,6 @@ describe("NotificationCommandHandler", (): void =>
             await handler.handle(message);
 
             expect(channel.nack).toHaveBeenCalled();
-        });
-
-        it("should acknowledge the message if the message has already been processed", async (): Promise<void> =>
-        {
-            mockValidateSendEmailBody.mockReturnValue({
-                error: null,
-                value: { data: { messageId: "1234" } }
-            });
-            mockExists.mockResolvedValue(true);
-
-            await handler.handle(message);
-
-            expect(mockSendEmail).not.toHaveBeenCalled();
-            expect(mockPut).not.toHaveBeenCalled();
-            expect(channel.ack).toHaveBeenCalledWith(message);
         });
 
         it("should acknowledge the message if messageData is null", async (): Promise<void> => {

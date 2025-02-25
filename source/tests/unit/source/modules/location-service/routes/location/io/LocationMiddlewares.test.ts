@@ -34,6 +34,11 @@ jest.mock("@modules/location-service/services/location/validator/LocationDataVal
 }));
 
 describe("LocationMiddlewares", ():void => {
+
+    const req = { body: {}, params: { id: "123" } } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(LocationMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
@@ -42,10 +47,6 @@ describe("LocationMiddlewares", ():void => {
 
     it("should define create middlewares", async ():Promise<void> => {
         const [authMiddleware, validationMiddleware] = LocationMiddlewares.create.createMiddlewares;
-
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
@@ -56,10 +57,6 @@ describe("LocationMiddlewares", ():void => {
 
     it("should define fetch middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = LocationMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 
@@ -86,10 +83,6 @@ describe("LocationMiddlewares", ():void => {
 
         const [, validationBodyMiddleware, validationParamsMiddleware] = LocationMiddlewares.update.updateByIdMiddlewares;
 
-        const req = { body: {}, params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await validationBodyMiddleware(req, res, next);
 
         await validationParamsMiddleware(req, res, next);
@@ -112,10 +105,6 @@ describe("LocationMiddlewares", ():void => {
 
     it("should define delete middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = LocationMiddlewares.delete.deleteByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 

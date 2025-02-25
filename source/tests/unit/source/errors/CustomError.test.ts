@@ -2,6 +2,8 @@ import { CustomError } from "@errors/CustomError";
 
 describe("CustomError", (): void =>
 {
+    const error = new (CustomError as any)("TestError");
+
     it("should be instantiated with correct properties", (): void =>
     {
         const errorData = { someKey: "someValue" };
@@ -18,15 +20,12 @@ describe("CustomError", (): void =>
 
     it("should handle missing data argument correctly", (): void =>
     {
-        const error = new (CustomError as any)("TestError");
-
         expect(error.name).toBe("TestError");
         expect(error.data).toBeUndefined();
     });
 
     it("should have a stack trace property after instantiation", (): void =>
     {
-        const error = new (CustomError as any)("TestError");
         expect(error.stack).toBeDefined();
     });
 });

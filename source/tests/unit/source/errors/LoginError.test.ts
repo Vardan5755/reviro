@@ -2,8 +2,7 @@ import { LoginError } from "@errors/LoginError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import Logger = pino.Logger;
-
+const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn()
@@ -12,13 +11,6 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("LoginError", (): void =>
 {
-    const logger: Logger<never, boolean> = createLogger(module);
-
-    beforeEach((): void =>
-    {
-        jest.clearAllMocks();
-    });
-
     it("should create LoginError instance with LOGIN_FAILED code", (): void =>
     {
         const error = new LoginError(LoginError.LOGIN_FAILED, "Login failed due to incorrect credentials");

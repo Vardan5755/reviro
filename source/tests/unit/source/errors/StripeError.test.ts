@@ -2,6 +2,7 @@ import { StripeError } from "@errors/StripeError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -9,13 +10,7 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-
 describe("StripeError", ():void => {
-    let loggerMock: jest.Mocked<pino.Logger>;
-
-    beforeAll(():void => {
-        loggerMock = createLogger(module) as jest.Mocked<pino.Logger>;
-    });
 
     it("should initialize with the correct code, message, and status for WRONG_PAGINATION_PARAM", ():void => {
         const error = new StripeError(StripeError.WRONG_PAGINATION_PARAM, "Invalid pagination parameters");
@@ -49,6 +44,6 @@ describe("StripeError", ():void => {
         expect(error.message).toBe("Unknown error");
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
     });
 });

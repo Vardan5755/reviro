@@ -32,6 +32,9 @@ jest.mock("dotenv", () => ({
 }));
 
 describe("PostgresManager", ():void => {
+    const postgresManager:PostgresManager  = PostgresManager.getInstance();
+    const sequelize = new Sequelize({} as any);
+
     beforeEach(():void => {
         jest.clearAllMocks();
     });
@@ -47,13 +50,10 @@ describe("PostgresManager", ():void => {
     });
 
     it("should throw error if sequelize instance is not initialized", ():void  => {
-        const postgresManager:PostgresManager  = PostgresManager.getInstance();
         expect(():Sequelize => postgresManager.sequelize).toThrow(ServerError);
     });
 
     it("should connect to the database successfully", async ():Promise<void>  => {
-        const postgresManager:PostgresManager  = PostgresManager.getInstance();
-        const sequelize = new Sequelize({} as any);
         (Sequelize as unknown as jest.Mock).mockReturnValue(sequelize);
         await postgresManager.connect();
         expect(sequelize.authenticate).toHaveBeenCalled();
@@ -61,8 +61,6 @@ describe("PostgresManager", ():void => {
     });
 
     it("should gracefully stop the PostgreSQL client", async ():Promise<void>  => {
-        const postgresManager:PostgresManager  = PostgresManager.getInstance();
-        const sequelize = new Sequelize({} as any);
         (Sequelize as unknown as jest.Mock).mockReturnValue(sequelize);
 
         await postgresManager.gracefulStop();
@@ -70,7 +68,6 @@ describe("PostgresManager", ():void => {
     });
 
     it("should return the Sequelize instance when it is initialized", ():void  => {
-        const postgresManager:PostgresManager  = PostgresManager.getInstance();
 
         const mockSequelize = {} as Sequelize;
         postgresManager['_sequelize'] = mockSequelize;
@@ -79,7 +76,6 @@ describe("PostgresManager", ():void => {
     });
 
     it("should throw a ServerError when unable to connect to the database", async ():Promise<void> => {
-        const postgresManager:PostgresManager = PostgresManager.getInstance();
 
         const sequelizeMock = {
             authenticate: jest.fn()
@@ -95,11 +91,9 @@ describe("PostgresManager", ():void => {
     });
 
     it("should handle gracefulStop when no sequelize instance is present", async ():Promise<void> => {
-        const postgresManager:PostgresManager  = PostgresManager.getInstance();
 
         postgresManager['_sequelize'] = undefined;
 
         await expect(postgresManager.gracefulStop()).resolves.not.toThrow();
     });
-
 });

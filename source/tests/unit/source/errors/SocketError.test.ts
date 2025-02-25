@@ -2,6 +2,7 @@ import { SocketError } from "@errors/SocketError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -11,11 +12,6 @@ jest.mock("@utils/logger/Log", () => ({
 }));
 
 describe("SocketError", ():void => {
-    let logger: jest.Mocked<pino.Logger>;
-
-    beforeEach(():void => {
-        logger = createLogger(module) as jest.Mocked<pino.Logger>;
-    });
 
     it("should create an instance with correct properties", ():void => {
         const error = new SocketError(SocketError.BROADCAST_FAILED, "Broadcast failure");

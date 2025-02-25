@@ -12,6 +12,7 @@ describe("CustomRouter", (): void =>
 {
     let customRouter: CustomRouter;
     let mockRouter: Router;
+    const mockPath = "/test";
 
     beforeEach((): void =>
     {
@@ -35,7 +36,6 @@ describe("CustomRouter", (): void =>
 
     it("should call router.use when use is called", (): void =>
     {
-        const mockPath = "/test";
         const mockSubRouter = new (CustomRouter as any)();
         customRouter.use(mockPath, mockSubRouter);
 
@@ -44,7 +44,6 @@ describe("CustomRouter", (): void =>
 
     it("should call router.route when route is called", (): void =>
     {
-        const mockPath = "/test";
         const routeInstance: IRoute = customRouter.route(mockPath);
 
         expect(mockRouter.route).toHaveBeenCalledWith(mockPath);

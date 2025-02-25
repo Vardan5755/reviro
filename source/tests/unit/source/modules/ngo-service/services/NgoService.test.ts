@@ -14,6 +14,7 @@ const mockFetchByLocationId = jest.fn();
 describe("NgoService", (): void =>
 {
     let ngoService: NgoService;
+    let result: INgo;
 
     const ngo = {
         company_id: "company123",
@@ -31,6 +32,8 @@ describe("NgoService", (): void =>
         created_at: Date.now(),
         updated_at: Date.now()
     };
+
+    const params: Partial<IById> = { id: "123" };
 
     beforeEach((): void =>
     {
@@ -50,7 +53,7 @@ describe("NgoService", (): void =>
         {
             mockCreate.mockResolvedValue(createdNgo);
 
-            const result: INgo = await ngoService.create(ngo);
+            result = await ngoService.create(ngo);
 
             expect(result).toEqual(createdNgo);
             expect(mockCreate).toHaveBeenCalledWith(ngo);
@@ -64,7 +67,7 @@ describe("NgoService", (): void =>
         {
             mockUpdate.mockResolvedValue(createdNgo);
 
-            const result: INgo = await ngoService.update(ngo);
+            result = await ngoService.update(ngo);
 
             expect(result).toEqual(createdNgo);
             expect(mockUpdate).toHaveBeenCalledWith(ngo);
@@ -76,11 +79,9 @@ describe("NgoService", (): void =>
     {
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
-            const params: Partial<IById> = { id: "123" };
-
             mockFetchById.mockResolvedValue(createdNgo);
 
-            const result: INgo = await ngoService.fetchById(params);
+            result = await ngoService.fetchById(params);
 
             expect(result).toEqual(createdNgo);
             expect(mockFetchById).toHaveBeenCalledWith(params);
@@ -92,8 +93,6 @@ describe("NgoService", (): void =>
     {
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
-            const params: Partial<IById> = { id: "123" };
-
             mockFetchByCompanyId.mockResolvedValue(createdNgo);
 
             const result: INgo[] = await ngoService.fetchByCompanyId(params);
@@ -108,8 +107,6 @@ describe("NgoService", (): void =>
     {
         it("should fetch a ngo by id", async (): Promise<void> =>
         {
-            const params: Partial<IById> = { id: "123" };
-
             mockFetchByLocationId.mockResolvedValue(createdNgo);
 
             const result: INgo[] = await ngoService.fetchByLocationId(params);

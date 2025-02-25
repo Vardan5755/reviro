@@ -46,7 +46,24 @@ const body: Partial<IReview> = {
 describe("ReviewService", (): void =>
 {
     let reviewService: ReviewService;
-
+    let result: IReview;
+    const paginatedResult: IPaginatedResult<IReview> = {
+        data: [
+            {
+                ...review
+            }
+        ],
+        pages: {
+            current: 1,
+            next: 1,
+            prev: 1,
+            hasNext: true,
+            hasPrev: true,
+            total_pages: 3,
+            total_items: 3
+        }
+    };
+    const params = {};
     beforeEach((): void =>
     {
         reviewService = {
@@ -65,7 +82,7 @@ describe("ReviewService", (): void =>
         {
             mockCreate.mockResolvedValue(review);
 
-            const result: IReview = await reviewService.create(body);
+            result = await reviewService.create(body);
 
             expect(result).toEqual(review);
             expect(mockCreate).toHaveBeenCalledWith(body);
@@ -79,7 +96,7 @@ describe("ReviewService", (): void =>
         {
             mockUpdate.mockResolvedValue(review);
 
-            const result: IReview = await reviewService.update(body);
+            result = await reviewService.update(body);
 
             expect(result).toEqual(review);
             expect(mockUpdate).toHaveBeenCalledWith(body);
@@ -106,7 +123,7 @@ describe("ReviewService", (): void =>
 
             mockFetchById.mockResolvedValue(review);
 
-            const result: IReview = await reviewService.fetchById(params);
+            result = await reviewService.fetchById(params);
 
             expect(result).toEqual(review);
             expect(mockFetchById).toHaveBeenCalledWith(params);
@@ -118,24 +135,6 @@ describe("ReviewService", (): void =>
     {
         it("should fetch all reviews with pagination", async (): Promise<void> =>
         {
-            const params = {};
-            const paginatedResult: IPaginatedResult<IReview> = {
-                data: [
-                    {
-                        ...review
-                    }
-                ],
-                pages: {
-                    current: 1,
-                    next: 1,
-                    prev: 1,
-                    hasNext: true,
-                    hasPrev: true,
-                    total_pages: 3,
-                    total_items: 3
-                }
-            };
-
             mockFetchByHeroboardId.mockResolvedValue(paginatedResult);
 
             const result: IPaginatedResult<IReview> = await reviewService.fetchByHeroboardId(params);
@@ -150,24 +149,7 @@ describe("ReviewService", (): void =>
     {
         it("should fetch all reviews with pagination", async (): Promise<void> =>
         {
-            const params = {};
             const options: FindOptions = {};
-            const paginatedResult: IPaginatedResult<IReview> = {
-                data: [
-                    {
-                        ...review
-                    }
-                ],
-                pages: {
-                    current: 1,
-                    next: 1,
-                    prev: 1,
-                    hasNext: true,
-                    hasPrev: true,
-                    total_pages: 3,
-                    total_items: 3
-                }
-            };
 
             mockFetchAll.mockResolvedValue(paginatedResult);
 

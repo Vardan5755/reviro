@@ -34,6 +34,11 @@ jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidat
 }));
 
 describe("ReviewMiddlewares", ():void => {
+
+    const req = { body: {}, params: { id: "123" } } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(ReviewMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
@@ -43,10 +48,6 @@ describe("ReviewMiddlewares", ():void => {
     it("should define create middlewares", async ():Promise<void> => {
         const [authMiddleware] = ReviewMiddlewares.create.createMiddlewares;
 
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await authMiddleware(req, res, next);
 
         expect(validate).toHaveBeenCalled();
@@ -54,10 +55,6 @@ describe("ReviewMiddlewares", ():void => {
 
     it("should define fetch middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = ReviewMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 
@@ -79,10 +76,6 @@ describe("ReviewMiddlewares", ():void => {
     it("should define fetchByHeroboardIdMiddlewares middlewares", async ():Promise<void>  => {
         const [authMiddleware] = ReviewMiddlewares.fetch.fetchByHeroboardIdMiddlewares;
 
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await authMiddleware(req, res, next);
 
         expect(validate).toHaveBeenCalledWith(
@@ -99,10 +92,6 @@ describe("ReviewMiddlewares", ():void => {
         ReviewDataValidator.validateUpdateRequestParams = mockValidateUpdateRequestParams;
 
         const [, validationBodyMiddleware, validationParamsMiddleware] = ReviewMiddlewares.update.updateByIdMiddlewares;
-
-        const req = { body: {}, params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await validationBodyMiddleware(req, res, next);
 
@@ -126,10 +115,6 @@ describe("ReviewMiddlewares", ():void => {
 
     it("should define delete middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = ReviewMiddlewares.delete.deleteByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 

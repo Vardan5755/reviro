@@ -34,18 +34,22 @@ const expectValidationError = (result: any, messageFragment: string): void =>
 
 describe('LocationMetricsDataValidator', (): void =>
 {
+
+    let result: ValidationResult;
+    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
     describe('validateCreateRequestBody', (): void =>
     {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = LocationMetricsDataValidator.validateCreateRequestBody(locationMetrics);
+            result = LocationMetricsDataValidator.validateCreateRequestBody(locationMetrics);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...locationMetrics, name: undefined };
-            const result: ValidationResult = LocationMetricsDataValidator.validateCreateRequestBody(invalidData);
+            result = LocationMetricsDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'name');
         });
     });
@@ -61,53 +65,45 @@ describe('LocationMetricsDataValidator', (): void =>
             rating: 3
         };
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateUpdateRequestBody(validData);
-        expect(validationResult).toBeDefined();
+        result= LocationMetricsDataValidator.validateUpdateRequestBody(validData);
+        expect(result).toBeDefined();
     });
 
     it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void =>
     {
         const invalidData = { id: 'invalid-uuid' };
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestParams(invalidData);
-        expect(validationResult.error).not.toBeNull();
-        expect(validationResult.error.details[0].message).toContain('"location_id" is required');
+        result = LocationMetricsDataValidator.validateFetchByIdRequestParams(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain('"location_id" is required');
     });
 
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationMetricsDataValidator.validateFetchByIdRequestParams(validData);
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchByIdRequestParams(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate outputValidate with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationMetricsDataValidator.outputValidate(validData);
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.outputValidate(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateFetchLocationMetricsForCompany with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationMetricsDataValidator.validateFetchLocationMetricsForCompany(validData);
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsForCompany(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateFetchLocationMetricsWithFilterQuery with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterQuery(validData);
 
-        const validationResult: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterQuery(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     describe('outputArrayValidation', (): void =>
@@ -127,7 +123,7 @@ describe('LocationMetricsDataValidator', (): void =>
 
         it('validates an array of Location Metrics outputs', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.outputArrayValidate(outputData);
+            result = LocationDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -139,7 +135,7 @@ describe('LocationMetricsDataValidator', (): void =>
                     name: 'John'
                 }
             ];
-            const result: ValidationResult = LocationDataValidator.outputArrayValidate(invalidData);
+            result = LocationDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
@@ -150,7 +146,7 @@ describe('LocationMetricsDataValidator', (): void =>
     {
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.outputValidate(createdLocationMetrics);
+            result = LocationDataValidator.outputValidate(createdLocationMetrics);
             expect(result.error).toBeUndefined();
         });
 
@@ -160,14 +156,14 @@ describe('LocationMetricsDataValidator', (): void =>
                 location_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
                 name: 'John'
             };
-            const result: ValidationResult = LocationDataValidator.outputValidate(invalidData);
+            result = LocationDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'company_id');
         });
     });
 
     it("should validate fetch location metrics with params filter correctly", (): void =>
     {
-        const result: ValidationResult = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams({
+        result = LocationMetricsDataValidator.validateFetchLocationMetricsWithFilterParams({
             id: createdLocationMetrics.location_id,
         });
 

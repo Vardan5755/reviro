@@ -10,6 +10,8 @@ jest.mock('@utils/validator/SetupValidator', () => ({
 
 describe('LoginDataValidator', (): void =>
 {
+    let result: ValidationResult;
+
     describe('validateBasicLoginRequestBody', (): void =>
     {
         it('should return validation success for valid basic login request body', (): void =>
@@ -19,7 +21,7 @@ describe('LoginDataValidator', (): void =>
                 password: 'securepassword123'
             };
 
-            const result: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody(validData);
+            result = LoginDataValidator.validateBasicLoginRequestBody(validData);
 
             expect(result.error).toBeUndefined();
             expect(result.value).toEqual(validData);
@@ -32,7 +34,7 @@ describe('LoginDataValidator', (): void =>
                 password: 'securepassword123'
             };
 
-            const result: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"email" must be a valid email/);
@@ -44,7 +46,7 @@ describe('LoginDataValidator', (): void =>
                 email: 'test@example.com'
             };
 
-            const result: ValidationResult = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"password" is required/);
@@ -59,7 +61,7 @@ describe('LoginDataValidator', (): void =>
                 login_type: LoginTypes.CUSTOMER_LOGIN
             };
 
-            const result: ValidationResult = LoginDataValidator.validateLoginRequestBody(validData);
+            result = LoginDataValidator.validateLoginRequestBody(validData);
 
             expect(result.error).toBeUndefined();
             expect(result.value).toEqual(validData);
@@ -71,7 +73,7 @@ describe('LoginDataValidator', (): void =>
                 login_type: 'INVALID_LOGIN_TYPE'
             };
 
-            const result: ValidationResult = LoginDataValidator.validateLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toContain(
@@ -83,7 +85,7 @@ describe('LoginDataValidator', (): void =>
         {
             const invalidData = {};
 
-            const result: ValidationResult = LoginDataValidator.validateLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"login_type" is required/);

@@ -2,6 +2,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
 import { createLogger } from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -11,12 +12,8 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("InstantiationError", (): void =>
 {
-    let logger: pino.Logger;
-
-    beforeAll((): void =>
-    {
-        logger = createLogger(module);
-    });
+    const unknownCode = "UNKNOWN_ERROR_CODE";
+    const error = new InstantiationError(unknownCode);
 
     it("should instantiate with correct code, message, and status", (): void =>
     {
@@ -43,18 +40,12 @@ describe("InstantiationError", (): void =>
 
     it("should warn with the logger for an unknown error code", (): void =>
     {
-        const unknownCode = "UNKNOWN_ERROR_CODE";
-        const error = new InstantiationError(unknownCode);
-
         expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
     });
 
     it("should return HTTP_STATUS_BAD_REQUEST for unknown error code", (): void =>
     {
-        const unknownCode = "UNKNOWN_ERROR_CODE";
-        const error = new InstantiationError(unknownCode);
-
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
     });
 });

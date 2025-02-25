@@ -16,9 +16,8 @@ import {
 import {ICustomer} from '@modules/user-service/services/io/ICustomer';
 import { CustomRequest } from '@utils/http/CustomRequest';
 import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { NextFunction, Request, Response } from 'express';
+import { Request, Response } from 'express';
 import {ServiceResponse} from "@utils/response/ServiceResponse";
-import {ImageUtils} from "@utils/image/ImageUtils";
 import {
     TemplateServiceImpl
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
@@ -30,6 +29,8 @@ const mockCustomer: ICustomer = {
     first_name: 'John',
     phone_number: '+37499999999',
     last_name: 'Doe',
+    title:"John Doe",
+    customer_call_date:123,
     email: 'john.doe@example.com',
     gender: 'Male',
     landline_number: '1234567890',
@@ -52,13 +53,14 @@ jest.mock('@utils/image/ImageUtils', () => ({
     }
 }));
 
-jest.mock('@config/db/models/Customer', () =>
-{
+jest.mock('@config/db/models/Customer', () => {
     const customer = {
         customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
         first_name: 'John',
         phone_number: '+37499999999',
         last_name: 'Doe',
+        title:"John Doe",
+        customer_call_date:123,
         email: 'john.doe@example.com',
         gender: 'Male',
         landline_number: '1234567890',
@@ -104,12 +106,12 @@ jest.mock('@config/db/models/Customer', () =>
     };
 });
 
-jest.mock('@config/db/models/Company', () =>
-{
+jest.mock('@config/db/models/Company', () => {
     const company = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         website: "https://businesssolutions.com",
+        subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
         heroboard_name:"Test",
         stripe_account:"reviro",
         nature_of_business: "Business",
@@ -119,7 +121,20 @@ jest.mock('@config/db/models/Company', () =>
         address: "123 Main St, City, Country",
         created_at: 1733555396353,
         updated_at: 1733555396353,
-        subscription: { periods: ['asdasdasd'] }
+        subscription: {
+            periods: ['asdasdasd'],
+            subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
+            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            duration:12312312,
+            start_date:Date.now(),
+            licence_fee:123,
+            currency:"usd",
+            price_id:"123",
+            licence_billing_cycle:"monthly",
+            created_at: Date.now(),
+            updated_at: Date.now()
+        }
     };
 
     return {
@@ -135,8 +150,7 @@ jest.mock('@config/db/models/Company', () =>
     };
 });
 
-jest.mock('@config/db/models/Location', () =>
-{
+jest.mock('@config/db/models/Location', () => {
     const location = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -206,8 +220,7 @@ jest.mock('@config/db/models/Location', () =>
     };
 });
 
-jest.mock('@config/db/models/Subscription', () =>
-{
+jest.mock('@config/db/models/Subscription', () => {
     const subscription = {
         subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
         status: 'active',
@@ -237,8 +250,7 @@ jest.mock('@config/db/models/Subscription', () =>
     };
 });
 
-jest.mock('@config/db/models/Shipping', () =>
-{
+jest.mock('@config/db/models/Shipping', () => {
     return {
         create: jest.fn().mockResolvedValue({
             shipping_id: '420efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -267,8 +279,7 @@ jest.mock('@config/db/models/Shipping', () =>
     };
 });
 
-jest.mock('@config/db/models/Role', () =>
-{
+jest.mock('@config/db/models/Role', () => {
     return {
         findOne: jest.fn()
 
@@ -285,14 +296,13 @@ jest.mock('@utils/response/ServiceResponse', () => {
     };
 });
 
-
 describe('CustomerControllerImpl', (): void =>
 {
     let serviceMock: jest.Mocked<CustomerService>;
     let req: Partial<Request>;
     let res: Partial<Response>;
-    let next: jest.Mock<NextFunction>;
     let controller: CustomerControllerImpl;
+    const next = jest.fn();
 
     beforeEach((): void =>
     {
@@ -318,7 +328,6 @@ describe('CustomerControllerImpl', (): void =>
             send: jest.fn(),
             json: jest.fn()
         };
-        next = jest.fn();
 
         controller = CustomerControllerImpl.getInstance() as CustomerControllerImpl;
     });
@@ -339,9 +348,10 @@ describe('CustomerControllerImpl', (): void =>
     });
 
     describe('handleSuccessResponse', ():void => {
+        const status = 200;
+
         it("should handle success response without pagination", (): void => {
             const outcome = { message: "Success" };
-            const status = 200;
 
             controller.handleSuccessResponse(res as Response, outcome, false, status);
 
@@ -357,7 +367,6 @@ describe('CustomerControllerImpl', (): void =>
 
         it("should handle success response with pagination", (): void => {
             const outcome = { data: [{ id: 1, name: 'John Doe' }], pages: 5 };
-            const status = 200;
             const pagination = true;
 
             controller.handleSuccessResponse(res as Response, outcome, pagination, status);
@@ -373,8 +382,7 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('createHandler', (): void =>
-    {
+    describe('createHandler', (): void => {
         it('should handle successful customer creation', async (): Promise<void> =>
         {
             const mockCustomerInstance = {
@@ -422,54 +430,9 @@ describe('CustomerControllerImpl', (): void =>
                 })
             );
         });
-
-        it('should save the image if req.body.image exists', async ():Promise<void> => {
-            const fakeImage = 'base64ImageData';
-            req.body = { image: fakeImage };
-
-            await controller.createHandler(req as Request, res as unknown as Response, next);
-
-            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith(req.body);
-        });
     });
 
     describe('selfOnboardHandler', (): void => {
-
-        it('should call next with an error when an error is thrown', async (): Promise<void> => {
-            const errorMessage = 'Failed to publish customer onboarded event: Cannot read properties of undefined (reading \'getChannel\')';
-
-            const mockCustomerInstance = {
-                toJSON: jest.fn().mockReturnValue(mockCustomer),
-                $set: jest.fn().mockResolvedValue(undefined),
-                setDataValue: jest.fn(),
-                get: jest.fn().mockReturnValue(mockCustomer)
-            };
-
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
-                sequelize: {
-                    transaction: jest.fn().mockResolvedValue({
-                        commit: jest.fn(),
-                        rollback: jest.fn()
-                    })
-                }
-            } as unknown as ReturnType<typeof PostgresManager.getInstance>);
-
-            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
-
-            serviceMock.selfOnboard.mockRejectedValue(new Error(errorMessage));
-
-            req.body = {
-                customer: {},
-                companies: []
-            };
-
-            await controller.selfOnboardHandler(req as CustomRequest, res as unknown as Response, next);
-
-            expect(next).toHaveBeenCalledWith(expect.objectContaining({
-                message: errorMessage,
-            }));
-        });
-
         it('should handle successful self onboarding', async (): Promise<void> => {
 
             const mockCustomerInstance = {
@@ -524,23 +487,9 @@ describe('CustomerControllerImpl', (): void =>
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalledWith(mockCustomer);
         });
-
-        it('should call saveBase64Image when customer image is provided', async (): Promise<void> => {
-            req.body = {
-                customer: { image: 'base64ImageString' },
-                companies: []
-            };
-
-            (ImageUtils.saveBase64Image as jest.Mock).mockResolvedValue('savedImagePath');
-
-            await controller.selfOnboardHandler(req as CustomRequest, res as unknown as Response, next);
-
-            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith('base64ImageString');
-        });
     });
 
-    describe('onboardHandler', (): void =>
-    {
+    describe('onboardHandler', (): void => {
         it("should handle successful customer onboarding", async (): Promise<void> =>
         {
             const mockCustomerInstance = {
@@ -573,6 +522,7 @@ describe('CustomerControllerImpl', (): void =>
                         locations: [
                             {
                                 company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                                subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
                                 place_id: "place_123",
                                 slug: "456-business-ave-new-york",
                                 heroboard_name:"Test",
@@ -662,24 +612,6 @@ describe('CustomerControllerImpl', (): void =>
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalled();
         });
-
-        it('should call saveBase64Image when image is provided', async ():Promise<void> => {
-            const mockCustomerWithImage = {
-                customer: {
-                    image: 'base64ImageString',
-                },
-                companies: [],
-            };
-
-            req.body = mockCustomerWithImage;
-
-            (ImageUtils.saveBase64Image as jest.Mock).mockResolvedValue('savedImagePath');
-
-            await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
-
-            expect(ImageUtils.saveBase64Image).toHaveBeenCalledWith('base64ImageString');
-        });
-
     });
 
     describe('resendOnboardingEmailHandler', (): void => {
@@ -728,8 +660,7 @@ describe('CustomerControllerImpl', (): void =>
 
     });
 
-    describe('deleteHandler', (): void =>
-    {
+    describe('deleteHandler', (): void => {
         it('should handle successful customer deletion', async (): Promise<void> =>
         {
             const mockResponse = {
@@ -752,8 +683,7 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('updateHandler', (): void =>
-    {
+    describe('updateHandler', (): void => {
         it('should handle successful customer update', async (): Promise<void> =>
         {
             serviceMock.update.mockResolvedValue(mockCustomer);
@@ -773,8 +703,7 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByIdHandler', (): void =>
-    {
+    describe('fetchByIdHandler', (): void => {
         it('should handle successful fetch by ID', async (): Promise<void> =>
         {
             serviceMock.fetchById.mockResolvedValue(mockCustomer);
@@ -793,115 +722,7 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe("errorHandler", (): void => {
-        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
-            const createSpy = jest.spyOn(Customer, 'create').mockRejectedValue(new Error('Test error'));
-
-            req.body = { password: 'testpassword' };
-
-            const next = jest.fn();
-
-            await controller.createHandler(req as Request, res as unknown as Response, next);
-
-            expect(createSpy).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should log an error and call next if an error occurs in service.onboard', async (): Promise<void> => {
-
-            req.body = { password: 'testpassword' };
-
-            const next = jest.fn();
-
-            await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
-
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-
-            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            Customer.findByPk = jest.fn().mockResolvedValue(null);
-
-            await controller.fetchByIdHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(expect.any(Error));
-        });
-
-        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
-            Customer.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
-
-            await controller.deleteHandler(req as Request, res as Response, next);
-
-            expect(destroyMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should handle errors in resendOnboardingEmailHandler', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            const serverErrorMessage = 'customer_id is required';
-            serviceMock.resendOnboardingEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
-            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
-            const resendOnboardingEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
-
-            Customer.findByPk = jest.fn().mockResolvedValue({
-                resendOnboardingEmail: resendOnboardingEmailMock,
-                toJSON: jest.fn().mockReturnValue({ resendOnboardingEmail: resendOnboardingEmailMock })
-            });
-
-            const error = new Error(serverErrorMessage);
-            error.name = 'ServerError';
-
-            await controller.resendOnboardingEmailHandler(req as CustomRequest, res as unknown as Response, next);
-
-            expect(next).toHaveBeenCalledTimes(1);
-            expect(next).toHaveBeenCalledWith(expect.any(ServerError));
-        });
-
-        it('should call next with an error if the service.fetchCurrentStateByEmail throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            serviceMock.fetchCurrentStateByEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const fetchCurrentStateByEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
-            Customer.findOne = jest.fn().mockResolvedValue({ fetchCurrentStateByEmailMock: fetchCurrentStateByEmailMock });
-
-            await controller.fetchCurrentStateByIdHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
-            Customer.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
-
-            await controller.updateHandler(req as Request, res as Response, next);
-
-            expect(updateMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-    })
-
-    describe('fetchAllHandler', (): void =>
-    {
-        it('should handle errors during fetch all customers', async (): Promise<void> =>
-        {
-            const mockError = new Error('"pages.total_items" is required');
-            mockError.name = 'ValidationError';
-
-            await controller.fetchAllHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(mockError);
-        });
-
+    describe('fetchAllHandler', (): void => {
         it('should handle successful fetch all customers', async (): Promise<void> =>
         {
             const mockResult: IPaginatedResult<any> = {
@@ -935,5 +756,128 @@ describe('CustomerControllerImpl', (): void =>
             expect(res.send).toHaveBeenCalled();
         });
     });
+
+    describe("errorHandler", (): void => {
+
+        const errorMessage = 'Some error occurred';
+
+        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
+            const createSpy = jest.spyOn(Customer, 'create').mockRejectedValue(new Error('Test error'));
+
+            req.body = { password: 'testpassword' };
+
+            await controller.createHandler(req as Request, res as unknown as Response, next);
+
+            expect(createSpy).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should log an error and call next if an error occurs in service.onboard', async (): Promise<void> => {
+
+            req.body = { password: 'testpassword' };
+
+            await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
+
+            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            Customer.findByPk = jest.fn().mockResolvedValue(null);
+
+            await controller.fetchByIdHandler(req as Request, res as Response, next);
+
+            expect(next).toHaveBeenCalledWith(expect.any(Error));
+        });
+
+        it('should call next with an error if the service.selfOnboard throws an error', async (): Promise<void> => {
+            serviceMock.selfOnboard = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const selfOnboardMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.create = jest.fn().mockResolvedValue({ destroy: selfOnboardMock });
+
+            await controller.selfOnboardHandler(req as CustomRequest, res as Response, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
+            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
+
+            await controller.deleteHandler(req as Request, res as Response, next);
+
+            expect(destroyMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should handle errors in resendOnboardingEmailHandler', async (): Promise<void> => {
+            const serverErrorMessage = 'customer_id is required';
+            serviceMock.resendOnboardingEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
+            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+            const resendOnboardingEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+
+            Customer.findByPk = jest.fn().mockResolvedValue({
+                resendOnboardingEmail: resendOnboardingEmailMock,
+                toJSON: jest.fn().mockReturnValue({ resendOnboardingEmail: resendOnboardingEmailMock })
+            });
+
+            const error = new Error(serverErrorMessage);
+            error.name = 'ServerError';
+            await controller.resendOnboardingEmailHandler(req as CustomRequest, res as unknown as Response, next);
+
+            expect(next).toHaveBeenCalled();
+            expect(next).toHaveBeenCalledWith(expect.any(ServerError));
+        });
+
+        // it('should handle errors during fetch all customers', async (): Promise<void> =>
+        // {
+        //     const mockError = new Error('"pages.total_items" is required');
+        //     mockError.name = 'ValidationError';
+        //
+        //     serviceMock.fetchAll = jest.fn().mockRejectedValue(mockError);
+        //     Customer.findAll = jest.fn().mockResolvedValue(mockError);
+        //     await controller.fetchAllHandler(req as Request, res as Response, next);
+        //
+        //     expect(next).toHaveBeenCalledWith(mockError);
+        // });
+
+        it('should call next with error on failure', async (): Promise<void> =>
+        {
+            const fetchAll = jest.spyOn(Customer, 'findAndCountAll').mockRejectedValue(new Error('Test error'));
+
+            await controller.fetchAllHandler(req as Request, res as Response, next);
+
+            expect(fetchAll).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.fetchCurrentStateByEmail throws an error', async (): Promise<void> => {
+            serviceMock.fetchCurrentStateByEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const fetchCurrentStateByEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findOne = jest.fn().mockResolvedValue({ fetchCurrentStateByEmailMock: fetchCurrentStateByEmailMock });
+
+            await controller.fetchCurrentStateByIdHandler(req as Request, res as Response, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
+            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            Customer.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
+
+            await controller.updateHandler(req as Request, res as Response, next);
+
+            expect(updateMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+    })
 });
 

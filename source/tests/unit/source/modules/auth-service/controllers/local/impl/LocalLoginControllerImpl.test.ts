@@ -35,7 +35,6 @@ jest.mock('@utils/response/ServiceResponse', () => {
     };
 });
 
-
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
@@ -45,6 +44,8 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("LocalLoginController", ():void => {
     let res: Partial<Response>;
+    const controller:LocalLoginController = LocalLoginControllerImpl.getInstance();
+    const loginHandler = controller.loginHandler;
 
     it("should throw an InstantiationError when instantiated directly", ():void => {
         expect(():LocalLoginControllerImpl => new LocalLoginControllerImpl(():void => {})).toThrow(InstantiationError);
@@ -86,7 +87,6 @@ describe("LocalLoginController", ():void => {
             );
             const status:number = HttpStatuses.HTTP_STATUS_BAD_REQUEST;
 
-            const controller:LocalLoginController = LocalLoginControllerImpl.getInstance();
             const handleFailResponse:any = (controller as any).handleFailResponse.bind(
                 controller
             );
@@ -143,7 +143,6 @@ describe("LocalLoginController", ():void => {
         });
 
         it("should call passport.authenticate with correct strategy", async ():Promise<void> => {
-            const controller:LocalLoginController = LocalLoginControllerImpl.getInstance();
             const loginAuthHandler = controller.loginAuthHandler;
 
             await loginAuthHandler(req as Request, res as Response, next);
@@ -173,9 +172,6 @@ describe("LocalLoginController", ():void => {
                 setOutcome: mockSetOutcome,
                 send: mockSend,
             }));
-
-            const controller: LocalLoginController = LocalLoginControllerImpl.getInstance();
-            const loginHandler = controller.loginHandler;
 
             await loginHandler({user} as unknown as Request, res as Response, next);
 

@@ -20,14 +20,14 @@ jest.mock("@config/system-config/Config");
 
 describe("Middleware Tests", (): void =>
 {
-    let req: Partial<Request>;
-    let res: Partial<Response>;
+    let req: Request;
+    let res: Response;
     let next: NextFunction;
 
     beforeEach((): void =>
     {
-        req = { path: "/test" };
-        res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+        req = { path: "/test" } as unknown as Request;
+        res = {status: jest.fn().mockReturnThis(), json: jest.fn()} as unknown as Response;
         next = jest.fn();
 
         Config.getInstance = jest.fn().mockReturnValue({
@@ -53,13 +53,6 @@ describe("Middleware Tests", (): void =>
     {
         it("should handle ETIMEDOUT error and forward a ServerError", (): void =>
         {
-            const res = {
-                status: jest.fn().mockReturnThis(),
-                json: jest.fn()
-            } as unknown as Response;
-
-            const req = {} as Request;
-
             const appConfig: IAppConfig = Config.getInstance().appConfig;
             appConfig.name = "TestAppName";
 
@@ -85,10 +78,6 @@ describe("Middleware Tests", (): void =>
         });
 
         it("should include forwarded information if present", (): void => {
-            const res = {
-                status: jest.fn().mockReturnThis(),
-                json: jest.fn()
-            } as unknown as Response;
 
             const error = new TestCustomError("CUSTOM_ERROR", "Custom error message");
             error["forwarded"] = ["CustomForwarded"];
@@ -113,11 +102,6 @@ describe("Middleware Tests", (): void =>
 
         it("should handle custom error and respond with proper error format", (): void =>
         {
-            const res = {
-                status: jest.fn().mockReturnThis(),
-                json: jest.fn()
-            } as unknown as Response;
-
             const error = new TestCustomError("CUSTOM_ERROR", "Custom error message");
             errorPageHandler(error, req as Request, res, next);
 
@@ -166,10 +150,10 @@ describe("Middleware Tests", (): void =>
 
     describe("supportedHttpMethods", (): void =>
     {
+        const middleware = supportedHttpMethods("GET", "POST");
+
         it("should call next if the HTTP method is supported", (): void =>
         {
-            const middleware = supportedHttpMethods("GET", "POST");
-
             req.method = "GET";
             middleware(req as Request, res as Response, next);
             expect(next).toHaveBeenCalled();
@@ -177,8 +161,6 @@ describe("Middleware Tests", (): void =>
 
         it("should forward a HttpError if the HTTP method is not supported", (): void =>
         {
-            const middleware = supportedHttpMethods("GET", "POST");
-
             req.method = "PUT";
             middleware(req as Request, res as Response, next);
 

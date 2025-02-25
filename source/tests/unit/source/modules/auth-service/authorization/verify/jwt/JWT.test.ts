@@ -16,7 +16,8 @@ import jwt, { JwtPayload } from "jsonwebtoken";
 import {LoginTypes} from "@common/io/LoginTypes";
 import {IServiceConfig} from "@modules/auth-service/authorization/verify/jwt/io/IConfig";
 import {TokenError} from "@errors/TokenError";
-
+import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
     UserServiceImpl: {
         getInstance: jest.fn().mockReturnValue({
@@ -65,28 +66,26 @@ jest.mock("jsonwebtoken", () => ({
 describe("JWT Class", (): void =>
 {
     let mockFetchById: jest.Mock;
-    let mockLogger: jest.Mocked<any>;
-
+    let result:IAuthJwtData;
     beforeEach((): void =>
     {
         mockFetchById = UserServiceImpl.getInstance().fetchById as jest.Mock;
-        mockLogger = createLogger(module);
         jest.clearAllMocks();
     });
 
-
     describe("verifyJwt", (): void =>
     {
+        const token = "valid.token";
+        const payload: JwtPayload = { sub: "123", login_type: "USER_LOGIN" };
+        const decodedPayload: JwtPayload = {
+            sub: "123",
+            login_type: "USER_LOGIN",
+            iat: Date.now(),
+            exp: Date.now() + 3600
+        };
+
         it("should throw an error when fetchById fails", async (): Promise<void> =>
         {
-            const token = "valid.token";
-            const decodedPayload: JwtPayload = {
-                sub: "123",
-                login_type: "USER_LOGIN",
-                iat: Date.now(),
-                exp: Date.now() + 3600
-            };
-
             (jwt.verify as jest.Mock).mockImplementation((token:any, secret:any, options:any, callback:any): void =>
             {
                 callback(null, decodedPayload);
@@ -96,7 +95,7 @@ describe("JWT Class", (): void =>
 
             await expect(JWT.verifyJwt(token, false)).rejects.toThrow("Database error");
 
-            expect(mockLogger.error).toHaveBeenCalledWith("Database error");
+            expect(logger.error).toHaveBeenCalledWith("Database error");
 
             expect(mockFetchById).toHaveBeenCalled();
         });
@@ -131,7 +130,6 @@ describe("JWT Class", (): void =>
 
         it("should log error and throw TokenError for JWT verification failure", async (): Promise<void> =>
         {
-            const token = "invalid.token";
             const ignoreExpire = false;
             const errorMessage = "Token is invalid";
 
@@ -144,18 +142,10 @@ describe("JWT Class", (): void =>
 
             await expect(JWT.verifyJwt(token, ignoreExpire)).rejects.toThrow(HttpError);
 
-            expect(mockLogger.error).toHaveBeenCalledWith(`JWT verification error:  JsonWebTokenError: ${errorMessage}`, expect.any(Error));
+            expect(logger.error).toHaveBeenCalledWith(`JWT verification error:  JsonWebTokenError: ${errorMessage}`, expect.any(Error));
         });
 
-
         it("should verify the JWT token correctly", async (): Promise<void> => {
-            const token = "valid.token";
-            const decodedPayload = {
-                sub: "123",
-                login_type: "USER_LOGIN",
-                iat: Date.now(),
-                exp: Date.now() + 3600
-            };
 
             (jwt.verify as jest.Mock).mockImplementation((token:any, secret:any, options:any, callback:any):void => {
                 callback(null, decodedPayload);
@@ -174,7 +164,7 @@ describe("JWT Class", (): void =>
 
             mockFetchById.mockResolvedValue(mockUser);
 
-            const result:IAuthJwtData = await JWT.verifyJwt(token, false);
+            result = await JWT.verifyJwt(token, false);
 
             expect(result.payload.sub).toBe("123");
             expect(result.user).toBeDefined();
@@ -185,7 +175,6 @@ describe("JWT Class", (): void =>
 
         it("should log error and throw TokenError when JWT generation fails", (): void =>
         {
-            const payload: JwtPayload = { sub: "123", login_type: "USER_LOGIN" };
             const signOptions = { expiresIn: "1h" };
             const secret = "mockSecret";
             const errorMessage = "Error generating JWT token";
@@ -195,17 +184,11 @@ describe("JWT Class", (): void =>
 
             expect(():string => JWT.generateJWT(payload, signOptions, secret)).toThrow(TokenError);
 
-            expect(mockLogger.error).toHaveBeenCalledWith(`Error generating JWT token: ${error.message}`);
+            expect(logger.error).toHaveBeenCalledWith(`Error generating JWT token: ${error.message}`);
         });
 
         it("should throw ValidationError when JWT payload validation fails", async (): Promise<void> =>
         {
-            const token = "valid.token";
-            const decodedPayload: JwtPayload = {
-                sub: "123",
-                login_type: "USER_LOGIN"
-            };
-
             (jwt.verify as jest.Mock).mockImplementation((token:any, secret:any, options:any, callback:any): void =>
             {
                 callback(null, decodedPayload);
@@ -232,11 +215,10 @@ describe("JWT Class", (): void =>
             jest.spyOn(JwtValidator, "payloadValidate").mockReturnValue(validationError);
 
             await expect(JWT.verifyJwt(token, false)).rejects.toThrow(new ValidationError(ValidationError.INPUT, "Invalid payload"));
-            expect(mockLogger.error).toHaveBeenCalledWith("Invalid payload");
+            expect(logger.error).toHaveBeenCalledWith("Invalid payload");
         });
 
         it("should log error and throw TokenError when JWT decoding fails", (): void => {
-            const token = "invalid.token";
             const errorMessage = "Invalid token format";
 
             jest.spyOn(jwt, "decode").mockImplementation(():never => {
@@ -245,15 +227,12 @@ describe("JWT Class", (): void =>
 
             expect(():JwtPayload => JWT["decode"](token)).toThrow(TokenError);
 
-            expect(mockLogger.error).toHaveBeenCalledWith(
+            expect(logger.error).toHaveBeenCalledWith(
                 `Error decoding JWT token: ${errorMessage}`
             );
         });
 
         it("should catch error and return an empty object when verify fails", async (): Promise<void> => {
-            const token = "valid.token";
-            const decodedPayload = { sub: "123", login_type: "USER_LOGIN" };
-
             (jwt.decode as jest.Mock).mockReturnValue(decodedPayload);
 
             const mockUser = { user_id: "123", email: "test@example.com", password: "mocked_password" };
@@ -276,8 +255,6 @@ describe("JWT Class", (): void =>
         });
 
         it('should return user profile for the first authentication attempt', async (): Promise<void> => {
-            const token = 'valid.token';
-            const decodedPayload = { sub: '123', login_type: 'USER_LOGIN' };
 
             (jwt.decode as jest.Mock).mockReturnValue(decodedPayload);
             jest.spyOn(JWT, "verify").mockResolvedValue(token as unknown as never);
@@ -310,9 +287,6 @@ describe("JWT Class", (): void =>
 
         it("should verify the token and return user details", async (): Promise<void> =>
         {
-            const payload = { sub: "123", login_type: "USER_LOGIN" };
-            const token = "mocked.jwt.token";
-
             jest.spyOn(JWT, "generateJWT").mockReturnValue(token);
 
             jest.spyOn(JWT, "verifyJwt").mockResolvedValue({
@@ -330,12 +304,11 @@ describe("JWT Class", (): void =>
                 payload
             });
 
-            const result: IAuthJwtData = await JWT.verifyJwt(token, false);
+            result = await JWT.verifyJwt(token, false);
 
             expect(result.user).toHaveProperty("access_token", token);
             expect(result.user).toHaveProperty("login_type", "USER_LOGIN");
             expect(result.payload).toHaveProperty("sub", "123");
         });
     });
-
 });

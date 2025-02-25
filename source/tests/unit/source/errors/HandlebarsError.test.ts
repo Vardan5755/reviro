@@ -1,6 +1,8 @@
 import { HandlebarsError } from  "@errors/HandlebarsError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
+import {createLogger} from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -9,11 +11,6 @@ jest.mock("@utils/logger/Log", () => ({
 }));
 
 describe("HandlebarsError", ():void => {
-    let logger: pino.Logger;
-
-    beforeEach(():void => {
-        logger = require("@utils/logger/Log").createLogger();
-    });
 
     it("should create an instance of HandlebarsError with the correct properties", ():void => {
         const error = new HandlebarsError(HandlebarsError.RENDERING_ERROR, "Rendering failed");
