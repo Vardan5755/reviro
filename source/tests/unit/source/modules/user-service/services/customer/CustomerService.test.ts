@@ -12,9 +12,11 @@ const mockCustomer: ICustomer = {
     last_name: "Doe",
     email: "john.doe@example.com",
     gender: "Male",
+    title:"John Doe",
     landline_number: "1234567890",
     source_of_client: "Referral",
     stripe_account: "reviro",
+    customer_call_date:123,
     responsible_sales_agent: "Agent Smith",
     business_goals: ["Increase Revenue"],
     lead_id: "lead_456"
@@ -44,17 +46,20 @@ const mockCustomerService: jest.Mocked<CustomerService> = {
     selfOnboard: jest.fn().mockResolvedValue(mockCustomer),
     fetchCurrentStateByEmail: jest.fn().mockResolvedValue(mockCustomer),
     resendOnboardingEmail: jest.fn().mockResolvedValue(mockCustomer),
+    buildSelfOnboardingURL: jest.fn().mockResolvedValue(mockCustomer),
     delete: jest.fn(),
     validateOutput: jest.fn()
 };
 
 describe("CustomerService", (): void =>
 {
+    let result: ICustomer;
+    const options: FindOptions = {};
+
     it("should create a customer", async (): Promise<void> =>
     {
         const body = { first_name: "Jane Doe" };
-        const options: FindOptions = {};
-        const result: ICustomer = await mockCustomerService.create(body, options);
+        result = await mockCustomerService.create(body, options);
 
         expect(mockCustomerService.create).toHaveBeenCalledWith(body, options);
         expect(result).toEqual(mockCustomer);
@@ -63,7 +68,7 @@ describe("CustomerService", (): void =>
     it("should update a customer", async (): Promise<void> =>
     {
         const body = { id: "123", name: "John Smith" };
-        const result: ICustomer = await mockCustomerService.update(body);
+        result = await mockCustomerService.update(body);
 
         expect(mockCustomerService.update).toHaveBeenCalledWith(body);
         expect(result).toEqual(mockCustomer);
@@ -72,8 +77,7 @@ describe("CustomerService", (): void =>
     it("should fetch a customer by ID", async (): Promise<void> =>
     {
         const params = { id: "123" };
-        const options: FindOptions = {};
-        const result: ICustomer = await mockCustomerService.fetchById(params, options);
+        result = await mockCustomerService.fetchById(params, options);
 
         expect(mockCustomerService.fetchById).toHaveBeenCalledWith(params, options);
         expect(result).toEqual(mockCustomer);
@@ -82,7 +86,6 @@ describe("CustomerService", (): void =>
     it("should fetch all customers", async (): Promise<void> =>
     {
         const params = {};
-        const options: FindOptions = {};
         const result: IPaginatedResult<ICustomer> = await mockCustomerService.fetchAll(params, options);
 
         expect(mockCustomerService.fetchAll).toHaveBeenCalledWith(params, options);
@@ -92,7 +95,7 @@ describe("CustomerService", (): void =>
     it("should fetch a customer by email", async (): Promise<void> =>
     {
         const params = { email: "john.doe@example.com" };
-        const result: ICustomer = await mockCustomerService.fetchByEmail(params, true);
+        result = await mockCustomerService.fetchByEmail(params, true);
 
         expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith(params, true);
         expect(result).toEqual(mockCustomer);
@@ -101,7 +104,7 @@ describe("CustomerService", (): void =>
     it("should fetch a customer by Google ID", async (): Promise<void> =>
     {
         const params = { googleId: "google123" };
-        const result: ICustomer = await mockCustomerService.fetchByGoogleId(params, true);
+        result = await mockCustomerService.fetchByGoogleId(params, true);
 
         expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
         expect(result).toEqual(mockCustomer);
@@ -110,7 +113,7 @@ describe("CustomerService", (): void =>
     it("should onboard a customer", async (): Promise<void> =>
     {
         const params = { name: "Jane Doe" };
-        const result: ICustomer = await mockCustomerService.onboard(params);
+        result = await mockCustomerService.onboard(params);
 
         expect(mockCustomerService.onboard).toHaveBeenCalledWith(params);
         expect(result).toEqual(mockCustomer);

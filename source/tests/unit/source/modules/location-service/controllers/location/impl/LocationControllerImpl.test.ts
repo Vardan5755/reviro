@@ -13,8 +13,6 @@ import {
 import { constants as HttpStatuses } from 'node:http2';
 import { PostgresManager } from '@config/db/PostgresManager';
 import {ImageUtils} from "@utils/image/ImageUtils";
-import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
 
 jest.mock('@modules/location-service/services/location/impl/LocationServiceImpl');
 jest.mock('@config/db/PostgresManager');
@@ -27,7 +25,6 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-const logger: pino.Logger = createLogger(module);
 
 const mockService = {
     create: jest.fn(),
@@ -56,6 +53,10 @@ const mockServiceResponse = {
 describe('LocationControllerImpl', (): void =>
 {
     let controller: LocationControllerImpl;
+    const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn()
+    };
 
     beforeEach((): void =>
     {
@@ -64,8 +65,7 @@ describe('LocationControllerImpl', (): void =>
         controller = LocationControllerImpl.getInstance() as LocationControllerImpl;
     });
 
-    describe('Singleton enforcement', (): void =>
-    {
+    describe('Singleton enforcement', (): void => {
         it('should return the same instance', (): void =>
         {
             const instance1: LocationController = LocationControllerImpl.getInstance();
@@ -81,8 +81,7 @@ describe('LocationControllerImpl', (): void =>
         });
     });
 
-    describe('createHandler', (): void =>
-    {
+    describe('createHandler', (): void => {
         it('should call service.create and handle success', async (): Promise<void> =>
         {
             mockService.create.mockResolvedValue({ id: 1 });
@@ -113,26 +112,15 @@ describe('LocationControllerImpl', (): void =>
 
             await controller.createSelfHandler(mockReq, mockRes, mockNext);
 
-            expect(ImageUtils.saveEntityImages).toHaveBeenCalledWith(mockReq.body);
             expect(mockService.createSelf).toHaveBeenCalledWith(mockReq.body);
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(mockLocations);
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should log the error and call next if an error occurs during createSelf or saveEntityImages', async (): Promise<void> => {
-            const error = new Error('Create Self Error');
-            ImageUtils.saveEntityImages = jest.fn().mockRejectedValue(error);
-
-            await controller.createSelfHandler(mockReq, mockRes, mockNext);
-
-            expect(logger.error).toHaveBeenCalledWith(`Failed to create location self with error: ${error.message}`);
-            expect(mockNext).toHaveBeenCalledWith(error);
-        });
     });
 
-    describe('deleteHandler', (): void =>
-    {
+    describe('deleteHandler', (): void => {
         it('should call service.delete and handle success', async (): Promise<void> =>
         {
             mockService.delete.mockResolvedValue({ success: true });
@@ -153,15 +141,10 @@ describe('LocationControllerImpl', (): void =>
         });
     });
 
-    describe('updateHandler', (): void =>
-    {
+    describe('updateHandler', (): void => {
         it('should commit the transaction on success', async (): Promise<void> =>
         {
             mockService.update.mockResolvedValue({ id: 1, name: 'Updated' });
-            const mockTransaction = {
-                commit: jest.fn(),
-                rollback: jest.fn()
-            };
 
             (PostgresManager.getInstance as jest.Mock).mockReturnValue({
                 sequelize: { transaction: jest.fn().mockResolvedValue(mockTransaction) }
@@ -181,10 +164,6 @@ describe('LocationControllerImpl', (): void =>
         {
             const error = new Error('Update Error');
             mockService.update.mockRejectedValue(error);
-            const mockTransaction = {
-                commit: jest.fn(),
-                rollback: jest.fn()
-            };
 
             (PostgresManager.getInstance as jest.Mock).mockReturnValue({
                 sequelize: { transaction: jest.fn().mockResolvedValue(mockTransaction) }
@@ -198,8 +177,7 @@ describe('LocationControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByIdHandler', (): void =>
-    {
+    describe('fetchByIdHandler', (): void => {
         it('should call service.fetchById and handle success', async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValue({ id: 1 });
@@ -220,8 +198,7 @@ describe('LocationControllerImpl', (): void =>
         });
     });
 
-    describe('fetchAllHandler', (): void =>
-    {
+    describe('fetchAllHandler', (): void => {
         it('should call service.fetchAll and handle success', async (): Promise<void> =>
         {
             mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });

@@ -14,7 +14,8 @@ describe("PasswordRouter", (): void =>
     let mockAuthController: any;
     let mockController: AuthController;
     let routeSpy: jest.SpyInstance;
-
+    const allMock = jest.fn().mockReturnThis();
+    const postMock = jest.fn().mockReturnThis();
     beforeAll((): void =>
     {
         jest.spyOn(AuthControllerImpl, "getInstance").mockReturnValue(mockAuthController);
@@ -74,9 +75,6 @@ describe("PasswordRouter", (): void =>
 
     it("should set up middleware and controller for /create route", (): void =>
     {
-        const allMock = jest.fn().mockReturnThis();
-        const postMock = jest.fn().mockReturnThis();
-
         setupRouteMocks("post", allMock, postMock);
 
         PasswordRouter.getInstance();
@@ -88,9 +86,6 @@ describe("PasswordRouter", (): void =>
 
     it("should set up middleware and controller for /forgot route", (): void =>
     {
-        const allMock = jest.fn().mockReturnThis();
-        const postMock = jest.fn().mockReturnThis();
-
         setupRouteMocks("post", allMock, postMock);
 
         PasswordRouter.getInstance();
@@ -99,6 +94,4 @@ describe("PasswordRouter", (): void =>
         expect(allArgs[0]).toBeInstanceOf(Function);
         expect(allArgs[1]).toBeInstanceOf(Function);
     });
-
-
 });

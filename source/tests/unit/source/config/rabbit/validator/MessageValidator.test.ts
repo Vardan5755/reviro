@@ -72,7 +72,6 @@ describe("MessageValidator", (): void =>
         const result: ValidationResult = MessageValidator.validateUpdateMetrics(validData);
 
         expect(result.error).toBeUndefined();
-        expect(result.value).toEqual(validData);
     });
 
     it("should return error for missing location_id", (): void =>

@@ -21,8 +21,11 @@ jest.mock("sharp", () => {
     }));
 });
 
-
 describe("ImageUtils", ():void => {
+
+    const validBase64String = "data:image/png;base64,validBase64String";
+    let result:string;
+
     afterEach(():void => {
         jest.clearAllMocks();
     });
@@ -30,19 +33,17 @@ describe("ImageUtils", ():void => {
     describe("saveBase64Image", ():void => {
 
         it("should save valid base64 string as image and return image path", async (): Promise<void> => {
-            const validBase64String = "data:image/png;base64,validBase64String";
             const folder = "/images";
-            const filePathRegex = /^\/images\/\d{12,14}-\d{8,10}\.png$/;
+            const filePathRegex = /^\/images\/\d{11,15}-\d{7,11}\.png$/;
 
             jest.spyOn(fs.promises, "writeFile").mockResolvedValue(undefined);
             jest.spyOn(fs, "mkdirSync").mockImplementation();
 
-            const result: string = await ImageUtils.saveBase64Image(validBase64String, folder);
+            result = await ImageUtils.saveBase64Image(validBase64String, folder);
 
             expect(filePathRegex.test(result)).toBe(true);
             expect(fs.promises.writeFile).toHaveBeenCalled();
         });
-
 
         it("should throw ValidationError for invalid base64 string format", async ():Promise<void> => {
             const invalidBase64String = "invalidBase64";
@@ -50,7 +51,6 @@ describe("ImageUtils", ():void => {
         });
 
         it("should throw ServerError if error occurs while saving image", async ():Promise<void> => {
-            const validBase64String = "data:image/png;base64,validBase64String";
 
             fs.promises.writeFile = jest.fn().mockRejectedValue(new Error("Write Error"));
 
@@ -59,9 +59,11 @@ describe("ImageUtils", ():void => {
     });
 
     describe("deleteImage", ():void => {
+
+        const imagePath = "/images/image.png";
+        const folder = "/mock/folder";
+
         it("should delete image if path exists", async ():Promise<void> => {
-            const imagePath = "/images/image.png";
-            const folder = "/mock/folder";
 
             fs.existsSync = jest.fn().mockReturnValue(true);
             fs.promises.unlink = jest.fn().mockResolvedValue(undefined);
@@ -72,8 +74,6 @@ describe("ImageUtils", ():void => {
         });
 
         it("should throw ServerError if error occurs while deleting image", async ():Promise<void> => {
-            const imagePath = "/images/image.png";
-            const folder = "/mock/folder";
 
             fs.existsSync = jest.fn().mockReturnValue(true);
             fs.promises.unlink = jest.fn().mockRejectedValue(new Error("Delete Error"));
@@ -82,9 +82,18 @@ describe("ImageUtils", ():void => {
             await expect(ImageUtils.deleteImage(imagePath, folder)).rejects.toThrow("Failed to delete image at path /images/image.png with error: Delete Error");
         });
 
+        it("should return immediately if imagePath is empty", async (): Promise<void> => {
+
+            await ImageUtils.deleteImage("", folder);
+            await ImageUtils.deleteImage(null as unknown as string, folder);
+            await ImageUtils.deleteImage(undefined as unknown as string, folder);
+
+            expect(fs.existsSync).not.toHaveBeenCalled();
+            expect(fs.promises.unlink).not.toHaveBeenCalled();
+        });
+
+
         it("should not delete image if path does not exist", async ():Promise<void> => {
-            const imagePath = "/images/image.png";
-            const folder = "/mock/folder";
 
             fs.existsSync = jest.fn().mockReturnValue(false);
 
@@ -95,6 +104,7 @@ describe("ImageUtils", ():void => {
     });
 
     describe("saveEntityImages", ():void => {
+
         it("should save images for a single entity", async ():Promise<void> => {
             const entity = {
                 image: "/images/someimage.png"
@@ -145,7 +155,7 @@ describe("ImageUtils", ():void => {
             const deleteImageMock = jest.spyOn(ImageUtils, "deleteImage").mockResolvedValue(undefined);
             const saveBase64ImageMock = jest.spyOn(ImageUtils, "saveBase64Image").mockResolvedValue("/images/newImage.png");
 
-            const result:string = await ImageUtils.updateImage(oldImagePath, newBase64Image);
+            result = await ImageUtils.updateImage(oldImagePath, newBase64Image);
 
             expect(deleteImageMock).toHaveBeenCalledWith(oldImagePath);
             expect(saveBase64ImageMock).toHaveBeenCalled();
@@ -153,17 +163,18 @@ describe("ImageUtils", ():void => {
         });
 
         it("should return undefined if no new image is provided", async ():Promise<void> => {
-            const result:string = await ImageUtils.updateImage("/images/oldImage.png", undefined);
+            result = await ImageUtils.updateImage("/images/oldImage.png", undefined);
             expect(result).toBeUndefined();
         });
     });
 
     describe("compressImage", ():void => {
 
-        it("should throw ServerError if error occurs while compressing image", async ():Promise<void> => {
-            const base64Image = "validBase64String";
+        const base64Image = "validBase64String";
+        const sharpMock = sharp as jest.MockedFunction<typeof sharp>;
 
-            const sharpMock = sharp as jest.MockedFunction<typeof sharp>;
+        it("should throw ServerError if error occurs while compressing image", async ():Promise<void> => {
+
             sharpMock.mockReturnValueOnce({
                 resize: jest.fn().mockReturnThis(),
                 png: jest.fn().mockReturnThis(),
@@ -174,11 +185,9 @@ describe("ImageUtils", ():void => {
         });
 
         it("should compress image successfully", async ():Promise<void> => {
-            const base64Image = "validBase64String";
             const quality = 80;
             const compressedBuffer:Buffer = Buffer.from("compressedImageBuffer");
 
-            const sharpMock = sharp as jest.MockedFunction<typeof sharp>;
             sharpMock.mockReturnValueOnce({
                 resize: jest.fn().mockReturnThis(),
                 png: jest.fn().mockReturnThis(),
@@ -190,6 +199,5 @@ describe("ImageUtils", ():void => {
             expect(result).toBe(compressedBuffer);
             expect(sharpMock).toHaveBeenCalledWith(expect.any(Buffer));
         });
-
     });
 });

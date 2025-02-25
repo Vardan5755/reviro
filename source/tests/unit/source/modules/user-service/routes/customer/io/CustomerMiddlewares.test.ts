@@ -1,5 +1,5 @@
 import { CustomerMiddlewares } from "@modules/user-service/routes/customer/io/CustomerMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { CustomerPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
@@ -11,11 +11,12 @@ import {
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
-    verifyJwtToken: jest.fn(() => jest.fn())
+    verifyJwtToken: jest.fn(() => jest.fn()),
+    authenticateApiKey:jest.fn(() => jest.fn()),
 }));
 
 jest.mock("@common/middleware/CommonMiddleware", () => ({
-    supportedHttpMethods: jest.fn(() => jest.fn())
+    supportedHttpMethods: jest.fn(() => jest.fn()),
 }));
 
 jest.mock("@common/middleware/ValidateMiddleware", () => ({
@@ -34,6 +35,11 @@ jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidat
 }));
 
 describe("CustomerMiddlewares", ():void => {
+
+    const req = { body: {}, params: { id: "123" } } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(CustomerMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
@@ -42,10 +48,6 @@ describe("CustomerMiddlewares", ():void => {
 
     it("should define create middlewares", async ():Promise<void> => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.create.createMiddlewares;
-
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
@@ -57,10 +59,6 @@ describe("CustomerMiddlewares", ():void => {
     it("should define onboard middlewares", async ():Promise<void> => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.create.onboardMiddlewares;
 
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
 
@@ -71,10 +69,6 @@ describe("CustomerMiddlewares", ():void => {
     it("should define emailMiddlewares middlewares", async ():Promise<void> => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.create.emailMiddlewares;
 
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
 
@@ -84,10 +78,6 @@ describe("CustomerMiddlewares", ():void => {
 
     it("should define fetch middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 
@@ -114,10 +104,6 @@ describe("CustomerMiddlewares", ():void => {
 
         const [, validationBodyMiddleware, validationParamsMiddleware] = CustomerMiddlewares.update.updateByIdMiddlewares;
 
-        const req = { body: {}, params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await validationBodyMiddleware(req, res, next);
 
         await validationParamsMiddleware(req, res, next);
@@ -140,10 +126,6 @@ describe("CustomerMiddlewares", ():void => {
 
     it("should define delete middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = CustomerMiddlewares.delete.deleteByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 

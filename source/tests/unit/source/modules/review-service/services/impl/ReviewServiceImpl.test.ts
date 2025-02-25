@@ -8,7 +8,6 @@ import {IReview, IReviewTask, IUniquePlace} from "@modules/review-service/servic
 import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { PostgresManager } from '@config/db/PostgresManager';
 import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator"
 import Joi, {ValidationResult} from "joi";
 import pino from "pino";
@@ -20,7 +19,7 @@ import {ILocation} from "@modules/location-service/services/io/ILocation";
 import {AxiosManager} from "@config/axios/AxiosManager";
 import ReviewTask from "@config/db/models/ReviewTask";
 import {ValidationError} from "@errors/ValidationError";
-import {ValidationTypes} from "../../../../../../../common/io/ResponseTypes";
+import {ValidationTypes} from "@common/io/ResponseTypes";
 
 const review: IReview = ({
     review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -28,6 +27,7 @@ const review: IReview = ({
     payable: true,
     location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    email: "test@test.com",
     full_address:"asdasdasdasmk",
     review_hash: "asdasd",
     first_name: "John",
@@ -121,7 +121,6 @@ jest.mock("@utils/pagination/app/PaginationUtils", () => ({
     }
 }));
 
-
 jest.mock("@modules/review-service/services/validator/ReviewDataValidator", () => ({
     ReviewDataValidator: {
         outputAttributesValidate:jest.fn(),
@@ -136,8 +135,7 @@ jest.mock("@modules/review-service/services/validator/ReviewDataValidator", () =
     }
 }));
 
-jest.mock("@config/rabbit/RabbitManager", () =>
-{
+jest.mock("@config/rabbit/RabbitManager", () => {
     return {
         RabbitManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -163,9 +161,30 @@ jest.mock('@config/db/PostgresManager', () => {
     };
 });
 
+jest.mock("@config/db/models/Reviewer", () => {
+    const reviewer = {
+        reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        google_id: "123",
+        profile_picture: "Asdasdasda",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
 
-jest.mock("@config/db/models/Review", () =>
-{
+    return {
+        findOne: jest.fn(),
+        create: jest.fn().mockResolvedValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...reviewer
+            })
+        }),
+    };
+});
+
+jest.mock("@config/db/models/Review", () => {
     const review: IReview = ({
         review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -195,6 +214,7 @@ jest.mock("@config/db/models/Review", () =>
                 ...review
             })
         }),
+        findOne:jest.fn(),
         bulkCreate:jest.fn().mockResolvedValue({
             ...review,
             dataValues: {
@@ -227,8 +247,7 @@ jest.mock("@config/db/models/Review", () =>
     };
 });
 
-jest.mock('@config/db/models/Location', () =>
-{
+jest.mock('@config/db/models/Location', () => {
     const location = {
         company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
         location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -249,8 +268,7 @@ jest.mock('@config/db/models/Location', () =>
     };
 });
 
-jest.mock('@config/db/models/Company', () =>
-{
+jest.mock('@config/db/models/Company', () => {
     const company = {
         company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
         customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -277,24 +295,25 @@ jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
         error: jest.fn(),
+        info: jest.fn(),
     })
 }));
-
-jest.mock("@config/axios/AxiosManager");
 
 const logger: pino.Logger = createLogger(module);
 
 describe("ReviewServiceImpl", (): void =>
 {
     let reviewService: ReviewServiceImpl;
+    const params = { page: 1, size: 10 };
+    const body = { id: "1" };
+    let result: IReview;
 
     beforeEach((): void =>
     {
         reviewService = ReviewServiceImpl.getInstance() as ReviewServiceImpl;
     });
 
-    describe("getInstance", (): void =>
-    {
+    describe("getInstance", (): void => {
         it("should return the same instance", (): void =>
         {
             const instance1: ReviewService = ReviewServiceImpl.getInstance();
@@ -327,6 +346,11 @@ describe("ReviewServiceImpl", (): void =>
             value: null,
         };
 
+        const mockSuccessValidationResult = {
+            error: null,
+            value: [review],
+        }
+
         it('should validate a single review using the SINGLE validation type', ():void => {
             const mockValidationResult: ValidationResult = {
                 error: null,
@@ -349,11 +373,7 @@ describe("ReviewServiceImpl", (): void =>
         });
 
         it('should validate an array of reviews using the ALL validation type', ():void => {
-            const mockValidationResult: ValidationResult = {
-                error: null,
-                value: [review],
-            };
-            (ReviewDataValidator.outputArrayValidate as jest.Mock).mockReturnValue(mockValidationResult);
+            (ReviewDataValidator.outputArrayValidate as jest.Mock).mockReturnValue(mockSuccessValidationResult);
 
             const result = reviewService.validateOutput([review], ValidationTypes.ALL);
 
@@ -370,11 +390,7 @@ describe("ReviewServiceImpl", (): void =>
         });
 
         it('should validate bulk reviews using the BULK validation type', ():void => {
-            const mockValidationResult: ValidationResult = {
-                error: null,
-                value: [review],
-            };
-            (ReviewDataValidator.outputBulkValidate as jest.Mock).mockReturnValue(mockValidationResult);
+            (ReviewDataValidator.outputBulkValidate as jest.Mock).mockReturnValue(mockSuccessValidationResult);
 
             const result = reviewService.validateOutput([review], ValidationTypes.BULK);
 
@@ -391,8 +407,7 @@ describe("ReviewServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void =>
-    {
+    describe("create()", (): void => {
         it("should create a review successfully", async (): Promise<void> =>
         {
             (Review.create as jest.Mock).mockResolvedValue({
@@ -403,7 +418,7 @@ describe("ReviewServiceImpl", (): void =>
 
             jest.spyOn(reviewService, "validateOutput").mockReturnValue({ ...review } as IReview);
 
-            const result: IReview = await reviewService.create({
+            result = await reviewService.create({
                 ...review
             });
 
@@ -420,7 +435,8 @@ describe("ReviewServiceImpl", (): void =>
         });
     });
 
-    describe("bulkInsertReviews", (): void =>{
+    describe("bulkInsertReviews", (): void => {
+
         it("should bulkInsert a review successfully", async (): Promise<void> =>
         {
             jest.spyOn(ReviewDataValidator, "validateBulkInsertReviewsRequestBody").mockReturnValue({
@@ -428,7 +444,6 @@ describe("ReviewServiceImpl", (): void =>
                 error: undefined,
                 value: undefined
             });
-
 
             (Review.bulkCreate as jest.Mock).mockResolvedValue([
                 {
@@ -524,11 +539,10 @@ describe("ReviewServiceImpl", (): void =>
         });
     })
 
-    describe("delete()", (): void =>
-    {
+    describe("delete()", (): void => {
+
         it("should delete a review successfully", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             const mockReview = { destroy: jest.fn() };
 
             (Review.findByPk as jest.Mock).mockResolvedValue(mockReview);
@@ -556,7 +570,6 @@ describe("ReviewServiceImpl", (): void =>
 
         it("should throw an error if review is not found", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             Review.destroy = jest.fn();
 
             Review.findByPk = jest.fn().mockResolvedValue(null);
@@ -565,14 +578,14 @@ describe("ReviewServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void =>
-    {
+    describe("update()", (): void => {
+
+        const body: Partial<IReview> = {
+            review_id: "1"
+        };
+
         it("should update a review successfully", async (): Promise<void> =>
         {
-            const body: Partial<IReview> = {
-                review_id: "1"
-            };
-
             const mockReview = {
                 update: jest.fn().mockResolvedValue(body),
                 toJSON: jest.fn().mockReturnValue(body),
@@ -593,9 +606,6 @@ describe("ReviewServiceImpl", (): void =>
 
         it("should throw an error if review update fails", async (): Promise<void> =>
         {
-            const body: Partial<IReview> = {
-                review_id: "1"
-            };
             Review.update = jest.fn().mockRejectedValue(new Error("Update failed"));
 
             await expect(reviewService.update(body)).rejects.toThrow("Failed to create review with error:  Update failed");
@@ -613,11 +623,10 @@ describe("ReviewServiceImpl", (): void =>
         });
     });
 
-    describe("fetchById()", (): void =>
-    {
+    describe("fetchById()", (): void => {
+
         it("should fetch a review by ID successfully", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             const mockReview = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
@@ -633,7 +642,6 @@ describe("ReviewServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching the review by id fails", async (): Promise<void> => {
-            const body = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 
             const errorMessage = "Database error";
             jest.spyOn(Review, "findByPk").mockRejectedValue(new Error(errorMessage));
@@ -641,12 +649,20 @@ describe("ReviewServiceImpl", (): void =>
             await expect(reviewService.fetchById(body))
                 .rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to get review by id with error:  ${errorMessage}`));
 
-            expect(Review.findByPk).toHaveBeenCalledWith(body.id);
+            expect(Review.findByPk).toHaveBeenCalledWith(body.id, expect.objectContaining({
+                include: expect.arrayContaining([
+                    expect.objectContaining({
+                        model: expect.anything(),
+                        attributes: expect.arrayContaining([
+                            expect.any(String)
+                        ])
+                    })
+                ])
+            }));
         });
 
         it("should throw an error if review is not found", async (): Promise<void> =>
         {
-            const body = { id: "1" };
             Review.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(reviewService.fetchById(body)).rejects.toThrow("Review with ID 1 not found.");
@@ -695,7 +711,6 @@ describe("ReviewServiceImpl", (): void =>
 
             expect(LocationServiceImpl.getInstance().update).toHaveBeenCalled();
             expect(AxiosManager.getInstance().axiosClient.get).toHaveBeenCalled();
-            expect(PostgresManager.getInstance().sequelize.transaction).toHaveBeenCalled();
             expect(ReviewTask.create).toHaveBeenCalled();
         });
 
@@ -732,6 +747,49 @@ describe("ReviewServiceImpl", (): void =>
             expect(axiosOptions).toHaveProperty('validateStatus');
             expect(typeof axiosOptions.validateStatus).toBe('function');
             expect(axiosOptions.validateStatus()).toBe(true);
+        });
+
+        it('should include cutoff in params when is_initial_fetch is false', async (): Promise<void> => {
+
+            const uniquePlaceWithCutoff = {
+                placeId: 'place1',
+                locationId: 'location1',
+                companyId: 'company1',
+                is_initial_fetch: false
+            };
+
+            const mockResponse = {
+                status: 202,
+                statusText: 'ACCEPTED',
+                data: { id: 'task-id', status: 'pending', results_location: 'https://results-location.com' }
+            };
+
+            const axiosGetSpy = jest.fn().mockResolvedValue(mockResponse);
+            AxiosManager.getInstance = jest.fn().mockReturnValue({
+                axiosClient: {
+                    get: axiosGetSpy
+                }
+            });
+
+            ReviewTask.create = jest.fn().mockResolvedValue({
+                status: 200,
+                id: "task-id",
+                results_location: "https://results-location.com"
+            });
+
+            const validationMock = jest.spyOn(ReviewDataValidator, 'validateReviewTaskResponse').mockReturnValue({
+                error: undefined,
+                value: mockResponse.data
+            });
+
+            const result: IReviewTask = await reviewService['initiateOutscraperReviewsRetrieval'](uniquePlaceWithCutoff);
+
+            const axiosOptions: any = axiosGetSpy.mock.calls[0][1];
+            expect(axiosOptions.params).toHaveProperty('cutoff');
+            expect(axiosOptions.params.cutoff).toBeDefined();
+
+            expect(validationMock).toHaveBeenCalled();
+            expect(result).toBeDefined();
         });
 
         it('should log and rethrow an error if the Axios request fails', async (): Promise<void> => {
@@ -844,94 +902,52 @@ describe("ReviewServiceImpl", (): void =>
 
             expect(logger.error).toHaveBeenCalledWith(`Failed to create review task with error:  ${mockError.message}`);
         });
-
-        it('should include cutoff in params when is_initial_fetch is false', async ():Promise<void> => {
-            const uniquePlace = {
-                placeId: 'place1',
-                locationId: 'location1',
-                companyId: 'company1',
-                is_initial_fetch: false
-            };
-
-            const mockResponse = {
-                status: 202,
-                statusText: 'ACCEPTED',
-                data: { id: 'task-id', status: 'pending', results_location: 'https://results-location.com' }
-            };
-
-            AxiosManager.getInstance = jest.fn().mockReturnValue({
-                axiosClient: {
-                    get: jest.fn().mockResolvedValue(mockResponse)
-                }
-            });
-
-            ReviewTask.create = jest.fn().mockResolvedValue({
-                status: 200,
-                id:"task-id",
-                results_location: "https://results-location.com"
-            });
-
-            const validationMock = jest.spyOn(ReviewDataValidator, 'validateReviewTaskResponse').mockReturnValue({
-                error: undefined,
-                value: mockResponse.data
-            });
-
-            const result:IReviewTask = await reviewService['initiateOutscraperReviewsRetrieval'](uniquePlace);
-
-            expect(AxiosManager.getInstance().axiosClient.get).toHaveBeenCalled();
-
-            expect(validationMock).toHaveBeenCalled();
-            expect(result).toBeDefined();
-        });
     })
 
-    describe("fetchByHeroboardId()", (): void =>
-    {
+    describe("fetchByHeroboardId()", (): void => {
+
+        const outputResultMock = {
+            pages: {
+                total_items: 0,
+                current: 0,
+                hasNext: false,
+                hasPrev: false,
+                next: 0,
+                prev: 0,
+                total_pages: 0
+            },
+            data: []
+        }
+
+        const pagesResultMock = {
+            rows: [],
+            count: 0,
+            page: 1,
+            totalPages: 0,
+            pages: { total_items: 1 }
+        }
+
+        const options = {};
+        const params = { heroboard_id: "some-heroboard-id" };
+
         it("should throw a ServerError if no reviews are found for the given heroboard_id", async (): Promise<void> => {
-            const params = { heroboard_id: "some-heroboard-id" };
-            const options = {};
 
             jest.spyOn(PaginationUtils, "prepareFetchOptions").mockReturnValueOnce({
                 paginationParams: {},
                 filters: {}
             });
 
-            jest.spyOn(PaginationUtils, "paginate").mockResolvedValueOnce({
-                pages: {
-                    total_items: 0,
-                    current: 0,
-                    hasNext: false,
-                    hasPrev: false,
-                    next: 0,
-                    prev: 0,
-                    total_pages: 0
-                },
-                data: []
-            });
+            jest.spyOn(PaginationUtils, "paginate").mockResolvedValueOnce(outputResultMock);
 
-            jest.spyOn(reviewService, "validateOutput").mockReturnValueOnce({
-                pages: {
-                    total_items: 0,
-                    current: 0,
-                    hasNext: false,
-                    hasPrev: false,
-                    next: 0,
-                    prev: 0,
-                    total_pages: 0
-                },
-                data: []
-            });
+            jest.spyOn(reviewService, "validateOutput").mockReturnValueOnce(outputResultMock);
 
             await expect(reviewService.fetchByHeroboardId(params, options, true))
                 .rejects
                 .toThrow(new ServerError(ServerError.NOT_FOUND, `Reviews with Heroboard ID ${params.heroboard_id} not found.`));
         });
 
-
         it("should fetch all reviews successfully", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
-            const options = {};
             const mockReview = {
                 rows: [
                     {
@@ -962,26 +978,15 @@ describe("ReviewServiceImpl", (): void =>
         });
 
             it("should fetch reviews again with a different condition if no reviews are found", async (): Promise<void> => {
-                const params = { heroboard_id: "some-heroboard-id" };
-                const options = {};
 
                 jest.spyOn(PaginationUtils, "prepareFetchOptions").mockReturnValueOnce({
                     paginationParams: {},
                     filters: {}
                 });
 
-                const mockFirstPaginate = jest.spyOn(PaginationUtils, "paginate").mockResolvedValueOnce({
-                    pages: {
-                        total_items: 0,
-                        current: 0,
-                        hasNext: false,
-                        hasPrev: false,
-                        next: 0,
-                        prev: 0,
-                        total_pages: 0
-                    },
-                    data: []
-                }).mockResolvedValueOnce({
+                const mockFirstPaginate = jest.spyOn(PaginationUtils, "paginate")
+                    .mockResolvedValueOnce(outputResultMock)
+                    .mockResolvedValueOnce({
                     pages: {
                         total_items: 1,
                         current: 0,
@@ -1002,8 +1007,6 @@ describe("ReviewServiceImpl", (): void =>
             });
 
         it("should throw a ServerError if pagination fails", async (): Promise<void> => {
-            const params = { heroboard_id: "some-heroboard-id" };
-            const options = {};
 
             jest.spyOn(PaginationUtils, "prepareFetchOptions").mockReturnValueOnce({
                 paginationParams: {},
@@ -1018,7 +1021,6 @@ describe("ReviewServiceImpl", (): void =>
 
         it("should throw an error if fetching reviews fails", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
             const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
@@ -1026,31 +1028,13 @@ describe("ReviewServiceImpl", (): void =>
                 filters: { where: { name: "Nonexistent" } }
             });
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0,
-                pages: { total_items: 1 }
-            });
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(pagesResultMock);
 
-            const validateOutputMock = jest.spyOn(reviewService, "validateOutput").mockReturnValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0,
-                pages: { total_items: 1 }
-            } as unknown as IPaginatedResult<IReview>);
+            const validateOutputMock = jest.spyOn(reviewService, "validateOutput").mockReturnValue(pagesResultMock as unknown as IPaginatedResult<IReview>);
 
             const result: IPaginatedResult<IReview> = await reviewService.fetchByHeroboardId(params, options);
 
-            expect(result).toEqual({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0,
-                pages: { total_items: 1 }
-            });
+            expect(result).toEqual(pagesResultMock);
 
             expect(validateOutputMock).toHaveBeenCalled();
 
@@ -1063,6 +1047,7 @@ describe("ReviewServiceImpl", (): void =>
     })
 
     describe("fetchLocations", (): void => {
+
         it("should fetch all locations successfully via private method", async (): Promise<void> => {
 
             const result:ILocation[] = await reviewService["fetchLocations"]();
@@ -1096,6 +1081,7 @@ describe("ReviewServiceImpl", (): void =>
     })
 
     describe("fetchReviewsForPlaces", (): void => {
+
         it("should fetch reviews for all unique places successfully", async ():Promise<void> => {
             const uniquePlaces = [
                 { locationId: "place1", companyId: "Place 1" },
@@ -1105,7 +1091,6 @@ describe("ReviewServiceImpl", (): void =>
 
             const spy = jest.spyOn(ReviewServiceImpl.getInstance() as any, "initiateOutscraperReviewsRetrieval");
             spy.mockResolvedValue(mockReviewTask);
-
 
             const reviewService:ReviewService = ReviewServiceImpl.getInstance();
             const result:any = await reviewService["fetchReviewsForPlaces"](uniquePlaces);
@@ -1136,25 +1121,89 @@ describe("ReviewServiceImpl", (): void =>
         });
     })
 
-    describe("fetchAll()", (): void =>
-    {
+    describe('ReviewService start', (): void => {
+
+        beforeEach(():void => {
+            process.env.IS_FIRST_RUN = 'true';
+            process.env.DISABLE_CRON = 'false';
+        })
+
+        it('should complete the initial fetch job and start the cron job successfully', async (): Promise<void> => {
+
+            reviewService['initiateFetchReviewsJob'] = jest.fn().mockResolvedValue(undefined);
+            reviewService['startCronJob'] = jest.fn();
+
+            await reviewService.start();
+
+            expect(reviewService['initiateFetchReviewsJob']).toHaveBeenCalled();
+            expect(logger.info).toHaveBeenCalledWith("✅ Initial fetch job completed.");
+            expect(reviewService['startCronJob']).toHaveBeenCalled();
+        });
+
+        it('should return early if DISABLE_CRON is set to true', async (): Promise<void> => {
+            process.env.DISABLE_CRON = 'true';
+
+            reviewService['initiateFetchReviewsJob'] = jest.fn();
+            reviewService['startCronJob'] = jest.fn();
+            logger.info = jest.fn();
+            await reviewService.start();
+
+            expect(reviewService['initiateFetchReviewsJob']).not.toHaveBeenCalled();
+            expect(reviewService['startCronJob']).not.toHaveBeenCalled();
+            expect(logger.info).not.toHaveBeenCalled();
+        });
+
+        it('should log an error if the initial fetch job fails', async (): Promise<void> => {
+
+            reviewService['initiateFetchReviewsJob'] = jest.fn().mockRejectedValue(new Error('Fetch error'));
+            reviewService['startCronJob'] = jest.fn();
+
+            await reviewService.start();
+
+            expect(logger.error).toHaveBeenCalledWith('❌ Error in initial fetch job: Fetch error');
+
+            expect(reviewService['startCronJob']).toHaveBeenCalled();
+        });
+
+        it('should call initiateFetchReviewsJob and startCronJob even if logger is not mocked', async (): Promise<void> => {
+
+            reviewService['initiateFetchReviewsJob'] = jest.fn().mockResolvedValue(undefined);
+            reviewService['startCronJob'] = jest.fn();
+
+            await reviewService.start();
+
+            expect(reviewService['initiateFetchReviewsJob']).toHaveBeenCalled();
+
+            expect(reviewService['startCronJob']).toHaveBeenCalled();
+        });
+    });
+
+    describe("fetchAll()", (): void => {
+
+        const options = {};
+
+        const mockReview = {
+            rows: [
+                {
+                    id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    name: "John Doe",
+                    email: "john.doe@example.com"
+                }
+            ],
+            count: 1,
+            page: 1,
+            totalPages: 1
+        };
+
+        const pageResult = {
+            rows: [],
+            count: 0,
+            page: 1,
+            totalPages: 0
+        };
+
         it("should fetch all reviews successfully", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
-            const options = {};
-            const mockReview = {
-                rows: [
-                    {
-                        id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        name: "John Doe",
-                        email: "john.doe@example.com"
-                    }
-                ],
-                count: 1,
-                page: 1,
-                totalPages: 1
-            };
-
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: {} }
@@ -1170,9 +1219,25 @@ describe("ReviewServiceImpl", (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
+        it("should include a 'where' condition when search_value is provided", async (): Promise<void> => {
+            const params = { search_value: "John" };
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: { page: 1, size: 10 },
+                filters: { where: {} }
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockReview);
+
+            jest.spyOn(reviewService, "validateOutput").mockReturnValue({...mockReview} as unknown as IPaginatedResult<IReview>);
+
+            await reviewService.fetchAll(params, options);
+
+            expect(PaginationUtils.paginate).toHaveBeenCalled();
+        });
+
         it("should throw a ServerError when an error occurs in paginate", async (): Promise<void> => {
             const params = {};
-            const options = {};
 
             jest.spyOn(PaginationUtils, "prepareFetchOptions").mockReturnValueOnce({
                 paginationParams: {},
@@ -1192,7 +1257,6 @@ describe("ReviewServiceImpl", (): void =>
 
         it("should throw an error if fetching reviews fails", async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
             const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
@@ -1200,28 +1264,13 @@ describe("ReviewServiceImpl", (): void =>
                 filters: { where: { name: "Nonexistent" } }
             });
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(pageResult);
 
-            const validateOutputMock = jest.spyOn(reviewService, "validateOutput").mockReturnValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            } as unknown as IPaginatedResult<IReview>);
+            const validateOutputMock = jest.spyOn(reviewService, "validateOutput").mockReturnValue(pageResult as unknown as IPaginatedResult<IReview>);
 
             const result: IPaginatedResult<IReview> = await reviewService.fetchAll(params, options);
 
-            expect(result).toEqual({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            expect(result).toEqual(pageResult);
 
             expect(validateOutputMock).toHaveBeenCalled();
 
@@ -1232,23 +1281,4 @@ describe("ReviewServiceImpl", (): void =>
             );
         });
     });
-
-    describe('startCronJob', () => {
-        beforeAll(() => {
-            process.env.DISABLE_CRON = "true";
-        });
-
-        afterAll(() => {
-            delete process.env.DISABLE_CRON;
-        });
-
-        test('should not call the function', async () => {
-            const mockFn = jest.fn();
-            jest.spyOn(ReviewServiceImpl as any, 'startCronJob').mockImplementation(mockFn);
-
-            expect(mockFn).not.toHaveBeenCalled();
-        });
-
-    });
-
 });

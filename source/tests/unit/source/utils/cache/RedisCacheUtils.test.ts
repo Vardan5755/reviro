@@ -16,8 +16,10 @@ jest.mock("@utils/logger/Log", () => ({
 const logger: pino.Logger = createLogger(module);
 
 describe('RedisCacheUtils', ():void => {
+
     let redisCacheUtils: RedisCacheUtils;
     let redisClientMock: any;
+    let result:boolean;
 
     beforeEach(():void => {
         redisCacheUtils = RedisCacheUtils.getInstance();
@@ -44,7 +46,7 @@ describe('RedisCacheUtils', ():void => {
         it('should successfully store a value in Redis', async ():Promise<void> => {
             redisClientMock.set.mockResolvedValue('OK');
 
-            const result:boolean = await redisCacheUtils.put('testKey', { data: 'test' }, 3600);
+            result = await redisCacheUtils.put('testKey', { data: 'test' }, 3600);
 
             expect(result).toBe(true);
             expect(redisClientMock.set).toHaveBeenCalledWith('testKey', '{"data":"test"}', 'EX', 3600);
@@ -53,7 +55,7 @@ describe('RedisCacheUtils', ():void => {
         it('should handle errors when storing a value in Redis', async ():Promise<void> => {
             redisClientMock.set.mockRejectedValue(new Error('Redis error'));
 
-            const result:boolean = await redisCacheUtils.put('testKey', { data: 'test' }, 3600);
+            result = await redisCacheUtils.put('testKey', { data: 'test' }, 3600);
 
             expect(result).toBe(false);
             expect(logger.error).toHaveBeenCalledWith('Error setting key "testKey" in Redis:', expect.any(Error));
@@ -61,21 +63,22 @@ describe('RedisCacheUtils', ():void => {
     });
 
     describe('get', ():void => {
+
+        let result:unknown
+
         it('should successfully retrieve a value from Redis', async ():Promise<void> => {
             redisClientMock.get.mockResolvedValue('{"data":"test"}');
 
-            const result:unknown = await redisCacheUtils.get('testKey');
-
+            result = await redisCacheUtils.get('testKey');
 
             expect(result).toEqual({});
             expect(redisClientMock.get).toHaveBeenCalledWith('testKey');
         });
 
-
         it('should return null if key does not exist in Redis', async ():Promise<void> => {
             redisClientMock.get.mockResolvedValue(null);
 
-            const result:unknown = await redisCacheUtils.get('testKey');
+            result = await redisCacheUtils.get('testKey');
 
             expect(result).toBeNull();
             expect(redisClientMock.get).toHaveBeenCalledWith('testKey');
@@ -84,7 +87,7 @@ describe('RedisCacheUtils', ():void => {
         it('should handle errors when retrieving a value from Redis', async ():Promise<void> => {
             redisClientMock.get.mockRejectedValue(new Error('Redis error'));
 
-            const result:unknown = await redisCacheUtils.get('testKey');
+            result = await redisCacheUtils.get('testKey');
 
             expect(result).toBeNull();
             expect(logger.error).toHaveBeenCalled();
@@ -95,7 +98,7 @@ describe('RedisCacheUtils', ():void => {
         it('should successfully delete a key from Redis', async ():Promise<void> => {
             redisClientMock.del.mockResolvedValue(1);
 
-            const result:boolean = await redisCacheUtils.delete('testKey');
+            result = await redisCacheUtils.delete('testKey');
 
             expect(result).toBe(true);
             expect(redisClientMock.del).toHaveBeenCalledWith('testKey');
@@ -104,7 +107,7 @@ describe('RedisCacheUtils', ():void => {
         it('should handle errors when deleting a key from Redis', async ():Promise<void> => {
             redisClientMock.del.mockRejectedValue(new Error('Redis error'));
 
-            const result:boolean = await redisCacheUtils.delete('testKey');
+            result = await redisCacheUtils.delete('testKey');
 
             expect(result).toBe(false);
             expect(logger.error).toHaveBeenCalled();
@@ -115,7 +118,7 @@ describe('RedisCacheUtils', ():void => {
         it('should return true if the key exists in Redis', async ():Promise<void> => {
             redisClientMock.exists.mockResolvedValue(1);
 
-            const result:boolean = await redisCacheUtils.exists('testKey');
+            result = await redisCacheUtils.exists('testKey');
 
             expect(result).toBe(true);
             expect(redisClientMock.exists).toHaveBeenCalledWith('testKey');
@@ -124,7 +127,7 @@ describe('RedisCacheUtils', ():void => {
         it('should return false if the key does not exist in Redis', async ():Promise<void> => {
             redisClientMock.exists.mockResolvedValue(0);
 
-            const result:boolean = await redisCacheUtils.exists('testKey');
+            result = await redisCacheUtils.exists('testKey');
 
             expect(result).toBe(false);
             expect(redisClientMock.exists).toHaveBeenCalledWith('testKey');
@@ -133,7 +136,7 @@ describe('RedisCacheUtils', ():void => {
         it('should handle errors when checking existence of a key in Redis', async ():Promise<void> => {
             redisClientMock.exists.mockRejectedValue(new Error('Redis error'));
 
-            const result:boolean = await redisCacheUtils.exists('testKey');
+            result = await redisCacheUtils.exists('testKey');
 
             expect(result).toBe(false);
             expect(logger.error).toHaveBeenCalled();
@@ -144,7 +147,7 @@ describe('RedisCacheUtils', ():void => {
         it('should successfully clear all keys in Redis', async ():Promise<void> => {
             redisClientMock.flushdb.mockResolvedValue('OK');
 
-            const result:boolean = await redisCacheUtils.clear();
+            result = await redisCacheUtils.clear();
 
             expect(result).toBe(true);
             expect(redisClientMock.flushdb).toHaveBeenCalled();
@@ -153,7 +156,7 @@ describe('RedisCacheUtils', ():void => {
         it('should handle errors when clearing Redis', async ():Promise<void> => {
             redisClientMock.flushdb.mockRejectedValue(new Error('Redis error'));
 
-            const result:boolean = await redisCacheUtils.clear();
+            result = await redisCacheUtils.clear();
 
             expect(result).toBe(false);
             expect(logger.error).toHaveBeenCalled();

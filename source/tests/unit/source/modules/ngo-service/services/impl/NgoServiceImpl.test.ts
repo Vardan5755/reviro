@@ -12,8 +12,7 @@ import {ValidationTypes} from "@common/io/ResponseTypes";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@config/db/models/Ngo", () =>
-{
+jest.mock("@config/db/models/Ngo", () => {
     const ngo = {
         ngo_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -71,7 +70,20 @@ const createdNgo = {
 describe("NgoServiceImpl", (): void =>
 {
     let ngoService: NgoServiceImpl;
-
+    const errorMessage = "Database error";
+    const body = { id: "1" };
+    const mockLocation = [
+        {
+            toJSON: jest.fn().mockReturnValue({
+                ngo_id: 1,
+                company_id: "1",
+                location_id: "123",
+                user_id: "456",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            })
+        }
+    ];
     beforeEach((): void =>
     {
         ngoService = NgoServiceImpl.getInstance() as NgoServiceImpl;
@@ -113,9 +125,7 @@ describe("NgoServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    describe("fetchById()", (): void =>
-    {
-        const body = { id: "1" };
+    describe("fetchById()", (): void => {
 
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
@@ -142,8 +152,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            const errorMessage = "Database error";
-
             Ngo.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(ngoService.fetchById(body)).rejects.toThrow(
@@ -160,12 +168,10 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("fetchByCompanyId()", (): void =>
-    {
+    describe("fetchByCompanyId()", (): void => {
+
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
-            const body = { id: "1" };
-
             Ngo.findAll = jest.fn().mockResolvedValue(null);
 
             await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
@@ -175,20 +181,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should fetch a ngo by Company ID successfully", async (): Promise<void> =>
         {
-            const body = { id: "1" };
-            const mockLocation = [
-                {
-                    toJSON: jest.fn().mockReturnValue({
-                        ngo_id: 1,
-                        company_id: "1",
-                        location_id: "123",
-                        user_id: "456",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
-                    })
-                }
-            ];
-
             jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
 
             Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
@@ -199,8 +191,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            const body = { id: "1" };
-            const errorMessage = "Database error";
 
             Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
 
@@ -210,7 +200,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
-            const body = { id: "1" };
 
             Ngo.findAll = jest.fn().mockResolvedValue([]);
 
@@ -220,12 +209,10 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("fetchByLocationId()", (): void =>
-    {
+    describe("fetchByLocationId()", (): void => {
+
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
-            const body = { id: "1" };
-
             Ngo.findAll = jest.fn().mockResolvedValue(null);
 
             await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
@@ -235,20 +222,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should fetch a ngo by Location ID successfully", async (): Promise<void> =>
         {
-            const body = { id: "1" };
-            const mockLocation = [
-                {
-                    toJSON: jest.fn().mockReturnValue({
-                        ngo_id: 1,
-                        company_id: "1",
-                        location_id: "123",
-                        user_id: "456",
-                        created_at: Date.now(),
-                        updated_at: Date.now()
-                    })
-                }
-            ];
-
             jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
 
             Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
@@ -259,9 +232,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            const body = { id: "1" };
-            const errorMessage = "Database error";
-
             Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
@@ -270,7 +240,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
-            const body = { id: "1" };
 
             Ngo.findAll = jest.fn().mockResolvedValue([]);
 
@@ -280,8 +249,7 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void =>
-    {
+    describe("create()", (): void => {
         const mockNgo = {
             location_id: "test_location_id",
             company_id: "test_company_id",
@@ -310,9 +278,7 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("delete()", (): void =>
-    {
-        const body = { id: "1" };
+    describe("delete()", (): void => {
 
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
@@ -322,7 +288,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw an error if Ngo.destroy fails", async (): Promise<void> => {
-            const errorMessage = "Database error";
             Ngo.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(ngoService.delete(body)).rejects.toThrow(
@@ -341,15 +306,13 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void =>
-    {
+    describe("update()", (): void => {
         const body: Partial<INgo> = {
             ngo_id: "1"
         };
 
         it("should update a ngo successfully", async (): Promise<void> =>
         {
-
             const mockLocation = {
                 update: jest.fn().mockResolvedValue(body),
                 toJSON: jest.fn().mockReturnValue(body),
@@ -383,8 +346,7 @@ describe("NgoServiceImpl", (): void =>
         });
     });
 
-    describe("fetchAll()", (): void =>
-    {
+    describe("fetchAll()", (): void => {
         const params = { page: 1, size: 10 };
         const mockPaginate = {
             rows: [],
@@ -392,6 +354,7 @@ describe("NgoServiceImpl", (): void =>
             page: 1,
             totalPages: 0
         };
+        const options = { where: { first_name: "Nonexistent" } };
 
         it("should fetch all ngos successfully", async (): Promise<void> =>
         {
@@ -426,8 +389,6 @@ describe("NgoServiceImpl", (): void =>
 
         it("should throw an error if fetching ngos fails", async (): Promise<void> =>
         {
-            const options = { where: { first_name: "Nonexistent" } };
-
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: { name: "Nonexistent" } }
@@ -451,7 +412,6 @@ describe("NgoServiceImpl", (): void =>
         });
 
         it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
-            const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },

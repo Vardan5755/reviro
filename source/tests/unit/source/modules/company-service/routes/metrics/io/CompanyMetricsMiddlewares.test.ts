@@ -33,19 +33,19 @@ jest.mock("@modules/company-service/services/metrics/validator/CompanyMetricsDat
 }));
 
 describe("CompanyMetricsMiddlewares", ():void => {
+
+    const req = { params: { id: "123" } } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(CompanyMetricsMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-
     it("should define fetchByIdMiddlewares middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware,validationParamsMiddleware] = CompanyMetricsMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 
@@ -73,10 +73,6 @@ describe("CompanyMetricsMiddlewares", ():void => {
     it("should define fetchSingleMiddlewares middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware] = CompanyMetricsMiddlewares.fetch.fetchSingleMiddlewares;
 
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await authMiddleware(req, res, next);
 
         await validationMiddleware(req, res, next);
@@ -95,10 +91,6 @@ describe("CompanyMetricsMiddlewares", ():void => {
 
     it("should define fetchCustomerMetricsMiddlewares middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware,validationParamsMiddleware] = CompanyMetricsMiddlewares.fetch.fetchCustomerMetricsMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 

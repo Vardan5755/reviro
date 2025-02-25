@@ -22,6 +22,11 @@ jest.mock("express-list-endpoints");
 describe("setupPrometheusMonitoring", ():void => {
     let app: Express;
     let mockEndpoints: Endpoint[];
+    const next = jest.fn();
+    const res = {
+        set: jest.fn(),
+        send: jest.fn(),
+    } as unknown as Response;
 
     beforeEach(() :void=> {
         app = {
@@ -65,11 +70,6 @@ describe("setupPrometheusMonitoring", ():void => {
         setupPrometheusMonitoring(app as Express);
 
         const req = { path: "/metrics" } as Request;
-        const res = {
-            set: jest.fn(),
-            send: jest.fn(),
-        } as unknown as Response;
-        const next = jest.fn();
 
         metricsHandler(req, res, next);
 
@@ -77,8 +77,6 @@ describe("setupPrometheusMonitoring", ():void => {
         expect(res.send).toHaveBeenCalled();
         expect(next).not.toHaveBeenCalled();
     });
-
-
 
     it("should call next for non-/metrics routes", ():void => {
         let metricsHandler: (req: Request, res: Response, next: NextFunction) => void;
@@ -92,19 +90,14 @@ describe("setupPrometheusMonitoring", ():void => {
         setupPrometheusMonitoring(app as Express);
 
         const req = { path: "/non-metrics" } as Request;
-        const res = {} as Response;
-        const next = jest.fn();
 
         metricsHandler(req, res, next);
 
         expect(next).toHaveBeenCalled();
     });
 
-
     it("should normalize path with unknown route correctly", ():void => {
         const req = { method: "GET", path: "/unknown" } as Request;
-        const res = {} as Response;
-        const next = jest.fn();
 
         let middleware: (req: Request, res: Response, next: NextFunction) => void;
         (app.use as jest.Mock).mockImplementation((fn:any):void => {
@@ -124,13 +117,6 @@ describe("setupPrometheusMonitoring", ():void => {
 
     it("should capture response duration correctly", ():void => {
         const req = { method: "GET", path: "/test/123" } as Request;
-        const res = {
-            on: jest.fn((event:any, callback:any) :void=> {
-                if (event === "finish") callback();
-            }),
-            statusCode: 200,
-        } as unknown as Response;
-        const next = jest.fn();
 
         let middleware: (req: Request, res: Response, next: NextFunction) => void;
         (app.use as jest.Mock).mockImplementation((fn:any):void => {

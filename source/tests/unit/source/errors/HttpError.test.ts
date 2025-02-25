@@ -1,6 +1,8 @@
 import { HttpError } from "@errors/HttpError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -10,13 +12,6 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("HttpError", (): void =>
 {
-    let loggerMock: jest.Mock;
-
-    beforeEach((): void =>
-    {
-        loggerMock = createLogger(module).warn as jest.Mock;
-    });
-
     it("should instantiate HttpError with correct properties", (): void =>
     {
         const error = new HttpError(HttpError.NOT_FOUND, "Not Found");
@@ -47,7 +42,7 @@ describe("HttpError", (): void =>
         const error = new HttpError("UNKNOWN_ERROR", "Unknown Error");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
-        expect(loggerMock).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR");
+        expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR");
     });
 
     it("should return bad request status for an invalid error code", (): void =>

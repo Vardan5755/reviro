@@ -13,8 +13,10 @@ const logger: pino.Logger = createLogger(module);
 
 describe('TemplateError', () => {
 
+    const errorCode:string = TemplateError.PDF_GENERATION_FAILED;
+    const unknownErrorCode = 'UNKNOWN_ERROR';
+
     it('should instantiate with correct properties', () => {
-        const errorCode:string = TemplateError.PDF_GENERATION_FAILED;
         const errorMessage = 'PDF generation failed';
 
         const error = new TemplateError(errorCode, errorMessage);
@@ -25,7 +27,6 @@ describe('TemplateError', () => {
     });
 
     it('should not log a warning for known error codes', () => {
-        const errorCode:string = TemplateError.PDF_GENERATION_FAILED;
         new TemplateError(errorCode);
 
         expect(logger.warn).not.toHaveBeenCalled();
@@ -47,7 +48,6 @@ describe('TemplateError', () => {
     });
 
     it('should fallback to HTTP_STATUS_BAD_REQUEST for unknown error codes', () => {
-        const unknownErrorCode = 'UNKNOWN_ERROR';
 
         const error = new TemplateError(unknownErrorCode);
 
@@ -63,7 +63,6 @@ describe('TemplateError', () => {
     });
 
     it('should log a warning when an unknown error code is encountered', () => {
-        const unknownErrorCode = 'UNKNOWN_ERROR';
         new TemplateError(unknownErrorCode);
 
         expect(logger.warn).toHaveBeenCalled();

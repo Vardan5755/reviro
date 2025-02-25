@@ -6,6 +6,7 @@ import {InstantiationError} from "@errors/InstantiationError";
 import {Strategy} from "passport";
 import pino from "pino";
 import {createLogger} from "@utils/logger/Log";
+
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator");
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl");
 jest.mock("bcrypt");
@@ -22,6 +23,15 @@ describe("UserLocalStrategy", ():void => {
     let strategy: UserLocalStrategy;
     let mockUserService: jest.Mocked<UserServiceImpl>;
     let mockUser = { user_id: 1, password: "hashedPassword" };
+    const mockDone = jest.fn();
+    let verificationFn: any;
+    let localStrategy:Strategy;
+    const mockRequest = {
+        body: {
+            email: "test@example.com",
+            password: "password123",
+        },
+    };
 
     beforeEach(():void => {
         mockUserService = {
@@ -30,7 +40,20 @@ describe("UserLocalStrategy", ():void => {
 
         jest.spyOn(UserServiceImpl, 'getInstance').mockReturnValue(mockUserService);
 
+        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
+            value: { email: "test@example.com", password: "password123" },
+        });
+
+        (UserServiceImpl.prototype.fetchByEmail as jest.Mock).mockResolvedValue({
+            user_id: 1,
+            password: "hashedPassword",
+        });
+
         strategy = UserLocalStrategy.getInstance();
+
+        localStrategy =  strategy.getStrategy();
+
+        verificationFn = (localStrategy as any)._verify;
     });
 
     afterEach(():void => {
@@ -39,24 +62,10 @@ describe("UserLocalStrategy", ():void => {
     })
 
     it("should authenticate successfully with correct credentials", async ():Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "password123",
-            },
-        };
-
-        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "password123" },
-        });
 
         (bcrypt.compare as jest.Mock).mockImplementation((password:any, hash:any, callback:any):void => {
             callback(null, true);
         });
-
-        const localStrategy:Strategy = strategy.getStrategy();
-        const verificationFn:any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
 
@@ -69,20 +78,9 @@ describe("UserLocalStrategy", ():void => {
     });
 
     it("should fail authentication if validation fails", async ():Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "invalid-email",
-                password: "password123",
-            },
-        };
-
         (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
             error: new Error("Validation failed"),
         });
-
-        const localStrategy:Strategy = strategy.getStrategy();
-        const verificationFn:any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "invalid-email", "password123", mockDone);
 
@@ -90,29 +88,10 @@ describe("UserLocalStrategy", ():void => {
     });
 
     it("should fail authentication if password comparison fails", async ():Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "wrongpassword",
-            },
-        };
-
-        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "wrongpassword" },
-        });
-
-        (UserServiceImpl.prototype.fetchByEmail as jest.Mock).mockResolvedValue({
-            user_id: 1,
-            password: "hashedPassword",
-        });
 
         (bcrypt.compare as jest.Mock).mockImplementation((password:any, hash:any, callback:any):void => {
             callback(null, false);
         });
-
-        const localStrategy:Strategy = strategy.getStrategy();
-        const verificationFn:any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "test@example.com", "wrongpassword", mockDone);
 
@@ -120,22 +99,7 @@ describe("UserLocalStrategy", ():void => {
     });
 
     it("should fail authentication if no user is found for the given email", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "password123",
-            },
-        };
-
-        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "password123" },
-        });
-
         mockUserService.fetchByEmail.mockResolvedValue(null);
-
-        const localStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
 
@@ -144,18 +108,9 @@ describe("UserLocalStrategy", ():void => {
     });
 
     it("should handle errors during login and call logger.error", async (): Promise<void> => {
-        const mockDone = jest.fn();
         const mockError = new Error("Test error");
 
-        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "password123" },
-        });
-
         jest.spyOn(mockUserService, "fetchByEmail").mockRejectedValue(mockError);
-        const loggerErrorSpy = jest.spyOn(logger, "error").mockImplementation(():void => {});
-
-        const customerLocalStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (customerLocalStrategy as any)._verify;
 
         await verificationFn(
             { body: {} },
@@ -166,39 +121,18 @@ describe("UserLocalStrategy", ():void => {
 
         await Promise.resolve();
 
-        expect(loggerErrorSpy).toHaveBeenCalledWith(
+        expect(logger.error).toHaveBeenCalledWith(
             expect.stringContaining("Error during login: Test error")
         );
 
         expect(mockDone).toHaveBeenCalledWith(mockError);
-
-        loggerErrorSpy.mockRestore();
     });
 
     it("should fail authentication if password comparison fails due to bcrypt error", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "wrongpassword",
-            },
-        };
-
-        (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "wrongpassword" },
-        });
-
-        (UserServiceImpl.prototype.fetchByEmail as jest.Mock).mockResolvedValue({
-            user_id: 1,
-            password: "hashedPassword",
-        });
 
         (bcrypt.compare as jest.Mock).mockImplementation((password: any, hash: any, callback: any): void => {
             callback(new Error("Bcrypt error"), false);
         });
-
-        const localStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, "test@example.com", "wrongpassword", mockDone);
 

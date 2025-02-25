@@ -2,7 +2,7 @@ import { TokenError } from "@errors/TokenError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import Logger = pino.Logger;
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -12,14 +12,6 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("TokenError", (): void =>
 {
-    let loggerWarnSpy: jest.SpyInstance;
-
-    beforeAll((): void =>
-    {
-        const mockLogger: Logger<never, boolean> = createLogger(module);
-        loggerWarnSpy = jest.spyOn(mockLogger, "warn");
-    });
-
     afterEach((): void =>
     {
         jest.clearAllMocks();
@@ -57,14 +49,14 @@ describe("TokenError", (): void =>
         const unknownError = new TokenError("UNKNOWN_ERROR_CODE", "Unknown error");
 
         expect(unknownError.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
-        expect(loggerWarnSpy).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR_CODE");
+        expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR_CODE");
     });
 
     it("should log a warning for unknown error codes", (): void =>
     {
         new TokenError("UNKNOWN_ERROR_CODE", "Unknown error");
 
-        expect(loggerWarnSpy).toHaveBeenCalledTimes(1);
-        expect(loggerWarnSpy).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR_CODE");
+        expect(logger.warn).toHaveBeenCalledTimes(1);
+        expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR_CODE");
     });
 });

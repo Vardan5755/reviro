@@ -9,6 +9,9 @@ jest.mock('@utils/validator/SetupValidator', () => ({
 
 describe('PasswordValidator', (): void =>
 {
+    let result: ValidationResult;
+    const invalidData = {};
+
     describe('validateCreatePasswordRequestBody', (): void =>
     {
         it('should return validation success for valid basic login request body', (): void =>
@@ -17,7 +20,7 @@ describe('PasswordValidator', (): void =>
                 password: 'securepassword123'
             };
 
-            const result: ValidationResult = PasswordValidator.validateCreatePasswordRequestBody(validData);
+            result = PasswordValidator.validateCreatePasswordRequestBody(validData);
 
             expect(result.error).toBeUndefined();
             expect(result.value).toEqual(validData);
@@ -26,9 +29,7 @@ describe('PasswordValidator', (): void =>
 
         it('should return validation error for missing required fields in basic create password request body', (): void =>
         {
-            const invalidData = {};
-
-            const result: ValidationResult = PasswordValidator.validateCreatePasswordRequestBody(invalidData);
+            result = PasswordValidator.validateCreatePasswordRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"password" is required/);
@@ -43,7 +44,7 @@ describe('PasswordValidator', (): void =>
                 email: 'securepassword123@gmail.com',
             };
 
-            const result: ValidationResult = PasswordValidator.validateForgotPasswordRequestBody(validData);
+            result = PasswordValidator.validateForgotPasswordRequestBody(validData);
 
             expect(result.error).toBeUndefined();
             expect(result.value).toEqual(validData);
@@ -55,7 +56,7 @@ describe('PasswordValidator', (): void =>
                 email: 'securepassword123gmail.com',
             };
 
-            const result: ValidationResult = PasswordValidator.validateForgotPasswordRequestBody(invalidData);
+            result = PasswordValidator.validateForgotPasswordRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toContain(
@@ -65,9 +66,7 @@ describe('PasswordValidator', (): void =>
 
         it('should return validation error for missing required login type in login request body', (): void =>
         {
-            const invalidData = {};
-
-            const result: ValidationResult = PasswordValidator.validateForgotPasswordRequestBody(invalidData);
+            result = PasswordValidator.validateForgotPasswordRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"email" is required/);

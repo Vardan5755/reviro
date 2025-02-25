@@ -24,18 +24,22 @@ const expectValidationError = (result: any, messageFragment: any): void =>
 
 describe('ReviewerDataValidator', (): void =>
 {
+
+    let result: ValidationResult;
+    const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+
     describe('validateCreateRequestBody', (): void =>
     {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = ReviewerDataValidator.validateCreateRequestBody(reviewer);
+            result = ReviewerDataValidator.validateCreateRequestBody(reviewer);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...reviewer, first_name: undefined };
-            const result: ValidationResult = ReviewerDataValidator.validateCreateRequestBody(invalidData);
+            result = ReviewerDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'first_name');
         });
     });
@@ -44,7 +48,7 @@ describe('ReviewerDataValidator', (): void =>
     {
         it('validates a valid request body', (): void =>
         {
-            const result: ValidationResult = ReviewerDataValidator.validateFetchReviewerByEmailRequestBody({
+            result = ReviewerDataValidator.validateFetchReviewerByEmailRequestBody({
                 email: 'john.doe@example.com'
             });
             expect(result.error).toBeUndefined();
@@ -53,25 +57,23 @@ describe('ReviewerDataValidator', (): void =>
         it('returns an error for invalid email format', (): void =>
         {
             const invalidData = { email: 'invalid-email' };
-            const result: ValidationResult = ReviewerDataValidator.validateFetchReviewerByEmailRequestBody(invalidData);
+            result = ReviewerDataValidator.validateFetchReviewerByEmailRequestBody(invalidData);
             expectValidationError(result, 'email');
         });
     });
 
     describe('validateDeleteRequestBody', (): void =>
     {
-        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = ReviewerDataValidator.validateDeleteRequestBody(validData);
+            result = ReviewerDataValidator.validateDeleteRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = ReviewerDataValidator.validateDeleteRequestBody(invalidData);
+            result = ReviewerDataValidator.validateDeleteRequestBody(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -87,7 +89,7 @@ describe('ReviewerDataValidator', (): void =>
 
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = ReviewerDataValidator.outputValidate(outputData);
+            result = ReviewerDataValidator.outputValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -97,7 +99,7 @@ describe('ReviewerDataValidator', (): void =>
                 reviewer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
                 first_name: 'John'
             };
-            const result: ValidationResult = ReviewerDataValidator.outputValidate(invalidData);
+            result = ReviewerDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'last_name');
         });
     });
@@ -108,14 +110,14 @@ describe('ReviewerDataValidator', (): void =>
         it('validates a valid request body', (): void =>
         {
             const validData = { google_id: '123' };
-            const result: ValidationResult = ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody(validData);
+            result = ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing google_id', (): void =>
         {
             const invalidData = {};
-            const result: ValidationResult = ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody(invalidData);
+            result = ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody(invalidData);
             expectValidationError(result, 'google_id');
         });
     });
@@ -131,7 +133,7 @@ describe('ReviewerDataValidator', (): void =>
                 google_id: '123',
                 profile_picture: 'Asdasdasda'
             };
-            const result: ValidationResult = ReviewerDataValidator.validateUpdateRequestBody(validData);
+            result = ReviewerDataValidator.validateUpdateRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
@@ -139,14 +141,14 @@ describe('ReviewerDataValidator', (): void =>
         it('returns an error for invalid email format in update request body', (): void =>
         {
             const invalidData = { ...reviewer, email: 'invalid-email' };
-            const result: ValidationResult = ReviewerDataValidator.validateUpdateRequestBody(invalidData);
+            result = ReviewerDataValidator.validateUpdateRequestBody(invalidData);
             expectValidationError(result, 'email');
         });
 
         it('returns an error for invalid location_id in update request body', (): void =>
         {
             const invalidData = { ...reviewer, location_id: 'invalid-uuid' };
-            const result: ValidationResult = ReviewerDataValidator.validateUpdateRequestBody(invalidData);
+            result = ReviewerDataValidator.validateUpdateRequestBody(invalidData);
             expectValidationError(result, 'location_id');
         });
     });
@@ -155,15 +157,14 @@ describe('ReviewerDataValidator', (): void =>
     {
         it('validates valid update request parameters', (): void =>
         {
-            const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-            const result: ValidationResult = ReviewerDataValidator.validateUpdateRequestParams(validData);
+            result = ReviewerDataValidator.validateUpdateRequestParams(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required parameter', (): void =>
         {
             const invalidData = {};
-            const result: ValidationResult = ReviewerDataValidator.validateUpdateRequestParams(invalidData);
+            result = ReviewerDataValidator.validateUpdateRequestParams(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -193,32 +194,31 @@ describe('ReviewerDataValidator', (): void =>
                     total_items: 10
                 }
             };
-            const result: ValidationResult = ReviewerDataValidator.outputAttributesValidate(validData);
+            result = ReviewerDataValidator.outputAttributesValidate(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid email format', (): void =>
         {
             const invalidData = { ...reviewer, email: 'invalid-email' };
-            const result: ValidationResult = ReviewerDataValidator.outputAttributesValidate(invalidData);
+            result = ReviewerDataValidator.outputAttributesValidate(invalidData);
             expectValidationError(result, 'data');
         });
 
         it('returns an error for invalid `reviewer_id` format', (): void =>
         {
             const invalidData = { data:[{...reviewer, reviewer_id: 'invalid-uuid'}] };
-            const result: ValidationResult = ReviewerDataValidator.outputAttributesValidate(invalidData);
+            result = ReviewerDataValidator.outputAttributesValidate(invalidData);
             expectValidationError(result, 'reviewer_id');
         });
 
         it('returns an error for missing `created_at` field', (): void =>
         {
             const invalidData = { data:[{...reviewer, created_at: undefined}] };
-            const result: ValidationResult = ReviewerDataValidator.outputAttributesValidate(invalidData);
+            result = ReviewerDataValidator.outputAttributesValidate(invalidData);
             expectValidationError(result, 'pages');
         });
     });
-
 
     describe('outputArrayValidation', (): void =>
     {
@@ -246,7 +246,7 @@ describe('ReviewerDataValidator', (): void =>
 
         it('validates an array of reviewer outputs', (): void =>
         {
-            const result: ValidationResult = ReviewerDataValidator.outputArrayValidate(outputData);
+            result = ReviewerDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -258,7 +258,7 @@ describe('ReviewerDataValidator', (): void =>
                     first_name: 'John'
                 }
             ];
-            const result: ValidationResult = ReviewerDataValidator.outputArrayValidate(invalidData);
+            result = ReviewerDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');

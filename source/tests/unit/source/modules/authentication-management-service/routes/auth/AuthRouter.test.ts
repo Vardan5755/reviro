@@ -19,7 +19,9 @@ describe("AuthRouter", (): void =>
     let mockAuthController: any;
     let mockController: AuthController;
     let routeSpy: jest.SpyInstance;
-
+    const allMock = jest.fn().mockReturnThis();
+    const getMock = jest.fn().mockReturnThis();
+    const postMock = jest.fn().mockReturnThis();
     beforeAll((): void =>
     {
         jest.spyOn(AuthControllerImpl, "getInstance").mockReturnValue(mockAuthController);
@@ -81,9 +83,6 @@ describe("AuthRouter", (): void =>
 
     it("should set up route handlers for /protected route", async (): Promise<void> =>
     {
-        const allMock = jest.fn().mockReturnThis();
-        const getMock = jest.fn().mockReturnThis();
-
         setupRouteMocks("get", allMock, getMock);
 
         const mockVerifyJwtToken = jest.fn().mockImplementation((req, res, next) => next());
@@ -96,24 +95,21 @@ describe("AuthRouter", (): void =>
 
         expect(allMock).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
 
-        const handler = getMock.mock.calls[0][0];
+        const handler:any = getMock.mock.calls[0][0];
         expect(handler).toEqual(expect.any(Function));
     });
 
     it("should set up middleware and controller for /profile route", (): void =>
     {
-        const allMock = jest.fn().mockReturnThis();
-        const getMock = jest.fn().mockReturnThis();
-
         setupRouteMocks("get", allMock, getMock);
 
         AuthRouter.getInstance();
 
-        const allArgs = allMock.mock.calls[0];
+        const allArgs:any = allMock.mock.calls[0];
         expect(allArgs[0]).toBeInstanceOf(Function);
         expect(allArgs[1]).toBeInstanceOf(Function);
 
-        const getArgs = getMock.mock.calls[0];
+        const getArgs:any = getMock.mock.calls[0];
         expect(getArgs[0]).toEqual(expect.any(Function));
     });
 
@@ -130,10 +126,6 @@ describe("AuthRouter", (): void =>
         };
 
         jest.spyOn(AuthControllerImpl, "getInstance").mockReturnValue(mockController);
-
-        const allMock = jest.fn().mockReturnThis();
-        const postMock = jest.fn().mockReturnThis();
-        const getMock = jest.fn().mockReturnThis();
 
         const routeMock = jest.fn().mockReturnValue({
             all: allMock,

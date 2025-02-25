@@ -18,11 +18,21 @@ describe("ReviewerOauthStrategy", (): void => {
     let strategy: ReviewerOauthStrategy;
     let mockReviewerService: jest.Mocked<ReviewerServiceImpl>;
     const mockReviewer = { reviewer_id: 1, password: "hashedPassword"};
+    let localStrategy: Strategy;
+    let verificationFn: any;
     const mockProfile = {
         id: "googleId",
         emails: [{ value: "test@example.com" }],
         name: { givenName: "John", familyName: "Doe" },
         photos: [{ value: "profilePictureUrl" }],
+    };
+    const mockDone = jest.fn();
+    const mockRequest = {
+        body: {
+            email: "test@example.com",
+            password: "password123",
+        },
+        profile: mockProfile,
     };
 
     beforeEach((): void => {
@@ -36,6 +46,10 @@ describe("ReviewerOauthStrategy", (): void => {
         jest.spyOn(ReviewerServiceImpl, "getInstance").mockReturnValue(mockReviewerService);
 
         strategy = ReviewerOauthStrategy.getInstance();
+
+        localStrategy =  strategy.getStrategy();
+
+        verificationFn = (localStrategy as any)._verify;
     });
 
     afterEach((): void => {
@@ -45,20 +59,9 @@ describe("ReviewerOauthStrategy", (): void => {
     });
 
     it("should create a new reviewer if one doesn't exist", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "password123",
-            },
-            profile: mockProfile,
-        };
         (ReviewerServiceImpl.getInstance().fetchByGoogleId as jest.Mock).mockResolvedValueOnce(null);
         (ReviewerServiceImpl.getInstance().fetchByEmail as jest.Mock).mockResolvedValueOnce(null);
         (ReviewerServiceImpl.getInstance().create as jest.Mock).mockResolvedValueOnce(mockReviewer);
-
-        const localStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, mockProfile.id, mockProfile, mockDone);
 
@@ -79,22 +82,10 @@ describe("ReviewerOauthStrategy", (): void => {
     });
 
     it("should update reviewer if one exists", async (): Promise<void> => {
-        const mockDone = jest.fn();
-        const mockRequest = {
-            body: {
-                email: "test@example.com",
-                password: "password123",
-            },
-            profile: mockProfile,
-        };
-
         (ReviewerServiceImpl.getInstance().fetchByGoogleId as jest.Mock).mockResolvedValueOnce(null);
         (ReviewerServiceImpl.getInstance().fetchByEmail as jest.Mock).mockResolvedValueOnce(mockReviewer);
 
         (ReviewerServiceImpl.getInstance().update as jest.Mock).mockResolvedValueOnce(mockReviewer);
-
-        const localStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (localStrategy as any)._verify;
 
         await verificationFn(mockRequest, mockProfile.id, mockProfile, mockDone);
 
@@ -110,19 +101,9 @@ describe("ReviewerOauthStrategy", (): void => {
     });
 
     it("should handle errors during Google authentication and call logger.error", async (): Promise<void> => {
-        const mockDone = jest.fn();
         const mockError = new Error("Test error");
 
         jest.spyOn(mockReviewerService, "fetchByGoogleId").mockRejectedValue(mockError);
-
-        const mockProfile = {
-            id: "google-profile-id",
-            emails: [{ value: "test@example.com" }],
-            photos: [{ value: "profile-picture-url" }],
-        };
-
-        const googleStrategy: Strategy = strategy.getStrategy();
-        const verificationFn: any = (googleStrategy as any)._verify;
 
         await verificationFn(
             "accessToken",

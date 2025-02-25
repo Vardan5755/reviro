@@ -45,36 +45,36 @@ const expectValidationError = (result: any, messageFragment: string): void =>
 
 describe('LocationDataValidator', (): void =>
 {
+    const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+    let result: ValidationResult
     describe('validateCreateRequestBody', (): void =>
     {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.validateCreateRequestBody(location);
+            result = LocationDataValidator.validateCreateRequestBody(location);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...location, name: undefined };
-            const result: ValidationResult = LocationDataValidator.validateCreateRequestBody(invalidData);
+            result = LocationDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'name');
         });
     });
 
     describe('validateDeleteRequestBody', (): void =>
     {
-        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.validateDeleteRequestBody(validData);
+            result = LocationDataValidator.validateDeleteRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = LocationDataValidator.validateDeleteRequestBody(invalidData);
+            result = LocationDataValidator.validateDeleteRequestBody(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -83,14 +83,14 @@ describe('LocationDataValidator', (): void =>
     {
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.outputValidate(data);
+            result = LocationDataValidator.outputValidate(data);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required fields', (): void =>
         {
             const invalidData = { location_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-            const result: ValidationResult = LocationDataValidator.outputValidate(invalidData);
+            result = LocationDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'company_id');
         });
     });
@@ -112,7 +112,7 @@ describe('LocationDataValidator', (): void =>
 
         it('validates an array of reviewer outputs', (): void =>
         {
-            const result: ValidationResult = LocationDataValidator.outputArrayValidate(outputData);
+            result = LocationDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -121,7 +121,7 @@ describe('LocationDataValidator', (): void =>
             const invalidData: {
                 location_id: string;
             }[] = [{ location_id: 'invalid-uuid' }];
-            const result: ValidationResult = LocationDataValidator.outputArrayValidate(invalidData);
+            result = LocationDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
@@ -130,56 +130,44 @@ describe('LocationDataValidator', (): void =>
 
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.validateFetchByIdRequestParams(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.validateFetchByIdRequestParams(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateBulkCreateRequestBody with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.validateBulkCreateRequestBody(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.validateBulkCreateRequestBody(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateUpdateRequestParams with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.validateUpdateRequestParams(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.validateUpdateRequestParams(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate outputArrayAttributesValidate with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.outputArrayAttributesValidate(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.outputArrayAttributesValidate(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate outputAttributesValidate with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.outputAttributesValidate(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.outputAttributesValidate(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateBulkCreateSelfRequestBody with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = LocationDataValidator.validateBulkCreateSelfRequestBody(validData);
 
-        const validationResult: ValidationResult = LocationDataValidator.validateBulkCreateSelfRequestBody(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate updateRequestBodySchema with valid data', (): void =>
@@ -194,7 +182,7 @@ describe('LocationDataValidator', (): void =>
             billing: {}
         };
 
-        const validationResult: ValidationResult = LocationDataValidator.validateUpdateRequestBody(validData);
-        expect(validationResult).toBeDefined();
+        result = LocationDataValidator.validateUpdateRequestBody(validData);
+        expect(result).toBeDefined();
     });
 });

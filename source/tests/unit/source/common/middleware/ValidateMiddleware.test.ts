@@ -9,6 +9,11 @@ describe("validate middleware", ():void => {
     let mockRequest: Partial<Request>;
     let mockResponse: Partial<Response>;
     let mockNext: jest.Mock;
+    const validatedValue = { key: "value" };
+    const mockValidationResult: ValidationResult = {
+        error: undefined,
+        value: validatedValue,
+    };
 
     beforeEach(():void => {
         mockValidator = jest.fn();
@@ -36,11 +41,6 @@ describe("validate middleware", ():void => {
     });
 
     it("should set the validated value on the target and call next if validation succeeds", ():void => {
-        const validatedValue = { key: "value" };
-        const mockValidationResult: ValidationResult = {
-            error: undefined,
-            value: validatedValue,
-        };
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.body = {};
@@ -53,11 +53,6 @@ describe("validate middleware", ():void => {
     });
 
     it("should not overwrite existing target properties on the request object", ():void => {
-        const validatedValue = { key: "value" };
-        const mockValidationResult: ValidationResult = {
-            error: undefined,
-            value: validatedValue,
-        };
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.body = { existingKey: "existingValue" };
@@ -69,11 +64,6 @@ describe("validate middleware", ():void => {
     });
 
     it("should handle other validation targets such as QUERY", ():void => {
-        const validatedValue = { param: "value" };
-        const mockValidationResult: ValidationResult = {
-            error: undefined,
-            value: validatedValue,
-        };
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.query = {};

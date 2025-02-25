@@ -1,6 +1,8 @@
 import { MetricUtils } from '@utils/metrics/MetricUtils';
 import { IReview } from "@modules/review-service/services/io/IReview";
 import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -11,12 +13,12 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-
 describe('MetricUtils.calculateMetrics', ():void => {
     let defaultMetrics: Record<string, any>;
     let idMapping: Map<string, string>;
     let updateLogic: jest.Mock;
     let newReviews: IReview[];
+    let result:Record<string, any>;
 
     beforeEach(():void => {
         updateLogic = jest.fn((metrics:any):void => {
@@ -48,8 +50,6 @@ describe('MetricUtils.calculateMetrics', ():void => {
     });
 
     it('should skip processing and log an error if no entity is found in idMapping for location_id', ():void => {
-        const logger = createLogger(module);
-        const errorSpy = jest.spyOn(logger, 'error');
 
         const newReviewsWithInvalidLocation = [
             {
@@ -60,16 +60,16 @@ describe('MetricUtils.calculateMetrics', ():void => {
         const result:Record<string, any> = MetricUtils.calculateMetrics(newReviewsWithInvalidLocation, idMapping, defaultMetrics, updateLogic);
 
         expect(result).toEqual({});
-        expect(errorSpy).toHaveBeenCalledWith('No entity found for location_id: loc3');
+        expect(logger.error).toHaveBeenCalledWith('No entity found for location_id: loc3');
     });
 
     it('should return an empty object if there are no new reviews', ():void => {
-        const result:Record<string, any> = MetricUtils.calculateMetrics([], idMapping, defaultMetrics, updateLogic);
+        result = MetricUtils.calculateMetrics([], idMapping, defaultMetrics, updateLogic);
         expect(result).toEqual({});
     });
 
     it('should correctly group reviews and update metrics for each entity in idMapping', ():void => {
-        const result:Record<string, any> = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
+        result = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
 
         expect(result['entity1']).toEqual({ count: 1 });
 
@@ -79,7 +79,7 @@ describe('MetricUtils.calculateMetrics', ():void => {
     it('should not overwrite metrics if they already exist for an entity', ():void => {
         defaultMetrics = { count: 10 };
 
-        const result:Record<string, any> = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
+        result = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
 
         expect(result['entity1'].count).toBe(11);
     });
@@ -94,7 +94,7 @@ describe('MetricUtils.calculateMetrics', ():void => {
 
     it('should correctly handle multiple reviews for the same location_id', ():void => {
 
-        const result:Record<string, any> = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
+        result = MetricUtils.calculateMetrics(newReviews, idMapping, defaultMetrics, updateLogic);
 
         expect(result['entity1']).toEqual({ count: 1 });
     });

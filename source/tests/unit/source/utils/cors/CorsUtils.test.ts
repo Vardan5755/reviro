@@ -6,7 +6,6 @@ import cors from "cors";
 import pino from "pino";
 import Config from "@config/system-config/Config";
 
-
 jest.mock("@config/system-config/Config", () => ({
     getInstance: jest.fn().mockReturnValue({
         appConfig: {
@@ -17,7 +16,6 @@ jest.mock("@config/system-config/Config", () => ({
         }
     })
 }));
-
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         error: jest.fn()
@@ -30,6 +28,7 @@ jest.mock("cors", () => jest.fn());
 
 describe("CorsUtils", ():void => {
     let logger: pino.Logger;
+    let allowedDomains:RegExp[];
 
     beforeAll(():void => {
         dotenv.config();
@@ -37,6 +36,7 @@ describe("CorsUtils", ():void => {
     });
 
     describe("getAllowedDomains", ():void => {
+
         beforeEach(():void => {
             process.env.CORS_ENABLED = "true";
             process.env.CORS_DOMAINS = "example.com, another-domain.com";
@@ -54,15 +54,14 @@ describe("CorsUtils", ():void => {
                 }
             }));
 
-            const allowedDomains:RegExp[] = CorsUtils["getAllowedDomains"]();
+            allowedDomains = CorsUtils["getAllowedDomains"]();
 
             expect(allowedDomains).toEqual([expect.any(RegExp)]);
             expect(logger.error).toHaveBeenCalled();
         });
 
-
         it("should return an array of RegExp when CORS is enabled and valid domains are provided", ():void => {
-            const allowedDomains:RegExp[] = CorsUtils["getAllowedDomains"]();
+            allowedDomains = CorsUtils["getAllowedDomains"]();
 
             expect(allowedDomains).toHaveLength(2);
             expect(allowedDomains[0]).toBeInstanceOf(RegExp);
@@ -74,25 +73,22 @@ describe("CorsUtils", ():void => {
         it("should return domains from appConfig if process.env.CORS_DOMAINS is not set", ():void => {
             process.env.CORS_DOMAINS = "";
 
-            const allowedDomains:RegExp[] = CorsUtils["getAllowedDomains"]();
+            allowedDomains = CorsUtils["getAllowedDomains"]();
 
             expect(allowedDomains).toHaveLength(2);
             expect(allowedDomains[0].source).toBe("example.com");
             expect(allowedDomains[1].source).toBe("another-domain.com");
         });
 
-
         it("should handle errors and log them", ():void => {
             (Config.getInstance as jest.Mock).mockImplementationOnce(():never => {
                 throw new Error("Test error");
             });
 
-            const loggerErrorMock = jest.spyOn(logger, 'error').mockImplementation(():void => {});
-
-            const allowedDomains:RegExp[] = CorsUtils["getAllowedDomains"]();
+            allowedDomains = CorsUtils["getAllowedDomains"]();
 
             expect(allowedDomains).toEqual([]); 
-            expect(loggerErrorMock).toHaveBeenCalledWith(expect.stringContaining("Error getting CORS domains"));
+            expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("Error getting CORS domains"));
         });
 
         it("should return an empty array when CORS is not enabled", (): void => {
@@ -108,7 +104,7 @@ describe("CorsUtils", ():void => {
 
             jest.spyOn(CorsUtils as any, "getAllowedDomains").mockReturnValue([]);
 
-            const allowedDomains: RegExp[] = CorsUtils["getAllowedDomains"]();
+            allowedDomains = CorsUtils["getAllowedDomains"]();
 
             expect(allowedDomains).toEqual([]);
         });
@@ -128,7 +124,6 @@ describe("CorsUtils", ():void => {
                 origin: [/example\.com/],
                 credentials: true
             });
-
         });
 
         it("should throw a ServerError if there is an error", ():void => {
@@ -150,7 +145,8 @@ describe("CorsUtils", ():void => {
 
             expect(corsSocketOptions).toEqual({
                 origin: [/example\.com/],
-                methods: ["GET", "POST"]
+                methods: ["GET", "POST"],
+                credentials: true
             });
         });
 

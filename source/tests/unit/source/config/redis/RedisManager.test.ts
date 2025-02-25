@@ -40,7 +40,7 @@ describe("RedisManager", (): void =>
 {
     let redisClientMock: jest.Mocked<Redis>;
     let loggerMock: jest.Mocked<pino.Logger>;
-
+    const instance: RedisManager = RedisManager.getInstance();
     beforeEach((): void =>
     {
         redisClientMock = { quit: jest.fn() } as any;
@@ -92,10 +92,7 @@ describe("RedisManager", (): void =>
     {
         it("should successfully connect to Redis and log the connection", async (): Promise<void> =>
         {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
-
-            await Promise.resolve();
         });
 
         it("should throw an error when unable to connect to Redis", async (): Promise<void> =>
@@ -105,7 +102,6 @@ describe("RedisManager", (): void =>
                 throw new Error("Connection failed");
             });
 
-            const instance: RedisManager = RedisManager.getInstance();
             await expect(instance.connect()).rejects.toThrow("Connection failed");
         });
 
@@ -114,7 +110,6 @@ describe("RedisManager", (): void =>
             process.env.REDIS_PORT = "6380";
             process.env.REDIS_PASSWORD = "env-password";
 
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
 
             expect(Redis).toHaveBeenCalledWith({
@@ -134,7 +129,6 @@ describe("RedisManager", (): void =>
         });
 
         it("should fallback to default config if env variables are not set", async (): Promise<void> => {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
 
             expect(Redis).toHaveBeenCalledWith({
@@ -151,10 +145,9 @@ describe("RedisManager", (): void =>
         });
 
         it("should use retryStrategy function", async (): Promise<void> => {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
 
-            const retryStrategy = (Redis as unknown as jest.Mock).mock.calls[0][0].retryStrategy;
+            const retryStrategy:any = (Redis as unknown as jest.Mock).mock.calls[0][0].retryStrategy;
 
             expect(retryStrategy(1)).toBe(30);
             expect(retryStrategy(10)).toBe(300);
@@ -162,10 +155,9 @@ describe("RedisManager", (): void =>
         });
 
         it("should use reconnectOnError function and return true for target errors", async (): Promise<void> => {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
 
-            const reconnectOnError = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
+            const reconnectOnError:any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
 
             const readonlyError = new Error("READONLY You can't write against a read only slave.");
             const timeoutError = new Error("ETIMEDOUT");
@@ -175,10 +167,9 @@ describe("RedisManager", (): void =>
         });
 
         it("should use reconnectOnError function and return false for non-target errors", async (): Promise<void> => {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
 
-            const reconnectOnError = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
+            const reconnectOnError:any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
 
             const someOtherError = new Error("Some other error");
             expect(reconnectOnError(someOtherError)).toBe(false);
@@ -189,10 +180,7 @@ describe("RedisManager", (): void =>
     {
         it("should gracefully stop the Redis client", async (): Promise<void> =>
         {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
-
-            loggerMock.info.mockClear();
 
             await instance.gracefulStop();
 
@@ -201,8 +189,6 @@ describe("RedisManager", (): void =>
 
         it("should not throw an error if Redis client is not initialized", async (): Promise<void> =>
         {
-            redisClientMock = null as any;
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.gracefulStop();
         });
     });
@@ -211,8 +197,6 @@ describe("RedisManager", (): void =>
     {
         it("should throw an error if Redis client is not initialized", (): void =>
         {
-            const instance: RedisManager = RedisManager.getInstance();
-
             (instance as any).redisClient = null;
 
             expect((): void =>
@@ -223,7 +207,6 @@ describe("RedisManager", (): void =>
 
         it("should return the Redis client if initialized", async (): Promise<void> =>
         {
-            const instance: RedisManager = RedisManager.getInstance();
             await instance.connect();
             expect(instance.getRedisClient).toBe(redisClientMock);
         });

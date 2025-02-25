@@ -10,7 +10,6 @@ jest.mock('@utils/validator/SetupValidator', () => ({
 const review = {
     company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     location_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-    reviewer_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
     text: 'ajksndkjasd',
     email: 'john@gmail.com',
     first_name: 'John',
@@ -28,8 +27,6 @@ const data = {
     payable: true,
     review_hash: 'asdasd',
     text: 'ajksndkjasd',
-    first_name: 'John',
-    last_name: 'Doe',
     author_url: 'http://www.jon.org',
     rating: 4,
     time: 123123123123132,
@@ -47,36 +44,38 @@ const expectValidationError = (result: any, messageFragment: string): void =>
 
 describe('ReviewDataValidator', (): void =>
 {
+    let result: ValidationResult;
+    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
     describe('validateCreateRequestBody', (): void =>
     {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.validateCreateRequestBody(review);
+            result = ReviewDataValidator.validateCreateRequestBody(review);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...review, name: undefined };
-            const result: ValidationResult = ReviewDataValidator.validateCreateRequestBody(invalidData);
+            result = ReviewDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'name');
         });
     });
 
     describe('validateDeleteRequestBody', (): void =>
     {
-        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
 
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.validateDeleteRequestBody(validData);
+            result = ReviewDataValidator.validateDeleteRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = ReviewDataValidator.validateDeleteRequestBody(invalidData);
+            result = ReviewDataValidator.validateDeleteRequestBody(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -87,14 +86,14 @@ describe('ReviewDataValidator', (): void =>
 
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(validData);
+            result = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(invalidData);
+            result = ReviewDataValidator.validateFetchByHeroboardIdRequestParams(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -103,14 +102,14 @@ describe('ReviewDataValidator', (): void =>
     {
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.outputValidate(data);
+            result = ReviewDataValidator.outputValidate(data);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required fields', (): void =>
         {
             const invalidData = { review_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-            const result: ValidationResult = ReviewDataValidator.outputValidate(invalidData);
+            result = ReviewDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'location_id');
         });
     });
@@ -136,7 +135,7 @@ describe('ReviewDataValidator', (): void =>
 
         it('validates an array of reviewer outputs', (): void =>
         {
-            const result: ValidationResult = ReviewDataValidator.outputArrayValidate(outputData);
+            result = ReviewDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -145,7 +144,7 @@ describe('ReviewDataValidator', (): void =>
             const invalidData: {
                 review_id: string;
             }[] = [{ review_id: 'invalid-uuid' }];
-            const result: ValidationResult = ReviewDataValidator.outputArrayValidate(invalidData);
+            result = ReviewDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
@@ -157,7 +156,7 @@ describe('ReviewDataValidator', (): void =>
             review_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
         };
 
-        const result: ValidationResult = ReviewDataValidator.outputAttributesValidate(invalidData);
+        result = ReviewDataValidator.outputAttributesValidate(invalidData);
         expectValidationError(result, '"data" is required');
     });
 
@@ -168,35 +167,31 @@ describe('ReviewDataValidator', (): void =>
             }
         ];
 
-        const result: ValidationResult = ReviewDataValidator.outputBulkValidate(validData);
+        result = ReviewDataValidator.outputBulkValidate(validData);
         expect(result.error).toBeUndefined();
     });
 
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = ReviewDataValidator.validateFetchByIdRequestBody(validData);
 
-        const validationResult: ValidationResult = ReviewDataValidator.validateFetchByIdRequestBody(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void =>
     {
         const invalidData = { id: 'invalid-uuid' };
 
-        const validationResult: ValidationResult = ReviewDataValidator.validateFetchByIdRequestBody(invalidData);
-        expect(validationResult.error).not.toBeNull();
-        expect(validationResult.error.details[0].message).toContain('"id" must be a valid GUID');
+        result = ReviewDataValidator.validateFetchByIdRequestBody(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain('"id" must be a valid GUID');
     });
 
     it('should validate valid update request params', (): void => {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
 
-        const result: ValidationResult = ReviewDataValidator.validateUpdateRequestParams(validData);
+        result = ReviewDataValidator.validateUpdateRequestParams(validData);
         expect(result.error).toBeUndefined();
     });
-
 
     it('should validate a valid bulk insert request body', (): void => {
         const validData = [
@@ -207,15 +202,13 @@ describe('ReviewDataValidator', (): void =>
                 text: 'Great service',
                 review_hash:"asdasda",
                 payable:true,
-                first_name: 'John',
-                last_name: 'Doe',
                 rating: 5,
                 time: 123123123123132,
                 sentiment: 'good',
                 source: 'google'
             }];
 
-        const result: ValidationResult = ReviewDataValidator.validateBulkInsertReviewsRequestBody(validData);
+        result = ReviewDataValidator.validateBulkInsertReviewsRequestBody(validData);
         expect(result.error).toBeUndefined();
     });
 
@@ -228,7 +221,7 @@ describe('ReviewDataValidator', (): void =>
             comments: 'Review task completed successfully.'
         };
 
-        const result: ValidationResult = ReviewDataValidator.validateReviewTaskResponse(invalidData);
+        result = ReviewDataValidator.validateReviewTaskResponse(invalidData);
         expectValidationError(result, "\"id\" is required");
     });
 
@@ -244,7 +237,7 @@ describe('ReviewDataValidator', (): void =>
             billing: {}
         };
 
-        const validationResult: ValidationResult = ReviewDataValidator.validateUpdateRequestBody(validData);
-        expect(validationResult).toBeDefined();
+        result = ReviewDataValidator.validateUpdateRequestBody(validData);
+        expect(result).toBeDefined();
     });
 });

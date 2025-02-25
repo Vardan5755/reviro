@@ -39,6 +39,8 @@ const location: ILocation = {
 describe("LocationService", (): void =>
 {
     let locationService: LocationService;
+    let result: ILocation;
+    const options: FindOptions = {};
 
     beforeEach((): void =>
     {
@@ -54,8 +56,6 @@ describe("LocationService", (): void =>
     {
         it("should create a location successfully", async (): Promise<void> =>
         {
-            const options: FindOptions = {};
-
             mockCreate.mockResolvedValue(location);
 
             const result: ILocation[] = await locationService.create(body, options);
@@ -74,7 +74,7 @@ describe("LocationService", (): void =>
 
             mockUpdate.mockResolvedValue(location);
 
-            const result: ILocation = await locationService.update(body, options);
+            result = await locationService.update(body, options);
 
             expect(result).toEqual(location);
             expect(mockUpdate).toHaveBeenCalledWith(body, options);
@@ -90,7 +90,7 @@ describe("LocationService", (): void =>
 
             mockFetchById.mockResolvedValue(location);
 
-            const result: ILocation = await locationService.fetchById(params);
+            result = await locationService.fetchById(params);
 
             expect(result).toEqual(location);
             expect(mockFetchById).toHaveBeenCalledWith(params);
@@ -103,7 +103,6 @@ describe("LocationService", (): void =>
         it("should fetch all locations with pagination", async (): Promise<void> =>
         {
             const params = {};
-            const options: FindOptions = {};
             const paginatedResult: IPaginatedResult<ILocation> = {
                 data: [
                     {

@@ -14,11 +14,13 @@ jest.mock("crypto", () => ({
 }));
 
 describe("PasswordManager", (): void => {
+
+    const mockHash = bcrypt.hash as jest.Mock;
+
     describe("generateOTP", (): void => {
         it("should generate a random OTP and return a hashed OTP", async (): Promise<void> => {
             const mockHashedOTP = "hashedabcdef";
 
-            const mockHash = bcrypt.hash as jest.Mock;
             mockHash.mockResolvedValueOnce(mockHashedOTP);
 
             const mockRandomBytes = crypto.randomBytes as jest.Mock;
@@ -35,7 +37,6 @@ describe("PasswordManager", (): void => {
         });
 
         it("should throw a ServerError when bcrypt.hash fails", async (): Promise<void> => {
-            const mockHash = bcrypt.hash as jest.Mock;
             mockHash.mockRejectedValueOnce(new Error("Hashing failed"));
 
             await expect(PasswordUtils.generatePassword("")).rejects.toThrow(ServerError);

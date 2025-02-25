@@ -2,6 +2,7 @@ import { ValidationError } from "@errors/ValidationError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
 import { createLogger } from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -11,13 +12,6 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("ValidationError", (): void =>
 {
-    let logger: pino.Logger;
-
-    beforeEach((): void =>
-    {
-        logger = createLogger(module);
-    });
-
     it("should create an instance of ValidationError with INPUT code", (): void =>
     {
         const error = new ValidationError(ValidationError.INPUT, "Invalid input data");
@@ -40,14 +34,13 @@ describe("ValidationError", (): void =>
 
     it("should log a warning and default to BAD_REQUEST status for unknown error code", (): void =>
     {
-        const warnMock = jest.spyOn(logger, "warn");
         const error = new ValidationError("UNKNOWN_CODE", "Unknown validation error");
 
         expect(error).toBeInstanceOf(ValidationError);
         expect(error.code).toBe("UNKNOWN_CODE");
         expect(error.message).toBe("Unknown validation error");
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
-        expect(warnMock).toHaveBeenCalledWith("Unknown error status code UNKNOWN_CODE");
+        expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_CODE");
     });
 
     it("should return the correct status code for valid input error code", (): void =>

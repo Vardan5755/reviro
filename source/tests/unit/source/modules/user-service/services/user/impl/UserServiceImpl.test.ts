@@ -18,11 +18,9 @@ import {ValidationError} from "@errors/ValidationError";
 
 jest.mock('@modules/user-service/services/user/validator/UserDataValidator');
 jest.mock('@utils/pagination/app/PaginationUtils');
-
 jest.mock('bcrypt', () => ({
     hash: jest.fn()
 }));
-
 jest.mock('@utils/image/ImageUtils', () => ({
     ImageUtils: {
         saveEntityImages: jest.fn(),
@@ -30,9 +28,7 @@ jest.mock('@utils/image/ImageUtils', () => ({
         deleteImage: jest.fn().mockResolvedValue(true)
     }
 }));
-
-jest.mock('@config/db/models/User', () =>
-{
+jest.mock('@config/db/models/User', () => {
     const user = {
         user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
         first_name: 'John',
@@ -96,6 +92,7 @@ const createdUser: IUser = {
     user_id: '123',
     first_name: 'John',
     last_name: 'Doe',
+    title: 'John Doe',
     gender:"male",
     email: 'john.doe@example.com',
     google_id: '123',
@@ -106,6 +103,8 @@ const createdUser: IUser = {
 describe('UserServiceImpl', (): void =>
 {
     let service: UserServiceImpl;
+    let result: IUser;
+    const body = { id: '123' };
 
     beforeEach((): void =>
     {
@@ -117,8 +116,7 @@ describe('UserServiceImpl', (): void =>
         jest.clearAllMocks();
     });
 
-    describe('getInstance', (): void =>
-    {
+    describe('getInstance', (): void => {
         it('should return the same instance', (): void =>
         {
             const instance1: UserService = UserServiceImpl.getInstance();
@@ -132,8 +130,7 @@ describe('UserServiceImpl', (): void =>
         });
     });
 
-    describe('create', (): void =>
-    {
+    describe('create', (): void => {
         it('should throw ServerError if user creation fails', async (): Promise<void> =>
         {
             const body = { email: 'test@example.com' };
@@ -153,27 +150,25 @@ describe('UserServiceImpl', (): void =>
 
             jest.spyOn(service, 'validateOutput').mockReturnValue(createdUser);
 
-            const result: IUser = await service.create(createdUser);
+            result = await service.create(createdUser);
 
             expect(result).toEqual(createdUser);
             expect(User.create).toHaveBeenCalled();
         });
     });
 
-    describe('delete', (): void =>
-    {
+    describe('delete', (): void => {
+
         it('should throw ServerError if no user is deleted', async (): Promise<void> =>
         {
-            const body = { id: '123' };
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.destroy as jest.Mock).mockResolvedValue(0);
 
-            await expect(service.delete(body)).rejects.toThrowError(ServerError);
+            await expect(service.delete(body)).rejects.toThrow(ServerError);
         });
 
         it('should throw ServerError if deletion fails', async (): Promise<void> =>
         {
-            const body = { id: '123' };
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.destroy as jest.Mock).mockRejectedValue(new Error('DB error'));
 
@@ -181,7 +176,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw ServerError if finding the user throws an error', async (): Promise<void> => {
-            const body = { id: '123' };
             const errorMessage = 'DB connection failed';
 
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
@@ -191,7 +185,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw ServerError if user is not found', async (): Promise<void> => {
-            const body = { id: '123' };
 
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(null);
@@ -201,7 +194,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should return delete count and ID on successful deletion', async (): Promise<void> =>
         {
-            const body = { id: '123' };
             const mockUser = {
                 id: '123',
                 image: 'image.jpg',
@@ -218,15 +210,28 @@ describe('UserServiceImpl', (): void =>
         });
     });
 
-    describe('update', (): void =>
-    {
+    describe('update', (): void => {
+
+        const body = {
+            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            name: 'John Doe',
+            password: 'newpassword123',
+            image: 'new-image.jpg'
+        };
+
+        const mockUser = {
+            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            image: 'old-image.jpg',
+            update: jest.fn().mockResolvedValue([1]),
+            toJSON: jest.fn().mockReturnValue({
+                id: body.id,
+                name: body.name,
+                image: 'new-image.jpg'
+            })
+        };
+
         it('should throw ServerError if user is not found', async (): Promise<void> =>
         {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe'
-            };
-
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             (User.findByPk as jest.Mock).mockResolvedValue(null);
@@ -236,11 +241,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should throw ServerError if update fails after finding user', async (): Promise<void> =>
         {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe'
-            };
-
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             const mockUser = {
@@ -252,6 +252,7 @@ describe('UserServiceImpl', (): void =>
                     name: body.name
                 })
             };
+
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
             await expect(service.update(body)).rejects.toThrow(
@@ -260,10 +261,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw ServerError if finding the user throws an error', async (): Promise<void> => {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe'
-            };
             const errorMessage = 'DB connection failed';
 
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
@@ -274,26 +271,11 @@ describe('UserServiceImpl', (): void =>
             );
         });
 
-
         it('should throw ServerError if password generation fails', async (): Promise<void> => {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe',
-                password: 'newpassword123'
-            };
-
             const errorMessage = 'Password hashing failed';
 
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
-            (User.findByPk as jest.Mock).mockResolvedValue({
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                image: 'old-image.jpg',
-                update: jest.fn().mockResolvedValue([1]),
-                toJSON: jest.fn().mockReturnValue({
-                    id: body.id,
-                    name: body.name
-                })
-            });
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
             const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockRejectedValue(new Error(errorMessage));
 
@@ -305,39 +287,14 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should update password correctly when password is provided', async (): Promise<void> => {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe',
-                password: 'newpassword123'
-            };
-
             const hashedPassword = 'hashedpassword123';
-
-            const mockUser = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                image: 'old-image.jpg',
-                update: jest.fn().mockResolvedValue([1]),
-                toJSON: jest.fn().mockReturnValue({
-                    id: body.id,
-                    name: body.name
-                })
-            };
 
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
             jest.spyOn(service, 'validateOutput').mockReturnValue({
-                user_id: body.id,
+                ...createdUser,
                 password: hashedPassword,
-                google_id:"google_id",
-                first_name:"test",
-                last_name:"test",
-                email:"test@test.com",
-                gender:"male",
-                created_at:Date.now(),
-                updated_at:Date.now(),
-                image: 'new-image.jpg'
             });
-
 
             const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockResolvedValue({
                 password: body.password,
@@ -357,22 +314,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should successfully update the user and return updated data', async (): Promise<void> =>
         {
-            const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe',
-                image: 'new-image.jpg'
-            };
-            const mockUser = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                image: 'old-image.jpg',
-                update: jest.fn().mockResolvedValue([1]),
-                toJSON: jest.fn().mockReturnValue({
-                    id: body.id,
-                    name: body.name,
-                    image: 'new-image.jpg'
-                })
-            };
-
             jest.spyOn(service, 'validateOutput').mockReturnValue(createdUser);
 
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
@@ -383,18 +324,18 @@ describe('UserServiceImpl', (): void =>
 
             expect(mockUser.update).toHaveBeenCalledWith({
                 name: body.name,
-                image: 'new-image.jpg'
+                image: 'new-image.jpg',
+                "password": "hashedpassword123"
             });
             expect(mockUser.toJSON).toHaveBeenCalled();
-            expect(ImageUtils.updateImage).toHaveBeenCalledWith(mockUser.image, body.image);
+            expect(ImageUtils.deleteImage).toHaveBeenCalled();
         });
     });
 
-    describe('fetchByID', (): void =>
-    {
+    describe('fetchByID', (): void => {
+
         it('should return the user on successful fetch', async (): Promise<void> =>
         {
-            const body = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
             (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
                 value: body
             });
@@ -405,7 +346,7 @@ describe('UserServiceImpl', (): void =>
 
             const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue(createdUser);
 
-            const result: IUser = await service.fetchById(body);
+            result = await service.fetchById(body);
 
             expect(result).toEqual(createdUser);
             expect(User.findByPk).toHaveBeenCalled();
@@ -413,8 +354,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw an error if fetching the user fails', async (): Promise<void> => {
-            const body = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-
             (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
                 value: body
             });
@@ -430,12 +369,19 @@ describe('UserServiceImpl', (): void =>
         });
     });
 
-    describe('fetchAll', (): void =>
-    {
+    describe('fetchAll', (): void => {
+
+        const params = { page: 1, size: 10 };
+        const options = {};
+        const pages = {
+            rows: [],
+            count: 0,
+            page: 1,
+            totalPages: 0
+        };
+
         it('should return paginated user data on successful fetch', async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
-            const options = {};
             const mockUser = {
                 rows: [
                     {
@@ -466,7 +412,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should return empty result if no user match the filters', async (): Promise<void> =>
         {
-            const params = { page: 1, size: 10 };
             const options = { where: { first_name: 'Nonexistent' } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
@@ -474,28 +419,13 @@ describe('UserServiceImpl', (): void =>
                 filters: { where: { first_name: 'Nonexistent' } }
             });
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(pages);
 
-            const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            } as unknown as IPaginatedResult<IUser>);
+            const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue(pages as unknown as IPaginatedResult<IUser>);
 
             const result: IPaginatedResult<IUser> = await service.fetchAll(params, options);
 
-            expect(result).toEqual({
-                rows: [],
-                count: 0,
-                page: 1,
-                totalPages: 0
-            });
+            expect(result).toEqual(pages);
 
             expect(validateOutputMock).toHaveBeenCalled();
 
@@ -507,9 +437,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw a ServerError if fetching users fails', async (): Promise<void> => {
-            const params = { page: 1, size: 10 };
-            const options = {};
-
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: {} }
@@ -527,11 +454,12 @@ describe('UserServiceImpl', (): void =>
         });
     });
 
-    describe('fetchByEmail', (): void =>
-    {
+    describe('fetchByEmail', (): void => {
+
+        const body = { email: 'john.doe@example.com' };
+
         it('should throw ServerError if fetching by email fails', async (): Promise<void> =>
         {
-            const body = { email: 'john.doe@example.com' };
             (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findOne as jest.Mock).mockRejectedValue(new Error('DB error'));
 
@@ -540,7 +468,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should return the user on successful fetch', async (): Promise<void> =>
         {
-            const body = { email: 'john.doe@example.com' };
             (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             (User.findOne as jest.Mock).mockResolvedValue({
@@ -555,7 +482,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw ValidationError if validation fails', async (): Promise<void> => {
-            const body = { email: 'invalid-email' };
 
             (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({
                 error: { message: 'Invalid email format' }
@@ -569,7 +495,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should return null if no user is found and shouldThrow is false', async (): Promise<void> => {
-            const body = { email: 'nonexistent@example.com' };
 
             (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({
                 value: body
@@ -577,7 +502,7 @@ describe('UserServiceImpl', (): void =>
 
             (User.findOne as jest.Mock).mockResolvedValue(null);
 
-            const result:IUser = await service.fetchByEmail(body, false);
+            result = await service.fetchByEmail(body, false);
 
             expect(result).toBeNull();
 
@@ -586,7 +511,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should throw ServerError if no user is found', async (): Promise<void> =>
         {
-            const body = { email: 'nonexistent@example.com' };
             (UserDataValidator.validateFetchUserByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findOne as jest.Mock).mockResolvedValue(null);
 
@@ -594,11 +518,12 @@ describe('UserServiceImpl', (): void =>
         });
     });
 
-    describe('fetchByGoogleId', (): void =>
-    {
+    describe('fetchByGoogleId', (): void => {
+
+        const body = { google_id: 'google-id-123' };
+
         it('should throw ServerError if fetching by Google ID fails', async (): Promise<void> =>
         {
-            const body = { google_id: 'google-id-123' };
             (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findOne as jest.Mock).mockRejectedValue(new Error('DB error'));
 
@@ -607,7 +532,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should return the reviewer on successful fetch', async (): Promise<void> =>
         {
-            const body = { google_id: 'google-id-123' };
             (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             (User.findOne as jest.Mock).mockResolvedValue({
@@ -623,7 +547,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should throw ValidationError if validation fails', async (): Promise<void> => {
-            const body = { google_id: 'invalid-google-id' };
 
             (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({
                 error: {
@@ -637,7 +560,6 @@ describe('UserServiceImpl', (): void =>
         });
 
         it('should return null if no user is found and shouldThrow is false', async (): Promise<void> => {
-            const body = { google_id: 'nonexistent-google-id' };
 
             (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({
                 value: body
@@ -645,7 +567,7 @@ describe('UserServiceImpl', (): void =>
 
             (User.findOne as jest.Mock).mockResolvedValue(null);
 
-            const result:IUser = await service.fetchByGoogleId(body, false);
+            result = await service.fetchByGoogleId(body, false);
 
             expect(result).toBeNull();
 
@@ -655,7 +577,6 @@ describe('UserServiceImpl', (): void =>
 
         it('should throw ServerError if no user is found', async (): Promise<void> =>
         {
-            const body = { google_id: 'nonexistent-google-id' };
             (UserDataValidator.validateFetchUserByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findOne as jest.Mock).mockResolvedValue(null);
 

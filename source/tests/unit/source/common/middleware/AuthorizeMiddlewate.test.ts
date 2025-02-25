@@ -25,7 +25,14 @@ describe("authorize middleware", (): void =>
     let req: IVerifiedRequest;
     let res: Response;
     let next: NextFunction;
+    const mockAuthorize = jest.fn().mockReturnValue({
+        authorized: true
+    });
 
+    const mockAuthData = {
+        user: { id: "user-id", email: "john.doe@example.com" },
+        payload: { exp: Date.now() + 1000 }
+    };
     beforeEach((): void =>
     {
         next = jest.fn();
@@ -69,9 +76,6 @@ describe("authorize middleware", (): void =>
         });
 
         it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> => {
-            const mockAuthorize = jest.fn().mockReturnValue({
-                authorized: true
-            });
             (Authorize.authorize as jest.Mock) = mockAuthorize;
 
             authorize("PERMISSION_A")(req, res, next);
@@ -84,9 +88,6 @@ describe("authorize middleware", (): void =>
         });
 
         it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> => {
-            const mockAuthorize = jest.fn().mockReturnValue({
-                authorized: true
-            });
             (Authorize.authorize as jest.Mock) = mockAuthorize;
 
             authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
@@ -105,7 +106,6 @@ describe("authorize middleware", (): void =>
 
             expect(next).toHaveBeenCalled();
         });
-
 
         it("should call next with an error if user is missing in the request", async (): Promise<void> => {
             req.service_data = {};
@@ -131,20 +131,16 @@ describe("authorize middleware", (): void =>
     describe("verifyJwtToken middleware", ():void => {
 
         it("should call next if the token is valid", async ():Promise<void> => {
-            const mockJwtData = {
-                user: { id: "user-id", email: "john.doe@example.com" },
-                payload: { exp: Date.now() + 1000 }
-            };
 
-            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
+            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockAuthData);
 
             req.headers.authorization = "Bearer valid-token";
 
             await verifyJwtToken()(req, res, next);
 
             expect(JWT.verifyJwt).toHaveBeenCalledWith("valid-token", false);
-            expect(req.service_data.verified_user).toEqual(mockJwtData.user);
-            expect(req.service_data.jwtPayload).toEqual(mockJwtData.payload);
+            expect(req.service_data.verified_user).toEqual(mockAuthData.user);
+            expect(req.service_data.jwtPayload).toEqual(mockAuthData.payload);
             expect(next).toHaveBeenCalled();
         });
 
@@ -174,8 +170,6 @@ describe("authorize middleware", (): void =>
             );
         });
 
-
-
         it("should call next with an error if the token is malformed", async ():Promise<void> => {
             req.headers.authorization = "MalformedToken";
 
@@ -185,7 +179,6 @@ describe("authorize middleware", (): void =>
                 new HttpError(HttpError.NOT_AUTHORIZED, "Authorization header missing or malformed")
             );
         });
-
 
         it("should call next with an error if no valid user data is found", async ():Promise<void> => {
             const mockJwtData = {user: null, payload: null};
@@ -197,15 +190,10 @@ describe("authorize middleware", (): void =>
 
             expect(next).toHaveBeenCalled();
         });
-
     })
 
     describe("verifyIfFirstAttempt middleware", (): void => {
         it("should call next if token is valid and it's the first attempt", async (): Promise<void> => {
-            const mockAuthData = {
-                user: { id: "user-id", email: "john.doe@example.com" },
-                payload: { exp: Date.now() + 1000 }
-            };
 
             (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue(mockAuthData);
 
@@ -252,5 +240,4 @@ describe("authorize middleware", (): void =>
             expect(next).toHaveBeenCalledWith(error);
         });
     });
-
 });

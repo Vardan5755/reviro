@@ -15,6 +15,7 @@ describe("ConsumerRegistry", (): void =>
 {
     let channel: ChannelWrapper;
     let consumerRegistry: ConsumerRegistry;
+    let handler: Consumer;
 
     beforeEach((): void =>
     {
@@ -48,19 +49,19 @@ describe("ConsumerRegistry", (): void =>
 
     it("should return the correct handler for paymentCommand", (): void =>
     {
-        const handler: Consumer = consumerRegistry.getHandler("paymentCommand");
+        handler = consumerRegistry.getHandler("paymentCommand");
         expect(handler).toEqual({});
     });
 
     it("should return the correct handler for notificationCommand", (): void =>
     {
-        const handler: Consumer = consumerRegistry.getHandler("notificationCommand");
+        handler = consumerRegistry.getHandler("notificationCommand");
         expect(handler).toEqual({});
     });
 
     it("should return the correct handler for metricsCommand", (): void =>
     {
-        const handler: Consumer = consumerRegistry.getHandler("metricsCommand");
+        handler = consumerRegistry.getHandler("metricsCommand");
         expect(handler).toEqual({});
     });
 });
