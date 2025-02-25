@@ -21,8 +21,7 @@ import Company from "@config/db/models/Company";
 
 const logger: pino.Logger = createLogger(module);
 
-jest.mock("@config/db/PostgresManager", () =>
-{
+jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -33,7 +32,6 @@ jest.mock("@config/db/PostgresManager", () =>
         }
     };
 });
-
 jest.mock("@modules/notification-service/messaging/rabbit/validator/MessageValidator");
 jest.mock("amqp-connection-manager");
 jest.mock("@config/db/models/Company")
@@ -76,6 +74,7 @@ describe("MetricsCommandHandler", (): void =>
     let handler: MetricsCommandHandler;
     let modelMock: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>;
     let transactionMock: Transaction;
+    const mockTransaction = { commit: jest.fn(), rollback: jest.fn() };
     const metricsMap = new Map([
         ["1", { location_id: "1", total_reviews: 10, total_good: 6, total_bad: 4, rating_sum: 30, chart_data: [] }],
         ["2", { location_id: "2", total_reviews: 20, total_good: 15, total_bad: 5, rating_sum: 50, chart_data: [] }]
@@ -153,7 +152,6 @@ describe("MetricsCommandHandler", (): void =>
             jest.spyOn(handler as any, "aggregateMetrics").mockReturnValue(new Map());
             const mergeAndUpsertMetricsMock = jest.spyOn(handler as any, "mergeAndUpsertMetrics").mockRejectedValue(new Error("Mock error"));
 
-            const mockTransaction = { commit: jest.fn(), rollback: jest.fn() };
             PostgresManager.getInstance().sequelize.transaction = jest.fn().mockResolvedValue(mockTransaction);
 
 
@@ -182,7 +180,6 @@ describe("MetricsCommandHandler", (): void =>
             const mergeAndUpsertMetricsMock = jest.spyOn(handler as any, "mergeAndUpsertMetrics").mockResolvedValue(undefined);
             const aggregateCustomerMetricsMock = jest.spyOn(handler as any, "aggregateCustomerMetrics").mockResolvedValue(new Map());
 
-            const mockTransaction = { commit: jest.fn(), rollback: jest.fn() };
             PostgresManager.getInstance().sequelize.transaction = jest.fn().mockResolvedValue(mockTransaction);
 
             MessageValidator.validateUpdateMetrics = jest.fn().mockReturnValue(mockValidatedData);
@@ -254,9 +251,6 @@ describe("MetricsCommandHandler", (): void =>
 
         it("should call processBatch with the correct arguments", async ():Promise<void> => {
             const modelMock: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics> = {} as any;
-            const transactionMock: Transaction = {} as any;
-
-            const handler: MetricsCommandHandler = MetricsCommandHandler.getInstance(undefined);
 
             const handlerSpy = jest.spyOn<any, any>(handler, "processBatch").mockResolvedValue(undefined);
 
@@ -269,7 +263,6 @@ describe("MetricsCommandHandler", (): void =>
     describe("processBatch", (): void =>{
 
         it('should process and upsert metrics correctly, covering the existing metrics logic', async ():Promise<void> => {
-
 
             const existingMetrics = [
                 {
@@ -363,7 +356,6 @@ describe("MetricsCommandHandler", (): void =>
 
         it('should merge two non-overlapping datasets correctly', ():void => {
 
-
             const result:IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
 
             expect(result.length).toBe(4);
@@ -378,20 +370,20 @@ describe("MetricsCommandHandler", (): void =>
         });
 
         it('should merge datasets with overlapping timestamps by adding good and bad values', ():void => {
+            const newChartData: IChartData[] = [
+                { timestamp: 1, good: 2, bad: 1 },
+                { timestamp: 4, good: 3, bad: 2 },
+            ];
 
-            const result:IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
+            const result: IChartData[] = handler["mergeChartData"](existingChartData, newChartData);
 
-            expect(result.length).toBe(4);
+            expect(result.length).toBe(3);
             expect(result[0].timestamp).toBe(1);
             expect(result[1].timestamp).toBe(2);
-            expect(result[2].timestamp).toBe(3);
+            expect(result[2].timestamp).toBe(4);
 
-            expect(result[0].good).toBe(5);
-            expect(result[0].bad).toBe(3);
-            expect(result[1].good).toBe(6);
-            expect(result[1].bad).toBe(4);
-            expect(result[2].good).toBe(2);
-            expect(result[2].bad).toBe(1);
+            expect(result[0].good).toBe(7);
+            expect(result[0].bad).toBe(4);
         });
 
         it('should handle empty existingChartData correctly', ():void => {

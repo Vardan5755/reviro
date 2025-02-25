@@ -35,8 +35,7 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-jest.mock('@config/db/models/User', () =>
-{
+jest.mock('@config/db/models/User', () => {
     const user = {
         user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
         first_name: 'John',
@@ -91,6 +90,7 @@ const mockUser: IUser = {
     user_id: '123',
     first_name: 'John',
     last_name: 'Doe',
+    title: 'John Doe',
     password: '12334',
     gender:"male",
     email: 'john.doe@example.com',
@@ -145,11 +145,12 @@ describe('UserControllerImpl', (): void =>
         expect(instance1).toBe(instance2);
     });
 
-
     describe('handleSuccessResponse', ():void => {
+
+        const status = 200;
+
         it("should handle success response without pagination", (): void => {
             const outcome = { message: "Success" };
-            const status = 200;
 
             controller.handleSuccessResponse(res as Response, outcome, false, status);
 
@@ -165,7 +166,6 @@ describe('UserControllerImpl', (): void =>
 
         it("should handle success response with pagination", (): void => {
             const outcome = { data: [{ id: 1, name: 'John Doe' }], pages: 5 };
-            const status = 200;
             const pagination = true;
 
             controller.handleSuccessResponse(res as Response, outcome, pagination, status);
@@ -181,8 +181,7 @@ describe('UserControllerImpl', (): void =>
         });
     });
 
-    describe('createHandler', (): void =>
-    {
+    describe('createHandler', (): void => {
         it('should handle user creation successfully', async (): Promise<void> =>
         {
             serviceMock.create.mockResolvedValue(mockUser);
@@ -203,8 +202,7 @@ describe('UserControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByIdHandler', (): void =>
-    {
+    describe('fetchByIdHandler', (): void => {
         it('should handle fetching a user by ID successfully', async (): Promise<void> =>
         {
             serviceMock.fetchById.mockResolvedValue(mockUser);
@@ -223,8 +221,7 @@ describe('UserControllerImpl', (): void =>
         });
     });
 
-    describe('updateHandler', (): void =>
-    {
+    describe('updateHandler', (): void => {
         it('should handle user update successfully', async (): Promise<void> =>
         {
             serviceMock.update.mockResolvedValue(mockUser);
@@ -245,8 +242,7 @@ describe('UserControllerImpl', (): void =>
         });
     });
 
-    describe('deleteHandler', (): void =>
-    {
+    describe('deleteHandler', (): void => {
         it('should handle user deletion successfully', async (): Promise<void> =>
         {
             const mockResponse = {
@@ -270,72 +266,7 @@ describe('UserControllerImpl', (): void =>
         });
     });
 
-    describe('errorHandlers', (): void => {
-
-        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
-            const createSpy = jest.spyOn(User, 'create').mockRejectedValue(new Error('Test error'));
-
-            req.body = { password: 'testpassword' };
-
-            const next = jest.fn();
-
-            await controller.createHandler(req as Request, res as unknown as Response, next);
-
-            expect(createSpy).toHaveBeenCalledWith(req.body);
-            expect(logger.error).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
-            User.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
-
-            await controller.deleteHandler(req as Request, res as Response, next);
-
-            expect(destroyMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-
-            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            User.findByPk = jest.fn().mockResolvedValue(null);
-
-            await controller.fetchByIdHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(expect.any(Error));
-        });
-
-        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
-            const errorMessage = 'Some error occurred';
-            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
-            User.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
-
-            await controller.updateHandler(req as Request, res as Response, next);
-
-            expect(updateMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-    });
-
-    describe('fetchAllHandler', (): void =>
-    {
-        it('should call next with error on failure', async (): Promise<void> =>
-        {
-            const mockError = new Error('"pages.total_items" is required');
-            mockError.name = 'ValidationError';
-
-            await controller.fetchAllHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(mockError);
-        });
+    describe('fetchAllHandler', (): void => {
 
         it('should handle fetching all users successfully', async (): Promise<void> =>
         {
@@ -368,6 +299,69 @@ describe('UserControllerImpl', (): void =>
 
             expect(res.status).toHaveBeenCalledWith(200);
             expect(res.send).toHaveBeenCalled();
+        });
+    });
+
+    describe('errorHandlers', (): void => {
+
+        const errorMessage = 'Some error occurred';
+
+        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
+            const createSpy = jest.spyOn(User, 'create').mockRejectedValue(new Error('Test error'));
+
+            req.body = { password: 'testpassword' };
+
+            await controller.createHandler(req as Request, res as unknown as Response, next);
+
+            expect(createSpy).toHaveBeenCalledWith(req.body);
+            expect(logger.error).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
+            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            User.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
+
+            await controller.deleteHandler(req as Request, res as Response, next);
+
+            expect(destroyMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with error on failure', async (): Promise<void> =>
+        {
+            const fetchAll = jest.spyOn(User, 'findAndCountAll').mockRejectedValue(new Error('Test error'));
+
+            await controller.fetchAllHandler(req as Request, res as Response, next);
+
+            expect(fetchAll).toHaveBeenCalled();
+            expect(logger.error).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
+
+            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            User.findByPk = jest.fn().mockResolvedValue(null);
+
+            await controller.fetchByIdHandler(req as Request, res as Response, next);
+
+            expect(next).toHaveBeenCalledWith(expect.any(Error));
+        });
+
+        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
+            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            User.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
+
+            await controller.updateHandler(req as Request, res as Response, next);
+
+            expect(updateMock).toHaveBeenCalled();
+            expect(next).toHaveBeenCalled();
         });
     });
 });

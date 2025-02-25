@@ -64,7 +64,7 @@ describe("Config File Reading", ():void => {
     test("should set authConfig correctly", (): void => {
         const mockAuthConfig = { key: "secret", expiresIn: 3600 };
 
-        (Config.getInstance() as any).authConfig = mockAuthConfig;
+        (Config.getInstance() as any)._authConfig = mockAuthConfig;
 
         expect((Config.getInstance() as any)._authConfig).toEqual(mockAuthConfig);
     });

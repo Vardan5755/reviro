@@ -25,6 +25,11 @@ jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidat
 }));
 
 describe("CustomerSelfMiddlewares", ():void => {
+
+    const req = { body: {} } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(CustomerSelfMiddlewares.common.idRouteMiddlewares).toHaveLength(1);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.POST);
@@ -35,10 +40,6 @@ describe("CustomerSelfMiddlewares", ():void => {
     it("should define create middlewares", async ():Promise<void> => {
         const [validationMiddleware] = CustomerSelfMiddlewares.create.onboardMiddlewares;
 
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
-
         await validationMiddleware(req, res, next);
 
         expect(validate).toHaveBeenCalled();
@@ -46,10 +47,6 @@ describe("CustomerSelfMiddlewares", ():void => {
 
     it("should define create middlewares", async ():Promise<void> => {
         const [validationMiddleware] = CustomerSelfMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { body: {} } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await validationMiddleware(req, res, next);
 

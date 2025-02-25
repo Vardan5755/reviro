@@ -1,7 +1,8 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
-
+import {createLogger} from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn()
@@ -10,12 +11,11 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("AuthorizationError", (): void =>
 {
-    let loggerMock: pino.Logger;
+    const unknownErrorCode = "UNKNOWN_CODE";
 
     beforeEach((): void =>
     {
         jest.clearAllMocks();
-        loggerMock = require("@utils/logger/Log").createLogger(module);
     });
 
     it("should create an instance with correct properties for AUTHORIZATION_FAILED", (): void =>
@@ -50,23 +50,19 @@ describe("AuthorizationError", (): void =>
 
     it("should return HTTP_STATUS_BAD_REQUEST for unknown error code and log a warning", (): void =>
     {
-        const unknownErrorCode = "UNKNOWN_CODE";
-
         const error = new AuthorizationError(unknownErrorCode, "Unknown error");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
     });
 
     it("should log a warning for unknown error code in getStatus method", (): void =>
     {
-        const unknownErrorCode = "UNKNOWN_CODE";
-
         const error = new AuthorizationError(unknownErrorCode, "Unknown error");
 
         error["getStatus"]();
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
     });
 });

@@ -30,36 +30,37 @@ const expectValidationError = (result: any, messageFragment: string): void =>
 
 describe('NgoDataValidator', (): void =>
 {
+    let result: ValidationResult;
+    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+
     describe('validateCreateRequestBody', (): void =>
     {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = NgoDataValidator.validateCreateRequestBody(ngo);
+            result = NgoDataValidator.validateCreateRequestBody(ngo);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...ngo, name: undefined };
-            const result: ValidationResult = NgoDataValidator.validateCreateRequestBody(invalidData);
+            result = NgoDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'name');
         });
     });
 
     describe('validateDeleteRequestBody', (): void =>
     {
-        const validData = { id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-
         it('validates a valid delete request body', (): void =>
         {
-            const result: ValidationResult = NgoDataValidator.validateDeleteRequestBody(validData);
+            result = NgoDataValidator.validateDeleteRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for invalid id', (): void =>
         {
             const invalidData = { id: 555 };
-            const result: ValidationResult = NgoDataValidator.validateDeleteRequestBody(invalidData);
+            result = NgoDataValidator.validateDeleteRequestBody(invalidData);
             expectValidationError(result, 'id');
         });
     });
@@ -68,14 +69,14 @@ describe('NgoDataValidator', (): void =>
     {
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = NgoDataValidator.outputValidate(data);
+            result = NgoDataValidator.outputValidate(data);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required fields', (): void =>
         {
             const invalidData = { ngo_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
-            const result: ValidationResult = NgoDataValidator.outputValidate(invalidData);
+            result = NgoDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'company_id');
         });
     });
@@ -101,7 +102,7 @@ describe('NgoDataValidator', (): void =>
 
         it('validates an array of reviewer outputs', (): void =>
         {
-            const result: ValidationResult = NgoDataValidator.outputArrayValidate(outputData);
+            result = NgoDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -110,7 +111,7 @@ describe('NgoDataValidator', (): void =>
             const invalidData: {
                 ngo_id: string
             }[] = [{ ngo_id: 'invalid-uuid' }];
-            const result: ValidationResult = NgoDataValidator.outputArrayValidate(invalidData);
+            result = NgoDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
@@ -119,38 +120,32 @@ describe('NgoDataValidator', (): void =>
 
     it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = NgoDataValidator.validateFetchByIdRequestBody(validData);
 
-        const validationResult: ValidationResult = NgoDataValidator.validateFetchByIdRequestBody(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate validateUpdateRequestParams with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = NgoDataValidator.validateUpdateRequestParams(validData);
 
-        const validationResult: ValidationResult = NgoDataValidator.validateUpdateRequestParams(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should validate outputAttributesValidate with valid data', (): void =>
     {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+        result = NgoDataValidator.outputAttributesValidate(validData);
 
-        const validationResult: ValidationResult = NgoDataValidator.outputAttributesValidate(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
     it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void =>
     {
         const invalidData = { id: 'invalid-uuid' };
 
-        const validationResult: ValidationResult = NgoDataValidator.validateFetchByIdRequestBody(invalidData);
-        expect(validationResult.error).not.toBeNull();
-        expect(validationResult.error.details[0].message).toContain('"id" must be a valid GUID');
+        result = NgoDataValidator.validateFetchByIdRequestBody(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain('"id" must be a valid GUID');
     });
 
     it('should validate updateRequestBodySchema with valid data', (): void =>
@@ -165,7 +160,7 @@ describe('NgoDataValidator', (): void =>
             billing: {}
         };
 
-        const validationResult: ValidationResult = NgoDataValidator.validateUpdateRequestBody(validData);
-        expect(validationResult).toBeDefined();
+        result = NgoDataValidator.validateUpdateRequestBody(validData);
+        expect(result).toBeDefined();
     });
 });

@@ -10,6 +10,8 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("StringFormatter", (): void => {
 
+    let result: string;
+
     beforeEach(():void => {
         jest.clearAllMocks();
     })
@@ -17,7 +19,7 @@ describe("StringFormatter", (): void => {
     describe("toBase64", (): void => {
         it("should successfully convert a buffer to base64", (): void => {
             const buffer: Buffer = Buffer.from("test data");
-            const result: string = StringFormatter.toBase64(buffer);
+            result = StringFormatter.toBase64(buffer);
             expect(result).toBe("dGVzdCBkYXRh");
             expect(createLogger().error).not.toHaveBeenCalled();
         });
@@ -32,11 +34,12 @@ describe("StringFormatter", (): void => {
         });
     });
 
-
     describe("toJson", (): void => {
+        let result: {}
+
         it("should successfully parse a valid JSON string", (): void => {
             const validJson = '{"key": "value"}';
-            const result: {} = StringFormatter.toJson(validJson);
+            result = StringFormatter.toJson(validJson);
             expect(result).toEqual({ key: "value" });
             expect(createLogger().error).not.toHaveBeenCalled();
         });
@@ -48,5 +51,4 @@ describe("StringFormatter", (): void => {
             expect(createLogger().error).toHaveBeenCalled();
         });
     });
-
 });

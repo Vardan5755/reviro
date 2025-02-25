@@ -3,6 +3,8 @@ import { ValidationResult } from "joi";
 
 describe("EmailDataValidator", (): void =>
 {
+    let validationResult: ValidationResult;
+
     beforeEach((): void =>
     {
         jest.clearAllMocks();
@@ -19,7 +21,7 @@ describe("EmailDataValidator", (): void =>
                 data: { key: "value" }
             };
 
-            const validationResult: ValidationResult = EmailDataValidator.validateSendEmailBody(validData);
+            validationResult = EmailDataValidator.validateSendEmailBody(validData);
 
             expect(validationResult).toBeDefined();
         });
@@ -33,7 +35,7 @@ describe("EmailDataValidator", (): void =>
                 data: null
             };
 
-            const validationResult: ValidationResult = EmailDataValidator.validateSendEmailBody(invalidData);
+            validationResult = EmailDataValidator.validateSendEmailBody(invalidData);
 
             expect(validationResult.error).toBeDefined();
             expect(validationResult.error.details[0].message).toContain("\"from\" must be a valid email");

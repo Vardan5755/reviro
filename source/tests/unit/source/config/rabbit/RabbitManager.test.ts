@@ -75,7 +75,7 @@ describe('RabbitManager', (): void =>
     let mockAmqpConnectionManager: jest.Mocked<AmqpConnectionManager>;
     let mockChannelWrapper: jest.Mocked<ChannelWrapper>;
     let mockConsumerRegistry: jest.Mocked<ConsumerRegistry>;
-
+    const data = { some: 'data' };
     beforeEach((): void =>
     {
         mockAmqpConnectionManager = {
@@ -113,22 +113,19 @@ describe('RabbitManager', (): void =>
         {
             const error = new Error('Connection lost');
 
-            const logSpy = jest.spyOn(createLogger(module), 'error');
-
             rabbitManager['onAMQPDisconnectHandler']({ err: error });
 
-            expect(logSpy).toHaveBeenCalledWith(`Disconnected from RabbitMQ: ${error.message}`);
+            expect(logger.error).toHaveBeenCalledWith(`Disconnected from RabbitMQ: ${error.message}`);
         });
 
         it('should not log error if shutdown', (): void =>
         {
             (rabbitManager as any)._isShutdown = true;
             const error = new Error('Connection lost');
-            const logSpy = jest.spyOn(createLogger(module), 'error');
 
             rabbitManager['onAMQPDisconnectHandler']({ err: error });
 
-            expect(logSpy).not.toHaveBeenCalled();
+            expect(logger.error).not.toHaveBeenCalled();
         });
     });
 
@@ -142,8 +139,6 @@ describe('RabbitManager', (): void =>
         };
 
         rabbitManager["consumerRegistry"] = consumerRegistryMock as any;
-
-        const data = { some: 'data' };
 
         await expect(rabbitManager.publish(data)).rejects.toThrow(
             new MessageBrokerError(MessageBrokerError.PUBLISH_TO_EXCHANGE_FAILED, 'Publishing error')
@@ -175,15 +170,12 @@ describe('RabbitManager', (): void =>
             getChannel: mockGetChannel
         };
 
-
         Object.defineProperty(rabbitManager, 'config', {
             value: mockConfig,
             writable: true
         });
 
         rabbitManager["consumerRegistry"] = consumerRegistryMock as any;
-
-        const data = { some: 'data' };
 
         const expectedQueue = 'TestApplicationName-WebhookQueue';
 
@@ -330,11 +322,10 @@ describe('RabbitManager', (): void =>
         it('should log error on connection failure', (): void =>
         {
             const error = new Error('Failed to connect');
-            const logSpy = jest.spyOn(createLogger(module), 'error');
 
             rabbitManager['onAMQPConnectFailedHandler']({ err: error });
 
-            expect(logSpy).toHaveBeenCalled();
+            expect(logger.error).toHaveBeenCalled();
         });
     });
 });

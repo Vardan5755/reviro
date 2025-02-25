@@ -30,6 +30,11 @@ jest.mock("@modules/location-service/services/template/validator/TemplateDataVal
 }));
 
 describe("TemplateMiddlewares", ():void => {
+
+    const req = { params: { id: "123" } } as any;
+    const res = {} as any;
+    const next = jest.fn();
+
     it("should define common middlewares", ():void  => {
         expect(TemplateMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
@@ -38,10 +43,6 @@ describe("TemplateMiddlewares", ():void => {
 
     it("should define fetch middlewares", async ():Promise<void>  => {
         const [authMiddleware, validationMiddleware, validationQueryMiddleware, validationBodyMiddleware] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
-
-        const req = { params: { id: "123" } } as any;
-        const res = {} as any;
-        const next = jest.fn();
 
         await authMiddleware(req, res, next);
 
@@ -72,5 +73,4 @@ describe("TemplateMiddlewares", ():void => {
             ValidationTargets.BODY
         );
     });
-
 });

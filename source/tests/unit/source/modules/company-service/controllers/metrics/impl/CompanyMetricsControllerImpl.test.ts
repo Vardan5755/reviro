@@ -2,7 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import {
     CompanyMetricsControllerImpl
 } from "@modules/company-service/controllers/metrics/impl/CompanyMetricsControllerImpl";
-import { ICompanyMetrics, ICustomerMetrics } from "@modules/company-service/services/io/IMetrics";
+import { ICompanyMetrics } from "@modules/company-service/services/io/IMetrics";
 import { constants as HttpStatuses } from "node:http2";
 import { CompanyMetricsController } from "@modules/company-service/controllers/metrics/CompanyMetricsController";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -27,7 +27,8 @@ const mockNext = jest.fn() as unknown as NextFunction;
 describe("CompanyMetricsControllerImpl", (): void =>
 {
     let controller: CompanyMetricsControllerImpl;
-
+    const mockData: ICompanyMetrics = { id: "123" };
+    const mockError = new Error("Service error");
     beforeEach((): void =>
     {
         jest.clearAllMocks();
@@ -40,8 +41,7 @@ describe("CompanyMetricsControllerImpl", (): void =>
         jest.restoreAllMocks();
     });
 
-    describe("Singleton Pattern", (): void =>
-    {
+    describe("Singleton Pattern", (): void => {
         it("should return the same instance on multiple calls to getInstance", (): void =>
         {
             const instance1: CompanyMetricsController = CompanyMetricsControllerImpl.getInstance();
@@ -57,11 +57,9 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void =>
-    {
+    describe("fetchByIdHandler", (): void => {
         it("should call service.fetchById and send response successfully", async (): Promise<void> =>
         {
-            const mockData = { id: 1 };
             mockService.fetchById.mockResolvedValueOnce(mockData);
 
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
@@ -81,11 +79,9 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchWithFiltersHandler", (): void =>
-    {
+    describe("fetchWithFiltersHandler", (): void => {
         it("should call service.fetchWithFilters and send response successfully", async (): Promise<void> =>
         {
-            const mockData: ICompanyMetrics = { id: "123" };
             mockService.fetchWithFilters = jest.fn().mockResolvedValue(mockData);
 
             await controller.fetchWithFiltersHandler(
@@ -104,7 +100,6 @@ describe("CompanyMetricsControllerImpl", (): void =>
 
         it("should call next on service error", async (): Promise<void> =>
         {
-            const mockError = new Error("Service error");
             mockService.fetchWithFilters = jest.fn().mockRejectedValue(mockError);
 
             await controller.fetchWithFiltersHandler(
@@ -121,11 +116,9 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchCustomerMetricsHandler", (): void =>
-    {
+    describe("fetchCustomerMetricsHandler", (): void => {
         it("should call service.fetchCustomerMetrics and send response successfully", async (): Promise<void> =>
         {
-            const mockData: ICustomerMetrics = { customer_id: "aasdasd" };
             mockService.fetchCustomerMetrics = jest.fn().mockResolvedValue(mockData);
 
             await controller.fetchCustomerMetricsHandler(
@@ -144,7 +137,6 @@ describe("CompanyMetricsControllerImpl", (): void =>
 
         it("should call next on service error", async (): Promise<void> =>
         {
-            const mockError = new Error("Service error");
             mockService.fetchCustomerMetrics = jest
                 .fn()
                 .mockRejectedValue(mockError);
@@ -163,11 +155,9 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", (): void =>
-    {
+    describe("handleSuccessResponse", (): void => {
         it("should handle success response without pagination", (): void =>
         {
-            const mockData = { id: "123", name: "Company A" };
             controller.handleSuccessResponse(
                 mockRes as Response,
                 mockData,

@@ -19,10 +19,8 @@ import { constants as HttpStatuses } from "node:http2";
 jest.mock("passport", () => ({
     authenticate: jest.fn(),
 }));
-
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator");
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
-
 jest.mock("@utils/response/ServiceResponse", () => ({
     ServiceResponse: jest.fn().mockImplementation(() => {
         return {
@@ -43,6 +41,8 @@ describe("OAuthLoginControllerImpl", ():void => {
     let req: Partial<Request>;
     let res: Partial<Response>;
     let next: NextFunction;
+    const mockValidationError = new ValidationError(ValidationError.INPUT, "Invalid input");
+    const controller:OAuthLoginController = OAuthLoginControllerImpl.getInstance();
 
     beforeEach(():void => {
         req = {
@@ -93,22 +93,17 @@ describe("OAuthLoginControllerImpl", ():void => {
         });
 
         it("should handle failure response correctly", (): void => {
-            const error = new ValidationError(
-                ValidationError.INPUT,
-                "Invalid input"
-            );
             const status:number = HttpStatuses.HTTP_STATUS_BAD_REQUEST;
 
-            const controller:OAuthLoginController = OAuthLoginControllerImpl.getInstance();
             const handleFailResponse:any = (controller as any).handleFailResponse.bind(
                 controller
             );
 
-            handleFailResponse(res as Response, error, status);
+            handleFailResponse(res as Response, mockValidationError, status);
 
             expect(ServiceResponse).toHaveBeenCalledWith(res, false);
             expect(mockSetStatus).toHaveBeenCalledWith(status);
-            expect(mockSetOutcome).toHaveBeenCalledWith(error);
+            expect(mockSetOutcome).toHaveBeenCalledWith(mockValidationError);
             expect(mockSend).toHaveBeenCalled();
         });
     });
@@ -128,7 +123,6 @@ describe("OAuthLoginControllerImpl", ():void => {
             }),
         });
 
-        const controller:OAuthLoginController = OAuthLoginControllerImpl.getInstance();
         controller.oauthLoginCallbackHandler(req as Request, res as Response, next);
 
         expect(LoginDataValidator.validateLoginRequestBody).toHaveBeenCalledWith({ login_type: "google", heroboard_id: "123" });
@@ -142,12 +136,9 @@ describe("OAuthLoginControllerImpl", ():void => {
     });
 
     it("should handle validation error correctly", ():void => {
-        const mockValidationError = new ValidationError(ValidationError.INPUT, "Invalid input");
         (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue({
             error: mockValidationError,
         });
-
-        const controller:OAuthLoginController = OAuthLoginControllerImpl.getInstance();
 
         controller["handleFailResponse"] = jest.fn();
 
@@ -167,7 +158,6 @@ describe("OAuthLoginControllerImpl", ():void => {
             throw error;
         });
 
-        const controller:OAuthLoginController = OAuthLoginControllerImpl.getInstance();
         controller.oauthLoginCallbackHandler(req as Request, res as Response, next);
 
         expect(next).toHaveBeenCalledWith(error);

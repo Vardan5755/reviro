@@ -3,6 +3,7 @@ import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import { AuthorizationError } from "@errors/AuthorizationError";
 import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -12,16 +13,10 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("UserError", (): void =>
 {
-    let loggerMock: jest.Mocked<pino.Logger>;
-
-    beforeEach((): void =>
-    {
-        loggerMock = createLogger() as jest.Mocked<pino.Logger>;
-    });
+    const userError = new UserError(UserError.USER_NOT_FOUND, "User not found");
 
     test("should create an instance with valid error code and message", (): void =>
     {
-        const userError = new UserError(UserError.USER_NOT_FOUND, "User not found");
 
         expect(userError).toBeInstanceOf(UserError);
         expect(userError.code).toBe(UserError.USER_NOT_FOUND);
@@ -31,8 +26,6 @@ describe("UserError", (): void =>
 
     test("should correctly map USER_NOT_FOUND to HTTP_STATUS_NOT_FOUND", (): void =>
     {
-        const userError = new UserError(UserError.USER_NOT_FOUND, "User not found");
-
         expect(userError.status).toBe(HttpStatuses.HTTP_STATUS_NOT_FOUND);
     });
 
@@ -58,7 +51,7 @@ describe("UserError", (): void =>
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
     });
 
     test("should return the correct status for valid error codes", (): void =>
@@ -81,6 +74,6 @@ describe("UserError", (): void =>
         const userError = new UserError("UNKNOWN_ERROR", "Some unknown error occurred");
 
         expect(userError.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
-        expect(loggerMock.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR");
+        expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR");
     });
 });

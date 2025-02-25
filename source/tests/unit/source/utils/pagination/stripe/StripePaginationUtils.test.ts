@@ -3,7 +3,9 @@ import { StripeError } from "@errors/StripeError";
 import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
 import {IStripeEntity} from "@modules/payment-service/services/stripe/io/IStripe";
 import {StripePaginationParams} from "@utils/pagination/stripe/io/IStripePagination";
-
+import pino from "pino";
+import {createLogger} from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -13,12 +15,14 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("StripePaginationUtils", ():void => {
     const mockFetchFunction = jest.fn();
+    const params = { page: 1, limit: 10 };
 
     afterEach(():void => {
         jest.clearAllMocks();
     });
 
     describe("paginate", ():void => {
+
         it("should throw an error if page or limit is less than 1", async ():Promise<void> => {
             const params = { page: 0, limit: 10 };
             await expect(StripePaginationUtils.paginate(mockFetchFunction, params, {}))
@@ -27,7 +31,6 @@ describe("StripePaginationUtils", ():void => {
         });
 
         it("should throw an error if fetch function throws an error", async ():Promise<void> => {
-            const params = { page: 1, limit: 10 };
             mockFetchFunction.mockRejectedValueOnce(new Error("Stripe API Error"));
 
             await expect(StripePaginationUtils.paginate(mockFetchFunction, params, {}))
@@ -48,7 +51,6 @@ describe("StripePaginationUtils", ():void => {
         });
 
         it("should return paginated data successfully", async ():Promise<void> => {
-            const params = { page: 1, limit: 10 };
             const mockResponse = {
                 has_more: false,
                 data: [{ id: "1" }, { id: "2" }],
@@ -128,19 +130,14 @@ describe("StripePaginationUtils", ():void => {
 
             mockFetchFunction.mockRejectedValueOnce(mockError);
 
-            const mockLogger:any = require("@utils/logger/Log").createLogger();
-
             await expect(StripePaginationUtils.paginate(mockFetchFunction, params, {}))
                 .rejects
                 .toThrow(new StripeError(StripeError.FETCH_ERROR, mockError.message));
 
-            expect(mockLogger.error).toHaveBeenCalledWith(mockError);
+            expect(logger.error).toHaveBeenCalledWith(mockError);
         });
 
-
-
         it("should return valid fetch options with default status", ():void => {
-            const params = { page: 1, limit: 10 };
             const result:StripePaginationParams = StripePaginationUtils.prepareStripeFetchOptions(params);
             expect(result).toEqual({ page: 1, limit: 10, status: null });
         });

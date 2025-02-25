@@ -12,7 +12,7 @@ import { createLogger } from '@utils/logger/Log';
 import pino from 'pino';
 import {
     OutscraperWebhookDataValidator
-} from 'source/modules/review-service/services/validator/OutscraperWebhookDataValidator';
+} from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 
 jest.mock('@config/rabbit/RabbitManager');
 jest.mock('@utils/logger/Log', () => ({
@@ -28,6 +28,8 @@ describe('OutscraperWebhookServiceImpl', (): void =>
 {
     let service: OutscraperWebhookServiceImpl;
     let publishToQueueMock: jest.Mock;
+    const validData = { key: "value" };
+    const validationResult = { error: null, value: validData };
 
     beforeEach((): void =>
     {
@@ -66,11 +68,7 @@ describe('OutscraperWebhookServiceImpl', (): void =>
         await expect(service.handleWebhook(invalidData)).rejects.toThrow(ValidationError);
     });
 
-    it('should process webhook data successfully and publish to queue', async (): Promise<void> =>
-    {
-        const validData = { key: 'value' };
-        const validationResult = { error: null, value: validData };
-
+    it("should process webhook data successfully and publish to queue", async (): Promise<void> => {
         (OutscraperWebhookDataValidator.validateWebhookResponse as jest.Mock).mockReturnValue(validationResult);
 
         await service.handleWebhook(validData);
@@ -79,13 +77,11 @@ describe('OutscraperWebhookServiceImpl', (): void =>
             action: Actions.PROCESS_REVIEWS_WEBHOOK,
             ...validData
         });
-        expect(logger.info).toHaveBeenCalledWith('Webhook data processed successfully.');
+        expect(logger.info).toHaveBeenCalledWith(validData, "Processing webhook data.");
     });
 
-    it('should throw ServerError if publishing to RabbitMQ fails', async (): Promise<void> =>
-    {
-        const validData = { key: 'value' };
-        const validationResult = { error: null, value: validData };
+
+    it("should throw ServerError if publishing to RabbitMQ fails", async ():Promise<void> => {
 
         (OutscraperWebhookDataValidator.validateWebhookResponse as jest.Mock).mockReturnValue(validationResult);
         publishToQueueMock.mockRejectedValue(new Error('RabbitMQ error'));

@@ -1,7 +1,8 @@
 import { MessageBrokerError } from "@errors/MessageBrokerError";
 import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
-
+import pino from "pino";
+const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn()
@@ -9,7 +10,6 @@ jest.mock("@utils/logger/Log", () => ({
 }));
 
 describe("MessageBrokerError", ():void => {
-    const mockLogger = createLogger(module);
 
     afterEach(():void => {
         jest.clearAllMocks();
@@ -38,7 +38,7 @@ describe("MessageBrokerError", ():void => {
         const error = new MessageBrokerError(unknownCode);
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
-        expect(mockLogger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
     });
 
     it("should correctly set status code based on the error code", ():void => {

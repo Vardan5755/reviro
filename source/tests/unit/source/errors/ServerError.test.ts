@@ -1,5 +1,8 @@
 import { ServerError } from "@errors/ServerError";
 import { constants as HttpStatuses } from "http2";
+import pino from "pino";
+import {createLogger} from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -9,12 +12,7 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("ServerError", (): void =>
 {
-    let logger: any;
-
-    beforeEach((): void =>
-    {
-        logger = require("@utils/logger/Log").createLogger(module);
-    });
+    const error = new ServerError("UNKNOWN_ERROR", "Unknown error");
 
     it("should instantiate with INTERNAL error code", (): void =>
     {
@@ -45,8 +43,6 @@ describe("ServerError", (): void =>
 
     it("should return HTTP_STATUS_BAD_REQUEST for unknown error codes", (): void =>
     {
-        const error = new ServerError("UNKNOWN_ERROR", "Unknown error");
-
         expect(error.code).toBe("UNKNOWN_ERROR");
         expect(error.message).toBe("Unknown error");
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
@@ -56,8 +52,6 @@ describe("ServerError", (): void =>
 
     it("should log a warning if an unknown error code is used", (): void =>
     {
-        const error = new ServerError("UNKNOWN_ERROR", "Unknown error");
-
         expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_ERROR");
 
         expect(error.code).toBe("UNKNOWN_ERROR");

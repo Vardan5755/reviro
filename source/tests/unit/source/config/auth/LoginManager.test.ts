@@ -17,7 +17,8 @@ jest.mock("passport", () => ({
 describe("LoginManager", (): void =>
 {
     let loginManager: LoginManager;
-
+    const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
+    const doneMock = jest.fn();
     beforeEach((): void =>
     {
         loginManager = LoginManager.getInstance();
@@ -66,13 +67,11 @@ describe("LoginManager", (): void =>
 
     it("should deserialize user session correctly", async (): Promise<void> =>
     {
-        const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
         const mockedEntity = { id: "123", name: "Test User" };
         const fetchByIdMock = jest.fn().mockResolvedValue(mockedEntity);
 
         (UserServiceImpl.getInstance().fetchById as jest.Mock) = fetchByIdMock;
 
-        const doneMock = jest.fn();
         await (loginManager as any).deserializeUser(userPayload, doneMock);
 
         expect(fetchByIdMock).toHaveBeenCalledWith({ id: "123" });
@@ -81,13 +80,10 @@ describe("LoginManager", (): void =>
 
     it("should handle errors during deserialization", async (): Promise<void> =>
     {
-        const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
         const error = new Error("Deserialization error");
 
         const instance: UserService = UserServiceImpl.getInstance();
         instance.fetchById = jest.fn().mockRejectedValue(error);
-
-        const doneMock = jest.fn();
         await (loginManager as any).deserializeUser(userPayload, doneMock);
 
         expect(doneMock).toHaveBeenCalledWith(error, null);

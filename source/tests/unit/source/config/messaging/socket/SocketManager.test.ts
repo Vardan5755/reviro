@@ -6,6 +6,8 @@ import { Server as SocketIOServer } from "socket.io";
 import dotenv from "dotenv";
 import pino from "pino";
 import { createLogger } from "@utils/logger/Log";
+import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {SocketError} from "@errors/SocketError";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -26,6 +28,7 @@ describe('SocketManager', (): void => {
     let socketManager: SocketManager;
     let mockServer: http.Server;
     let mockSocket: any;
+    const mockNext = jest.fn();
 
     beforeEach((): void => {
         socketManager = SocketManager.getInstance();
@@ -51,6 +54,7 @@ describe('SocketManager', (): void => {
 
     afterEach((): void => {
         jest.clearAllMocks();
+        socketManager['_io'] = null;
     });
 
     it('should throw an error when instantiated directly', (): void => {
@@ -72,14 +76,99 @@ describe('SocketManager', (): void => {
     });
 
     it('should connect the Socket.IO server to the provided HTTP server', async (): Promise<void> => {
-        const mockIoInstance = { on: jest.fn(), emit: jest.fn() };
+        const mockIoInstance = {
+            on: jest.fn(),
+            emit: jest.fn(),
+            use: jest.fn()
+        };
         mockSocketIO.mockReturnValue(mockIoInstance);
 
         await socketManager.connect(mockServer);
 
         expect(mockSocketIO).toHaveBeenCalledTimes(1);
         expect(mockIoInstance.on).toHaveBeenCalledWith('connection', expect.any(Function));
+        expect(mockIoInstance.use).toHaveBeenCalled();
     });
+
+    it('should reject with an error if the authorization header is missing', async (): Promise<void> => {
+        const mockSocket = {
+            handshake: {
+                headers: {}
+            }
+        };
+
+        const mockIoInstance = {
+            on: jest.fn(),
+            use: jest.fn().mockImplementation((handler:any):void => {
+                handler(mockSocket, mockNext);
+            }),
+            emit: jest.fn()
+        };
+
+        mockSocketIO.mockReturnValue(mockIoInstance);
+
+        await socketManager.connect(mockServer);
+
+        expect(mockNext).toHaveBeenCalledWith(new SocketError(SocketError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
+
+        expect(mockIoInstance.on).toHaveBeenCalledWith('connection', expect.any(Function));
+    });
+
+    it('should reject with an error if the authorization header is malformed', async (): Promise<void> => {
+        const mockSocket = {
+            handshake: {
+                headers: {
+                    authorization: 'Bearer'
+                }
+            }
+        };
+
+        const mockIoInstance = {
+            on: jest.fn(),
+            use: jest.fn().mockImplementation((handler:any):void => {
+                handler(mockSocket, mockNext);
+            }),
+            emit: jest.fn()
+        };
+
+        mockSocketIO.mockReturnValue(mockIoInstance);
+
+        await socketManager.connect(mockServer);
+
+        expect(mockNext).toHaveBeenCalledWith(new SocketError(SocketError.NOT_AUTHORIZED, "Authorization header missing or malformed"));
+
+        expect(mockIoInstance.on).toHaveBeenCalledWith('connection', expect.any(Function));
+    });
+
+    it('should pass if the authorization header is valid', async (): Promise<void> => {
+        const mockSocket = {
+            handshake: {
+                headers: {
+                    authorization: 'Bearer valid_token'
+                }
+            }
+        };
+
+        jest.spyOn(JWT, 'verifyJwt').mockReturnValue({ userId: 123 } as any);
+
+        const mockIoInstance = {
+            on: jest.fn(),
+            use: jest.fn().mockImplementation((handler:any) => {
+                handler(mockSocket, mockNext);
+            }),
+            emit: jest.fn()
+        };
+
+        mockSocketIO.mockReturnValue(mockIoInstance);
+
+        await socketManager.connect(mockServer);
+
+        expect(mockNext).toHaveBeenCalledWith();
+        expect((mockSocket as any).verified_user).toEqual({ userId: 123 });
+
+        expect(mockIoInstance.on).toHaveBeenCalledWith('connection', expect.any(Function));
+    });
+
 
     it('should throw an error when attempting to connect after already being connected', async (): Promise<void> => {
         const mockIoInstance = { on: jest.fn(), emit: jest.fn() };
@@ -118,7 +207,7 @@ describe('SocketManager', (): void => {
     it('should handle client connection and disconnection', async (): Promise<void> => {
         const mockSocket = {
             id: 'socket-id',
-            on: jest.fn((event: string, callback: Function):void => {
+            on: jest.fn((event: string, callback: Function): void => {
                 if (event === 'disconnect') {
                     disconnectHandler = callback;
                 }
@@ -127,12 +216,13 @@ describe('SocketManager', (): void => {
         };
 
         const mockIoInstance = {
-            on: jest.fn((event: string, callback: Function):void => {
+            on: jest.fn((event: string, callback: Function): void => {
                 if (event === 'connection') {
                     callback(mockSocket);
                 }
             }),
             emit: jest.fn(),
+            use: jest.fn(),
         };
 
         mockSocketIO.mockReturnValue(mockIoInstance);
@@ -146,8 +236,52 @@ describe('SocketManager', (): void => {
         disconnectHandler();
 
         expect(logger.info).toHaveBeenCalledWith("Client connected", "socket-id");
-
         expect(logger.info).toHaveBeenCalledWith("Client disconnected", "socket-id");
+
+        expect(mockIoInstance.use).toHaveBeenCalled();
     });
 
+    it('should call next with error when an exception is thrown', async (): Promise<void> => {
+        const mockSocket = {
+            handshake: {
+                headers: {
+                    authorization: 'Bearer valid_token',
+                }
+            }
+        };
+
+        jest.spyOn(JWT, 'verifyJwt').mockImplementation(():never => {
+            throw new Error('Mock error');
+        });
+
+        const mockIoInstance = {
+            on: jest.fn(),
+            use: jest.fn().mockImplementation((handler: any):void => {
+                handler(mockSocket, mockNext);
+            }),
+            emit: jest.fn()
+        };
+
+        mockSocketIO.mockReturnValue(mockIoInstance);
+
+        await socketManager.connect(mockServer);
+
+        expect(mockNext).toHaveBeenCalledWith(new Error('Mock error'));
+
+        expect(mockIoInstance.on).toHaveBeenCalledWith('connection', expect.any(Function));
+    });
+
+    it('should return the Socket.IO instance if initialized', (): void => {
+        const mockIoInstance = { emit: jest.fn() };
+        socketManager['_io'] = mockIoInstance as any;
+
+        expect(socketManager.io).toBe(mockIoInstance);
+    });
+
+    it('should throw a ServerError when the Socket.IO instance is not initialized', (): void => {
+        socketManager['_io'] = null;
+
+        expect(() => socketManager.io).toThrow(ServerError);
+        expect(() => socketManager.io).toThrow("Socket.IO server instance not initialized.");
+    });
 });

@@ -11,6 +11,8 @@ jest.mock('pino', () =>
 describe('Logger', (): void =>
 {
     let mockLogger: jest.Mocked<pino.Logger>;
+    const errorObject = {} as Error;
+    const errorInstance = new Error('Test uncaught exception');
 
     beforeEach((): void =>
     {
@@ -45,36 +47,28 @@ describe('Logger', (): void =>
 
     it('should call logger.error when an uncaught exception occurs', (): void =>
     {
-        const error = new Error('Test uncaught exception');
+        process.emit('uncaughtException', errorInstance);
 
-        process.emit('uncaughtException', error);
-
-        expect(mockLogger.error).toHaveBeenCalledWith(error, error.message);
+        expect(mockLogger.error).toHaveBeenCalledWith(errorInstance, errorInstance.message);
     });
 
     it('should call logger.error when an uncaught exception occurs without a stack trace', (): void =>
     {
-        const error = {} as Error;
-
-        process.emit('uncaughtException', error);
+        process.emit('uncaughtException', errorObject);
 
         expect(mockLogger.error).toHaveBeenCalledWith('uncaughtException, no stack trace available');
     });
 
     it('should call logger.error when an unhandled rejection occurs', (): void =>
     {
-        const error = new Error('Test unhandled rejection');
+        process.emit('unhandledRejection' as any, errorInstance);
 
-        process.emit('unhandledRejection' as any, error);
-
-        expect(mockLogger.error).toHaveBeenCalledWith(error, error.message);
+        expect(mockLogger.error).toHaveBeenCalledWith(errorInstance, errorInstance.message);
     });
 
     it('should call logger.error when an unhandled rejection occurs without a stack trace', (): void =>
     {
-        const error = {} as Error;
-
-        process.emit('unhandledRejection' as any, error);
+        process.emit('unhandledRejection' as any, errorObject);
 
         expect(mockLogger.error).toHaveBeenCalledWith('unhandledRejection, no stack trace available');
     });

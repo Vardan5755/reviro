@@ -110,6 +110,8 @@ describe("Authorize", (): void =>
 
     describe("checkPermissions method", (): void =>
     {
+        let result: IAuthorizedData
+
         it("should return authorized data when user has all required permissions", (): void =>
         {
             const grantedPermissions: string[] = [
@@ -119,7 +121,7 @@ describe("Authorize", (): void =>
             const needAll: string[] = ["read:data"];
             const needAny: string[] = ["write:data"];
 
-            const result: IAuthorizedData = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            result = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
 
             expect(result).toEqual({
                 granted_all: ["write:data"],
@@ -150,12 +152,11 @@ describe("Authorize", (): void =>
             const needAll: string[] = [];
             const needAny: string[] = ["read:data:self"];
 
-            const result: IAuthorizedData = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            result = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
 
             expect(result.granted_self).toEqual(["read:data:self"]);
             expect(result.granted_all).toEqual([]);
         });
-
 
         it("should throw AuthorizationError if no permissions are granted", (): void =>
         {
@@ -172,9 +173,11 @@ describe("Authorize", (): void =>
 
     describe("getUserPermissions method", (): void =>
     {
+        let result: string[];
+
         it("should return the correct set of unique permissions from roles and groups", (): void =>
         {
-            const result: string[] = Authorize["getUserPermissions"](mockUser);
+            result = Authorize["getUserPermissions"](mockUser);
 
             expect(result).toEqual(expect.arrayContaining([
                 "read:data",
@@ -189,7 +192,7 @@ describe("Authorize", (): void =>
             mockUser.roles = [];
             mockUser.groups = [];
 
-            const result: string[] = Authorize["getUserPermissions"](mockUser);
+            result = Authorize["getUserPermissions"](mockUser);
             expect(result).toEqual([]);
         });
     });

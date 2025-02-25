@@ -2,9 +2,6 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { PDFGeneratorImpl } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import fsExtra from "fs-extra";
 import { PDFDocument, PDFPage, PDFImage } from "pdf-lib";
-import {
-    GeneratorContext
-} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import { rgb } from "pdf-lib";
 
 jest.mock("@utils/logger/Log", () => ({
@@ -13,7 +10,6 @@ jest.mock("@utils/logger/Log", () => ({
         error: jest.fn(),
     })
 }));
-
 jest.mock("sharp");
 jest.mock("fs-extra");
 
@@ -21,7 +17,7 @@ describe("ImageGeneratorImpl", ():void => {
     let mockPDFDocument: jest.Mocked<PDFDocument>;
     let mockPDFPage: jest.Mocked<PDFPage>;
     let mockPDFImage: jest.Mocked<PDFImage>;
-
+    const pdfGenerator: PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
     const mockTemplatePath = "template.pdf";
     const mockOutputPath = "/path/to/output.pdf";
     const mockQRCodeBuffer:Buffer = Buffer.from("mock-qr-code");
@@ -61,7 +57,6 @@ describe("ImageGeneratorImpl", ():void => {
         jest.clearAllMocks();
     });
 
-
     it("should throw error when instantiated directly", ():void => {
         expect(():void => {
             new PDFGeneratorImpl(():void => {});
@@ -69,35 +64,43 @@ describe("ImageGeneratorImpl", ():void => {
     });
 
     it("should allow getting the singleton instance", ():void => {
-        const pdfGenerator:PDFGeneratorImpl = PDFGeneratorImpl.getInstance()
         const instance:PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
         expect(instance).toBe(pdfGenerator);
     });
 
-
     describe("addUrlToPdf", ():void => {
-        let pdfGenerator: PDFGeneratorImpl;
         let mockPage: any;
 
         beforeEach(():void => {
-            pdfGenerator = PDFGeneratorImpl.getInstance();
             mockPage = {
                 drawText: jest.fn(),
             };
-
-            jest.spyOn(GeneratorContext, "getFontSizeBasedOnSlug").mockReturnValue(12);
         });
 
         it("should add URL text to the PDF page", ():void => {
-            pdfGenerator["addUrlToPdf"](mockPage, testUrl, 100, 200);
+            pdfGenerator["addUrlToPdf"](mockPage, testUrl, 100, 200, mockTextInputWidth);
 
-            expect(GeneratorContext.getFontSizeBasedOnSlug).toHaveBeenCalledWith("test-slug", false);
             expect(mockPage.drawText).toHaveBeenCalledWith(testUrl, {
                 x: 100,
                 y: 200,
-                size: 12,
+                size: 7,
                 color: rgb(1, 1, 1),
             });
+        });
+
+        it("should reduce font size in the while loop until the URL fits within the text input width", (): void => {
+            const testUrl = "A long URL that should be reduced in size";
+            const testTextInputWidth = 150;
+
+            const spy = jest.spyOn(pdfGenerator as any, 'calculateFontSizeForPdf').mockReturnValue(20);
+
+            pdfGenerator["addUrlToPdf"](mockPage, testUrl, 100, 200, testTextInputWidth);
+
+            expect(spy).toHaveBeenCalledTimes(1);
+
+            expect(mockPage.drawText).toHaveBeenCalledWith(testUrl, expect.objectContaining({ size: expect.any(Number) }));
+
+            expect(mockPage.drawText).toHaveBeenCalledWith(testUrl, expect.objectContaining({ size: expect.closeTo(8) }));
         });
 
         it("should handle errors correctly", ():void => {
@@ -105,18 +108,16 @@ describe("ImageGeneratorImpl", ():void => {
                 throw new Error("Mock drawText error");
             });
 
-            expect(():void => pdfGenerator["addUrlToPdf"](mockPage, testUrl, 100, 200)).toThrow("Mock drawText error");
+            expect(():void => pdfGenerator["addUrlToPdf"](mockPage, testUrl, 100, 200,mockTextInputWidth)).toThrow("Mock drawText error");
         });
     });
 
     describe("PDFGeneratorImpl - addQrToPdf", ():void => {
-        let pdfGenerator: PDFGeneratorImpl;
         let mockPdfDoc: jest.Mocked<PDFDocument>;
         let mockPage: jest.Mocked<PDFPage>;
         let mockQrImage: PDFImage;
 
         beforeEach(():void => {
-            pdfGenerator = PDFGeneratorImpl.getInstance();
             mockPage = {
                 drawImage: jest.fn(),
             } as any;
@@ -164,7 +165,6 @@ describe("ImageGeneratorImpl", ():void => {
         (fsExtra.ensureFile as jest.Mock).mockResolvedValue(undefined);
         (fsExtra.writeFileSync as jest.Mock).mockImplementation(():void => {});
 
-        const pdfGenerator:PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
         await expect(
             pdfGenerator.generate(
                 mockOutputPath,
@@ -184,7 +184,6 @@ describe("ImageGeneratorImpl", ():void => {
 
         expect(PDFDocument.load).toHaveBeenCalledWith(Buffer.from("mock-template"));
 
-
         expect(fsExtra.ensureFile).toHaveBeenCalledWith(mockOutputPath);
         expect(fsExtra.writeFileSync).toHaveBeenCalledWith(mockOutputPath, expect.any(Uint8Array));
     });
@@ -195,8 +194,6 @@ describe("ImageGeneratorImpl", ():void => {
         (fsExtra.readFileSync as jest.Mock).mockReturnValue(Buffer.from("mock-template"));
         (fsExtra.ensureFile as jest.Mock).mockResolvedValue(undefined);
         (fsExtra.writeFileSync as jest.Mock).mockImplementation((): void => {});
-
-        const pdfGenerator: PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
 
         await expect(
             pdfGenerator.generate(
@@ -216,7 +213,7 @@ describe("ImageGeneratorImpl", ():void => {
         ).resolves.not.toThrow();
 
         expect(PDFDocument.load).toHaveBeenCalledWith(Buffer.from("mock-template"));
-        expect(PDFGeneratorImpl.prototype["addUrlToPdf"]).toHaveBeenCalledWith(mockPDFPage, "qr-content", 100, 100);
+        expect(PDFGeneratorImpl.prototype["addUrlToPdf"]).toHaveBeenCalledWith(mockPDFPage, "qr-content", 100, 100, mockTextInputWidth);
     });
 
     it("should generate a PDF with QR and URL", async (): Promise<void> => {
@@ -226,8 +223,6 @@ describe("ImageGeneratorImpl", ():void => {
         (fsExtra.readFileSync as jest.Mock).mockReturnValue(Buffer.from("mock-template"));
         (fsExtra.ensureFile as jest.Mock).mockResolvedValue(undefined);
         (fsExtra.writeFileSync as jest.Mock).mockImplementation((): void => {});
-
-        const pdfGenerator: PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
 
         await expect(
             pdfGenerator.generate(
@@ -247,7 +242,7 @@ describe("ImageGeneratorImpl", ():void => {
         ).resolves.not.toThrow();
 
         expect(PDFGeneratorImpl.prototype["addQrToPdf"]).toHaveBeenCalledWith(mockPDFDocument, mockPDFPage, mockQRCodeBuffer, 200, 200, 200, 200);
-        expect(PDFGeneratorImpl.prototype["addUrlToPdf"]).toHaveBeenCalledWith(mockPDFPage, "qr-content", 100, 100);
+        expect(PDFGeneratorImpl.prototype["addUrlToPdf"]).toHaveBeenCalledWith(mockPDFPage, "qr-content", 100, 100, mockTextInputWidth);
     });
 
     it("should generate a PDF with QR only", async (): Promise<void> => {
@@ -256,8 +251,6 @@ describe("ImageGeneratorImpl", ():void => {
         (fsExtra.readFileSync as jest.Mock).mockReturnValue(Buffer.from("mock-template"));
         (fsExtra.ensureFile as jest.Mock).mockResolvedValue(undefined);
         (fsExtra.writeFileSync as jest.Mock).mockImplementation((): void => {});
-
-        const pdfGenerator: PDFGeneratorImpl = PDFGeneratorImpl.getInstance();
 
         await expect(
             pdfGenerator.generate(
@@ -279,14 +272,12 @@ describe("ImageGeneratorImpl", ():void => {
         expect(PDFGeneratorImpl.prototype["addQrToPdf"]).toHaveBeenCalledWith(mockPDFDocument, mockPDFPage, mockQRCodeBuffer, 200, 200, 200, 200);
     });
 
-
     it("should throw an error if something fails", async ():Promise<void> => {
         const mockError = new Error("Mock Error");
         (fsExtra.readFileSync as jest.Mock).mockImplementation(():never => {
             throw mockError;
         });
 
-        const pdfGenerator:PDFGeneratorImpl =  PDFGeneratorImpl.getInstance();
         await expect(
             pdfGenerator.generate(
                 mockOutputPath,

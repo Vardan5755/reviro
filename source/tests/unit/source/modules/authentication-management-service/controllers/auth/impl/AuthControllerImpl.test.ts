@@ -182,7 +182,6 @@ describe("AuthControllerImpl", (): void =>
             const mockJwt = "new.jwt.token";
 
             const jsonMock = jest.fn();
-            const mockNext = jest.fn();
             const mockRes = { json: jsonMock } as unknown as Response;
 
             jest.spyOn(JWT, "generateJWT").mockReturnValue(mockJwt);

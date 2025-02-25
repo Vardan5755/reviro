@@ -106,22 +106,6 @@ describe("GeneratorContext", ():void => {
         expect(generateMock).toHaveBeenCalled( );
     });
 
-    describe("getFontSizeBasedOnSlug", (): void => {
-        const slug = "shortSlug";
-        it("should return the correct font size when isImage is true", (): void => {
-            const fontSize:number = GeneratorContext.getFontSizeBasedOnSlug(slug, true);
-            const expectedFontSize:number = 9 * 5;
-            expect(fontSize).toBe(expectedFontSize * 2);
-        });
-
-
-        it("should return the correct font size when isImage is false", (): void => {
-            const fontSize:number = GeneratorContext.getFontSizeBasedOnSlug(slug, false);
-            const expectedFontSize = 9;
-            expect(fontSize).toBe(expectedFontSize * 2);
-        });
-    });
-
     it("should throw TemplateError when generateTemplate fails", async ():Promise<void> => {
 
         jest.spyOn(generatorContext, 'setStrategy');

@@ -7,6 +7,7 @@ const mockUser: IUser = {
     user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     first_name: "John",
     last_name: "Doe",
+    title:"John Doe",
     email: "john.doe@example.com",
     gender: "male",
     google_id: "123",
@@ -41,12 +42,16 @@ const mockReviewerService: jest.Mocked<UserService> = {
 
 describe("UserService", (): void =>
 {
+    let result: IUser;
+    const options: FindOptions = {};
+
     describe("create", (): void =>
     {
+        const body = { first_name: "Jane Doe" };
+
         it("should create a new user", async (): Promise<void> =>
         {
-            const body = { first_name: "Jane Doe" };
-            const result: IUser = await mockReviewerService.create(body);
+            result = await mockReviewerService.create(body);
 
             expect(mockReviewerService.create).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockUser);
@@ -54,7 +59,6 @@ describe("UserService", (): void =>
 
         it("should throw an error if creation fails", async (): Promise<void> =>
         {
-            const body = { first_name: "Test Reviewer" };
             mockReviewerService.create.mockRejectedValue(new Error("Creation failed"));
 
             await expect(mockReviewerService.create(body)).rejects.toThrow("Creation failed");
@@ -63,10 +67,11 @@ describe("UserService", (): void =>
 
     describe("update", (): void =>
     {
+        const body = { id: "123", name: "John Smith" };
+
         it("should update an existing reviewer", async (): Promise<void> =>
         {
-            const body = { id: "123", name: "John Smith" };
-            const result: IUser = await mockReviewerService.update(body);
+            result = await mockReviewerService.update(body);
 
             expect(mockReviewerService.update).toHaveBeenCalledWith(body);
             expect(result).toEqual(mockUser);
@@ -74,7 +79,6 @@ describe("UserService", (): void =>
 
         it("should throw an error if update fails", async (): Promise<void> =>
         {
-            const body = { id: "1", first_name: "Updated Reviewer" };
             mockReviewerService.update.mockRejectedValue(new Error("Update failed"));
 
             await expect(mockReviewerService.update(body)).rejects.toThrow("Update failed");
@@ -86,8 +90,7 @@ describe("UserService", (): void =>
         it("should fetch a reviewer by id", async (): Promise<void> =>
         {
             const params = { id: "123" };
-            const options: FindOptions = {};
-            const result: IUser = await mockReviewerService.fetchById(params, options);
+            result = await mockReviewerService.fetchById(params, options);
 
             expect(mockReviewerService.fetchById).toHaveBeenCalledWith(params, options);
             expect(result).toEqual(mockUser);
@@ -99,7 +102,6 @@ describe("UserService", (): void =>
         it("should fetch all reviewers", async (): Promise<void> =>
         {
             const params = {};
-            const options: FindOptions = {};
             const result: IPaginatedResult<IUser> = await mockReviewerService.fetchAll(params, options);
 
             expect(mockReviewerService.fetchAll).toHaveBeenCalledWith(params, options);
@@ -112,7 +114,7 @@ describe("UserService", (): void =>
         it("should fetch a reviewer by email", async (): Promise<void> =>
         {
             const params = { email: "john.doe@example.com" };
-            const result: IUser = await mockReviewerService.fetchByEmail(params, true);
+            result = await mockReviewerService.fetchByEmail(params, true);
 
             expect(mockReviewerService.fetchByEmail).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockUser);
@@ -124,7 +126,7 @@ describe("UserService", (): void =>
         it("should fetch a reviewer by Google ID", async (): Promise<void> =>
         {
             const params = { googleId: "google123" };
-            const result: IUser = await mockReviewerService.fetchByGoogleId(params, true);
+            result = await mockReviewerService.fetchByGoogleId(params, true);
 
             expect(mockReviewerService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
             expect(result).toEqual(mockUser);

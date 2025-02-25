@@ -30,7 +30,6 @@ const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
-
 describe('TemplateControllerImpl', ():void => {
 
     let controller: TemplateControllerImpl;
@@ -40,8 +39,7 @@ describe('TemplateControllerImpl', ():void => {
         controller = TemplateControllerImpl.getInstance() as TemplateControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void =>
-    {
+    describe("Singleton enforcement", (): void => {
         it("should return the same instance", (): void =>
         {
             const instance1: TemplateController = TemplateControllerImpl.getInstance();
@@ -57,8 +55,7 @@ describe('TemplateControllerImpl', ():void => {
         });
     });
 
-    describe("fetchByLocationIdHandler", (): void =>
-    {
+    describe("fetchByLocationIdHandler", (): void => {
         it("should handle successful fetch by location ID", async (): Promise<void> =>
         {
             mockService.fetchByLocationId.mockResolvedValue({ id: 1 });
@@ -82,8 +79,6 @@ describe('TemplateControllerImpl', ():void => {
                 data: [{ id: 1 }, { id: 2 }],
                 pages: 3
             };
-
-            const mockRes = {} as any;
 
             controller.handleSuccessResponse(mockRes, outcome, true);
 

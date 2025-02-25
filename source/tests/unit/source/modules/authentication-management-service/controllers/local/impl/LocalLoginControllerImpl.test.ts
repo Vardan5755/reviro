@@ -3,7 +3,7 @@ import {
 } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { constants as HttpStatuses } from "node:http2";
-import { NextFunction, Request, Response } from "express";
+import {  Request, Response } from "express";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
@@ -14,8 +14,8 @@ import {
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
 jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     JWT: {
-        generateJWT: jest.fn().mockImplementationOnce((data): string => `custom.jwt.token.${data.user}`),
-        verifyJwt: jest.fn().mockImplementationOnce((token) =>
+        generateJWT: jest.fn().mockImplementationOnce((data:any): string => `custom.jwt.token.${data.user}`),
+        verifyJwt: jest.fn().mockImplementationOnce((token:any) =>
             token === "custom.jwt.token.example"
                 ? { user: "example", verified: true }
                 : { error: "Invalid token" }
@@ -39,13 +39,15 @@ describe("LocalLoginControllerImpl", (): void =>
 {
     let controller: LocalLoginControllerImpl;
     let res: Response;
-
+    const next = jest.fn();
     beforeEach((): void =>
     {
         res = {
             send: jest.fn(),
             status: jest.fn().mockReturnThis(),
-            setOutcome: jest.fn().mockReturnThis()
+            setOutcome: jest.fn().mockReturnThis(),
+            clearCookie: jest.fn(),
+            redirect: jest.fn()
         } as unknown as Response;
 
         controller = LocalLoginControllerImpl.getInstance() as LocalLoginControllerImpl;
@@ -76,7 +78,6 @@ describe("LocalLoginControllerImpl", (): void =>
             jest.spyOn(LoginDataValidator, "validateLoginRequestBody").mockReturnValue(validationError as any);
 
             const req = { body: { login_type: "local" } } as unknown as Request;
-            const next = jest.fn();
 
             const controllerWithMethod = controller as unknown as { handleFailResponse: jest.Mock };
             jest.spyOn(controllerWithMethod, "handleFailResponse").mockImplementation((res, error, statusCode): void =>
@@ -136,7 +137,6 @@ describe("LocalLoginControllerImpl", (): void =>
                 user: { login_type: "some_value", id: "user_id" },
                 body: { login_type: "some_value" }
             } as unknown as Request;
-            const next: NextFunction = jest.fn();
 
             await controller.loginHandler(req, res as Response, next);
 
@@ -148,9 +148,7 @@ describe("LocalLoginControllerImpl", (): void =>
     {
         it("should clear the cookie and redirect to login route", async (): Promise<void> =>
         {
-            const res: Partial<Response> = { clearCookie: jest.fn(), redirect: jest.fn() };
             const req: Partial<Request> = {};
-            const next: NextFunction = jest.fn();
 
             await controller.logoutHandler(req as any, res as Response, next);
 

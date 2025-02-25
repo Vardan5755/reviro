@@ -31,24 +31,25 @@ const expectValidationError = (result: any, messageFragment: string): void =>
 
 describe('CompanyMetricsDataValidator', (): void =>
 {
-    describe('validateCreateRequestBody', (): void =>
-    {
+    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+    let result: ValidationResult;
+
+    describe('validateCreateRequestBody', (): void => {
         it('should validate a valid create request body', (): void =>
         {
-            const result: ValidationResult = CompanyMetricsDataValidator.validateCreateRequestBody(companyMetrics);
+            result = CompanyMetricsDataValidator.validateCreateRequestBody(companyMetrics);
             expect(result.error).toBeUndefined();
         });
 
         it('returns an error for missing required field', (): void =>
         {
             const invalidData = { ...companyMetrics, name: undefined };
-            const result: ValidationResult = CompanyMetricsDataValidator.validateCreateRequestBody(invalidData);
+            result = CompanyMetricsDataValidator.validateCreateRequestBody(invalidData);
             expectValidationError(result, 'name');
         });
     });
 
-    it('should validate updateRequestBodySchema with valid data', (): void =>
-    {
+    it('should validate updateRequestBodySchema with valid data', (): void => {
         const validData = {
             id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c',
             total_reviews: 2,
@@ -58,49 +59,37 @@ describe('CompanyMetricsDataValidator', (): void =>
             rating: 3
         };
 
-        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateUpdateRequestBody(validData);
-        expect(validationResult).toBeDefined();
+        result = CompanyMetricsDataValidator.validateUpdateRequestBody(validData);
+        expect(result).toBeDefined();
     });
 
-    it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void =>
-    {
+    it('should invalidate fetchByIdRequestBodySchema with invalid UUID', (): void => {
         const invalidData = { id: 'invalid-uuid' };
 
-        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateFetchByIdRequestBody(invalidData);
-        expect(validationResult.error).not.toBeNull();
-        expect(validationResult.error.details[0].message).toContain('"company_id" is required');
+        result = CompanyMetricsDataValidator.validateFetchByIdRequestBody(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain('"company_id" is required');
     });
 
+    it('should validate fetchByIdRequestBodySchema with valid data', (): void => {
+        result = CompanyMetricsDataValidator.validateFetchByIdRequestBody(validData);
 
-    it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
-    {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
-
-        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateFetchByIdRequestBody(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
-    it('should validate validateCustomerMetricsRequestParams with valid data', (): void =>
-    {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+    it('should validate validateCustomerMetricsRequestParams with valid data', (): void => {
+        result = CompanyMetricsDataValidator.validateCustomerMetricsRequestParams(validData);
 
-        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateCustomerMetricsRequestParams(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
-    it('should validate validateCustomerMetricsRequestQuery with valid data', (): void =>
-    {
-        const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+    it('should validate validateCustomerMetricsRequestQuery with valid data', (): void => {
+        result = CompanyMetricsDataValidator.validateCustomerMetricsRequestQuery(validData);
 
-        const validationResult: ValidationResult = CompanyMetricsDataValidator.validateCustomerMetricsRequestQuery(validData);
-
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
-    describe('outputArrayValidation', (): void =>
-    {
+    describe('outputArrayValidation', (): void => {
         const outputData = {
             data: [
                 {
@@ -120,7 +109,7 @@ describe('CompanyMetricsDataValidator', (): void =>
 
         it('validates an array of Company Metrics outputs', (): void =>
         {
-            const result: ValidationResult = CompanyDataValidator.outputArrayValidate(outputData);
+            result = CompanyDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
@@ -130,16 +119,15 @@ describe('CompanyMetricsDataValidator', (): void =>
                 company_id: string;
                 name: string
             }[] = [{ company_id: 'invalid-uuid', name: 'John' }];
-            const result: ValidationResult = CompanyDataValidator.outputArrayValidate(invalidData);
+            result = CompanyDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error.details[0].message).toContain('must be of type object');
         });
     });
 
-    it('validates the output schema', (): void =>
-    {
-        const result: ValidationResult = CompanyMetricsDataValidator.outputValidate({
+    it('validates the output schema', (): void => {
+        result = CompanyMetricsDataValidator.outputValidate({
             company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
             created_at: 1733555396353,
             updated_at: 1733555396353
@@ -147,20 +135,18 @@ describe('CompanyMetricsDataValidator', (): void =>
         expect(result.error).toBeUndefined();
     });
 
-    it('should validate validateFetchCompanyMetricsWithFilterParams with valid data', (): void =>
-    {
+    it('should validate validateFetchCompanyMetricsWithFilterParams with valid data', (): void => {
         const validData = { days: 1 };
 
-        const validationResult: ValidationResult = CompanyMetricsDataValidator["validateFetchCompanyMetricsWithFilterQuery"](validData);
+        result = CompanyMetricsDataValidator["validateFetchCompanyMetricsWithFilterQuery"](validData);
 
-        expect(validationResult).toBeDefined();
+        expect(result).toBeDefined();
     });
 
-    describe('outputValidation', (): void =>
-    {
+    describe('outputValidation', (): void => {
         it('validates the output schema', (): void =>
         {
-            const result: ValidationResult = CompanyDataValidator.outputValidate(createdCompanyMetrics);
+            result = CompanyDataValidator.outputValidate(createdCompanyMetrics);
             expect(result.error).toBeUndefined();
         });
 
@@ -170,14 +156,13 @@ describe('CompanyMetricsDataValidator', (): void =>
                 company_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
                 name: 'John'
             };
-            const result: ValidationResult = CompanyDataValidator.outputValidate(invalidData);
+            result = CompanyDataValidator.outputValidate(invalidData);
             expectValidationError(result, 'customer_id');
         });
     });
 
-    it('should validate fetch company metrics with filter correctly', (): void =>
-    {
-        const result: ValidationResult = CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams({
+    it('should validate fetch company metrics with filter correctly', (): void => {
+        result = CompanyMetricsDataValidator.validateFetchCompanyMetricsWithFilterParams({
             id: createdCompanyMetrics.company_id,
         });
 

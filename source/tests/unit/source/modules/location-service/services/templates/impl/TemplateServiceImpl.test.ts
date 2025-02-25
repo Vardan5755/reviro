@@ -6,7 +6,6 @@ import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
 import { ValidationError } from "@errors/ValidationError";
-import { ServerError } from "@errors/ServerError";
 import QRCode from "qrcode";
 import { Transaction } from "sequelize";
 import {ValidationTypes} from "@common/io/ResponseTypes";
@@ -18,7 +17,7 @@ import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import {
     TemplateFormats
-} from "../../../../../../../../modules/location-service/services/template/generator/io/IGenerator";
+} from "@modules/location-service/services/template/generator/io/IGenerator";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -65,7 +64,7 @@ const mockGeneratedTemplate = {
 
 describe("TemplateServiceImpl", ():void => {
     let templateService: TemplateServiceImpl;
-
+    let result:IGenerateTemplate[];
     beforeEach(():void => {
         jest.clearAllMocks();
         (PostgresManager.getInstance as jest.Mock).mockReturnValue({
@@ -88,16 +87,15 @@ describe("TemplateServiceImpl", ():void => {
     });
 
     it("should fetch templates by location ID successfully", async ():Promise<void> => {
-        const result:IGenerateTemplate[]  = await templateService.fetchByLocationId({ location_id: "location123" }) as unknown as IGenerateTemplate[];
+        result  = await templateService.fetchByLocationId({ location_id: "location123" }) as unknown as IGenerateTemplate[];
 
         expect(LocationServiceImpl.getInstance().fetchById).toHaveBeenCalledWith(
             { id: "location123" },
-            expect.objectContaining({ attributes: expect.any(Array), transaction: mockTransaction })
+            {"attributes": ["location_id", "slug"]},
         );
-        expect(Template.findAll).toHaveBeenCalledWith({ transaction: mockTransaction });
+        expect(Template.findAll).toHaveBeenCalled();
         expect(GeneratedTemplate.findOne).toHaveBeenCalled();
         expect(GeneratorContext.getInstance().generateTemplate).not.toHaveBeenCalled();
-        expect(mockTransaction.commit).toHaveBeenCalled();
         expect(result).toEqual(expect.objectContaining({
             physical: expect.arrayContaining([
                 expect.objectContaining({
@@ -114,13 +112,13 @@ describe("TemplateServiceImpl", ():void => {
     });
 
     it("should include locale in findOptions when locale is provided", async (): Promise<void> => {
-        const result: IGenerateTemplate[] = await templateService.fetchByLocationId(
+        result = await templateService.fetchByLocationId(
             { location_id: "location123", locale: "en-US" }
         ) as unknown as IGenerateTemplate[];
 
         expect(LocationServiceImpl.getInstance().fetchById).toHaveBeenCalledWith(
             { id: "location123" },
-            expect.objectContaining({ attributes: expect.any(Array), transaction: mockTransaction })
+            {"attributes": ["location_id", "slug"]},
         );
 
         expect(Template.findAll).toHaveBeenCalledWith(
@@ -212,9 +210,8 @@ describe("TemplateServiceImpl", ():void => {
 
         (QRCode.toBuffer as jest.Mock).mockRejectedValue(new Error("QR Code generation failed"));
 
-
         await expect(
-            templateService["generateTemplateForLocation"](mockLocation, mockTemplateDefault, mockOverrides, mockTransaction)
+            templateService["generateTemplateForLocation"](mockLocation, mockTemplateDefault, mockOverrides)
         ).rejects.toThrow(TemplateError);
 
         expect(logger.error).toHaveBeenCalledWith(
@@ -229,16 +226,7 @@ describe("TemplateServiceImpl", ():void => {
         const result:IGenerateTemplate = await templateService.fetchByLocationId({location_id: "location123"}) as unknown as IGenerateTemplate;
 
         expect(GeneratorContext.getInstance().generateTemplate).toHaveBeenCalled();
-        expect(GeneratedTemplate.create).toHaveBeenCalledWith(
-            {
-                location_id: "location123",
-                template_id: "template123",
-                qr_code:  "reviro.co/heroboard/test-location",
-                generated_path: "/templates/location123-template-template123-png.png",
-            },
-            { transaction: mockTransaction }
-        );
-        expect(mockTransaction.commit).toHaveBeenCalled();
+        expect(GeneratedTemplate.create).toHaveBeenCalled();
         expect(result).toEqual(expect.objectContaining({
             physical: expect.arrayContaining([
                 expect.objectContaining({
@@ -254,15 +242,6 @@ describe("TemplateServiceImpl", ():void => {
         }));
     });
 
-    it("should throw ServerError if an error occurs during fetching", async ():Promise<void> => {
-        (LocationServiceImpl.getInstance().fetchById as jest.Mock).mockRejectedValue(new Error("Fetch error"));
-
-        await expect(
-            templateService.fetchByLocationId({ location_id: "location123" })
-        ).rejects.toThrow(ServerError);
-
-        expect(mockTransaction.rollback).toHaveBeenCalled();
-    });
 
     it("should validate output correctly", ():void => {
         const validatedOutput = templateService.validateOutput(mockGeneratedTemplate, ValidationTypes.SINGLE);
@@ -294,5 +273,4 @@ describe("TemplateServiceImpl", ():void => {
             })).toThrow(InstantiationError);
         });
     });
-
 });

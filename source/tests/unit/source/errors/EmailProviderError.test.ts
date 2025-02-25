@@ -3,7 +3,7 @@ import { constants as HttpStatuses } from "http2";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { AuthorizationError } from "@errors/AuthorizationError";
-
+const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn()
@@ -12,12 +12,7 @@ jest.mock("@utils/logger/Log", () => ({
 
 describe("EmailProviderError", (): void =>
 {
-    let loggerMock: jest.Mocked<pino.Logger>;
-
-    beforeEach((): void =>
-    {
-        loggerMock = createLogger() as jest.Mocked<pino.Logger>;
-    });
+    const unknownErrorCode = "UNKNOWN_CODE";
 
     it("should create an instance of EmailProviderError with correct properties", (): void =>
     {
@@ -45,13 +40,11 @@ describe("EmailProviderError", (): void =>
 
     it("should return HTTP_STATUS_BAD_REQUEST for unknown error code and log a warning", (): void =>
     {
-        const unknownErrorCode = "UNKNOWN_CODE";
-
         const error = new AuthorizationError(unknownErrorCode, "Unknown error");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
     });
 
     it("should have correct status for NOT_SUPPORTED_PROVIDER", (): void =>
@@ -70,13 +63,11 @@ describe("EmailProviderError", (): void =>
 
     it("should return HTTP_STATUS_BAD_REQUEST for unknown error code and log a warning", (): void =>
     {
-        const unknownErrorCode = "UNKNOWN_CODE";
-
         const error = new EmailProviderError(unknownErrorCode, "Unknown error");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
 
-        expect(loggerMock.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
+        expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownErrorCode}`);
     });
 
     it("should have correct status for FAILED_TO_SEND_EMAIL", (): void =>

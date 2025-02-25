@@ -21,6 +21,12 @@ describe("ServiceResponse", (): void =>
         total_pages: 3,
         total_items: 10
     };
+    const errors: { code: string; message: string }[] = [
+        {
+            code: "error1",
+            message: "Something went wrong"
+        }
+    ];
 
     beforeEach((): void =>
     {
@@ -56,12 +62,6 @@ describe("ServiceResponse", (): void =>
 
     it("should set errors when provided using setOutcome", (): void =>
     {
-        const errors: { code: string; message: string }[] = [
-            {
-                code: "error1",
-                message: "Something went wrong"
-            }
-        ];
         serviceResponse.setOutcome(
             { message: "Test" },
             {
@@ -84,12 +84,6 @@ describe("ServiceResponse", (): void =>
 
     it("should send response with errors if present", (): void =>
     {
-        const errors: { code: string; message: string }[] = [
-            {
-                code: "error1",
-                message: "Something went wrong"
-            }
-        ];
         serviceResponse.setOutcome(
             { message: "Test" },
             {
