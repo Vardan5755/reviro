@@ -63,11 +63,7 @@ export class CorsUtils
 
             return {
                 origin: allowCors.length > 0 ? allowCors : "*",
-                credentials: true,
-                methods: [
-                    "GET",
-                    "POST"
-                ]
+                credentials: true
             };
         }
         catch (error)
