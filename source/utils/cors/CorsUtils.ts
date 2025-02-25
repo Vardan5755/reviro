@@ -28,7 +28,7 @@ export class CorsUtils
     {
         try
         {
-            const allowCors: RegExp[] = this.getAllowedDomains();
+            const allowCors: RegExp[] = this.getAllowedDomainsRegExp();
 
             const corsOptions: CorsOptions = {
                 optionsSuccessStatus: 200,
@@ -59,7 +59,7 @@ export class CorsUtils
     {
         try
         {
-            const allowCors: RegExp[] = this.getAllowedDomains();
+            const allowCors: RegExp[] = this.getAllowedDomainsRegExp();
 
             return {
                 origin: allowCors.length > 0 ? allowCors : "*",
@@ -79,7 +79,28 @@ export class CorsUtils
      *
      * @returns The allowed CORS domains.
      */
-    private static getAllowedDomains(): RegExp[]
+    public static getAllowedDomains(): string[]
+    {
+        try
+        {
+            const appConfig: IAppConfig = Config.getInstance().appConfig;
+
+            return process.env.CORS_DOMAINS ? process.env.CORS_DOMAINS.split(",") : appConfig.origins.domains;
+        }
+        catch (error)
+        {
+            logger.error(`Error getting CORS domains ${error.message}`);
+
+            return [];
+        }
+    }
+
+    /**
+     * Gets the allowed CORS domains as regular expressions.
+     *
+     * @returns The allowed CORS domains.
+     */
+    private static getAllowedDomainsRegExp(): RegExp[]
     {
         try
         {
@@ -111,7 +132,7 @@ export class CorsUtils
         }
         catch (error)
         {
-            logger.error(`Error getting CORS domains ${error.message}`);
+            logger.error(`Error getting CORS domains RegExp: ${error.message}`);
 
             return [];
         }
