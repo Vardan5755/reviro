@@ -33,11 +33,6 @@ export class CorsUtils
             const corsOptions: CorsOptions = {
                 optionsSuccessStatus: 200,
                 origin: allowCors.length > 0 ? allowCors : "*",
-                allowedHeaders: [
-                    "Content-Type",
-                    "Authorization",
-                    "Access-Control-Allow-Credentials"
-                ],
                 credentials: true
             };
 
