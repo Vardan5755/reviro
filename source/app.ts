@@ -154,18 +154,20 @@ export class App
      */
     private setupMiddlewares(): void
     {
+        const requestBodyLimit: string = process.env.REQUEST_BODY_LIMIT || Config.getInstance().commonConfig.requestBodyLimit;
+
         this.app.use(
             bodyParser.json({
                 verify: function(req: IncomingMessage, _res: ServerResponse, buf: Buffer): void
                 {
                     req["rawBody"] = buf;
                 },
-                limit: "5mb"
+                limit: requestBodyLimit
             })
         );
-        this.app.use(express.json({ limit: "5mb" }));
-        this.app.use(bodyParser.json({ limit: "5mb" }));
-        this.app.use(bodyParser.urlencoded({ extended: true, limit: "5mb", parameterLimit: 1000000 }));
+        this.app.use(express.json({ limit: requestBodyLimit }));
+        this.app.use(bodyParser.json({ limit: requestBodyLimit }));
+        this.app.use(bodyParser.urlencoded({ extended: true, limit: requestBodyLimit }));
         this.app.use(cookieParser());
         this.app.use(
             session({
