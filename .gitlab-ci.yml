@@ -123,8 +123,8 @@ deploy:
     - echo "REMOTE_PATH:$REMOTE_PATH"
     - echo "APP_NAME:$APP_NAME"
 
-    # Upload .env image to the server
-    #- echo "Uploading .env image"
+    # Upload .env file to the server
+    #- echo "Uploading .env file"
     #- sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
 
     # Deploy application
