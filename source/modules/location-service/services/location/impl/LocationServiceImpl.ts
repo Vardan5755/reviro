@@ -47,6 +47,9 @@ import {
 // } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
@@ -174,6 +177,8 @@ export class LocationServiceImpl implements LocationService
             plainLocations.push(location.toJSON<ILocation>());
         }
 
+        await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(plainLocations);
+
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     };
 
@@ -233,6 +238,7 @@ export class LocationServiceImpl implements LocationService
             });
 
             await this.publishCustomerOnboardedEvent(customer, access_token);
+            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locationData);
             // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
@@ -353,7 +359,7 @@ export class LocationServiceImpl implements LocationService
             }
         };
 
-        logger.info(event, "Create location payment data");
+        logger.info(event, "Delete location payment data");
 
         await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
 

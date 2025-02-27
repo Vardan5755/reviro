@@ -525,11 +525,11 @@ export class ReviewServiceImpl implements ReviewService
      * @returns An array of all reviews.
      * @throws ServerError if review retrieval fails.
      */
-    public async initiateFetchReviewsJob(): Promise<void>
+    public async initiateFetchReviewsJob(existingLocations?: ILocation[]): Promise<void>
     {
         try
         {
-            const locations: ILocation[] = await this.fetchLocations();
+            const locations: ILocation[] = await this.fetchLocations(existingLocations);
             const uniquePlaces: IUniquePlace[] = this.getUniquePlaces(locations);
 
             await this.fetchReviewsForPlaces(uniquePlaces);
@@ -547,8 +547,13 @@ export class ReviewServiceImpl implements ReviewService
      *
      * @private
      */
-    private async fetchLocations(): Promise<ILocation[]>
+    private async fetchLocations(existingLocations?: ILocation[]): Promise<ILocation[]>
     {
+        if (existingLocations)
+        {
+            return existingLocations;
+        }
+
         return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationServiceImpl.getInstance().fetchAll(params, {
                 attributes: [

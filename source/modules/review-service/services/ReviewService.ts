@@ -1,6 +1,7 @@
 import { IById } from "@common/io/ICustomService";
 import { JobStarter } from "@common/io/JobStarter";
 import { Service } from "@common/service/Service";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 import { IReview } from "./io/IReview";
@@ -19,5 +20,5 @@ export interface ReviewService extends Service, JobStarter
 
     bulkInsertReviews(body: {}[], options?: FindOptions): Promise<IReview[]>;
 
-    initiateFetchReviewsJob(): Promise<void>;
+    initiateFetchReviewsJob(locations?: ILocation[]): Promise<void>;
 }

@@ -276,7 +276,7 @@ export class StripeServiceImpl implements StripeService
 
         if (!stripe_subscription_id)
         {
-            throw new Error(`No active subscription found for company ${companyId}`);
+            throw new ValidationError(ValidationError.INPUT, `No active subscription found for company ${companyId}`);
         }
 
         const stripeClient = this.stripeManager.stripeClient(stripe_account);
