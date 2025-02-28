@@ -88,6 +88,7 @@ export class ContractServiceImpl implements ContractService
      * @throws ValidationError if validation fails.
      * @throws ServerError if contract creation fails.
      */
+    // TODO: Optimize this method
     public async create(body: Partial<ICreateContract>): Promise<IContract>
     {
         const {
