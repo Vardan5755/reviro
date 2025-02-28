@@ -15,7 +15,7 @@ import {
 import { UserService } from "@modules/user-service/services/user/UserService";
 
 import { createLogger } from "@utils/logger/Log";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { ValidationResult } from "joi";
 import { Strategy as LocalStrategy } from "passport-local";
 import pino from "pino";

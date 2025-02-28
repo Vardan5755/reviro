@@ -1,8 +1,8 @@
 stages:
   - lint
   - build
-  - unit_test
-  - api_test
+  - unit test
+  - api test
   - deploy
 
 #eslint:
@@ -56,11 +56,12 @@ build:
       pnpm run build:staging
       "
   only:
+    - development
     - stage
 
 #unit-tests:
 #  image: node:22-alpine
-#  stage: unit_test
+#  stage: unit test
 #  environment:
 #    name: Stage
 #  before_script:
@@ -89,25 +90,63 @@ build:
 
 
 
-#api-tests:
-#  stage: api_test
-#  script:
-#    - echo "Running API Tests..."
-#    - npm install
-#    - npm run test:api
-#  dependencies:
-#    - run-unit-tests
-#  artifacts:
-#    when: always
-#    reports:
-#      junit:
-#        - junit.xml
-#  only:
-#    - merge_requests
-#    - stage
-#    - development
-#    - master
-#    - main
+api-tests:
+  image: node:22-alpine
+  stage: api test
+  environment:
+    name: Stage
+  services:
+    - name: docker:dind
+      alias: docker
+      command: ["--tls=false"]
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"  # Connect to the Docker service
+    DOCKER_DRIVER: overlay2
+    DOCKER_TLS_CERTDIR: ""  # Disable TLS for Docker daemon
+  before_script:
+    - echo "Installing dependencies..."
+    - apk add --no-cache docker docker-compose postgresql-client
+    - dockerd-entrypoint.sh &
+    - sleep 5
+    - docker info
+
+    - echo "Installing pnpm..."
+    - npm install -g pnpm
+
+    - echo "Configuring pnpm to use global store..."
+    - pnpm config set store-dir ./.pnpm-store
+
+    - echo "Installing dependencies with pnpm..."
+    - pnpm install
+
+    - echo "Building services..."
+    - docker compose build --no-cache
+
+    - echo "Starting databases..."
+    - docker compose -f db-compose.yml up -d
+
+    - chmod +x ./scripts
+    - sh ./scripts/initialize_services/wait-for-db-docker.sh
+
+    - echo "Initializing services..."
+    - sh ./scripts/initialize_services/initialize.sh
+
+    - echo "Starting main services..."
+    - docker compose -f docker-compose.yml up -d
+
+    - echo "Waiting for services to be ready..."
+    - sleep 10
+  script:
+    - echo "Running API Tests..."
+    - pnpm install
+    - pnpm run test:api
+  after_script:
+    - echo "Stopping services..."
+    - docker compose -f db-compose.yml down
+    - docker compose -f docker-compose.yml down
+  allow_failure: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "development"'
 
 deploy:
   stage: deploy

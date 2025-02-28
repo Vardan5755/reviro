@@ -1,5 +1,5 @@
 import { ServerError } from "@errors/ServerError";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { PasswordPayload } from "./io/PasswordPayload";
 

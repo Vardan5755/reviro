@@ -1,11 +1,11 @@
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import bcrypt from "bcrypt";
-import crypto from "crypto";
-import { ServerError } from "@errors/ServerError";
+import { ServerError } from '@errors/ServerError';
+import { PasswordPayload } from '@utils/password/io/PasswordPayload';
+import { PasswordUtils } from '@utils/password/PasswordUtils';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
 
-jest.mock("bcrypt", (): any => ({
-    ...jest.requireActual("bcrypt"),
+jest.mock("bcryptjs", (): any => ({
+    ...jest.requireActual("bcryptjs"),
     hash: jest.fn()
 }));
 

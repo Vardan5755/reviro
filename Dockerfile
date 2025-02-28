@@ -23,4 +23,4 @@ COPY --from=builder /app/package*.json ./
 
 EXPOSE 5000 9229
 
-CMD ["node", "--watch", "--inspect=0.0.0.0:9229", "--trace-warnings", "--enable-source-maps", "./build/main.js"]
+CMD ["node", "--watch", "--inspect=0.0.0.0:9229", "--trace-warnings", "--enable-source-maps", "./build/source/main.js"]

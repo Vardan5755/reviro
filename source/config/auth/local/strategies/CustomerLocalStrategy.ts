@@ -16,7 +16,7 @@ import {
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import { ValidationResult } from "joi";
 import { Strategy as LocalStrategy } from "passport-local";
 import pino from "pino";

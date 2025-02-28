@@ -1,15 +1,21 @@
-import { CustomerLocalStrategy } from "@config/auth/local/strategies/CustomerLocalStrategy";
-import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import bcrypt from "bcrypt";
-import {InstantiationError} from "@errors/InstantiationError";
-import {Strategy} from "passport";
-import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
+import {
+    CustomerLocalStrategy
+} from '@config/auth/local/strategies/CustomerLocalStrategy';
+import { InstantiationError } from '@errors/InstantiationError';
+import {
+    LoginDataValidator
+} from '@modules/auth-service/controllers/validator/LoginDataValidator';
+import {
+    CustomerServiceImpl
+} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
+import { createLogger } from '@utils/logger/Log';
+import bcrypt from 'bcryptjs';
+import { Strategy } from 'passport';
+import pino from 'pino';
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator");
 jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl");
-jest.mock("bcrypt");
+jest.mock("bcryptjs");
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
