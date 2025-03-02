@@ -22,7 +22,7 @@ export interface ILocation
     name: string;
     slug: string;
     heroboard_name: string;
-    heroboard_default_locale?: string;
+    formal_language_enabled?: boolean;
     link?: string;
     is_heroboard_active: boolean;
     is_initial_fetch: boolean;

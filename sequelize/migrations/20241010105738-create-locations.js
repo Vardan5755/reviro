@@ -43,8 +43,9 @@ module.exports = {
             heroboard_name: {
                 type: Sequelize.STRING
             },
-            heroboard_default_locale: {
-                type: Sequelize.STRING
+            formal_language_enabled: {
+                type: Sequelize.BOOLEAN,
+                defaultValue: false
             },
             link: {
                 type: Sequelize.STRING
