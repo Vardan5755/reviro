@@ -31,6 +31,7 @@ jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidat
         validateUpdateRequestBody: jest.fn(():boolean => true),
         validateUpdateRequestParams: jest.fn(():boolean => true),
         validateDeleteRequestBody: jest.fn(():boolean => true),
+        validateBuildSelfOnboardingURLRequestBody: jest.fn(():boolean => true),
     }
 }));
 
@@ -44,6 +45,15 @@ describe("CustomerMiddlewares", ():void => {
         expect(CustomerMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
         expect(verifyJwtToken).toHaveBeenCalled();
+    });
+
+    it("should define buildSelfOnboardingURLMiddlewares middlewares", async ():Promise<void> => {
+        const [authMiddleware] = CustomerMiddlewares.create.buildSelfOnboardingURLMiddlewares;
+
+        await authMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(CustomerPermissions.CREATE_CUSTOMER);
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should define create middlewares", async ():Promise<void> => {

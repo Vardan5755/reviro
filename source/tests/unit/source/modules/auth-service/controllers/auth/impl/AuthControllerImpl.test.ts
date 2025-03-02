@@ -25,6 +25,8 @@ import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions
 import {Constants} from "@common/io/Constants";
 import {RabbitManager} from "@config/rabbit/RabbitManager";
 import {ValidationResult} from "joi";
+import {UserServiceImpl} from "../../../../../../../../modules/user-service/services/user/impl/UserServiceImpl";
+import { UserError } from "@errors/UserError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -128,7 +130,7 @@ jest.mock('@config/db/models/User', () => {
     };
 });
 
-describe("LocalLoginController", (): void => {
+describe("AuthControllerImpl", (): void => {
 
     const next = jest.fn();
     const controller: AuthController = AuthControllerImpl.getInstance();
@@ -257,6 +259,20 @@ describe("LocalLoginController", (): void => {
                 "system-changes",
                 "notification"
             );
+        });
+
+        it("should throw a UserError if the user is not found", async ():Promise<void> => {
+            const mockValidation: ValidationResult = {
+                error: null,
+                value: { email: "user@example.com" }
+            };
+
+            (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
+
+            const mockFetchByEmail = jest.fn().mockResolvedValue(null);
+            UserServiceImpl.prototype.fetchByEmail = mockFetchByEmail;
+
+            await expect(controller.forgotHandler(req as any, res as any, next)).rejects.toThrowError(new UserError(UserError.USER_NOT_FOUND, "User with email: user@example.com does not exist"));
         });
     });
 

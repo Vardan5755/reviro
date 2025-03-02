@@ -75,6 +75,31 @@ describe('SocketManager', (): void => {
         expect(instance1).toBe(instance2);
     });
 
+    it('should log an error when a connect_error occurs', async (): Promise<void> => {
+        const mockIoInstance = {
+            on: jest.fn(),
+            emit: jest.fn(),
+            use: jest.fn(),
+        };
+
+        mockSocketIO.mockReturnValue(mockIoInstance);
+
+        await socketManager.connect(mockServer);
+
+        // Find the connect_error event handler and trigger it with a mock error
+        const connectErrorHandler = mockIoInstance.on.mock.calls.find(
+            (call) => call[0] === 'connect_error'
+        )?.[1];
+
+        const mockError = new Error('Mock connection error');
+
+        if (connectErrorHandler) {
+            connectErrorHandler(mockError);
+        }
+
+        expect(logger.error).toHaveBeenCalledWith(`Socket.IO server error: ${mockError.message}`);
+    });
+
     it('should connect the Socket.IO server to the provided HTTP server', async (): Promise<void> => {
         const mockIoInstance = {
             on: jest.fn(),

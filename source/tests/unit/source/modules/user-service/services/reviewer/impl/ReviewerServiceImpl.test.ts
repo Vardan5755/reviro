@@ -9,6 +9,7 @@ import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/v
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
+import {ValidationTypes} from "@common/io/ResponseTypes";
 
 jest.mock("@config/db/models/Reviewer");
 jest.mock("@modules/user-service/services/reviewer/validator/ReviewerDataValidator");
@@ -112,6 +113,25 @@ describe("ReviewerServiceImpl", (): void =>
     it("should throw InstantiationError if instantiated directly", (): void =>
     {
         expect((): ReviewerServiceImpl => new ReviewerServiceImpl(Enforce)).toThrow(InstantiationError);
+    });
+
+    it("should throw a ValidationError if output validation fails", (): void => {
+        const mockReviewer = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
+
+        const mockValidationResult = {
+            error: { message: "Invalid data" },
+            value: null
+        } as any;
+
+        const spy = jest.spyOn(ReviewerDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+
+        expect(() => service.validateOutput(mockReviewer, ValidationTypes.SINGLE)).toThrow(
+            new ValidationError(ValidationError.OUTPUT, "Invalid data")
+        );
+
+        expect(spy).toHaveBeenCalledWith(mockReviewer);
+
+        spy.mockRestore();
     });
 
     describe("create", (): void =>

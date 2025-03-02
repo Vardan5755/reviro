@@ -3,6 +3,7 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import fs from "fs";
 import sharp from "sharp";
+import multer, {Multer} from "multer";
 
 jest.mock("fs", () => ({
     promises: {
@@ -19,6 +20,22 @@ jest.mock("sharp", () => {
         png: jest.fn().mockReturnThis(),
         toBuffer: jest.fn().mockResolvedValue(Buffer.from("compressedImageBuffer")),
     }));
+});
+
+jest.mock('multer', () => {
+    const multerMock = jest.fn(() => ({
+        storage: multerMock.diskStorage(),
+        limits: { fileSize: 5 * 1024 * 1024 },
+        fileFilter: jest.fn(),
+    })) as any;
+
+    multerMock.diskStorage = jest.fn(() => ({
+        destination: jest.fn(),
+        filename: jest.fn(),
+        fileFilter: jest.fn(),
+    }));
+
+    return multerMock;
 });
 
 describe("ImageUtils", ():void => {
@@ -200,4 +217,47 @@ describe("ImageUtils", ():void => {
             expect(sharpMock).toHaveBeenCalledWith(expect.any(Buffer));
         });
     });
+
+    describe("setupImageDirectory", ():void => {
+
+        beforeEach(async ():Promise<void> => {
+            jest.clearAllMocks();
+        })
+
+        it("should setup multer storage with correct configuration", ():void => {
+            const mockStorage = { destination: "", filename: jest.fn() };
+            const mockMulter = { storage: mockStorage, limits: { fileSize: 5 * 1024 * 1024 }, fileFilter: jest.fn() };
+
+            (multer.diskStorage as jest.Mock).mockReturnValue(mockStorage);
+            (multer as unknown as jest.Mock).mockReturnValue(mockMulter);
+
+            const multerInstance:Multer = ImageUtils.setupImageDirectory();
+
+            expect(multer.diskStorage).toHaveBeenCalled();
+
+            expect((multerInstance as any).storage).toEqual(mockStorage);
+            expect((multerInstance as any).limits).toEqual({ fileSize: 5 * 1024 * 1024 });
+        });
+
+        it("should generate a filename and assign image path to req.body", ():void => {
+            const req = { body: {} } as Request & { body: { image?: string } };
+            const file = { originalname: "test.jpg" } as Express.Multer.File;
+            const cb = jest.fn();
+
+            ImageUtils.setupImageDirectory();
+
+            expect(multer.diskStorage).toHaveBeenCalled();
+
+            const storageConfig:any = (multer.diskStorage as jest.Mock).mock.calls[0][0];
+
+            expect(storageConfig.filename).toBeDefined();
+
+            storageConfig.filename(req, file, cb);
+
+            expect(req.body.image).toMatch(/^\/images\/\d+-\d+-test\.jpg$/);
+            expect(cb).toHaveBeenCalledWith(null, expect.stringMatching(/^\d+-\d+-test\.jpg$/));
+        });
+
+    });
 });
+

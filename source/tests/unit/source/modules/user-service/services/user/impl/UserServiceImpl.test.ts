@@ -15,6 +15,7 @@ import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 import {InstantiationError} from "@errors/InstantiationError";
 import {PasswordUtils} from "@utils/password/PasswordUtils";
 import {ValidationError} from "@errors/ValidationError";
+import {ValidationTypes} from "@common/io/ResponseTypes";
 
 jest.mock('@modules/user-service/services/user/validator/UserDataValidator');
 jest.mock('@utils/pagination/app/PaginationUtils');
@@ -128,6 +129,25 @@ describe('UserServiceImpl', (): void =>
         {
             expect((): UserServiceImpl => new UserServiceImpl(Enforce)).toThrow(InstantiationError);
         });
+    });
+
+    it("should throw a ValidationError if output validation fails", (): void => {
+        const mockUser = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
+
+        const mockValidationResult = {
+            error: { message: "Invalid data" },
+            value: null
+        } as any;
+
+        const spy = jest.spyOn(UserDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+
+        expect(() => service.validateOutput(mockUser, ValidationTypes.SINGLE)).toThrow(
+            new ValidationError(ValidationError.OUTPUT, "Invalid data")
+        );
+
+        expect(spy).toHaveBeenCalledWith(mockUser);
+
+        spy.mockRestore();
     });
 
     describe('create', (): void => {

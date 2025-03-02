@@ -407,6 +407,19 @@ describe('CompanyServiceImpl', (): void =>
                 new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${errorMessage}`)
             );
         });
+
+        it('should return null if company is not found and shouldThrow is false', async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, 'validateFetchByStripeId').mockReturnValue({
+                error: null,
+                value: { stripe_customer_id: 'stripe999' },
+            });
+
+            (Company.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result:ICompany = await companyService.fetchByStripeId({ stripe_customer_id: 'stripe999' }, {}, false);
+
+            expect(result).toBeNull();
+        });
     });
 
     describe("addPaymentMethod", ():void => {

@@ -23,6 +23,12 @@ import {
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import {SocketManager} from "@config/messaging/socket/SocketManager";
 import {ServerError} from "@errors/ServerError";
+import {IAdversusResponse} from "@modules/user-service/services/io/IAdversus";
+import {FilterUtils} from "@utils/filters/FilterUtils";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import {PaymentUtils} from "@utils/common/PaymentUtils";
 
 const mockCustomer: ICustomer = {
     customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -44,6 +50,38 @@ const mockCustomer: ICustomer = {
 };
 
 jest.mock('@config/db/PostgresManager');
+
+jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceImpl', () => {
+    return {
+        StripeServiceImpl: {
+            getInstance: jest.fn().mockReturnValue({
+                getPrice: jest.fn().mockResolvedValue({
+                    unit_amount: 5000,
+                    currency: 'USD',
+                }),
+            }),
+        },
+    };
+});
+
+jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl', () => {
+    return {
+        StripeServiceSelfImpl: {
+            getInstance: jest.fn().mockReturnValue({
+                createStripeCheckoutSession: jest.fn().mockResolvedValue({
+                    id: 'checkout_session_123',
+                    url: 'https://checkout.stripe.com/checkout_session_123',
+                }),
+            }),
+        },
+    };
+});
+
+jest.mock('@utils/common/PaymentUtils', () => ({
+    PaymentUtils: {
+        reconstructPeriods: jest.fn().mockReturnValue([{ period: '1', amount: 100 }]),
+    },
+}));
 
 jest.mock('@utils/image/ImageUtils', () => ({
     ImageUtils: {
@@ -316,6 +354,7 @@ describe('CustomerControllerImpl', (): void =>
             selfOnboard:jest.fn(),
             resendOnboardingEmail:jest.fn(),
             fetchCurrentStateByEmail:jest.fn(),
+            buildSelfOnboardingURL:jest.fn(),
         } as unknown as jest.Mocked<CustomerService>;
 
         req = {
@@ -757,6 +796,39 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
+    describe('buildSelfOnboardingURLHandler', ():void => {
+        const mockValidParams = {
+            stripe_key: 'mock_stripe_key',
+            some_other_param: 'mock_value',
+        };
+
+        it('should return a valid response when buildSelfOnboardingURL is successful', async ():Promise<void> => {
+            const mockResponse: IAdversusResponse = {
+                self_onboarding_url: 'http://mockurl.com',
+            };
+
+            serviceMock.buildSelfOnboardingURL = jest.fn().mockResolvedValue(mockResponse);
+            FilterUtils.filterValidObjectValues = jest.fn().mockReturnValue(mockValidParams);
+            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: '1', amount: 100 }]);
+
+            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+                .mockImplementation((res: Response<any, Record<string, any>>): void =>
+                {
+                    res.status(201).send(mockCustomer);
+                });
+
+            await controller.buildSelfOnboardingURLHandler(req as Request, res as Response, next);
+
+            expect(res.status).toHaveBeenCalledWith(201);
+            expect(res.send).toHaveBeenCalled();
+
+            expect(StripeServiceImpl.getInstance().getPrice).toHaveBeenCalledWith({
+                id: req.body.price_id,
+                stripe_account: req.body.stripe_account,
+            });
+        });
+    });
+
     describe("errorHandler", (): void => {
 
         const errorMessage = 'Some error occurred';
@@ -834,20 +906,7 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalledWith(expect.any(ServerError));
         });
 
-        // it('should handle errors during fetch all customers', async (): Promise<void> =>
-        // {
-        //     const mockError = new Error('"pages.total_items" is required');
-        //     mockError.name = 'ValidationError';
-        //
-        //     serviceMock.fetchAll = jest.fn().mockRejectedValue(mockError);
-        //     Customer.findAll = jest.fn().mockResolvedValue(mockError);
-        //     await controller.fetchAllHandler(req as Request, res as Response, next);
-        //
-        //     expect(next).toHaveBeenCalledWith(mockError);
-        // });
-
-        it('should call next with error on failure', async (): Promise<void> =>
-        {
+        it('should call next with error on failure', async (): Promise<void> => {
             const fetchAll = jest.spyOn(Customer, 'findAndCountAll').mockRejectedValue(new Error('Test error'));
 
             await controller.fetchAllHandler(req as Request, res as Response, next);
@@ -863,6 +922,16 @@ describe('CustomerControllerImpl', (): void =>
             Customer.findOne = jest.fn().mockResolvedValue({ fetchCurrentStateByEmailMock: fetchCurrentStateByEmailMock });
 
             await controller.fetchCurrentStateByIdHandler(req as Request, res as Response, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it('should handle error when buildSelfOnboardingURL fails', async ():Promise<void> => {
+            const mockError = new Error('Something went wrong');
+
+            serviceMock.buildSelfOnboardingURL = jest.fn().mockRejectedValue(mockError);
+            PaymentUtils.reconstructPeriods = jest.fn();
+            await controller.buildSelfOnboardingURLHandler(req as Request, res as Response, next);
 
             expect(next).toHaveBeenCalled();
         });

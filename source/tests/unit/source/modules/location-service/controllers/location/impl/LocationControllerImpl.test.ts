@@ -13,6 +13,9 @@ import {
 import { constants as HttpStatuses } from 'node:http2';
 import { PostgresManager } from '@config/db/PostgresManager';
 import {ImageUtils} from "@utils/image/ImageUtils";
+import pino from "pino";
+import {createLogger} from "@utils/logger/Log";
+const logger: pino.Logger = createLogger(module);
 
 jest.mock('@modules/location-service/services/location/impl/LocationServiceImpl');
 jest.mock('@config/db/PostgresManager');
@@ -100,6 +103,19 @@ describe('LocationControllerImpl', (): void =>
             await controller.createHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.create).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
+        });
+
+        it('should handle errors and call next with the error', async (): Promise<void> => {
+            const error = new Error('Create Self Error');
+            mockService.createSelf.mockRejectedValue(error);
+
+            await controller.createSelfHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.createSelf).toHaveBeenCalledWith(mockReq.body);
+
+            expect(logger.error).toHaveBeenCalledWith(`Failed to create location self with error: ${error.message}`);
+
             expect(mockNext).toHaveBeenCalledWith(error);
         });
     });

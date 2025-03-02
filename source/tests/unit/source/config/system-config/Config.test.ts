@@ -77,6 +77,15 @@ describe("Config File Reading", ():void => {
         expect((Config.getInstance() as any).postgresConfig).toEqual(mockPostgresConfig);
     });
 
+    test("should return commonConfig correctly", (): void => {
+        const mockCommonConfig = { someKey: "someValue" };
+
+        (Config.getInstance() as any)._commonConfig = mockCommonConfig;
+
+        expect(Config.getInstance().commonConfig).toEqual(mockCommonConfig);
+    });
+
+
     test("should return stripeConfig correctly", (): void => {
         const mockStripeConfig = { apiKey: "sk_test_12345", webhookSecret: "whsec_67890" };
 

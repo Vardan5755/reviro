@@ -257,6 +257,20 @@ describe("TemplateServiceImpl", ():void => {
         ).toThrow(ValidationError);
     });
 
+    it("should log the error and throw a ServerError when an error occurs", async ():Promise<void> => {
+        const errorMessage = "Database connection failed";
+
+        (LocationServiceImpl.getInstance().fetchById as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+        await expect(
+            templateService.fetchByLocationId({ location_id: "location123" })
+        ).rejects.toThrow(new Error(`Error fetching templates for location: ${errorMessage}`));
+
+        expect(logger.error).toHaveBeenCalledWith(
+            expect.stringContaining(`Error fetching templates for location: ${errorMessage}`)
+        );
+    });
+
     describe('getInstance', (): void =>
     {
         it('should return the same instance', (): void =>
