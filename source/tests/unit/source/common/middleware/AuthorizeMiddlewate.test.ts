@@ -1,4 +1,4 @@
-import { authorize, verifyJwtToken,verifyIfFirstAttempt } from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken,verifyIfFirstAttempt , authenticateApiKey } from "@common/middleware/AuthorizeMiddleware";
 import { ServerError } from "@errors/ServerError";
 import {
     Authorize
@@ -20,7 +20,7 @@ jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     }
 }));
 
-describe("authorize middleware", (): void =>
+describe("AuthorizeMiddleware", (): void =>
 {
     let req: IVerifiedRequest;
     let res: Response;
@@ -238,6 +238,55 @@ describe("authorize middleware", (): void =>
             await verifyIfFirstAttempt()(req, res, next);
 
             expect(next).toHaveBeenCalledWith(error);
+        });
+    });
+
+    describe("authenticateApiKey middleware", (): void => {
+
+        const validApiKey = "valid-api-key";
+        const header = "x-api-key";
+
+
+        it("should call next if API key is valid", async (): Promise<void> => {
+            const middleware = authenticateApiKey(validApiKey, header);
+
+            await middleware(req, res, next);
+
+            expect(next).toHaveBeenCalled();
+        });
+
+        it("should call next with error if API key is invalid", async (): Promise<void> => {
+            req.headers[header] = "invalid-api-key";
+
+            const middleware = authenticateApiKey(validApiKey, header);
+
+            await middleware(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized")
+            );
+        });
+
+        it("should call next with error if no API key is provided in the request headers", async (): Promise<void> => {
+            req.headers[header] = undefined;
+
+            const middleware = authenticateApiKey(validApiKey, header);
+
+            await middleware(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized")
+            );
+        });
+
+        it("should call next with error if no API key is provided in the function", async (): Promise<void> => {
+            const middleware = authenticateApiKey("", header);
+
+            await middleware(req, res, next);
+
+            expect(next).toHaveBeenCalledWith(
+                new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized")
+            );
         });
     });
 });

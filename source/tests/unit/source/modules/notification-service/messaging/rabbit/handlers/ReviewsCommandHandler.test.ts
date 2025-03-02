@@ -175,138 +175,164 @@ describe("ReviewsCommandHandler", ():void => {
     })
 
     describe("requestReviews", ():void => {
-        let webhookData: IWebhookData;
-        let mockAxiosInstance: jest.Mocked<any>;
+            let webhookData: IWebhookData;
+            let mockAxiosInstance: jest.Mocked<any>;
 
-        beforeEach(():void => {
-            mockAxiosInstance = AxiosManager.getInstance().axiosClient;
-            webhookData = { id: "12345" } as IWebhookData;
-        });
-
-        afterEach(():void => {
-            ReviewsCommandHandler["instance"] = null;
-        });
-
-        it("should log error and throw ServerError when response data is not a valid object", async (): Promise<void> => {
-            const mockResponse = {
-                status: 200,
-                data: "Invalid response data"
-            };
-
-            mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                error: null,
-                value: { data: mockResponse.data }
+            beforeEach(():void => {
+                mockAxiosInstance = AxiosManager.getInstance().axiosClient;
+                webhookData = { id: "12345" } as IWebhookData;
             });
 
-            await expect(handler["requestReviews"](webhookData)).rejects.toThrowError(ServerError);
-            expect(logger.error).toHaveBeenCalledWith(
-                { req: expect.any(Object), res: mockResponse.data },
-                "Outscraper: Fetch Reviews response is not json"
-            );
-        });
-
-        it("should throw ServerError if response data is not an object", async ():Promise<void> => {
-            const mockResponse = {
-                status: 200,
-                data: "Not JSON"
-            };
-
-            mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                "response data is not json."
-            );
-
-            expect(logger.error).toHaveBeenCalledWith(
-                { req: expect.any(Object), res: mockResponse.data },
-                "Outscraper: Fetch Reviews response is not json"
-            );
-        });
-
-        it("should return early when response status is PENDING", async (): Promise<void> => {
-            const mockResponse = {
-                status: 400,
-                data: {
-                    status: "pending",
-                    data: [{ place_id: "1", reviews_data: [] }]
-                }
-            };
-
-            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                error: null,
-                value: { data: mockResponse.data.data }
+            afterEach(():void => {
+                ReviewsCommandHandler["instance"] = null;
             });
 
-            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+            it("should log error and throw ServerError when response data is not a valid object", async (): Promise<void> => {
+                const mockResponse = {
+                    status: 200,
+                    data: "Invalid response data"
+                };
 
-            handler["processReviews"] = jest.fn();
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
 
-            await handler["requestReviews"](webhookData);
+                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                    error: null,
+                    value: { data: mockResponse.data }
+                });
 
-            expect(handler["processReviews"]).not.toHaveBeenCalled();
-
-            expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).not.toHaveBeenCalled();
-        });
-
-        it("should handle requestReviews failure", async ():Promise<void> => {
-            const error = new Error("Network error");
-
-            (AxiosManager.getInstance().axiosClient.get as jest.Mock).mockRejectedValue(error);
-
-            await expect(handler["requestReviews"]({ id: "1", status: "success" } as any))
-                .rejects
-                .toThrow(Error);
-
-            expect(logger.error).toHaveBeenCalledWith("Failed to fetch reviews: Network error");
-        });
-
-        it("should throw ServerError if response status is not 200 or status is not SUCCESS", async ():Promise<void> => {
-            const mockResponse = {
-                status: 400,
-                data: {
-                    status: "error"
-                }
-            };
-
-            mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                "Outscraper: Fetch Reviews request failed"
-            );
-
-            expect(logger.error).toHaveBeenCalledWith(
-                { req: expect.any(Object), res: mockResponse.data },
-                "Outscraper: Fetch Reviews request failed"
-            );
-        });
-
-        it("should throw ValidationError on validation failure", async ():Promise<void> => {
-            const mockResponse = {
-                status: 200,
-                data: {
-                    status: "success",
-                    data: [{ invalidField: "value" }]
-                }
-            };
-
-            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                error: { message: "Invalid response" },
-                value: {}
+                await expect(handler["requestReviews"](webhookData)).rejects.toThrowError(ServerError);
+                expect(logger.error).toHaveBeenCalledWith(
+                    { req: expect.any(Object), res: mockResponse.data },
+                    "Outscraper: Fetch Reviews response is not json"
+                );
             });
 
-            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+            it("should throw ServerError if response data is not an object", async ():Promise<void> => {
+                const mockResponse = {
+                    status: 200,
+                    data: "Not JSON"
+                };
 
-            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                "Invalid response"
-            );
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
 
-            expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(
-                mockResponse.data
-            );
+                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                    "response data is not json."
+                );
+
+                expect(logger.error).toHaveBeenCalledWith(
+                    { req: expect.any(Object), res: mockResponse.data },
+                    "Outscraper: Fetch Reviews response is not json"
+                );
+            });
+
+            it("should return early when response status is PENDING", async (): Promise<void> => {
+                const mockResponse = {
+                    status: 400,
+                    data: {
+                        status: "pending",
+                        data: [{ place_id: "1", reviews_data: [] }]
+                    }
+                };
+
+                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                    error: null,
+                    value: { data: mockResponse.data.data }
+                });
+
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+                handler["processReviews"] = jest.fn();
+
+                await handler["requestReviews"](webhookData);
+
+                expect(handler["processReviews"]).not.toHaveBeenCalled();
+
+                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).not.toHaveBeenCalled();
+            });
+
+            it("should handle requestReviews failure", async ():Promise<void> => {
+                const error = new Error("Network error");
+
+                (AxiosManager.getInstance().axiosClient.get as jest.Mock).mockRejectedValue(error);
+
+                await expect(handler["requestReviews"]({ id: "1", status: "success" } as any))
+                    .rejects
+                    .toThrow(Error);
+
+                expect(logger.error).toHaveBeenCalledWith("Failed to fetch reviews: Network error");
+            });
+
+            it("should throw ServerError if response status is not 200 or status is not SUCCESS", async ():Promise<void> => {
+                const mockResponse = {
+                    status: 400,
+                    data: {
+                        status: "error"
+                    }
+                };
+
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                    "Outscraper: Fetch Reviews request failed"
+                );
+
+                expect(logger.error).toHaveBeenCalledWith(
+                    { req: expect.any(Object), res: mockResponse.data },
+                    "Outscraper: Fetch Reviews request failed"
+                );
+            });
+
+            it("should call processReviews when validation succeeds", async (): Promise<void> => {
+                const mockResponse = {
+                    status: 200,
+                    data: {
+                        status: "success",
+                        data: [{ place_id: "1", reviews_data: [] }]
+                    }
+                };
+
+                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                    error: null,
+                    value: { data: mockResponse.data.data }
+                });
+
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+                handler["processReviews"] = jest.fn();
+
+                await handler["requestReviews"](webhookData);
+
+                expect(handler["processReviews"]).toHaveBeenCalledWith(mockResponse.data.data);
+                expect(handler["processReviews"]).toHaveBeenCalledTimes(1);
+
+                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(mockResponse.data);
+            });
+
+            it("should throw ValidationError on validation failure", async ():Promise<void> => {
+                const mockResponse = {
+                    status: 200,
+                    data: {
+                        status: "success",
+                        data: [{ invalidField: "value" }]
+                    }
+                };
+
+                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                    error: { message: "Invalid response" },
+                    value: {}
+                });
+
+                mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                    "Invalid response"
+                );
+
+                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(
+                    mockResponse.data
+                );
+            });
         });
-    });
 
     describe("handleWebhook", (): void => {
         let webhookData: IWebhookData;
@@ -895,6 +921,16 @@ describe("ReviewsCommandHandler", ():void => {
 
             expect(result.find((review:IReview):boolean => review.review_hash === "hash_1" && review.reviewer_id === "rev_3")).toBeUndefined();
         });
+
+        it("should return an empty array if there are no reviews in place responses", (): void => {
+            const placeResponses: IPlaceResponse[] = [];
+
+            const existingHashes: Set<string> = new Set();
+
+            result = handler["filterNewReviews"](placeResponses, existingHashes);
+
+            expect(result).toHaveLength(0);
+        });
     })
 
     describe("processReviews", (): void => {
@@ -997,6 +1033,25 @@ describe("ReviewsCommandHandler", ():void => {
                     last_name: "Doe"
                 },
             );
+        });
+
+
+        it("should return locations, reviewers, and reviews when fetchInitialData is called", async (): Promise<void> => {
+            const mockLocations = [{ id: 1, name: "Location 1" }];
+            const mockReviewers = [{ id: 1, name: "Reviewer 1" }];
+            const mockReviews = [{ id: 1, content: "Great review!" }];
+
+            handler["fetchLocations"] = jest.fn().mockResolvedValue(mockLocations);
+            handler["fetchReviewers"] = jest.fn().mockResolvedValue(mockReviewers);
+            handler["fetchExistingHashes"] = jest.fn().mockResolvedValue(mockReviews);
+
+            const result = await handler["fetchInitialData"]();
+
+            expect(handler["fetchLocations"]).toHaveBeenCalledTimes(1);
+            expect(handler["fetchReviewers"]).toHaveBeenCalledTimes(1);
+            expect(handler["fetchExistingHashes"]).toHaveBeenCalledTimes(1);
+
+            expect(result).toEqual([mockLocations, mockReviewers, mockReviews]);
         });
 
 

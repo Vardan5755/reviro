@@ -32,6 +32,32 @@ const mockData = {
     is_self_onboarded: true
 };
 
+const solfOnboardData = {
+    first_name: 'John',
+    last_name: 'Doe',
+    stripe_account: 'reviro',
+    phone_number: '1234567890',
+    title: 'John Doe',
+    customer_call_date:123,
+    source_of_client: 'reviro',
+    email: 'john.doe@example.com',
+    gender: 'Male',
+    landline_number: '0987654321',
+    responsible_sales_agent: 'Agent Smith',
+    lead_id: 'lead-123',
+    esign_template_id: '1234',
+    business_goals:"123",
+    company_name:"company",
+    one_off_price_id:"123",
+    location_count:1,
+    duration:2,
+    start_date:"2026",
+    licence_fee:"59.9",
+    currency:"usd",
+    price_id:"123",
+    licence_billing_cycle:"monthly",
+    monthly_price_id:"1234",
+}
 const mockCustomerWithCompanies = {
     customer: {
         first_name: 'John',
@@ -135,8 +161,23 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateOnboardCustomerRequestBody', (): void =>
+    describe('validateBuildSelfOnboardingURLRequestBody', (): void =>
     {
+        it('validates a valid create request body', (): void =>
+        {
+            result = CustomerDataValidator.validateBuildSelfOnboardingURLRequestBody(solfOnboardData);
+            expect(result.error).toBeUndefined();
+        });
+
+        it('returns an error for missing required field', (): void =>
+        {
+            const invalidData = { ...mockData, first_name: undefined };
+            result = CustomerDataValidator.validateBuildSelfOnboardingURLRequestBody(invalidData);
+            expectValidationError(result, 'first_name');
+        });
+    });
+
+    describe('validateOnboardCustomerRequestBody', (): void => {
         it('validates a valid onboard customer request body', (): void =>
         {
             result = CustomerDataValidator.validateOnboardCustomerRequestBody(mockCustomerWithCompanies);
@@ -154,8 +195,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateGetCustomerByEmailRequestBody', (): void =>
-    {
+    describe('validateGetCustomerByEmailRequestBody', (): void => {
         it('validates a valid request body', (): void =>
         {
             result = CustomerDataValidator.validateGetCustomerByEmailRequestBody({
@@ -172,8 +212,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateDeleteRequestBody', (): void =>
-    {
+    describe('validateDeleteRequestBody', (): void => {
         it('validates a valid delete request body', (): void =>
         {
             result = CustomerDataValidator.validateDeleteRequestBody(validData);
@@ -188,8 +227,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('outputValidation', (): void =>
-    {
+    describe('outputValidation', (): void => {
         const outputData = {
             ...mockData,
             customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
@@ -215,9 +253,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateFetchByIdRequestBody', (): void =>
-    {
-
+    describe('validateFetchByIdRequestBody', (): void => {
         it('validates a valid fetch by ID request body', (): void =>
         {
             result = CustomerDataValidator.validateFetchByIdRequestBody(validData);
@@ -238,8 +274,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateFetchCustomerByGoogleIdRequestBody', (): void =>
-    {
+    describe('validateFetchCustomerByGoogleIdRequestBody', (): void => {
         const validData = { google_id: '1234567890abcdef' };
 
         it('validates a valid fetch by Google ID request body', (): void =>
@@ -261,8 +296,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateUpdateRequestBody', (): void =>
-    {
+    describe('validateUpdateRequestBody', (): void => {
         it('validates a valid update request body', (): void =>
         {
             result = CustomerDataValidator.validateUpdateRequestBody(validCustomerData);
@@ -284,8 +318,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateUpdateRequestParams', (): void =>
-    {
+    describe('validateUpdateRequestParams', (): void => {
         it('validates a valid update request parameter', (): void =>
         {
             result = CustomerDataValidator.validateUpdateRequestParams(validData);
@@ -312,8 +345,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('validateSelfOnboardCustomerRequestBody', (): void =>
-    {
+    describe('validateSelfOnboardCustomerRequestBody', (): void => {
         const validParams = {
             customer: {
                 gender: 'male',
@@ -342,9 +374,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-
-    describe('outputAttributesValidate', (): void =>
-    {
+    describe('outputAttributesValidate', (): void => {
         const validAttributes = {
             data: [validCustomerData],
             pages: pages
@@ -384,8 +414,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('outputSingleAttributesValidate', (): void =>
-    {
+    describe('outputSingleAttributesValidate', (): void => {
 
         it('validates valid single attributes', (): void =>
         {
@@ -411,8 +440,7 @@ describe('CustomerDataValidator', (): void =>
         });
     });
 
-    describe('outputArrayValidation', (): void =>
-    {
+    describe('outputArrayValidation', (): void => {
         const outputData = {
             data: [
                 {

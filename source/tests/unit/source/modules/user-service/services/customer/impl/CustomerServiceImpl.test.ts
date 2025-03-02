@@ -30,6 +30,8 @@ import {SocketManager} from "@config/messaging/socket/SocketManager";
 import {ValidationTypes} from "@common/io/ResponseTypes";
 import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {Constants} from "@common/io/Constants";
+import {IAdversusPayload} from "@modules/user-service/services/io/IAdversus";
+import {PaymentUtils} from "@utils/common/PaymentUtils";
 
 jest.mock('@config/db/models/Customer');
 jest.mock('@modules/user-service/services/customer/validator/CustomerDataValidator');
@@ -132,6 +134,35 @@ jest.mock("@utils/logger/Log", () => ({
         info: jest.fn()
     })
 }));
+jest.mock('@utils/common/PaymentUtils', () => ({
+    PaymentUtils: {
+        reconstructPeriods: jest.fn().mockReturnValue([{ period: '1', amount: 100 }]),
+    },
+}));
+jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceImpl', () => {
+    return {
+        StripeServiceImpl: {
+            getInstance: jest.fn().mockReturnValue({
+                getPrice: jest.fn().mockResolvedValue({
+                    unit_amount: 5000,
+                    currency: 'USD',
+                }),
+            }),
+        },
+    };
+});
+jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl', () => {
+    return {
+        StripeServiceSelfImpl: {
+            getInstance: jest.fn().mockReturnValue({
+                createStripeCheckoutSession: jest.fn().mockResolvedValue({
+                    id: 'checkout_session_123',
+                    url: 'https://checkout.stripe.com/checkout_session_123',
+                }),
+            }),
+        },
+    };
+});
 
 const logger: pino.Logger = createLogger(module);
 
@@ -1114,6 +1145,26 @@ describe('CustomerServiceImpl', (): void =>
 
             await expect(service.fetchCurrentStateByEmail({ email: "test@example.com" })).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, "Failed to get customer current state by email: test@example.com: DB query failed")
+            );
+        });
+    });
+
+    describe('buildSelfOnboardingURL', ():void => {
+        it("should throw a ValidationError if validation fails", async ():Promise<void> => {
+            const mockBody: Partial<IAdversusPayload> = {
+                price_id: "test_price_id",
+            } as IAdversusPayload;
+
+            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: '1', amount: 100 }]);
+            const validationError = new Error("Validation failed");
+            (CustomerDataValidator.validateOnboardingURLOutput as jest.Mock).mockReturnValue({
+                error: validationError,
+                value: null
+            });
+
+            await expect(service.buildSelfOnboardingURL(mockBody)).rejects.toThrow(ValidationError);
+            expect(logger.error).toHaveBeenCalledWith(
+                `Failed to generate self-onboarding URL with error: ${validationError.message}`
             );
         });
     });
