@@ -17,7 +17,6 @@ describe("UserError", (): void =>
 
     test("should create an instance with valid error code and message", (): void =>
     {
-
         expect(userError).toBeInstanceOf(UserError);
         expect(userError.code).toBe(UserError.USER_NOT_FOUND);
         expect(userError.message).toBe("User not found");

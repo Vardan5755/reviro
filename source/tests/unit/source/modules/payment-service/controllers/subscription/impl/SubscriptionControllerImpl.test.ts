@@ -17,7 +17,7 @@ const mockService = {
     fetchById: jest.fn(),
     fetchAll: jest.fn(),
     fetchByLocationId: jest.fn(),
-    fetchByCompanyId:jest.fn(),
+    fetchByCompanyId:jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
@@ -43,7 +43,8 @@ describe("SubscriptionControllerImpl", (): void =>
         controller = SubscriptionControllerImpl.getInstance() as SubscriptionControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: SubscriptionController = SubscriptionControllerImpl.getInstance();
@@ -51,7 +52,7 @@ describe("SubscriptionControllerImpl", (): void =>
             expect(instance1).toBe(instance2);
         });
 
-        it('should throw an error if instantiated directly', (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
             expect((): any => new (SubscriptionControllerImpl as any)(mockService, (): void =>
             {
@@ -59,7 +60,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("createHandler", (): void => {
+    describe("createHandler", (): void =>
+    {
         it("should call service.create and handle success", async (): Promise<void> =>
         {
             mockService.create.mockResolvedValue({ id: 1 });
@@ -82,7 +84,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("deleteHandler", (): void => {
+    describe("deleteHandler", (): void =>
+    {
         it("should call service.delete and handle success", async (): Promise<void> =>
         {
             mockService.delete.mockResolvedValue({ success: true });
@@ -103,7 +106,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("updateHandler", (): void => {
+    describe("updateHandler", (): void =>
+    {
         it("should commit the transaction on success", async (): Promise<void> =>
         {
             mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
@@ -126,7 +130,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void => {
+    describe("fetchByIdHandler", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValue({ id: 1 });
@@ -147,7 +152,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void => {
+    describe("fetchAllHandler", (): void =>
+    {
         it("should call service.fetchAll and handle success", async (): Promise<void> =>
         {
             mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
@@ -167,7 +173,8 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByCompanyIdHandler", (): void => {
+    describe("fetchByCompanyIdHandler", (): void =>
+    {
         it("should call service.fetchByCompanyIdHandler and handle success", async (): Promise<void> =>
         {
             mockService.fetchByCompanyId.mockResolvedValue({ id: 1 });
@@ -188,15 +195,19 @@ describe("SubscriptionControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", () => {
-
-        it("should handle response with pagination", () => {
-            const mockOutcome = { data: ["item1", "item2"], pages: 2 };
+    describe("handleSuccessResponse", () =>
+    {
+        it("should handle response with pagination", () =>
+        {
+            const mockOutcome = { data: [
+                "item1",
+                "item2"
+            ], pages: 2 };
 
             const mockServiceResponse = {
                 setStatus: jest.fn().mockReturnThis(),
                 setOutcome: jest.fn().mockReturnThis(),
-                send: jest.fn(),
+                send: jest.fn()
             };
             (ServiceResponse as jest.Mock).mockReturnValue(mockServiceResponse);
 

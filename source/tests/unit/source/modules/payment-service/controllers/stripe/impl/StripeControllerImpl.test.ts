@@ -1,11 +1,17 @@
-import { StripeControllerImpl } from "@modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
+import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    StripeControllerImpl
+} from "@modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
+import {
+    StripeController
+} from "@modules/payment-service/controllers/stripe/StripeController";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import { StripeController } from "@modules/payment-service/controllers/stripe/StripeController";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
-import {HttpError} from "@errors/HttpError";
 
 jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -18,7 +24,7 @@ const mockService = {
     addPaymentMethod: jest.fn(),
     fetchInvoices: jest.fn(),
     getStripeCustomer: jest.fn(),
-    getPrices: jest.fn(),
+    getPrices: jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {}, get:jest.fn() } as unknown as Request;
@@ -44,7 +50,8 @@ describe("StripeControllerImpl", (): void =>
         controller = StripeControllerImpl.getInstance() as StripeControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: StripeController = StripeControllerImpl.getInstance();
@@ -52,7 +59,7 @@ describe("StripeControllerImpl", (): void =>
             expect(instance1).toBe(instance2);
         });
 
-        it('should throw an error if instantiated directly', (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
             expect((): any => new (StripeControllerImpl as any)(mockService, (): void =>
             {
@@ -60,33 +67,35 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("handleNotFound", (): void => {
-        it("should handle not found error and return the correct status and message", (): void => {
-
-            controller['handleNotFound'](mockRes, mockId);
+    describe("handleNotFound", (): void =>
+    {
+        it("should handle not found error and return the correct status and message", (): void =>
+        {
+            controller["handleNotFound"](mockRes, mockId);
 
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_NOT_FOUND);
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(new HttpError(HttpError.NOT_FOUND, `Payment with id ${mockId} not found`));
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle not found error when no id is provided", (): void => {
-
-            controller['handleNotFound'](mockRes);
+        it("should handle not found error when no id is provided", (): void =>
+        {
+            controller["handleNotFound"](mockRes);
 
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_NOT_FOUND);
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(new HttpError(HttpError.NOT_FOUND, 'Payment with id undefined not found'));
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(new HttpError(HttpError.NOT_FOUND, "Payment with id undefined not found"));
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
     });
 
-    describe("createStripeCustomerHandler", (): void => {
+    describe("createStripeCustomerHandler", (): void =>
+    {
         it("should call service.createStripeCustomerHandler and handle success", async (): Promise<void> =>
         {
             mockService.createStripeCustomer.mockResolvedValue({ id: 1 });
             await controller.createStripeCustomerHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.createStripeCustomer).toHaveBeenCalledWith({},false);
+            expect(mockService.createStripeCustomer).toHaveBeenCalledWith({}, false);
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
             expect(mockServiceResponse.send).toHaveBeenCalled();
@@ -103,7 +112,8 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("createStripeSubscriptionHandler", (): void => {
+    describe("createStripeSubscriptionHandler", (): void =>
+    {
         it("should call service.createStripeSubscriptionHandler and handle success", async (): Promise<void> =>
         {
             mockService.createOrUpdateCompanySubscription.mockResolvedValue({ success: true });
@@ -124,7 +134,8 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("cancelStripeSubscriptionHandler", (): void => {
+    describe("cancelStripeSubscriptionHandler", (): void =>
+    {
         it("should call service.cancelStripeSubscriptionHandler and handle success", async (): Promise<void> =>
         {
             mockService.cancelStripeSubscription.mockResolvedValue({ id: 1, name: "Updated" });
@@ -147,14 +158,15 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("addPaymentMethodHandler", (): void => {
+    describe("addPaymentMethodHandler", (): void =>
+    {
         it("should call service.addPaymentMethodHandler and handle success", async (): Promise<void> =>
         {
             mockService.addPaymentMethod.mockResolvedValue({ id: 1 });
             await controller.addPaymentMethodHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.addPaymentMethod).toHaveBeenCalledWith(mockReq.params);
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ url:{id:1} });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ url:{ id:1 } });
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
@@ -168,7 +180,8 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("fetchInvoicesHandler", (): void => {
+    describe("fetchInvoicesHandler", (): void =>
+    {
         it("should call service.fetchInvoicesHandler and handle success", async (): Promise<void> =>
         {
             mockService.fetchInvoices.mockResolvedValue({ data: [], pages: {} });
@@ -188,7 +201,8 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("getPricesHandler", (): void => {
+    describe("getPricesHandler", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.getPrices.mockResolvedValue({ id: 1 });
@@ -209,7 +223,8 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("getStripeCustomerHandler", (): void => {
+    describe("getStripeCustomerHandler", (): void =>
+    {
         it("should call service.getStripeCustomerHandler and handle success", async (): Promise<void> =>
         {
             mockService.getStripeCustomer.mockResolvedValue({ id: 1 });
@@ -242,15 +257,19 @@ describe("StripeControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", () => {
-
-        it("should handle response with pagination", () => {
-            const mockOutcome = { data: ["item1", "item2"], pages: 2 };
+    describe("handleSuccessResponse", () =>
+    {
+        it("should handle response with pagination", () =>
+        {
+            const mockOutcome = { data: [
+                "item1",
+                "item2"
+            ], pages: 2 };
 
             const mockServiceResponse = {
                 setStatus: jest.fn().mockReturnThis(),
                 setOutcome: jest.fn().mockReturnThis(),
-                send: jest.fn(),
+                send: jest.fn()
             };
             (ServiceResponse as jest.Mock).mockReturnValue(mockServiceResponse);
 

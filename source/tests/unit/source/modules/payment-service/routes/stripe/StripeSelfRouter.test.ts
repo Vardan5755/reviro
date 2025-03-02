@@ -83,7 +83,8 @@ describe("StripeSelfRouter", (): void =>
             routerInstance["initializeRoutes"]();
         });
 
-        it("should call route with '/onboard' and set the correct middlewares", (): void => {
+        it("should call route with '/onboard' and set the correct middlewares", (): void =>
+        {
             expect(route).toHaveBeenCalledWith("/checkout-session");
 
             expect(all).toHaveBeenCalled();

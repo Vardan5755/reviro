@@ -1,17 +1,17 @@
 import {
     UserLocalStrategy
-} from '@config/auth/local/strategies/UserLocalStrategy';
-import { InstantiationError } from '@errors/InstantiationError';
+} from "@config/auth/local/strategies/UserLocalStrategy";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     LoginDataValidator
-} from '@modules/auth-service/controllers/validator/LoginDataValidator';
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import {
     UserServiceImpl
-} from '@modules/user-service/services/user/impl/UserServiceImpl';
-import { createLogger } from '@utils/logger/Log';
-import bcrypt from 'bcryptjs';
-import { Strategy } from 'passport';
-import pino from 'pino';
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { createLogger } from "@utils/logger/Log";
+import bcrypt from "bcryptjs";
+import { Strategy } from "passport";
+import pino from "pino";
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator");
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl");
@@ -19,57 +19,61 @@ jest.mock("bcryptjs");
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
-        error: jest.fn(),
+        error: jest.fn()
     })
 }));
 
 const logger: pino.Logger = createLogger(module);
 
-describe("UserLocalStrategy", ():void => {
+describe("UserLocalStrategy", (): void =>
+{
     let strategy: UserLocalStrategy;
     let mockUserService: jest.Mocked<UserServiceImpl>;
-    let mockUser = { user_id: 1, password: "hashedPassword" };
+    const mockUser = { user_id: 1, password: "hashedPassword" };
     const mockDone = jest.fn();
     let verificationFn: any;
-    let localStrategy:Strategy;
+    let localStrategy: Strategy;
     const mockRequest = {
         body: {
             email: "test@example.com",
-            password: "password123",
-        },
+            password: "password123"
+        }
     };
 
-    beforeEach(():void => {
+    beforeEach((): void =>
+    {
         mockUserService = {
-            fetchByEmail: jest.fn().mockResolvedValue(mockUser),
+            fetchByEmail: jest.fn().mockResolvedValue(mockUser)
         } as unknown as jest.Mocked<UserServiceImpl>;
 
-        jest.spyOn(UserServiceImpl, 'getInstance').mockReturnValue(mockUserService);
+        jest.spyOn(UserServiceImpl, "getInstance").mockReturnValue(mockUserService);
 
         (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            value: { email: "test@example.com", password: "password123" },
+            value: { email: "test@example.com", password: "password123" }
         });
 
         (UserServiceImpl.prototype.fetchByEmail as jest.Mock).mockResolvedValue({
             user_id: 1,
-            password: "hashedPassword",
+            password: "hashedPassword"
         });
 
         strategy = UserLocalStrategy.getInstance();
 
-        localStrategy =  strategy.getStrategy();
+        localStrategy = strategy.getStrategy();
 
         verificationFn = (localStrategy as any)._verify;
     });
 
-    afterEach(():void => {
+    afterEach((): void =>
+    {
         jest.clearAllMocks();
         (UserLocalStrategy as any).instance = null;
-    })
+    });
 
-    it("should authenticate successfully with correct credentials", async ():Promise<void> => {
-
-        (bcrypt.compare as jest.Mock).mockImplementation((password:any, hash:any, callback:any):void => {
+    it("should authenticate successfully with correct credentials", async (): Promise<void> =>
+    {
+        (bcrypt.compare as jest.Mock).mockImplementation((password: any, hash: any, callback: any): void =>
+        {
             callback(null, true);
         });
 
@@ -77,15 +81,16 @@ describe("UserLocalStrategy", ():void => {
 
         expect(mockDone).toHaveBeenCalledWith(null, {
             id: 1,
-            login_type: "USER_LOGIN",
+            login_type: "USER_LOGIN"
         });
 
         expect(mockUserService.fetchByEmail).toHaveBeenCalled();
     });
 
-    it("should fail authentication if validation fails", async ():Promise<void> => {
+    it("should fail authentication if validation fails", async (): Promise<void> =>
+    {
         (LoginDataValidator.validateBasicLoginRequestBody as jest.Mock).mockReturnValue({
-            error: new Error("Validation failed"),
+            error: new Error("Validation failed")
         });
 
         await verificationFn(mockRequest, "invalid-email", "password123", mockDone);
@@ -93,9 +98,10 @@ describe("UserLocalStrategy", ():void => {
         expect(mockDone).toHaveBeenCalledWith(expect.any(Error));
     });
 
-    it("should fail authentication if password comparison fails", async ():Promise<void> => {
-
-        (bcrypt.compare as jest.Mock).mockImplementation((password:any, hash:any, callback:any):void => {
+    it("should fail authentication if password comparison fails", async (): Promise<void> =>
+    {
+        (bcrypt.compare as jest.Mock).mockImplementation((password: any, hash: any, callback: any): void =>
+        {
             callback(null, false);
         });
 
@@ -104,7 +110,8 @@ describe("UserLocalStrategy", ():void => {
         expect(mockDone).toHaveBeenCalledWith(null, false, { message: "Incorrect email or password" });
     });
 
-    it("should fail authentication if no user is found for the given email", async (): Promise<void> => {
+    it("should fail authentication if no user is found for the given email", async (): Promise<void> =>
+    {
         mockUserService.fetchByEmail.mockResolvedValue(null);
 
         await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
@@ -113,7 +120,8 @@ describe("UserLocalStrategy", ():void => {
         expect(mockUserService.fetchByEmail).toHaveBeenCalledWith({ email: "test@example.com" });
     });
 
-    it("should handle errors during login and call logger.error", async (): Promise<void> => {
+    it("should handle errors during login and call logger.error", async (): Promise<void> =>
+    {
         const mockError = new Error("Test error");
 
         jest.spyOn(mockUserService, "fetchByEmail").mockRejectedValue(mockError);
@@ -134,9 +142,10 @@ describe("UserLocalStrategy", ():void => {
         expect(mockDone).toHaveBeenCalledWith(mockError);
     });
 
-    it("should fail authentication if password comparison fails due to bcrypt error", async (): Promise<void> => {
-
-        (bcrypt.compare as jest.Mock).mockImplementation((password: any, hash: any, callback: any): void => {
+    it("should fail authentication if password comparison fails due to bcrypt error", async (): Promise<void> =>
+    {
+        (bcrypt.compare as jest.Mock).mockImplementation((password: any, hash: any, callback: any): void =>
+        {
             callback(new Error("Bcrypt error"), false);
         });
 
@@ -146,18 +155,24 @@ describe("UserLocalStrategy", ():void => {
         expect(mockDone).toHaveBeenCalledWith(new Error("Bcrypt error"));
     });
 
-    describe("constructor", (): void => {
-        it("should throw InstantiationError if not using the getInstance method", (): void => {
-            expect((): UserLocalStrategy => new UserLocalStrategy((): void => {})).toThrow(InstantiationError);
+    describe("constructor", (): void =>
+    {
+        it("should throw InstantiationError if not using the getInstance method", (): void =>
+        {
+            expect((): UserLocalStrategy => new UserLocalStrategy((): void =>
+            {})).toThrow(InstantiationError);
         });
 
-        it("should allow creation through getInstance", (): void => {
+        it("should allow creation through getInstance", (): void =>
+        {
             expect(UserLocalStrategy.getInstance()).toBeInstanceOf(UserLocalStrategy);
         });
     });
 
-    describe("getStrategyName", (): void => {
-        it("should return strategy name", (): void => {
+    describe("getStrategyName", (): void =>
+    {
+        it("should return strategy name", (): void =>
+        {
             expect(strategy.getStrategyName()).toBe("USER_LOCAL_STRATEGY");
         });
     });

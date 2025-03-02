@@ -6,14 +6,15 @@ import { SubscriptionServiceImpl } from "@modules/payment-service/services/subsc
 import { SubscriptionService } from "@modules/payment-service/services/subscription/SubscriptionService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import {IDeleteBody} from "@common/io/ICustomService";
-import {SubscriptionDataValidator} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
-import {ValidationTypes} from "@common/io/ResponseTypes";
-import {ValidationError} from "@errors/ValidationError";
+import { IDeleteBody } from "@common/io/ICustomService";
+import { SubscriptionDataValidator } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationError } from "@errors/ValidationError";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@config/db/models/Subscription", () => {
+jest.mock("@config/db/models/Subscription", () =>
+{
     const subscription: ISubscription = {
         subscription_id: "123",
         company_id: "company123",
@@ -34,20 +35,20 @@ jest.mock("@config/db/models/Subscription", () => {
         create: jest.fn().mockResolvedValue({
             ...subscription,
             dataValues: {
-                ...subscription,
+                ...subscription
             },
             toJSON: jest.fn().mockReturnValue({
-                ...subscription,
+                ...subscription
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ...subscription,
+                ...subscription
             })
         }),
         findOne: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ...subscription,
+                ...subscription
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -59,7 +60,7 @@ jest.mock("@config/db/models/Subscription", () => {
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        ...subscription,
+                        ...subscription
                     })
                 }
             ]
@@ -93,7 +94,8 @@ describe("SubscriptionServiceImpl", (): void =>
         subscriptionService = SubscriptionServiceImpl.getInstance() as SubscriptionServiceImpl;
     });
 
-    describe("getInstance", (): void => {
+    describe("getInstance", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: SubscriptionService = SubscriptionServiceImpl.getInstance();
@@ -109,7 +111,8 @@ describe("SubscriptionServiceImpl", (): void =>
         });
     });
 
-    it("should return the validation value when output is valid", (): void => {
+    it("should return the validation value when output is valid", (): void =>
+    {
         const mockNgo = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
 
         const mockValidationResult = {
@@ -117,7 +120,7 @@ describe("SubscriptionServiceImpl", (): void =>
             value: mockNgo
         };
 
-        const spy = jest.spyOn(SubscriptionDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+        const spy = jest.spyOn(SubscriptionDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
         const result = subscriptionService.validateOutput(mockNgo, ValidationTypes.SINGLE);
 
@@ -128,7 +131,8 @@ describe("SubscriptionServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    it("should throw a ValidationError if output validation fails", (): void => {
+    it("should throw a ValidationError if output validation fails", (): void =>
+    {
         const mockNgo = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
 
         const mockValidationResult = {
@@ -136,7 +140,7 @@ describe("SubscriptionServiceImpl", (): void =>
             value: null
         } as any;
 
-        const spy = jest.spyOn(SubscriptionDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+        const spy = jest.spyOn(SubscriptionDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
         expect(() => subscriptionService.validateOutput(mockNgo, ValidationTypes.SINGLE)).toThrow(
             new ValidationError(ValidationError.OUTPUT, "Invalid data")
@@ -147,8 +151,8 @@ describe("SubscriptionServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    describe("fetchById()", (): void => {
-
+    describe("fetchById()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             const body = { id: "1" };
@@ -173,7 +177,8 @@ describe("SubscriptionServiceImpl", (): void =>
             expect(Subscription.findByPk).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
+        {
             Subscription.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(subscriptionService.fetchById(body)).rejects.toThrow(
@@ -181,27 +186,29 @@ describe("SubscriptionServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> =>
+        {
             Subscription.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(subscriptionService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, `Subscription with ID 1 not found.`)
+                new ServerError(ServerError.NOT_FOUND, "Subscription with ID 1 not found.")
             );
         });
     });
 
-    describe("create()", (): void => {
+    describe("create()", (): void =>
+    {
         const mockNgo = {
             location_id: "test_location_id",
             company_id: "test_company_id",
             user_id: "test_user_id"
-        }
+        };
         it("should create a ngo successfully", async (): Promise<void> =>
         {
             jest.spyOn(subscriptionService, "validateOutput").mockReturnValue(createdSubscription);
 
             const result: ISubscription = await subscriptionService.create({
-                ...mockNgo,
+                ...mockNgo
             });
 
             expect(Subscription.create).toHaveBeenCalled();
@@ -217,8 +224,8 @@ describe("SubscriptionServiceImpl", (): void =>
         });
     });
 
-    describe("delete()", (): void => {
-
+    describe("delete()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             Subscription.destroy = jest.fn().mockResolvedValue(null);
@@ -226,7 +233,8 @@ describe("SubscriptionServiceImpl", (): void =>
             await expect(subscriptionService.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it("should throw an error if Ngo.destroy fails", async (): Promise<void> => {
+        it("should throw an error if Ngo.destroy fails", async (): Promise<void> =>
+        {
             Subscription.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(subscriptionService.delete(body)).rejects.toThrow(
@@ -234,19 +242,20 @@ describe("SubscriptionServiceImpl", (): void =>
             );
         });
 
-        it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> => {
+        it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> =>
+        {
             const deleteCount = 1;
             Subscription.destroy = jest.fn().mockResolvedValue(deleteCount);
 
-            const result:IDeleteBody = await subscriptionService.delete(body);
+            const result: IDeleteBody = await subscriptionService.delete(body);
 
             expect(result).toEqual({ id: "1", deleteCount });
             expect(Subscription.destroy).toHaveBeenCalledWith({ where: { subscription_id: "1" } });
         });
     });
 
-    describe("fetchByCompanyId()", (): void => {
-
+    describe("fetchByCompanyId()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             Subscription.findOne = jest.fn().mockResolvedValue(null);
@@ -261,7 +270,7 @@ describe("SubscriptionServiceImpl", (): void =>
             jest.spyOn(subscriptionService, "validateOutput").mockReturnValue(createdSubscription);
 
             Subscription.findOne = jest.fn().mockResolvedValue({
-                toJSON: jest.fn().mockReturnValue(createdSubscription),
+                toJSON: jest.fn().mockReturnValue(createdSubscription)
             });
 
             await subscriptionService.fetchByCompanyId(body);
@@ -269,7 +278,8 @@ describe("SubscriptionServiceImpl", (): void =>
             expect(Subscription.findOne).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
+        {
             Subscription.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(subscriptionService.fetchByCompanyId(body)).rejects.toThrow(
@@ -278,7 +288,8 @@ describe("SubscriptionServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void => {
+    describe("update()", (): void =>
+    {
         const body: Partial<ISubscription> = {
             subscription_id: "1"
         };
@@ -307,18 +318,23 @@ describe("SubscriptionServiceImpl", (): void =>
             await expect(subscriptionService.update(body)).rejects.toThrow("Failed update subscription with error:  Update failed");
         });
 
-        it("should throw an error if ngo with the given id is not found", async (): Promise<void> => {
+        it("should throw an error if ngo with the given id is not found", async (): Promise<void> =>
+        {
             const body: Partial<ISubscription> = {
                 id: "1"
             };
-            Subscription.update = jest.fn().mockResolvedValue([0, []]);
+            Subscription.update = jest.fn().mockResolvedValue([
+                0,
+                []
+            ]);
 
             await expect(subscriptionService.update(body)).rejects.toThrow(ServerError);
             await expect(subscriptionService.update(body)).rejects.toThrow("Subscription with ID 1 not found.");
         });
     });
 
-    describe("fetchAll()", (): void => {
+    describe("fetchAll()", (): void =>
+    {
         const params = { page: 1, size: 10 };
         const mockPaginate = {
             rows: [],
@@ -383,8 +399,8 @@ describe("SubscriptionServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
-
+        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> =>
+        {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: { name: "Nonexistent" } }

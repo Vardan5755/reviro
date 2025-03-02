@@ -10,36 +10,38 @@ import { Transaction } from "sequelize";
 import {
     IGoogleIdToReviewMap, IPlaceResponse,
     IPLaceResult, IReview, IUniquePlace,
-    IWebhookData,
+    IWebhookData
 } from "@modules/review-service/services/io/IReview";
-import {ReviewConstants} from "@modules/review-service/services/io/ReviewConstants";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
-import {ILocation} from "@modules/location-service/services/io/ILocation";
-import {ReviewerConstants} from "@modules/user-service/services/io/ReviewerConstants";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
+import { ReviewerConstants } from "@modules/user-service/services/io/ReviewerConstants";
 import {
     ReviewerServiceImpl
 } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
-import {IReviewer} from "@modules/user-service/services/io/IReviewer";
-import {RabbitConfig} from "@config/rabbit/RabbitConfig";
-import {RabbitManager} from "@config/rabbit/RabbitManager";
+import { IReviewer } from "@modules/user-service/services/io/IReviewer";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import ReviewTask from "@config/db/models/ReviewTask";
-import {ServerError} from "@errors/ServerError";
-import {ValidationError} from "@errors/ValidationError";
-jest.mock("@config/axios/AxiosManager", () => {
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+jest.mock("@config/axios/AxiosManager", () =>
+{
     return {
         AxiosManager: {
             getInstance: jest.fn().mockReturnValue({
                 axiosClient: {
-                    get: jest.fn() as jest.Mock<Promise<any>, [string, any?]>,
-                },
-            }),
-        },
+                    get: jest.fn() as jest.Mock<Promise<any>, [string, any?]>
+                }
+            })
+        }
     };
 });
-jest.mock("@config/db/PostgresManager", () => {
+jest.mock("@config/db/PostgresManager", () =>
+{
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -51,37 +53,40 @@ jest.mock("@config/db/PostgresManager", () => {
     };
 });
 jest.mock("@modules/review-service/services/validator/OutscraperWebhookDataValidator");
-jest.mock("@modules/review-service/services/impl/ReviewServiceImpl", () => {
+jest.mock("@modules/review-service/services/impl/ReviewServiceImpl", () =>
+{
     return {
         ReviewServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
-                bulkInsertReviews: jest.fn().mockResolvedValue(null),
-            }),
-        },
+                bulkInsertReviews: jest.fn().mockResolvedValue(null)
+            })
+        }
     };
 });
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         info: jest.fn(),
         error: jest.fn(),
-        warn: jest.fn(),
+        warn: jest.fn()
 
     })
 }));
 
 const logger = createLogger(module);
 
-describe("ReviewsCommandHandler", ():void => {
+describe("ReviewsCommandHandler", (): void =>
+{
     let channel: jest.Mocked<ChannelWrapper>;
     let handler: ReviewsCommandHandler;
     let mockMessage: Message;
 
-    beforeEach(():void => {
+    beforeEach((): void =>
+    {
         channel = {
             ack: jest.fn(),
             nack: jest.fn()
         } as any;
-        mockMessage = { content: Buffer.from('{}') } as unknown as Message;
+        mockMessage = { content: Buffer.from("{}") } as unknown as Message;
         handler = ReviewsCommandHandler.getInstance(channel);
     });
 
@@ -90,8 +95,10 @@ describe("ReviewsCommandHandler", ():void => {
         ReviewsCommandHandler["instance"] = null;
     });
 
-    describe("handle", ():void => {
-        it("should handle message when data is invalid", async ():Promise<void> => {
+    describe("handle", (): void =>
+    {
+        it("should handle message when data is invalid", async (): Promise<void> =>
+        {
             OutscraperWebhookDataValidator.validateWebhookResponse = jest.fn().mockReturnValue({
                 error: { message: "Invalid data" },
                 value: {}
@@ -102,15 +109,17 @@ describe("ReviewsCommandHandler", ():void => {
             expect(channel.ack).toHaveBeenCalled();
         });
 
-        it("should ack message when messageData is falsy", async (): Promise<void> => {
-            const falsyMessage = { content: { toString: ():string => "" } } as Message;
+        it("should ack message when messageData is falsy", async (): Promise<void> =>
+        {
+            const falsyMessage = { content: { toString: (): string => "" } } as Message;
 
             await handler.handle(falsyMessage);
 
             expect(channel.ack).toHaveBeenCalledWith(falsyMessage);
         });
 
-        it("should log error and ack message when handleWebhook throws ValidationError", async (): Promise<void> => {
+        it("should log error and ack message when handleWebhook throws ValidationError", async (): Promise<void> =>
+        {
             const validationError = new ValidationError(
                 "404",
                 "Validation Error"
@@ -130,7 +139,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(channel.nack).not.toHaveBeenCalled();
         });
 
-        it('should call logger.error and channel.nack when handleWebhook throws an error', async ():Promise<void> => {
+        it("should call logger.error and channel.nack when handleWebhook throws an error", async (): Promise<void> =>
+        {
             handler["handleWebhook"] = jest.fn().mockRejectedValue(new Error("Something went wrong"));
 
             OutscraperWebhookDataValidator.validateWebhookResponse = jest.fn().mockReturnValue({
@@ -147,7 +157,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(channel.ack).not.toHaveBeenCalled();
         });
 
-        it("should handle message when data is valid", async ():Promise<void> => {
+        it("should handle message when data is valid", async (): Promise<void> =>
+        {
             const validData = { id: "1", status: "success" };
             OutscraperWebhookDataValidator.validateWebhookResponse = jest.fn().mockReturnValue({
                 error: null,
@@ -161,7 +172,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(channel.ack).toHaveBeenCalled();
         });
 
-        it("should ack message on validation error", async ():Promise<void> => {
+        it("should ack message on validation error", async (): Promise<void> =>
+        {
             const invalidData = { status: "error" };
             OutscraperWebhookDataValidator.validateWebhookResponse = jest.fn().mockReturnValue({
                 error: { message: "Validation failed" },
@@ -172,182 +184,196 @@ describe("ReviewsCommandHandler", ():void => {
 
             expect(channel.ack).toHaveBeenCalled();
         });
-    })
+    });
 
-    describe("requestReviews", ():void => {
-            let webhookData: IWebhookData;
-            let mockAxiosInstance: jest.Mocked<any>;
+    describe("requestReviews", (): void =>
+    {
+        let webhookData: IWebhookData;
+        let mockAxiosInstance: jest.Mocked<any>;
 
-            beforeEach(():void => {
-                mockAxiosInstance = AxiosManager.getInstance().axiosClient;
-                webhookData = { id: "12345" } as IWebhookData;
-            });
-
-            afterEach(():void => {
-                ReviewsCommandHandler["instance"] = null;
-            });
-
-            it("should log error and throw ServerError when response data is not a valid object", async (): Promise<void> => {
-                const mockResponse = {
-                    status: 200,
-                    data: "Invalid response data"
-                };
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                    error: null,
-                    value: { data: mockResponse.data }
-                });
-
-                await expect(handler["requestReviews"](webhookData)).rejects.toThrowError(ServerError);
-                expect(logger.error).toHaveBeenCalledWith(
-                    { req: expect.any(Object), res: mockResponse.data },
-                    "Outscraper: Fetch Reviews response is not json"
-                );
-            });
-
-            it("should throw ServerError if response data is not an object", async ():Promise<void> => {
-                const mockResponse = {
-                    status: 200,
-                    data: "Not JSON"
-                };
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                    "response data is not json."
-                );
-
-                expect(logger.error).toHaveBeenCalledWith(
-                    { req: expect.any(Object), res: mockResponse.data },
-                    "Outscraper: Fetch Reviews response is not json"
-                );
-            });
-
-            it("should return early when response status is PENDING", async (): Promise<void> => {
-                const mockResponse = {
-                    status: 400,
-                    data: {
-                        status: "pending",
-                        data: [{ place_id: "1", reviews_data: [] }]
-                    }
-                };
-
-                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                    error: null,
-                    value: { data: mockResponse.data.data }
-                });
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                handler["processReviews"] = jest.fn();
-
-                await handler["requestReviews"](webhookData);
-
-                expect(handler["processReviews"]).not.toHaveBeenCalled();
-
-                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).not.toHaveBeenCalled();
-            });
-
-            it("should handle requestReviews failure", async ():Promise<void> => {
-                const error = new Error("Network error");
-
-                (AxiosManager.getInstance().axiosClient.get as jest.Mock).mockRejectedValue(error);
-
-                await expect(handler["requestReviews"]({ id: "1", status: "success" } as any))
-                    .rejects
-                    .toThrow(Error);
-
-                expect(logger.error).toHaveBeenCalledWith("Failed to fetch reviews: Network error");
-            });
-
-            it("should throw ServerError if response status is not 200 or status is not SUCCESS", async ():Promise<void> => {
-                const mockResponse = {
-                    status: 400,
-                    data: {
-                        status: "error"
-                    }
-                };
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                    "Outscraper: Fetch Reviews request failed"
-                );
-
-                expect(logger.error).toHaveBeenCalledWith(
-                    { req: expect.any(Object), res: mockResponse.data },
-                    "Outscraper: Fetch Reviews request failed"
-                );
-            });
-
-            it("should call processReviews when validation succeeds", async (): Promise<void> => {
-                const mockResponse = {
-                    status: 200,
-                    data: {
-                        status: "success",
-                        data: [{ place_id: "1", reviews_data: [] }]
-                    }
-                };
-
-                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                    error: null,
-                    value: { data: mockResponse.data.data }
-                });
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                handler["processReviews"] = jest.fn();
-
-                await handler["requestReviews"](webhookData);
-
-                expect(handler["processReviews"]).toHaveBeenCalledWith(mockResponse.data.data);
-                expect(handler["processReviews"]).toHaveBeenCalledTimes(1);
-
-                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(mockResponse.data);
-            });
-
-            it("should throw ValidationError on validation failure", async ():Promise<void> => {
-                const mockResponse = {
-                    status: 200,
-                    data: {
-                        status: "success",
-                        data: [{ invalidField: "value" }]
-                    }
-                };
-
-                OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
-                    error: { message: "Invalid response" },
-                    value: {}
-                });
-
-                mockAxiosInstance.get.mockResolvedValue(mockResponse);
-
-                await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
-                    "Invalid response"
-                );
-
-                expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(
-                    mockResponse.data
-                );
-            });
+        beforeEach((): void =>
+        {
+            mockAxiosInstance = AxiosManager.getInstance().axiosClient;
+            webhookData = { id: "12345" } as IWebhookData;
         });
 
-    describe("handleWebhook", (): void => {
+        afterEach((): void =>
+        {
+            ReviewsCommandHandler["instance"] = null;
+        });
+
+        it("should log error and throw ServerError when response data is not a valid object", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 200,
+                data: "Invalid response data"
+            };
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                error: null,
+                value: { data: mockResponse.data }
+            });
+
+            await expect(handler["requestReviews"](webhookData)).rejects.toThrowError(ServerError);
+            expect(logger.error).toHaveBeenCalledWith(
+                { req: expect.any(Object), res: mockResponse.data },
+                "Outscraper: Fetch Reviews response is not json"
+            );
+        });
+
+        it("should throw ServerError if response data is not an object", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 200,
+                data: "Not JSON"
+            };
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                "response data is not json."
+            );
+
+            expect(logger.error).toHaveBeenCalledWith(
+                { req: expect.any(Object), res: mockResponse.data },
+                "Outscraper: Fetch Reviews response is not json"
+            );
+        });
+
+        it("should return early when response status is PENDING", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 400,
+                data: {
+                    status: "pending",
+                    data: [{ place_id: "1", reviews_data: [] }]
+                }
+            };
+
+            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                error: null,
+                value: { data: mockResponse.data.data }
+            });
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            handler["processReviews"] = jest.fn();
+
+            await handler["requestReviews"](webhookData);
+
+            expect(handler["processReviews"]).not.toHaveBeenCalled();
+
+            expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).not.toHaveBeenCalled();
+        });
+
+        it("should handle requestReviews failure", async (): Promise<void> =>
+        {
+            const error = new Error("Network error");
+
+            (AxiosManager.getInstance().axiosClient.get as jest.Mock).mockRejectedValue(error);
+
+            await expect(handler["requestReviews"]({ id: "1", status: "success" } as any))
+                .rejects
+                .toThrow(Error);
+
+            expect(logger.error).toHaveBeenCalledWith("Failed to fetch reviews: Network error");
+        });
+
+        it("should throw ServerError if response status is not 200 or status is not SUCCESS", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 400,
+                data: {
+                    status: "error"
+                }
+            };
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                "Outscraper: Fetch Reviews request failed"
+            );
+
+            expect(logger.error).toHaveBeenCalledWith(
+                { req: expect.any(Object), res: mockResponse.data },
+                "Outscraper: Fetch Reviews request failed"
+            );
+        });
+
+        it("should call processReviews when validation succeeds", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 200,
+                data: {
+                    status: "success",
+                    data: [{ place_id: "1", reviews_data: [] }]
+                }
+            };
+
+            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                error: null,
+                value: { data: mockResponse.data.data }
+            });
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            handler["processReviews"] = jest.fn();
+
+            await handler["requestReviews"](webhookData);
+
+            expect(handler["processReviews"]).toHaveBeenCalledWith(mockResponse.data.data);
+            expect(handler["processReviews"]).toHaveBeenCalledTimes(1);
+
+            expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(mockResponse.data);
+        });
+
+        it("should throw ValidationError on validation failure", async (): Promise<void> =>
+        {
+            const mockResponse = {
+                status: 200,
+                data: {
+                    status: "success",
+                    data: [{ invalidField: "value" }]
+                }
+            };
+
+            OutscraperWebhookDataValidator.validateRequestReviewsResponse = jest.fn().mockReturnValue({
+                error: { message: "Invalid response" },
+                value: {}
+            });
+
+            mockAxiosInstance.get.mockResolvedValue(mockResponse);
+
+            await expect(handler["requestReviews"](webhookData)).rejects.toThrow(
+                "Invalid response"
+            );
+
+            expect(OutscraperWebhookDataValidator.validateRequestReviewsResponse).toHaveBeenCalledWith(
+                mockResponse.data
+            );
+        });
+    });
+
+    describe("handleWebhook", (): void =>
+    {
         let webhookData: IWebhookData;
 
-        beforeEach((): void => {
+        beforeEach((): void =>
+        {
             webhookData = { id: "12345", status: "success" } as IWebhookData;
             handler["requestReviews"] = jest.fn();
             handler["updateReviewTask"] = jest.fn();
         });
 
-        afterEach((): void => {
+        afterEach((): void =>
+        {
             ReviewsCommandHandler["instance"] = null;
         });
 
-        it("should call requestReviews when status is success", async (): Promise<void> => {
+        it("should call requestReviews when status is success", async (): Promise<void> =>
+        {
             webhookData.status = "success";
 
             await handler["handleWebhook"](webhookData);
@@ -356,7 +382,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(handler["updateReviewTask"]).toHaveBeenCalledWith(webhookData.id, webhookData.status);
         });
 
-        it("should not call requestReviews when status is not success", async (): Promise<void> => {
+        it("should not call requestReviews when status is not success", async (): Promise<void> =>
+        {
             webhookData.status = "error";
 
             await handler["handleWebhook"](webhookData);
@@ -366,16 +393,16 @@ describe("ReviewsCommandHandler", ():void => {
         });
     });
 
-    describe("transformOutscraperResults", (): void => {
-
+    describe("transformOutscraperResults", (): void =>
+    {
         let outscraperResults: Partial<IPLaceResult>[];
         let uniquePlaces: Map<string, IUniquePlace>;
         let reviewersMap: IGoogleIdToReviewMap;
-        let result:IPlaceResponse[]
-        let review:IReview
+        let result: IPlaceResponse[];
+        let review: IReview;
 
-        beforeEach((): void => {
-
+        beforeEach((): void =>
+        {
             outscraperResults = [
                 {
                     place_id: "place_1",
@@ -432,8 +459,8 @@ describe("ReviewsCommandHandler", ():void => {
             );
         });
 
-        it("should return transformed place responses", (): void => {
-
+        it("should return transformed place responses", (): void =>
+        {
             expect(result).toHaveLength(1);
             expect(result[0].location_id).toBe("loc_1");
             expect(result[0].reviews).toHaveLength(1);
@@ -446,7 +473,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(review.text).toBe("Great place!");
         });
 
-        it("should handle case where reviewer is not in reviewersMap", (): void => {
+        it("should handle case where reviewer is not in reviewersMap", (): void =>
+        {
             reviewersMap.clear();
 
             result = handler["transformOutscraperResults"](
@@ -461,14 +489,16 @@ describe("ReviewsCommandHandler", ():void => {
             expect(review.email).toBeNull();
         });
 
-        it("should set sentiment to BAD if review rating is below the threshold", (): void => {
+        it("should set sentiment to BAD if review rating is below the threshold", (): void =>
+        {
             outscraperResults[0].reviews_data[0].review_rating = 1;
 
             review = result[0].reviews[0];
             expect(review.sentiment).toBe("good");
         });
 
-        it("should set sentiment to BAD if review rating is below the threshold", (): void => {
+        it("should set sentiment to BAD if review rating is below the threshold", (): void =>
+        {
             outscraperResults[0].reviews_data[0].review_rating = ReviewConstants.RATING_THRESHOLD - 1;
 
             result = handler["transformOutscraperResults"](
@@ -481,7 +511,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(review.sentiment).toBe(ReviewConstants.BAD);
         });
 
-        it("should skip place results with undefined or null reviews_data", (): void => {
+        it("should skip place results with undefined or null reviews_data", (): void =>
+        {
             outscraperResults = [
                 {
                     place_id: "place_1",
@@ -504,7 +535,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(result).toHaveLength(0);
         });
 
-        it("should set payable to false if place is not active on hero board", (): void => {
+        it("should set payable to false if place is not active on hero board", (): void =>
+        {
             uniquePlaces.set("place_1", {
                 locationId: "loc_1",
                 companyId: "company_1",
@@ -521,7 +553,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(review.payable).toBe(false);
         });
 
-        it("should handle the case where place is not active on hero board", (): void => {
+        it("should handle the case where place is not active on hero board", (): void =>
+        {
             uniquePlaces.set("place_1", {
                 locationId: "loc_1",
                 companyId: "company_1",
@@ -532,7 +565,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(review.payable).toBe(true);
         });
 
-        it("should correctly extract google id from author link", (): void => {
+        it("should correctly extract google id from author link", (): void =>
+        {
             outscraperResults[0].reviews_data[0].author_link = "https://google.com/jane_doe";
             reviewersMap.set("google_id_2", { reviewer_id: "reviewer_2", email: "jane.doe@example.com" });
 
@@ -541,17 +575,20 @@ describe("ReviewsCommandHandler", ():void => {
         });
     });
 
-    describe("fetchLocations", ():void => {
+    describe("fetchLocations", (): void =>
+    {
         let transaction: Transaction;
         let mockFetchAll: jest.Mock;
         let mockFetchAllPages: jest.Mock;
-        let result:ILocation[];
+        let result: ILocation[];
 
-        beforeEach(():void => {
+        beforeEach((): void =>
+        {
             transaction = {} as Transaction;
 
-            mockFetchAllPages = jest.fn().mockImplementation((fetchMethod: Function):any => {
-                return fetchMethod({ page: 1, limit: 10 }).then((response:any):any => response);
+            mockFetchAllPages = jest.fn().mockImplementation((fetchMethod: Function): any =>
+            {
+                return fetchMethod({ page: 1, limit: 10 }).then((response: any): any => response);
             });
 
             mockFetchAll = jest.fn().mockResolvedValue({
@@ -579,7 +616,8 @@ describe("ReviewsCommandHandler", ():void => {
             jest.spyOn(PaginationUtils, "fetchAllPages").mockImplementation(mockFetchAllPages);
         });
 
-        it("should fetch all locations and return the correct result", async ():Promise<void> => {
+        it("should fetch all locations and return the correct result", async (): Promise<void> =>
+        {
             result = await handler["fetchLocations"](transaction);
 
             expect(mockFetchAll).toHaveBeenCalledWith(
@@ -599,17 +637,20 @@ describe("ReviewsCommandHandler", ():void => {
                 })
             );
 
-            expect(result).toHaveProperty('data');
+            expect(result).toHaveProperty("data");
         });
 
-        it("should throw an error if fetchAll fails", async ():Promise<void> => {
+        it("should throw an error if fetchAll fails", async (): Promise<void> =>
+        {
             mockFetchAll.mockRejectedValue(new Error("Database error"));
 
             await expect(handler["fetchLocations"](transaction)).rejects.toThrow("Database error");
         });
 
-        describe("fetchReviewers", ():void => {
-            it("should fetch all reviewers and return the correct result", async ():Promise<void> => {
+        describe("fetchReviewers", (): void =>
+        {
+            it("should fetch all reviewers and return the correct result", async (): Promise<void> =>
+            {
                 const mockFetchAll = jest.spyOn(ReviewerServiceImpl.getInstance(), "fetchAll").mockResolvedValue({
                     data: [
                         {
@@ -637,7 +678,6 @@ describe("ReviewsCommandHandler", ():void => {
 
                 await handler["fetchReviewers"](transaction);
 
-
                 expect(mockFetchAll).toHaveBeenCalledWith(
                     expect.objectContaining({
                         page: 1,
@@ -654,7 +694,8 @@ describe("ReviewsCommandHandler", ():void => {
                 );
             });
 
-            it("should fetch all existing review hashes and return the correct result", async ():Promise<void> => {
+            it("should fetch all existing review hashes and return the correct result", async (): Promise<void> =>
+            {
                 const mockInstance = {
                     fetchAll: jest.fn().mockResolvedValue({
                         data: [
@@ -702,7 +743,8 @@ describe("ReviewsCommandHandler", ():void => {
         });
     });
 
-    it("should correctly map reviewers to a GoogleId to Review map", ():void => {
+    it("should correctly map reviewers to a GoogleId to Review map", (): void =>
+    {
         const reviewers: IReviewer[] = [
             {
                 reviewer_id: "rev_1",
@@ -728,7 +770,7 @@ describe("ReviewsCommandHandler", ():void => {
             }
         ];
 
-        const result:IGoogleIdToReviewMap = handler["mapReviewers"](reviewers);
+        const result: IGoogleIdToReviewMap = handler["mapReviewers"](reviewers);
 
         expect(result).toBeInstanceOf(Map);
         expect(result.size).toBe(2);
@@ -742,12 +784,13 @@ describe("ReviewsCommandHandler", ():void => {
         });
     });
 
-    describe("updateReviewTask", ():void => {
-
+    describe("updateReviewTask", (): void =>
+    {
         const status = "completed";
         const externalTaskId = "external_task_1";
 
-        it("should update the review task status when a review task is found", async ():Promise<void> => {
+        it("should update the review task status when a review task is found", async (): Promise<void> =>
+        {
             const mockUpdate = jest.fn();
             const mockFindOne = jest.spyOn(ReviewTask, "findOne").mockResolvedValue({
                 update: mockUpdate
@@ -766,16 +809,18 @@ describe("ReviewsCommandHandler", ():void => {
             mockFindOne.mockRestore();
         });
 
-        it("should catch and log errors and throw ServerError if an error occurs", async ():Promise<void>  => {
+        it("should catch and log errors and throw ServerError if an error occurs", async (): Promise<void> =>
+        {
             jest.spyOn(ReviewTask, "findOne").mockRejectedValue(new Error("Database error"));
 
             await expect(handler["updateReviewTask"](externalTaskId, status)).rejects.toThrow(ServerError);
 
             expect(logger.error).toHaveBeenCalledWith("Database error", expect.any(Error));
         });
-    })
+    });
 
-    it("should publish reviews in batches and send certificates for reviews with email and source 'REVIRO'", async (): Promise<void> => {
+    it("should publish reviews in batches and send certificates for reviews with email and source 'REVIRO'", async (): Promise<void> =>
+    {
         const mockPublish = jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
 
         const reviews: IReview[] = [
@@ -794,7 +839,7 @@ describe("ReviewsCommandHandler", ():void => {
                 time: 0,
                 sentiment: "good",
                 payable: false
-            },
+            }
         ];
 
         const batchSize: number = ReviewsCommandHandler["BATCH_SIZE"];
@@ -802,7 +847,8 @@ describe("ReviewsCommandHandler", ():void => {
 
         await handler["butchPublishReviews"](reviews);
 
-        for (let i: number = 0; i < totalBatches; i++) {
+        for (let i: number = 0; i < totalBatches; i++)
+        {
             const batch: IReview[] = reviews.slice(i * batchSize, (i + 1) * batchSize);
             expect(mockPublish).toHaveBeenCalledWith(batch, RabbitConfig.exchanges.metricsChangesExchange.name, RabbitConfig.queues.metricsCommand.bindingKey);
         }
@@ -811,10 +857,11 @@ describe("ReviewsCommandHandler", ():void => {
             (review: IReview): boolean => review.email !== null && review.source === ReviewConstants.REVIRO
         );
 
-        expect(mockPublish).toHaveBeenCalled()
+        expect(mockPublish).toHaveBeenCalled();
     });
 
-    it("should return a map of unique places with valid place_id and location_id", async ():Promise<void> => {
+    it("should return a map of unique places with valid place_id and location_id", async (): Promise<void> =>
+    {
         const locations: Partial<ILocation>[] = [
             { place_id: "place_1", location_id: "loc_1", company_id: "company_1", is_heroboard_active: true },
             { place_id: "place_2", location_id: "loc_2", company_id: "company_2", is_heroboard_active: false },
@@ -838,13 +885,13 @@ describe("ReviewsCommandHandler", ():void => {
             ]
         ]);
 
-        const result:Map<string, IUniquePlace> = await handler["getUniquePlaces"](locations);
+        const result: Map<string, IUniquePlace> = await handler["getUniquePlaces"](locations);
 
         expect(result).toEqual(expectedMap);
     });
 
-    describe("filterNewReviews", ():void => {
-
+    describe("filterNewReviews", (): void =>
+    {
         const placeResponses: IPlaceResponse[] = [
             {
                 reviews: [
@@ -894,23 +941,26 @@ describe("ReviewsCommandHandler", ():void => {
                 ]
             }
         ];
-        let result:IReview[];
+        let result: IReview[];
 
-        it("should filter new reviews correctly", ():void => {
-
-            const existingHashes: Set<string> = new Set(["hash_1", "hash_4"]);
+        it("should filter new reviews correctly", (): void =>
+        {
+            const existingHashes: Set<string> = new Set([
+                "hash_1",
+                "hash_4"
+            ]);
 
             result = handler["filterNewReviews"](placeResponses, existingHashes);
 
             expect(result).toHaveLength(1);
             expect(result[0].review_hash).toBe("hash_3");
 
-            expect(result.find((review:IReview):boolean => review.review_hash === "hash_1")).toBeUndefined();
-            expect(result.find((review:IReview):boolean => review.review_hash === "hash_4")).toBeUndefined();
+            expect(result.find((review: IReview): boolean => review.review_hash === "hash_1")).toBeUndefined();
+            expect(result.find((review: IReview): boolean => review.review_hash === "hash_4")).toBeUndefined();
         });
 
-        it("should exclude duplicate reviews within the same place response", ():void => {
-
+        it("should exclude duplicate reviews within the same place response", (): void =>
+        {
             const existingHashes: Set<string> = new Set();
 
             result = handler["filterNewReviews"](placeResponses, existingHashes);
@@ -919,10 +969,11 @@ describe("ReviewsCommandHandler", ():void => {
             expect(result[0].review_hash).toBe("hash_1");
             expect(result[1].review_hash).toBe("hash_3");
 
-            expect(result.find((review:IReview):boolean => review.review_hash === "hash_1" && review.reviewer_id === "rev_3")).toBeUndefined();
+            expect(result.find((review: IReview): boolean => review.review_hash === "hash_1" && review.reviewer_id === "rev_3")).toBeUndefined();
         });
 
-        it("should return an empty array if there are no reviews in place responses", (): void => {
+        it("should return an empty array if there are no reviews in place responses", (): void =>
+        {
             const placeResponses: IPlaceResponse[] = [];
 
             const existingHashes: Set<string> = new Set();
@@ -931,20 +982,21 @@ describe("ReviewsCommandHandler", ():void => {
 
             expect(result).toHaveLength(0);
         });
-    })
+    });
 
-    describe("processReviews", (): void => {
-
+    describe("processReviews", (): void =>
+    {
         const transaction = { commit: jest.fn(), rollback: jest.fn() } as unknown as Transaction;
         const placeResult = [{ place_id: "1", reviews_data: [] }];
 
-        beforeEach(():void => {
+        beforeEach((): void =>
+        {
             jest.clearAllMocks();
         });
 
-        it("should insert new reviews and publish them when newReviews.length > 0", async (): Promise<void> => {
+        it("should insert new reviews and publish them when newReviews.length > 0", async (): Promise<void> =>
+        {
             PostgresManager.getInstance().sequelize.transaction = jest.fn().mockResolvedValue(transaction);
-
 
             handler["fetchInitialData"] = jest.fn().mockResolvedValue([
                 [],
@@ -953,12 +1005,8 @@ describe("ReviewsCommandHandler", ():void => {
             ]);
             handler["mapReviewers"] = jest.fn().mockReturnValue(new Map());
             handler["getUniquePlaces"] = jest.fn().mockResolvedValue(new Map());
-            handler["transformOutscraperResults"] = jest.fn().mockReturnValue([
-                { review_hash: "unique_hash_1" }
-            ]);
-            handler["filterNewReviews"] = jest.fn().mockReturnValue([
-                { review_hash: "unique_hash_1" }
-            ]);
+            handler["transformOutscraperResults"] = jest.fn().mockReturnValue([{ review_hash: "unique_hash_1" }]);
+            handler["filterNewReviews"] = jest.fn().mockReturnValue([{ review_hash: "unique_hash_1" }]);
 
             ReviewServiceImpl.getInstance().bulkInsertReviews = jest.fn().mockResolvedValue(null);
             handler["butchPublishReviews"] = jest.fn().mockResolvedValue(null);
@@ -973,7 +1021,8 @@ describe("ReviewsCommandHandler", ():void => {
             expect(handler["butchPublishReviews"]).toHaveBeenCalledWith([{ review_hash: "unique_hash_1" }]);
         });
 
-        it("should log the error, rollback the transaction, and throw ServerError on failure", async (): Promise<void> => {
+        it("should log the error, rollback the transaction, and throw ServerError on failure", async (): Promise<void> =>
+        {
             PostgresManager.getInstance().sequelize.transaction = jest.fn().mockResolvedValue(transaction);
 
             const mockError = new Error("Simulated error");
@@ -985,30 +1034,35 @@ describe("ReviewsCommandHandler", ():void => {
             expect(logger.error).toHaveBeenCalledWith(mockError.message, mockError);
         });
 
-        it("should fetch or create reviewer when review has a google_id", async (): Promise<void> => {
+        it("should fetch or create reviewer when review has a google_id", async (): Promise<void> =>
+        {
             PostgresManager.getInstance().sequelize.transaction = jest.fn().mockResolvedValue(transaction);
 
-            const placeResult = [{
-                place_id: "1",
-                reviews_data: [{
-                    google_id: "google_123",
-                    reviewer_id: "rev_1",
-                    location_id: "loc_1",
-                    email: "test@example.com",
-                    first_name: "John",
-                    last_name: "Doe",
-                }]
-            }] as any;
+            const placeResult = [
+                {
+                    place_id: "1",
+                    reviews_data: [
+                        {
+                            google_id: "google_123",
+                            reviewer_id: "rev_1",
+                            location_id: "loc_1",
+                            email: "test@example.com",
+                            first_name: "John",
+                            last_name: "Doe"
+                        }
+                    ]
+                }
+            ] as any;
 
-            handler["fetchInitialData"] = jest.fn().mockResolvedValue([[], [], []]);
+            handler["fetchInitialData"] = jest.fn().mockResolvedValue([
+                [],
+                [],
+                []
+            ]);
             handler["mapReviewers"] = jest.fn().mockReturnValue(new Map());
             handler["getUniquePlaces"] = jest.fn().mockResolvedValue(new Map());
-            handler["transformOutscraperResults"] = jest.fn().mockReturnValue([
-                { review_hash: "unique_hash_1", google_id: "google_123", reviewer_id: "rev_1", location_id: "loc_1", email: "test@example.com", first_name: "John", last_name: "Doe" }
-            ]);
-            handler["filterNewReviews"] = jest.fn().mockReturnValue([
-                { review_hash: "unique_hash_1", google_id: "google_123", reviewer_id: "rev_1", location_id: "loc_1", email: "test@example.com", first_name: "John", last_name: "Doe" }
-            ]);
+            handler["transformOutscraperResults"] = jest.fn().mockReturnValue([{ review_hash: "unique_hash_1", google_id: "google_123", reviewer_id: "rev_1", location_id: "loc_1", email: "test@example.com", first_name: "John", last_name: "Doe" }]);
+            handler["filterNewReviews"] = jest.fn().mockReturnValue([{ review_hash: "unique_hash_1", google_id: "google_123", reviewer_id: "rev_1", location_id: "loc_1", email: "test@example.com", first_name: "John", last_name: "Doe" }]);
 
             ReviewerServiceImpl.getInstance().fetchByGoogleId = jest.fn().mockResolvedValue(null);
             ReviewerServiceImpl.getInstance().create = jest.fn().mockResolvedValue({ google_id: "google_123", reviewer_id: "rev_1", location_id: "loc_1", email: "test@example.com", first_name: "John", last_name: "Doe" });
@@ -1035,8 +1089,8 @@ describe("ReviewsCommandHandler", ():void => {
             );
         });
 
-
-        it("should return locations, reviewers, and reviews when fetchInitialData is called", async (): Promise<void> => {
+        it("should return locations, reviewers, and reviews when fetchInitialData is called", async (): Promise<void> =>
+        {
             const mockLocations = [{ id: 1, name: "Location 1" }];
             const mockReviewers = [{ id: 1, name: "Reviewer 1" }];
             const mockReviews = [{ id: 1, content: "Great review!" }];
@@ -1051,11 +1105,15 @@ describe("ReviewsCommandHandler", ():void => {
             expect(handler["fetchReviewers"]).toHaveBeenCalledTimes(1);
             expect(handler["fetchExistingHashes"]).toHaveBeenCalledTimes(1);
 
-            expect(result).toEqual([mockLocations, mockReviewers, mockReviews]);
+            expect(result).toEqual([
+                mockLocations,
+                mockReviewers,
+                mockReviews
+            ]);
         });
 
-
-        it("should return early when placeResult is empty", async (): Promise<void> => {
+        it("should return early when placeResult is empty", async (): Promise<void> =>
+        {
             const placeResult: Partial<IPLaceResult>[] = [];
 
             await handler["processReviews"](placeResult);
@@ -1063,5 +1121,5 @@ describe("ReviewsCommandHandler", ():void => {
             expect(PostgresManager.getInstance().sequelize.transaction).not.toHaveBeenCalled();
             expect(logger.error).not.toHaveBeenCalled();
         });
-    })
+    });
 });

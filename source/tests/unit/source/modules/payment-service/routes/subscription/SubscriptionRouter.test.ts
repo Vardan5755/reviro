@@ -11,7 +11,7 @@ jest.mock("@modules/payment-service/controllers/subscription/impl/SubscriptionCo
                 createHandler: jest.fn(),
                 fetchByIdHandler: jest.fn(),
                 updateHandler: jest.fn(),
-                deleteHandler: jest.fn(),
+                deleteHandler: jest.fn()
             }))
         }
     };
@@ -113,7 +113,6 @@ describe("SubscriptionRouter", (): void =>
             expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
             expect(postMock).toHaveBeenCalled();
         });
-
 
         it("should call route with '/:id' and set the correct middlewares", (): void =>
         {

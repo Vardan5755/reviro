@@ -110,7 +110,7 @@ describe("Authorize", (): void =>
 
     describe("checkPermissions method", (): void =>
     {
-        let result: IAuthorizedData
+        let result: IAuthorizedData;
 
         it("should return authorized data when user has all required permissions", (): void =>
         {

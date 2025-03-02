@@ -3,20 +3,22 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     TemplateController
 } from "@modules/location-service/controllers/template/TemplateController";
-import {NextFunction, Response, Request} from "express";
+import { NextFunction, Request, Response } from "express";
 import {
     TemplateServiceImpl
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { constants as HttpStatuses } from "node:http2";
-import {ServiceResponse} from "@utils/response/ServiceResponse";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 
-jest.mock('@utils/response/ServiceResponse', () => {
+jest.mock("@utils/response/ServiceResponse", () =>
+{
     return {
-        ServiceResponse: jest.fn().mockImplementation(function ():void {
+        ServiceResponse: jest.fn().mockImplementation(function (): void
+        {
             this.setOutcome = jest.fn().mockReturnThis();
             this.setStatus = jest.fn().mockReturnThis();
             this.send = jest.fn().mockReturnThis();
-        }),
+        })
     };
 });
 jest.mock("@config/db/PostgresManager");
@@ -30,16 +32,18 @@ const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
-describe('TemplateControllerImpl', ():void => {
-
+describe("TemplateControllerImpl", (): void =>
+{
     let controller: TemplateControllerImpl;
-    beforeEach(():void => {
+    beforeEach((): void =>
+    {
         jest.clearAllMocks();
         (TemplateServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         controller = TemplateControllerImpl.getInstance() as TemplateControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: TemplateController = TemplateControllerImpl.getInstance();
@@ -55,7 +59,8 @@ describe('TemplateControllerImpl', ():void => {
         });
     });
 
-    describe("fetchByLocationIdHandler", (): void => {
+    describe("fetchByLocationIdHandler", (): void =>
+    {
         it("should handle successful fetch by location ID", async (): Promise<void> =>
         {
             mockService.fetchByLocationId.mockResolvedValue({ id: 1 });
@@ -74,9 +79,13 @@ describe('TemplateControllerImpl', ():void => {
             expect(mockNext).toHaveBeenCalledWith(error);
         });
 
-        it("should handle successful response with pagination", async (): Promise<void> => {
+        it("should handle successful response with pagination", async (): Promise<void> =>
+        {
             const outcome = {
-                data: [{ id: 1 }, { id: 2 }],
+                data: [
+                    { id: 1 },
+                    { id: 2 }
+                ],
                 pages: 3
             };
 

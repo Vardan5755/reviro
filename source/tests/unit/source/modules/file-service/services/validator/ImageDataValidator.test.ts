@@ -1,9 +1,9 @@
 import {
     ImageDataValidator
-} from '@modules/file-service/services/validator/ImageDataValidator';
-import joi, { ValidationResult } from 'joi';
+} from "@modules/file-service/services/validator/ImageDataValidator";
+import joi, { ValidationResult } from "joi";
 
-jest.mock('@utils/validator/SetupValidator', () => ({
+jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -17,23 +17,23 @@ const expectValidationError = (result: any, messageFragment: string): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe('ImageDataValidator', (): void =>
+describe("ImageDataValidator", (): void =>
 {
     let result: ValidationResult;
 
-    describe('outputValidate', (): void =>
+    describe("outputValidate", (): void =>
     {
-        it('should validate a validate output', (): void =>
+        it("should validate a validate output", (): void =>
         {
             result = ImageDataValidator.outputValidate(image);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for validate output', (): void =>
+        it("returns an error for validate output", (): void =>
         {
             const invalidData = { image: undefined };
             result = ImageDataValidator.outputValidate(invalidData);
-            expectValidationError(result, 'image');
+            expectValidationError(result, "image");
         });
     });
 });

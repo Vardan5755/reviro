@@ -1,21 +1,21 @@
-import { RabbitManager } from '@config/rabbit/RabbitManager';
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import {
     Actions
-} from '@modules/notification-service/messaging/rabbit/io/Actions';
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     OutscraperWebhookServiceImpl
-} from '@modules/review-service/services/impl/OutscraperWebhookServiceImpl';
-import { createLogger } from '@utils/logger/Log';
-import pino from 'pino';
+} from "@modules/review-service/services/impl/OutscraperWebhookServiceImpl";
+import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
 import {
     OutscraperWebhookDataValidator
 } from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 
-jest.mock('@config/rabbit/RabbitManager');
-jest.mock('@utils/logger/Log', () => ({
+jest.mock("@config/rabbit/RabbitManager");
+jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         info: jest.fn(),
         error: jest.fn()
@@ -24,7 +24,7 @@ jest.mock('@utils/logger/Log', () => ({
 
 const logger: pino.Logger = createLogger(module);
 
-describe('OutscraperWebhookServiceImpl', (): void =>
+describe("OutscraperWebhookServiceImpl", (): void =>
 {
     let service: OutscraperWebhookServiceImpl;
     let publishToQueueMock: jest.Mock;
@@ -48,18 +48,18 @@ describe('OutscraperWebhookServiceImpl', (): void =>
         jest.clearAllMocks();
     });
 
-    it('should throw InstantiationError when trying to instantiate directly', (): void =>
+    it("should throw InstantiationError when trying to instantiate directly", (): void =>
     {
         expect((): OutscraperWebhookServiceImpl => new OutscraperWebhookServiceImpl((): void =>
         {
         })).toThrow(InstantiationError);
     });
 
-    it('should validate webhook data and throw ValidationError if invalid', async (): Promise<void> =>
+    it("should validate webhook data and throw ValidationError if invalid", async (): Promise<void> =>
     {
         const invalidData = {};
         const validationResult = {
-            error: { message: 'Validation failed' },
+            error: { message: "Validation failed" },
             value: null
         };
 
@@ -68,7 +68,8 @@ describe('OutscraperWebhookServiceImpl', (): void =>
         await expect(service.handleWebhook(invalidData)).rejects.toThrow(ValidationError);
     });
 
-    it("should process webhook data successfully and publish to queue", async (): Promise<void> => {
+    it("should process webhook data successfully and publish to queue", async (): Promise<void> =>
+    {
         (OutscraperWebhookDataValidator.validateWebhookResponse as jest.Mock).mockReturnValue(validationResult);
 
         await service.handleWebhook(validData);
@@ -80,13 +81,12 @@ describe('OutscraperWebhookServiceImpl', (): void =>
         expect(logger.info).toHaveBeenCalledWith(validData, "Processing webhook data.");
     });
 
-
-    it("should throw ServerError if publishing to RabbitMQ fails", async ():Promise<void> => {
-
+    it("should throw ServerError if publishing to RabbitMQ fails", async (): Promise<void> =>
+    {
         (OutscraperWebhookDataValidator.validateWebhookResponse as jest.Mock).mockReturnValue(validationResult);
-        publishToQueueMock.mockRejectedValue(new Error('RabbitMQ error'));
+        publishToQueueMock.mockRejectedValue(new Error("RabbitMQ error"));
 
         await expect(service.handleWebhook(validData)).rejects.toThrow(ServerError);
-        expect(logger.error).toHaveBeenCalledWith('Failed to process webhook data: RabbitMQ error');
+        expect(logger.error).toHaveBeenCalledWith("Failed to process webhook data: RabbitMQ error");
     });
 });

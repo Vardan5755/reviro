@@ -1,9 +1,9 @@
 import {
     ContractDataValidator
-} from '@modules/user-service/services/contract/validator/ContractDataValidator';
-import joi, { ValidationResult } from 'joi';
+} from "@modules/user-service/services/contract/validator/ContractDataValidator";
+import joi, { ValidationResult } from "joi";
 
-jest.mock('@utils/validator/SetupValidator', () => ({
+jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -11,7 +11,7 @@ const contract = {
     "email": "johndoe@example.com",
     "mobile": "+1234567890",
     "redirect_url":"https://example.com/sign/123",
-    "company_name": "Tech Corp",
+    "company_name": "Tech Corp"
 };
 
 const data = {
@@ -34,60 +34,60 @@ const expectValidationError = (result: any, messageFragment: string): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe('ContractDataValidator', (): void =>
+describe("ContractDataValidator", (): void =>
 {
     let result: ValidationResult;
-    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+    const validData = { id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c" };
 
-    describe('validateCreateRequestBody', (): void =>
+    describe("validateCreateRequestBody", (): void =>
     {
-        it('should validate a valid create request body', (): void =>
+        it("should validate a valid create request body", (): void =>
         {
             result = ContractDataValidator.validateCreateRequestBody(contract);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for missing required field', (): void =>
+        it("returns an error for missing required field", (): void =>
         {
             const invalidData = { ...contract, name: undefined };
             result = ContractDataValidator.validateCreateRequestBody(invalidData);
-            expectValidationError(result, 'name');
+            expectValidationError(result, "name");
         });
     });
 
-    describe('outputValidation', (): void =>
+    describe("outputValidation", (): void =>
     {
-        it('validates the output schema', (): void =>
+        it("validates the output schema", (): void =>
         {
             result = ContractDataValidator.outputValidate(data);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for missing required fields', (): void =>
+        it("returns an error for missing required fields", (): void =>
         {
-            const invalidData = { ngo_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+            const invalidData = { ngo_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
             result = ContractDataValidator.outputValidate(invalidData);
-            expectValidationError(result, 'id');
+            expectValidationError(result, "id");
         });
     });
 
-    it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
+    it("should validate fetchByIdRequestBodySchema with valid data", (): void =>
     {
         result = ContractDataValidator.validateGetByIdRequestBody(validData);
 
         expect(result).toBeDefined();
     });
 
-    it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
+    it("should validate fetchByIdRequestBodySchema with valid data", (): void =>
     {
-        const validData = { email: 'test@example.com' };
+        const validData = { email: "test@example.com" };
 
         result = ContractDataValidator.validateGetByEmailRequestBody(validData);
 
         expect(result).toBeDefined();
     });
 
-    it('should validate outputAttributesValidate with valid data', (): void =>
+    it("should validate outputAttributesValidate with valid data", (): void =>
     {
         result = ContractDataValidator.outputAttributesValidate(validData);
 

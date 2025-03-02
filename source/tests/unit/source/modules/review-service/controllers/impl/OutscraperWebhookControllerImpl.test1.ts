@@ -1,22 +1,22 @@
-import { PostgresManager } from '@config/db/PostgresManager';
-import { InstantiationError } from '@errors/InstantiationError';
+import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     ReviewControllerImpl
-} from '@modules/review-service/controllers/impl/ReviewControllerImpl';
+} from "@modules/review-service/controllers/impl/ReviewControllerImpl";
 import {
     ReviewController
-} from '@modules/review-service/controllers/ReviewController';
+} from "@modules/review-service/controllers/ReviewController";
 import {
     ReviewServiceImpl
-} from '@modules/review-service/services/impl/ReviewServiceImpl';
-import { ServiceResponse } from '@utils/response/ServiceResponse';
-import { NextFunction, Request, Response } from 'express';
-import { constants as HttpStatuses } from 'node:http2';
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
 
-jest.mock('@modules/review-service/services/impl/ReviewServiceImpl');
-jest.mock('@config/db/PostgresManager');
-jest.mock('@utils/image/ImageUtils');
-jest.mock('@utils/response/ServiceResponse');
+jest.mock("@modules/review-service/services/impl/ReviewServiceImpl");
+jest.mock("@config/db/PostgresManager");
+jest.mock("@utils/image/ImageUtils");
+jest.mock("@utils/response/ServiceResponse");
 
 const mockService = {
     create: jest.fn(),
@@ -43,7 +43,7 @@ const mockServiceResponse = {
 
 (ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
 
-describe('ReviewControllerImpl', (): void =>
+describe("ReviewControllerImpl", (): void =>
 {
     let controller: ReviewControllerImpl;
 
@@ -54,16 +54,16 @@ describe('ReviewControllerImpl', (): void =>
         controller = ReviewControllerImpl.getInstance() as ReviewControllerImpl;
     });
 
-    describe('Singleton enforcement', (): void =>
+    describe("Singleton enforcement", (): void =>
     {
-        it('should return the same instance', (): void =>
+        it("should return the same instance", (): void =>
         {
             const instance1: ReviewController = ReviewControllerImpl.getInstance();
             const instance2: ReviewController = ReviewControllerImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it('should throw an error if instantiated directly', (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
             expect((): any => new (ReviewControllerImpl as any)(mockService, (): void =>
             {
@@ -71,9 +71,9 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('createHandler', (): void =>
+    describe("createHandler", (): void =>
     {
-        it('should call service.create and handle success', async (): Promise<void> =>
+        it("should call service.create and handle success", async (): Promise<void> =>
         {
             mockService.create.mockResolvedValue({ id: 1 });
             await controller.createHandler(mockReq, mockRes, mockNext);
@@ -84,9 +84,9 @@ describe('ReviewControllerImpl', (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should handle errors and call next', async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const error = new Error('Create Error');
+            const error = new Error("Create Error");
             mockService.create.mockRejectedValue(error);
             await controller.createHandler(mockReq, mockRes, mockNext);
 
@@ -95,9 +95,9 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('deleteHandler', (): void =>
+    describe("deleteHandler", (): void =>
     {
-        it('should call service.delete and handle success', async (): Promise<void> =>
+        it("should call service.delete and handle success", async (): Promise<void> =>
         {
             mockService.delete.mockResolvedValue({ success: true });
             await controller.deleteHandler(mockReq, mockRes, mockNext);
@@ -107,9 +107,9 @@ describe('ReviewControllerImpl', (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should handle errors and call next', async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const error = new Error('Delete Error');
+            const error = new Error("Delete Error");
             mockService.delete.mockRejectedValue(error);
             await controller.deleteHandler(mockReq, mockRes, mockNext);
 
@@ -117,24 +117,24 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('updateHandler', (): void =>
+    describe("updateHandler", (): void =>
     {
-        it('should commit the transaction on success', async (): Promise<void> =>
+        it("should commit the transaction on success", async (): Promise<void> =>
         {
-            mockService.update.mockResolvedValue({ id: 1, name: 'Updated' });
+            mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
 
             await controller.updateHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.update).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({
                 id: 1,
-                name: 'Updated'
+                name: "Updated"
             });
         });
 
-        it('should rollback the transaction on error', async (): Promise<void> =>
+        it("should rollback the transaction on error", async (): Promise<void> =>
         {
-            const error = new Error('Update Error');
+            const error = new Error("Update Error");
             mockService.update.mockRejectedValue(error);
 
             await controller.updateHandler(mockReq, mockRes, mockNext);
@@ -144,9 +144,9 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByIdHandler', (): void =>
+    describe("fetchByIdHandler", (): void =>
     {
-        it('should call service.fetchById and handle success', async (): Promise<void> =>
+        it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValue({ id: 1 });
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
@@ -156,9 +156,9 @@ describe('ReviewControllerImpl', (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should handle errors and call next', async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const error = new Error('Fetch Error');
+            const error = new Error("Fetch Error");
             mockService.fetchById.mockRejectedValue(error);
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
@@ -166,25 +166,25 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByHeroboardIdHandler', (): void =>
+    describe("fetchByHeroboardIdHandler", (): void =>
     {
-        it('should call service.fetchById and handle success', async (): Promise<void> =>
+        it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
-            mockReq.params = { heroboard_id: '1' };
+            mockReq.params = { heroboard_id: "1" };
 
             const mockResponse = { id: 1 };
             mockService.fetchByHeroboardId.mockResolvedValue(mockResponse);
 
             await controller.fetchByHeroboardIdHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.fetchByHeroboardId).toHaveBeenCalledWith({ heroboard_id: '1' });
+            expect(mockService.fetchByHeroboardId).toHaveBeenCalledWith({ heroboard_id: "1" });
             expect(mockServiceResponse.setOutcome).toHaveBeenCalled();
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should handle errors and call next', async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const error = new Error('Fetch Error');
+            const error = new Error("Fetch Error");
             mockService.fetchByHeroboardId.mockRejectedValue(error);
             await controller.fetchByHeroboardIdHandler(mockReq, mockRes, mockNext);
 
@@ -192,13 +192,13 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('syncPlaceDetailsHandler', (): void =>
+    describe("syncPlaceDetailsHandler", (): void =>
     {
-        it('should commit the transaction on success', async (): Promise<void> =>
+        it("should commit the transaction on success", async (): Promise<void> =>
         {
             mockService.initiateFetchReviewsJob.mockResolvedValue({
                 id: 1,
-                name: 'Updated'
+                name: "Updated"
             });
             const mockTransaction = {
                 commit: jest.fn(),
@@ -215,9 +215,9 @@ describe('ReviewControllerImpl', (): void =>
             expect(mockServiceResponse.setOutcome).toHaveBeenCalled();
         });
 
-        it('should rollback the transaction on error', async (): Promise<void> =>
+        it("should rollback the transaction on error", async (): Promise<void> =>
         {
-            const error = new Error('Update Error');
+            const error = new Error("Update Error");
             mockService.initiateFetchReviewsJob.mockRejectedValue(error);
             const mockTransaction = {
                 commit: jest.fn(),
@@ -235,9 +235,9 @@ describe('ReviewControllerImpl', (): void =>
         });
     });
 
-    describe('fetchAllHandler', (): void =>
+    describe("fetchAllHandler", (): void =>
     {
-        it('should call service.fetchAll and handle success', async (): Promise<void> =>
+        it("should call service.fetchAll and handle success", async (): Promise<void> =>
         {
             mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
@@ -247,9 +247,9 @@ describe('ReviewControllerImpl', (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it('should handle errors and call next', async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const error = new Error('Fetch All Error');
+            const error = new Error("Fetch All Error");
             mockService.fetchAll.mockRejectedValue(error);
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 

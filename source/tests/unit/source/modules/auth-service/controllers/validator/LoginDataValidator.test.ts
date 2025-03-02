@@ -1,24 +1,24 @@
-import { LoginTypes } from '@common/io/LoginTypes';
+import { LoginTypes } from "@common/io/LoginTypes";
 import {
     LoginDataValidator
-} from '@modules/auth-service/controllers/validator/LoginDataValidator';
-import { ValidationResult } from 'joi';
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { ValidationResult } from "joi";
 
-jest.mock('@utils/validator/SetupValidator', () => ({
-    setupValidator: jest.fn((data:any, schema:any):any => schema.validate(data))
+jest.mock("@utils/validator/SetupValidator", () => ({
+    setupValidator: jest.fn((data: any, schema: any): any => schema.validate(data))
 }));
 
-describe('LoginDataValidator', (): void =>
+describe("LoginDataValidator", (): void =>
 {
     let result: ValidationResult;
 
-    describe('validateBasicLoginRequestBody', (): void =>
+    describe("validateBasicLoginRequestBody", (): void =>
     {
-        it('should return validation success for valid basic login request body', (): void =>
+        it("should return validation success for valid basic login request body", (): void =>
         {
             const validData = {
-                email: 'test@example.com',
-                password: 'securepassword123'
+                email: "test@example.com",
+                password: "securepassword123"
             };
 
             result = LoginDataValidator.validateBasicLoginRequestBody(validData);
@@ -27,11 +27,11 @@ describe('LoginDataValidator', (): void =>
             expect(result.value).toEqual(validData);
         });
 
-        it('should return validation error for invalid email in basic login request body', (): void =>
+        it("should return validation error for invalid email in basic login request body", (): void =>
         {
             const invalidData = {
-                email: 'invalid-email',
-                password: 'securepassword123'
+                email: "invalid-email",
+                password: "securepassword123"
             };
 
             result = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
@@ -40,10 +40,10 @@ describe('LoginDataValidator', (): void =>
             expect(result.error?.message).toMatch(/"email" must be a valid email/);
         });
 
-        it('should return validation error for missing required fields in basic login request body', (): void =>
+        it("should return validation error for missing required fields in basic login request body", (): void =>
         {
             const invalidData = {
-                email: 'test@example.com'
+                email: "test@example.com"
             };
 
             result = LoginDataValidator.validateBasicLoginRequestBody(invalidData);
@@ -53,9 +53,9 @@ describe('LoginDataValidator', (): void =>
         });
     });
 
-    describe('validateLoginRequestBody', (): void =>
+    describe("validateLoginRequestBody", (): void =>
     {
-        it('should return validation success for valid login request body', (): void =>
+        it("should return validation success for valid login request body", (): void =>
         {
             const validData = {
                 login_type: LoginTypes.CUSTOMER_LOGIN
@@ -67,10 +67,10 @@ describe('LoginDataValidator', (): void =>
             expect(result.value).toEqual(validData);
         });
 
-        it('should return validation error for invalid login type in login request body', (): void =>
+        it("should return validation error for invalid login type in login request body", (): void =>
         {
             const invalidData = {
-                login_type: 'INVALID_LOGIN_TYPE'
+                login_type: "INVALID_LOGIN_TYPE"
             };
 
             result = LoginDataValidator.validateLoginRequestBody(invalidData);
@@ -81,7 +81,7 @@ describe('LoginDataValidator', (): void =>
             );
         });
 
-        it('should return validation error for missing required login type in login request body', (): void =>
+        it("should return validation error for missing required login type in login request body", (): void =>
         {
             const invalidData = {};
 

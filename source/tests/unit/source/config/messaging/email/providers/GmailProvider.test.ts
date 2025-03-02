@@ -119,7 +119,6 @@ describe("GmailProvider", (): void =>
                 ));
         });
 
-
         it("should throw an ValidationError if sendMail fails", async (): Promise<void> =>
         {
             const errorMessage = "Mail server error";
@@ -151,7 +150,6 @@ describe("GmailProvider", (): void =>
                 );
         });
     });
-
 
     describe("constructor", (): void =>
     {

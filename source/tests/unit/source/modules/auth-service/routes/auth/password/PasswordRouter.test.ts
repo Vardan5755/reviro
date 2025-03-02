@@ -8,7 +8,6 @@ import {
 import { PasswordRouter } from "@modules/auth-service/routes/auth/password/PasswordRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
-
 describe("PasswordRouter", (): void =>
 {
     let mockAuthController: any;
@@ -79,7 +78,7 @@ describe("PasswordRouter", (): void =>
 
         PasswordRouter.getInstance();
 
-        const allArgs:any = allMock.mock.calls[0];
+        const allArgs: any = allMock.mock.calls[0];
         expect(allArgs[0]).toBeInstanceOf(Function);
         expect(allArgs[1]).toBeInstanceOf(Function);
     });
@@ -90,7 +89,7 @@ describe("PasswordRouter", (): void =>
 
         PasswordRouter.getInstance();
 
-        const allArgs:any = allMock.mock.calls[0];
+        const allArgs: any = allMock.mock.calls[0];
         expect(allArgs[0]).toBeInstanceOf(Function);
         expect(allArgs[1]).toBeInstanceOf(Function);
     });

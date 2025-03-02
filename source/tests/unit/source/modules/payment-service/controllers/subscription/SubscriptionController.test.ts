@@ -6,7 +6,7 @@ describe("SubscriptionController", (): void =>
     beforeEach((): void =>
     {
         subscriptionController = {
-            fetchByCompanyIdHandler: jest.fn(),
+            fetchByCompanyIdHandler: jest.fn()
         } as unknown as SubscriptionController;
     });
 

@@ -1,14 +1,14 @@
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
-import {ValidationResult} from "joi";
+import { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: jest.fn()
 }));
 
-describe("PaginationValidator", ():void => {
-
+describe("PaginationValidator", (): void =>
+{
     const { setupValidator } = require("@utils/validator/SetupValidator");
-    let result:ValidationResult;
+    let result: ValidationResult;
 
     const validData = {
         page: 1,
@@ -30,9 +30,10 @@ describe("PaginationValidator", ():void => {
         total_items: 50
     };
 
-    describe("validatePaginationInput", ():void => {
-        it("should return valid result when input is correct", ():void => {
-
+    describe("validatePaginationInput", (): void =>
+    {
+        it("should return valid result when input is correct", (): void =>
+        {
             setupValidator.mockReturnValue({
                 value: validData,
                 error: null
@@ -43,7 +44,8 @@ describe("PaginationValidator", ():void => {
             expect(result.value).toEqual(validData);
         });
 
-        it("should return default values for missing fields", ():void => {
+        it("should return default values for missing fields", (): void =>
+        {
             const invalidData = {};
 
             setupValidator.mockReturnValue({
@@ -69,7 +71,8 @@ describe("PaginationValidator", ():void => {
             expect(result.value.search_value).toBeUndefined();
         });
 
-        it("should return validation error for invalid input", ():void => {
+        it("should return validation error for invalid input", (): void =>
+        {
             const invalidData = {
                 page: "invalid",
                 limit: -10
@@ -78,7 +81,10 @@ describe("PaginationValidator", ():void => {
             setupValidator.mockReturnValue({
                 value: null,
                 error: {
-                    details: [{ message: "page must be a number" }, { message: "limit must be a positive number" }]
+                    details: [
+                        { message: "page must be a number" },
+                        { message: "limit must be a positive number" }
+                    ]
                 }
             });
 
@@ -89,13 +95,16 @@ describe("PaginationValidator", ():void => {
         });
     });
 
-    describe("paginationOutputSchema", ():void => {
-        it("should validate pagination output schema with correct data", ():void => {
+    describe("paginationOutputSchema", (): void =>
+    {
+        it("should validate pagination output schema with correct data", (): void =>
+        {
             const { error } = PaginationValidator.paginationOutputSchema.validate(validOutput);
             expect(error).toBeUndefined();
         });
 
-        it("should return error for invalid pagination output", ():void => {
+        it("should return error for invalid pagination output", (): void =>
+        {
             const invalidOutput = {
                 current: "invalid",
                 hasNext: true,
@@ -108,7 +117,7 @@ describe("PaginationValidator", ():void => {
 
             const { error } = PaginationValidator.paginationOutputSchema.validate(invalidOutput);
             expect(error).toBeDefined();
-            expect(error?.details[0]?.message).toBe('"current" must be a number');
+            expect(error?.details[0]?.message).toBe("\"current\" must be a number");
         });
     });
 });

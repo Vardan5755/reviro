@@ -3,7 +3,7 @@ import {
 } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { constants as HttpStatuses } from "node:http2";
-import {  Request, Response } from "express";
+import { Request, Response } from "express";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
@@ -14,8 +14,8 @@ import {
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
 jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     JWT: {
-        generateJWT: jest.fn().mockImplementationOnce((data:any): string => `custom.jwt.token.${data.user}`),
-        verifyJwt: jest.fn().mockImplementationOnce((token:any) =>
+        generateJWT: jest.fn().mockImplementationOnce((data: any): string => `custom.jwt.token.${data.user}`),
+        verifyJwt: jest.fn().mockImplementationOnce((token: any) =>
             token === "custom.jwt.token.example"
                 ? { user: "example", verified: true }
                 : { error: "Invalid token" }

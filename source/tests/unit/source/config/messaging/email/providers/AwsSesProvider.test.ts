@@ -1,8 +1,8 @@
 import { AwsSesProvider } from "@config/messaging/email/providers/AwsSesProvider";
 import { InstantiationError } from "@errors/InstantiationError";
-import {ValidationError} from "@errors/ValidationError";
-import {AwsSeSDataValidator} from "@config/messaging/email/validator/AwsSeSDataValidator";
-import {EmailProviderError} from "@errors/EmailProviderError";
+import { ValidationError } from "@errors/ValidationError";
+import { AwsSeSDataValidator } from "@config/messaging/email/validator/AwsSeSDataValidator";
+import { EmailProviderError } from "@errors/EmailProviderError";
 
 jest.mock("@aws-sdk/client-ses", () =>
 {
@@ -19,7 +19,6 @@ jest.mock("@config/messaging/email/validator/AwsSeSDataValidator", () => ({
         validateSendOnboardingEmailBody: jest.fn()
     }
 }));
-
 
 describe("AwsSesProvider - Integration Tests", (): void =>
 {
@@ -87,7 +86,7 @@ describe("AwsSesProvider - Integration Tests", (): void =>
                 value: {}
             };
 
-            (AwsSeSDataValidator.validateSendOnboardingEmailBody as jest.Mock).mockReturnValue(validationError)
+            (AwsSeSDataValidator.validateSendOnboardingEmailBody as jest.Mock).mockReturnValue(validationError);
 
             await expect(instance.sendEmail(emailParams))
                 .rejects
@@ -98,7 +97,7 @@ describe("AwsSesProvider - Integration Tests", (): void =>
 
         it("should proceed with email sending when validation succeeds", async (): Promise<void> =>
         {
-            (AwsSeSDataValidator.validateSendOnboardingEmailBody as jest.Mock).mockReturnValue(validationSuccess)
+            (AwsSeSDataValidator.validateSendOnboardingEmailBody as jest.Mock).mockReturnValue(validationSuccess);
 
             const sendEmailMock = jest.spyOn(instance, "sendEmail").mockResolvedValueOnce(undefined);
 
@@ -123,7 +122,8 @@ describe("AwsSesProvider - Integration Tests", (): void =>
             expect(sendMock).toHaveBeenCalled();
         });
 
-        it("should throw EmailProviderError when sendEmail fails", async (): Promise<void> => {
+        it("should throw EmailProviderError when sendEmail fails", async (): Promise<void> =>
+        {
             (AwsSeSDataValidator.validateSendOnboardingEmailBody as jest.Mock).mockReturnValue(validationSuccess);
 
             const sendMock = jest.fn().mockRejectedValue(new Error("InvalidParameterValue: Invalid email address"));

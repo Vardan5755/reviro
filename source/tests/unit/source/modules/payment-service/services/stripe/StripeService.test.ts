@@ -1,7 +1,7 @@
 import { IById } from "@common/io/ICustomService";
 import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
-import {IStripeEntity} from "@modules/payment-service/services/stripe/io/IStripe";
-import {FindOptions} from "sequelize";
+import { IStripeEntity } from "@modules/payment-service/services/stripe/io/IStripe";
+import { FindOptions } from "sequelize";
 
 const mockCreateStripeCustomer = jest.fn();
 const mockCreateStripeCustomers = jest.fn();
@@ -17,7 +17,7 @@ const mockAddPaymentMethod = jest.fn();
 const mockFetchInvoices = jest.fn();
 
 const stripe: IStripeEntity = {
-    id:"123",
+    id:"123"
 };
 
 const createPayment = {
@@ -38,7 +38,7 @@ const createPayment = {
         price_id:"id",
         currency:"usd",
         social_contribution_fee:"123",
-        licence_billing_cycle:"2",
+        licence_billing_cycle:"2"
     },
     billing:{
         billing_id:"123",
@@ -47,16 +47,16 @@ const createPayment = {
         street:"street",
         city:"city",
         country:"country",
-        postcode:"postcode",
+        postcode:"postcode"
     }
-}
+};
 
 describe("StripeService", (): void =>
 {
     let stripeService: StripeService;
     let result;
     const body: Partial<IStripeEntity> = {
-        id:"123",
+        id:"123"
     };
     const options: FindOptions = {};
 
@@ -74,11 +74,12 @@ describe("StripeService", (): void =>
             getPrices:mockGetPrices,
             getPrice:mockGetPrice,
             addPaymentMethod:mockAddPaymentMethod,
-            fetchInvoices:mockFetchInvoices,
+            fetchInvoices:mockFetchInvoices
         } as unknown as StripeService;
     });
 
-    describe("createStripeCustomer", (): void => {
+    describe("createStripeCustomer", (): void =>
+    {
         it("should create stripe customer", async (): Promise<void> =>
         {
             mockCreateStripeCustomer.mockResolvedValue(stripe);
@@ -91,7 +92,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("createStripeCustomers", (): void => {
+    describe("createStripeCustomers", (): void =>
+    {
         it("should create Stripe Customers", async (): Promise<void> =>
         {
             mockCreateStripeCustomers.mockResolvedValue(stripe);
@@ -104,7 +106,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("createOrUpdateCompanySubscription", (): void => {
+    describe("createOrUpdateCompanySubscription", (): void =>
+    {
         it("should create or update company subscription", async (): Promise<void> =>
         {
             const params: Partial<IById> = { id: "123" };
@@ -119,7 +122,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("createCompanySubscription", (): void => {
+    describe("createCompanySubscription", (): void =>
+    {
         it("should create company subscription", async (): Promise<void> =>
         {
             mockCreateCompanySubscription.mockResolvedValue(stripe);
@@ -132,7 +136,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("adjustLocationsMidSubscription", (): void => {
+    describe("adjustLocationsMidSubscription", (): void =>
+    {
         it("should adjust location", async (): Promise<void> =>
         {
             mockAdjustLocationsMidSubscription.mockResolvedValue(stripe);
@@ -145,7 +150,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("cancelStripeSubscription", (): void => {
+    describe("cancelStripeSubscription", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockCancelStripeSubscription.mockResolvedValue(stripe);
@@ -158,7 +164,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("createStripeProduct", (): void => {
+    describe("createStripeProduct", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockCreateStripeProduct.mockResolvedValue(stripe);
@@ -171,7 +178,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("getStripeCustomer", (): void => {
+    describe("getStripeCustomer", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockGetStripeCustomer.mockResolvedValue(stripe);
@@ -184,7 +192,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("getPrices", (): void => {
+    describe("getPrices", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockGetPrices.mockResolvedValue(stripe);
@@ -197,7 +206,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("getPrice", (): void => {
+    describe("getPrice", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockGetPrice.mockResolvedValue(stripe);
@@ -210,7 +220,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("addPaymentMethod", (): void => {
+    describe("addPaymentMethod", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockAddPaymentMethod.mockResolvedValue(stripe);
@@ -223,7 +234,8 @@ describe("StripeService", (): void =>
         });
     });
 
-    describe("fetchInvoices", (): void => {
+    describe("fetchInvoices", (): void =>
+    {
         it("should cancel stripe subscription by id ", async (): Promise<void> =>
         {
             mockFetchInvoices.mockResolvedValue(stripe);

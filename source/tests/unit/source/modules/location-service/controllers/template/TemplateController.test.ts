@@ -6,7 +6,7 @@ describe("TemplateController", (): void =>
     beforeEach((): void =>
     {
         ngoController = {
-            fetchByLocationId: jest.fn(),
+            fetchByLocationId: jest.fn()
         } as unknown as TemplateController;
     });
 

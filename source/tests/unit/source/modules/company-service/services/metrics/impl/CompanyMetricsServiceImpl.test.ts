@@ -2,19 +2,20 @@ import { CompanyMetricsServiceImpl } from "@modules/company-service/services/met
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { ICompanyMetrics, ICustomerMetrics} from "@modules/company-service/services/io/IMetrics";
+import { ICompanyMetrics, ICustomerMetrics } from "@modules/company-service/services/io/IMetrics";
 import CustomerMetrics from "@config/db/models/CustomerMetrics";
 import {
     CompanyMetricsService
 } from "@modules/company-service/services/metrics/CompanyMetricsService";
-import {IReview} from "@modules/review-service/services/io/IReview";
+import { IReview } from "@modules/review-service/services/io/IReview";
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
-import {ValidationError} from "@errors/ValidationError";
-import {ValidationTypes} from "@common/io/ResponseTypes";
+import { ValidationError } from "@errors/ValidationError";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 
-jest.mock("@config/db/models/CompanyMetrics", () => {
+jest.mock("@config/db/models/CompanyMetrics", () =>
+{
     const companyMetrics = {
         company_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -74,7 +75,7 @@ const companyMetrics = {
 describe("CompanyMetricsServiceImpl", (): void =>
 {
     let service: CompanyMetricsServiceImpl;
-    let result: ICustomerMetrics
+    let result: ICustomerMetrics;
 
     beforeEach((): void =>
     {
@@ -83,7 +84,8 @@ describe("CompanyMetricsServiceImpl", (): void =>
         service = CompanyMetricsServiceImpl.getInstance() as CompanyMetricsServiceImpl;
     });
 
-    it("should throw ValidationError if validation fails", (): void => {
+    it("should throw ValidationError if validation fails", (): void =>
+    {
         const invalidCompanyData = {};
 
         jest.spyOn(CompanyMetricsDataValidator, "outputValidate").mockReturnValue({
@@ -92,21 +94,23 @@ describe("CompanyMetricsServiceImpl", (): void =>
                 name: "ValidationError",
                 isJoi: false,
                 details: [],
-                annotate: ():string => "Detailed error message",
-                _original: undefined,
+                annotate: (): string => "Detailed error message",
+                _original: undefined
             },
-            value: null,
+            value: null
         });
 
-        expect(():void => {
+        expect((): void =>
+        {
             service.validateOutput(invalidCompanyData, ValidationTypes.SINGLE);
         }).toThrow(ValidationError);
 
         expect(CompanyMetricsDataValidator.outputValidate).toHaveBeenCalledWith(invalidCompanyData);
     });
 
-    describe('getInstance', (): void => {
-        it('should return the same instance', (): void =>
+    describe("getInstance", (): void =>
+    {
+        it("should return the same instance", (): void =>
         {
             const instance1: CompanyMetricsService = CompanyMetricsServiceImpl.getInstance();
             const instance2: CompanyMetricsService = CompanyMetricsServiceImpl.getInstance();
@@ -119,7 +123,8 @@ describe("CompanyMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("fetchCustomerMetrics method", (): void => {
+    describe("fetchCustomerMetrics method", (): void =>
+    {
         const params = { id: "1", days: 30 };
 
         it("should fetch customer metrics with filters", async (): Promise<void> =>
@@ -138,8 +143,8 @@ describe("CompanyMetricsServiceImpl", (): void =>
             expect(result.chart_data).toHaveLength(1);
         });
 
-        it("should return an empty object if no metrics are found", async (): Promise<void> => {
-
+        it("should return an empty object if no metrics are found", async (): Promise<void> =>
+        {
             CustomerMetrics.findOne = jest.fn().mockResolvedValue(null);
 
             result = await service.fetchCustomerMetrics(params);
@@ -148,7 +153,7 @@ describe("CompanyMetricsServiceImpl", (): void =>
 
             expect(CustomerMetrics.findOne).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { customer_id: "1" },
+                    where: { customer_id: "1" }
                 })
             );
         });
@@ -182,13 +187,13 @@ describe("CompanyMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void => {
-        it("should throw a ServerError with detailed error information if company metrics creation fails", async (): Promise<void> => {
+    describe("create()", (): void =>
+    {
+        it("should throw a ServerError with detailed error information if company metrics creation fails", async (): Promise<void> =>
+        {
             const companyData: Partial<ICompanyMetrics> = { total_good: 1 };
             const mockError = {
-                errors: [
-                    { message: "Field 'total_good' is required", type: "ValidationError" },
-                ],
+                errors: [{ message: "Field 'total_good' is required", type: "ValidationError" }]
             };
 
             (CompanyMetrics.create as jest.Mock).mockRejectedValue(mockError);
@@ -214,14 +219,14 @@ describe("CompanyMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void => {
+    describe("update()", (): void =>
+    {
         const body: Partial<IReview> = {
-            company_id: "1",
+            company_id: "1"
         };
 
         it("should update a review successfully", async (): Promise<void> =>
         {
-
             const mockCompanyMetrics = {
                 update: jest.fn().mockResolvedValue(body),
                 toJSON: jest.fn().mockReturnValue(body),
@@ -247,23 +252,28 @@ describe("CompanyMetricsServiceImpl", (): void =>
             await expect(service.update(body)).rejects.toThrow("Failed to create company metrics with error:  Update failed");
         });
 
-        it("should throw ServerError if no review is updated", async (): Promise<void> => {
+        it("should throw ServerError if no review is updated", async (): Promise<void> =>
+        {
             const body = { id: "123", name: "John Doe" };
 
-             jest.spyOn(CompanyMetricsDataValidator, 'validateUpdateRequestBody').mockReturnValue({
+            jest.spyOn(CompanyMetricsDataValidator, "validateUpdateRequestBody").mockReturnValue({
                 value: body,
                 error: undefined
             });
 
-            (CompanyMetrics.update as jest.Mock).mockResolvedValue([0, []]);
+            (CompanyMetrics.update as jest.Mock).mockResolvedValue([
+                0,
+                []
+            ]);
 
             await expect(service.update(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, `Company metrics with company ID 123 not found.`)
+                new ServerError(ServerError.NOT_FOUND, "Company metrics with company ID 123 not found.")
             );
         });
     });
 
-    describe("fetchById()", (): void => {
+    describe("fetchById()", (): void =>
+    {
         const body = { company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 
         it("should throw an error if company metrics is not found", async (): Promise<void> =>
@@ -274,8 +284,8 @@ describe("CompanyMetricsServiceImpl", (): void =>
             await expect(service.fetchById(body)).rejects.toThrow(ServerError);
         });
 
-        it("should throw an internal server error if there is a database error", async (): Promise<void> => {
-
+        it("should throw an internal server error if there is a database error", async (): Promise<void> =>
+        {
             const mockError = new Error("Database connection failed");
             CompanyMetrics.findOne = jest.fn().mockRejectedValue(mockError);
 
@@ -287,18 +297,18 @@ describe("CompanyMetricsServiceImpl", (): void =>
             await expect(service.fetchById(body)).rejects.toThrow("Failed to get company metrics by company id with error:  Database connection failed");
         });
 
-        it("should validate and return the company metrics successfully", async (): Promise<void> => {
-
+        it("should validate and return the company metrics successfully", async (): Promise<void> =>
+        {
             const mockCompanyMetrics = {
                 toJSON: jest.fn().mockReturnValue({
                     company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    total_good: 1,
-                }),
+                    total_good: 1
+                })
             };
 
             CompanyMetrics.findOne = jest.fn().mockResolvedValue(mockCompanyMetrics);
 
-            const validateOutputSpy = jest.spyOn(service, "validateOutput").mockImplementation((output:{} | {}[]):{} | {}[] => output);
+            const validateOutputSpy = jest.spyOn(service, "validateOutput").mockImplementation((output: {} | {}[]): {} | {}[] => output);
 
             result = await service.fetchById(body);
 
@@ -307,14 +317,15 @@ describe("CompanyMetricsServiceImpl", (): void =>
 
             expect(validateOutputSpy).toHaveBeenCalledWith({
                 company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                total_good: 1,
+                total_good: 1
             });
 
             expect(mockCompanyMetrics.toJSON).toHaveBeenCalled();
         });
     });
 
-    describe("fetchWithFilters method", (): void => {
+    describe("fetchWithFilters method", (): void =>
+    {
         const params = { id: "1", days: 30 };
 
         it("should apply date range filter to chart data", async (): Promise<void> =>
@@ -329,7 +340,7 @@ describe("CompanyMetricsServiceImpl", (): void =>
                     ]
                 })
             };
-            CompanyMetrics.findOne= jest.fn().mockResolvedValue(mockCustomerMetrics);
+            CompanyMetrics.findOne = jest.fn().mockResolvedValue(mockCustomerMetrics);
 
             result = await service.fetchWithFilters(params);
 
@@ -353,16 +364,17 @@ describe("CompanyMetricsServiceImpl", (): void =>
             expect(CompanyMetrics.findOne).toHaveBeenCalled();
         });
 
-        it("should return an empty object if no metrics are found", async (): Promise<void> => {
+        it("should return an empty object if no metrics are found", async (): Promise<void> =>
+        {
             CompanyMetrics.findOne = jest.fn().mockResolvedValue(null);
 
-            result= await service.fetchWithFilters(params);
+            result = await service.fetchWithFilters(params);
 
             expect(result).toEqual({});
 
             expect(CompanyMetrics.findOne).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    where: { company_id: "1" },
+                    where: { company_id: "1" }
                 })
             );
         });
@@ -375,8 +387,10 @@ describe("CompanyMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("fillMissingDaysInRange method", (): void => {
-        it("should fill missing days correctly", (): void => {
+    describe("fillMissingDaysInRange method", (): void =>
+    {
+        it("should fill missing days correctly", (): void =>
+        {
             const chartData = [{ timestamp: Date.now(), good: 10, bad: 5 }];
             const cutoffTime: number = Date.now() - 30 * 24 * 60 * 60 * 1000;
             const endDate: number = Date.now();
@@ -385,11 +399,10 @@ describe("CompanyMetricsServiceImpl", (): void =>
             expect(filledData).toHaveLength(31);
         });
 
-        it("should use existing data's timestamp when matching days", (): void => {
+        it("should use existing data's timestamp when matching days", (): void =>
+        {
             const specificTimestamp: number = Date.now();
-            const chartData = [
-                { timestamp: specificTimestamp, good: 10, bad: 5 }
-            ];
+            const chartData = [{ timestamp: specificTimestamp, good: 10, bad: 5 }];
             const cutoffTime: number = specificTimestamp - 24 * 60 * 60 * 1000;
             const days: number = 2;
 

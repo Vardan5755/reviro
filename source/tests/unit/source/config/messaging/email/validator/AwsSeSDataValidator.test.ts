@@ -1,9 +1,9 @@
 import {
     AwsSeSDataValidator
-} from '@config/messaging/email/validator/AwsSeSDataValidator';
-import joi, { ValidationResult } from 'joi';
+} from "@config/messaging/email/validator/AwsSeSDataValidator";
+import joi, { ValidationResult } from "joi";
 
-jest.mock('@utils/validator/SetupValidator', () => ({
+jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -17,9 +17,7 @@ const awsSeSEmail = {
         "first_name": "John",
         "last_name": "Doe"
     }
-}
-
-
+};
 
 const expectValidationError = (result: any, messageFragment: string): void =>
 {
@@ -27,19 +25,18 @@ const expectValidationError = (result: any, messageFragment: string): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe('AwsSeSDataValidator', (): void =>
+describe("AwsSeSDataValidator", (): void =>
 {
+    it("should validate a valid create request body", (): void =>
+    {
+        const result: ValidationResult = AwsSeSDataValidator.validateSendOnboardingEmailBody(awsSeSEmail);
+        expect(result.error).toBeUndefined();
+    });
 
-        it('should validate a valid create request body', (): void =>
-        {
-            const result: ValidationResult = AwsSeSDataValidator.validateSendOnboardingEmailBody(awsSeSEmail);
-            expect(result.error).toBeUndefined();
-        });
-
-        it('returns an error for missing required field', (): void =>
-        {
-            const invalidData = { ...awsSeSEmail, from: undefined };
-            const result: ValidationResult = AwsSeSDataValidator.validateSendOnboardingEmailBody(invalidData);
-            expectValidationError(result, 'from');
-        });
+    it("returns an error for missing required field", (): void =>
+    {
+        const invalidData = { ...awsSeSEmail, from: undefined };
+        const result: ValidationResult = AwsSeSDataValidator.validateSendOnboardingEmailBody(invalidData);
+        expectValidationError(result, "from");
+    });
 });

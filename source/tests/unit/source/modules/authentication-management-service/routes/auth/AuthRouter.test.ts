@@ -95,7 +95,7 @@ describe("AuthRouter", (): void =>
 
         expect(allMock).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
 
-        const handler:any = getMock.mock.calls[0][0];
+        const handler: any = getMock.mock.calls[0][0];
         expect(handler).toEqual(expect.any(Function));
     });
 
@@ -105,11 +105,11 @@ describe("AuthRouter", (): void =>
 
         AuthRouter.getInstance();
 
-        const allArgs:any = allMock.mock.calls[0];
+        const allArgs: any = allMock.mock.calls[0];
         expect(allArgs[0]).toBeInstanceOf(Function);
         expect(allArgs[1]).toBeInstanceOf(Function);
 
-        const getArgs:any = getMock.mock.calls[0];
+        const getArgs: any = getMock.mock.calls[0];
         expect(getArgs[0]).toEqual(expect.any(Function));
     });
 

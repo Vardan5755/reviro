@@ -1,9 +1,9 @@
 import {
     SubscriptionDataValidator
-} from '@modules/payment-service/services/subscription/validator/SubscriptionDataValidator';
-import joi, { ValidationResult } from 'joi';
+} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
+import joi, { ValidationResult } from "joi";
 
-jest.mock('@utils/validator/SetupValidator', () => ({
+jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
 }));
 
@@ -17,7 +17,7 @@ const subscription = {
     currency:"usd",
     social_contribution_fee:"asd",
     licence_billing_cycle:"monthly",
-    customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd"
 };
 
 const data = {
@@ -42,60 +42,60 @@ const expectValidationError = (result: any, messageFragment: string): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe('SubscriptionDataValidator', (): void =>
+describe("SubscriptionDataValidator", (): void =>
 {
     let result: ValidationResult;
-    const validData = { id: 'f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c' };
+    const validData = { id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c" };
 
-    describe('validateCreateRequestBody', (): void =>
+    describe("validateCreateRequestBody", (): void =>
     {
-        it('should validate a valid create request body', (): void =>
+        it("should validate a valid create request body", (): void =>
         {
             result = SubscriptionDataValidator.validateCreateSubscriptionRequestBody(subscription);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for missing required field', (): void =>
+        it("returns an error for missing required field", (): void =>
         {
             const invalidData = { ...subscription, name: undefined };
             result = SubscriptionDataValidator.validateCreateSubscriptionRequestBody(invalidData);
-            expectValidationError(result, 'name');
+            expectValidationError(result, "name");
         });
     });
 
-    describe('validateDeleteRequestBody', (): void =>
+    describe("validateDeleteRequestBody", (): void =>
     {
-        it('validates a valid delete request body', (): void =>
+        it("validates a valid delete request body", (): void =>
         {
             result = SubscriptionDataValidator.validateDeleteSubscriptionRequestBody(validData);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for invalid id', (): void =>
+        it("returns an error for invalid id", (): void =>
         {
             const invalidData = { id: 555 };
             result = SubscriptionDataValidator.validateDeleteSubscriptionRequestBody(invalidData);
-            expectValidationError(result, 'id');
+            expectValidationError(result, "id");
         });
     });
 
-    describe('outputValidation', (): void =>
+    describe("outputValidation", (): void =>
     {
-        it('validates the output schema', (): void =>
+        it("validates the output schema", (): void =>
         {
             result = SubscriptionDataValidator.outputValidate(data);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for missing required fields', (): void =>
+        it("returns an error for missing required fields", (): void =>
         {
-            const invalidData = { ngo_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+            const invalidData = { ngo_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
             result = SubscriptionDataValidator.outputValidate(invalidData);
-            expectValidationError(result, 'subscription_id');
+            expectValidationError(result, "subscription_id");
         });
     });
 
-    describe('outputArrayValidation', (): void =>
+    describe("outputArrayValidation", (): void =>
     {
         const outputData = {
             data: [
@@ -114,46 +114,46 @@ describe('SubscriptionDataValidator', (): void =>
             }
         };
 
-        it('validates an array of reviewer outputs', (): void =>
+        it("validates an array of reviewer outputs", (): void =>
         {
             result = SubscriptionDataValidator.outputArrayValidate(outputData);
             expect(result.error).toBeUndefined();
         });
 
-        it('returns an error for invalid array data', (): void =>
+        it("returns an error for invalid array data", (): void =>
         {
             const invalidData: {
-                ngo_id: string
-            }[] = [{ ngo_id: 'invalid-uuid' }];
+                ngo_id: string;
+            }[] = [{ ngo_id: "invalid-uuid" }];
             result = SubscriptionDataValidator.outputArrayValidate(invalidData);
 
             expect(result.error).toBeDefined();
-            expect(result.error.details[0].message).toContain('must be of type object');
+            expect(result.error.details[0].message).toContain("must be of type object");
         });
     });
 
-    it('should validate fetchByIdRequestBodySchema with valid data', (): void =>
+    it("should validate fetchByIdRequestBodySchema with valid data", (): void =>
     {
         result = SubscriptionDataValidator.validateGetSubscriptionByIdRequestBody(validData);
 
         expect(result).toBeDefined();
     });
 
-    it('should validate validateGetSubscriptionByLocationIdRequestBody with valid data', (): void =>
+    it("should validate validateGetSubscriptionByLocationIdRequestBody with valid data", (): void =>
     {
         result = SubscriptionDataValidator.validateGetSubscriptionByLocationIdRequestBody(validData);
 
         expect(result).toBeDefined();
     });
 
-    it('should validate validateUpdateRequestParams with valid data', (): void =>
+    it("should validate validateUpdateRequestParams with valid data", (): void =>
     {
         result = SubscriptionDataValidator.validateGetSubscriptionByIdRequestBody(validData);
 
         expect(result).toBeDefined();
     });
 
-    it('should validate validateUpdateSubscriptionRequestBody with valid data', (): void =>
+    it("should validate validateUpdateSubscriptionRequestBody with valid data", (): void =>
     {
         const validData = {
             subscription_id: "394efe2c-5fb3-4b62-a955-7d3f96b983cd",
@@ -161,7 +161,7 @@ describe('SubscriptionDataValidator', (): void =>
             duration:123,
             trial_duration:123,
             start_date:123,
-            licence_fee:12,
+            licence_fee:12
         };
 
         result = SubscriptionDataValidator.validateUpdateSubscriptionRequestBody(validData);

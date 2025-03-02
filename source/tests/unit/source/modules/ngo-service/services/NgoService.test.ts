@@ -125,9 +125,7 @@ describe("NgoService", (): void =>
             const params = {};
             const options: FindOptions = {};
             const paginatedResult: IPaginatedResult<INgo> = {
-                data: [
-                    createdNgo
-                ],
+                data: [createdNgo],
                 pages: {
                     current: 1,
                     next: 1,

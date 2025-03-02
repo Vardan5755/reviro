@@ -12,7 +12,7 @@ jest.mock("@modules/payment-service/controllers/billing/impl/BillingControllerIm
                 fetchByIdHandler: jest.fn(),
                 updateHandler: jest.fn(),
                 deleteHandler: jest.fn(),
-                fetchByLocationIdHandler: jest.fn(),
+                fetchByLocationIdHandler: jest.fn()
             }))
         }
     };
@@ -114,7 +114,6 @@ describe("BillingRouter", (): void =>
             expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
             expect(postMock).toHaveBeenCalled();
         });
-
 
         it("should call route with '/:id' and set the correct middlewares", (): void =>
         {

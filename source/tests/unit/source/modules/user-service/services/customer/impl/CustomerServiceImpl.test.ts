@@ -1,42 +1,43 @@
-import { IDeleteBody } from '@common/io/ICustomService';
-import Customer from '@config/db/models/Customer';
-import { PostgresManager } from '@config/db/PostgresManager';
-import { RabbitManager } from '@config/rabbit/RabbitManager';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
+import { IDeleteBody } from "@common/io/ICustomService";
+import Customer from "@config/db/models/Customer";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import {
     CustomerServiceImpl
-} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
     CustomerDataValidator
-} from '@modules/user-service/services/customer/validator/CustomerDataValidator';
-import {ICompanyOnboarding, ICustomer, ICustomerOnboarding} from '@modules/user-service/services/io/ICustomer';
-import { ImageUtils } from '@utils/image/ImageUtils';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
-import { ValidationResult } from 'joi';
-import Role from '@config/db/models/Role';
-import { IRoleTypes } from '@config/init/auth/AuthData';
-import {InstantiationError} from "@errors/InstantiationError";
-import {CustomerService} from "@modules/user-service/services/customer/CustomerService";
+} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { ICompanyOnboarding, ICustomer, ICustomerOnboarding } from "@modules/user-service/services/io/ICustomer";
+import { ImageUtils } from "@utils/image/ImageUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import Role from "@config/db/models/Role";
+import { IRoleTypes } from "@config/init/auth/AuthData";
+import { InstantiationError } from "@errors/InstantiationError";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
 import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
-import {PasswordUtils} from "@utils/password/PasswordUtils";
+import { createLogger } from "@utils/logger/Log";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
 import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import {Transaction} from "sequelize";
-import {SocketManager} from "@config/messaging/socket/SocketManager";
-import {ValidationTypes} from "@common/io/ResponseTypes";
-import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {Constants} from "@common/io/Constants";
-import {IAdversusPayload} from "@modules/user-service/services/io/IAdversus";
-import {PaymentUtils} from "@utils/common/PaymentUtils";
+import { Transaction } from "sequelize";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { Constants } from "@common/io/Constants";
+import { IAdversusPayload } from "@modules/user-service/services/io/IAdversus";
+import { PaymentUtils } from "@utils/common/PaymentUtils";
 
-jest.mock('@config/db/models/Customer');
-jest.mock('@modules/user-service/services/customer/validator/CustomerDataValidator');
-jest.mock('@config/rabbit/RabbitManager');
-jest.mock("@modules/company-service/services/company/impl/CompanyServiceImpl", () => {
+jest.mock("@config/db/models/Customer");
+jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator");
+jest.mock("@config/rabbit/RabbitManager");
+jest.mock("@modules/company-service/services/company/impl/CompanyServiceImpl", () =>
+{
     return {
         CompanyServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
@@ -47,7 +48,7 @@ jest.mock("@modules/company-service/services/company/impl/CompanyServiceImpl", (
         }
     };
 });
-jest.mock('@utils/image/ImageUtils', () => ({
+jest.mock("@utils/image/ImageUtils", () => ({
     ImageUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
@@ -58,26 +59,27 @@ jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     JWT:{
         generateJWT: jest.fn()
     }
-}))
-jest.mock('@utils/pagination/app/PaginationUtils', () => ({
+}));
+jest.mock("@utils/pagination/app/PaginationUtils", () => ({
     PaginationUtils: {
         paginate: jest.fn(),
         prepareFetchOptions: jest.fn()
     }
 }));
-jest.mock('@config/db/models/Customer', () => {
+jest.mock("@config/db/models/Customer", () =>
+{
     const customer = {
-        customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-        first_name: 'John',
-        phone_number: '+37499999999',
-        last_name: 'Doe',
-        email: 'john.doe@example.com',
-        gender: 'Male',
-        landline_number: '1234567890',
-        source_of_client: 'Referral',
-        responsible_sales_agent: 'Agent Smith',
-        business_goals: ['Increase Revenue'],
-        lead_id: 'lead_456',
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        phone_number: "+37499999999",
+        last_name: "Doe",
+        email: "john.doe@example.com",
+        gender: "Male",
+        landline_number: "1234567890",
+        source_of_client: "Referral",
+        responsible_sales_agent: "Agent Smith",
+        business_goals: ["Increase Revenue"],
+        lead_id: "lead_456",
         created_at: Date.now(),
         updated_at: Date.now()
     };
@@ -90,7 +92,7 @@ jest.mock('@config/db/models/Customer', () => {
             })
         }),
         destroy: jest.fn().mockReturnValue({
-            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             deleteCount: 1
         }),
         update: jest.fn().mockResolvedValue([
@@ -121,7 +123,8 @@ jest.mock('@config/db/models/Customer', () => {
         })
     };
 });
-jest.mock('@config/db/models/Role', () => {
+jest.mock("@config/db/models/Role", () =>
+{
     return {
         findOne: jest.fn()
 
@@ -134,75 +137,77 @@ jest.mock("@utils/logger/Log", () => ({
         info: jest.fn()
     })
 }));
-jest.mock('@utils/common/PaymentUtils', () => ({
+jest.mock("@utils/common/PaymentUtils", () => ({
     PaymentUtils: {
-        reconstructPeriods: jest.fn().mockReturnValue([{ period: '1', amount: 100 }]),
-    },
+        reconstructPeriods: jest.fn().mockReturnValue([{ period: "1", amount: 100 }])
+    }
 }));
-jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceImpl', () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () =>
+{
     return {
         StripeServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
                 getPrice: jest.fn().mockResolvedValue({
                     unit_amount: 5000,
-                    currency: 'USD',
-                }),
-            }),
-        },
+                    currency: "USD"
+                })
+            })
+        }
     };
 });
-jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl', () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl", () =>
+{
     return {
         StripeServiceSelfImpl: {
             getInstance: jest.fn().mockReturnValue({
                 createStripeCheckoutSession: jest.fn().mockResolvedValue({
-                    id: 'checkout_session_123',
-                    url: 'https://checkout.stripe.com/checkout_session_123',
-                }),
-            }),
-        },
+                    id: "checkout_session_123",
+                    url: "https://checkout.stripe.com/checkout_session_123"
+                })
+            })
+        }
     };
 });
 
 const logger: pino.Logger = createLogger(module);
 
 const customer = {
-    first_name: 'John',
-    phone_number: '+37499999999',
-    last_name: 'Doe',
-    email: 'john.doe@example.com',
-    gender: 'Male',
-    landline_number: '1234567890',
-    source_of_client: 'Referral',
-    responsible_sales_agent: 'Agent Smith',
-    business_goals: ['Increase Revenue'],
-    lead_id: 'lead_456'
+    first_name: "John",
+    phone_number: "+37499999999",
+    last_name: "Doe",
+    email: "john.doe@example.com",
+    gender: "Male",
+    landline_number: "1234567890",
+    source_of_client: "Referral",
+    responsible_sales_agent: "Agent Smith",
+    business_goals: ["Increase Revenue"],
+    lead_id: "lead_456"
 };
 
 const createdCustomer = {
-    customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-    first_name: 'John',
-    phone_number: '+37499999999',
-    last_name: 'Doe',
-    email: 'john.doe@example.com',
-    gender: 'Male',
-    landline_number: '1234567890',
-    source_of_client: 'Referral',
-    responsible_sales_agent: 'Agent Smith',
-    business_goals: ['Increase Revenue'],
-    lead_id: 'lead_456',
+    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    first_name: "John",
+    phone_number: "+37499999999",
+    last_name: "Doe",
+    email: "john.doe@example.com",
+    gender: "Male",
+    landline_number: "1234567890",
+    source_of_client: "Referral",
+    responsible_sales_agent: "Agent Smith",
+    business_goals: ["Increase Revenue"],
+    lead_id: "lead_456",
     created_at: Date.now(),
     updated_at: Date.now()
 } as ICustomer;
 
-describe('CustomerServiceImpl', (): void =>
+describe("CustomerServiceImpl", (): void =>
 {
     let service: CustomerServiceImpl;
     let result: ICustomer;
-    const body = { id: '123' };
+    const body = { id: "123" };
     const mockTransaction = {
         rollback: jest.fn(),
-        commit: jest.fn(),
+        commit: jest.fn()
     };
 
     beforeEach((): void =>
@@ -215,8 +220,9 @@ describe('CustomerServiceImpl', (): void =>
         jest.clearAllMocks();
     });
 
-    describe('getInstance', (): void => {
-        it('should return the same instance', (): void =>
+    describe("getInstance", (): void =>
+    {
+        it("should return the same instance", (): void =>
         {
             const instance1: CustomerService = CustomerServiceImpl.getInstance();
             const instance2: CustomerService = CustomerServiceImpl.getInstance();
@@ -229,11 +235,12 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    it("should throw ServerError if RabbitMQ publish fails", async ():Promise<void> => {
+    it("should throw ServerError if RabbitMQ publish fails", async (): Promise<void> =>
+    {
         jest.spyOn(JWT, "generateJWT").mockReturnValue("mock_access_token");
 
         jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
-            publish: jest.fn().mockRejectedValue(new Error("RabbitMQ error")),
+            publish: jest.fn().mockRejectedValue(new Error("RabbitMQ error"))
         } as unknown as RabbitManager);
 
         const customer = {
@@ -251,18 +258,18 @@ describe('CustomerServiceImpl', (): void =>
         );
     });
 
-    describe('create', (): void => {
-
-        it('should throw ServerError if customer creation fails', async (): Promise<void> =>
+    describe("create", (): void =>
+    {
+        it("should throw ServerError if customer creation fails", async (): Promise<void> =>
         {
-            const body = { email: 'test@example.com' };
+            const body = { email: "test@example.com" };
             (CustomerDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: body });
-            (Customer.create as jest.Mock).mockRejectedValue(new Error('DB error'));
+            (Customer.create as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.create(body)).rejects.toThrow(ServerError);
         });
 
-        it('should return the created customer on success', async (): Promise<void> =>
+        it("should return the created customer on success", async (): Promise<void> =>
         {
             const mockCustomerInstance = {
                 toJSON: jest.fn().mockReturnValue(createdCustomer),
@@ -275,31 +282,31 @@ describe('CustomerServiceImpl', (): void =>
             const mockRoleInstance = { id: 1, name: IRoleTypes.Customer };
             (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            jest.spyOn(service, 'validateOutput').mockReturnValue(createdCustomer);
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdCustomer);
 
             result = await service.create(customer);
 
             expect(result).toEqual(createdCustomer);
             expect(Customer.create).toHaveBeenCalled();
             expect(mockCustomerInstance.$set).toHaveBeenCalledWith(
-                'roles',
-                [{ id: 1, name: 'Customer' }],
+                "roles",
+                [{ id: 1, name: "Customer" }],
                 expect.objectContaining({
-                    transaction: expect.any(Object),
+                    transaction: expect.any(Object)
                 })
             );
         });
     });
 
-    describe('delete', (): void => {
-
-        it('should throw ServerError if no customer is deleted', async (): Promise<void> =>
+    describe("delete", (): void =>
+    {
+        it("should throw ServerError if no customer is deleted", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (Customer.destroy as jest.Mock).mockResolvedValue(0);
@@ -307,19 +314,19 @@ describe('CustomerServiceImpl', (): void =>
             await expect(service.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it('should throw ServerError if deletion fails', async (): Promise<void> =>
+        it("should throw ServerError if deletion fails", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
-            (Customer.destroy as jest.Mock).mockRejectedValue(new Error('DB error'));
+            (Customer.destroy as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it('should return delete count and ID on successful deletion', async (): Promise<void> =>
+        it("should return delete count and ID on successful deletion", async (): Promise<void> =>
         {
             const mockUser = {
-                id: '123',
-                image: 'image.jpg',
+                id: "123",
+                image: "image.jpg",
                 destroy: jest.fn().mockResolvedValue(1)
             };
 
@@ -328,12 +335,13 @@ describe('CustomerServiceImpl', (): void =>
 
             const result: IDeleteBody = await service.delete(body);
 
-            expect(result).toEqual({ id: '123' });
+            expect(result).toEqual({ id: "123" });
             expect(mockUser.destroy).toHaveBeenCalledWith({ force: true });
         });
 
-        it('should throw ServerError if Customer.findByPk fails', async (): Promise<void> => {
-            const errorMessage = 'Database connection error';
+        it("should throw ServerError if Customer.findByPk fails", async (): Promise<void> =>
+        {
+            const errorMessage = "Database connection error";
             (Customer.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
             (CustomerDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
@@ -343,7 +351,8 @@ describe('CustomerServiceImpl', (): void =>
             );
         });
 
-        it('should throw ServerError if customer is not found', async (): Promise<void> => {
+        it("should throw ServerError if customer is not found", async (): Promise<void> =>
+        {
             (Customer.findByPk as jest.Mock).mockResolvedValue(null);
 
             (CustomerDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
@@ -354,8 +363,8 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe("createAssociationsSelf", ():void => {
-
+    describe("createAssociationsSelf", (): void =>
+    {
         let mockTransaction: Transaction;
 
         const companyData = {
@@ -367,13 +376,15 @@ describe('CustomerServiceImpl', (): void =>
 
         const stripeAccount = "acct_67890";
 
-        beforeEach(():void => {
+        beforeEach((): void =>
+        {
             mockTransaction = {} as Transaction;
 
             jest.clearAllMocks();
         });
 
-        it("should call createSelf with correct parameters", async ():Promise<void> => {
+        it("should call createSelf with correct parameters", async (): Promise<void> =>
+        {
             jest.spyOn(CompanyServiceImpl.getInstance(), "createSelf").mockResolvedValue(undefined);
 
             await service["createAssociationsSelf"](companyData, customerId, stripeAccount, mockTransaction);
@@ -388,7 +399,8 @@ describe('CustomerServiceImpl', (): void =>
             );
         });
 
-        it("should throw ServerError if createSelf fails", async ():Promise<void> => {
+        it("should throw ServerError if createSelf fails", async (): Promise<void> =>
+        {
             jest.spyOn(CompanyServiceImpl.getInstance(), "createSelf").mockRejectedValue(new Error("DB error"));
 
             await expect(service["createAssociationsSelf"](companyData, customerId, stripeAccount, mockTransaction))
@@ -399,30 +411,30 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('update', (): void => {
-
+    describe("update", (): void =>
+    {
         const body = {
-            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            name: 'John Doe',
-            password: 'newpassword123',
-            image: 'new-image.jpg'
+            id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            name: "John Doe",
+            password: "newpassword123",
+            image: "new-image.jpg"
         };
 
         const mockUser = {
-            id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            image: 'old-image.jpg',
+            id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            image: "old-image.jpg",
             update: jest.fn().mockResolvedValue([1]),
             toJSON: jest.fn().mockReturnValue({
                 id: body.id,
                 name: body.name,
-                image: 'old-image.jpg'
+                image: "old-image.jpg"
             }),
             $set: jest.fn()
         };
 
-        const hashedPassword = 'hashedpassword123';
+        const hashedPassword = "hashedpassword123";
 
-        it('should throw ServerError if customer is not found', async (): Promise<void> =>
+        it("should throw ServerError if customer is not found", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
@@ -431,14 +443,14 @@ describe('CustomerServiceImpl', (): void =>
             await expect(service.update(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, `Customer with ID ${body.id} not found.`));
         });
 
-        it('should throw ServerError if update fails after finding user', async (): Promise<void> =>
+        it("should throw ServerError if update fails after finding user", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             const mockUser = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                image: 'old-image.jpg',
-                update: jest.fn().mockRejectedValue(new Error('DB error')),
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                image: "old-image.jpg",
+                update: jest.fn().mockRejectedValue(new Error("DB error")),
                 toJSON: jest.fn().mockReturnValue({
                     id: body.id,
                     name: body.name
@@ -447,18 +459,18 @@ describe('CustomerServiceImpl', (): void =>
             (Customer.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
             await expect(service.update(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, 'Failed to update customer with error:  DB error')
+                new ServerError(ServerError.INTERNAL, "Failed to update customer with error:  DB error")
             );
         });
 
-        it('should throw ServerError if password generation fails', async (): Promise<void> => {
-
-            const errorMessage = 'Password hashing failed';
+        it("should throw ServerError if password generation fails", async (): Promise<void> =>
+        {
+            const errorMessage = "Password hashing failed";
 
             (CustomerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
             (Customer.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
-            const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockRejectedValue(new Error(errorMessage));
+            const generatePasswordSpy = jest.spyOn(PasswordUtils, "generatePassword").mockRejectedValue(new Error(errorMessage));
 
             await expect(service.update(body)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to create password with error: ${errorMessage}`)
@@ -467,23 +479,23 @@ describe('CustomerServiceImpl', (): void =>
             expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
         });
 
-        it('should update password correctly when password is provided', async (): Promise<void> => {
-
+        it("should update password correctly when password is provided", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
             (Customer.findByPk as jest.Mock).mockResolvedValue(mockUser);
-            jest.spyOn(service, 'validateOutput').mockReturnValue({
+            jest.spyOn(service, "validateOutput").mockReturnValue({
                 ...createdCustomer,
-                password: hashedPassword,
+                password: hashedPassword
             });
 
-            const generatePasswordSpy = jest.spyOn(PasswordUtils, 'generatePassword').mockResolvedValue({
+            const generatePasswordSpy = jest.spyOn(PasswordUtils, "generatePassword").mockResolvedValue({
                 password: body.password,
                 hashedPassword: hashedPassword
             });
 
-            jest.spyOn(ImageUtils, 'updateImage').mockResolvedValue('new-image.jpg');
+            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
-            const updatedUser:ICustomer = await service.update(body);
+            const updatedUser: ICustomer = await service.update(body);
 
             expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
 
@@ -492,10 +504,11 @@ describe('CustomerServiceImpl', (): void =>
             expect(mockUser.update).toHaveBeenCalled();
         });
 
-        it('should set roles for customer if is_role_needed is true', async (): Promise<void> => {
+        it("should set roles for customer if is_role_needed is true", async (): Promise<void> =>
+        {
             const body = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                name: 'John Doe',
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                name: "John Doe",
                 is_role_needed: true
             };
 
@@ -511,12 +524,12 @@ describe('CustomerServiceImpl', (): void =>
                 }
             });
 
-            jest.spyOn(service, 'validateOutput').mockReturnValue({
+            jest.spyOn(service, "validateOutput").mockReturnValue({
                 ...createdCustomer,
-                password: hashedPassword,
+                password: hashedPassword
             });
 
-            jest.spyOn(ImageUtils, 'updateImage').mockResolvedValue('new-image.jpg');
+            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
             await service.update(body);
 
@@ -528,11 +541,11 @@ describe('CustomerServiceImpl', (): void =>
             expect(mockUser.$set).toHaveBeenCalledWith("roles", [mockRole], { transaction: mockTransaction });
         });
 
-        it('should throw ServerError if an error occurs while fetching customer', async (): Promise<void> => {
-
+        it("should throw ServerError if an error occurs while fetching customer", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
 
-            const error = new Error('Database connection error');
+            const error = new Error("Database connection error");
             (Customer.findByPk as jest.Mock).mockRejectedValue(error);
 
             await expect(service.update(body)).rejects.toThrow(
@@ -540,9 +553,9 @@ describe('CustomerServiceImpl', (): void =>
             );
         });
 
-        it('should successfully update the customer and return updated data', async (): Promise<void> =>
+        it("should successfully update the customer and return updated data", async (): Promise<void> =>
         {
-            jest.spyOn(service, 'validateOutput').mockReturnValue(createdCustomer);
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdCustomer);
 
             (Customer.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
@@ -551,7 +564,7 @@ describe('CustomerServiceImpl', (): void =>
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             });
-            (ImageUtils.updateImage as jest.Mock).mockResolvedValue('news-image.jpg');
+            (ImageUtils.updateImage as jest.Mock).mockResolvedValue("news-image.jpg");
 
             await service.update(body);
 
@@ -559,7 +572,7 @@ describe('CustomerServiceImpl', (): void =>
                 {
                     name: body.name,
                     password: "hashedpassword123",
-                    image: 'new-image.jpg'
+                    image: "new-image.jpg"
                 },
                 { transaction: mockTransaction }
             );
@@ -568,9 +581,9 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('fetchByID', (): void => {
-
-        it('should return the customer on successful fetch', async (): Promise<void> =>
+    describe("fetchByID", (): void =>
+    {
+        it("should return the customer on successful fetch", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
                 value: body
@@ -582,20 +595,20 @@ describe('CustomerServiceImpl', (): void =>
 
             result = await service.fetchById(body);
 
-            const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue(createdCustomer);
+            const validateOutputMock = jest.spyOn(service, "validateOutput").mockReturnValue(createdCustomer);
 
             expect(result).toEqual(createdCustomer);
             expect(Customer.findByPk).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
-        it('should throw ServerError if fetching customer by ID fails', async (): Promise<void> => {
-
+        it("should throw ServerError if fetching customer by ID fails", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
                 value: body
             });
 
-            const error = new Error('Database error');
+            const error = new Error("Database error");
             (Customer.findByPk as jest.Mock).mockRejectedValue(error);
 
             await expect(service.fetchById(body)).rejects.toThrow(
@@ -604,8 +617,8 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('fetchAll', (): void => {
-
+    describe("fetchAll", (): void =>
+    {
         const params = { page: 1, size: 10 };
         const options = {};
         const pages = {
@@ -613,16 +626,16 @@ describe('CustomerServiceImpl', (): void =>
             count: 0,
             page: 1,
             totalPages: 0
-        }
+        };
 
-        it('should return paginated customer data on successful fetch', async (): Promise<void> =>
+        it("should return paginated customer data on successful fetch", async (): Promise<void> =>
         {
             const mockCustomers = {
                 rows: [
                     {
-                        id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                        name: 'John Doe',
-                        email: 'john.doe@example.com'
+                        id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        name: "John Doe",
+                        email: "john.doe@example.com"
                     }
                 ],
                 count: 1,
@@ -635,7 +648,7 @@ describe('CustomerServiceImpl', (): void =>
                 filters: { where: {} }
             });
 
-            const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue(createdCustomer);
+            const validateOutputMock = jest.spyOn(service, "validateOutput").mockReturnValue(createdCustomer);
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockCustomers);
 
@@ -645,18 +658,18 @@ describe('CustomerServiceImpl', (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
-        it('should return empty result if no customers match the filters', async (): Promise<void> =>
+        it("should return empty result if no customers match the filters", async (): Promise<void> =>
         {
-            const options = { where: { first_name: 'Nonexistent' } };
+            const options = { where: { first_name: "Nonexistent" } };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
-                filters: { where: { first_name: 'Nonexistent' } }
+                filters: { where: { first_name: "Nonexistent" } }
             });
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(pages);
 
-            const validateOutputMock = jest.spyOn(service, 'validateOutput').mockReturnValue(pages as unknown as IPaginatedResult<ICustomer>);
+            const validateOutputMock = jest.spyOn(service, "validateOutput").mockReturnValue(pages as unknown as IPaginatedResult<ICustomer>);
 
             const result: IPaginatedResult<ICustomer> = await service.fetchAll(params, options);
 
@@ -667,114 +680,116 @@ describe('CustomerServiceImpl', (): void =>
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
                 Customer,
                 expect.objectContaining({ page: 1, size: 10 }),
-                expect.objectContaining({ where: { first_name: 'Nonexistent' } })
+                expect.objectContaining({ where: { first_name: "Nonexistent" } })
             );
         });
 
-        it('should throw ServerError if fetching customers fails', async (): Promise<void> => {
-
+        it("should throw ServerError if fetching customers fails", async (): Promise<void> =>
+        {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: {} }
             });
 
-            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error('Database error'));
+            (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database error"));
 
             await expect(service.fetchAll(params, options)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, 'Failed to get all customers with error:  Database error')
+                new ServerError(ServerError.INTERNAL, "Failed to get all customers with error:  Database error")
             );
         });
     });
 
-    describe("createAssociations", ():void => {
-
+    describe("createAssociations", (): void =>
+    {
         const companyData: ICompanyOnboarding = {
-            name: 'Test Company',
-            image: 'image-url',
-            website: 'https://test.com',
-            nature_of_business: 'Tech',
+            name: "Test Company",
+            image: "image-url",
+            website: "https://test.com",
+            nature_of_business: "Tech",
             size:"medium",
             billing: {
-                customer_id: 'customer-id',
-                billing_id: '',
-                company_id: '',
-                street: '',
-                city: '',
-                country: '',
-                postcode: ''
+                customer_id: "customer-id",
+                billing_id: "",
+                company_id: "",
+                street: "",
+                city: "",
+                country: "",
+                postcode: ""
             },
-            locations:[{
-                image: "test",
-                google_id: "test",
-                place_id: "test",
-                address: "test",
-                name: "test",
-                slug: "test",
-                heroboard_name: "test",
-                same_as_billing: true,
-                is_heroboard_active: true,
-                is_initial_fetch: true,
-                shipping: {}
-            }],
+            locations:[
+                {
+                    image: "test",
+                    google_id: "test",
+                    place_id: "test",
+                    address: "test",
+                    name: "test",
+                    slug: "test",
+                    heroboard_name: "test",
+                    same_as_billing: true,
+                    is_heroboard_active: true,
+                    is_initial_fetch: true,
+                    shipping: {}
+                }
+            ],
             subscription: {
                 duration: 0,
                 trial_duration: 0,
                 start_date: 0,
                 licence_fee: 0,
-                price_id: '',
-                currency: '',
-                social_contribution_fee: '',
-                licence_billing_cycle: ''
+                price_id: "",
+                currency: "",
+                social_contribution_fee: "",
+                licence_billing_cycle: ""
             }
         };
-        const customerId = 'customer-id';
-        const stripeAccount = 'source';
+        const customerId = "customer-id";
+        const stripeAccount = "source";
         const transaction: Transaction = {} as Transaction;
 
-        it('should throw ServerError if creating locations fails', async (): Promise<void> => {
-
-            const bulkCreateMock = jest.spyOn(service as any, 'bulkCreateLocationsWithAssociations');
-            bulkCreateMock.mockRejectedValue(new Error('Bulk create error'));
+        it("should throw ServerError if creating locations fails", async (): Promise<void> =>
+        {
+            const bulkCreateMock = jest.spyOn(service as any, "bulkCreateLocationsWithAssociations");
+            bulkCreateMock.mockRejectedValue(new Error("Bulk create error"));
 
             await expect(service["createAssociations"](companyData, customerId, stripeAccount, transaction))
                 .rejects.toThrow(
-                    new ServerError(ServerError.INTERNAL, 'Failed to create locations with error: Cannot read properties of undefined (reading \'company_id\')')
+                    new ServerError(ServerError.INTERNAL, "Failed to create locations with error: Cannot read properties of undefined (reading 'company_id')")
                 );
         });
 
-        it('should throw ServerError if creating the company fails', async (): Promise<void> => {
-
+        it("should throw ServerError if creating the company fails", async (): Promise<void> =>
+        {
             const createMock = CompanyServiceImpl.getInstance().create as jest.Mock;
-            createMock.mockRejectedValue(new Error('Database error'));
+            createMock.mockRejectedValue(new Error("Database error"));
 
             await expect((service as any).createAssociations(companyData, customerId, stripeAccount, transaction))
                 .rejects
-                .toThrow(new ServerError(ServerError.INTERNAL, 'Failed to create company: Database error'));
+                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to create company: Database error"));
         });
-    })
+    });
 
-    describe('fetchByEmail', (): void => {
+    describe("fetchByEmail", (): void =>
+    {
+        const body = { email: "invalid-email" };
 
-        const body = { email: 'invalid-email' };
-
-        it('should throw ValidationError if validation fails', async (): Promise<void> =>
+        it("should throw ValidationError if validation fails", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateGetCustomerByEmailRequestBody as jest.Mock).mockReturnValue({
-                error: { message: 'Validation failed' }
+                error: { message: "Validation failed" }
             } as ValidationResult);
 
             await expect(service.fetchByEmail(body)).rejects.toThrow(ValidationError);
         });
 
-        it('should throw ServerError if fetching by email fails', async (): Promise<void> =>
+        it("should throw ServerError if fetching by email fails", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateGetCustomerByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
-            (Customer.findOne as jest.Mock).mockRejectedValue(new Error('DB error'));
+            (Customer.findOne as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.fetchByEmail(body)).rejects.toThrow(ServerError);
         });
 
-        it('should return the customer on successful fetch', async (): Promise<void> =>
+        it("should return the customer on successful fetch", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateGetCustomerByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
 
@@ -787,8 +802,8 @@ describe('CustomerServiceImpl', (): void =>
             expect(Customer.findOne).toHaveBeenCalled();
         });
 
-        it('should return null if customer is not found and shouldThrow is false', async (): Promise<void> => {
-
+        it("should return null if customer is not found and shouldThrow is false", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateGetCustomerByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
 
             (Customer.findOne as jest.Mock).mockResolvedValue(null);
@@ -799,27 +814,28 @@ describe('CustomerServiceImpl', (): void =>
             expect(Customer.findOne).toHaveBeenCalledWith({ where: { email: body.email } });
         });
 
-        describe('fetchByGoogleId', (): void => {
-            const body = { google_id: 'invalid-google-id' };
+        describe("fetchByGoogleId", (): void =>
+        {
+            const body = { google_id: "invalid-google-id" };
 
-            it('should throw ValidationError if validation fails', async (): Promise<void> =>
+            it("should throw ValidationError if validation fails", async (): Promise<void> =>
             {
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({
-                    error: { message: 'Validation failed' }
+                    error: { message: "Validation failed" }
                 } as ValidationResult);
 
                 await expect(service.fetchByGoogleId(body)).rejects.toThrow(ValidationError);
             });
 
-            it('should throw ServerError if fetching by Google ID fails', async (): Promise<void> =>
+            it("should throw ServerError if fetching by Google ID fails", async (): Promise<void> =>
             {
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
-                (Customer.findOne as jest.Mock).mockRejectedValue(new Error('DB error'));
+                (Customer.findOne as jest.Mock).mockRejectedValue(new Error("DB error"));
 
                 await expect(service.fetchByGoogleId(body)).rejects.toThrow(ServerError);
             });
 
-            it('should return the customer on successful fetch', async (): Promise<void> =>
+            it("should return the customer on successful fetch", async (): Promise<void> =>
             {
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
 
@@ -832,7 +848,8 @@ describe('CustomerServiceImpl', (): void =>
                 expect(Customer.findOne).toHaveBeenCalled();
             });
 
-            it('should return null if customer is not found and shouldThrow is false', async (): Promise<void> => {
+            it("should return null if customer is not found and shouldThrow is false", async (): Promise<void> =>
+            {
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
 
                 (Customer.findOne as jest.Mock).mockResolvedValue(null);
@@ -844,7 +861,7 @@ describe('CustomerServiceImpl', (): void =>
                 expect(Customer.findOne).toHaveBeenCalledWith({ where: { google_id: body.google_id } });
             });
 
-            it('should throw ServerError if no customer is found', async (): Promise<void> =>
+            it("should throw ServerError if no customer is found", async (): Promise<void> =>
             {
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({ value: body });
                 (Customer.findOne as jest.Mock).mockResolvedValue(null);
@@ -853,7 +870,7 @@ describe('CustomerServiceImpl', (): void =>
             });
         });
 
-        it('should throw ServerError if no customer is found', async (): Promise<void> =>
+        it("should throw ServerError if no customer is found", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateGetCustomerByEmailRequestBody as jest.Mock).mockReturnValue({ value: body });
             (Customer.findOne as jest.Mock).mockResolvedValue(null);
@@ -862,59 +879,59 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('selfOnboard', ():void => {
-
+    describe("selfOnboard", (): void =>
+    {
         const customerOnboarding: ICustomerOnboarding = {
             customer: {
                 customer_id:"asda",
-                email: 'test@example.com',
-                first_name: 'John',
-                last_name: 'Doe',
-                phone_number: '+1234567890',
-                image: '',
-                gender: 'Male',
-                landline_number: '9876543210',
-                source_of_client: 'Referral',
-                stripe_account: 'stripe_abc123',
-                responsible_sales_agent: 'Agent Smith',
-                business_goals: ['Increase Revenue'],
-                lead_id: 'lead_123',
+                email: "test@example.com",
+                first_name: "John",
+                last_name: "Doe",
+                phone_number: "+1234567890",
+                image: "",
+                gender: "Male",
+                landline_number: "9876543210",
+                source_of_client: "Referral",
+                stripe_account: "stripe_abc123",
+                responsible_sales_agent: "Agent Smith",
+                business_goals: ["Increase Revenue"],
+                lead_id: "lead_123"
             },
             companies: [
                 {
-                    company_id: 'company123',
-                    name: 'Test Company',
+                    company_id: "company123",
+                    name: "Test Company",
                     image:"asdas",
                     website:"asdas",
                     nature_of_business:"reviro",
-                    size:"big",
+                    size:"big"
                 }
             ]
         } as any;
 
         const mockCreatedCustomer = {
-            customer_id: 'customer123',
+            customer_id: "customer123",
             ...customerOnboarding.customer,
             created_at: Date.now(),
             updated_at: Date.now()
         };
 
-        it('should rollback the transaction if an error occurs during customer creation', async ():Promise<void> => {
-
+        it("should rollback the transaction if an error occurs during customer creation", async (): Promise<void> =>
+        {
             PostgresManager.getInstance = jest.fn().mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             });
 
-            CustomerServiceImpl.prototype.create = jest.fn().mockRejectedValue(new Error('DB error'));
+            CustomerServiceImpl.prototype.create = jest.fn().mockRejectedValue(new Error("DB error"));
 
             await expect(service.selfOnboard(customerOnboarding)).rejects.toThrow(ServerError);
             expect(mockTransaction.rollback).toHaveBeenCalled();
         });
 
-        it('should commit the transaction on success', async ():Promise<void> => {
-
+        it("should commit the transaction on success", async (): Promise<void> =>
+        {
             PostgresManager.getInstance = jest.fn().mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
@@ -925,7 +942,8 @@ describe('CustomerServiceImpl', (): void =>
             CustomerServiceImpl.prototype["createAssociationsSelf"] = jest.fn().mockResolvedValue(undefined);
             CustomerServiceImpl.prototype["publishCustomerOnboardedEvent"] = jest.fn().mockResolvedValue(undefined);
 
-            jest.spyOn(SocketManager.getInstance(), 'broadcast').mockImplementation(():void => {});
+            jest.spyOn(SocketManager.getInstance(), "broadcast").mockImplementation((): void =>
+            {});
 
             await service.selfOnboard(customerOnboarding);
 
@@ -933,8 +951,8 @@ describe('CustomerServiceImpl', (): void =>
             expect(SocketManager.getInstance().broadcast).toHaveBeenCalled();
         });
 
-        it('should rollback the transaction if an error occurs during associations or event publishing', async ():Promise<void> => {
-
+        it("should rollback the transaction if an error occurs during associations or event publishing", async (): Promise<void> =>
+        {
             PostgresManager.getInstance = jest.fn().mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
@@ -942,29 +960,29 @@ describe('CustomerServiceImpl', (): void =>
             });
 
             CustomerServiceImpl.prototype.create = jest.fn().mockResolvedValue(mockCreatedCustomer);
-            CustomerServiceImpl.prototype["createAssociationsSelf"] = jest.fn().mockRejectedValue(new Error('Associations error'));
+            CustomerServiceImpl.prototype["createAssociationsSelf"] = jest.fn().mockRejectedValue(new Error("Associations error"));
 
-            await expect(service.selfOnboard(customerOnboarding)).rejects.toThrow('Associations error');
+            await expect(service.selfOnboard(customerOnboarding)).rejects.toThrow("Associations error");
             expect(mockTransaction.rollback).toHaveBeenCalled();
         });
     });
 
-    describe('onboard', (): void => {
-
+    describe("onboard", (): void =>
+    {
         const customer = {
-            customer_id: 'some-id',
-            email: 'customer@example.com',
+            customer_id: "some-id",
+            email: "customer@example.com",
             customer_call_date:123,
-            first_name: 'John',
-            last_name: 'Doe',
-            title: 'John Doe',
-            gender: 'Male',
+            first_name: "John",
+            last_name: "Doe",
+            title: "John Doe",
+            gender: "Male",
             stripe_account:"reviro",
-            landline_number: '123-456-7890',
-            source_of_client: 'Referral',
-            responsible_sales_agent: 'Agent Name',
-            business_goals: ['Increase sales'],
-            lead_id: 'lead-id'
+            landline_number: "123-456-7890",
+            source_of_client: "Referral",
+            responsible_sales_agent: "Agent Name",
+            business_goals: ["Increase sales"],
+            lead_id: "lead-id"
         };
 
         const body = {
@@ -974,53 +992,53 @@ describe('CustomerServiceImpl', (): void =>
             companies: []
         };
 
-        it('should throw ServerError if validation fails', async (): Promise<void> =>
+        it("should throw ServerError if validation fails", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({
-                error: { message: 'Validation failed' }
+                error: { message: "Validation failed" }
             } as ValidationResult);
 
             await expect(service.onboard(body)).rejects.toThrow(ServerError);
         });
 
-        it('should throw ServerError if onboarding fails', async (): Promise<void> =>
+        it("should throw ServerError if onboarding fails", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({ value: body });
-            jest.spyOn(service, 'create').mockRejectedValue(new Error('Create failed'));
+            jest.spyOn(service, "create").mockRejectedValue(new Error("Create failed"));
 
             await expect(service.onboard(body)).rejects.toThrow(ServerError);
         });
 
-        it('should throw ServerError if customer creation fails and transaction rollback is triggered', async (): Promise<void> => {
-
+        it("should throw ServerError if customer creation fails and transaction rollback is triggered", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({ value: body });
 
-            jest.spyOn(service, 'create').mockRejectedValue(new Error('Customer creation failed'));
+            jest.spyOn(service, "create").mockRejectedValue(new Error("Customer creation failed"));
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
             await expect(service.onboard(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, 'Failed to onboard customer: Customer creation failed')
+                new ServerError(ServerError.INTERNAL, "Failed to onboard customer: Customer creation failed")
             );
 
             expect(mockTransaction.rollback).toHaveBeenCalled();
         });
 
-        it('should publish an event after successful onboarding', async (): Promise<void> =>
+        it("should publish an event after successful onboarding", async (): Promise<void> =>
         {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({ value: body });
 
-            jest.spyOn(service, 'create').mockResolvedValue(createdCustomer);
+            jest.spyOn(service, "create").mockResolvedValue(createdCustomer);
 
             (RabbitManager.getInstance as jest.Mock).mockReturnValue({
                 publish: jest.fn()
             });
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue({
                         commit: jest.fn(),
@@ -1035,38 +1053,39 @@ describe('CustomerServiceImpl', (): void =>
             expect(RabbitManager.getInstance().publish).toHaveBeenCalled();
         });
 
-        it('should throw ServerError if company creation fails and transaction rollback is triggered', async (): Promise<void> => {
-
+        it("should throw ServerError if company creation fails and transaction rollback is triggered", async (): Promise<void> =>
+        {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({ value: body });
 
-            jest.spyOn(service, 'create').mockResolvedValue(createdCustomer);
+            jest.spyOn(service, "create").mockResolvedValue(createdCustomer);
 
-            jest.spyOn(service as any, 'createAssociations').mockRejectedValue(new Error('Failed to create company'));
+            jest.spyOn(service as any, "createAssociations").mockRejectedValue(new Error("Failed to create company"));
 
-            jest.spyOn(service as any, 'publishEvents').mockRejectedValue(new Error('Failed to create company'));
+            jest.spyOn(service as any, "publishEvents").mockRejectedValue(new Error("Failed to create company"));
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            await expect(service.onboard(body)).rejects.toThrow(new Error('Failed to create company'));
+            await expect(service.onboard(body)).rejects.toThrow(new Error("Failed to create company"));
 
-            expect(logger.error).toHaveBeenCalledWith('Failed to create company or its associations: Failed to create company');
+            expect(logger.error).toHaveBeenCalledWith("Failed to create company or its associations: Failed to create company");
 
             expect(mockTransaction.rollback).toHaveBeenCalled();
         });
     });
 
-    describe("resendOnboardingEmail", ():void => {
-
-        it("should successfully resend the onboarding email", async ():Promise<void> => {
+    describe("resendOnboardingEmail", (): void =>
+    {
+        it("should successfully resend the onboarding email", async (): Promise<void> =>
+        {
             jest.spyOn(service, "fetchById").mockResolvedValue(createdCustomer);
 
             (JWT.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
 
-             jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
+            jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
 
             result = await service.resendOnboardingEmail({ id: "123" });
 
@@ -1079,7 +1098,8 @@ describe('CustomerServiceImpl', (): void =>
             expect(result).toEqual(createdCustomer);
         });
 
-        it("should throw ServerError when fetchById fails", async ():Promise<void> => {
+        it("should throw ServerError when fetchById fails", async (): Promise<void> =>
+        {
             jest.spyOn(service, "fetchById").mockRejectedValue(new Error("Database error"));
 
             await expect(service.resendOnboardingEmail({ id: "123" })).rejects.toThrow(
@@ -1090,15 +1110,16 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe("fetchCurrentStateByEmail", ():void => {
+    describe("fetchCurrentStateByEmail", (): void =>
+    {
+        let result: Partial<ICustomer>;
 
-        let result:Partial<ICustomer>;
-
-        it("should return customer state when email exists", async ():Promise<void> => {
+        it("should return customer state when email exists", async (): Promise<void> =>
+        {
             const mockCustomer = {
                 customer_id: "123",
                 onboarding_status: "pending",
-                toJSON: jest.fn().mockReturnValue({ customer_id: "123", onboarding_status: "pending" }),
+                toJSON: jest.fn().mockReturnValue({ customer_id: "123", onboarding_status: "pending" })
             };
 
             (Customer.findOne as jest.Mock).mockResolvedValue(mockCustomer);
@@ -1107,13 +1128,13 @@ describe('CustomerServiceImpl', (): void =>
             result = await service.fetchCurrentStateByEmail({ email: "test@example.com" });
 
             expect(Customer.findOne).toHaveBeenCalledWith({
-                where: { email: "test@example.com" },
+                where: { email: "test@example.com" }
             });
             expect(service.validateOutput).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    access_token: 'Bearer mock_access_token',
-                    customer_id: '123',
-                    onboarding_status: 'pending'
+                    access_token: "Bearer mock_access_token",
+                    customer_id: "123",
+                    onboarding_status: "pending"
                 }),
                 ValidationTypes.SINGLE_ATTRIBUTES
             );
@@ -1121,18 +1142,20 @@ describe('CustomerServiceImpl', (): void =>
             expect(result).toEqual({ customer_id: "123", onboarding_status: "pending" });
         });
 
-        it("should return null when customer does not exist and shouldThrow is false", async ():Promise<void>  => {
+        it("should return null when customer does not exist and shouldThrow is false", async (): Promise<void> =>
+        {
             (Customer.findOne as jest.Mock).mockResolvedValue(null);
 
             result = await service.fetchCurrentStateByEmail({ email: "test@example.com" });
 
             expect(Customer.findOne).toHaveBeenCalledWith({
-                where: { email: "test@example.com" },
+                where: { email: "test@example.com" }
             });
             expect(result).toBeNull();
         });
 
-        it("should throw ServerError when customer does not exist and shouldThrow is true", async ():Promise<void>  => {
+        it("should throw ServerError when customer does not exist and shouldThrow is true", async (): Promise<void> =>
+        {
             (Customer.findOne as jest.Mock).mockResolvedValue(null);
 
             await expect(
@@ -1140,7 +1163,8 @@ describe('CustomerServiceImpl', (): void =>
             ).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, "State: Customer with email: test@example.com does not exist"));
         });
 
-        it("should throw ServerError when database query fails", async ():Promise<void>  => {
+        it("should throw ServerError when database query fails", async (): Promise<void> =>
+        {
             (Customer.findOne as jest.Mock).mockRejectedValue(new Error("DB query failed"));
 
             await expect(service.fetchCurrentStateByEmail({ email: "test@example.com" })).rejects.toThrow(
@@ -1149,13 +1173,15 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('buildSelfOnboardingURL', ():void => {
-        it("should throw a ValidationError if validation fails", async ():Promise<void> => {
+    describe("buildSelfOnboardingURL", (): void =>
+    {
+        it("should throw a ValidationError if validation fails", async (): Promise<void> =>
+        {
             const mockBody: Partial<IAdversusPayload> = {
-                price_id: "test_price_id",
+                price_id: "test_price_id"
             } as IAdversusPayload;
 
-            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: '1', amount: 100 }]);
+            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: "1", amount: 100 }]);
             const validationError = new Error("Validation failed");
             (CustomerDataValidator.validateOnboardingURLOutput as jest.Mock).mockReturnValue({
                 error: validationError,
@@ -1169,25 +1195,27 @@ describe('CustomerServiceImpl', (): void =>
         });
     });
 
-    describe('checkEmailExists', (): void => {
+    describe("checkEmailExists", (): void =>
+    {
+        const email = "test@example.com";
 
-        const email = 'test@example.com';
-
-        it('should throw a ServerError when Customer.findOne throws an error', async ():Promise<void> => {
-            const mockError = new Error('Database connection error');
+        it("should throw a ServerError when Customer.findOne throws an error", async (): Promise<void> =>
+        {
+            const mockError = new Error("Database connection error");
 
             (Customer.findOne as jest.Mock).mockRejectedValue(mockError);
 
-            await expect(service['checkEmailExists'](email))
+            await expect(service["checkEmailExists"](email))
                 .rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${email}, error: ${mockError.message}`));
         });
 
-        it('should throw a ServerError when a customer with the given email already exists', async ():Promise<void> => {
+        it("should throw a ServerError when a customer with the given email already exists", async (): Promise<void> =>
+        {
             const mockCustomer = { id: 1, email };
 
             (Customer.findOne as jest.Mock).mockResolvedValue(mockCustomer);
 
-            await expect(service['checkEmailExists'](email))
+            await expect(service["checkEmailExists"](email))
                 .rejects.toThrow(new ServerError(ServerError.INTERNAL, `Customer with email ${email} already exist`));
         });
     });

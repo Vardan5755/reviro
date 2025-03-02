@@ -17,5 +17,8 @@ export const Credentials = {
 };
 
 export const CommonValues = {
-    STRIPE_ACCOUNT: ["reviro", "social_wave"],
+    STRIPE_ACCOUNT: [
+        "reviro",
+        "social_wave"
+    ]
 };

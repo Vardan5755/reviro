@@ -6,7 +6,7 @@ describe("StripeControllerSelf", (): void =>
     beforeEach((): void =>
     {
         stripeControllerSelf = {
-            createStripeCheckoutSessionHandler: jest.fn(),
+            createStripeCheckoutSessionHandler: jest.fn()
         } as unknown as StripeControllerSelf;
     });
 

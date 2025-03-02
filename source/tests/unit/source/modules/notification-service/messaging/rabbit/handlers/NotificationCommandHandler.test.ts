@@ -6,7 +6,7 @@ import { Message } from "amqplib";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { EmailDataValidator } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
 import { EmailManager } from "@config/messaging/email/EmailManager";
-import {StringFormatter} from "@utils/formatter/string/StringFormatter";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 
 jest.mock("@utils/cache/RedisCacheUtils");
 jest.mock("@config/messaging/email/EmailManager");
@@ -90,8 +90,8 @@ describe("NotificationCommandHandler", (): void =>
             expect(mockSendEmail).not.toHaveBeenCalled();
         });
 
-
-        it("should acknowledge the message when sendEmail is successful", async (): Promise<void> => {
+        it("should acknowledge the message when sendEmail is successful", async (): Promise<void> =>
+        {
             mockSendEmail.mockResolvedValue(undefined);
 
             const validMessageData = { data: { messageId: "123" } };
@@ -102,7 +102,6 @@ describe("NotificationCommandHandler", (): void =>
             expect(channel.ack).toHaveBeenCalledWith(message);
             expect(mockSendEmail).toHaveBeenCalledWith(validMessageData);
         });
-
 
         it("should nack the message when an error is thrown during processing", async (): Promise<void> =>
         {
@@ -118,7 +117,8 @@ describe("NotificationCommandHandler", (): void =>
             expect(channel.nack).toHaveBeenCalled();
         });
 
-        it("should acknowledge the message if messageData is null", async (): Promise<void> => {
+        it("should acknowledge the message if messageData is null", async (): Promise<void> =>
+        {
             jest.spyOn(StringFormatter, "toJson").mockReturnValue(null);
 
             await handler.handle(message);

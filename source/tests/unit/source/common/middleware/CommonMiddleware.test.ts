@@ -27,7 +27,7 @@ describe("Middleware Tests", (): void =>
     beforeEach((): void =>
     {
         req = { path: "/test" } as unknown as Request;
-        res = {status: jest.fn().mockReturnThis(), json: jest.fn()} as unknown as Response;
+        res = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
         next = jest.fn();
 
         Config.getInstance = jest.fn().mockReturnValue({
@@ -77,8 +77,8 @@ describe("Middleware Tests", (): void =>
             });
         });
 
-        it("should include forwarded information if present", (): void => {
-
+        it("should include forwarded information if present", (): void =>
+        {
             const error = new TestCustomError("CUSTOM_ERROR", "Custom error message");
             error["forwarded"] = ["CustomForwarded"];
 

@@ -1,7 +1,7 @@
-import { HandlebarsError } from  "@errors/HandlebarsError";
+import { HandlebarsError } from "@errors/HandlebarsError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
+import { createLogger } from "@utils/logger/Log";
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
@@ -10,9 +10,10 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("HandlebarsError", ():void => {
-
-    it("should create an instance of HandlebarsError with the correct properties", ():void => {
+describe("HandlebarsError", (): void =>
+{
+    it("should create an instance of HandlebarsError with the correct properties", (): void =>
+    {
         const error = new HandlebarsError(HandlebarsError.RENDERING_ERROR, "Rendering failed");
         expect(error).toBeInstanceOf(HandlebarsError);
         expect(error.code).toBe(HandlebarsError.RENDERING_ERROR);
@@ -20,19 +21,22 @@ describe("HandlebarsError", ():void => {
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
-    it("should set status to HTTP_STATUS_BAD_REQUEST for an unknown error code", ():void => {
+    it("should set status to HTTP_STATUS_BAD_REQUEST for an unknown error code", (): void =>
+    {
         const unknownCode = "UNKNOWN_ERROR";
         const error = new HandlebarsError(unknownCode, "Unknown error occurred");
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
     });
 
-    it("should handle an empty message gracefully", ():void => {
+    it("should handle an empty message gracefully", (): void =>
+    {
         const error = new HandlebarsError(HandlebarsError.RENDERING_ERROR);
         expect(error.message).toBe("");
     });
 
-    it("should have the correct name set from the CustomError base class", ():void => {
+    it("should have the correct name set from the CustomError base class", (): void =>
+    {
         const error = new HandlebarsError(HandlebarsError.RENDERING_ERROR, "Rendering failed");
         expect(error.name).toBe("HandlebarsError");
     });

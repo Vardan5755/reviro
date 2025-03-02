@@ -1,8 +1,8 @@
-import { ServerError } from '@errors/ServerError';
-import { PasswordPayload } from '@utils/password/io/PasswordPayload';
-import { PasswordUtils } from '@utils/password/PasswordUtils';
-import bcrypt from 'bcryptjs';
-import crypto from 'crypto';
+import { ServerError } from "@errors/ServerError";
+import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
+import bcrypt from "bcryptjs";
+import crypto from "crypto";
 
 jest.mock("bcryptjs", (): any => ({
     ...jest.requireActual("bcryptjs"),
@@ -13,12 +13,14 @@ jest.mock("crypto", () => ({
     randomBytes: jest.fn()
 }));
 
-describe("PasswordManager", (): void => {
-
+describe("PasswordManager", (): void =>
+{
     const mockHash = bcrypt.hash as jest.Mock;
 
-    describe("generateOTP", (): void => {
-        it("should generate a random OTP and return a hashed OTP", async (): Promise<void> => {
+    describe("generateOTP", (): void =>
+    {
+        it("should generate a random OTP and return a hashed OTP", async (): Promise<void> =>
+        {
             const mockHashedOTP = "hashedabcdef";
 
             mockHash.mockResolvedValueOnce(mockHashedOTP);
@@ -36,7 +38,8 @@ describe("PasswordManager", (): void => {
             });
         });
 
-        it("should throw a ServerError when bcrypt.hash fails", async (): Promise<void> => {
+        it("should throw a ServerError when bcrypt.hash fails", async (): Promise<void> =>
+        {
             mockHash.mockRejectedValueOnce(new Error("Hashing failed"));
 
             await expect(PasswordUtils.generatePassword("")).rejects.toThrow(ServerError);
@@ -45,9 +48,11 @@ describe("PasswordManager", (): void => {
             );
         });
 
-        it("should throw a ServerError when crypto.randomBytes fails", async (): Promise<void> => {
+        it("should throw a ServerError when crypto.randomBytes fails", async (): Promise<void> =>
+        {
             const mockRandomBytes = crypto.randomBytes as jest.Mock;
-            mockRandomBytes.mockImplementationOnce(() => {
+            mockRandomBytes.mockImplementationOnce(() =>
+            {
                 throw new Error("RandomBytes failed");
             });
 

@@ -1,7 +1,7 @@
 import { MailgunProvider } from "@config/messaging/email/providers/MailgunProvider";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import nodemailer from "nodemailer";
-import {InstantiationError} from "@errors/InstantiationError";
+import { InstantiationError } from "@errors/InstantiationError";
 
 jest.mock("nodemailer", () => ({
     createTransport: jest.fn(() => ({
@@ -51,7 +51,7 @@ describe("MailgunProvider", (): void =>
                 data: {
                     action: "onboard-customer",
                     access_token: "someValue",
-                    customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     first_name: "John",
                     last_name: "Doe"
                 }
@@ -101,5 +101,4 @@ describe("MailgunProvider", (): void =>
             expect(instance1).toBe(instance2);
         });
     });
-
 });

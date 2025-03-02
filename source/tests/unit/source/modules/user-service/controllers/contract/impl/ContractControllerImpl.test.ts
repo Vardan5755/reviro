@@ -1,10 +1,10 @@
-import {NextFunction, Request, Response} from "express";
-import {ServiceResponse} from "@utils/response/ServiceResponse";
-import {ContractControllerImpl} from "@modules/user-service/controllers/contract/impl/ContractControllerImpl";
-import {ContractServiceImpl} from "@modules/user-service/services/contract/impl/ContractServiceImpl";
-import {InstantiationError} from "@errors/InstantiationError";
-import {constants as HttpStatuses} from "http2";
-import {ContractController} from "@modules/user-service/controllers/contract/ContractController";
+import { NextFunction, Request, Response } from "express";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { ContractControllerImpl } from "@modules/user-service/controllers/contract/impl/ContractControllerImpl";
+import { ContractServiceImpl } from "@modules/user-service/services/contract/impl/ContractServiceImpl";
+import { InstantiationError } from "@errors/InstantiationError";
+import { constants as HttpStatuses } from "http2";
+import { ContractController } from "@modules/user-service/controllers/contract/ContractController";
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
@@ -27,7 +27,7 @@ const mockService = {
     fetchAll: jest.fn(),
     fetchByCompanyId: jest.fn(),
     fetchByLocationId: jest.fn(),
-    fetchByEmail: jest.fn(),
+    fetchByEmail: jest.fn()
 };
 
 (ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
@@ -43,7 +43,8 @@ describe("ContractControllerImpl", (): void =>
         controller = ContractControllerImpl.getInstance() as ContractControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: ContractController = ContractControllerImpl.getInstance();
@@ -59,15 +60,17 @@ describe("ContractControllerImpl", (): void =>
         });
     });
 
-    describe("createHandler", (): void => {
-        it("should call service.create and handle success with image", async (): Promise<void> => {
+    describe("createHandler", (): void =>
+    {
+        it("should call service.create and handle success with image", async (): Promise<void> =>
+        {
             mockService.create.mockResolvedValue({ id: 1 });
 
             const mockReqWithImage = {
                 body: {
                     image: "base64string",
-                    otherField: "someValue",
-                },
+                    otherField: "someValue"
+                }
             };
 
             await controller.createHandler(mockReqWithImage as Request, mockRes, mockNext);
@@ -77,7 +80,6 @@ describe("ContractControllerImpl", (): void =>
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
-
 
         it("should handle errors and call next", async (): Promise<void> =>
         {
@@ -90,7 +92,8 @@ describe("ContractControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void => {
+    describe("fetchByIdHandler", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValue({ id: 1 });
@@ -111,7 +114,8 @@ describe("ContractControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByEmailHandler", (): void => {
+    describe("fetchByEmailHandler", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchByEmail.mockResolvedValue({ id: 1 });
@@ -132,7 +136,8 @@ describe("ContractControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void => {
+    describe("fetchAllHandler", (): void =>
+    {
         it("should call service.fetchAll and handle success", async (): Promise<void> =>
         {
             mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });

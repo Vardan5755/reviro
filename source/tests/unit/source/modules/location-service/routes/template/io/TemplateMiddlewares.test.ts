@@ -21,28 +21,35 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
 
 jest.mock("@modules/location-service/services/template/validator/TemplateDataValidator", () => ({
     TemplateDataValidator: {
-        validateFetchByLocationIdRequestParams: jest.fn(():boolean => true),
-        validateFetchByLocationIdRequestBody: jest.fn(():boolean => true),
-        validateFetchByLocationIdRequestQuery: jest.fn(():boolean => true),
-        generatedTemplateOutputValidate: jest.fn(():boolean => true),
-        outputValidate: jest.fn(():boolean => true),
+        validateFetchByLocationIdRequestParams: jest.fn((): boolean => true),
+        validateFetchByLocationIdRequestBody: jest.fn((): boolean => true),
+        validateFetchByLocationIdRequestQuery: jest.fn((): boolean => true),
+        generatedTemplateOutputValidate: jest.fn((): boolean => true),
+        outputValidate: jest.fn((): boolean => true)
     }
 }));
 
-describe("TemplateMiddlewares", ():void => {
-
+describe("TemplateMiddlewares", (): void =>
+{
     const req = { params: { id: "123" } } as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", ():void  => {
+    it("should define common middlewares", (): void =>
+    {
         expect(TemplateMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware, validationQueryMiddleware, validationBodyMiddleware] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
+    it("should define fetch middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware,
+            validationQueryMiddleware,
+            validationBodyMiddleware
+        ] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
 
         await authMiddleware(req, res, next);
 

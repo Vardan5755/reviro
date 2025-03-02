@@ -91,7 +91,7 @@ describe("EmailProviderFactory", (): void =>
 
         Object.defineProperty(EmailProviderFactory, "providerMap", {
             value: {},
-            writable: false,
+            writable: false
         });
 
         expect((): void =>
@@ -106,7 +106,7 @@ describe("EmailProviderFactory", (): void =>
 
         Object.defineProperty(EmailProviderFactory, "providerMap", {
             value: originalProviderMap,
-            writable: false,
+            writable: false
         });
     });
 });

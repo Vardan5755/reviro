@@ -50,11 +50,12 @@
     "**/*.ts",
     "**/*.mjs",
     "source/**/*.json",
-    "sequelize/**/*.js"
+    "sequelize/**/*.js",
+    "source/**/*.js",
   ],
   "exclude": [
     "node_modules",
     "build",
-    "source/tests"
+    "source/tests/api"
   ]
 }

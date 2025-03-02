@@ -1,5 +1,5 @@
 import { ImageService } from "@modules/file-service/services/ImageService";
-import {IImageUploadResponse} from "@modules/file-service/services/io/IImage";
+import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
 
 const mockUpload = jest.fn();
 
@@ -9,15 +9,15 @@ describe("ImageService", (): void =>
     let result: IImageUploadResponse;
 
     const image = {
-        image: "asdknkasdmasd",
+        image: "asdknkasdmasd"
     };
 
-    const path = "/asdasda/asdsa"
+    const path = "/asdasda/asdsa";
 
     beforeEach((): void =>
     {
         imageService = {
-            upload: mockUpload,
+            upload: mockUpload
         } as unknown as ImageService;
     });
 

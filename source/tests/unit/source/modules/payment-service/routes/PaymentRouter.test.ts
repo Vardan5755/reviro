@@ -5,19 +5,20 @@ import { BillingRouter } from "@modules/payment-service/routes/billing/BillingRo
 import { ShippingRouter } from "@modules/payment-service/routes/shipping/ShippingRouter";
 import { SubscriptionRouter } from "@modules/payment-service/routes/subscription/SubscriptionRouter";
 
-jest.mock('express', () => {
+jest.mock("express", () =>
+{
     const mockRouterInstance = {
         route: jest.fn(() => ({
             all: jest.fn(),
-            get: jest.fn(),
+            get: jest.fn()
         })),
         get: jest.fn(),
-        use: jest.fn(),
+        use: jest.fn()
     };
 
     return {
         Router: jest.fn(() => mockRouterInstance),
-        __mockRouterInstance: mockRouterInstance,
+        __mockRouterInstance: mockRouterInstance
     };
 });
 
@@ -83,7 +84,7 @@ describe("PaymentRouter", (): void =>
         stripeRouterInstance.getRouter();
         billingRouterInstance.getRouter();
         shippingRouterInstance.getRouter();
-        subscriptionRouterInstance.getRouter()
+        subscriptionRouterInstance.getRouter();
 
         const { __mockRouterInstance } = jest.requireMock("express");
 

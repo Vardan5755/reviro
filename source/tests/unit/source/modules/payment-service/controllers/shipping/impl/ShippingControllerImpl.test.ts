@@ -16,7 +16,7 @@ const mockService = {
     update: jest.fn(),
     fetchById: jest.fn(),
     fetchAll: jest.fn(),
-    fetchByLocationId: jest.fn(),
+    fetchByLocationId: jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
@@ -42,7 +42,8 @@ describe("BillingControllerImpl", (): void =>
         controller = ShippingControllerImpl.getInstance() as ShippingControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: ShippingController = ShippingControllerImpl.getInstance();
@@ -50,7 +51,7 @@ describe("BillingControllerImpl", (): void =>
             expect(instance1).toBe(instance2);
         });
 
-        it('should throw an error if instantiated directly', (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
             expect((): any => new (ShippingControllerImpl as any)(mockService, (): void =>
             {
@@ -58,7 +59,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("createHandler", (): void => {
+    describe("createHandler", (): void =>
+    {
         it("should call service.create and handle success", async (): Promise<void> =>
         {
             mockService.create.mockResolvedValue({ id: 1 });
@@ -81,7 +83,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("deleteHandler", (): void => {
+    describe("deleteHandler", (): void =>
+    {
         it("should call service.delete and handle success", async (): Promise<void> =>
         {
             mockService.delete.mockResolvedValue({ success: true });
@@ -102,7 +105,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("updateHandler", (): void => {
+    describe("updateHandler", (): void =>
+    {
         it("should commit the transaction on success", async (): Promise<void> =>
         {
             mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
@@ -125,7 +129,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void => {
+    describe("fetchByIdHandler", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValue({ id: 1 });
@@ -146,7 +151,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void => {
+    describe("fetchAllHandler", (): void =>
+    {
         it("should call service.fetchAll and handle success", async (): Promise<void> =>
         {
             mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
@@ -166,7 +172,8 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByLocationId", (): void => {
+    describe("fetchByLocationId", (): void =>
+    {
         it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
             mockService.fetchByLocationId.mockResolvedValue({ id: 1 });
@@ -187,15 +194,19 @@ describe("BillingControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", () => {
-
-        it("should handle response with pagination", () => {
-            const mockOutcome = { data: ["item1", "item2"], pages: 2 };
+    describe("handleSuccessResponse", () =>
+    {
+        it("should handle response with pagination", () =>
+        {
+            const mockOutcome = { data: [
+                "item1",
+                "item2"
+            ], pages: 2 };
 
             const mockServiceResponse = {
                 setStatus: jest.fn().mockReturnThis(),
                 setOutcome: jest.fn().mockReturnThis(),
-                send: jest.fn(),
+                send: jest.fn()
             };
             (ServiceResponse as jest.Mock).mockReturnValue(mockServiceResponse);
 

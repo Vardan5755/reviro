@@ -3,7 +3,7 @@ import {
 } from "@modules/user-service/services/contract/ContractService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
-import {IContract} from "@modules/user-service/services/io/IContract";
+import { IContract } from "@modules/user-service/services/io/IContract";
 
 const mockContract: IContract = {
     "contract_id": "b123f7c9-5d7e-4c6a-9f8b-2a34567de890",
@@ -41,7 +41,7 @@ const mockCustomerService: jest.Mocked<ContractService> = {
     fetchById: jest.fn().mockResolvedValue(mockContract),
     fetchAll: jest.fn().mockResolvedValue(mockPaginatedResult),
     fetchByEmail: jest.fn().mockResolvedValue(mockContract),
-    fetchByExternalId: jest.fn().mockResolvedValue(mockContract),
+    fetchByExternalId: jest.fn().mockResolvedValue(mockContract)
 };
 
 describe("ContractService", (): void =>

@@ -44,7 +44,6 @@ const mockReviewerService: jest.Mocked<ReviewerService> = {
 
 describe("ReviewerService", (): void =>
 {
-
     let result: IReviewer;
     const options: FindOptions = {};
 

@@ -16,10 +16,6 @@ stages:
 #    key: ${CI_COMMIT_REF_SLUG}
 #    paths:
 #      - node_modules/
-#  only:
-#    - merge_requests
-#    - development
-#    - stage
 
 build:
   stage: build

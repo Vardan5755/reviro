@@ -4,11 +4,12 @@ import {
     ImageControllerImpl
 } from "@modules/file-service/controllers/impl/ImageControllerImpl";
 
-jest.mock("@modules/file-service/controllers/impl/ImageControllerImpl", () => {
+jest.mock("@modules/file-service/controllers/impl/ImageControllerImpl", () =>
+{
     return {
         ImageControllerImpl: {
             getInstance: jest.fn(() => ({
-                uploadHandler: jest.fn(),
+                uploadHandler: jest.fn()
             }))
         }
     };
@@ -75,7 +76,7 @@ describe("ImageRouter", (): void =>
         {
             route = jest.fn(() => ({
                 all: all,
-                post: postMock,
+                post: postMock
             }));
 
             all = jest.fn().mockReturnThis();

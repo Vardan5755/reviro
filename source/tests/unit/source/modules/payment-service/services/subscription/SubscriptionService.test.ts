@@ -60,7 +60,6 @@ describe("SubscriptionService", (): void =>
     {
         it("should update a company successfully", async (): Promise<void> =>
         {
-
             mockUpdate.mockResolvedValue(subscription);
 
             result = await billingService.update(body);

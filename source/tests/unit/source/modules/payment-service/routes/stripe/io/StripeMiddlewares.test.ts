@@ -1,8 +1,8 @@
-import { StripeMiddlewares } from "@modules/payment-service/routes/stripe/io/StripeMiddlewares"
+import { StripeMiddlewares } from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
 import { authorize } from "@common/middleware/AuthorizeMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { PaymentPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {ValidationTargets} from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/ValidationTargets";
 import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
@@ -22,23 +22,27 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
 
 jest.mock("@modules/location-service/services/location/validator/LocationDataValidator", () => ({
     LocationDataValidator: {
-        validateBulkCreateRequestBody: jest.fn(():boolean => true),
-        validateFetchByIdRequestParams: jest.fn(():boolean => true),
-        validateFetchByIdRequestBody: jest.fn(():boolean => true),
-        validateUpdateRequestBody: jest.fn(():boolean => true),
-        validateUpdateRequestParams: jest.fn(():boolean => true),
-        validateDeleteRequestBody: jest.fn(():boolean => true),
+        validateBulkCreateRequestBody: jest.fn((): boolean => true),
+        validateFetchByIdRequestParams: jest.fn((): boolean => true),
+        validateFetchByIdRequestBody: jest.fn((): boolean => true),
+        validateUpdateRequestBody: jest.fn((): boolean => true),
+        validateUpdateRequestParams: jest.fn((): boolean => true),
+        validateDeleteRequestBody: jest.fn((): boolean => true)
     }
 }));
 
-describe("StripeMiddlewares", ():void => {
-
+describe("StripeMiddlewares", (): void =>
+{
     const req = { body: {}, params: { id: "123" } } as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define create middlewares", async ():Promise<void> => {
-        const [authMiddleware, validationMiddleware] = StripeMiddlewares.create.createCheckoutSession;
+    it("should define create middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = StripeMiddlewares.create.createCheckoutSession;
 
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
@@ -47,8 +51,13 @@ describe("StripeMiddlewares", ():void => {
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async (): Promise<void> => {
-        const [authMiddleware, validationMiddleware, queryValidationMiddleware] = StripeMiddlewares.fetch.fetchInvoicesByStripeId;
+    it("should define fetch middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware,
+            queryValidationMiddleware
+        ] = StripeMiddlewares.fetch.fetchInvoicesByStripeId;
 
         const queryValidationMiddlewareMock = jest.fn(queryValidationMiddleware);
 

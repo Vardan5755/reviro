@@ -3,18 +3,22 @@ import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actio
 import { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
-    setupValidator: jest.fn((data:any, schema:any, allowUnknown = true):any => schema.validate(data, { allowUnknown }))
+    setupValidator: jest.fn((data: any, schema: any, allowUnknown = true): any => schema.validate(data, { allowUnknown }))
 }));
 
 import { setupValidator } from "@utils/validator/SetupValidator";
 
-describe("SendgridDataValidator", () :void=> {
-    afterEach(():void => {
+describe("SendgridDataValidator", (): void=>
+{
+    afterEach((): void =>
+    {
         jest.clearAllMocks();
     });
 
-    describe("validateSendOnboardingEmailBody", ():void => {
-        it("should validate successfully with valid data", ():void => {
+    describe("validateSendOnboardingEmailBody", (): void =>
+    {
+        it("should validate successfully with valid data", (): void =>
+        {
             const data = {
                 action: Actions.ONBOARD_CUSTOMER,
                 access_token: "test_access_token",
@@ -30,7 +34,8 @@ describe("SendgridDataValidator", () :void=> {
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", ():void => {
+        it("should return an error with invalid data", (): void =>
+        {
             const data = {
                 action: "INVALID_ACTION",
                 access_token: "",
@@ -43,8 +48,10 @@ describe("SendgridDataValidator", () :void=> {
         });
     });
 
-    describe("validateBaseEmailBody", ():void => {
-        it("should validate successfully with valid data", ():void => {
+    describe("validateBaseEmailBody", (): void =>
+    {
+        it("should validate successfully with valid data", (): void =>
+        {
             const data = {
                 from: "sender@example.com",
                 to: "receiver@example.com",
@@ -60,7 +67,8 @@ describe("SendgridDataValidator", () :void=> {
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", ():void => {
+        it("should return an error with invalid data", (): void =>
+        {
             const data = {
                 from: "invalid-email",
                 to: "",
@@ -75,8 +83,10 @@ describe("SendgridDataValidator", () :void=> {
         });
     });
 
-    describe("validateSendCertificateEmailBody", ():void => {
-        it("should validate successfully with valid data", ():void => {
+    describe("validateSendCertificateEmailBody", (): void =>
+    {
+        it("should validate successfully with valid data", (): void =>
+        {
             const data = {
                 action: Actions.SEND_CERTIFICATE,
                 review_id: "00000000-0000-4000-8000-000000000000",
@@ -91,7 +101,8 @@ describe("SendgridDataValidator", () :void=> {
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", ():void => {
+        it("should return an error with invalid data", (): void =>
+        {
             const data = {
                 action: "INVALID_ACTION",
                 email: "not-an-email",

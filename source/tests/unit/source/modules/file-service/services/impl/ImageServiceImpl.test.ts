@@ -2,10 +2,10 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ImageServiceImpl } from "@modules/file-service/services/impl/ImageServiceImpl";
 import { ImageService } from "@modules/file-service/services/ImageService";
-import {ImageDataValidator} from "@modules/file-service/services/validator/ImageDataValidator";
-import {ValidationTypes} from "@common/io/ResponseTypes";
-import {IImageUploadResponse} from "@modules/file-service/services/io/IImage";
-import {ValidationError} from "@errors/ValidationError";
+import { ImageDataValidator } from "@modules/file-service/services/validator/ImageDataValidator";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
+import { ValidationError } from "@errors/ValidationError";
 
 describe("ImageServiceImpl", (): void =>
 {
@@ -39,14 +39,14 @@ describe("ImageServiceImpl", (): void =>
         });
     });
 
-    it("should return the validation value when output is valid", (): void => {
-
+    it("should return the validation value when output is valid", (): void =>
+    {
         const mockValidationResult = {
             error: null,
             value: mockImage
         };
 
-        const spy = jest.spyOn(ImageDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+        const spy = jest.spyOn(ImageDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
         const result = imageService.validateOutput(mockImage, ValidationTypes.SINGLE);
 
@@ -57,8 +57,8 @@ describe("ImageServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    it("should throw a ValidationError if output validation fails", (): void => {
-
+    it("should throw a ValidationError if output validation fails", (): void =>
+    {
         const mockValidationResult = {
             error: {
                 message: "Validation failed"
@@ -66,7 +66,7 @@ describe("ImageServiceImpl", (): void =>
             value: null
         };
 
-        const spy = jest.spyOn(ImageDataValidator, 'outputValidate').mockReturnValue(mockValidationResult as any);
+        const spy = jest.spyOn(ImageDataValidator, "outputValidate").mockReturnValue(mockValidationResult as any);
 
         expect(() => imageService.validateOutput(mockImage, ValidationTypes.SINGLE)).toThrow(ValidationError);
 
@@ -76,10 +76,11 @@ describe("ImageServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    describe("upload()", (): void => {
+    describe("upload()", (): void =>
+    {
         const req = {
             body: {
-                image: "image",
+                image: "image"
             }
         } as any;
 

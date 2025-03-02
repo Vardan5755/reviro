@@ -41,7 +41,8 @@ describe("CompanyMetricsControllerImpl", (): void =>
         jest.restoreAllMocks();
     });
 
-    describe("Singleton Pattern", (): void => {
+    describe("Singleton Pattern", (): void =>
+    {
         it("should return the same instance on multiple calls to getInstance", (): void =>
         {
             const instance1: CompanyMetricsController = CompanyMetricsControllerImpl.getInstance();
@@ -57,7 +58,8 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void => {
+    describe("fetchByIdHandler", (): void =>
+    {
         it("should call service.fetchById and send response successfully", async (): Promise<void> =>
         {
             mockService.fetchById.mockResolvedValueOnce(mockData);
@@ -79,7 +81,8 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchWithFiltersHandler", (): void => {
+    describe("fetchWithFiltersHandler", (): void =>
+    {
         it("should call service.fetchWithFilters and send response successfully", async (): Promise<void> =>
         {
             mockService.fetchWithFilters = jest.fn().mockResolvedValue(mockData);
@@ -116,7 +119,8 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("fetchCustomerMetricsHandler", (): void => {
+    describe("fetchCustomerMetricsHandler", (): void =>
+    {
         it("should call service.fetchCustomerMetrics and send response successfully", async (): Promise<void> =>
         {
             mockService.fetchCustomerMetrics = jest.fn().mockResolvedValue(mockData);
@@ -155,7 +159,8 @@ describe("CompanyMetricsControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", (): void => {
+    describe("handleSuccessResponse", (): void =>
+    {
         it("should handle success response without pagination", (): void =>
         {
             controller.handleSuccessResponse(

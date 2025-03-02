@@ -6,14 +6,15 @@ import { BillingServiceImpl } from "@modules/payment-service/services/billing/im
 import { BillingService } from "@modules/payment-service/services/billing/BillingService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import {IDeleteBody} from "@common/io/ICustomService";
-import {BillingDataValidator} from "@modules/payment-service/services/billing/validator/BillingDataValidator";
-import {ValidationTypes} from "@common/io/ResponseTypes";
-import {ValidationError} from "@errors/ValidationError";
+import { IDeleteBody } from "@common/io/ICustomService";
+import { BillingDataValidator } from "@modules/payment-service/services/billing/validator/BillingDataValidator";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationError } from "@errors/ValidationError";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@config/db/models/Billing", () => {
+jest.mock("@config/db/models/Billing", () =>
+{
     const billing: IBilling = {
         billing_id: "123",
         company_id: "company123",
@@ -30,20 +31,20 @@ jest.mock("@config/db/models/Billing", () => {
         create: jest.fn().mockResolvedValue({
             ...billing,
             dataValues: {
-                ...billing,
+                ...billing
             },
             toJSON: jest.fn().mockReturnValue({
-                ...billing,
+                ...billing
             })
         }),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ...billing,
+                ...billing
             })
         }),
         findOne: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
-                ...billing,
+                ...billing
             })
         }),
         destroy: jest.fn().mockReturnValue({
@@ -55,7 +56,7 @@ jest.mock("@config/db/models/Billing", () => {
             [
                 {
                     toJSON: jest.fn().mockReturnValue({
-                        ...billing,
+                        ...billing
                     })
                 }
             ]
@@ -100,7 +101,8 @@ describe("BillingServiceImpl", (): void =>
         billingService = BillingServiceImpl.getInstance() as BillingServiceImpl;
     });
 
-    describe("getInstance", (): void => {
+    describe("getInstance", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: BillingService = BillingServiceImpl.getInstance();
@@ -116,7 +118,8 @@ describe("BillingServiceImpl", (): void =>
         });
     });
 
-    it("should return the validation value when output is valid", (): void => {
+    it("should return the validation value when output is valid", (): void =>
+    {
         const mockNgo = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
 
         const mockValidationResult = {
@@ -124,7 +127,7 @@ describe("BillingServiceImpl", (): void =>
             value: mockNgo
         };
 
-        const spy = jest.spyOn(BillingDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+        const spy = jest.spyOn(BillingDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
         const result = billingService.validateOutput(mockNgo, ValidationTypes.SINGLE);
 
@@ -135,7 +138,8 @@ describe("BillingServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    it("should throw a ValidationError if output validation fails", (): void => {
+    it("should throw a ValidationError if output validation fails", (): void =>
+    {
         const mockNgo = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
 
         const mockValidationResult = {
@@ -143,7 +147,7 @@ describe("BillingServiceImpl", (): void =>
             value: null
         } as any;
 
-        const spy = jest.spyOn(BillingDataValidator, 'outputValidate').mockReturnValue(mockValidationResult);
+        const spy = jest.spyOn(BillingDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
         expect(() => billingService.validateOutput(mockNgo, ValidationTypes.SINGLE)).toThrow(
             new ValidationError(ValidationError.OUTPUT, "Invalid data")
@@ -154,8 +158,8 @@ describe("BillingServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    describe("fetchById()", (): void => {
-
+    describe("fetchById()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             const body = { id: "1" };
@@ -180,7 +184,8 @@ describe("BillingServiceImpl", (): void =>
             expect(Billing.findByPk).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
+        {
             Billing.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(billingService.fetchById(body)).rejects.toThrow(
@@ -188,17 +193,18 @@ describe("BillingServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> =>
+        {
             Billing.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(billingService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, `Billing with ID 1 not found.`)
+                new ServerError(ServerError.NOT_FOUND, "Billing with ID 1 not found.")
             );
         });
     });
 
-    describe("fetchByLocationId()", (): void => {
-
+    describe("fetchByLocationId()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             Billing.findOne = jest.fn().mockResolvedValue(null);
@@ -213,7 +219,7 @@ describe("BillingServiceImpl", (): void =>
             jest.spyOn(billingService, "validateOutput").mockReturnValue(createdBilling);
 
             Billing.findOne = jest.fn().mockResolvedValue({
-                toJSON: jest.fn().mockReturnValue(mockBilling),
+                toJSON: jest.fn().mockReturnValue(mockBilling)
             });
 
             await billingService.fetchByLocationId(body);
@@ -221,7 +227,8 @@ describe("BillingServiceImpl", (): void =>
             expect(Billing.findOne).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
+        {
             Billing.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(billingService.fetchByLocationId(body)).rejects.toThrow(
@@ -230,18 +237,19 @@ describe("BillingServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void => {
+    describe("create()", (): void =>
+    {
         const mockNgo = {
             location_id: "test_location_id",
             company_id: "test_company_id",
             user_id: "test_user_id"
-        }
+        };
         it("should create a ngo successfully", async (): Promise<void> =>
         {
             jest.spyOn(billingService, "validateOutput").mockReturnValue(createdBilling);
 
             const result: IBilling = await billingService.create({
-                ...mockNgo,
+                ...mockNgo
             });
 
             expect(Billing.create).toHaveBeenCalled();
@@ -257,8 +265,8 @@ describe("BillingServiceImpl", (): void =>
         });
     });
 
-    describe("delete()", (): void => {
-
+    describe("delete()", (): void =>
+    {
         it("should throw an error if ngo is not found", async (): Promise<void> =>
         {
             Billing.destroy = jest.fn().mockResolvedValue(null);
@@ -266,7 +274,8 @@ describe("BillingServiceImpl", (): void =>
             await expect(billingService.delete(body)).rejects.toThrow(ServerError);
         });
 
-        it("should throw an error if Ngo.destroy fails", async (): Promise<void> => {
+        it("should throw an error if Ngo.destroy fails", async (): Promise<void> =>
+        {
             Billing.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(billingService.delete(body)).rejects.toThrow(
@@ -274,18 +283,20 @@ describe("BillingServiceImpl", (): void =>
             );
         });
 
-        it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> => {
+        it("should return the id and deleteCount when ngo is deleted", async (): Promise<void> =>
+        {
             const deleteCount = 1;
             Billing.destroy = jest.fn().mockResolvedValue(deleteCount);
 
-            const result:IDeleteBody = await billingService.delete(body);
+            const result: IDeleteBody = await billingService.delete(body);
 
             expect(result).toEqual({ id: "1", deleteCount });
             expect(Billing.destroy).toHaveBeenCalledWith({ where: { billing_id: "1" } });
         });
     });
 
-    describe("update()", (): void => {
+    describe("update()", (): void =>
+    {
         const body: Partial<IBilling> = {
             billing_id: "1"
         };
@@ -314,18 +325,23 @@ describe("BillingServiceImpl", (): void =>
             await expect(billingService.update(body)).rejects.toThrow("Failed update billing with error:  Update failed");
         });
 
-        it("should throw an error if ngo with the given id is not found", async (): Promise<void> => {
+        it("should throw an error if ngo with the given id is not found", async (): Promise<void> =>
+        {
             const body: Partial<IBilling> = {
                 id: "1"
             };
-            Billing.update = jest.fn().mockResolvedValue([0, []]);
+            Billing.update = jest.fn().mockResolvedValue([
+                0,
+                []
+            ]);
 
             await expect(billingService.update(body)).rejects.toThrow(ServerError);
             await expect(billingService.update(body)).rejects.toThrow("Billing with ID 1 not found.");
         });
     });
 
-    describe("fetchAll()", (): void => {
+    describe("fetchAll()", (): void =>
+    {
         const params = { page: 1, size: 10 };
         const mockPaginate = {
             rows: [],
@@ -390,8 +406,8 @@ describe("BillingServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
-
+        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> =>
+        {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: { page: 1, size: 10 },
                 filters: { where: { name: "Nonexistent" } }

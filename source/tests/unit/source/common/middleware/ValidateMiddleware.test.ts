@@ -1,10 +1,11 @@
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { ValidationTargets } from "@common/io/ValidationTargets";
 import { ValidationError } from "@errors/ValidationError";
-import {  Request, Response } from "express";
+import { Request, Response } from "express";
 import { ValidationResult } from "joi";
 
-describe("validate middleware", ():void => {
+describe("validate middleware", (): void =>
+{
     let mockValidator: jest.Mock;
     let mockRequest: Partial<Request>;
     let mockResponse: Partial<Response>;
@@ -12,24 +13,26 @@ describe("validate middleware", ():void => {
     const validatedValue = { key: "value" };
     const mockValidationResult: ValidationResult = {
         error: undefined,
-        value: validatedValue,
+        value: validatedValue
     };
 
-    beforeEach(():void => {
+    beforeEach((): void =>
+    {
         mockValidator = jest.fn();
         mockRequest = {};
         mockResponse = {};
         mockNext = jest.fn();
     });
 
-    it("should call next with ValidationError if validation fails", ():void => {
+    it("should call next with ValidationError if validation fails", (): void =>
+    {
         const validationError = {
             message: "Invalid input",
-            name: "ValidationError",
+            name: "ValidationError"
         };
         const mockValidationResult = {
             error: validationError,
-            value: undefined,
+            value: undefined
         };
         mockValidator.mockReturnValue(mockValidationResult);
 
@@ -40,7 +43,8 @@ describe("validate middleware", ():void => {
         expect(mockNext).toHaveBeenCalledWith(new ValidationError(ValidationError.INPUT, validationError.message));
     });
 
-    it("should set the validated value on the target and call next if validation succeeds", ():void => {
+    it("should set the validated value on the target and call next if validation succeeds", (): void =>
+    {
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.body = {};
@@ -52,7 +56,8 @@ describe("validate middleware", ():void => {
         expect(mockNext).toHaveBeenCalledWith();
     });
 
-    it("should not overwrite existing target properties on the request object", ():void => {
+    it("should not overwrite existing target properties on the request object", (): void =>
+    {
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.body = { existingKey: "existingValue" };
@@ -63,7 +68,8 @@ describe("validate middleware", ():void => {
         expect(mockNext).toHaveBeenCalledWith();
     });
 
-    it("should handle other validation targets such as QUERY", ():void => {
+    it("should handle other validation targets such as QUERY", (): void =>
+    {
         mockValidator.mockReturnValue(mockValidationResult);
 
         mockRequest.query = {};
@@ -75,10 +81,11 @@ describe("validate middleware", ():void => {
         expect(mockNext).toHaveBeenCalledWith();
     });
 
-    it("should handle empty validation results without errors", ():void => {
+    it("should handle empty validation results without errors", (): void =>
+    {
         const mockValidationResult: ValidationResult = {
             error: undefined,
-            value: undefined,
+            value: undefined
         };
         mockValidator.mockReturnValue(mockValidationResult);
 

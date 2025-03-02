@@ -17,7 +17,6 @@ describe("LocationMetricsServiceImpl", (): void =>
     {
         it("should create location metrics and return created object", async (): Promise<void> =>
         {
-
             jest.spyOn(service, "create").mockResolvedValue(mockResponse);
 
             result = await service.create(mockLocationMetrics);
@@ -31,7 +30,6 @@ describe("LocationMetricsServiceImpl", (): void =>
     {
         it("should update location metrics and return updated object", async (): Promise<void> =>
         {
-
             jest.spyOn(service, "update").mockResolvedValue(mockResponse);
 
             result = await service.update(mockLocationMetrics);

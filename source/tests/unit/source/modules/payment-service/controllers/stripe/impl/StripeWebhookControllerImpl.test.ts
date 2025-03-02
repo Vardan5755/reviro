@@ -11,7 +11,7 @@ jest.mock("@config/db/PostgresManager");
 jest.mock("@utils/response/ServiceResponse");
 
 const mockService = {
-    handleWebhook: jest.fn(),
+    handleWebhook: jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {}, headers: {} } as unknown as Request;
@@ -37,7 +37,8 @@ describe("StripeWebhookControllerImpl", (): void =>
         controller = StripeWebhookControllerImpl.getInstance() as StripeWebhookControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void => {
+    describe("Singleton enforcement", (): void =>
+    {
         it("should return the same instance", (): void =>
         {
             const instance1: StripeWebhookController = StripeWebhookControllerImpl.getInstance();
@@ -45,7 +46,7 @@ describe("StripeWebhookControllerImpl", (): void =>
             expect(instance1).toBe(instance2);
         });
 
-        it('should throw an error if instantiated directly', (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
             expect((): any => new (StripeWebhookControllerImpl as any)(mockService, (): void =>
             {
@@ -53,7 +54,8 @@ describe("StripeWebhookControllerImpl", (): void =>
         });
     });
 
-    describe("createStripeCustomerHandler", (): void => {
+    describe("createStripeCustomerHandler", (): void =>
+    {
         it("should call service.createStripeCustomerHandler and handle success", async (): Promise<void> =>
         {
             mockService.handleWebhook.mockResolvedValue({ id: 1 });
@@ -76,14 +78,19 @@ describe("StripeWebhookControllerImpl", (): void =>
         });
     });
 
-    describe("handleSuccessResponse", () => {
-        it("should handle response with pagination", () => {
-            const mockOutcome = { data: ["item1", "item2"], pages: 2 };
+    describe("handleSuccessResponse", () =>
+    {
+        it("should handle response with pagination", () =>
+        {
+            const mockOutcome = { data: [
+                "item1",
+                "item2"
+            ], pages: 2 };
 
             const mockServiceResponse = {
                 setStatus: jest.fn().mockReturnThis(),
                 setOutcome: jest.fn().mockReturnThis(),
-                send: jest.fn(),
+                send: jest.fn()
             };
             (ServiceResponse as jest.Mock).mockReturnValue(mockServiceResponse);
 

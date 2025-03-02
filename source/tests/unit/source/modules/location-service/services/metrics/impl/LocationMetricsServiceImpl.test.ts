@@ -9,9 +9,10 @@ import {
 import {
     LocationMetricsDataValidator
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
-import {ValidationTypes} from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 
-jest.mock("@config/db/models/LocationMetrics", () => {
+jest.mock("@config/db/models/LocationMetrics", () =>
+{
     const locationMetrics = {
         location_metrics_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -79,7 +80,8 @@ describe("LocationMetricsServiceImpl", (): void =>
         service = LocationMetricsServiceImpl.getInstance() as LocationMetricsServiceImpl;
     });
 
-    describe("getInstance", (): void => {
+    describe("getInstance", (): void =>
+    {
         it("should return  same instance", (): void =>
         {
             const instance1: LocationMetricsService = LocationMetricsServiceImpl.getInstance();
@@ -95,7 +97,8 @@ describe("LocationMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("validateOutput method", (): void => {
+    describe("validateOutput method", (): void =>
+    {
         const mockLocation = { location_id: "123", total_good: 10 };
 
         it("should return validated data when validation passes", (): void =>
@@ -111,7 +114,8 @@ describe("LocationMetricsServiceImpl", (): void =>
             expect(LocationMetricsDataValidator.outputValidate).toHaveBeenCalledWith(mockLocation);
         });
 
-        it("should throw a ValidationError if validation fails", (): void => {
+        it("should throw a ValidationError if validation fails", (): void =>
+        {
             const validationError = new Error("Invalid data");
 
             LocationMetricsDataValidator.outputValidate = jest.fn().mockReturnValue({
@@ -142,10 +146,12 @@ describe("LocationMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("fetchWithFilters method", (): void => {
+    describe("fetchWithFilters method", (): void =>
+    {
         const params = { id: "1", days: 30 };
 
-        it("should return chart data as is when 'days' is not provided", async ():Promise<void> => {
+        it("should return chart data as is when 'days' is not provided", async (): Promise<void> =>
+        {
             const mockMetricsData: ILocationMetrics = {
                 location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 chart_data: [
@@ -160,7 +166,7 @@ describe("LocationMetricsServiceImpl", (): void =>
 
             LocationMetrics.findOne = jest.fn().mockResolvedValue(mockLocationMetricsInstance);
 
-             await service.fetchWithFilters(params);
+            await service.fetchWithFilters(params);
 
             const fillMissingDaysSpy = jest.spyOn(service as any, "fillMissingDaysInRange");
 
@@ -182,9 +188,10 @@ describe("LocationMetricsServiceImpl", (): void =>
             expect(LocationMetrics.findOne).toHaveBeenCalled();
         });
 
-        it("should filter chart data based on date range", async (): Promise<void> => {
-            const start_date:number = Date.now() - 48 * 60 * 60 * 1000;
-            const end_date :number= Date.now();
+        it("should filter chart data based on date range", async (): Promise<void> =>
+        {
+            const start_date: number = Date.now() - 48 * 60 * 60 * 1000;
+            const end_date: number = Date.now();
 
             const mockParams = { id: "123", start_date, end_date };
             const mockMetricsData: ILocationMetrics = {
@@ -220,13 +227,14 @@ describe("LocationMetricsServiceImpl", (): void =>
         {
             LocationMetrics.findOne = jest.fn().mockResolvedValue(null);
 
-            const result:ILocationMetrics = await service.fetchWithFilters(params);
+            const result: ILocationMetrics = await service.fetchWithFilters(params);
 
             expect(result).toEqual({});
         });
     });
 
-    describe("create()", (): void => {
+    describe("create()", (): void =>
+    {
         it("should throw an error if location metrics creation fails", async (): Promise<void> =>
         {
             const locationData: Partial<ILocationMetrics> = { total_good: 1 };
@@ -250,8 +258,8 @@ describe("LocationMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void => {
-
+    describe("update()", (): void =>
+    {
         const body: Partial<ILocationMetrics> = {
             location_id: "1"
         };
@@ -287,16 +295,20 @@ describe("LocationMetricsServiceImpl", (): void =>
             await expect(service.update(body)).rejects.toThrow("Failed to create location metrics with error:  Update failed");
         });
 
-        it("should throw an error if ngo with the given id is not found", async (): Promise<void> => {
-            LocationMetrics.update = jest.fn().mockResolvedValue([0, []]);
+        it("should throw an error if ngo with the given id is not found", async (): Promise<void> =>
+        {
+            LocationMetrics.update = jest.fn().mockResolvedValue([
+                0,
+                []
+            ]);
 
             await expect(service.update(body)).rejects.toThrow(ServerError);
             await expect(service.update(body)).rejects.toThrow("Location metrics with location ID undefined not found.");
         });
     });
 
-    describe("fetchById()", (): void => {
-
+    describe("fetchById()", (): void =>
+    {
         const body = { id: "1" };
 
         it("should throw an error if location metrics is not found", async (): Promise<void> =>
@@ -306,7 +318,8 @@ describe("LocationMetricsServiceImpl", (): void =>
             await expect(service.fetchById(body)).rejects.toThrow(ServerError);
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
+        {
             const errorMessage = "Database error";
 
             LocationMetrics.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
@@ -341,8 +354,10 @@ describe("LocationMetricsServiceImpl", (): void =>
         });
     });
 
-    describe("fillMissingDays method", (): void => {
-        it("should fill missing days correctly", (): void => {
+    describe("fillMissingDays method", (): void =>
+    {
+        it("should fill missing days correctly", (): void =>
+        {
             const chartData = [{ timestamp: Date.now(), good: 10, bad: 5 }];
             const cutoffTime: number = Date.now() - 30 * 24 * 60 * 60 * 1000;
             const endDate: number = Date.now();
@@ -351,11 +366,10 @@ describe("LocationMetricsServiceImpl", (): void =>
             expect(filledData).toHaveLength(31);
         });
 
-        it("should use existing data's timestamp when matching days", (): void => {
+        it("should use existing data's timestamp when matching days", (): void =>
+        {
             const specificTimestamp: number = Date.now();
-            const chartData = [
-                { timestamp: specificTimestamp, good: 10, bad: 5 }
-            ];
+            const chartData = [{ timestamp: specificTimestamp, good: 10, bad: 5 }];
             const cutoffTime: number = specificTimestamp - 24 * 60 * 60 * 1000;
             const days: number = 2;
 

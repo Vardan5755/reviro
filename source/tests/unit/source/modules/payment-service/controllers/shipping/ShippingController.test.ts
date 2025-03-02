@@ -6,7 +6,7 @@ describe("ShippingController", (): void =>
     beforeEach((): void =>
     {
         shippingController = {
-            fetchByLocationId: jest.fn(),
+            fetchByLocationId: jest.fn()
         } as unknown as ShippingController;
     });
 

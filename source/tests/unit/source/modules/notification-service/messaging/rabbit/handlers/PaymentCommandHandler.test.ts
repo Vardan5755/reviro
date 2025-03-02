@@ -1,15 +1,15 @@
-import {PaymentCommandHandler} from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
-import {Message} from "amqplib";
-import {ChannelWrapper} from "amqp-connection-manager";
-import {MessageValidator} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
-import  {ValidationResult} from "joi";
-import {StringFormatter} from "@utils/formatter/string/StringFormatter";
-import {StripeServiceImpl} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {IBaseEvent, IBaseEventData} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { PaymentCommandHandler } from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
+import { Message } from "amqplib";
+import { ChannelWrapper } from "amqp-connection-manager";
+import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import { ValidationResult } from "joi";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { IBaseEvent, IBaseEventData } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
-import {ValidationError} from "@errors/ValidationError";
+import { createLogger } from "@utils/logger/Log";
+import { ValidationError } from "@errors/ValidationError";
 import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
@@ -23,7 +23,8 @@ jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () 
     }
 }));
 
-jest.mock("@config/db/PostgresManager", () => {
+jest.mock("@config/db/PostgresManager", () =>
+{
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -69,7 +70,7 @@ jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         info: jest.fn(),
         error: jest.fn(),
-        warn: jest.fn(),
+        warn: jest.fn()
     })
 }));
 
@@ -125,14 +126,16 @@ describe("PaymentCommandHandler", (): void =>
         PaymentCommandHandler["instance"] = null;
     });
 
-    it("should ack the message if the message is falsy", async (): Promise<void> => {
+    it("should ack the message if the message is falsy", async (): Promise<void> =>
+    {
         const mockMessage = null;
         await handler.handle(mockMessage);
         expect(mockChannel.ack).toHaveBeenCalledWith(mockMessage);
         expect(mockChannel.nack).not.toHaveBeenCalled();
     });
 
-    it("should nack the message if validation fails", async (): Promise<void> => {
+    it("should nack the message if validation fails", async (): Promise<void> =>
+    {
         const mockValidationError = { error: { message: "Invalid data" }, value: [] };
         (MessageValidator.validateBaseEvent as jest.Mock).mockReturnValue(mockValidationError);
 
@@ -141,7 +144,7 @@ describe("PaymentCommandHandler", (): void =>
                 toString: jest.fn().mockReturnValue(JSON.stringify([
                     {
                         eventName: "CREATE_PAYMENT",
-                        eventData: "GOOD",
+                        eventData: "GOOD"
                     }
                 ]))
             }
@@ -152,7 +155,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(mockChannel.ack).toHaveBeenCalled();
     });
 
-    it("should log an error and ack the message if createPayment validation fails", async (): Promise<void> => {
+    it("should log an error and ack the message if createPayment validation fails", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"INVALID\"}"),
             ...message
@@ -161,7 +165,7 @@ describe("PaymentCommandHandler", (): void =>
         const mockMessageData: IBaseEvent<IBaseEventData> = {
             eventName: Actions.CREATE_PAYMENT,
             eventData: {
-                eventName: Actions.CREATE_PAYMENT,
+                eventName: Actions.CREATE_PAYMENT
             }
         };
 
@@ -175,7 +179,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(mockChannel.ack).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should handle a valid message and commit the transaction", async (): Promise<void> => {
+    it("should handle a valid message and commit the transaction", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"CREATE_PAYMENT\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -188,7 +193,6 @@ describe("PaymentCommandHandler", (): void =>
 
         MessageValidator.validateBaseEvent = jest.fn().mockReturnValue(mockValidatedData);
 
-
         const handler: PaymentCommandHandler = PaymentCommandHandler.getInstance(mockChannel);
 
         await handler.handle(mockMessage);
@@ -196,12 +200,13 @@ describe("PaymentCommandHandler", (): void =>
         expect(StringFormatter.toJson).toHaveBeenCalledWith(mockMessage.content.toString());
         expect(MessageValidator.validateBaseEvent).toHaveBeenCalledWith({
             eventName: "CREATE_PAYMENT",
-            eventData: "GOOD",
+            eventData: "GOOD"
         });
         expect(mockChannel.ack).toHaveBeenCalled();
     });
 
-    it("should ack the message if ValidationError is thrown", async (): Promise<void> => {
+    it("should ack the message if ValidationError is thrown", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -217,14 +222,15 @@ describe("PaymentCommandHandler", (): void =>
         const mockValidationError = new ValidationError("400", "Validation failed");
         StripeServiceImpl.getInstance().createOrUpdateCompanySubscription = jest.fn().mockRejectedValue(mockValidationError);
 
-        const ackSpy = jest.spyOn(mockChannel, 'ack').mockImplementation();
+        const ackSpy = jest.spyOn(mockChannel, "ack").mockImplementation();
 
         await handler["createPayment"](mockValidatedData as any, mockMessage);
 
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should handle a valid CREATE_PAYMENT message and call createPayment", async (): Promise<void> => {
+    it("should handle a valid CREATE_PAYMENT message and call createPayment", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -245,7 +251,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(createPaymentSpy).toHaveBeenCalledWith(mockValidatedData.value, mockMessage);
     });
 
-    it("should handle a valid CREATE_LOCATION message and call createPayment", async (): Promise<void> => {
+    it("should handle a valid CREATE_LOCATION message and call createPayment", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-location\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -266,7 +273,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(incrementSubscriptionQuantity).toHaveBeenCalledWith(mockValidatedData.value, mockMessage);
     });
 
-    it("should handle a valid CREATE_STRIPE_CUSTOMER message and call createPayment", async (): Promise<void> => {
+    it("should handle a valid CREATE_STRIPE_CUSTOMER message and call createPayment", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-stripe-customer\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -287,7 +295,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(handleCreateStripeCustomer).toHaveBeenCalledWith(mockValidatedData.value, mockMessage);
     });
 
-    it("should successfully create subscription and ack the message", async (): Promise<void> => {
+    it("should successfully create subscription and ack the message", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -313,7 +322,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should successfully create payment", async (): Promise<void> => {
+    it("should successfully create payment", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -345,7 +355,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should handle errors of create payment  and nack the message", async (): Promise<void> => {
+    it("should handle errors of create payment  and nack the message", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-payment\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -380,7 +391,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(nackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should successfully increment subscription quantity and ack the message", async (): Promise<void> => {
+    it("should successfully increment subscription quantity and ack the message", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-location\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -412,7 +424,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should log an error and ack the message if incrementSubscriptionQuantity validation fails", async (): Promise<void> => {
+    it("should log an error and ack the message if incrementSubscriptionQuantity validation fails", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-location\", \"eventData\": \"INVALID\"}"),
             ...message
@@ -421,7 +434,7 @@ describe("PaymentCommandHandler", (): void =>
         const mockMessageData: IBaseEvent<IBaseEventData> = {
             eventName: Actions.CREATE_LOCATION,
             eventData: {
-                eventName: Actions.CREATE_LOCATION,
+                eventName: Actions.CREATE_LOCATION
             }
         };
 
@@ -435,7 +448,8 @@ describe("PaymentCommandHandler", (): void =>
         expect(mockChannel.ack).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should handle errors and nack the message", async (): Promise<void> => {
+    it("should handle errors and nack the message", async (): Promise<void> =>
+    {
         const mockMessage: Message = {
             content: Buffer.from("{\"eventName\": \"create-location\", \"eventData\": \"GOOD\"}"),
             ...message
@@ -470,13 +484,14 @@ describe("PaymentCommandHandler", (): void =>
         expect(nackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-    it("should return the same instance on multiple calls to getInstance", (): void => {
+    it("should return the same instance on multiple calls to getInstance", (): void =>
+    {
         const anotherHandler: PaymentCommandHandler = PaymentCommandHandler.getInstance(mockChannel);
         expect(handler).toBe(anotherHandler);
     });
 
-    describe("handleCreateStripeCustomer", ():void => {
-
+    describe("handleCreateStripeCustomer", (): void =>
+    {
         const messageData = {
             eventName: "CREATE_CUSTOMER",
             eventData: {
@@ -490,7 +505,8 @@ describe("PaymentCommandHandler", (): void =>
             value: [{ customerName: "John Doe", email: "john.doe@example.com" }]
         };
 
-        it("should ack the message and log an error if validation fails", async ():Promise<void> => {
+        it("should ack the message and log an error if validation fails", async (): Promise<void> =>
+        {
             const mockValidationError = { error: { message: "Invalid customer data" }, value: null };
             (PaymentDataValidator.validateCreateCustomersRequestBody as jest.Mock).mockReturnValue(mockValidationError);
 
@@ -501,7 +517,8 @@ describe("PaymentCommandHandler", (): void =>
             expect(mockChannel.nack).not.toHaveBeenCalled();
         });
 
-        it("should ack the message if the Stripe customer is created successfully", async ():Promise<void> => {
+        it("should ack the message if the Stripe customer is created successfully", async (): Promise<void> =>
+        {
             (PaymentDataValidator.validateCreateCustomersRequestBody as jest.Mock).mockReturnValue(mockValidationResult);
             const createStripeCustomersSpy = jest.fn().mockResolvedValue(undefined);
             StripeServiceImpl.getInstance = jest.fn().mockReturnValue({
@@ -515,7 +532,8 @@ describe("PaymentCommandHandler", (): void =>
             expect(mockChannel.nack).not.toHaveBeenCalled();
         });
 
-        it("should nack the message and log the error if Stripe customer creation fails with a non-validation error", async ():Promise<void> => {
+        it("should nack the message and log the error if Stripe customer creation fails with a non-validation error", async (): Promise<void> =>
+        {
             (PaymentDataValidator.validateCreateCustomersRequestBody as jest.Mock).mockReturnValue(mockValidationResult);
 
             const createStripeCustomersSpy = jest.fn().mockRejectedValue(new Error("Some error"));
@@ -531,7 +549,8 @@ describe("PaymentCommandHandler", (): void =>
             expect(mockChannel.nack).toHaveBeenCalledWith(message);
         });
 
-        it("should ack the message and not nack it if Stripe customer creation fails with a ValidationError", async () => {
+        it("should ack the message and not nack it if Stripe customer creation fails with a ValidationError", async () =>
+        {
             (PaymentDataValidator.validateCreateCustomersRequestBody as jest.Mock).mockReturnValue(mockValidationResult);
 
             const createStripeCustomersSpy = jest.fn().mockRejectedValue(new ValidationError("ValidationError", "Invalid data"));

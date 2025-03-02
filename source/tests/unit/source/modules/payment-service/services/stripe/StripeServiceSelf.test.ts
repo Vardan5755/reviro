@@ -1,11 +1,11 @@
 import { StripeServiceSelf } from "@modules/payment-service/services/stripe/StripeServiceSelf";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import {IStripeEntity} from "@modules/payment-service/services/stripe/io/IStripe";
+import { IStripeEntity } from "@modules/payment-service/services/stripe/io/IStripe";
 
 const mockCreateStripeCheckoutSession = jest.fn();
 
 const stripe: IStripeEntity = {
-    id:"123",
+    id:"123"
 };
 
 describe("ShippingService", (): void =>
@@ -17,7 +17,7 @@ describe("ShippingService", (): void =>
     beforeEach((): void =>
     {
         stripeSelfService = {
-            createStripeCheckoutSession: mockCreateStripeCheckoutSession,
+            createStripeCheckoutSession: mockCreateStripeCheckoutSession
         } as unknown as StripeServiceSelf;
     });
 

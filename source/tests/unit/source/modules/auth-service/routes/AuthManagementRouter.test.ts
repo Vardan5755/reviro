@@ -1,9 +1,9 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { AuthBaseRouter } from "@modules/auth-service/routes/AuthBaseRouter";
 
-jest.mock("express", ():any =>
+jest.mock("express", (): any =>
 {
-    const originalModule:any = jest.requireActual("express");
+    const originalModule: any = jest.requireActual("express");
 
     const mockRouter = {
         use: jest.fn()
@@ -21,7 +21,7 @@ jest.mock("express", ():any =>
 jest.mock("@modules/auth-service/routes/auth/AuthRouter", () => ({
     AuthRouter: {
         getInstance: jest.fn().mockReturnValue({
-            getRouter: jest.fn(():any => jest.requireMock("express").__mockRouterInstance)
+            getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })
     }
 }));
@@ -29,7 +29,7 @@ jest.mock("@modules/auth-service/routes/auth/AuthRouter", () => ({
 jest.mock("@modules/auth-service/routes/local/LocalLoginRouter", () => ({
     LocalLoginRouter: {
         getInstance: jest.fn().mockReturnValue({
-            getRouter: jest.fn(():any => jest.requireMock("express").__mockRouterInstance)
+            getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })
     }
 }));
@@ -37,7 +37,7 @@ jest.mock("@modules/auth-service/routes/local/LocalLoginRouter", () => ({
 jest.mock("@modules/auth-service/routes/oauth/OAuthLoginRouter", () => ({
     OAuthLoginRouter: {
         getInstance: jest.fn().mockReturnValue({
-            getRouter: jest.fn(():any => jest.requireMock("express").__mockRouterInstance)
+            getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })
     }
 }));

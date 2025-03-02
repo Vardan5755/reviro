@@ -7,7 +7,7 @@ jest.mock("@modules/location-service/controllers/location/impl/LocationControlle
     return {
         LocationControllerImpl: {
             getInstance: jest.fn(() => ({
-                createSelfHandler: jest.fn(),
+                createSelfHandler: jest.fn()
             }))
         }
     };
@@ -94,7 +94,8 @@ describe("LocationRouterSelf", (): void =>
             routerInstance["initializeRoutes"]();
         });
 
-        it("should call route with '/onboard' and set the correct middlewares", (): void => {
+        it("should call route with '/onboard' and set the correct middlewares", (): void =>
+        {
             expect(route).toHaveBeenCalledWith("/create");
 
             expect(all).toHaveBeenCalled();

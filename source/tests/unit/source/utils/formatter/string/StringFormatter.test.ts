@@ -8,23 +8,27 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("StringFormatter", (): void => {
-
+describe("StringFormatter", (): void =>
+{
     let result: string;
 
-    beforeEach(():void => {
+    beforeEach((): void =>
+    {
         jest.clearAllMocks();
-    })
+    });
 
-    describe("toBase64", (): void => {
-        it("should successfully convert a buffer to base64", (): void => {
+    describe("toBase64", (): void =>
+    {
+        it("should successfully convert a buffer to base64", (): void =>
+        {
             const buffer: Buffer = Buffer.from("test data");
             result = StringFormatter.toBase64(buffer);
             expect(result).toBe("dGVzdCBkYXRh");
             expect(createLogger().error).not.toHaveBeenCalled();
         });
 
-        it("should call logger.error and return null for invalid base64 conversion", (): void => {
+        it("should call logger.error and return null for invalid base64 conversion", (): void =>
+        {
             const invalidBuffer: any = undefined;
             const result: string | null = StringFormatter.toBase64(invalidBuffer);
             expect(result).toBeNull();
@@ -34,18 +38,21 @@ describe("StringFormatter", (): void => {
         });
     });
 
-    describe("toJson", (): void => {
-        let result: {}
+    describe("toJson", (): void =>
+    {
+        let result: {};
 
-        it("should successfully parse a valid JSON string", (): void => {
-            const validJson = '{"key": "value"}';
+        it("should successfully parse a valid JSON string", (): void =>
+        {
+            const validJson = "{\"key\": \"value\"}";
             result = StringFormatter.toJson(validJson);
             expect(result).toEqual({ key: "value" });
             expect(createLogger().error).not.toHaveBeenCalled();
         });
 
-        it("should call logger.error and return null for invalid JSON", (): void => {
-            const invalidJson = '{"key": }';
+        it("should call logger.error and return null for invalid JSON", (): void =>
+        {
+            const invalidJson = "{\"key\": }";
             const result: {} | null = StringFormatter.toJson(invalidJson);
             expect(result).toBeNull();
             expect(createLogger().error).toHaveBeenCalled();

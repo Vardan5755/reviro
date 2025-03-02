@@ -1,7 +1,7 @@
 import { ServerError } from "@errors/ServerError";
 import { constants as HttpStatuses } from "http2";
 import pino from "pino";
-import {createLogger} from "@utils/logger/Log";
+import { createLogger } from "@utils/logger/Log";
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({

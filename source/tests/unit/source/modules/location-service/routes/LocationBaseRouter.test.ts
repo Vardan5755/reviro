@@ -3,19 +3,20 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { LocationRouter } from "@modules/location-service/routes/location/LocationRouter";
 import { LocationMetricsRouter } from "@modules/location-service/routes/metrics/LocationMetricsRouter";
 
-jest.mock('express', () => {
+jest.mock("express", () =>
+{
     const mockRouterInstance = {
         route: jest.fn(() => ({
             all: jest.fn(),
-            get: jest.fn(),
+            get: jest.fn()
         })),
         get: jest.fn(),
-        use: jest.fn(),
+        use: jest.fn()
     };
 
     return {
         Router: jest.fn(() => mockRouterInstance),
-        __mockRouterInstance: mockRouterInstance,
+        __mockRouterInstance: mockRouterInstance
     };
 });
 

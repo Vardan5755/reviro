@@ -7,13 +7,14 @@ const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
-        error: jest.fn(),
+        error: jest.fn()
     })
 }));
 
-describe("SocketError", ():void => {
-
-    it("should create an instance with correct properties", ():void => {
+describe("SocketError", (): void =>
+{
+    it("should create an instance with correct properties", (): void =>
+    {
         const error = new SocketError(SocketError.BROADCAST_FAILED, "Broadcast failure");
 
         expect(error).toBeInstanceOf(SocketError);
@@ -22,7 +23,8 @@ describe("SocketError", ():void => {
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
-    it("should return INTERNAL_SERVER_ERROR for known error codes", ():void => {
+    it("should return INTERNAL_SERVER_ERROR for known error codes", (): void =>
+    {
         const error1 = new SocketError(SocketError.BROADCAST_FAILED);
         const error2 = new SocketError(SocketError.SETUP_FAILED);
 
@@ -30,7 +32,8 @@ describe("SocketError", ():void => {
         expect(error2.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
-    it("should log a warning and return BAD_REQUEST for unknown error codes", ():void => {
+    it("should log a warning and return BAD_REQUEST for unknown error codes", (): void =>
+    {
         const error = new SocketError("UNKNOWN_CODE");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);

@@ -1,117 +1,119 @@
 import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
 import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
-import {ILocation} from "@modules/location-service/services/io/ILocation";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {LoginTypes} from "@common/io/LoginTypes";
-import {HttpError} from "@errors/HttpError";
+import { LoginTypes } from "@common/io/LoginTypes";
+import { HttpError } from "@errors/HttpError";
 import { constants as HttpStatuses } from "node:http2";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {PasswordUtils} from "@utils/password/PasswordUtils";
-import {PasswordValidator} from "@modules/auth-service/controllers/validator/PasswordValidator";
-import {ValidationError} from "@errors/ValidationError";
-import {SendGridTemplates} from "@config/messaging/email/io/ISendGridTemplates";
-import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {Constants} from "@common/io/Constants";
-import {RabbitManager} from "@config/rabbit/RabbitManager";
-import {ValidationResult} from "joi";
-import {UserServiceImpl} from "../../../../../../../../modules/user-service/services/user/impl/UserServiceImpl";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
+import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
+import { ValidationError } from "@errors/ValidationError";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Constants } from "@common/io/Constants";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { ValidationResult } from "joi";
+import { UserServiceImpl } from "../../../../../../../../modules/user-service/services/user/impl/UserServiceImpl";
 import { UserError } from "@errors/UserError";
 
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("passport", () => ({
-    authenticate: jest.fn(),
+    authenticate: jest.fn()
 }));
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator", () => ({
     LoginDataValidator: {
-        validateLoginRequestBody: jest.fn(),
+        validateLoginRequestBody: jest.fn()
     }
 }));
 
 jest.mock("@config/rabbit/RabbitManager", () => ({
     RabbitManager: {
         getInstance: jest.fn().mockReturnValue({
-            publish: jest.fn(),
-        }),
+            publish: jest.fn()
+        })
     }
 }));
 
 jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
     JWT: {
         generateJWT: jest.fn(),
-        verifyJwt: jest.fn(),
+        verifyJwt: jest.fn()
     }
 }));
 
 jest.mock("@modules/auth-service/controllers/validator/PasswordValidator", () => ({
     PasswordValidator: {
         validateCreatePasswordRequestBody: jest.fn(),
-        validateForgotPasswordRequestBody: jest.fn(),
-    },
+        validateForgotPasswordRequestBody: jest.fn()
+    }
 }));
 
 jest.mock("@utils/password/PasswordUtils", () => ({
     PasswordUtils: {
-        generatePassword: jest.fn(),
-    },
+        generatePassword: jest.fn()
+    }
 }));
 
 jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", () => ({
     CustomerServiceImpl: {
         getInstance: jest.fn().mockReturnValue({
             update: jest.fn(),
-            fetchByEmail:jest.fn(),
-        }),
-    },
+            fetchByEmail:jest.fn()
+        })
+    }
 }));
 
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
 
-jest.mock('@utils/response/ServiceResponse', () => {
+jest.mock("@utils/response/ServiceResponse", () =>
+{
     return {
         ServiceResponse: jest.fn().mockImplementation(() => ({
             setStatus: jest.fn().mockReturnThis(),
             setOutcome: jest.fn().mockReturnThis(),
-            send: jest.fn(),
-        })),
+            send: jest.fn()
+        }))
     };
 });
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
         warn: jest.fn(),
-        error: jest.fn(),
+        error: jest.fn()
     })
 }));
 
 jest.mock("@modules/location-service/services/location/impl/LocationServiceImpl", () => ({
     LocationServiceImpl: {
         getInstance: jest.fn().mockReturnValue({
-            fetchById: jest.fn(),
-        }),
+            fetchById: jest.fn()
+        })
     }
 }));
 
-jest.mock('@config/db/models/User', () => {
+jest.mock("@config/db/models/User", () =>
+{
     const user = {
-        user_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-        first_name: 'John',
-        last_name: 'Doe',
-        password: '12334',
-        email: 'john.doe@example.com',
-        google_id: '123',
+        user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        last_name: "Doe",
+        password: "12334",
+        email: "john.doe@example.com",
+        google_id: "123",
         created_at: Date.now(),
         updated_at: Date.now()
     };
@@ -130,8 +132,8 @@ jest.mock('@config/db/models/User', () => {
     };
 });
 
-describe("AuthControllerImpl", (): void => {
-
+describe("AuthControllerImpl", (): void =>
+{
     const next = jest.fn();
     const controller: AuthController = AuthControllerImpl.getInstance();
     const res = {
@@ -139,29 +141,34 @@ describe("AuthControllerImpl", (): void => {
         status: jest.fn().mockReturnThis(),
         send: jest.fn()
     };
-    it("should throw an InstantiationError when instantiated directly", (): void => {
-        expect((): AuthControllerImpl => new AuthControllerImpl((): void => {})).toThrow(InstantiationError);
+    it("should throw an InstantiationError when instantiated directly", (): void =>
+    {
+        expect((): AuthControllerImpl => new AuthControllerImpl((): void =>
+        {})).toThrow(InstantiationError);
     });
 
-    it("should return the same instance when getInstance is called", (): void => {
+    it("should return the same instance when getInstance is called", (): void =>
+    {
         const instance1: AuthController = AuthControllerImpl.getInstance();
         const instance2: AuthController = AuthControllerImpl.getInstance();
         expect(instance1).toBe(instance2);
     });
 
-    describe("afterLoginHandler", ():void => {
+    describe("afterLoginHandler", (): void =>
+    {
         const fetchByIdMock = LocationServiceImpl.getInstance().fetchById as jest.Mock;
         const mockValidation = {
             error: null,
             value: {
                 login_type: LoginTypes.REVIEWER_LOGIN,
                 access_token: "testToken",
-                heroboard_id: "testId",
+                heroboard_id: "testId"
             }
         };
         const req = { query: { login_type: LoginTypes.REVIEWER_LOGIN, heroboard_id: "testId", access_token: "testToken" } };
 
-        it("should redirect to Google Reviews URL if location is found", async ():Promise<void> => {
+        it("should redirect to Google Reviews URL if location is found", async (): Promise<void> =>
+        {
             const mockLocation: ILocation = { place_id: "testPlaceId" } as ILocation;
             fetchByIdMock.mockResolvedValue(mockLocation);
 
@@ -173,7 +180,8 @@ describe("AuthControllerImpl", (): void => {
             expect(res.redirect).toHaveBeenCalled();
         });
 
-        it("should return 404 if location is not found", async ():Promise<void> => {
+        it("should return 404 if location is not found", async (): Promise<void> =>
+        {
             fetchByIdMock.mockResolvedValue(null);
 
             (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue(mockValidation);
@@ -190,8 +198,8 @@ describe("AuthControllerImpl", (): void => {
         });
     });
 
-    describe("forgotHandler", ():void => {
-
+    describe("forgotHandler", (): void =>
+    {
         const req = {
             body: { email: "" },
             service_data: {
@@ -203,19 +211,21 @@ describe("AuthControllerImpl", (): void => {
             }
         };
 
-        it("should call next with a ValidationError if validation fails", async ():Promise<void> => {
+        it("should call next with a ValidationError if validation fails", async (): Promise<void> =>
+        {
             const mockValidation = {
                 error: {
                     message: "Invalid email",
                     name: "ValidationError",
                     isJoi: false,
                     details: [],
-                    annotate: function (): string {
-                        return '';
+                    annotate: function (): string
+                    {
+                        return "";
                     },
-                    _original: undefined,
+                    _original: undefined
                 },
-                value: { email: "asd@gmail.com" },
+                value: { email: "asd@gmail.com" }
             };
 
             (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
@@ -225,7 +235,8 @@ describe("AuthControllerImpl", (): void => {
             expect(next).toHaveBeenCalledWith(new ValidationError(ValidationError.INPUT, "Invalid email"));
         });
 
-        it("should generate a JWT and publish a message if validation passes", async ():Promise<void> => {
+        it("should generate a JWT and publish a message if validation passes", async (): Promise<void> =>
+        {
             const mockValidation: ValidationResult = {
                 error: null,
                 value: { email: "user@example.com" }
@@ -261,7 +272,8 @@ describe("AuthControllerImpl", (): void => {
             );
         });
 
-        it("should throw a UserError if the user is not found", async ():Promise<void> => {
+        it("should throw a UserError if the user is not found", async (): Promise<void> =>
+        {
             const mockValidation: ValidationResult = {
                 error: null,
                 value: { email: "user@example.com" }
@@ -276,7 +288,8 @@ describe("AuthControllerImpl", (): void => {
         });
     });
 
-    describe("createHandler", ():void => {
+    describe("createHandler", (): void =>
+    {
         const req = {
             body: { password: "password123" },
             headers: {},
@@ -289,10 +302,11 @@ describe("AuthControllerImpl", (): void => {
             }
         } as any;
 
-        it("should call next with a validation error if password validation fails", async ():Promise<void> => {
+        it("should call next with a validation error if password validation fails", async (): Promise<void> =>
+        {
             const mockValidationError = {
                 error: { message: "Invalid password" },
-                value: { password: "" },
+                value: { password: "" }
             };
 
             (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidationError);
@@ -302,7 +316,8 @@ describe("AuthControllerImpl", (): void => {
             expect(next).toHaveBeenCalledWith(new ValidationError(ValidationError.INPUT, "Invalid password"));
         });
 
-        it("should call next with an error if password generation or customer update fails", async ():Promise<void> => {
+        it("should call next with an error if password generation or customer update fails", async (): Promise<void> =>
+        {
             const mockValidation = { error: null, value: { password: "password123" } };
             const mockError = new Error("Password generation failed");
 
@@ -317,7 +332,8 @@ describe("AuthControllerImpl", (): void => {
             expect(next).toHaveBeenCalledWith(mockError);
         });
 
-        it("should return a success response if password creation and customer update are successful", async ():Promise<void> => {
+        it("should return a success response if password creation and customer update are successful", async (): Promise<void> =>
+        {
             const mockValidation = { error: null, value: { password: "password123" } };
             const mockHashedPassword = "hashedPassword123";
 
@@ -336,15 +352,20 @@ describe("AuthControllerImpl", (): void => {
         });
     });
 
-    describe("refreshJwtTokenHandler", ():void => {
-        it("should log error and handle fail response when an error occurs", async ():Promise<void> => {
+    describe("refreshJwtTokenHandler", (): void =>
+    {
+        it("should log error and handle fail response when an error occurs", async (): Promise<void> =>
+        {
             const mockError = new Error("Test error");
 
             controller["handleFailResponse"] = jest.fn();
 
             const req = { service_data: { verified_user: {} } };
 
-            jest.spyOn(JWT, "generateJWT").mockImplementationOnce(():never => { throw mockError; });
+            jest.spyOn(JWT, "generateJWT").mockImplementationOnce((): never =>
+            {
+                throw mockError;
+            });
 
             await controller.refreshJwtTokenHandler(req as any, res as any, next);
 
@@ -356,6 +377,5 @@ describe("AuthControllerImpl", (): void => {
                 HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
             );
         });
-    })
-
+    });
 });

@@ -1,8 +1,8 @@
-import {NextFunction, Request, Response} from "express";
-import {ServiceResponse} from "@utils/response/ServiceResponse";
-import {ContractWebhookControllerImpl} from "@modules/user-service/controllers/contract/impl/ContractWebhookControllerImpl";
-import {ContractWebhookServiceImpl} from "@modules/user-service/services/contract/impl/ContractWebhookServiceImpl";
-import {InstantiationError} from "@errors/InstantiationError";
+import { NextFunction, Request, Response } from "express";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { ContractWebhookControllerImpl } from "@modules/user-service/controllers/contract/impl/ContractWebhookControllerImpl";
+import { ContractWebhookServiceImpl } from "@modules/user-service/services/contract/impl/ContractWebhookServiceImpl";
+import { InstantiationError } from "@errors/InstantiationError";
 // import {constants as HttpStatuses} from "http2";
 import {
     ContractWebhookController
@@ -29,7 +29,7 @@ const mockService = {
     fetchAll: jest.fn(),
     fetchByCompanyId: jest.fn(),
     fetchByLocationId: jest.fn(),
-    fetchByEmail: jest.fn(),
+    fetchByEmail: jest.fn()
 };
 
 (ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
@@ -64,14 +64,15 @@ describe("ContractWebhookControllerImpl", (): void =>
 
     describe("handleWebhook", (): void =>
     {
-        it("should call service.create and handle success with image", async (): Promise<void> => {
+        it("should call service.create and handle success with image", async (): Promise<void> =>
+        {
             mockService.handleWebhook.mockResolvedValue({ id: 1 });
 
             const mockReqWithImage = {
                 body: {
                     image: "base64string",
-                    otherField: "someValue",
-                },
+                    otherField: "someValue"
+                }
             };
 
             await controller.handleWebhook(mockReqWithImage as Request, mockRes, mockNext);

@@ -1,4 +1,4 @@
-import { authorize, verifyJwtToken,verifyIfFirstAttempt , authenticateApiKey } from "@common/middleware/AuthorizeMiddleware";
+import { authenticateApiKey, authorize, verifyIfFirstAttempt, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { ServerError } from "@errors/ServerError";
 import {
     Authorize
@@ -8,9 +8,9 @@ import {
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { NextFunction, Response } from "express";
-import {HttpError} from "@errors/HttpError";
-import {JWT} from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {AuthorizationError} from "@errors/AuthorizationError";
+import { HttpError } from "@errors/HttpError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { AuthorizationError } from "@errors/AuthorizationError";
 
 jest.mock("@modules/auth-service/authorization/authorize/Authorize");
 jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
@@ -69,37 +69,44 @@ describe("AuthorizeMiddleware", (): void =>
         } as unknown as IVerifiedRequest;
     });
 
-    describe("authorize", (): void => {
-
-        it("should throw AuthorizationError when both needAll and needAny are empty", (): void => {
-            expect(():void => {authorize([])}).toThrow(AuthorizationError);
+    describe("authorize", (): void =>
+    {
+        it("should throw AuthorizationError when both needAll and needAny are empty", (): void =>
+        {
+            expect((): void =>
+            {
+                authorize([]);
+            }).toThrow(AuthorizationError);
         });
 
-        it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> => {
+        it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> =>
+        {
             (Authorize.authorize as jest.Mock) = mockAuthorize;
 
             authorize("PERMISSION_A")(req, res, next);
 
             expect(mockAuthorize).toHaveBeenCalledWith(
-                {needAny: ["PERMISSION_A"], needAll: []},
+                { needAny: ["PERMISSION_A"], needAll: [] },
                 req.service_data.verified_user
             );
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> => {
+        it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> =>
+        {
             (Authorize.authorize as jest.Mock) = mockAuthorize;
 
             authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
 
             expect(mockAuthorize).toHaveBeenCalledWith(
-                {needAny: ["PERMISSION_B"], needAll: ["PERMISSION_A"]},
+                { needAny: ["PERMISSION_B"], needAll: ["PERMISSION_A"] },
                 req.service_data.verified_user
             );
             expect(next).toHaveBeenCalled();
         });
 
-        it("should throw error when there are no permissions (empty needAll and needAny)", async (): Promise<void> => {
+        it("should throw error when there are no permissions (empty needAll and needAny)", async (): Promise<void> =>
+        {
             const middleware = authorize();
 
             middleware(req, res, next);
@@ -107,7 +114,8 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next with an error if user is missing in the request", async (): Promise<void> => {
+        it("should call next with an error if user is missing in the request", async (): Promise<void> =>
+        {
             req.service_data = {};
 
             authorize("PERMISSION_A")(req, res, next);
@@ -117,8 +125,10 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with an error if authorization fails", async (): Promise<void> => {
-            (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never => {
+        it("should call next with an error if authorization fails", async (): Promise<void> =>
+        {
+            (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never =>
+            {
                 throw new Error("Authorization failed");
             });
 
@@ -128,10 +138,10 @@ describe("AuthorizeMiddleware", (): void =>
         });
     });
 
-    describe("verifyJwtToken middleware", ():void => {
-
-        it("should call next if the token is valid", async ():Promise<void> => {
-
+    describe("verifyJwtToken middleware", (): void =>
+    {
+        it("should call next if the token is valid", async (): Promise<void> =>
+        {
             (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockAuthData);
 
             req.headers.authorization = "Bearer valid-token";
@@ -144,7 +154,8 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next with error if the token is invalid", async ():Promise<void> => {
+        it("should call next with error if the token is invalid", async (): Promise<void> =>
+        {
             (JWT.verifyJwt as jest.Mock).mockRejectedValue(new Error("Invalid token"));
 
             req.headers.authorization = "Bearer invalid-token";
@@ -154,13 +165,15 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalledWith(new Error("Invalid token"));
         });
 
-        it("should call next with an error if no authorization header is present", async ():Promise<void> => {
+        it("should call next with an error if no authorization header is present", async (): Promise<void> =>
+        {
             await verifyJwtToken()(req, res, next);
 
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next with an error if the token is malformed", async ():Promise<void> => {
+        it("should call next with an error if the token is malformed", async (): Promise<void> =>
+        {
             req.headers.authorization = "MalformedToken";
 
             await verifyJwtToken()(req, res, next);
@@ -170,7 +183,8 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with an error if the token is malformed", async ():Promise<void> => {
+        it("should call next with an error if the token is malformed", async (): Promise<void> =>
+        {
             req.headers.authorization = "MalformedToken";
 
             await verifyJwtToken()(req, res, next);
@@ -180,8 +194,9 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with an error if no valid user data is found", async ():Promise<void> => {
-            const mockJwtData = {user: null, payload: null};
+        it("should call next with an error if no valid user data is found", async (): Promise<void> =>
+        {
+            const mockJwtData = { user: null, payload: null };
             (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
 
             req.headers.authorization = "Bearer valid-token";
@@ -190,11 +205,12 @@ describe("AuthorizeMiddleware", (): void =>
 
             expect(next).toHaveBeenCalled();
         });
-    })
+    });
 
-    describe("verifyIfFirstAttempt middleware", (): void => {
-        it("should call next if token is valid and it's the first attempt", async (): Promise<void> => {
-
+    describe("verifyIfFirstAttempt middleware", (): void =>
+    {
+        it("should call next if token is valid and it's the first attempt", async (): Promise<void> =>
+        {
             (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue(mockAuthData);
 
             req.headers.authorization = "Bearer valid-token";
@@ -207,7 +223,8 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next with error if token has already been used or password has been changed", async (): Promise<void> => {
+        it("should call next with error if token has already been used or password has been changed", async (): Promise<void> =>
+        {
             (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue({});
 
             req.headers.authorization = "Bearer valid-token";
@@ -219,7 +236,8 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with error if authorization header is missing or malformed", async (): Promise<void> => {
+        it("should call next with error if authorization header is missing or malformed", async (): Promise<void> =>
+        {
             req.headers.authorization = undefined;
 
             await verifyIfFirstAttempt()(req, res, next);
@@ -229,7 +247,8 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with error if verifyIsFirstAttempt fails", async (): Promise<void> => {
+        it("should call next with error if verifyIsFirstAttempt fails", async (): Promise<void> =>
+        {
             const error = new Error("Some error");
             (JWT.verifyIsFirstAttempt as jest.Mock).mockRejectedValue(error);
 
@@ -241,13 +260,13 @@ describe("AuthorizeMiddleware", (): void =>
         });
     });
 
-    describe("authenticateApiKey middleware", (): void => {
-
+    describe("authenticateApiKey middleware", (): void =>
+    {
         const validApiKey = "valid-api-key";
         const header = "x-api-key";
 
-
-        it("should call next if API key is valid", async (): Promise<void> => {
+        it("should call next if API key is valid", async (): Promise<void> =>
+        {
             const middleware = authenticateApiKey(validApiKey, header);
 
             await middleware(req, res, next);
@@ -255,7 +274,8 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it("should call next with error if API key is invalid", async (): Promise<void> => {
+        it("should call next with error if API key is invalid", async (): Promise<void> =>
+        {
             req.headers[header] = "invalid-api-key";
 
             const middleware = authenticateApiKey(validApiKey, header);
@@ -267,7 +287,8 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with error if no API key is provided in the request headers", async (): Promise<void> => {
+        it("should call next with error if no API key is provided in the request headers", async (): Promise<void> =>
+        {
             req.headers[header] = undefined;
 
             const middleware = authenticateApiKey(validApiKey, header);
@@ -279,7 +300,8 @@ describe("AuthorizeMiddleware", (): void =>
             );
         });
 
-        it("should call next with error if no API key is provided in the function", async (): Promise<void> => {
+        it("should call next with error if no API key is provided in the function", async (): Promise<void> =>
+        {
             const middleware = authenticateApiKey("", header);
 
             await middleware(req, res, next);

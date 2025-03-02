@@ -1,112 +1,115 @@
-import Customer from '@config/db/models/Customer';
-import Role from '@config/db/models/Role';
-import { PostgresManager } from '@config/db/PostgresManager';
-import { IRoleTypes } from '@config/init/auth/AuthData';
-import { RabbitManager } from '@config/rabbit/RabbitManager';
-import { InstantiationError } from '@errors/InstantiationError';
+import Customer from "@config/db/models/Customer";
+import Role from "@config/db/models/Role";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { IRoleTypes } from "@config/init/auth/AuthData";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     CustomerController
-} from '@modules/user-service/controllers/customer/CustomerController';
+} from "@modules/user-service/controllers/customer/CustomerController";
 import {
     CustomerControllerImpl
-} from '@modules/user-service/controllers/customer/impl/CustomerControllerImpl';
+} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
 import {
     CustomerService
-} from '@modules/user-service/services/customer/CustomerService';
-import {ICustomer} from '@modules/user-service/services/io/ICustomer';
-import { CustomRequest } from '@utils/http/CustomRequest';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { Request, Response } from 'express';
-import {ServiceResponse} from "@utils/response/ServiceResponse";
+} from "@modules/user-service/services/customer/CustomerService";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
+import { CustomRequest } from "@utils/http/CustomRequest";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { Request, Response } from "express";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 import {
     TemplateServiceImpl
 } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
-import {SocketManager} from "@config/messaging/socket/SocketManager";
-import {ServerError} from "@errors/ServerError";
-import {IAdversusResponse} from "@modules/user-service/services/io/IAdversus";
-import {FilterUtils} from "@utils/filters/FilterUtils";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
+import { ServerError } from "@errors/ServerError";
+import { IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
+import { FilterUtils } from "@utils/filters/FilterUtils";
 import {
     StripeServiceImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {PaymentUtils} from "@utils/common/PaymentUtils";
+import { PaymentUtils } from "@utils/common/PaymentUtils";
 
 const mockCustomer: ICustomer = {
-    customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-    first_name: 'John',
-    phone_number: '+37499999999',
-    last_name: 'Doe',
+    customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    first_name: "John",
+    phone_number: "+37499999999",
+    last_name: "Doe",
     title:"John Doe",
     customer_call_date:123,
-    email: 'john.doe@example.com',
-    gender: 'Male',
-    landline_number: '1234567890',
+    email: "john.doe@example.com",
+    gender: "Male",
+    landline_number: "1234567890",
     stripe_account:"reviro",
-    source_of_client: 'reviro',
-    responsible_sales_agent: 'Agent Smith',
-    business_goals: ['Increase Revenue'],
-    lead_id: 'lead_456',
+    source_of_client: "reviro",
+    responsible_sales_agent: "Agent Smith",
+    business_goals: ["Increase Revenue"],
+    lead_id: "lead_456",
     created_at: Date.now(),
     updated_at: Date.now()
 };
 
-jest.mock('@config/db/PostgresManager');
+jest.mock("@config/db/PostgresManager");
 
-jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceImpl', () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () =>
+{
     return {
         StripeServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
                 getPrice: jest.fn().mockResolvedValue({
                     unit_amount: 5000,
-                    currency: 'USD',
-                }),
-            }),
-        },
+                    currency: "USD"
+                })
+            })
+        }
     };
 });
 
-jest.mock('@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl', () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl", () =>
+{
     return {
         StripeServiceSelfImpl: {
             getInstance: jest.fn().mockReturnValue({
                 createStripeCheckoutSession: jest.fn().mockResolvedValue({
-                    id: 'checkout_session_123',
-                    url: 'https://checkout.stripe.com/checkout_session_123',
-                }),
-            }),
-        },
+                    id: "checkout_session_123",
+                    url: "https://checkout.stripe.com/checkout_session_123"
+                })
+            })
+        }
     };
 });
 
-jest.mock('@utils/common/PaymentUtils', () => ({
+jest.mock("@utils/common/PaymentUtils", () => ({
     PaymentUtils: {
-        reconstructPeriods: jest.fn().mockReturnValue([{ period: '1', amount: 100 }]),
-    },
-}));
-
-jest.mock('@utils/image/ImageUtils', () => ({
-    ImageUtils: {
-        saveBase64Image: jest.fn(),
-        saveEntityImages: jest.fn(),
-        deleteImage: jest.fn().mockResolvedValue(true),
+        reconstructPeriods: jest.fn().mockReturnValue([{ period: "1", amount: 100 }])
     }
 }));
 
-jest.mock('@config/db/models/Customer', () => {
+jest.mock("@utils/image/ImageUtils", () => ({
+    ImageUtils: {
+        saveBase64Image: jest.fn(),
+        saveEntityImages: jest.fn(),
+        deleteImage: jest.fn().mockResolvedValue(true)
+    }
+}));
+
+jest.mock("@config/db/models/Customer", () =>
+{
     const customer = {
-        customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-        first_name: 'John',
-        phone_number: '+37499999999',
-        last_name: 'Doe',
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        first_name: "John",
+        phone_number: "+37499999999",
+        last_name: "Doe",
         title:"John Doe",
         customer_call_date:123,
-        email: 'john.doe@example.com',
-        gender: 'Male',
-        landline_number: '1234567890',
+        email: "john.doe@example.com",
+        gender: "Male",
+        landline_number: "1234567890",
         stripe_account:"reviro",
-        source_of_client: 'reviro',
-        responsible_sales_agent: 'Agent Smith',
-        business_goals: ['Increase Revenue'],
-        lead_id: 'lead_456',
+        source_of_client: "reviro",
+        responsible_sales_agent: "Agent Smith",
+        business_goals: ["Increase Revenue"],
+        lead_id: "lead_456",
         created_at: Date.now(),
         updated_at: Date.now()
     };
@@ -126,7 +129,7 @@ jest.mock('@config/db/models/Customer', () => {
                 ...customer
             }),
             destroy: jest.fn().mockResolvedValue({
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 deleteCount: 1
             })
         }),
@@ -144,12 +147,13 @@ jest.mock('@config/db/models/Customer', () => {
     };
 });
 
-jest.mock('@config/db/models/Company', () => {
+jest.mock("@config/db/models/Company", () =>
+{
     const company = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         website: "https://businesssolutions.com",
-        subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
+        subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
         heroboard_name:"Test",
         stripe_account:"reviro",
         nature_of_business: "Business",
@@ -160,10 +164,10 @@ jest.mock('@config/db/models/Company', () => {
         created_at: 1733555396353,
         updated_at: 1733555396353,
         subscription: {
-            periods: ['asdasdasd'],
-            subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
+            periods: ["asdasdasd"],
+            subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
             company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             duration:12312312,
             start_date:Date.now(),
             licence_fee:123,
@@ -188,7 +192,8 @@ jest.mock('@config/db/models/Company', () => {
     };
 });
 
-jest.mock('@config/db/models/Location', () => {
+jest.mock("@config/db/models/Location", () =>
+{
     const location = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -198,40 +203,40 @@ jest.mock('@config/db/models/Location', () => {
         place_id: "place_123",
         slug: "456-business-ave-new-york",
         shipping: {
-            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            location_id: '533efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            shipping_id: '420efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            street: '123 Main St',
-            city: 'Yerevan',
-            country: 'Armenia',
-            postcode: '0001',
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            street: "123 Main St",
+            city: "Yerevan",
+            country: "Armenia",
+            postcode: "0001",
             created_at: 1733555396353,
             updated_at: 1733555396353
         },
-        location_id: '533efe7c-5fb3-4b62-a955-7d3f96b983cd',
+        location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
         subscription: {
-            subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
-            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            location_id: '533efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            status: 'active',
+            subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            location_id: "533efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            status: "active",
             duration: 6,
-            plan: 'premium',
+            plan: "premium",
             start_date: 1733490976943,
             billing_start_date: 1736082976943,
-            licence_fee: '59.9',
-            currency: 'eur',
-            end_date: '2025-01-01',
-            price_id: 'price_1PslAwEnVgHngFo4boijaEfN',
-            licence_billing_cycle: 'monthly',
+            licence_fee: "59.9",
+            currency: "eur",
+            end_date: "2025-01-01",
+            price_id: "price_1PslAwEnVgHngFo4boijaEfN",
+            licence_billing_cycle: "monthly",
             created_at: 1733555396353,
             updated_at: 1733555396353,
-            periods: ['asdasdasd']
+            periods: ["asdasdasd"]
         },
-        address: '456 Secondary St',
-        city: 'Yerevan',
-        country: 'Armenia',
+        address: "456 Secondary St",
+        city: "Yerevan",
+        country: "Armenia",
         created_at: 1733555396353,
         updated_at: 1733555396353
     };
@@ -258,19 +263,20 @@ jest.mock('@config/db/models/Location', () => {
     };
 });
 
-jest.mock('@config/db/models/Subscription', () => {
+jest.mock("@config/db/models/Subscription", () =>
+{
     const subscription = {
-        subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
-        status: 'active',
+        subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
+        status: "active",
         duration: 6,
-        plan: 'premium',
+        plan: "premium",
         start_date: 1733490976943,
         billing_start_date: 1736082976943,
-        licence_fee: '59.9',
-        currency: 'eur',
-        end_date: '2025-01-01',
-        price_id: 'price_1PslAwEnVgHngFo4boijaEfN',
-        licence_billing_cycle: 'monthly',
+        licence_fee: "59.9",
+        currency: "eur",
+        end_date: "2025-01-01",
+        price_id: "price_1PslAwEnVgHngFo4boijaEfN",
+        licence_billing_cycle: "monthly",
         created_at: 1733555396353,
         updated_at: 1733555396353
     };
@@ -288,28 +294,29 @@ jest.mock('@config/db/models/Subscription', () => {
     };
 });
 
-jest.mock('@config/db/models/Shipping', () => {
+jest.mock("@config/db/models/Shipping", () =>
+{
     return {
         create: jest.fn().mockResolvedValue({
-            shipping_id: '420efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            location_id: '8afc0335-8e86-4068-814d-e52a0b150784',
-            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-            street: '123 Main St',
-            city: 'Yerevan',
-            country: 'Armenia',
-            postcode: '0001',
+            shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
+            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            street: "123 Main St",
+            city: "Yerevan",
+            country: "Armenia",
+            postcode: "0001",
             created_at: 1733555396353,
             updated_at: 1733555396353,
             dataValues: {
-                shipping_id: 'ae196fcc-dddb-455c-94e4-266b60bacdb1',
-                location_id: '8afc0335-8e86-4068-814d-e52a0b150784',
-                customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                street: '123 Main St',
-                city: 'Yerevan',
-                country: 'Armenia',
-                postcode: '0001',
+                shipping_id: "ae196fcc-dddb-455c-94e4-266b60bacdb1",
+                location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
+                customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                street: "123 Main St",
+                city: "Yerevan",
+                country: "Armenia",
+                postcode: "0001",
                 created_at: 1733555396353,
                 updated_at: 1733555396353
             }
@@ -317,24 +324,27 @@ jest.mock('@config/db/models/Shipping', () => {
     };
 });
 
-jest.mock('@config/db/models/Role', () => {
+jest.mock("@config/db/models/Role", () =>
+{
     return {
         findOne: jest.fn()
 
     };
 });
 
-jest.mock('@utils/response/ServiceResponse', () => {
+jest.mock("@utils/response/ServiceResponse", () =>
+{
     return {
-        ServiceResponse: jest.fn().mockImplementation(function ():void {
+        ServiceResponse: jest.fn().mockImplementation(function (): void
+        {
             this.setOutcome = jest.fn().mockReturnThis();
             this.setStatus = jest.fn().mockReturnThis();
             this.send = jest.fn().mockReturnThis();
-        }),
+        })
     };
 });
 
-describe('CustomerControllerImpl', (): void =>
+describe("CustomerControllerImpl", (): void =>
 {
     let serviceMock: jest.Mocked<CustomerService>;
     let req: Partial<Request>;
@@ -354,7 +364,7 @@ describe('CustomerControllerImpl', (): void =>
             selfOnboard:jest.fn(),
             resendOnboardingEmail:jest.fn(),
             fetchCurrentStateByEmail:jest.fn(),
-            buildSelfOnboardingURL:jest.fn(),
+            buildSelfOnboardingURL:jest.fn()
         } as unknown as jest.Mocked<CustomerService>;
 
         req = {
@@ -371,14 +381,14 @@ describe('CustomerControllerImpl', (): void =>
         controller = CustomerControllerImpl.getInstance() as CustomerControllerImpl;
     });
 
-    describe('Singleton enforcement', (): void =>
+    describe("Singleton enforcement", (): void =>
     {
-        it('should throw InstantiationError if instantiated directly without enforce', (): void =>
+        it("should throw InstantiationError if instantiated directly without enforce", (): void =>
         {
             expect((): CustomerControllerImpl => new CustomerControllerImpl(serviceMock, undefined as any)).toThrow(InstantiationError);
         });
 
-        it('should return a singleton instance', (): void =>
+        it("should return a singleton instance", (): void =>
         {
             const instance1: CustomerController = CustomerControllerImpl.getInstance();
             const instance2: CustomerController = CustomerControllerImpl.getInstance();
@@ -386,10 +396,12 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('handleSuccessResponse', ():void => {
+    describe("handleSuccessResponse", (): void =>
+    {
         const status = 200;
 
-        it("should handle success response without pagination", (): void => {
+        it("should handle success response without pagination", (): void =>
+        {
             const outcome = { message: "Success" };
 
             controller.handleSuccessResponse(res as Response, outcome, false, status);
@@ -404,8 +416,9 @@ describe('CustomerControllerImpl', (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle success response with pagination", (): void => {
-            const outcome = { data: [{ id: 1, name: 'John Doe' }], pages: 5 };
+        it("should handle success response with pagination", (): void =>
+        {
+            const outcome = { data: [{ id: 1, name: "John Doe" }], pages: 5 };
             const pagination = true;
 
             controller.handleSuccessResponse(res as Response, outcome, pagination, status);
@@ -414,15 +427,16 @@ describe('CustomerControllerImpl', (): void =>
 
             expect(ServiceResponse).toHaveBeenCalledWith(res);
 
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({"message": "Success"});
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ "message": "Success" });
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(status);
 
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
     });
 
-    describe('createHandler', (): void => {
-        it('should handle successful customer creation', async (): Promise<void> =>
+    describe("createHandler", (): void =>
+    {
+        it("should handle successful customer creation", async (): Promise<void> =>
         {
             const mockCustomerInstance = {
                 toJSON: jest.fn().mockReturnValue(mockCustomer),
@@ -433,7 +447,7 @@ describe('CustomerControllerImpl', (): void =>
 
             req.body = mockCustomer;
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue({
                         commit: jest.fn(),
@@ -442,38 +456,39 @@ describe('CustomerControllerImpl', (): void =>
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(201).send(mockCustomer);
                 });
 
             const mockRoleInstance = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: IRoleTypes.Customer
             };
 
             (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
 
-            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
+            jest.spyOn(Customer, "create").mockResolvedValue(mockCustomerInstance as any);
 
             await controller.createHandler(req as Request, res as unknown as Response, next);
 
             expect(res.status).toHaveBeenCalledWith(201);
             expect(res.send).toHaveBeenCalledWith(mockCustomer);
             expect(mockCustomerInstance.$set).toHaveBeenCalledWith(
-                'roles',
-                [{ id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd', name: 'Customer' }],
+                "roles",
+                [{ id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "Customer" }],
                 expect.objectContaining({
-                    transaction: expect.any(Object),
+                    transaction: expect.any(Object)
                 })
             );
         });
     });
 
-    describe('selfOnboardHandler', (): void => {
-        it('should handle successful self onboarding', async (): Promise<void> => {
-
+    describe("selfOnboardHandler", (): void =>
+    {
+        it("should handle successful self onboarding", async (): Promise<void> =>
+        {
             const mockCustomerInstance = {
                 toJSON: jest.fn().mockReturnValue(mockCustomer),
                 $set: jest.fn().mockResolvedValue(undefined),
@@ -492,21 +507,21 @@ describe('CustomerControllerImpl', (): void =>
                 broadcast: jest.fn()
             };
 
-            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
+            jest.spyOn(Customer, "create").mockResolvedValue(mockCustomerInstance as any);
 
             const mockRoleInstance = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: IRoleTypes.Customer
             };
             (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
 
-            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+            jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
                 publish: jest.fn()
             } as unknown as RabbitManager);
 
-            jest.spyOn(SocketManager, 'getInstance').mockReturnValue(mockSocketInstance as unknown as SocketManager);
+            jest.spyOn(SocketManager, "getInstance").mockReturnValue(mockSocketInstance as unknown as SocketManager);
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue({
                         commit: jest.fn(),
@@ -515,7 +530,7 @@ describe('CustomerControllerImpl', (): void =>
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(201).send(mockCustomer);
@@ -528,7 +543,8 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('onboardHandler', (): void => {
+    describe("onboardHandler", (): void =>
+    {
         it("should handle successful customer onboarding", async (): Promise<void> =>
         {
             const mockCustomerInstance = {
@@ -538,13 +554,13 @@ describe('CustomerControllerImpl', (): void =>
                 get: jest.fn().mockReturnValue(mockCustomer)
             };
 
-            jest.spyOn(Customer, 'create').mockResolvedValue(mockCustomerInstance as any);
+            jest.spyOn(Customer, "create").mockResolvedValue(mockCustomerInstance as any);
 
             const mockCustomerWithCompanies = {
                 customer: mockCustomer,
                 companies: [
                     {
-                        name: 'John Doe Ltd',
+                        name: "John Doe Ltd",
                         image: null,
                         website: "https://johndoe.com",
                         nature_of_business: "Software Development",
@@ -552,26 +568,26 @@ describe('CustomerControllerImpl', (): void =>
                         source_of_client:"reviro",
                         size: "Medium",
                         billing: {
-                            street: '123 Main St',
-                            city: 'Yerevan',
-                            country: 'Armenia',
-                            postcode: '0001',
-                            vat_number: ''
+                            street: "123 Main St",
+                            city: "Yerevan",
+                            country: "Armenia",
+                            postcode: "0001",
+                            vat_number: ""
                         },
                         locations: [
                             {
                                 company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                                subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
+                                subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
                                 place_id: "place_123",
                                 slug: "456-business-ave-new-york",
                                 heroboard_name:"Test",
                                 is_initial_fetch: true,
                                 shipping: {
-                                    shipping_id: '420efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                                    street: '123 Main St',
-                                    city: 'Yerevan',
-                                    country: 'Armenia',
-                                    postcode: '0001'
+                                    shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                                    street: "123 Main St",
+                                    city: "Yerevan",
+                                    country: "Armenia",
+                                    postcode: "0001"
                                 },
                                 location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
                                 name: "Main Office",
@@ -582,21 +598,21 @@ describe('CustomerControllerImpl', (): void =>
                             }
                         ],
                         subscription: {
-                            subscription_id: '87c207ae-6dad-4c8e-9921-e36ccc9ab12c',
-                            customer_id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                            company_id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
-                            location_id: '8afc0335-8e86-4068-814d-e52a0b150784',
-                            periods: ['asdasd'],
-                            status: 'active',
+                            subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
+                            customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                            company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                            location_id: "8afc0335-8e86-4068-814d-e52a0b150784",
+                            periods: ["asdasd"],
+                            status: "active",
                             duration: 6,
-                            plan: 'premium',
+                            plan: "premium",
                             start_date: 1733490976943,
                             billing_start_date: 1736082976943,
-                            licence_fee: '59.9',
-                            currency: 'eur',
-                            end_date: '2025-01-01',
-                            price_id: 'price_1PslAwEnVgHngFo4boijaEfN',
-                            licence_billing_cycle: 'monthly'
+                            licence_fee: "59.9",
+                            currency: "eur",
+                            end_date: "2025-01-01",
+                            price_id: "price_1PslAwEnVgHngFo4boijaEfN",
+                            licence_billing_cycle: "monthly"
                         }
                     }
                 ]
@@ -604,26 +620,30 @@ describe('CustomerControllerImpl', (): void =>
 
             serviceMock.onboard.mockResolvedValue(mockCustomerWithCompanies.customer);
 
-            jest.spyOn(TemplateServiceImpl.getInstance(), 'fetchByLocationId').mockResolvedValue({
-                web:[{
-                    name: "asda",
-                    material_type: '',
-                    formats: []
-                }],
-                physical:[{
-                    name: "asda",
-                    material_type: '',
-                    formats: []
-                }]
+            jest.spyOn(TemplateServiceImpl.getInstance(), "fetchByLocationId").mockResolvedValue({
+                web:[
+                    {
+                        name: "asda",
+                        material_type: "",
+                        formats: []
+                    }
+                ],
+                physical:[
+                    {
+                        name: "asda",
+                        material_type: "",
+                        formats: []
+                    }
+                ]
             });
 
             const mockRoleInstance = {
-                id: '380efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: IRoleTypes.Customer
             };
             (Role.findOne as jest.Mock).mockResolvedValue(mockRoleInstance);
 
-            jest.spyOn(PostgresManager, 'getInstance').mockReturnValue({
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockResolvedValue({
                         commit: jest.fn(),
@@ -632,14 +652,13 @@ describe('CustomerControllerImpl', (): void =>
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+            jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
                 publish: jest.fn()
             } as unknown as RabbitManager);
 
             req.body = mockCustomerWithCompanies;
 
-
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response, data: {}): void =>
                 {
                     res.status(201).send(data);
@@ -653,18 +672,19 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('resendOnboardingEmailHandler', (): void => {
-        it('should handle successful self onboarding resendOnboardingEmailHandler', async (): Promise<void> => {
-
-            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+    describe("resendOnboardingEmailHandler", (): void =>
+    {
+        it("should handle successful self onboarding resendOnboardingEmailHandler", async (): Promise<void> =>
+        {
+            jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
                 publish: jest.fn()
             } as unknown as RabbitManager);
 
             serviceMock.resendOnboardingEmail.mockResolvedValue(mockCustomer);
 
-            req.params = { customerId: '12345' };
+            req.params = { customerId: "12345" };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response, data: {}): void =>
                 {
                     res.status(201).send(data);
@@ -677,15 +697,17 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('fetchCurrentStateByIdHandler', (): void => {
-        it('should call handleSuccessResponse when the service resolves', async (): Promise<void> => {
-            const mockCustomer = { id: '12345', email: 'john.doe@example.com' };
+    describe("fetchCurrentStateByIdHandler", (): void =>
+    {
+        it("should call handleSuccessResponse when the service resolves", async (): Promise<void> =>
+        {
+            const mockCustomer = { id: "12345", email: "john.doe@example.com" };
 
             serviceMock.fetchCurrentStateByEmail.mockResolvedValue(mockCustomer);
 
-            req.params = { email: 'john.doe@example.com' };
+            req.params = { email: "john.doe@example.com" };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response, data: Partial<ICustomer>): void =>
                 {
                     res.status(200).send(data);
@@ -696,20 +718,20 @@ describe('CustomerControllerImpl', (): void =>
             expect(res.status).toHaveBeenCalledWith(200);
             expect(res.send).toHaveBeenCalled();
         });
-
     });
 
-    describe('deleteHandler', (): void => {
-        it('should handle successful customer deletion', async (): Promise<void> =>
+    describe("deleteHandler", (): void =>
+    {
+        it("should handle successful customer deletion", async (): Promise<void> =>
         {
             const mockResponse = {
-                id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd',
+                id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 deleteCount: 1
             };
             serviceMock.delete.mockResolvedValue(mockResponse);
-            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send(mockResponse);
@@ -722,14 +744,15 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('updateHandler', (): void => {
-        it('should handle successful customer update', async (): Promise<void> =>
+    describe("updateHandler", (): void =>
+    {
+        it("should handle successful customer update", async (): Promise<void> =>
         {
             serviceMock.update.mockResolvedValue(mockCustomer);
-            req.body = { first_name: 'Luso' };
-            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+            req.body = { first_name: "Luso" };
+            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
@@ -742,13 +765,14 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('fetchByIdHandler', (): void => {
-        it('should handle successful fetch by ID', async (): Promise<void> =>
+    describe("fetchByIdHandler", (): void =>
+    {
+        it("should handle successful fetch by ID", async (): Promise<void> =>
         {
             serviceMock.fetchById.mockResolvedValue(mockCustomer);
-            req.params = { id: '394efe7c-5fb3-4b62-a955-7d3f96b983cd' };
+            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
@@ -761,11 +785,12 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('fetchAllHandler', (): void => {
-        it('should handle successful fetch all customers', async (): Promise<void> =>
+    describe("fetchAllHandler", (): void =>
+    {
+        it("should handle successful fetch all customers", async (): Promise<void> =>
         {
             const mockResult: IPaginatedResult<any> = {
-                data: [{ id: '123', name: 'John Doe', stripe_account:"reviro" }],
+                data: [{ id: "123", name: "John Doe", stripe_account:"reviro" }],
                 pages: {
                     current: 1,
                     hasNext: false,
@@ -777,13 +802,13 @@ describe('CustomerControllerImpl', (): void =>
                 }
             };
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(200).send();
                 });
 
-            req.query = { page: '1', limit: '10' };
+            req.query = { page: "1", limit: "10" };
 
             serviceMock.fetchAll.mockResolvedValue(mockResult);
 
@@ -796,22 +821,24 @@ describe('CustomerControllerImpl', (): void =>
         });
     });
 
-    describe('buildSelfOnboardingURLHandler', ():void => {
+    describe("buildSelfOnboardingURLHandler", (): void =>
+    {
         const mockValidParams = {
-            stripe_key: 'mock_stripe_key',
-            some_other_param: 'mock_value',
+            stripe_key: "mock_stripe_key",
+            some_other_param: "mock_value"
         };
 
-        it('should return a valid response when buildSelfOnboardingURL is successful', async ():Promise<void> => {
+        it("should return a valid response when buildSelfOnboardingURL is successful", async (): Promise<void> =>
+        {
             const mockResponse: IAdversusResponse = {
-                self_onboarding_url: 'http://mockurl.com',
+                self_onboarding_url: "http://mockurl.com"
             };
 
             serviceMock.buildSelfOnboardingURL = jest.fn().mockResolvedValue(mockResponse);
             FilterUtils.filterValidObjectValues = jest.fn().mockReturnValue(mockValidParams);
-            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: '1', amount: 100 }]);
+            PaymentUtils.reconstructPeriods = jest.fn().mockReturnValue([{ period: "1", amount: 100 }]);
 
-            jest.spyOn(CustomerControllerImpl.prototype, 'handleSuccessResponse')
+            jest.spyOn(CustomerControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(201).send(mockCustomer);
@@ -824,19 +851,20 @@ describe('CustomerControllerImpl', (): void =>
 
             expect(StripeServiceImpl.getInstance().getPrice).toHaveBeenCalledWith({
                 id: req.body.price_id,
-                stripe_account: req.body.stripe_account,
+                stripe_account: req.body.stripe_account
             });
         });
     });
 
-    describe("errorHandler", (): void => {
+    describe("errorHandler", (): void =>
+    {
+        const errorMessage = "Some error occurred";
 
-        const errorMessage = 'Some error occurred';
+        it("should log an error and call next if an error occurs in service.create", async (): Promise<void> =>
+        {
+            const createSpy = jest.spyOn(Customer, "create").mockRejectedValue(new Error("Test error"));
 
-        it('should log an error and call next if an error occurs in service.create', async (): Promise<void> => {
-            const createSpy = jest.spyOn(Customer, 'create').mockRejectedValue(new Error('Test error'));
-
-            req.body = { password: 'testpassword' };
+            req.body = { password: "testpassword" };
 
             await controller.createHandler(req as Request, res as unknown as Response, next);
 
@@ -844,17 +872,17 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should log an error and call next if an error occurs in service.onboard', async (): Promise<void> => {
-
-            req.body = { password: 'testpassword' };
+        it("should log an error and call next if an error occurs in service.onboard", async (): Promise<void> =>
+        {
+            req.body = { password: "testpassword" };
 
             await controller.onboardHandler(req as CustomRequest, res as unknown as Response, next);
 
             expect(next).toHaveBeenCalled();
         });
 
-        it('should call next with an error if the service.fetchById throws an error', async (): Promise<void> => {
-
+        it("should call next with an error if the service.fetchById throws an error", async (): Promise<void> =>
+        {
             serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             Customer.findByPk = jest.fn().mockResolvedValue(null);
@@ -864,10 +892,11 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalledWith(expect.any(Error));
         });
 
-        it('should call next with an error if the service.selfOnboard throws an error', async (): Promise<void> => {
+        it("should call next with an error if the service.selfOnboard throws an error", async (): Promise<void> =>
+        {
             serviceMock.selfOnboard = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            const selfOnboardMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            const selfOnboardMock = jest.fn().mockRejectedValue(new Error("Test error"));
             Customer.create = jest.fn().mockResolvedValue({ destroy: selfOnboardMock });
 
             await controller.selfOnboardHandler(req as CustomRequest, res as Response, next);
@@ -875,10 +904,11 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should call next with an error if the service.delete throws an error', async (): Promise<void> => {
+        it("should call next with an error if the service.delete throws an error", async (): Promise<void> =>
+        {
             serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            const destroyMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            const destroyMock = jest.fn().mockRejectedValue(new Error("Test error"));
             Customer.findByPk = jest.fn().mockResolvedValue({ destroy: destroyMock });
 
             await controller.deleteHandler(req as Request, res as Response, next);
@@ -887,11 +917,12 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should handle errors in resendOnboardingEmailHandler', async (): Promise<void> => {
-            const serverErrorMessage = 'customer_id is required';
+        it("should handle errors in resendOnboardingEmailHandler", async (): Promise<void> =>
+        {
+            const serverErrorMessage = "customer_id is required";
             serviceMock.resendOnboardingEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
             serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
-            const resendOnboardingEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            const resendOnboardingEmailMock = jest.fn().mockRejectedValue(new Error("Test error"));
 
             Customer.findByPk = jest.fn().mockResolvedValue({
                 resendOnboardingEmail: resendOnboardingEmailMock,
@@ -899,15 +930,16 @@ describe('CustomerControllerImpl', (): void =>
             });
 
             const error = new Error(serverErrorMessage);
-            error.name = 'ServerError';
+            error.name = "ServerError";
             await controller.resendOnboardingEmailHandler(req as CustomRequest, res as unknown as Response, next);
 
             expect(next).toHaveBeenCalled();
             expect(next).toHaveBeenCalledWith(expect.any(ServerError));
         });
 
-        it('should call next with error on failure', async (): Promise<void> => {
-            const fetchAll = jest.spyOn(Customer, 'findAndCountAll').mockRejectedValue(new Error('Test error'));
+        it("should call next with error on failure", async (): Promise<void> =>
+        {
+            const fetchAll = jest.spyOn(Customer, "findAndCountAll").mockRejectedValue(new Error("Test error"));
 
             await controller.fetchAllHandler(req as Request, res as Response, next);
 
@@ -915,10 +947,11 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should call next with an error if the service.fetchCurrentStateByEmail throws an error', async (): Promise<void> => {
+        it("should call next with an error if the service.fetchCurrentStateByEmail throws an error", async (): Promise<void> =>
+        {
             serviceMock.fetchCurrentStateByEmail = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            const fetchCurrentStateByEmailMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            const fetchCurrentStateByEmailMock = jest.fn().mockRejectedValue(new Error("Test error"));
             Customer.findOne = jest.fn().mockResolvedValue({ fetchCurrentStateByEmailMock: fetchCurrentStateByEmailMock });
 
             await controller.fetchCurrentStateByIdHandler(req as Request, res as Response, next);
@@ -926,8 +959,9 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should handle error when buildSelfOnboardingURL fails', async ():Promise<void> => {
-            const mockError = new Error('Something went wrong');
+        it("should handle error when buildSelfOnboardingURL fails", async (): Promise<void> =>
+        {
+            const mockError = new Error("Something went wrong");
 
             serviceMock.buildSelfOnboardingURL = jest.fn().mockRejectedValue(mockError);
             PaymentUtils.reconstructPeriods = jest.fn();
@@ -936,10 +970,11 @@ describe('CustomerControllerImpl', (): void =>
             expect(next).toHaveBeenCalled();
         });
 
-        it('should call next with an error if the service.update throws an error', async (): Promise<void> => {
+        it("should call next with an error if the service.update throws an error", async (): Promise<void> =>
+        {
             serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            const updateMock = jest.fn().mockRejectedValue(new Error('Test error'));
+            const updateMock = jest.fn().mockRejectedValue(new Error("Test error"));
             Customer.findByPk = jest.fn().mockResolvedValue({ update: updateMock });
 
             await controller.updateHandler(req as Request, res as Response, next);
@@ -947,6 +982,6 @@ describe('CustomerControllerImpl', (): void =>
             expect(updateMock).toHaveBeenCalled();
             expect(next).toHaveBeenCalled();
         });
-    })
+    });
 });
 

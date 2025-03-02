@@ -105,7 +105,8 @@ describe("RedisManager", (): void =>
             await expect(instance.connect()).rejects.toThrow("Connection failed");
         });
 
-        it("should initialize Redis client with correct configuration", async (): Promise<void> => {
+        it("should initialize Redis client with correct configuration", async (): Promise<void> =>
+        {
             process.env.REDIS_HOST = "env-host";
             process.env.REDIS_PORT = "6380";
             process.env.REDIS_PASSWORD = "env-password";
@@ -128,7 +129,8 @@ describe("RedisManager", (): void =>
             delete process.env.REDIS_PASSWORD;
         });
 
-        it("should fallback to default config if env variables are not set", async (): Promise<void> => {
+        it("should fallback to default config if env variables are not set", async (): Promise<void> =>
+        {
             await instance.connect();
 
             expect(Redis).toHaveBeenCalledWith({
@@ -141,23 +143,24 @@ describe("RedisManager", (): void =>
                 retryStrategy: expect.any(Function),
                 reconnectOnError: expect.any(Function)
             });
-
         });
 
-        it("should use retryStrategy function", async (): Promise<void> => {
+        it("should use retryStrategy function", async (): Promise<void> =>
+        {
             await instance.connect();
 
-            const retryStrategy:any = (Redis as unknown as jest.Mock).mock.calls[0][0].retryStrategy;
+            const retryStrategy: any = (Redis as unknown as jest.Mock).mock.calls[0][0].retryStrategy;
 
             expect(retryStrategy(1)).toBe(30);
             expect(retryStrategy(10)).toBe(300);
             expect(retryStrategy(100)).toBe(1000);
         });
 
-        it("should use reconnectOnError function and return true for target errors", async (): Promise<void> => {
+        it("should use reconnectOnError function and return true for target errors", async (): Promise<void> =>
+        {
             await instance.connect();
 
-            const reconnectOnError:any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
+            const reconnectOnError: any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
 
             const readonlyError = new Error("READONLY You can't write against a read only slave.");
             const timeoutError = new Error("ETIMEDOUT");
@@ -166,10 +169,11 @@ describe("RedisManager", (): void =>
             expect(reconnectOnError(timeoutError)).toBe(true);
         });
 
-        it("should use reconnectOnError function and return false for non-target errors", async (): Promise<void> => {
+        it("should use reconnectOnError function and return false for non-target errors", async (): Promise<void> =>
+        {
             await instance.connect();
 
-            const reconnectOnError:any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
+            const reconnectOnError: any = (Redis as unknown as jest.Mock).mock.calls[0][0].reconnectOnError;
 
             const someOtherError = new Error("Some other error");
             expect(reconnectOnError(someOtherError)).toBe(false);

@@ -12,7 +12,7 @@ describe("StripeController", (): void =>
             getStripeCustomerHandler: jest.fn(),
             getPricesHandler: jest.fn(),
             addPaymentMethodHandler: jest.fn(),
-            fetchInvoicesHandler: jest.fn(),
+            fetchInvoicesHandler: jest.fn()
         } as unknown as StripeController;
     });
 

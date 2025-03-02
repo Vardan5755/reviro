@@ -2,8 +2,8 @@ import { ImageMiddlewares } from "@modules/file-service/routes/io/ImageMiddlewar
 import { verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import {ImageUtils} from "@utils/image/ImageUtils";
-import {NextFunction} from "express";
+import { ImageUtils } from "@utils/image/ImageUtils";
+import { NextFunction } from "express";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -20,25 +20,28 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
     validate: jest.fn(() => jest.fn())
 }));
 
-describe("ImageMiddlewares", ():void => {
-
+describe("ImageMiddlewares", (): void =>
+{
     const req = { body: {}, params: { id: "123" } } as any;
     const res = {} as any;
     const next = jest.fn();
 
-    beforeEach(() => {
+    beforeEach(() =>
+    {
         ImageUtils.setupImageDirectory = jest.fn().mockReturnValue({
             single: jest.fn().mockImplementation(() => (req: Request, res: Response, next: NextFunction) => next())
         });
     });
 
-    it("should define common middlewares", ():void  => {
+    it("should define common middlewares", (): void =>
+    {
         expect(ImageMiddlewares.common.uploadMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.POST);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define uploadMiddlewares", async (): Promise<void> => {
+    it("should define uploadMiddlewares", async (): Promise<void> =>
+    {
         const [imageMiddleware] = ImageMiddlewares.create.uploadMiddlewares;
 
         await imageMiddleware(req, res, next);

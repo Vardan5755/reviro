@@ -4,7 +4,7 @@ import { ICompanyMetrics } from "@modules/company-service/services/io/IMetrics";
 describe("CompanyMetricsServiceImpl", (): void =>
 {
     let service: CompanyMetricsServiceImpl;
-    let result: ICompanyMetrics
+    let result: ICompanyMetrics;
     const mockCompanyMetrics: Partial<ICompanyMetrics> = { company_id: "123" };
     const mockResponse: ICompanyMetrics = { company_id: "1", name: "Company A" } as ICompanyMetrics;
     const mockFilters = {};

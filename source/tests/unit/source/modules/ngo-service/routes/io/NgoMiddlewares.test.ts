@@ -24,28 +24,33 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
 
 jest.mock("@modules/ngo-service/services/validator/NgoDataValidator", () => ({
     NgoDataValidator: {
-        validateCreateRequestBody: jest.fn(():boolean => true),
-        validateFetchByIdRequestBody: jest.fn(():boolean => true),
-        validateUpdateRequestBody: jest.fn(():boolean => true),
-        validateUpdateRequestParams: jest.fn(():boolean => true),
-        validateDeleteRequestBody: jest.fn(():boolean => true),
+        validateCreateRequestBody: jest.fn((): boolean => true),
+        validateFetchByIdRequestBody: jest.fn((): boolean => true),
+        validateUpdateRequestBody: jest.fn((): boolean => true),
+        validateUpdateRequestParams: jest.fn((): boolean => true),
+        validateDeleteRequestBody: jest.fn((): boolean => true)
     }
 }));
 
-describe("NgoMiddlewares", ():void => {
-
+describe("NgoMiddlewares", (): void =>
+{
     const req = { body: {}, params: { id: "123" } } as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", ():void  => {
+    it("should define common middlewares", (): void =>
+    {
         expect(NgoMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define create middlewares", async ():Promise<void> => {
-        const [authMiddleware,validationMiddleware] = NgoMiddlewares.create.createMiddlewares;
+    it("should define create middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = NgoMiddlewares.create.createMiddlewares;
 
         await authMiddleware(req, res, next);
 
@@ -58,8 +63,12 @@ describe("NgoMiddlewares", ():void => {
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware] = NgoMiddlewares.fetch.fetchByIdMiddlewares;
+    it("should define fetch middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = NgoMiddlewares.fetch.fetchByIdMiddlewares;
 
         await authMiddleware(req, res, next);
 
@@ -77,8 +86,12 @@ describe("NgoMiddlewares", ():void => {
         );
     });
 
-    it("should define fetch middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware] = NgoMiddlewares.fetch.parentIdRouteMiddlewares;
+    it("should define fetch middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = NgoMiddlewares.fetch.parentIdRouteMiddlewares;
 
         await authMiddleware(req, res, next);
 
@@ -96,14 +109,18 @@ describe("NgoMiddlewares", ():void => {
         );
     });
 
-    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> =>
+    {
         const mockValidateUpdateRequestBody = jest.fn();
         const mockValidateUpdateRequestParams = jest.fn();
 
         NgoDataValidator.validateUpdateRequestBody = mockValidateUpdateRequestBody;
         NgoDataValidator.validateUpdateRequestParams = mockValidateUpdateRequestParams;
 
-        const [, validationBodyMiddleware, validationParamsMiddleware] = NgoMiddlewares.update.updateByIdMiddlewares;
+        const [
+            , validationBodyMiddleware,
+            validationParamsMiddleware
+        ] = NgoMiddlewares.update.updateByIdMiddlewares;
 
         await validationBodyMiddleware(req, res, next);
 
@@ -124,8 +141,12 @@ describe("NgoMiddlewares", ():void => {
         );
     });
 
-    it("should define delete middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware] = NgoMiddlewares.delete.deleteByIdMiddlewares;
+    it("should define delete middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = NgoMiddlewares.delete.deleteByIdMiddlewares;
 
         await authMiddleware(req, res, next);
 
@@ -141,7 +162,8 @@ describe("NgoMiddlewares", ():void => {
         );
     });
 
-    it("should define all middlewares", ():void => {
+    it("should define all middlewares", (): void =>
+    {
         expect(NgoMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
         expect(authorize).toHaveBeenCalledWith(
             NgoPermissions.READ_NGO,

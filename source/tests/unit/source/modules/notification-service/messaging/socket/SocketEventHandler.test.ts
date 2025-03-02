@@ -5,11 +5,11 @@ import {
 const mockHandleSelfOnboardingFirstVisitEvent = jest.fn();
 
 const body = {
-    email: "email@example.com",
+    email: "email@example.com"
 };
 
 const response = {
-    email: "email@example.com",
+    email: "email@example.com"
 };
 
 describe("SocketEventHandler", (): void =>
@@ -19,7 +19,7 @@ describe("SocketEventHandler", (): void =>
     beforeEach((): void =>
     {
         socketEventHandler = {
-            handleSelfOnboardingFirstVisitEvent: mockHandleSelfOnboardingFirstVisitEvent,
+            handleSelfOnboardingFirstVisitEvent: mockHandleSelfOnboardingFirstVisitEvent
         } as unknown as SocketEventHandler;
     });
 
@@ -29,7 +29,7 @@ describe("SocketEventHandler", (): void =>
         {
             mockHandleSelfOnboardingFirstVisitEvent.mockResolvedValue(response);
 
-            const result:void = await socketEventHandler.handleSelfOnboardingFirstVisitEvent(body, undefined);
+            const result: void = await socketEventHandler.handleSelfOnboardingFirstVisitEvent(body, undefined);
 
             expect(result).toEqual(response);
             expect(mockHandleSelfOnboardingFirstVisitEvent).toHaveBeenCalledWith(body, undefined);

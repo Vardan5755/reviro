@@ -8,7 +8,7 @@ jest.mock("@modules/user-service/controllers/customer/impl/CustomerControllerImp
         CustomerControllerImpl: {
             getInstance: jest.fn(() => ({
                 selfOnboardHandler: jest.fn(),
-                fetchCurrentStateByIdHandler: jest.fn(),
+                fetchCurrentStateByIdHandler: jest.fn()
             }))
         }
     };
@@ -96,7 +96,8 @@ describe("CustomerRouterSelf", (): void =>
             routerInstance["initializeRoutes"]();
         });
 
-        it("should call route with '/onboard' and set the correct middlewares", (): void => {
+        it("should call route with '/onboard' and set the correct middlewares", (): void =>
+        {
             expect(route).toHaveBeenCalledWith("/onboard");
 
             expect(all).toHaveBeenCalled();

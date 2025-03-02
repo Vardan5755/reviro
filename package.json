@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "lint": "eslint source",
-    "lint:fix": "npm run lint -- --fix",
+    "lint:fix": "npx eslint source --fix",
     "lint-staged": "lint-staged --allow-empty",
     "build-ci": "pnpm tsc -p ./tsconfig.json",
     "build": "tsc -p ./tsconfig.json && tsc-alias",
@@ -15,7 +15,7 @@
     "watch": "tsc -p ./tsconfig.json -w --incremental",
     "prepare": "husky install || (exit 0)",
     "bump": "pnpm update --latest && pnpm build",
-    "test:unit": "jest --testPathPattern=tests/unit --config=jest.config.ts",
+    "test:unit": "jest --detectOpenHandles --testPathPattern=tests/unit --config=jest.config.ts",
     "test:api": "jest --testPathPattern=tests/api --config=source/tests/jest.config.ts",
     "test": "jest --config=source/tests/jest.config.ts",
     "test:custom": "ts-node source/tests/run-tests.ts",

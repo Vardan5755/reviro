@@ -21,30 +21,36 @@ jest.mock("@common/middleware/ValidateMiddleware", () => ({
 
 jest.mock("@modules/location-service/services/metrics/validator/LocationMetricsDataValidator", () => ({
     LocationMetricsDataValidator: {
-        validateCreateRequestBody: jest.fn(():boolean => true),
-        validateUpdateRequestBody: jest.fn(():boolean => true),
-        validateFetchByIdRequestParams: jest.fn(():boolean => true),
-        outputValidate: jest.fn(():boolean => true),
-        validateFetchLocationMetricsForCompany: jest.fn(():boolean => true),
-        validateFetchLocationMetricsWithFilterParams: jest.fn(():boolean => true),
-        validateFetchLocationMetricsWithFilterQuery: jest.fn(():boolean => true),
+        validateCreateRequestBody: jest.fn((): boolean => true),
+        validateUpdateRequestBody: jest.fn((): boolean => true),
+        validateFetchByIdRequestParams: jest.fn((): boolean => true),
+        outputValidate: jest.fn((): boolean => true),
+        validateFetchLocationMetricsForCompany: jest.fn((): boolean => true),
+        validateFetchLocationMetricsWithFilterParams: jest.fn((): boolean => true),
+        validateFetchLocationMetricsWithFilterQuery: jest.fn((): boolean => true)
     }
 }));
 
-describe("LocationMetricsMiddlewares", ():void => {
-
+describe("LocationMetricsMiddlewares", (): void =>
+{
     const req = { params: { id: "123" } } as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", ():void  => {
+    it("should define common middlewares", (): void =>
+    {
         expect(LocationMetricsMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define fetchByIdMiddlewares middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware,validationParamsMiddleware] = LocationMetricsMiddlewares.fetch.fetchByIdMiddlewares;
+    it("should define fetchByIdMiddlewares middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware,
+            validationParamsMiddleware
+        ] = LocationMetricsMiddlewares.fetch.fetchByIdMiddlewares;
 
         await authMiddleware(req, res, next);
 
@@ -69,8 +75,12 @@ describe("LocationMetricsMiddlewares", ():void => {
         );
     });
 
-    it("should define fetchSingleMiddlewares middlewares", async ():Promise<void>  => {
-        const [authMiddleware, validationMiddleware] = LocationMetricsMiddlewares.fetch.fetchSingleMiddlewares;
+    it("should define fetchSingleMiddlewares middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = LocationMetricsMiddlewares.fetch.fetchSingleMiddlewares;
 
         await authMiddleware(req, res, next);
 
