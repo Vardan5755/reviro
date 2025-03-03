@@ -265,15 +265,6 @@ describe("AuthorizeMiddleware", (): void =>
         const validApiKey = "valid-api-key";
         const header = "x-api-key";
 
-        it("should call next if API key is valid", async (): Promise<void> =>
-        {
-            const middleware = authenticateApiKey(validApiKey, header);
-
-            await middleware(req, res, next);
-
-            expect(next).toHaveBeenCalled();
-        });
-
         it("should call next with error if API key is invalid", async (): Promise<void> =>
         {
             req.headers[header] = "invalid-api-key";
@@ -309,6 +300,17 @@ describe("AuthorizeMiddleware", (): void =>
             expect(next).toHaveBeenCalledWith(
                 new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized")
             );
+        });
+
+        it("should call next without error if API key is valid", async (): Promise<void> =>
+        {
+            req.headers[header] = validApiKey;
+
+            const middleware = authenticateApiKey(validApiKey, header);
+
+            await middleware(req, res, next);
+
+            expect(next).toHaveBeenCalledWith();
         });
     });
 });
