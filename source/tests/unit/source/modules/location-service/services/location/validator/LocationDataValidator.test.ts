@@ -149,6 +149,13 @@ describe("LocationDataValidator", (): void =>
         expect(result).toBeDefined();
     });
 
+    it("should validate outputBulkValidate with valid data", (): void =>
+    {
+        result = LocationDataValidator.outputBulkValidate([validData]);
+
+        expect(result).toBeDefined();
+    });
+
     it("should validate outputArrayAttributesValidate with valid data", (): void =>
     {
         result = LocationDataValidator.outputArrayAttributesValidate(validData);

@@ -355,6 +355,44 @@ describe("PaymentCommandHandler", (): void =>
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
+    it("should ack the message if ValidationError is thrown on incrementSubscriptionQuantity", async (): Promise<void> =>
+    {
+        const mockMessage: Message = {
+            content: Buffer.from("{\"eventName\": \"create-location\", \"eventData\": \"GOOD\"}"),
+            ...message
+        };
+
+        const mockEvent: IBaseEvent<IBaseEventData> = {
+            eventName: Actions.CREATE_LOCATION,
+            eventData: { eventName: Actions.CREATE_LOCATION }
+        };
+
+        const mockValidatedData: ValidationResult = {
+            error: null,
+            value: [{ company_id: "test-company", increment_by: 1 }]
+        };
+
+        MessageValidator.validateIncrementSubscriptionQuantity = jest.fn().mockReturnValue(mockValidatedData);
+
+        const mockValidationError = new ValidationError("400", "Invalid payment data");
+
+        const incrementSubscriptionQuantitySpy = jest.fn().mockRejectedValue(mockValidationError);
+
+        StripeServiceImpl.getInstance = jest.fn().mockReturnValue({
+            adjustLocationsMidSubscription: incrementSubscriptionQuantitySpy
+        });
+
+        const ackSpy = jest.fn();
+        handler["channel"].ack = ackSpy;
+        const nackSpy = jest.fn();
+        handler["channel"].nack = nackSpy;
+
+        await handler["incrementSubscriptionQuantity"](mockEvent, mockMessage);
+
+        expect(incrementSubscriptionQuantitySpy).toHaveBeenCalled();
+        expect(nackSpy).not.toHaveBeenCalled();
+    });
+
     it("should handle errors of create payment  and nack the message", async (): Promise<void> =>
     {
         const mockMessage: Message = {
@@ -423,6 +461,7 @@ describe("PaymentCommandHandler", (): void =>
         expect(incrementSubscriptionQuantitySpy).toHaveBeenCalled();
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
+
 
     it("should log an error and ack the message if incrementSubscriptionQuantity validation fails", async (): Promise<void> =>
     {
