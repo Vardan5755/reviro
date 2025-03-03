@@ -10,7 +10,7 @@ import { FindOptions } from "sequelize";
 
 export interface CustomerService extends Service
 {
-    create(body: Partial<ICustomer>, options?: FindOptions): Promise<ICustomer>;
+    create(body: Partial<ICustomer>, options?: FindOptions, checkDuplicateEmail?: boolean): Promise<ICustomer>;
 
     update(body: Partial<ICustomer>, options?: FindOptions): Promise<ICustomer>;
 

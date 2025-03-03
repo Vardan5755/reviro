@@ -128,14 +128,18 @@ export class CustomerServiceImpl implements CustomerService
      * Creates a new customer.
      *
      * @param body - The request body containing customer data.
-     * @param options
+     * @param options - The query options.
+     * @param checkDuplicateEmail - A flag to indicate if there is a need to check for duplicate email.
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async create(body: Partial<ICustomer>, options: FindOptions = {}): Promise<ICustomer>
+    public async create(body: Partial<ICustomer>, options: FindOptions = {}, checkDuplicateEmail: boolean = true): Promise<ICustomer>
     {
-        await this.checkEmailExists(body.email);
+        if (checkDuplicateEmail)
+        {
+            await this.checkEmailExists(body.email);
+        }
 
         let transaction: Transaction = null;
 
@@ -218,7 +222,7 @@ export class CustomerServiceImpl implements CustomerService
                 responsible_sales_agent: customerOnboarding.customer.responsible_sales_agent,
                 business_goals: customerOnboarding.customer.business_goals,
                 lead_id: customerOnboarding.customer.lead_id
-            }, { transaction });
+            }, { transaction }, false);
         }
         catch (err)
         {
@@ -279,7 +283,7 @@ export class CustomerServiceImpl implements CustomerService
                 responsible_sales_agent: customerOnboarding.customer.responsible_sales_agent,
                 business_goals: customerOnboarding.customer.business_goals,
                 lead_id: customerOnboarding.customer.lead_id
-            }, { transaction });
+            }, { transaction }, false);
         }
         catch (err)
         {
