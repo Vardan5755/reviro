@@ -81,6 +81,7 @@ export class RoleServiceImpl implements RoleService
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         let role: Role;
 
         try
@@ -93,18 +94,26 @@ export class RoleServiceImpl implements RoleService
             }));
 
             await RolePermission.bulkCreate(rolePermissions, { transaction });
-            await transaction.commit();
 
-            const createdRole = await Role.findByPk(role.role_id, {
-                include: [{ model: Permission, as: "permissions" }]
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create role: ${error.message}`);
+        }
+
+        try
+        {
+            const createdRole: Role = await Role.findByPk(role.role_id, {
+                include: [Permission]
             });
 
             return <IRole> this.validateOutput(createdRole.toJSON<IRole>());
         }
         catch (error)
         {
-            await transaction.rollback();
-            throw new ServerError(ServerError.INTERNAL, `Failed to create role: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Create role: Failed to get role: ${error.message}`);
         }
     };
 
@@ -155,7 +164,7 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            roleToUpdate = await Role.findByPk(id);
+            roleToUpdate = await Role.findByPk(id, { include: [Permission] });
         }
         catch (error)
         {
@@ -173,33 +182,37 @@ export class RoleServiceImpl implements RoleService
         {
             await roleToUpdate.update({ name, description }, { transaction });
 
-            const incomingPermissionIds: string[] = incomingPermissions.map((perm: IPermission): string => perm.permission_id);
-            const existingPermissionIds: string[] = roleToUpdate.permissions.map((perm: Permission): string => perm.permission_id);
-            const permissionsToRemove: string[] = existingPermissionIds.filter(
-                (permId: string): boolean => !incomingPermissionIds.includes(permId)
-            );
-            const permissionsToAdd: IPermission[] = incomingPermissions.filter(
-                (perm: IPermission): boolean => !existingPermissionIds.includes(perm.permission_id)
-            );
-
-            if (permissionsToRemove.length > 0)
+            if (incomingPermissions && incomingPermissions.length)
             {
-                await RolePermission.destroy({
-                    where: {
+                const incomingPermissionIds: string[] = incomingPermissions.map((perm: IPermission): string => perm.permission_id);
+                const existingPermissionIds: string[] = roleToUpdate.permissions.map((perm: Permission): string => perm.permission_id);
+                const permissionsToRemove: string[] = existingPermissionIds.filter(
+                    (permId: string): boolean => !incomingPermissionIds.includes(permId)
+                );
+                const permissionsToAdd: IPermission[] = incomingPermissions.filter(
+                    (perm: IPermission): boolean => !existingPermissionIds.includes(perm.permission_id)
+                );
+
+                if (permissionsToRemove.length > 0)
+                {
+                    await RolePermission.destroy({
+                        where: {
+                            role_id: id,
+                            permission_id: permissionsToRemove
+                        },
+                        transaction
+                    });
+                }
+
+                if (permissionsToAdd.length > 0)
+                {
+                    const newRolePermissions = permissionsToAdd.map((perm: IPermission) => ({
                         role_id: id,
-                        permission_id: permissionsToRemove
-                    },
-                    transaction
-                });
-            }
+                        permission_id: perm.permission_id
+                    }));
 
-            if (permissionsToAdd.length > 0)
-            {
-                const newRolePermissions = permissionsToAdd.map((permId: IPermission) => ({
-                    role_id: id,
-                    permission_id: permId
-                }));
-                await RolePermission.bulkCreate(newRolePermissions, { transaction });
+                    await RolePermission.bulkCreate(newRolePermissions, { transaction });
+                }
             }
 
             await transaction.commit();
@@ -210,7 +223,18 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to update role: ${error.message}`);
         }
 
-        return <IRole> this.validateOutput(roleToUpdate.toJSON<IRole>());
+        try
+        {
+            const updatedRole: Role = await Role.findByPk(id, {
+                include: [Permission]
+            });
+
+            return <IRole> this.validateOutput(updatedRole.toJSON<IRole>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Update role: Failed to get role: ${error.message}`);
+        }
     }
 
     /**
@@ -265,7 +289,10 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, { where: filters, ...options, include: [Permission] });
+            roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, {
+                where: filters, ...options,
+                include: [Permission]
+            });
         }
         catch (error)
         {

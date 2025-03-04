@@ -1,0 +1,337 @@
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Group from "@config/db/models/Group";
+import GroupRole from "@config/db/models/GroupRole";
+import Permission from "@config/db/models/Permission";
+import Role from "@config/db/models/Role";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IGroup,
+    IGroupRequest
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    GroupService
+} from "@modules/auth-service/role-management/services/groups/GroupService";
+import {
+    GroupDataValidator
+} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import { FindOptions, Transaction } from "sequelize";
+
+/**
+ * Service class for managing groups.
+ */
+export class GroupServiceImpl implements GroupService
+{
+    private static instance: GroupService;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
+     *
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GroupServiceImpl.getInstance() instead of new.");
+        }
+    }
+
+    /**
+     * Gets the singleton instance of GroupService.
+     *
+     * @returns The singleton instance of GroupService.
+     */
+    public static getInstance(): GroupService
+    {
+        if (!GroupServiceImpl.instance)
+        {
+            GroupServiceImpl.instance = new GroupServiceImpl(Enforce);
+        }
+
+        return GroupServiceImpl.instance;
+    }
+
+    /**
+     * Creates a new group.
+     *
+     * @param body - The request body containing group data.
+     * @returns The created group.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if group creation fails.
+     */
+    public async create(body: Partial<IGroupRequest>): Promise<IGroup>
+    {
+        const { name, description, roles } = body;
+
+        const existingGroup: number = await Group.count({ where: { name } });
+
+        if (existingGroup > 0)
+        {
+            throw new ValidationError(ValidationError.INPUT, `Group with name '${name}' already exists.`);
+        }
+
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        let group: Group;
+
+        try
+        {
+            group = await Group.create({ name, description }, { transaction });
+
+            const groupRole = roles.map((role: IRole) => ({
+                group_id: group.group_id,
+                role_id: role.role_id
+            }));
+
+            await GroupRole.bulkCreate(groupRole, { transaction });
+
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create group: ${error.message}`);
+        }
+
+        try
+        {
+            const createdGroup: Group = await Group.findByPk(group.group_id, {
+                include: { model: Role, include: [Permission] }
+            });
+
+            return <IGroup> this.validateOutput(createdGroup.toJSON<IGroup>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Create group: Failed to get group: ${error.message}`);
+        }
+    };
+
+    /**
+     * Deletes a group by ID.
+     *
+     * @param body - The request body containing group ID.
+     * @returns An object containing the ID and delete count.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if group deletion fails.
+     */
+    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    {
+        const { id } = body;
+        let deleteCount: number;
+
+        try
+        {
+            deleteCount = await Group.destroy({ where: { group_id: id } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete group with error:  ${error.message}`);
+        }
+
+        if (!deleteCount)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Group with ID ${id} not found.`);
+        }
+
+        return { id, deleteCount };
+    };
+
+    /**
+     * Updates a group.
+     *
+     * @param body - The request body containing group data.
+     * @returns The updated group.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if group update fails.
+     */
+    public async update(body: Partial<IGroupRequest>): Promise<IGroup>
+    {
+        const { id, ...updatedValues } = body;
+        const { name, description, roles: incomingRoles } = updatedValues;
+
+        let groupToUpdate: Group;
+
+        try
+        {
+            groupToUpdate = await Group.findByPk(id, { include: [Role] });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update group with error:  ${error.message}`);
+        }
+
+        if (!groupToUpdate)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Group with ID ${id} not found.`);
+        }
+
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        try
+        {
+            await groupToUpdate.update({ name, description }, { transaction });
+
+            if (incomingRoles && incomingRoles.length)
+            {
+                const incomingRoleIds: string[] = incomingRoles.map((role: IRole): string => role.role_id);
+                const existingRoleIds: string[] = groupToUpdate.toJSON<IGroup>().roles.map((role: Role): string => role.role_id);
+                const roleToRemove: string[] = existingRoleIds.filter(
+                    (roleId: string): boolean => !incomingRoleIds.includes(roleId)
+                );
+                const rolesToAdd: IRole[] = incomingRoles.filter(
+                    (role: IRole): boolean => !existingRoleIds.includes(role.role_id)
+                );
+
+                if (roleToRemove.length > 0)
+                {
+                    await GroupRole.destroy({
+                        where: {
+                            group_id: id,
+                            role_id: roleToRemove
+                        },
+                        transaction
+                    });
+                }
+
+                if (rolesToAdd.length > 0)
+                {
+                    const newGroupRole = rolesToAdd.map((role: IRole) => ({
+                        group_id: id,
+                        role_id: role.role_id
+                    }));
+                    await GroupRole.bulkCreate(newGroupRole, { transaction });
+                }
+            }
+
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to update group: ${error.message}`);
+        }
+
+        try
+        {
+            const updatedGroup: Group = await Group.findByPk(id, {
+                include: { model: Role, include: [Permission] }
+            });
+
+            return <IGroup> this.validateOutput(updatedGroup.toJSON<IGroup>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Update group: Failed to get group: ${error.message}`);
+        }
+    }
+
+    /**
+     * Gets a group by ID.
+     *
+     * @param body - The request body containing group ID.
+     * @param options - The options to use when finding the group.
+     * @returns The group with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if group retrieval fails.
+     */
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IGroup>
+    {
+        const { id } = body;
+        let group: Group;
+
+        try
+        {
+            group = await Group.findByPk(id, { ...options, include: { model: Role, include: [Permission] } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get group by id with error:  ${error.message}`);
+        }
+
+        if (!group)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Group with ID ${id} not found.`);
+        }
+
+        return <IGroup> this.validateOutput(group.toJSON<IGroup>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    };
+
+    /**
+     * Fetches all groups.
+     * Fetches all groups.
+     *
+     * @returns An array of all groups.
+     * @throws ServerError if group retrieval fails.
+     */
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IGroup>>
+    {
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "group_id",
+            searchFields: ["name"]
+        });
+
+        let groups: IPaginatedResult<IGroup>;
+
+        try
+        {
+            groups = await PaginationUtils.paginate<Group, IGroup>(Group, paginationParams, {
+                where: filters, ...options,
+                include: { model: Role, include: [Permission] }
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all groups with error:  ${error.message}`);
+        }
+
+        return <IPaginatedResult<IGroup>> this.validateOutput(groups, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param group - The group to validate.
+     * @param type - The type of validation to perform.
+     */
+    public validateOutput(group: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IGroup | IGroup[] | IPaginatedResult<IGroup>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: GroupDataValidator.outputValidate,
+            [ValidationTypes.ALL]: GroupDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: GroupDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: GroupDataValidator.outputSingleAttributesValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](group);
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    };
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

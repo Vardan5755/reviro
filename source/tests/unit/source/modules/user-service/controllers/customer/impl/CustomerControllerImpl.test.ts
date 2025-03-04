@@ -29,7 +29,7 @@ import {
     StripeServiceImpl
 } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { PaymentUtils } from "@utils/common/PaymentUtils";
-import {AxiosManager} from "@config/axios/AxiosManager";
+import { AxiosManager } from "@config/axios/AxiosManager";
 
 const mockCustomer: ICustomer = {
     customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -52,7 +52,8 @@ const mockCustomer: ICustomer = {
 
 jest.mock("@config/db/PostgresManager");
 
-jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () =>
+{
     return {
         StripeServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
@@ -65,7 +66,8 @@ jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl", () 
     };
 });
 
-jest.mock("@modules/location-service/services/location/impl/LocationServiceImpl", () => {
+jest.mock("@modules/location-service/services/location/impl/LocationServiceImpl", () =>
+{
     return {
         LocationServiceImpl: {
             getInstance: jest.fn().mockReturnValue({
@@ -81,8 +83,8 @@ jest.mock("@modules/location-service/services/location/impl/LocationServiceImpl"
     };
 });
 
-
-jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl", () => {
+jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl", () =>
+{
     return {
         StripeServiceSelfImpl: {
             getInstance: jest.fn().mockReturnValue({
@@ -109,7 +111,8 @@ jest.mock("@utils/image/ImageUtils", () => ({
     }
 }));
 
-jest.mock("@config/db/models/Customer", () => {
+jest.mock("@config/db/models/Customer", () =>
+{
     const customer = {
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         first_name: "John",
@@ -162,7 +165,8 @@ jest.mock("@config/db/models/Customer", () => {
     };
 });
 
-jest.mock("@config/db/models/Company", () => {
+jest.mock("@config/db/models/Company", () =>
+{
     const company = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -206,7 +210,8 @@ jest.mock("@config/db/models/Company", () => {
     };
 });
 
-jest.mock("@config/db/models/Location", () => {
+jest.mock("@config/db/models/Location", () =>
+{
     const location = {
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -286,11 +291,12 @@ jest.mock("@config/db/models/Location", () => {
                     })
                 }
             ]
-        ]),
+        ])
     };
 });
 
-jest.mock("@config/db/models/ReviewTask", () => {
+jest.mock("@config/db/models/ReviewTask", () =>
+{
     const reviewTask = {
         review_task_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -316,7 +322,8 @@ jest.mock("@config/db/models/ReviewTask", () => {
     };
 });
 
-jest.mock("@config/db/models/Subscription", () => {
+jest.mock("@config/db/models/Subscription", () =>
+{
     const subscription = {
         subscription_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
         status: "active",
@@ -346,7 +353,8 @@ jest.mock("@config/db/models/Subscription", () => {
     };
 });
 
-jest.mock("@config/db/models/Shipping", () => {
+jest.mock("@config/db/models/Shipping", () =>
+{
     return {
         create: jest.fn().mockResolvedValue({
             shipping_id: "420efe7c-5fb3-4b62-a955-7d3f96b983cd",
@@ -375,14 +383,16 @@ jest.mock("@config/db/models/Shipping", () => {
     };
 });
 
-jest.mock("@config/db/models/Role", () => {
+jest.mock("@config/db/models/Role", () =>
+{
     return {
         findOne: jest.fn()
 
     };
 });
 
-jest.mock("@utils/response/ServiceResponse", () => {
+jest.mock("@utils/response/ServiceResponse", () =>
+{
     return {
         ServiceResponse: jest.fn().mockImplementation(function (): void
         {
@@ -393,7 +403,8 @@ jest.mock("@utils/response/ServiceResponse", () => {
     };
 });
 
-jest.mock("@config/axios/AxiosManager", () => {
+jest.mock("@config/axios/AxiosManager", () =>
+{
     return {
         AxiosManager: {
             getInstance: jest.fn().mockReturnValue({

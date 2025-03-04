@@ -4,12 +4,8 @@ import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IPermission, IPermissionRequst
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
-import {
-    PermissionService
-} from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import { IPermission, IPermissionRequst } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -173,7 +169,7 @@ export class PermissionServiceImpl implements PermissionService
 
         try
         {
-            permission = await Permission.findByPk(id, options );
+            permission = await Permission.findByPk(id, options);
         }
         catch (error)
         {

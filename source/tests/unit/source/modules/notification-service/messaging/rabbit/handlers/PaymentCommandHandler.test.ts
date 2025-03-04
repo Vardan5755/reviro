@@ -462,7 +462,6 @@ describe("PaymentCommandHandler", (): void =>
         expect(ackSpy).toHaveBeenCalledWith(mockMessage);
     });
 
-
     it("should log an error and ack the message if incrementSubscriptionQuantity validation fails", async (): Promise<void> =>
     {
         const mockMessage: Message = {

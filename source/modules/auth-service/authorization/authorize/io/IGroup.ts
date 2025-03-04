@@ -14,3 +14,11 @@ export interface IGroup
     created_at: number;
     updated_at: number;
 }
+
+/**
+ * The grooup request interface.
+ */
+export interface IGroupRequest extends IGroup
+{
+    id: string;
+}

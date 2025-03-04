@@ -13,7 +13,6 @@ export interface IPermission
     updated_at?: number;
 }
 
-
 /**
  * The permission request interface.
  */
