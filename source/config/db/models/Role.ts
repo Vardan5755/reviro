@@ -40,6 +40,9 @@ export default class Role extends Model<IRole, RoleCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: true })
     declare description: string;
 
+    @Column({ type: DataType.STRING, allowNull: true, unique:true })
+    declare label: string;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

@@ -18,6 +18,10 @@ module.exports = {
             description: {
                 type: Sequelize.STRING
             },
+            label: {
+                type: Sequelize.STRING,
+                unique: true
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

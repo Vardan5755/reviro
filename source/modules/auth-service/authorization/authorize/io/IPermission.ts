@@ -6,6 +6,7 @@ export interface IPermission
     permission_id?: string;
     name: string;
     description?: string;
+    label?: string;
     group_id?: string;
     role_id?: string;
     tag?: string;

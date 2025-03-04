@@ -4,15 +4,20 @@ import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IPermission, IPermissionRequst } from "@modules/auth-service/authorization/authorize/io/IPermission";
-import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import {
+    IPermission,
+    IPermissionRequst
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    PermissionService
+} from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import {
+    PermissionDataValidator
+} from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import {
-    PermissionDataValidator
-} from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
 
 /**
  * Service class for managing permission.
@@ -60,7 +65,7 @@ export class PermissionServiceImpl implements PermissionService
      */
     public async create(body: Partial<IPermissionRequst>): Promise<IPermission>
     {
-        const { name, description, tag } = body;
+        const { name, description, label, tag } = body;
 
         const existingPermission: number = await Permission.count({ where: { name } });
 
@@ -73,7 +78,7 @@ export class PermissionServiceImpl implements PermissionService
 
         try
         {
-            permission = await Permission.create({ name, description, tag });
+            permission = await Permission.create({ name, description, label, tag });
 
             return <IPermission> this.validateOutput(permission.toJSON<IPermission>());
         }

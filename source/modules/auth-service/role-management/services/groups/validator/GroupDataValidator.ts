@@ -1,8 +1,12 @@
 import { Constants } from "@common/io/Constants";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 
 /**
  * Class for validating group data using Joi schemas.
@@ -15,6 +19,7 @@ export class GroupDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).min(1).required()
     });
 
@@ -44,6 +49,7 @@ export class GroupDataValidator
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, "")
     });
 
@@ -58,6 +64,7 @@ export class GroupDataValidator
         roles: joi.array().items(RoleDataValidator.outputSchema).min(1).required(),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -72,6 +79,7 @@ export class GroupDataValidator
         }).allow(null, ""),
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")

@@ -6,8 +6,18 @@ import Reviewer from "@config/db/models/Reviewer";
 import ReviewerGroup from "@config/db/models/ReviewerGroup";
 import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { BelongsToMany, Column, DataType, Default, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    BelongsToMany,
+    Column,
+    DataType,
+    Default,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Permission from "./Permission";
 import Role from "./Role";
@@ -33,6 +43,9 @@ export default class Group extends Model<IGroup, GroupCreationAttributes>
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare description: string;
+
+    @Column({ type: DataType.STRING, allowNull: true, unique: true })
+    declare label: string;
 
     @Column({
         type: DataType.BIGINT,

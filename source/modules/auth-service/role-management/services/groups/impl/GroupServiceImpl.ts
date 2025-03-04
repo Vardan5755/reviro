@@ -70,7 +70,7 @@ export class GroupServiceImpl implements GroupService
      */
     public async create(body: Partial<IGroupRequest>): Promise<IGroup>
     {
-        const { name, description, roles } = body;
+        const { name, description, label, roles } = body;
 
         const existingGroup: number = await Group.count({ where: { name } });
 
@@ -85,7 +85,7 @@ export class GroupServiceImpl implements GroupService
 
         try
         {
-            group = await Group.create({ name, description }, { transaction });
+            group = await Group.create({ name, description, label }, { transaction });
 
             const groupRole = roles.map((role: IRole) => ({
                 group_id: group.group_id,
@@ -157,7 +157,7 @@ export class GroupServiceImpl implements GroupService
     public async update(body: Partial<IGroupRequest>): Promise<IGroup>
     {
         const { id, ...updatedValues } = body;
-        const { name, description, roles: incomingRoles } = updatedValues;
+        const { name, description, label, roles: incomingRoles } = updatedValues;
 
         let groupToUpdate: Group;
 
@@ -179,7 +179,7 @@ export class GroupServiceImpl implements GroupService
 
         try
         {
-            await groupToUpdate.update({ name, description }, { transaction });
+            await groupToUpdate.update({ name, description, label }, { transaction });
 
             if (incomingRoles && incomingRoles.length)
             {

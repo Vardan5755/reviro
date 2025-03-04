@@ -71,7 +71,7 @@ export class RoleServiceImpl implements RoleService
      */
     public async create(body: Partial<IRoleRequest>): Promise<IRole>
     {
-        const { name, description, permissions } = body;
+        const { name, description, label, permissions } = body;
 
         const existingRole: number = await Role.count({ where: { name } });
 
@@ -86,7 +86,7 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            role = await Role.create({ name, description }, { transaction });
+            role = await Role.create({ name, description, label }, { transaction });
 
             const rolePermissions = permissions.map((perm: IPermission) => ({
                 role_id: role.role_id,
@@ -158,7 +158,7 @@ export class RoleServiceImpl implements RoleService
     public async update(body: Partial<IRoleRequest>): Promise<IRole>
     {
         const { id, ...updatedValues } = body;
-        const { name, description, permissions: incomingPermissions } = updatedValues;
+        const { name, description, label, permissions: incomingPermissions } = updatedValues;
 
         let roleToUpdate: Role;
 
@@ -180,7 +180,7 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            await roleToUpdate.update({ name, description }, { transaction });
+            await roleToUpdate.update({ name, description, label }, { transaction });
 
             if (incomingPermissions && incomingPermissions.length)
             {

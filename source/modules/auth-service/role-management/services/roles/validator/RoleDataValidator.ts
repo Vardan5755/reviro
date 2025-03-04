@@ -1,10 +1,12 @@
 import { Constants } from "@common/io/Constants";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
-import { setupValidator } from "@utils/validator/SetupValidator";
-import joi, { ObjectSchema, ValidationResult } from "joi";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
+import joi, { ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating role data using Joi schemas.
@@ -17,6 +19,7 @@ export class RoleDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         permissions: joi.array().items(PermissionDataValidator.assignPermissionRequestBodySchema).min(1).required()
     });
 
@@ -29,7 +32,8 @@ export class RoleDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        description: joi.string().allow(null, "")
+        description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, "")
     });
 
     /**
@@ -58,6 +62,7 @@ export class RoleDataValidator
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         permissions: joi.array().items().allow(null, "")
     });
 
@@ -71,6 +76,7 @@ export class RoleDataValidator
         }).required(),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -86,6 +92,7 @@ export class RoleDataValidator
         }).allow(null, ""),
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         permissions: joi.array().items(PermissionDataValidator.outputAttributesSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")

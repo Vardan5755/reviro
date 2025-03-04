@@ -2,8 +2,18 @@ import Group from "@config/db/models/Group";
 import GroupPermission from "@config/db/models/GroupPermission";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
-import { BelongsToMany, Column, DataType, Default, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    BelongsToMany,
+    Column,
+    DataType,
+    Default,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
 interface PermissionCreationAttributes extends Omit<IPermission, "permission_id" | "created_at" | "updated_at">
@@ -30,6 +40,9 @@ export default class Permission extends Model<IPermission, PermissionCreationAtt
 
     @Column({ type: DataType.STRING, allowNull: true })
     declare description: string;
+
+    @Column({ type: DataType.STRING, allowNull: true, unique: true })
+    declare label: string;
 
     @Column({
         type: DataType.BIGINT,

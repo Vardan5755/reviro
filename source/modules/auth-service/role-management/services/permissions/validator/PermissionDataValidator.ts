@@ -1,5 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -14,6 +16,7 @@ export class PermissionDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         tag: joi.string().allow(null, "")
     });
 
@@ -27,6 +30,7 @@ export class PermissionDataValidator
         }),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         tag: joi.string().allow(null, "")
     });
 
@@ -56,6 +60,7 @@ export class PermissionDataValidator
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         tag: joi.string().allow(null, "")
     });
 
@@ -69,6 +74,7 @@ export class PermissionDataValidator
         }).required(),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         tag: joi.string().allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -84,6 +90,7 @@ export class PermissionDataValidator
         }).allow(null, ""),
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, ""),
         tag: joi.string().allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")

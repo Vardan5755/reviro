@@ -61,7 +61,7 @@ export class PaginationUtils
             }
 
             const validPage: number = Math.max(1, page);
-            const validLimit: number = Math.min(Math.max(1, limit), 100);
+            const validLimit: number = Math.min(Math.max(1, limit), 500);
             const offset: number = (validPage - 1) * validLimit;
 
             const { rows, count } = await model.findAndCountAll({
@@ -73,7 +73,8 @@ export class PaginationUtils
                         sortBy,
                         sortOrder
                     ]
-                ]
+                ],
+                distinct: true
             });
 
             const totalPages: number = Math.ceil(count / validLimit);
