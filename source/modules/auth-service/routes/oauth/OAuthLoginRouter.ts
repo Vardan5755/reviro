@@ -25,7 +25,8 @@ export class OAuthLoginRouter extends CustomRouter
      */
     private readonly controller: OAuthLoginController;
 
-    /** Creates an instance of `OAuthRouter`.
+    /**
+     * Creates an instance of `OAuthRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {OAuthLoginController} controller - The controller instance to use.

@@ -32,7 +32,8 @@ export class SubscriptionRouter extends CustomRouter
      */
     private readonly controller: SubscriptionController;
 
-    /** Creates an instance of `SubscriptionRouter`.
+    /**
+     * Creates an instance of `SubscriptionRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {SubscriptionController} controller - The controller instance to use.

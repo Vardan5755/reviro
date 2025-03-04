@@ -26,7 +26,8 @@ export class LocalLoginRouter extends CustomRouter
      */
     private readonly controller: LocalLoginController;
 
-    /** Creates an instance of `LocalRouter`.
+    /**
+     * Creates an instance of `LocalRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {LocalLoginController} controller - The controller instance to use.

@@ -193,6 +193,15 @@ export class InitAuthManager extends ServiceManager
                 email: "superadmin@gmail.com"
             }, { transaction });
 
+            const techSuperAdmin: User = await User.create({
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                first_name: "Tech Super",
+                last_name: "Admin",
+                gender: "male",
+                title: "Mr",
+                email: "levon.safaryan@reviro.co"
+            }, { transaction });
+
             // TODO: this are just a test users, remove them later
             const testSuperAdmin: User = await User.create({
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
@@ -212,21 +221,17 @@ export class InitAuthManager extends ServiceManager
                 email: "test@reviro.co"
             }, { transaction });
 
-            const testSuperAdmin3: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
-                first_name: "Levon",
-                last_name: "Safaryan",
-                gender: "male",
-                title: "Mr",
-                email: "levon.safaryan@reviro.co"
-            }, { transaction });
-
             const customer: Customer = await Customer.findOne({
                 where: { email: "ernest.chakhoyan@reviro.co" }
             });
 
-            const role: Role = await Role.findOne({
+            const roleSuperAdmin: Role = await Role.findOne({
                 where: { name: IRoleTypes.SuperAdmin },
+                transaction
+            });
+
+            const roleTechSuperAdmin: Role = await Role.findOne({
+                where: { name: IRoleTypes.TechSuperAdmin },
                 transaction
             });
 
@@ -235,10 +240,10 @@ export class InitAuthManager extends ServiceManager
                 transaction
             });
 
-            await superAdmin.$set("roles", [role], { transaction });
-            await testSuperAdmin.$set("roles", [role], { transaction });
-            await testSuperAdmin2.$set("roles", [role], { transaction });
-            await testSuperAdmin3.$set("roles", [role], { transaction });
+            await techSuperAdmin.$set("roles", [roleTechSuperAdmin], { transaction });
+            await superAdmin.$set("roles", [roleSuperAdmin], { transaction });
+            await testSuperAdmin.$set("roles", [roleSuperAdmin], { transaction });
+            await testSuperAdmin2.$set("roles", [roleSuperAdmin], { transaction });
             await customer.$set("roles", [roleCustomer], { transaction });
         }
         catch (error)

@@ -15,7 +15,8 @@ export class AuthBaseRouter extends CustomRouter
      * */
     private static instance: AuthBaseRouter;
 
-    /** Creates an instance of `AuthBaseRouter`.
+    /**
+     * Creates an instance of `AuthBaseRouter`.
      * Initializes the router with the provided controller.
      *
      * @param enforce - A function to enforce the Singleton pattern.

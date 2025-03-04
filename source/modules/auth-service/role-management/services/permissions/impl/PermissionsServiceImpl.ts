@@ -1,0 +1,255 @@
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Permission from "@config/db/models/Permission";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IPermission, IPermissionRequst
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    PermissionService
+} from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import { FindOptions } from "sequelize";
+import {
+    PermissionDataValidator
+} from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
+
+/**
+ * Service class for managing permission.
+ */
+export class PermissionServiceImpl implements PermissionService
+{
+    private static instance: PermissionService;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
+     *
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PermissionServiceImpl.getInstance() instead of new.");
+        }
+    }
+
+    /**
+     * Gets the singleton instance of PermissionService.
+     *
+     * @returns The singleton instance of PermissionService.
+     */
+    public static getInstance(): PermissionService
+    {
+        if (!PermissionServiceImpl.instance)
+        {
+            PermissionServiceImpl.instance = new PermissionServiceImpl(Enforce);
+        }
+
+        return PermissionServiceImpl.instance;
+    }
+
+    /**
+     * Creates a new permission.
+     *
+     * @param body - The request body containing permission data.
+     * @returns The created permission.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if permission creation fails.
+     */
+    public async create(body: Partial<IPermissionRequst>): Promise<IPermission>
+    {
+        const { name, description, tag } = body;
+
+        const existingPermission: number = await Permission.count({ where: { name } });
+
+        if (existingPermission > 0)
+        {
+            throw new ValidationError(ValidationError.INPUT, `Permission with name '${name}' already exists.`);
+        }
+
+        let permission: Permission;
+
+        try
+        {
+            permission = await Permission.create({ name, description, tag });
+
+            return <IPermission> this.validateOutput(permission.toJSON<IPermission>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create permission: ${error.message}`);
+        }
+    };
+
+    /**
+     * Deletes a permission by ID.
+     *
+     * @param body - The request body containing permission ID.
+     * @returns An object containing the ID and delete count.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if permission deletion fails.
+     */
+    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    {
+        const { id } = body;
+        let deleteCount: number;
+
+        try
+        {
+            deleteCount = await Permission.destroy({ where: { permission_id: id } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete permission with error:  ${error.message}`);
+        }
+
+        if (!deleteCount)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
+        }
+
+        return { id, deleteCount };
+    };
+
+    /**
+     * Updates a permission.
+     *
+     * @param body - The request body containing permission data.
+     * @returns The updated permission.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if permission update fails.
+     */
+    public async update(body: Partial<IPermissionRequst>): Promise<IPermission>
+    {
+        const { id, ...updatedValues } = body;
+
+        let permissionToUpdate: Permission;
+
+        try
+        {
+            permissionToUpdate = await Permission.findByPk(id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update permission with error:  ${error.message}`);
+        }
+
+        if (!permissionToUpdate)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
+        }
+
+        try
+        {
+            await permissionToUpdate.update(updatedValues);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update permission: ${error.message}`);
+        }
+
+        return <IPermission> this.validateOutput(permissionToUpdate.toJSON<IPermission>());
+    }
+
+    /**
+     * Gets a permission by ID.
+     *
+     * @param body - The request body containing permission ID.
+     * @param options - The options to use when finding the permission.
+     * @returns The permission with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if permission retrieval fails.
+     */
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IPermission>
+    {
+        const { id } = body;
+        let permission: Permission;
+
+        try
+        {
+            permission = await Permission.findByPk(id, options );
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get permission by id with error:  ${error.message}`);
+        }
+
+        if (!permission)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
+        }
+
+        return <IPermission> this.validateOutput(permission.toJSON<IPermission>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    };
+
+    /**
+     * Fetches all permissions.
+     *
+     * @returns An array of all permissions.
+     * @throws ServerError if permission retrieval fails.
+     */
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IPermission>>
+    {
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "permission_id",
+            searchFields: ["name"]
+        });
+
+        let permissions: IPaginatedResult<IPermission>;
+
+        try
+        {
+            permissions = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, { where: filters, ...options });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all permissions with error:  ${error.message}`);
+        }
+
+        return <IPaginatedResult<IPermission>> this.validateOutput(permissions, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param permission - The permission to validate.
+     * @param type - The type of validation to perform.
+     */
+    public validateOutput(permission: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IPermission | IPermission[] | IPaginatedResult<IPermission>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: PermissionDataValidator.outputValidate,
+            [ValidationTypes.ALL]: PermissionDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: PermissionDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: PermissionDataValidator.outputSingleAttributesValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](permission);
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    };
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

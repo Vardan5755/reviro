@@ -18,7 +18,8 @@ export class CompanyBaseRouter extends CustomRouter
      * */
     private static instance: CompanyBaseRouter;
 
-    /** Creates an instance of `CompanyBaseRouter`.
+    /**
+     * Creates an instance of `CompanyBaseRouter`.
      * Initializes the router with the provided controller.
      *
      * @param enforce - A function to enforce the Singleton pattern.

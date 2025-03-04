@@ -109,7 +109,8 @@ export class CompanyServiceImpl implements CompanyService
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
 
-    /** Creates a new company self.
+    /**
+     *  Creates a new company self.
      *
      * @param body - The request body containing company data.
      * @param options - The options for the query.

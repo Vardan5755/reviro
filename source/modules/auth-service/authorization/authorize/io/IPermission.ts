@@ -13,6 +13,15 @@ export interface IPermission
     updated_at?: number;
 }
 
+
+/**
+ * The permission request interface.
+ */
+export interface IPermissionRequst extends IPermission
+{
+    id: string;
+}
+
 /**
  * Interface for Permission Check
  */

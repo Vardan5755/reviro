@@ -27,7 +27,8 @@ export class OutscraperWebhookRouter extends CustomRouter
      */
     private readonly controller: OutscraperWebhookController;
 
-    /** Creates an instance of `OutscraperWebhookRouter`.
+    /**
+     * Creates an instance of `OutscraperWebhookRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {OutscraperWebhookController} controller - The controller instance to use.

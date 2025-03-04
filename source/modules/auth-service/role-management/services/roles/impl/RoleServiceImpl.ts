@@ -1,0 +1,311 @@
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Permission from "@config/db/models/Permission";
+import Role from "@config/db/models/Role";
+import RolePermission from "@config/db/models/RolePermission";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    IRole,
+    IRoleRequest
+} from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    RoleService
+} from "@modules/auth-service/role-management/services/roles/RoleService";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import { FindOptions, Transaction } from "sequelize";
+
+/**
+ * Service class for managing roles.
+ */
+export class RoleServiceImpl implements RoleService
+{
+    private static instance: RoleService;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
+     *
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use RoleServiceImpl.getInstance() instead of new.");
+        }
+    }
+
+    /**
+     * Gets the singleton instance of RoleService.
+     *
+     * @returns The singleton instance of RoleService.
+     */
+    public static getInstance(): RoleService
+    {
+        if (!RoleServiceImpl.instance)
+        {
+            RoleServiceImpl.instance = new RoleServiceImpl(Enforce);
+        }
+
+        return RoleServiceImpl.instance;
+    }
+
+    /**
+     * Creates a new role.
+     *
+     * @param body - The request body containing role data.
+     * @returns The created role.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if role creation fails.
+     */
+    public async create(body: Partial<IRoleRequest>): Promise<IRole>
+    {
+        const { name, description, permissions } = body;
+
+        const existingRole: number = await Role.count({ where: { name } });
+
+        if (existingRole > 0)
+        {
+            throw new ValidationError(ValidationError.INPUT, `Role with name '${name}' already exists.`);
+        }
+
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+        let role: Role;
+
+        try
+        {
+            role = await Role.create({ name, description }, { transaction });
+
+            const rolePermissions = permissions.map((perm: IPermission) => ({
+                role_id: role.role_id,
+                permission_id: perm.permission_id
+            }));
+
+            await RolePermission.bulkCreate(rolePermissions, { transaction });
+            await transaction.commit();
+
+            const createdRole = await Role.findByPk(role.role_id, {
+                include: [{ model: Permission, as: "permissions" }]
+            });
+
+            return <IRole> this.validateOutput(createdRole.toJSON<IRole>());
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create role: ${error.message}`);
+        }
+    };
+
+    /**
+     * Deletes a role by ID.
+     *
+     * @param body - The request body containing role ID.
+     * @returns An object containing the ID and delete count.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if role deletion fails.
+     */
+    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    {
+        const { id } = body;
+        let deleteCount: number;
+
+        try
+        {
+            deleteCount = await Role.destroy({ where: { role_id: id } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete role with error:  ${error.message}`);
+        }
+
+        if (!deleteCount)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Role with ID ${id} not found.`);
+        }
+
+        return { id, deleteCount };
+    };
+
+    /**
+     * Updates a role.
+     *
+     * @param body - The request body containing role data.
+     * @returns The updated role.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if role update fails.
+     */
+    public async update(body: Partial<IRoleRequest>): Promise<IRole>
+    {
+        const { id, ...updatedValues } = body;
+        const { name, description, permissions: incomingPermissions } = updatedValues;
+
+        let roleToUpdate: Role;
+
+        try
+        {
+            roleToUpdate = await Role.findByPk(id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update role with error:  ${error.message}`);
+        }
+
+        if (!roleToUpdate)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Role with ID ${id} not found.`);
+        }
+
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        try
+        {
+            await roleToUpdate.update({ name, description }, { transaction });
+
+            const incomingPermissionIds: string[] = incomingPermissions.map((perm: IPermission): string => perm.permission_id);
+            const existingPermissionIds: string[] = roleToUpdate.permissions.map((perm: Permission): string => perm.permission_id);
+            const permissionsToRemove: string[] = existingPermissionIds.filter(
+                (permId: string): boolean => !incomingPermissionIds.includes(permId)
+            );
+            const permissionsToAdd: IPermission[] = incomingPermissions.filter(
+                (perm: IPermission): boolean => !existingPermissionIds.includes(perm.permission_id)
+            );
+
+            if (permissionsToRemove.length > 0)
+            {
+                await RolePermission.destroy({
+                    where: {
+                        role_id: id,
+                        permission_id: permissionsToRemove
+                    },
+                    transaction
+                });
+            }
+
+            if (permissionsToAdd.length > 0)
+            {
+                const newRolePermissions = permissionsToAdd.map((permId: IPermission) => ({
+                    role_id: id,
+                    permission_id: permId
+                }));
+                await RolePermission.bulkCreate(newRolePermissions, { transaction });
+            }
+
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to update role: ${error.message}`);
+        }
+
+        return <IRole> this.validateOutput(roleToUpdate.toJSON<IRole>());
+    }
+
+    /**
+     * Gets a role by ID.
+     *
+     * @param body - The request body containing role ID.
+     * @param options - The options to use when finding the role.
+     * @returns The role with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if role retrieval fails.
+     */
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IRole>
+    {
+        const { id } = body;
+        let role: Role;
+
+        try
+        {
+            role = await Role.findByPk(id, { ...options, include: [Permission] });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get role by id with error:  ${error.message}`);
+        }
+
+        if (!role)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Role with ID ${id} not found.`);
+        }
+
+        return <IRole> this.validateOutput(role.toJSON<IRole>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    };
+
+    /**
+     * Fetches all roles.
+     *
+     * @returns An array of all roles.
+     * @throws ServerError if role retrieval fails.
+     */
+    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IRole>>
+    {
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "role_id",
+            searchFields: ["name"]
+        });
+
+        let roles: IPaginatedResult<IRole>;
+
+        try
+        {
+            roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, { where: filters, ...options, include: [Permission] });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all roles with error:  ${error.message}`);
+        }
+
+        return <IPaginatedResult<IRole>> this.validateOutput(roles, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param role - The role to validate.
+     * @param type - The type of validation to perform.
+     */
+    public validateOutput(role: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IRole | IRole[] | IPaginatedResult<IRole>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: RoleDataValidator.outputValidate,
+            [ValidationTypes.ALL]: RoleDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: RoleDataValidator.outputAttributesValidate,
+            [ValidationTypes.SINGLE_ATTRIBUTES]: RoleDataValidator.outputSingleAttributesValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](role);
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    };
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

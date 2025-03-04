@@ -26,7 +26,8 @@ export class LocationMetricsRouter extends CustomRouter
      */
     private readonly controller: LocationMetricsController;
 
-    /** Creates an instance of `LocationMetricsRouter`.
+    /**
+     * Creates an instance of `LocationMetricsRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {LocationMetricsController} controller - The controller instance to use.

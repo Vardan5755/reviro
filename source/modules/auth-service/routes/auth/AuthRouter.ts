@@ -35,7 +35,8 @@ export class AuthRouter extends CustomRouter
      */
     private readonly controller: AuthController;
 
-    /** Creates an instance of `AuthRouter`.
+    /**
+     * Creates an instance of `AuthRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {AuthController} controller - The controller instance to use.

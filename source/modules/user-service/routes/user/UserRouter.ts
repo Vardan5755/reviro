@@ -26,7 +26,8 @@ export class UserRouter extends CustomRouter
      */
     private readonly controller: UserController;
 
-    /** Creates an instance of `UserRouter`.
+    /**
+     * Creates an instance of `UserRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {UserController} controller - The controller instance to use.

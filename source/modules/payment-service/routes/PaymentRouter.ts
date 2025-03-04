@@ -22,7 +22,8 @@ export class PaymentRouter extends CustomRouter
      * */
     private static instance: PaymentRouter;
 
-    /** Creates an instance of `PaymentRouter`.
+    /**
+     * Creates an instance of `PaymentRouter`.
      * Initializes the router with the provided controller.
      *
      * @param enforce - A function to enforce the Singleton pattern.

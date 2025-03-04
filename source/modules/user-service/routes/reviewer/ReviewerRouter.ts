@@ -26,7 +26,8 @@ export class ReviewerRouter extends CustomRouter
      */
     private readonly controller: ReviewerController;
 
-    /** Creates an instance of `ReviewerRouter`.
+    /**
+     * Creates an instance of `ReviewerRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {ReviewerController} controller - The controller instance to use.

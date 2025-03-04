@@ -26,7 +26,8 @@ export class CompanyMetricsRouter extends CustomRouter
      */
     private readonly controller: CompanyMetricsController;
 
-    /** Creates an instance of `CompanyMetricsRouter`.
+    /**
+     * Creates an instance of `CompanyMetricsRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {CompanyMetricsController} controller - The controller instance to use.

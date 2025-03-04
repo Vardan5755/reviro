@@ -1,4 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    RoleManagementRouter
+} from "@modules/auth-service/role-management/routes/RoleManagementRouter";
 import { AuthBaseRouter } from "@modules/auth-service/routes/AuthBaseRouter";
 import {
     CompanyBaseRouter
@@ -113,6 +116,13 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/file", FileRouter.getInstance());
+
+        /**
+         * Use the `RoleManagementRouter` for handling `/file` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/authorization", RoleManagementRouter.getInstance());
     }
 
     /**

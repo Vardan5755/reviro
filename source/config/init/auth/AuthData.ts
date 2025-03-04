@@ -4,11 +4,14 @@ import {
     CompanyPermissions,
     CustomerPermissions,
     DashboardPermissions,
+    GroupPermissions,
     LocationPermissions,
     NgoPermissions,
     PaymentPermissions,
+    PermissionsForPermissions,
     ReviewerPermissions,
     ReviewPermissions,
+    RolePermissions,
     ShippingPermissions,
     SubscriptionsPermissions,
     TemplatePermissions,
@@ -32,7 +35,9 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(ReviewPermissions),
         ...Object.values(NgoPermissions),
         ...Object.values(AuthPermissions),
-        ...Object.values(TemplatePermissions)
+        ...Object.values(TemplatePermissions),
+        ...Object.values(GroupPermissions),
+        ...Object.values(RolePermissions)
     ]
 };
 
@@ -42,6 +47,7 @@ const AllPermissions: Record<string, Array<string>> = {
 export enum IRoleTypes
 {
     SuperAdmin = "SuperAdmin",
+    TechSuperAdmin = "TechSuperAdmin",
     Admin = "Admin",
     FulfillmentAgent = "FulfillmentAgent",
     Customer = "Customer",
@@ -107,6 +113,18 @@ export const PermissionDefinitions = {
     TemplatePermissions: {
         tag: "template",
         values: Object.values(TemplatePermissions)
+    },
+    GroupPermissions : {
+        tag: "group",
+        values: Object.values(GroupPermissions)
+    },
+    RolePermissions: {
+        tag: "role",
+        values: Object.values(RolePermissions)
+    },
+    PermissionsForPermissions: {
+        tag: "permission",
+        values: Object.values(PermissionsForPermissions)
     }
 };
 
@@ -121,7 +139,20 @@ const AdminPermissions: Record<string, Array<string>> = {
  * Role definitions
  */
 export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
-    [IRoleTypes.SuperAdmin]: AdminPermissions,
+    [IRoleTypes.SuperAdmin]: {
+        permissions: [
+            ...AllPermissions.permissions,
+            PermissionsForPermissions.READ_PERMISSION,
+            PermissionsForPermissions.READ_PERMISSION_SELF,
+            PermissionsForPermissions.READ_PERMISSION_STRICT
+        ]
+    },
+    [IRoleTypes.TechSuperAdmin]: {
+        permissions: [
+            ...AllPermissions.permissions,
+            ...Object.keys(PermissionsForPermissions)
+        ]
+    },
     [IRoleTypes.Admin]: AdminPermissions,
     [IRoleTypes.FulfillmentAgent]: AdminPermissions,
     [IRoleTypes.Customer]: {

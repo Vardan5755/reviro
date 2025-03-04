@@ -26,7 +26,8 @@ export class StripeSelfRouter extends CustomRouter
      */
     private readonly controller: StripeControllerSelf;
 
-    /** Creates an instance of `StripeSelfRouter`.
+    /**
+     * Creates an instance of `StripeSelfRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {StripeControllerSelf} controller - The controller instance to use.

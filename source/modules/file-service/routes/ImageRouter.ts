@@ -26,7 +26,8 @@ export class ImageRouter extends CustomRouter
      */
     private readonly imageController: ImageController;
 
-    /** Creates an instance of `ImageRouter`.
+    /**
+     * Creates an instance of `ImageRouter`.
      * Initializes the router with the provided imageController.
      *
      * @param {ImageController} imageController - The imageController instance to use.

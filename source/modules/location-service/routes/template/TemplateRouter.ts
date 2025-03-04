@@ -26,7 +26,8 @@ export class TemplateRouter extends CustomRouter
      */
     private readonly controller: TemplateController;
 
-    /** Creates an instance of `TemplateRouter`.
+    /**
+     * Creates an instance of `TemplateRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {TemplateController} controller - The controller instance to use.

@@ -26,7 +26,8 @@ export class CustomerRouterSelf extends CustomRouter
      */
     private readonly controller: CustomerController;
 
-    /** Creates an instance of `CustomerRouterSelf`.
+    /**
+     * Creates an instance of `CustomerRouterSelf`.
      * Initializes the router with the provided controller.
      *
      * @param {CustomerController} controller - The controller instance to use.

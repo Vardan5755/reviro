@@ -21,7 +21,8 @@ export class LocationBaseRouter extends CustomRouter
      * */
     private static instance: LocationBaseRouter;
 
-    /** Creates an instance of `LocationBaseRouter`.
+    /**
+     * Creates an instance of `LocationBaseRouter`.
      * Initializes the router with the provided controller.
      *
      * @param enforce - A function to enforce the Singleton pattern.

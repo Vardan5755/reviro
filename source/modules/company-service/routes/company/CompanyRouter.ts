@@ -26,7 +26,8 @@ export class CompanyRouter extends CustomRouter
      */
     private readonly controller: CompanyController;
 
-    /** Creates an instance of `CompanyRouter`.
+    /**
+     * Creates an instance of `CompanyRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {CompanyController} controller - The controller instance to use.

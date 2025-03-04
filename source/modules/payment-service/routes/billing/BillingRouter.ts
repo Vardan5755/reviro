@@ -26,7 +26,8 @@ export class BillingRouter extends CustomRouter
      */
     private readonly controller: BillingController;
 
-    /** Creates an instance of `BillingRouter`.
+    /**
+     *  Creates an instance of `BillingRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {BillingController} controller - The controller instance to use.

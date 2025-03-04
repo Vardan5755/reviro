@@ -29,7 +29,8 @@ export class LocationRouter extends CustomRouter
      */
     private readonly controller: LocationController;
 
-    /** Creates an instance of `LocationRouter`.
+    /**
+     * Creates an instance of `LocationRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {LocationController} controller - The controller instance to use.
