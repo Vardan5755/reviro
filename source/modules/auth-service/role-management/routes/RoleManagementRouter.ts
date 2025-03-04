@@ -3,7 +3,8 @@ import {
     RoleRouter
 } from "@modules/auth-service/role-management/routes/roles/RoleRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import {PermissionRouter} from "@modules/auth-service/role-management/routes/permission/PermissionRouter";
+import { PermissionRouter } from "@modules/auth-service/role-management/routes/permission/PermissionRouter";
+import { GroupRouter } from "@modules/auth-service/role-management/routes/groups/GroupRouter";
 
 /**
  * Class representing the router for role management related endpoints.
@@ -60,8 +61,7 @@ export class RoleManagementRouter extends CustomRouter
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        // @ts-ignore
-        // this.use("/group", GroupRouter.getInstance());
+        this.use("/group", GroupRouter.getInstance());
 
         /**
          * Use the `RoleManagementRouter` for handling `/file` endpoint.

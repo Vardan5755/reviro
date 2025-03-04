@@ -15,7 +15,7 @@ import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import {IPermission} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 
 const logger: pino.Logger = createLogger(module);
 

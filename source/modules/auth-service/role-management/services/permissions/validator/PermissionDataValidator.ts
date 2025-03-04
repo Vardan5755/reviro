@@ -1,7 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -16,9 +14,8 @@ export class PermissionDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
-        tag: joi.string().allow(null, ""),
+        tag: joi.string().allow(null, "")
     });
-
 
     /**
      * Schema for validating the request body of assigning a permission to the role.
@@ -30,7 +27,7 @@ export class PermissionDataValidator
         }),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
-        tag: joi.string().allow(null, ""),
+        tag: joi.string().allow(null, "")
     });
 
     /**
@@ -65,7 +62,7 @@ export class PermissionDataValidator
     /**
      * Schema for validating the output of a permission.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         permission_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -80,7 +77,7 @@ export class PermissionDataValidator
     /**
      * Schema for validating the output of a permission attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         permission_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

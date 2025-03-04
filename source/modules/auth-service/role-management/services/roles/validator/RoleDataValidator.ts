@@ -1,7 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import {
@@ -20,6 +18,18 @@ export class RoleDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         permissions: joi.array().items(PermissionDataValidator.assignPermissionRequestBodySchema).min(1).required()
+    });
+
+    /**
+     * Schema for validating the request body of assigning a role to the group.
+     */
+    public static assignRoleRequestBodySchema: ObjectSchema = joi.object().keys({
+        role_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().required(),
+        description: joi.string().allow(null, "")
     });
 
     /**
@@ -54,23 +64,14 @@ export class RoleDataValidator
     /**
      * Schema for validating the output of a role.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         role_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
-        permissions: joi.array().items(
-            joi.object({
-                permission_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }),
-                name: joi.string(),
-                tag: joi.string()
-            }).required()
-        ).min(1).required(),
+        permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -78,23 +79,14 @@ export class RoleDataValidator
     /**
      * Schema for validating the output of a role attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         role_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null, ""),
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
-        permissions: joi.array().items(
-            joi.object({
-                permission_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }),
-                name: joi.string(),
-                tag: joi.string()
-            }).allow(null, "")
-        ).allow(null, ""),
+        permissions: joi.array().items(PermissionDataValidator.outputAttributesSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
     });
