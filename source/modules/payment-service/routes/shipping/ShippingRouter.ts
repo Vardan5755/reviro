@@ -26,7 +26,8 @@ export class ShippingRouter extends CustomRouter
      */
     private readonly controller: ShippingController;
 
-    /** Creates an instance of `ShippingRouter`.
+    /**
+     * Creates an instance of `ShippingRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {ShippingController} controller - The controller instance to use.

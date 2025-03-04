@@ -22,7 +22,8 @@ export class NgoRouter extends CustomRouter
      */
     private readonly controller: NgoController;
 
-    /** Creates an instance of `NgoRouter`.
+    /**
+     * Creates an instance of `NgoRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {NgoController} controller - The controller instance to use.

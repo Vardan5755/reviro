@@ -39,14 +39,14 @@ export class UserServiceImpl implements UserService
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserRouter.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserServiceImpl.getInstance() instead of new.");
         }
     }
 
     /**
-     * Gets the singleton instance of UserRouter.
+     * Gets the singleton instance of UserService.
      *
-     * @returns The singleton instance of UserRouter.
+     * @returns The singleton instance of UserService.
      */
     public static getInstance(): UserService
     {
@@ -108,7 +108,7 @@ export class UserServiceImpl implements UserService
 
         if (!user)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Customer with ID ${id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
 
         try
@@ -118,7 +118,7 @@ export class UserServiceImpl implements UserService
         }
         catch (error)
         {
-            const errMessage: string = `Failed to delete customer images with error:  ${error.message}`;
+            const errMessage: string = `Failed to delete user images with error:  ${error.message}`;
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }

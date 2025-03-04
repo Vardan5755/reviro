@@ -13,7 +13,8 @@ export class FileRouter extends CustomRouter
      * */
     private static instance: FileRouter;
 
-    /** Creates an instance of `FileRouter`.
+    /**
+     * Creates an instance of `FileRouter`.
      * Initializes the router with the provided controller.
      *
      * @param enforce - A function to enforce the Singleton pattern.

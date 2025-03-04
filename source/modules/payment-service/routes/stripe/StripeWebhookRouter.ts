@@ -25,7 +25,8 @@ export class StripeWebhookRouter extends CustomRouter
      */
     private readonly controller: StripeWebhookController;
 
-    /** Creates an instance of `StripeWebhookRouter`.
+    /**
+     * Creates an instance of `StripeWebhookRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {StripeWebhookController} controller - The controller instance to use.

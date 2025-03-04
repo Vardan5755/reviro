@@ -12,3 +12,11 @@ export interface IRole
     created_at: number;
     updated_at: number;
 }
+
+/**
+ * The role request interface.
+ */
+export interface IRoleRequest extends IRole
+{
+    id: string;
+}

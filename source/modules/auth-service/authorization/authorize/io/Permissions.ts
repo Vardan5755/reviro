@@ -203,3 +203,45 @@ export enum DashboardPermissions
     READ_DASHBOARD = "read:dashboard",
     READ_DASHBOARD_SELF = "read:dashboard:self",
 }
+
+/**
+ * The permissions for the group.
+ */
+export enum GroupPermissions
+{
+    CREATE_GROUP = "create:group",
+    READ_GROUP = "read:group",
+    UPDATE_GROUP = "update:group",
+    DELETE_GROUP = "delete:group",
+    READ_GROUP_SELF = "read:group:self",
+    UPDATE_GROUP_SELF = "update:group:self",
+    READ_GROUP_STRICT = "read:group:strict"
+}
+
+/**
+ * The permissions for the role.
+ */
+export enum RolePermissions
+{
+    CREATE_ROLE = "create:role",
+    READ_ROLE = "read:role",
+    UPDATE_ROLE = "update:role",
+    DELETE_ROLE = "delete:role",
+    READ_ROLE_SELF = "read:role:self",
+    UPDATE_ROLE_SELF = "update:role:self",
+    READ_ROLE_STRICT = "read:role:strict"
+}
+
+/**
+ * The permissions for the permission.
+ */
+export enum PermissionsForPermissions
+{
+    CREATE_PERMISSION = "create:permission",
+    READ_PERMISSION = "read:permission",
+    UPDATE_PERMISSION = "update:permission",
+    DELETE_PERMISSION = "delete:permission",
+    READ_PERMISSION_SELF = "read:permission:self",
+    UPDATE_PERMISSION_SELF = "update:permission:self",
+    READ_PERMISSION_STRICT = "read:permission:strict"
+}

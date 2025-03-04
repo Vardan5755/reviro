@@ -29,7 +29,8 @@ export class ContractRouter extends CustomRouter
      */
     private readonly controller: ContractController;
 
-    /** Creates an instance of `ContractRouter`.
+    /**
+     * Creates an instance of `ContractRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {ContractController} controller - The controller instance to use.

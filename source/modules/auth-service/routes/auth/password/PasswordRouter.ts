@@ -26,7 +26,8 @@ export class PasswordRouter extends CustomRouter
      */
     private readonly controller: AuthController;
 
-    /** Creates an instance of `PasswordRouter`.
+    /**
+     * Creates an instance of `PasswordRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {AuthController} controller - The controller instance to use.

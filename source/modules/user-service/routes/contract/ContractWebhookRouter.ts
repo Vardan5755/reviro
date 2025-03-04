@@ -26,7 +26,8 @@ export class ContractWebhookRouter extends CustomRouter
      */
     private readonly controller: ContractWebhookController;
 
-    /** Creates an instance of `ContractWebhookRouter`.
+    /**
+     * Creates an instance of `ContractWebhookRouter`.
      * Initializes the router with the provided controller.
      *
      * @param {ContractWebhookController} controller - The controller instance to use.
