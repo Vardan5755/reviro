@@ -1,9 +1,7 @@
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
 import { v4 as uuidv4 } from "uuid";
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
@@ -12,22 +10,34 @@ describe("Delete Review API", () =>
 {
     let loginRes: { jwt: string };
     let reviewId: string;
+    let review: Record<string, any> = {};
+    let locationId: string;
+    let location: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const review = await DataProvider.fetchReviews(loginRes.jwt);
-        reviewId = review.review_id;
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.body.data.company_id;
+
+        location = await DataProvider.createLocation({ customerId, companyId }, loginRes.jwt);
+        locationId = location.body.data[0].location_id;
+
+        review = await DataProvider.createReview({ locationId, companyId }, loginRes.jwt);
+        reviewId = review.body.data.review_id;
     });
 
-    const nonExistentReviewId = uuidv4();
-
-    const deleteReview = async (id: string = reviewId, jwt: string = loginRes.jwt) =>
+    const deleteReview = async (id: string | boolean = reviewId, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .delete(`/review/${id}`)
-            .set("Authorization", jwt);
+        return DataProvider.deleteEntity(`/review/${id}`, jwt)
     };
 
     test("case 1: should successfully delete a review by ID", async () =>
@@ -43,7 +53,7 @@ describe("Delete Review API", () =>
 
     test("case 2: should return 404 for non-existent review ID", async () =>
     {
-        const response = await deleteReview(nonExistentReviewId);
+        const response = await deleteReview(uuidv4());
         logger.info("Test Case 2: Non-Existent ID Response:", response.body);
 
         expect(response.statusCode).toBe(404);
@@ -74,8 +84,7 @@ describe("Delete Review API", () =>
 
     test("case 6: should return 404 for invalid URL endpoint", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .delete("/invalidEndpoint/");
+        const response = await DataProvider.deleteEntity("/invalidEndpoint/", loginRes.jwt)
         logger.info("Test Case 6: Invalid Endpoint Response:", response.body);
 
         expect(response.statusCode).toBe(404);

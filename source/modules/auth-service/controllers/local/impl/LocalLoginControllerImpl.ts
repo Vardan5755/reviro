@@ -85,7 +85,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
 
         const strategyName: string = AuthConfig.getInstance().authConfig().get(AuthConstants.LOCAL).get(validation.value.login_type).getStrategyName();
 
-        passport.authenticate(strategyName, { session: false })(req, res, next);
+        passport.authenticate(strategyName, { session: false, failWithError: true })(req, res, next);
     };
 
     /**
@@ -145,7 +145,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
     {
         new ServiceResponse(res, false)
             .setStatus(status)
-            .setOutcome(error)
+            .setOutcome(null, null, [error])
             .send();
     }
 }

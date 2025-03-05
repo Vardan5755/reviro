@@ -3,6 +3,7 @@ import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import request from "supertest";
 import { LoginTypes } from "@tests/utils/auth/LoginTypes";
+import { MockLogin } from "@tests/utils/mock-data/testData";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -12,11 +13,7 @@ describe("Login API", () =>
 
     beforeAll(async () =>
     {
-        validData = {
-            login_type: LoginTypes.USER_LOGIN,
-            email: "superadmin@gmail.com",
-            password: "12345678"
-        };
+        validData = { ...MockLogin };
     });
 
     const login = async (data) =>
@@ -46,7 +43,7 @@ describe("Login API", () =>
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 3: should return 400 for invalid date format", async () =>
@@ -57,7 +54,7 @@ describe("Login API", () =>
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 4: should handle null value in a required field", async () =>
@@ -68,7 +65,7 @@ describe("Login API", () =>
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 5: should return 400 for invalid value ", async () =>
@@ -79,7 +76,7 @@ describe("Login API", () =>
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 6: should return 400 for missing required fields", async () =>
@@ -90,7 +87,7 @@ describe("Login API", () =>
 
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
-        expect(response.body.data).toHaveProperty("message");
+        expect(response.body.errors[0]).toHaveProperty("message");
     });
 
     test("case 7: should return 400 for invalid value", async () =>
@@ -126,13 +123,13 @@ describe("Login API", () =>
         expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 10: should return 400 for incorrect value", async () =>
+    test("case 10: should return 401 for incorrect value", async () =>
     {
         const incompleteData = { email: "superadmin@gmail.com", login_type: LoginTypes.USER_LOGIN, password: "incorrect_password" };
         const response = await login(incompleteData);
         logger.info("Test case 10: incorrect value in field Response:", response.body, "Status: ", response.statusCode);
 
-        expect(response.statusCode).toBe(400);
+        expect(response.statusCode).toBe(401);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
     });

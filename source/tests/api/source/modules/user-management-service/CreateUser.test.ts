@@ -1,11 +1,10 @@
 import { faker } from "@faker-js/faker";
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import { v4 as uuidv4 } from "uuid";
 import pino from "pino";
-import request from "supertest";
-import {DataProvider} from "@tests/utils/auth/DataProvider";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
+import { MockUser } from "@tests/utils/mock-data/testData";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -13,35 +12,34 @@ describe("Create User API", () =>
 {
     let loginRes: { jwt: string };
     let locationId: string;
+    let location: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
     let validUserData: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.customer_id;
 
-        const location = await DataProvider.fetchLocations(loginRes.jwt);
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.company_id;
+
+        location = await DataProvider.createLocation({ customerId, companyId }, loginRes.jwt);
         locationId = location.location_id;
 
         validUserData = {
-            google_id: uuidv4(),
+            ...MockUser,
             location_id: locationId,
-            first_name: faker.person.firstName(),
-            image: "joi.string().allow(null).allow('')",
-            last_name: faker.person.lastName(),
-            phone_number: "+37478945612",
-            landline_number: "+37478945612",
-            email: faker.internet.email(),
-            profile_picture: "joi.string().max(Constants.MAX_STRING_LENGTH)",
-            password: "password123",
         };
     });
 
     const createUser = async (data, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .post("/user/create")
-            .set("Authorization", jwt)
-            .send(data);
+        return DataProvider.createEntity("/user/create", data, jwt);
     };
 
     test("case 1: should successfully create a user with valid data", async () =>
@@ -82,10 +80,7 @@ describe("Create User API", () =>
 
     test("case 4: should return 401 for missing authorization token", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .post("/user/create")
-            .send(validUserData);
-
+        const response = await DataProvider.createEntity("/user/create", validUserData);
         logger.info("Test case 4: Missing Token Response:", response.body, "Status: ", response.statusCode);
 
         expect(response.statusCode).toBe(401);

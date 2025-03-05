@@ -16,7 +16,7 @@
     "prepare": "husky install || (exit 0)",
     "bump": "pnpm update --latest && pnpm build",
     "test:unit": "jest --detectOpenHandles --testPathPattern=tests/unit --config=jest.config.ts",
-    "test:api": "jest --testPathPattern=tests/api --config=source/tests/jest.config.ts",
+    "test:api": "jest --testPathPattern=tests/api --config=jest.config.ts",
     "test": "jest --config=source/tests/jest.config.ts",
     "test:custom": "ts-node source/tests/run-tests.ts",
     "ngrok": "ngrok http \"http://localhost:3000\" --host-header=\"localhost:3000\""

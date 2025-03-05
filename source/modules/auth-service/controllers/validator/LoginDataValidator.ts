@@ -23,6 +23,8 @@ export class LoginDataValidator
      */
     private static loginRequestBodySchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
+        email: joi.string().email().required(),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         access_token: joi.string().allow(null),
         heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH)
     });

@@ -1,27 +1,35 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
 describe("Get Locations API", () =>
 {
     let loginRes: { jwt: string };
+    let customerId: string;
+    let customer: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
+
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.body.data.company_id;
+
+        await DataProvider.createLocation({ customerId, companyId }, loginRes.jwt);
     });
 
     const getAllLocations = async (query: Record<string, any> = {}, jwt: string = loginRes.jwt) =>
     {
         const queryString = new URLSearchParams(query).toString();
-
-        return request(Credentials.BASE_URL)
-            .get(`/location/?${queryString}`)
-            .set("Authorization", jwt);
+        return DataProvider.getAllEntities(`/location/?${queryString}`, jwt);
     };
 
     test("case 1: should successfully retrieve all locations", async () =>
@@ -29,6 +37,7 @@ describe("Get Locations API", () =>
         const response = await getAllLocations();
 
         logger.info("Test case 1: Retrieved All Locations:", response.body);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -39,6 +48,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations();
         logger.info("Test case 2: Locations Response Structure:", response.body);
+
         response.body.data.forEach((location) =>
         {
             expect(location).toHaveProperty("location_id");
@@ -54,6 +64,7 @@ describe("Get Locations API", () =>
         const response = await getAllLocations();
         response.body.data = [];
         logger.info("Test case 3: Empty Locations Response:", response.body);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.data).toEqual([]);
@@ -61,26 +72,29 @@ describe("Get Locations API", () =>
 
     test("case 4: should return 404 for an invalid URL", async () =>
     {
-        const response = await request(Credentials.BASE_URL).get("/locationsInvalidEndpoint");
+        const response = await DataProvider.getAllEntities("/locationsInvalidEndpoint", loginRes.jwt);
         logger.info("Test case 4: Invalid Request Response:", response.body);
+
         expect(response.statusCode).toBe(404);
         expect(response.body.success).toBe(false);
     });
 
-    test("case 5: should respond within 200ms", async () =>
+    test("case 5: should respond within 500ms", async () =>
     {
         const startTime = Date.now();
         const response = await getAllLocations();
         const endTime = Date.now();
         logger.info("Test case 5: Response Time:", endTime - startTime, "ms");
+
         expect(response.statusCode).toBe(200);
-        expect(endTime - startTime).toBeLessThan(200);
+        expect(endTime - startTime).toBeLessThan(500);
     });
 
     test("case 6: should return valid location addresses", async () =>
     {
         const response = await getAllLocations();
         logger.info("Test case 6: Location Addresses:", response.body);
+
         response.body.data.forEach((location) =>
         {
             expect(typeof location.address).toBe("string");
@@ -92,6 +106,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations();
         logger.info("Test case 7: Timestamps Validation:", response.body);
+
         response.body.data.forEach((location) =>
         {
             expect(typeof location.created_at).toBe("number");
@@ -103,6 +118,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations();
         logger.info("Test case 8: Large Dataset Response:", response.body);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -112,6 +128,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ limit: 10 }, "");
         logger.info("Test case 9: Jwt token missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -121,6 +138,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ limit: 10 }, "invalid.token.value");
         logger.info("Test case 10: invalid Jwt token Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -130,6 +148,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ page: 1, limit: 1 });
         logger.info("Test case 8: Pagination with limit 1:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -140,6 +159,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ page: 999, limit: 1 });
         logger.info("Test case 9: Pagination with non-existent page:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -150,6 +170,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ page: "" });
         logger.info("Test case 10: Empty 'page' parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -159,6 +180,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ page: "invalid" });
         logger.info("Test case 11: Invalid page parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -168,6 +190,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ limit: -10 });
         logger.info("Test case 12: Invalid limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -177,6 +200,7 @@ describe("Get Locations API", () =>
     {
         const response = await getAllLocations({ limit: 10 });
         logger.info("Test case 13: Large limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);

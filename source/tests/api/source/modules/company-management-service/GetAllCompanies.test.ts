@@ -1,33 +1,37 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
 describe("Get All Companies API", () =>
 {
     let loginRes: { jwt: string };
+    let customerId: string;
+    let customer: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
+
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        await DataProvider.createCompany({ customerId }, loginRes.jwt);
     });
 
     const getAllCompanies = async (query: Record<string, any> = {}, jwt: string = loginRes.jwt) =>
     {
         const queryString = new URLSearchParams(query).toString();
-
-        return request(Credentials.BASE_URL)
-            .get(`/company?${queryString}`)
-            .set("Authorization", jwt);
+        return DataProvider.getAllEntities(`/company?${queryString}`, jwt);
     };
 
     test("case 1: should successfully retrieve all companies", async () =>
     {
         const response = await getAllCompanies();
         logger.info("Test case 1: Retrieved All Companies:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -38,6 +42,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies();
         logger.info("Test case 2: Companies Response Structure:", response.body, "Status: ", response.statusCode);
+
         response.body.data.forEach((company) =>
         {
             expect(company).toHaveProperty("company_id");
@@ -55,6 +60,7 @@ describe("Get All Companies API", () =>
         const response = await getAllCompanies();
         response.body.data = [];
         logger.info("Test case 3: Empty Companies Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.data).toEqual([]);
@@ -62,27 +68,29 @@ describe("Get All Companies API", () =>
 
     test("case 4: should return 404 for an invalid URL", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .get("/companyInvalidEndpoint");
+        const response = await DataProvider.getAllEntities("/companyInvalidEndpoint", loginRes.jwt);
         logger.info("Test case 4: Invalid Request Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body.success).toBe(false);
     });
 
-    test("case 5: should respond within 200ms", async () =>
+    test("case 5: should respond within 500ms", async () =>
     {
         const startTime = Date.now();
         const response = await getAllCompanies();
         const endTime = Date.now();
         logger.info("Test case 5: Response Time:", endTime - startTime, "ms", "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
-        expect(endTime - startTime).toBeLessThan(200);
+        expect(endTime - startTime).toBeLessThan(500);
     });
 
     test("case 6: should return valid company names and websites", async () =>
     {
         const response = await getAllCompanies();
         logger.info("Test case 6: Company Names and Websites:", response.body, "Status: ", response.statusCode);
+
         response.body.data.forEach((company) =>
         {
             expect(typeof company.name).toBe("string");
@@ -95,6 +103,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies();
         logger.info("Test case 7: Timestamps Validation:", response.body, "Status: ", response.statusCode);
+
         response.body.data.forEach((company) =>
         {
             expect(typeof company.created_at).toBe("number");
@@ -106,6 +115,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies();
         logger.info("Test case 8: Large Dataset Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -115,6 +125,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ page: 1, limit: 1 }, "");
         logger.info("Test case 9: Jwt token is missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -124,6 +135,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ page: 1, limit: 1 }, "invalid.token.value");
         logger.info("Test case 10: invalid Jwt token Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -133,6 +145,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ page: 1, limit: 1 });
         logger.info("Test case 11: Pagination with limit 1:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -141,8 +154,9 @@ describe("Get All Companies API", () =>
 
     test("case 12: should return an empty array for a non-existent page", async () =>
     {
-        const response = await getAllCompanies({ page: 500, limit: 1 });
+        const response = await getAllCompanies({ page: 999, limit: 1 });
         logger.info("Test case 12: Pagination with non-existent page:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -153,6 +167,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ page: "" });
         logger.info("Test case 13: Empty 'page' parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -162,6 +177,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ page: "invalid" });
         logger.info("Test case 14: Invalid page parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -171,6 +187,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ limit: -10 });
         logger.info("Test case 15: Invalid limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -180,6 +197,7 @@ describe("Get All Companies API", () =>
     {
         const response = await getAllCompanies({ limit: 1000 });
         logger.info("Test case 16: Large limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);

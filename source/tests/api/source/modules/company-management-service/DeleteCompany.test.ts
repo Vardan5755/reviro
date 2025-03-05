@@ -1,8 +1,6 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
 import { v4 as uuidv4 } from "uuid";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
 
@@ -12,26 +10,31 @@ describe("Delete Company API", () =>
 {
     let loginRes: { jwt: string };
     let companyId: string;
+    let company: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const company = await DataProvider.fetchCompanies(loginRes.jwt);
-        companyId = company.company_id;
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.body.data.company_id;
     });
 
     const deleteCompany = async (id: string = companyId, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .delete(`/company/${id}`)
-            .set("Authorization", jwt);
+        return DataProvider.deleteEntity(`/company/${id}`, jwt)
     };
 
     test("case 1: should successfully delete a company by ID", async () =>
     {
         const response = await deleteCompany();
         logger.info("Test case 1: Success Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
         expect(response.body.data).toHaveProperty("id", companyId);
@@ -41,6 +44,7 @@ describe("Delete Company API", () =>
     {
         const response = await deleteCompany(uuidv4());
         logger.info("Test case 2: Non-existent ID Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -50,6 +54,7 @@ describe("Delete Company API", () =>
     {
         const response = await deleteCompany("invalid-id");
         logger.info("Test case 3: Invalid ID Format Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -60,6 +65,7 @@ describe("Delete Company API", () =>
         await deleteCompany();
         const response = await deleteCompany();
         logger.info("Test case 4: Already Deleted Company Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -67,8 +73,8 @@ describe("Delete Company API", () =>
 
     test("case 5: should return 404 for invalid URL endpoint", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .delete("/invalidEndpoint/");
+        const response = await DataProvider.deleteEntity("/invalidEndpoint/", loginRes.jwt)
+
         logger.info("Test case 5: Invalid Endpoint Response:", response.body, "Status: ", response.statusCode);
         expect(response.statusCode).toBe(404);
     });
@@ -77,6 +83,7 @@ describe("Delete Company API", () =>
     {
         const response = await deleteCompany(companyId, "");
         logger.info("Test case 6: Jwt token is missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -86,6 +93,7 @@ describe("Delete Company API", () =>
     {
         const response = await deleteCompany(companyId, "invalid.token.value");
         logger.info("Test case 7: invalid Jwt token Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");

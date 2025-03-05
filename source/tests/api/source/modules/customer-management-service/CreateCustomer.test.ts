@@ -1,10 +1,11 @@
 import { faker } from "@faker-js/faker";
-import { CommonValues, Credentials } from "@tests/config/api-tests/variables.config";
+import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
-import { v4 as uuidv4 } from "uuid";
 import pino from "pino";
 import request from "supertest";
+import { MockCustomer } from "@tests/utils/mock-data/testData";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -17,35 +18,12 @@ describe("Create Customer API", () =>
     {
         loginRes = await AuthManager.login();
 
-        validCustomerData = {
-            first_name: faker.person.firstName(),
-            last_name: faker.person.lastName(),
-            name: `${faker.person.firstName()} ${faker.person.lastName()}`,
-            email: faker.internet.email(),
-            password: faker.internet.password(),
-            status: "Good",
-            phone_number: "+37478945612",
-            gender: "male",
-            landline_number: "+37478945612",
-            source_of_client: "unknown",
-            stripe_account: faker.helpers.arrayElement(CommonValues.STRIPE_ACCOUNT),
-            responsible_sales_agent: faker.person.fullName(),
-            business_goals: [
-                "increase revenue",
-                "expand market"
-            ],
-            lead_id: uuidv4(),
-            is_active: true,
-            onboarding_status: "PAYMENT_METHOD_ATTACHED",
-        };
+        validCustomerData = { ...MockCustomer };
     });
 
     const createCustomer = async (data, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .post("/customer/create")
-            .set("Authorization", jwt)
-            .send(data);
+        return DataProvider.createEntity("/customer/create", data, jwt);
     };
 
     test("case 1: should successfully create a customer with valid data", async () =>
@@ -187,5 +165,63 @@ describe("Create Customer API", () =>
         expect(response.statusCode).toBe(201);
         expect(response.body).toHaveProperty("success", true);
         expect(response.body.data).toHaveProperty("customer_id");
+    });
+
+    test("case 12: should successfully create customer with a valid image URL", async () => {
+        const validImageData = {
+            ...validCustomerData,
+            image: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA...",
+            email: faker.internet.email()
+        };
+        const response = await createCustomer(validImageData);
+        logger.info("Test case 12: Valid Image Response:", response.body, "Status:", response.statusCode);
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body).toHaveProperty("success", true);
+        expect(response.body.data).toHaveProperty("customer_id");
+    });
+
+    test("case 13: should allow null image field", async () => {
+        const nullImageData = { ...validCustomerData, image: null, email: faker.internet.email() };
+        const response = await createCustomer(nullImageData);
+        logger.info("Test case 13: Null Image Response:", response.body, "Status:", response.statusCode);
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body).toHaveProperty("success", true);
+        expect(response.body.data).toHaveProperty("customer_id");
+    });
+
+    test("case 14: should allow empty string as image field", async () => {
+        const emptyImageData = { ...validCustomerData, image: "", email: faker.internet.email() };
+        const response = await createCustomer(emptyImageData);
+        logger.info("Test case 14: Empty String Image Response:", response.body, "Status:", response.statusCode);
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body).toHaveProperty("success", true);
+        expect(response.body.data).toHaveProperty("customer_id");
+    });
+
+    test("case 15: should return 400 for invalid image format", async () => {
+        const invalidImageData = { ...validCustomerData, image: "not-a-url", email: faker.internet.email() };
+        const response = await createCustomer(invalidImageData);
+        logger.info("Test case 15: Invalid Image Format Response:", response.body, "Status:", response.statusCode);
+
+        expect(response.statusCode).toBe(400);
+        expect(response.body).toHaveProperty("success", false);
+        expect(response.body.errors[0]).toHaveProperty("message");
+    });
+
+    test("case 16: should return 201 for normal timestamp", async () => {
+        const invalidData = { ...validCustomerData, email: faker.internet.email(), customer_call_date: 1708949465123 };
+        const response = await createCustomer(invalidData);
+        logger.info("Test case 16: timestamp value Response:", response.body, "Status:", response.statusCode);
+
+        expect(response.statusCode).toBe(201);
+        expect(response.body).toHaveProperty("success", true);
+        expect(response.body.data).toHaveProperty("customer_id");
+        expect(response.body.data).toMatchObject({
+            first_name: validCustomerData.first_name,
+            last_name: validCustomerData.last_name,
+        });
     });
 });

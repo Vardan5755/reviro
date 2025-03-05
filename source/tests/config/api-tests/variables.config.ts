@@ -20,5 +20,9 @@ export const CommonValues = {
     STRIPE_ACCOUNT: [
         "reviro",
         "social_wave"
+    ],
+    SOURCE: [
+        "reviro",
+        "google"
     ]
 };

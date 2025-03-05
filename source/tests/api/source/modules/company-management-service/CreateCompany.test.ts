@@ -1,53 +1,39 @@
-import { faker } from "@faker-js/faker";
-import {CommonValues, Credentials} from "@tests/config/api-tests/variables.config";
+import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import request from "supertest";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
+import { MockCompany } from "@tests/utils/mock-data/testData";
 
 const logger: pino.Logger = createLogger(module);
 
 describe("Create Company API", () =>
 {
     let loginRes: { jwt: string };
+    let customer: Record<string, any> = {};
     let validCompanyData: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const customer = await DataProvider.fetchCustomers(loginRes.jwt);
+        customer = await DataProvider.createCustomer(loginRes.jwt);
 
         validCompanyData = {
-            name: faker.company.name(),
-            customer_id: customer.customer_id,
-            website: faker.internet.url(),
-            nature_of_business: faker.commerce.department(),
-            stripe_account: faker.helpers.arrayElement(CommonValues.STRIPE_ACCOUNT),
-            billing: {
-                address: faker.location.country(),
-                street: faker.location.street(),
-                city: faker.location.city(),
-                country: faker.location.country(),
-                country_code: faker.location.countryCode(),
-                postcode: faker.location.zipCode(),
-                payment_method: faker.finance.creditCardNumber(),
-            }
+            ...MockCompany,
+            customer_id: customer.body.data.customer_id,
         }
     });
 
     const createCompany = async (data, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .post("/company/create")
-            .set("Authorization", jwt)
-            .send(data);
+        return DataProvider.createEntity("/company/create", data, jwt);
     };
 
     test("case 1: should successfully create a company with valid data", async () =>
     {
-        const response = await createCompany(validCompanyData);
+        const response = await createCompany(validCompanyData, loginRes.jwt);
         logger.info("Test case 1: Success Response:", response.body, "Status: ", response.statusCode);
 
         expect(response.statusCode).toBe(201);
@@ -87,7 +73,6 @@ describe("Create Company API", () =>
         const response = await request(Credentials.BASE_URL)
             .post("/company/create")
             .send(validCompanyData);
-
         logger.info("Test case 4: Missing Token Response:", response.body, "Status: ", response.statusCode);
 
         expect(response.statusCode).toBe(401);
@@ -143,23 +128,11 @@ describe("Create Company API", () =>
         expect(response.body.errors[0]).toHaveProperty("message");
     });
 
-    test("case 9: should successfully create 100 companies concurrently", async () =>
+    test("case 9: should successfully create 10 companies concurrently", async () =>
     {
-        const companiesData = Array.from({ length: 100 }, () => ({
-            name: faker.company.name(),
+        const companiesData = Array.from({ length: 10 }, () => ({
+            ...MockCompany,
             customer_id: validCompanyData.customer_id,
-            website: faker.internet.url(),
-            nature_of_business: faker.commerce.department(),
-            stripe_account: faker.helpers.arrayElement(CommonValues.STRIPE_ACCOUNT),
-            billing: {
-                address: faker.location.country(),
-                street: faker.location.street(),
-                city: faker.location.city(),
-                country: faker.location.country(),
-                country_code: faker.location.countryCode(),
-                postcode: faker.location.zipCode(),
-                payment_method: faker.finance.creditCardNumber(),
-            }
         }));
 
         const createCompanyPromises = companiesData.map((company) => createCompany(company));

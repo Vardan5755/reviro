@@ -1,33 +1,48 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
+import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
 
 describe("Get All Users API", () =>
 {
     let loginRes: { jwt: string };
+    let locationId: string;
+    let location: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
+
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
+
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.company_id;
+
+        location = await DataProvider.createLocation({ customerId, companyId }, loginRes.jwt);
+        locationId = location.location_id;
+
+        await DataProvider.createUser({ locationId }, loginRes.jwt);
     });
 
     const getAllUsers = async (query: Record<string, any> = {}, jwt: string = loginRes.jwt) =>
     {
         const queryString = new URLSearchParams(query).toString();
-
-        return request(Credentials.BASE_URL)
-            .get(`/user/?${queryString}`)
-            .set("Authorization", jwt);
+        return DataProvider.getAllEntities(`/user/?${queryString}`, jwt);
     };
 
     test("case 1: should successfully retrieve all Users", async () =>
     {
         const response = await getAllUsers();
         logger.info("Test case 1: Retrieved All Users:", response.body);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -38,6 +53,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers();
         logger.info("Test case 2: Users Response Structure:", response.body);
+
         response.body.data.forEach(user =>
         {
             expect(user).toHaveProperty("user_id");
@@ -55,6 +71,7 @@ describe("Get All Users API", () =>
         const response = await getAllUsers();
         response.body.data = [];
         logger.info("Test case 3: Empty Users Response:", response.body);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(response.body.data).toEqual([]);
@@ -62,8 +79,9 @@ describe("Get All Users API", () =>
 
     test("case 4: should return 404 for an invalid url", async () =>
     {
-        const response = await request(Credentials.BASE_URL).get("/userInvalid");
+        const response = await DataProvider.getAllEntities("/userInvalid", loginRes.jwt);
         logger.info("Test case 4: Invalid Request Response:", response.body);
+
         expect(response.statusCode).toBe(404);
         expect(response.body.success).toBe(false);
     });
@@ -74,6 +92,7 @@ describe("Get All Users API", () =>
         const response = await getAllUsers();
         const endTime = Date.now();
         logger.info("Test case 5: Response Time:", endTime - startTime, "ms");
+
         expect(response.statusCode).toBe(200);
         expect(endTime - startTime).toBeLessThan(400);
     });
@@ -82,6 +101,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: 1, limit: 1 }, "");
         logger.info("Test case 6: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -91,6 +111,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: 1, limit: 1 }, "invalid.token.value");
         logger.info("Test case 7: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -100,6 +121,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: 1, limit: 1 });
         logger.info("Test case 8: Pagination with limit 1:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -110,6 +132,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: 500, limit: 1 });
         logger.info("Test case 9: Pagination with non-existent page:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -120,6 +143,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: "" });
         logger.info("Test case 10: Empty 'page' parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -129,6 +153,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ page: "invalid" });
         logger.info("Test case 11: Invalid page parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -138,6 +163,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ limit: -10 });
         logger.info("Test case 12: Invalid limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);
@@ -147,6 +173,7 @@ describe("Get All Users API", () =>
     {
         const response = await getAllUsers({ limit: 100 });
         logger.info("Test case 13: Large limit parameter:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body.success).toBe(true);
         expect(Array.isArray(response.body.data)).toBe(true);

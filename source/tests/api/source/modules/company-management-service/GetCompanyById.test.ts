@@ -1,8 +1,6 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
 import { v4 as uuidv4 } from "uuid";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
 
@@ -12,26 +10,31 @@ describe("Get Company By ID API", () =>
 {
     let loginRes: { jwt: string };
     let companyId: string;
+    let company: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const company = await DataProvider.fetchCompanies(loginRes.jwt);
-        companyId = company.company_id;
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.body.data.company_id;
     });
 
     const getCompanyById = async (id: string = companyId, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .get(`/company/${id}`)
-            .set("Authorization", jwt);
+        return DataProvider.getEntityById(`/company/${id}`, jwt);
     };
 
     test("case 1: should successfully retrieve company details with valid ID", async () =>
     {
         const response = await getCompanyById();
         logger.info("Test Case 1: Success Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
         expect(response.body.data).toHaveProperty("company_id", companyId);
@@ -42,6 +45,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await getCompanyById("invalid-id");
         logger.info("Test Case 2: Invalid ID Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -51,6 +55,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await getCompanyById(uuidv4());
         logger.info("Test Case 3: Not Found Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -58,10 +63,9 @@ describe("Get Company By ID API", () =>
 
     test("case 4: should ignore extra query parameters and return 200", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .get(`/company/${companyId}?extra=unexpected`)
-            .set("Authorization", loginRes.jwt);
+        const response = await DataProvider.getEntityById(`/company/${companyId}?extra=unexpected`, loginRes.jwt);
         logger.info("Test Case 4: Extra Query Params Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
     });
@@ -86,6 +90,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await getCompanyById("a3cc5bbf-65af-4cba-974d-5068de9de267");
         logger.info("Test Case 7: Deleted Company Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
     });
@@ -94,6 +99,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await getCompanyById(companyId, "");
         logger.info("Test case 8: JWT token is missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -103,6 +109,7 @@ describe("Get Company By ID API", () =>
     {
         const response = await getCompanyById(companyId, "invalid.token.value");
         logger.info("Test case 9: invalid JWT token Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body.success).toBe(false);
         expect(response.body.errors[0]).toHaveProperty("message");
