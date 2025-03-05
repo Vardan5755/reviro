@@ -6,24 +6,28 @@ import {
     MockCustomer,
     MockLocation,
     MockReview,
-    MockUser,
+    MockUser
 } from "../mock-data/testData";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
 
-export class DataProvider {
+export class DataProvider
+{
     static baseUrl = Credentials.BASE_URL;
 
     static async create(endpoint: string, data: any, jwt: string)
     {
-        try {
+        try
+        {
             return await request(this.baseUrl)
                 .post(endpoint)
                 .set("Authorization", jwt)
                 .send(data);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error creating data at ${endpoint}:`, error);
             throw error;
         }
@@ -31,12 +35,15 @@ export class DataProvider {
 
     static async updateEntity(endpoint: string, data: any, jwt: string)
     {
-        try {
+        try
+        {
             return await request(this.baseUrl)
                 .put(endpoint)
                 .set("Authorization", jwt)
                 .send(data);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error editing data at ${endpoint}:`, error);
             throw error;
         }
@@ -44,11 +51,14 @@ export class DataProvider {
 
     static async deleteEntity(endpoint: string, jwt: string)
     {
-        try {
+        try
+        {
             return await request(this.baseUrl)
                 .delete(endpoint)
-                .set("Authorization", jwt)
-        } catch (error) {
+                .set("Authorization", jwt);
+        }
+        catch (error)
+        {
             logger.error(`Error deleting data at ${endpoint}:`, error);
             throw error;
         }
@@ -56,11 +66,14 @@ export class DataProvider {
 
     static async getAllEntities(endpoint: string, jwt: string)
     {
-        try {
+        try
+        {
             return await request(this.baseUrl)
                 .get(endpoint)
                 .set("Authorization", jwt);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error fetching data from ${endpoint}:`, error);
             throw error;
         }
@@ -68,11 +81,14 @@ export class DataProvider {
 
     static async getEntityById(endpoint: string, jwt: string)
     {
-        try {
+        try
+        {
             return await request(this.baseUrl)
                 .get(endpoint)
                 .set("Authorization", jwt);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error fetching data from ${endpoint}:`, error);
             throw error;
         }
@@ -87,14 +103,14 @@ export class DataProvider {
     {
         return this.createEntity("/location/create", MockLocation, jwt, {
             customer_id: data.customerId,
-            company_id: data.companyId,
+            company_id: data.companyId
         });
     }
 
     static async createCompany(data, jwt: string)
     {
         return this.createEntity("/company/create", MockCompany, jwt, {
-            customer_id: data.customerId,
+            customer_id: data.customerId
         });
     }
 
@@ -107,14 +123,14 @@ export class DataProvider {
     {
         return this.createEntity("/review/create", MockReview, jwt, {
             location_id: data.locationId,
-            company_id: data.companyId,
+            company_id: data.companyId
         });
     }
 
     static async createUser(data, jwt: string)
     {
         return this.createEntity("/user/create", MockUser, jwt, {
-            location_id: data.locationId,
+            location_id: data.locationId
         });
     }
 }

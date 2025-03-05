@@ -80,7 +80,7 @@ export const MockLocation = {
                 postcode: ""
             }
         }
-    ],
+    ]
 };
 
 export const MockCompany = {
@@ -95,7 +95,7 @@ export const MockCompany = {
         country: faker.location.country(),
         country_code: faker.location.countryCode(),
         postcode: faker.location.zipCode(),
-        payment_method: faker.finance.creditCardNumber(),
+        payment_method: faker.finance.creditCardNumber()
     }
 };
 
@@ -103,7 +103,7 @@ export const MockCompanyUpdate = {
     name: "Hello123",
     website: "https://techcorp.com",
     nature_of_business: "Technology",
-    id: "",
+    id: ""
 };
 
 export const MockCustomer = {
@@ -128,13 +128,13 @@ export const MockCustomer = {
     is_active: true,
     onboarding_status: "PAYMENT_METHOD_ATTACHED",
     is_self_onboarded: true,
-    customer_call_date: faker.number.int({ min: 1, max: 100 }),
+    customer_call_date: faker.number.int({ min: 1, max: 100 })
 };
 
 export const MockCustomerUpdate = {
     first_name: "Hayko",
     last_name: "Hambarcumyan",
-    email: faker.internet.email(),
+    email: faker.internet.email()
 };
 
 export const MockReview = {
@@ -143,12 +143,12 @@ export const MockReview = {
     email: faker.internet.email(),
     rating: faker.number.float({ min: 4, max: 5 }),
     source: faker.helpers.arrayElement(CommonValues.SOURCE),
-    text: faker.lorem.text(),
+    text: faker.lorem.text()
 };
 
 export const MockReviewUpdate = {
     comment: "Updated review comment",
-    is_paid: "true",
+    is_paid: "true"
 };
 
 export const MockUser = {
@@ -160,7 +160,7 @@ export const MockUser = {
     landline_number: "+37478945612",
     email: faker.internet.email(),
     profile_picture: "joi.string().max(Constants.MAX_STRING_LENGTH)",
-    password: "password123",
+    password: "password123"
 };
 
 export const MockUserUpdate = {
@@ -243,13 +243,13 @@ export const MockOnboard = {
                         "period": "initial",
                         "licence_fee": 50,
                         "price_id": "price_1234",
-                        "amount": 50,
+                        "amount": 50
                     },
                     {
                         "period": "renewal",
                         "licence_fee": 60,
                         "price_id": "price_5678",
-                        "amount": 50,
+                        "amount": 50
                     }
                 ]
             }
