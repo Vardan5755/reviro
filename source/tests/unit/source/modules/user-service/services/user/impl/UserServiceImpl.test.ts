@@ -5,13 +5,9 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -95,7 +91,7 @@ const createdUser: IUser = {
     first_name: "John",
     last_name: "Doe",
     title: "John Doe",
-    gender:"male",
+    gender: "male",
     email: "john.doe@example.com",
     google_id: "123",
     created_at: Date.now(),
@@ -214,7 +210,7 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(null);
 
-            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, "Customer with ID 123 not found."));
+            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, "User with ID 123 not found."));
         });
 
         it("should return delete count and ID on successful deletion", async (): Promise<void> =>

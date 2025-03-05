@@ -116,7 +116,8 @@ describe("InitAuthManager", (): void =>
         expect((): void =>
         {
             new InitAuthManager((): void =>
-            {});
+            {
+            });
         }).toThrow("Error: Instantiation failed: Use InitAuthManager.getInstance() instead of new.");
     });
 
@@ -137,18 +138,18 @@ describe("InitAuthManager", (): void =>
     {
         test("should sync permissions and roles successfully", async (): Promise<void> =>
         {
-            const permissionsToCreate: {name: string; tag: string}[] = [
+            const permissionsToCreate: { name: string; tag: string }[] = [
                 { name: "permission1", tag: "tag1" },
                 { name: "permission2", tag: "tag2" }
             ];
-            const rolesToCreate: {name: string}[] = [
+            const rolesToCreate: { name: string }[] = [
                 { name: "SuperAdmin" },
                 { name: "Customer" },
                 { name: "Admin" },
                 { name: "FulfillmentAgent" },
                 { name: "Reviewer" }
             ];
-            const allPermissions: {name: string}[] = [
+            const allPermissions: { name: string }[] = [
                 { name: "permission1" },
                 { name: "permission2" }
             ];
@@ -224,7 +225,7 @@ describe("InitAuthManager", (): void =>
 
             expect(User.create).toHaveBeenCalledTimes(4);
             expect(Customer.findOne).toHaveBeenCalled();
-            expect(Role.findOne).toHaveBeenCalledTimes(2);
+            expect(Role.findOne).toHaveBeenCalledTimes(3);
 
             expect(mockSet).toHaveBeenCalled();
 
