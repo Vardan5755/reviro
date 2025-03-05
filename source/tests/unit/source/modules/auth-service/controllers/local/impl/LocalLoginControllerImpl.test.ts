@@ -1,17 +1,23 @@
-import { LocalLoginControllerImpl } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
-import { ValidationError } from "@errors/ValidationError";
 import { InstantiationError } from "@errors/InstantiationError";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
-import { constants as HttpStatuses } from "node:http2";
-import { LocalLoginController } from "@modules/auth-service/controllers/local/LocalLoginController";
+import { ValidationError } from "@errors/ValidationError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
-import { Request, Response } from "express";
-import passport from "passport";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    LocalLoginControllerImpl
+} from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
+import {
+    LocalLoginController
+} from "@modules/auth-service/controllers/local/LocalLoginController";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
+import passport from "passport";
 
 jest.mock("passport", () => ({
     authenticate: jest.fn()
@@ -103,7 +109,7 @@ describe("LocalLoginController", (): void =>
 
             expect(ServiceResponse).toHaveBeenCalledWith(res, false);
             expect(mockSetStatus).toHaveBeenCalledWith(status);
-            expect(mockSetOutcome).toHaveBeenCalledWith(error);
+            expect(mockSetOutcome).toHaveBeenCalledWith(null, null, [error]);
             expect(mockSend).toHaveBeenCalled();
         });
     });
@@ -162,7 +168,7 @@ describe("LocalLoginController", (): void =>
             expect(AuthConfig.getInstance().authConfig).toHaveBeenCalled();
             expect(AuthConfig.getInstance().authConfig().get).toHaveBeenCalledWith(AuthConstants.LOCAL);
 
-            expect(passport.authenticate).toHaveBeenCalledWith("localStrategy", { session: false });
+            expect(passport.authenticate).toHaveBeenCalledWith("localStrategy", { session: false, failWithError: true });
 
             expect(next).toHaveBeenCalled();
         });

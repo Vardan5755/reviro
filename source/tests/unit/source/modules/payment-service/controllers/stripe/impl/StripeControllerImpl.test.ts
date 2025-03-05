@@ -12,6 +12,7 @@ import {
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
+import process from "node:process";
 
 jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -27,7 +28,7 @@ const mockService = {
     getPrices: jest.fn()
 };
 
-const mockReq = { body: {}, params: {}, query: {}, get:jest.fn() } as unknown as Request;
+const mockReq = { body: {}, params: { }, query: {}, get:jest.fn() } as unknown as Request;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
@@ -162,10 +163,14 @@ describe("StripeControllerImpl", (): void =>
     {
         it("should call service.addPaymentMethodHandler and handle success", async (): Promise<void> =>
         {
+            const mockReq = { body: {}, params: { return_url: process.env.FRONTEND_HOST }, query: {}, get:jest.fn() } as unknown as Request;
             mockService.addPaymentMethod.mockResolvedValue({ id: 1 });
             await controller.addPaymentMethodHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.addPaymentMethod).toHaveBeenCalledWith(mockReq.params);
+            expect(mockService.addPaymentMethod).toHaveBeenCalledWith({
+                ...mockReq.params,
+                return_url: process.env.FRONTEND_HOST
+            });
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ url:{ id:1 } });
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });

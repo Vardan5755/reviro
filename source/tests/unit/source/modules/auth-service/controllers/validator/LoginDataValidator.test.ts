@@ -58,7 +58,9 @@ describe("LoginDataValidator", (): void =>
         it("should return validation success for valid login request body", (): void =>
         {
             const validData = {
-                login_type: LoginTypes.CUSTOMER_LOGIN
+                login_type: LoginTypes.CUSTOMER_LOGIN,
+                email: "test@gmail.com",
+                password: "12345678"
             };
 
             result = LoginDataValidator.validateLoginRequestBody(validData);
