@@ -1,11 +1,9 @@
 import { faker } from "@faker-js/faker";
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
-import { v4 as uuidv4 } from "uuid";
 import pino from "pino";
-import request from "supertest";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
+import { MockLocation } from "@tests/utils/mock-data/testData";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -13,97 +11,31 @@ describe("Create Location API", () =>
 {
     let loginRes: { jwt: string };
     let validLocationData: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const customer = await DataProvider.fetchCustomers(loginRes.jwt);
-        const company = await DataProvider.fetchCompanies(loginRes.jwt);
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({customerId}, loginRes.jwt);
+        companyId = company.body.data.company_id;
 
         validLocationData = {
-            customer_id: customer.customer_id,
-            company_id: company.company_id,
-            startup_box: true,
-            image: "joi.string().allow(null).allow('')",
-            place_id: uuidv4(),
-            address: faker.location.streetAddress(),
-            name: "joi.string().max(Constants.MAX_STRING_LENGTH).required()",
-            slug: faker.location.streetAddress(),
-            heroboard_name: "joi.string().max(Constants.MAX_STRING_LENGTH).required()",
-            link: faker.internet.url(),
-            same_as_billing: true,
-            is_heroboard_active: true,
-            is_initial_fetch: true,
-            subscription: {
-                mode: "custom",
-                duration: "1",
-                start_date: 1732737600000,
-                trial_duration: "1",
-                licence_fee: 49.9,
-                currency: "eur",
-                price_id: "price_1QEWbkEnVgHngFo4fmcf56w5",
-                social_contribution_fee: "1.39",
-                licence_billing_cycle: "monthly",
-                periods: [
-                    {
-                        period: "1",
-                        price_id: "price_1QEWbkEnVgHngFo4fmcf56w5",
-                        licence_fee: 49.9
-                    },
-                    {
-                        period: "2",
-                        licence_fee: 50,
-                        price_id: "price_1PslAwEnVgHngFo4boijaEfN"
-                    }
-                ]
-            },
-            locations: [
-                {
-                    name: faker.location.street(),
-                    heroboard_name: "joi.string().max(Constants.MAX_STRING_LENGTH).required()",
-                    image: "",
-                    place_id: uuidv4(),
-                    address: faker.location.streetAddress(),
-                    slug: faker.location.streetAddress(),
-                    link: faker.internet.url(),
-                    same_as_billing: true,
-                    startup_box: true,
-                    shipping: {
-                        street: "",
-                        city: "",
-                        country: "",
-                        postcode: ""
-                    }
-                },
-                {
-                    name: faker.location.street(),
-                    heroboard_name: "joi.string().max(Constants.MAX_STRING_LENGTH).required()",
-                    image: "",
-                    google_id: "",
-                    place_id: uuidv4(),
-                    address: "21 Paronyan poxoc, Yerevan 0015, Armenia",
-                    slug: faker.location.streetAddress(),
-                    link: "https://www.facebook.com/TESGlassesandMore",
-                    same_as_billing: false,
-                    startup_box: false,
-                    shipping: {
-                        street: "",
-                        city: "",
-                        country: "",
-                        postcode: ""
-                    }
-                }
-            ],
+            customer_id: customerId,
+            company_id: companyId,
+            ...MockLocation
         }
     });
 
     const createLocation = async (data, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .post("/location/create")
-            .set("Authorization", jwt)
-            .send(data);
+        return DataProvider.createEntity("/location/create", data, jwt);
     };
 
     test("case 1: should successfully create a location with valid data", async () =>
@@ -147,10 +79,7 @@ describe("Create Location API", () =>
 
     test("case 4: should return 401 for missing authorization token", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .post("/location/create")
-            .send(validLocationData);
-
+        const response = await DataProvider.createEntity("/location/create", validLocationData);
         logger.info("Test case 4: Missing Token Response:", response.body, "Status: ", response.statusCode);
 
         expect(response.statusCode).toBe(401);

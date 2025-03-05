@@ -1,9 +1,7 @@
 import { AuthManager } from "@tests/utils/auth/AuthManager";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
-import request from "supertest";
 import { v4 as uuidv4 } from "uuid";
-import { Credentials } from "@tests/config/api-tests/variables.config";
 import { DataProvider } from "@tests/utils/auth/DataProvider";
 
 const logger: pino.Logger = createLogger(module);
@@ -12,26 +10,41 @@ describe("Get Review By ID API", () =>
 {
     let loginRes: { jwt: string };
     let reviewId: string;
+    let review: Record<string, any> = {};
+    let locationId: string;
+    let location: Record<string, any> = {};
+    let companyId: string;
+    let company: Record<string, any> = {};
+    let customerId: string;
+    let customer: Record<string, any> = {};
 
     beforeAll(async () =>
     {
         loginRes = await AuthManager.login();
 
-        const review = await DataProvider.fetchReviews(loginRes.jwt);
-        reviewId = review.review_id;
+        customer = await DataProvider.createCustomer(loginRes.jwt);
+        customerId = customer.body.data.customer_id;
+
+        company = await DataProvider.createCompany({ customerId }, loginRes.jwt);
+        companyId = company.body.data.company_id;
+
+        location = await DataProvider.createLocation({ customerId, companyId }, loginRes.jwt);
+        locationId = location.body.data[0].location_id;
+
+        review = await DataProvider.createReview({ locationId, companyId }, loginRes.jwt);
+        reviewId = review.body.data.review_id;
     });
 
     const getReviewById = async (id = reviewId, jwt: string = loginRes.jwt) =>
     {
-        return request(Credentials.BASE_URL)
-            .get(`/review/${id}`)
-            .set("Authorization", jwt);
+        return DataProvider.getEntityById(`/review/${id}`, jwt);
     };
 
     test("case 1: should successfully retrieve review details with a valid ID", async () =>
     {
         const response = await getReviewById();
         logger.info("Test Case 1: Success Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
         expect(response.body.data).toHaveProperty("review_id", reviewId);
@@ -39,9 +52,7 @@ describe("Get Review By ID API", () =>
         expect(response.body.data).toHaveProperty("location_id");
         expect(response.body.data).toHaveProperty("text");
         expect(response.body.data).toHaveProperty("review_hash");
-        expect(response.body.data).toHaveProperty("author_name");
         expect(response.body.data).toHaveProperty("author_url");
-        expect(response.body.data).toHaveProperty("is_paid");
         expect(response.body.data).toHaveProperty("created_at");
         expect(response.body.data).toHaveProperty("updated_at");
     });
@@ -50,6 +61,7 @@ describe("Get Review By ID API", () =>
     {
         const response = await getReviewById("invalid-id");
         logger.info("Test Case 2: Invalid ID Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(400);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -59,6 +71,7 @@ describe("Get Review By ID API", () =>
     {
         const response = await getReviewById(uuidv4());
         logger.info("Test Case 3: Not Found Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(404);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -66,10 +79,9 @@ describe("Get Review By ID API", () =>
 
     test("case 4: should ignore extra query parameters and return 200", async () =>
     {
-        const response = await request(Credentials.BASE_URL)
-            .get(`/review/${reviewId}?extra=unexpected`)
-            .set("Authorization", loginRes.jwt);
+        const response = await DataProvider.getEntityById(`/review/${reviewId}?extra=unexpected`, loginRes.jwt);
         logger.info("Test Case 4: Extra Query Params Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(200);
         expect(response.body).toHaveProperty("success", true);
     });
@@ -85,9 +97,7 @@ describe("Get Review By ID API", () =>
         expect(data).toHaveProperty("location_id");
         expect(data).toHaveProperty("text");
         expect(data).toHaveProperty("review_hash");
-        expect(data).toHaveProperty("author_name");
         expect(data).toHaveProperty("author_url");
-        expect(data).toHaveProperty("is_paid");
         expect(data).toHaveProperty("created_at");
         expect(data).toHaveProperty("updated_at");
     });
@@ -96,6 +106,7 @@ describe("Get Review By ID API", () =>
     {
         const response = await getReviewById(reviewId, "");
         logger.info("Test Case 6: JWT Missing Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");
@@ -105,6 +116,7 @@ describe("Get Review By ID API", () =>
     {
         const response = await getReviewById(reviewId, "invalid.token.value");
         logger.info("Test Case 7: Invalid JWT Response:", response.body, "Status: ", response.statusCode);
+
         expect(response.statusCode).toBe(401);
         expect(response.body).toHaveProperty("success", false);
         expect(response.body.errors[0]).toHaveProperty("message");

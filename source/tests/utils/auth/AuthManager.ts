@@ -2,7 +2,7 @@ import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import pino from "pino";
 import request, { Response } from "supertest";
-import { Credentials } from "../../config/api-tests/variables.config";
+import { Credentials } from "@tests/config/api-tests/variables.config";
 
 dotenv.config();
 

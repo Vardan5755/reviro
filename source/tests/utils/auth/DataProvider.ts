@@ -1,51 +1,120 @@
 import request from "supertest";
-import { Credentials } from "../../config/api-tests/variables.config";
+import { Credentials } from "@tests/config/api-tests/variables.config";
 
-export class DataProvider
-{
+import {
+    MockCompany,
+    MockCustomer,
+    MockLocation,
+    MockReview,
+    MockUser,
+} from "../mock-data/testData";
+import { createLogger } from "@utils/logger/Log";
+import pino from "pino";
+
+const logger: pino.Logger = createLogger(module);
+
+export class DataProvider {
     static baseUrl = Credentials.BASE_URL;
 
-    static async fetch(endpoint: string, jwt: string)
+    static async create(endpoint: string, data: any, jwt: string)
     {
-        const response = await request(this.baseUrl)
-            .get(endpoint)
-            .set("Authorization", jwt);
-
-        if (response.statusCode !== 200)
-        {
-            throw new Error(`Failed to fetch ${endpoint}: ${response.statusCode}`);
+        try {
+            return await request(this.baseUrl)
+                .post(endpoint)
+                .set("Authorization", jwt)
+                .send(data);
+        } catch (error) {
+            logger.error(`Error creating data at ${endpoint}:`, error);
+            throw error;
         }
-
-        return response.body.data[0];
     }
 
-    static async fetchCompanies(jwt: string)
+    static async updateEntity(endpoint: string, data: any, jwt: string)
     {
-        return this.fetch("/company/", jwt);
+        try {
+            return await request(this.baseUrl)
+                .put(endpoint)
+                .set("Authorization", jwt)
+                .send(data);
+        } catch (error) {
+            logger.error(`Error editing data at ${endpoint}:`, error);
+            throw error;
+        }
     }
 
-    static async fetchUsers(jwt: string)
+    static async deleteEntity(endpoint: string, jwt: string)
     {
-        return this.fetch("/user/", jwt);
+        try {
+            return await request(this.baseUrl)
+                .delete(endpoint)
+                .set("Authorization", jwt)
+        } catch (error) {
+            logger.error(`Error deleting data at ${endpoint}:`, error);
+            throw error;
+        }
     }
 
-    static async fetchLocations(jwt: string)
+    static async getAllEntities(endpoint: string, jwt: string)
     {
-        return this.fetch("/location/", jwt);
+        try {
+            return await request(this.baseUrl)
+                .get(endpoint)
+                .set("Authorization", jwt);
+        } catch (error) {
+            logger.error(`Error fetching data from ${endpoint}:`, error);
+            throw error;
+        }
     }
 
-    static async fetchNgos(jwt: string)
+    static async getEntityById(endpoint: string, jwt: string)
     {
-        return this.fetch("/ngo/", jwt);
+        try {
+            return await request(this.baseUrl)
+                .get(endpoint)
+                .set("Authorization", jwt);
+        } catch (error) {
+            logger.error(`Error fetching data from ${endpoint}:`, error);
+            throw error;
+        }
     }
 
-    static async fetchReviews(jwt: string)
+    static async createEntity(endpoint: string, data: any, jwt: string = "", extraData: object = {})
     {
-        return this.fetch("/review/", jwt);
+        return this.create(endpoint, { ...data, ...extraData }, jwt);
     }
 
-    static async fetchCustomers(jwt: string)
+    static async createLocation(data, jwt: string)
     {
-        return this.fetch("/customer/", jwt);
+        return this.createEntity("/location/create", MockLocation, jwt, {
+            customer_id: data.customerId,
+            company_id: data.companyId,
+        });
+    }
+
+    static async createCompany(data, jwt: string)
+    {
+        return this.createEntity("/company/create", MockCompany, jwt, {
+            customer_id: data.customerId,
+        });
+    }
+
+    static async createCustomer(jwt: string)
+    {
+        return this.create("/customer/create", MockCustomer, jwt);
+    }
+
+    static async createReview(data, jwt: string)
+    {
+        return this.createEntity("/review/create", MockReview, jwt, {
+            location_id: data.locationId,
+            company_id: data.companyId,
+        });
+    }
+
+    static async createUser(data, jwt: string)
+    {
+        return this.createEntity("/user/create", MockUser, jwt, {
+            location_id: data.locationId,
+        });
     }
 }

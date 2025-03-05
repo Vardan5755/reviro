@@ -43,6 +43,9 @@
       ],
       "@errors/*": [
         "source/errors/*"
+      ],
+      "@tests/*": [
+        "source/tests/*"
       ]
     }
   },
