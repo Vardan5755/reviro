@@ -20,6 +20,12 @@ module.exports = {
     },
     collectCoverage: true,
     collectCoverageFrom: ["<rootDir>/source/**/*.ts"],
+    coveragePathIgnorePatterns: [
+        "/node_modules/",
+        "/tests/",
+        "\\.test\\.ts$",
+        "\\.spec\\.ts$"
+    ],
     coverageDirectory: "<rootDir>/coverage",
     testMatch: ["**/?(*.)+(spec|test).ts"],
     setupFiles: ["<rootDir>/source/tests/jest.setup.ts"],
