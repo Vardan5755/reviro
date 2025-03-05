@@ -7,19 +7,10 @@ import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
-import {
-    IRole,
-    IRoleRequest
-} from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    RoleService
-} from "@modules/auth-service/role-management/services/roles/RoleService";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -185,7 +176,7 @@ export class RoleServiceImpl implements RoleService
             if (incomingPermissions && incomingPermissions.length)
             {
                 const incomingPermissionIds: string[] = incomingPermissions.map((perm: IPermission): string => perm.permission_id);
-                const existingPermissionIds: string[] = roleToUpdate.permissions.map((perm: Permission): string => perm.permission_id);
+                const existingPermissionIds: string[] = roleToUpdate.toJSON<IRole>().permissions.map((perm: Permission): string => perm.permission_id);
                 const permissionsToRemove: string[] = existingPermissionIds.filter(
                     (permId: string): boolean => !incomingPermissionIds.includes(permId)
                 );

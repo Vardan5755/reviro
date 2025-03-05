@@ -47,6 +47,11 @@ jest.mock("@modules/ngo-service/routes/NgoRouter", () => ({
         getInstance: jest.fn().mockReturnValue({})
     }
 }));
+jest.mock("@modules/auth-service/role-management/routes/RoleManagementRouter", () => ({
+    RoleManagementRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
 jest.mock("@modules/file-service/routes/FileRouter", () => ({
     FileRouter: {
         getInstance: jest.fn().mockReturnValue({})
@@ -90,6 +95,7 @@ describe("ApiRouter", (): void =>
         expect(instance.use).toHaveBeenCalledWith("/review", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/ngo", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/file", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/authorization", expect.any(Object));
     });
 
     it("should create an instance via getInstance method", (): void =>
