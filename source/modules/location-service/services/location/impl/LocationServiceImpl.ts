@@ -61,6 +61,7 @@ import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
+import process from "node:process";
 import pino from "pino";
 import { FindOptions } from "sequelize";
 
@@ -177,7 +178,12 @@ export class LocationServiceImpl implements LocationService
             plainLocations.push(location.toJSON<ILocation>());
         }
 
-        await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(plainLocations);
+        const disableCron: boolean = process.env.DISABLE_CRON === "true";
+
+        if (!disableCron)
+        {
+            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(plainLocations);
+        }
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     };
@@ -238,7 +244,12 @@ export class LocationServiceImpl implements LocationService
             });
 
             await this.publishCustomerOnboardedEvent(customer, access_token);
-            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locationData);
+            const disableCron: boolean = process.env.DISABLE_CRON === "true";
+
+            if (!disableCron)
+            {
+                await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locationData);
+            }
             // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
