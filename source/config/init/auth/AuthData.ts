@@ -148,7 +148,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
     },
     [IRoleTypes.TechSuperAdmin]: {
         permissions: [
-            ...AllPermissions.permissions,
+            ...AdminPermissions.permissions,
             ...Object.values(PermissionsForPermissions)
         ]
     },
