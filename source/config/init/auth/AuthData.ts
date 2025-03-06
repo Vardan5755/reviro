@@ -141,9 +141,8 @@ const AdminPermissions: Record<string, Array<string>> = {
 export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
     [IRoleTypes.SuperAdmin]: {
         permissions: [
-            ...AllPermissions.permissions,
+            ...AdminPermissions.permissions,
             PermissionsForPermissions.READ_PERMISSION,
-            PermissionsForPermissions.READ_PERMISSION_SELF,
             PermissionsForPermissions.READ_PERMISSION_STRICT
         ]
     },
