@@ -270,7 +270,7 @@ export class AuthControllerImpl implements AuthController
 
             if (!user)
             {
-                throw new UserError(UserError.USER_NOT_FOUND, `User with email: ${validation.value.email} does not exist`);
+                next(new UserError(UserError.USER_NOT_FOUND, `User with email: ${validation.value.email} does not exist`));
             }
 
             login_type = LoginTypes.USER_LOGIN;
