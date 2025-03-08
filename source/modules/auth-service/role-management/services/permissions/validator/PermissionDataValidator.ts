@@ -17,7 +17,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
-        tag: joi.string().allow(null, "")
+        tag: joi.string().required()
     });
 
     /**
@@ -31,7 +31,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
-        tag: joi.string().allow(null, "")
+        tag: joi.string().required()
     });
 
     /**
@@ -75,7 +75,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
-        tag: joi.string().allow(null, ""),
+        tag: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
