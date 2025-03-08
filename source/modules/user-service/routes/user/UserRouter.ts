@@ -1,13 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserControllerImpl
-} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
-import {
-    UserMiddlewares
-} from "@modules/user-service/routes/user/io/UserMiddlewares";
+import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
+import { UserMiddlewares } from "@modules/user-service/routes/user/io/UserMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -74,6 +68,10 @@ export class UserRouter extends CustomRouter
         this.route("/create")
             .all(...UserMiddlewares.common.createMiddlewares)
             .post(...UserMiddlewares.create.createMiddlewares, this.controller.createHandler);
+
+        this.route("/resend-email/:id")
+            .all(...UserMiddlewares.common.createMiddlewares)
+            .post(...UserMiddlewares.create.emailMiddlewares, this.controller.resendOnboardingEmailHandler);
 
         this.route("/:id")
             .all(...UserMiddlewares.common.idRouteMiddlewares)

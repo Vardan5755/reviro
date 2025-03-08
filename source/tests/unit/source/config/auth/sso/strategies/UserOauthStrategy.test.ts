@@ -4,6 +4,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { Strategy } from "passport";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
+
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl");
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -78,13 +79,14 @@ describe("UserOauthStrategy", (): void =>
         const mockUser = {
             user_id: "1",
             google_id: "old-google-id",
-            title:"test",
+            title: "test",
+            is_active: true,
             email: "test@example.com",
             first_name: "test",
             last_name: "test",
-            gender:"male",
-            created_at:Date.now(),
-            updated_at:Date.now()
+            gender: "male",
+            created_at: Date.now(),
+            updated_at: Date.now()
         };
         jest.spyOn(mockUserService, "fetchByEmail").mockResolvedValue(mockUser);
 
@@ -148,7 +150,8 @@ describe("UserOauthStrategy", (): void =>
         it("should throw InstantiationError if not using the getInstance method", (): void =>
         {
             expect((): UserOauthStrategy => new UserOauthStrategy((): void =>
-            {})).toThrow(InstantiationError);
+            {
+            })).toThrow(InstantiationError);
         });
 
         it("should allow creation through getInstance", (): void =>

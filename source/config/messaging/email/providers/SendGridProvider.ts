@@ -96,6 +96,7 @@ export class SendGridProvider implements IEmailProvider
         {
             case Actions.ONBOARD_CUSTOMER:
             case Actions.FORGOT_PASSWORD:
+            case Actions.ONBOARD_USER:
                 await this.handleCustomerPasswordFlow(data, emailBody);
                 break;
             case Actions.SEND_CERTIFICATE:

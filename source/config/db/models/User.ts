@@ -1,16 +1,7 @@
 import UserGroup from "@config/db/models/UserGroup";
 import UserRole from "@config/db/models/UserRole";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    BelongsToMany,
-    Column,
-    DataType,
-    Default,
-    Index,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { BelongsToMany, Column, DataType, Default, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Group from "./Group";
 import Role from "./Role";
@@ -61,6 +52,9 @@ export default class User extends Model<IUser, UserCreationAttributes>
 
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare email: string;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false })
+    declare is_active: boolean;
 
     @Column({
         type: DataType.BIGINT,

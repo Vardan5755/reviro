@@ -52,7 +52,7 @@ export const CustomerMiddlewares = {
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateOnboardCustomerRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ],
         emailMiddlewares: [
-            authorize(CustomerPermissions.RESEND_ONBOARDING_EMAIL),
+            authorize(CustomerPermissions.RESEND_CUSTOMER_ONBOARDING_EMAIL),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ],
         buildSelfOnboardingURLMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateBuildSelfOnboardingURLRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)]

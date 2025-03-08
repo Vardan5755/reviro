@@ -1,13 +1,7 @@
-import {
-    UserLocalStrategy
-} from "@config/auth/local/strategies/UserLocalStrategy";
+import { UserLocalStrategy } from "@config/auth/local/strategies/UserLocalStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import bcrypt from "bcryptjs";
 import { Strategy } from "passport";
@@ -29,14 +23,15 @@ describe("UserLocalStrategy", (): void =>
 {
     let strategy: UserLocalStrategy;
     let mockUserService: jest.Mocked<UserServiceImpl>;
-    const mockUser = { user_id: 1, password: "hashedPassword" };
+    const mockUser = { user_id: 1, password: "hashedPassword", is_active: true };
     const mockDone = jest.fn();
     let verificationFn: any;
     let localStrategy: Strategy;
     const mockRequest = {
         body: {
             email: "test@example.com",
-            password: "password123"
+            password: "password123",
+            is_active: true
         }
     };
 
@@ -96,6 +91,20 @@ describe("UserLocalStrategy", (): void =>
         await verificationFn(mockRequest, "invalid-email", "password123", mockDone);
 
         expect(mockDone).toHaveBeenCalledWith(expect.any(Error));
+    });
+
+    it("should fail authentication if user is inactive", async (): Promise<void> =>
+    {
+        mockUserService.fetchByEmail.mockResolvedValue({
+            user_id: "1",
+            password: "hashedPassword",
+            is_active: false
+        } as any);
+
+        await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
+
+        expect(mockDone).toHaveBeenCalledWith(null, false, { message: "Can not login: User is inactive" });
+        expect(mockUserService.fetchByEmail).toHaveBeenCalledWith({ email: "test@example.com" });
     });
 
     it("should fail authentication if password comparison fails", async (): Promise<void> =>
@@ -160,7 +169,8 @@ describe("UserLocalStrategy", (): void =>
         it("should throw InstantiationError if not using the getInstance method", (): void =>
         {
             expect((): UserLocalStrategy => new UserLocalStrategy((): void =>
-            {})).toThrow(InstantiationError);
+            {
+            })).toThrow(InstantiationError);
         });
 
         it("should allow creation through getInstance", (): void =>

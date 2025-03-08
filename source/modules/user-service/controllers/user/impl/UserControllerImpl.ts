@@ -1,12 +1,8 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -14,6 +10,7 @@ import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
+import { CustomRequest } from "@utils/http/CustomRequest";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -91,6 +88,31 @@ export class UserControllerImpl implements UserController
         }
 
         this.handleSuccessResponse(res, user, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Handles resending the onboarding email to a user.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public resendOnboardingEmailHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let user: IUser;
+
+        try
+        {
+            user = await this.service.resendOnboardingEmail(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, user);
     };
 
     /**

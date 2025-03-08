@@ -45,6 +45,10 @@ module.exports = {
                 allowNull: false,
                 unique: true
             },
+            is_active: {
+                type: Sequelize.BOOLEAN,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

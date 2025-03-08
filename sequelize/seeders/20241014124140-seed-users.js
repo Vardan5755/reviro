@@ -22,6 +22,7 @@ module.exports = {
                 phone_number: "1234567890",
                 landline_number: "1234567890",
                 email: "johndoe@example.com",
+                is_active: true,
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -35,6 +36,7 @@ module.exports = {
                 phone_number: "1234567890",
                 landline_number: "1234567890",
                 email: "janedoe@example.com",
+                is_active: true,
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

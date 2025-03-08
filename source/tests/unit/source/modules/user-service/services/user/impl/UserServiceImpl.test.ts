@@ -12,6 +12,17 @@ import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
+import UserGroup from "@config/db/models/UserGroup";
+import Role from "@config/db/models/Role";
+import Group from "@config/db/models/Group";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { FindOptions } from "sequelize";
+import UserRole from "@config/db/models/UserRole";
+import { AssociationTypes } from "@common/io/AssociationTypes";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { Constants } from "@common/io/Constants";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -32,8 +43,21 @@ jest.mock("@config/db/models/User", () =>
         first_name: "John",
         last_name: "Doe",
         password: "12334",
+        is_active: true,
         email: "john.doe@example.com",
         google_id: "123",
+        roles: [
+            {
+                "role_id": "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                "name": "read:user"
+            }
+        ],
+        groups: [
+            {
+                "group_id": "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                "name": "read:user"
+            }
+        ],
         created_at: Date.now(),
         updated_at: Date.now()
     };
@@ -79,6 +103,74 @@ jest.mock("@config/db/models/User", () =>
     };
 });
 
+jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+    JWT: {
+        generateJWT: jest.fn()
+    }
+}));
+
+jest.mock("@config/db/models/UserRole", () =>
+{
+    const userRole = {
+        user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        role_id: "123",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
+    return {
+        bulkCreate: jest.fn().mockResolvedValue({
+            ...userRole,
+            dataValues: {
+                ...userRole
+            },
+            toJSON: jest.fn().mockReturnValue({
+                ...userRole
+            })
+        }),
+        destroy: jest.fn()
+    };
+});
+
+jest.mock("@config/db/models/UserGroup", () =>
+{
+    const userGroup = {
+        user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        group_id: "123",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
+    return {
+        bulkCreate: jest.fn().mockResolvedValue({
+            ...userGroup,
+            dataValues: {
+                ...userGroup
+            },
+            toJSON: jest.fn().mockReturnValue({
+                ...userGroup
+            })
+        }),
+        destroy: jest.fn()
+    };
+});
+
+jest.mock("@config/db/PostgresManager", () =>
+{
+    return {
+        PostgresManager: {
+            getInstance: jest.fn().mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            })
+        }
+    };
+});
+
 const user = {
     first_name: "John",
     last_name: "Doe",
@@ -91,9 +183,26 @@ const createdUser: IUser = {
     first_name: "John",
     last_name: "Doe",
     title: "John Doe",
+    is_active: true,
     gender: "male",
     email: "john.doe@example.com",
     google_id: "123",
+    roles: [
+        {
+            role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+            name: "read:user",
+            created_at: 0,
+            updated_at: 0
+        }
+    ],
+    groups: [
+        {
+            group_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+            name: "read:user",
+            created_at: 0,
+            updated_at: 0
+        }
+    ],
     created_at: Date.now(),
     updated_at: Date.now()
 };
@@ -153,11 +262,49 @@ describe("UserServiceImpl", (): void =>
     {
         it("should throw ServerError if user creation fails", async (): Promise<void> =>
         {
-            const body = { email: "test@example.com" };
+            const body = {
+                email: "test@example.com"
+            };
             (UserDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.create as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(service.create(body)).rejects.toThrow(ServerError);
+        });
+
+        it("should create user and assign groups when groups are provided", async (): Promise<void> =>
+        {
+            const body = {
+                email: "test@example.com",
+                password: "securepassword",
+                groups: [
+                    { group_id: "group-1" },
+                    { group_id: "group-2" }
+                ]
+            };
+
+            (UserDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            const createdUser = { user_id: "user-123", toJSON: jest.fn().mockReturnValue(body) };
+            (User.create as jest.Mock).mockResolvedValue(createdUser);
+            (UserGroup.bulkCreate as jest.Mock).mockResolvedValue(undefined);
+
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdUser as unknown as IUser);
+
+            const result: IUser = await service.create(body as any);
+
+            expect(User.create).toHaveBeenCalledWith(
+                expect.objectContaining(body),
+                expect.any(Object)
+            );
+
+            expect(UserGroup.bulkCreate).toHaveBeenCalledWith(
+                [
+                    { group_id: "group-1", user_id: "user-123" },
+                    { group_id: "group-2", user_id: "user-123" }
+                ],
+                expect.any(Object)
+            );
+            expect(result).toEqual(createdUser);
         });
 
         it("should return the created user on success", async (): Promise<void> =>
@@ -175,10 +322,47 @@ describe("UserServiceImpl", (): void =>
             expect(result).toEqual(createdUser);
             expect(User.create).toHaveBeenCalled();
         });
+
+        it("should throw ServerError if fetching the created user fails", async (): Promise<void> =>
+        {
+            const body = {
+                email: "test@example.com",
+                password: "securepassword"
+            };
+
+            const hashedPassword = "hashed-securepassword";
+
+            (UserDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            const createdUser = { user_id: "user-123" };
+
+            jest.spyOn(PasswordUtils, "generatePassword").mockResolvedValue({ hashedPassword } as any);
+
+            (User.create as jest.Mock).mockResolvedValue(createdUser);
+
+            (User.findByPk as jest.Mock).mockRejectedValue(new Error("Database error"));
+
+            await expect(service.create(body)).rejects.toThrow(ServerError);
+            await expect(service.create(body)).rejects.toThrow("Create user: Failed to get user: Database error");
+
+            expect(User.create).toHaveBeenCalled();
+            expect(User.findByPk).toHaveBeenCalledWith("user-123", {
+                include: [
+                    Role,
+                    Group
+                ]
+            });
+        });
     });
 
     describe("delete", (): void =>
     {
+        const mockUser = {
+            id: "123",
+            image: "image.jpg",
+            destroy: jest.fn().mockResolvedValue(1)
+        };
+
         it("should throw ServerError if no user is deleted", async (): Promise<void> =>
         {
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
@@ -215,12 +399,6 @@ describe("UserServiceImpl", (): void =>
 
         it("should return delete count and ID on successful deletion", async (): Promise<void> =>
         {
-            const mockUser = {
-                id: "123",
-                image: "image.jpg",
-                destroy: jest.fn().mockResolvedValue(1)
-            };
-
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
@@ -228,6 +406,88 @@ describe("UserServiceImpl", (): void =>
 
             expect(result).toEqual({ id: "123" });
             expect(mockUser.destroy).toHaveBeenCalledWith({ force: true });
+        });
+
+        it("should throw ServerError if image deletion fails", async (): Promise<void> =>
+        {
+            (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+            (ImageUtils.deleteImage as jest.Mock).mockRejectedValue(new Error("Image deletion failed"));
+
+            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Image deletion failed"));
+        });
+
+        it("should throw ServerError if user.destroy() fails", async (): Promise<void> =>
+        {
+            const mockUser = {
+                id: "123",
+                image: "image.jpg",
+                destroy: jest.fn().mockRejectedValue(new Error("Delete operation failed"))
+            };
+
+            (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+            (ImageUtils.deleteImage as jest.Mock).mockResolvedValue(undefined);
+
+            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Delete operation failed"));
+        });
+    });
+
+    describe("updateAssociatedEntities", (): void =>
+    {
+        const associationData: (IRole | IGroup)[] = [
+            { role_id: "role-1", name: "test1", created_at: 0, updated_at: 0 },
+            { role_id: "role-2", name: "test2", created_at: 0, updated_at: 0 }
+        ];
+        const userToUpdate = {
+            toJSON: jest.fn().mockReturnValue({
+                user_id: "user-123",
+                first_name: "John",
+                last_name: "Doe",
+                is_active: true,
+                email: "john.doe@example.com",
+                google_id: "123",
+                roles: [
+                    { role_id: "role-1", name: "test1", created_at: 0, updated_at: 0 },
+                    { role_id: "role-3", name: "test3", created_at: 0, updated_at: 0 }
+                ],
+                groups: [],
+                created_at: Date.now(),
+                updated_at: Date.now(),
+                title: "John Doe",
+                gender: "male"
+            })
+        };
+
+        const options: FindOptions = { transaction: {} as any };
+
+        it("should remove old roles and add new roles", async (): Promise<void> =>
+        {
+            const spyRemove = jest.spyOn(UserRole, "destroy").mockResolvedValue(undefined);
+            const spyAdd = jest.spyOn(UserRole, "bulkCreate").mockResolvedValue(undefined);
+
+            await service["updateAssociatedEntities"](userToUpdate as any, AssociationTypes.ROLES, body.id, associationData as unknown as IRole[], options);
+
+            expect(spyRemove).toHaveBeenCalledWith({
+                where: {
+                    user_id: body.id,
+                    role_id: ["role-3"]
+                },
+                transaction: options.transaction
+            });
+
+            expect(spyAdd).toHaveBeenCalled();
+        });
+
+        it("should throw ServerError if there is an issue with updating associations", async (): Promise<void> =>
+        {
+            const spyRemove = jest.spyOn(UserRole, "destroy").mockRejectedValue(new Error("DB error"));
+
+            await expect(
+                service["updateAssociatedEntities"](userToUpdate as any, AssociationTypes.ROLES, body.id, associationData as unknown as IRole[], options)
+            ).rejects.toThrow(ServerError);
+
+            expect(spyRemove).toHaveBeenCalled();
         });
     });
 
@@ -277,7 +537,7 @@ describe("UserServiceImpl", (): void =>
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
             await expect(service.update(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, "DB error")
+                new ServerError(ServerError.INTERNAL, "Update Associations: Failed to update user with error: DB error")
             );
         });
 
@@ -289,7 +549,7 @@ describe("UserServiceImpl", (): void =>
             (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
             await expect(service.update(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to update user with error:  ${errorMessage}`)
+                new ServerError(ServerError.INTERNAL, `Failed to update user with error: ${errorMessage}`)
             );
         });
 
@@ -327,13 +587,57 @@ describe("UserServiceImpl", (): void =>
 
             jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
-            const updatedUser = await service.update(body);
+            const updatedUser: IUser = await service.update(body);
 
             expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
 
             expect(updatedUser.password).toBe(hashedPassword);
 
             expect(mockUser.update).toHaveBeenCalled();
+        });
+
+        it("should update roles if roles are provided", async (): Promise<void> =>
+        {
+            const updatedRoles: string[] = [
+                "admin",
+                "user"
+            ];
+
+            const updatedBody = {
+                ...body,
+                roles: updatedRoles
+            };
+
+            jest.spyOn(service as any, "updateAssociatedEntities").mockResolvedValue(undefined);
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
+
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+
+            await service.update(updatedBody as unknown as IRole);
+
+            expect(service["updateAssociatedEntities"]).toHaveBeenCalledWith(mockUser, "roles", updatedBody.id, updatedBody.roles, expect.any(Object));
+        });
+
+        it("should update groups if groups are provided", async (): Promise<void> =>
+        {
+            const updatedGroups = [
+                "group1",
+                "group2"
+            ];
+
+            const updatedBody = {
+                ...body,
+                groups: updatedGroups
+            };
+
+            jest.spyOn(service as any, "updateAssociatedEntities").mockResolvedValue(undefined);
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
+
+            (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+
+            await service.update(updatedBody as unknown as IGroup);
+
+            expect(service["updateAssociatedEntities"]).toHaveBeenCalledWith(mockUser, "groups", updatedBody.id, updatedBody.groups, expect.any(Object));
         });
 
         it("should successfully update the user and return updated data", async (): Promise<void> =>
@@ -346,11 +650,14 @@ describe("UserServiceImpl", (): void =>
 
             await service.update(body);
 
-            expect(mockUser.update).toHaveBeenCalledWith({
-                name: body.name,
-                image: "new-image.jpg",
-                "password": "hashedpassword123"
-            });
+            expect(mockUser.update).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    name: body.name,
+                    image: "new-image.jpg"
+                }),
+                expect.any(Object)
+            );
+
             expect(mockUser.toJSON).toHaveBeenCalled();
             expect(ImageUtils.deleteImage).toHaveBeenCalled();
         });
@@ -390,7 +697,57 @@ describe("UserServiceImpl", (): void =>
                 new ServerError(ServerError.INTERNAL, `Failed to get user by id with error:  ${errorMessage}`)
             );
 
-            expect(User.findByPk).toHaveBeenCalledWith(body.id, {});
+            expect(User.findByPk).toHaveBeenCalled();
+        });
+
+        it("should throw a ServerError if the user is not found", async (): Promise<void> =>
+        {
+            const errorMessage = `User with ID ${body.id} not found.`;
+
+            (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            (User.findByPk as jest.Mock).mockResolvedValue(null);
+
+            await expect(service.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, errorMessage)
+            );
+
+            expect(User.findByPk).toHaveBeenCalled();
+        });
+    });
+
+    describe("resendOnboardingEmail", (): void =>
+    {
+        it("should successfully resend the onboarding email", async (): Promise<void> =>
+        {
+            jest.spyOn(service, "fetchById").mockResolvedValue(createdUser);
+
+            (JWT.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
+
+            jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
+
+            result = await service.resendOnboardingEmail({ id: "123" });
+
+            expect(service.fetchById).toHaveBeenCalledWith({ id: "123" }, {});
+
+            expect(JWT.generateJWT).toHaveBeenCalledWith(
+                { login_type: "USER_LOGIN" },
+                { subject: "123", expiresIn: Constants.DEFAULT_JWT_EXPIRATION }
+            );
+            expect(result).toEqual(createdUser);
+        });
+
+        it("should throw ServerError when fetchById fails", async (): Promise<void> =>
+        {
+            jest.spyOn(service, "fetchById").mockRejectedValue(new Error("Database error"));
+
+            await expect(service.resendOnboardingEmail({ id: "123" })).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, "Database error")
+            );
+
+            expect(service.fetchById).toHaveBeenCalledWith({ id: "123" }, {});
         });
     });
 

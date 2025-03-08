@@ -1,10 +1,34 @@
+import { AssociationTypes } from "@common/io/AssociationTypes";
+import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Group from "@config/db/models/Group";
+import Permission from "@config/db/models/Permission";
+import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
+import UserGroup from "@config/db/models/UserGroup";
+import UserRole from "@config/db/models/UserRole";
+import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import {
@@ -18,7 +42,7 @@ import { PasswordPayload } from "@utils/password/io/PasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, ModelStatic, Transaction } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -72,16 +96,57 @@ export class UserServiceImpl implements UserService
 
         body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
 
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         try
         {
-            user = await User.create(body);
+            user = await User.create(body, { transaction });
+
+            const promises = [];
+
+            if (body.roles)
+            {
+                const userRoles = body.roles.map((role: IPermission) => ({
+                    user_id: user.user_id,
+                    role_id: role.role_id
+                }));
+                promises.push(UserRole.bulkCreate(userRoles, { transaction }));
+            }
+
+            if (body.groups)
+            {
+                const userGroups = body.groups.map((group: IPermission) => ({
+                    user_id: user.user_id,
+                    group_id: group.group_id
+                }));
+                promises.push(UserGroup.bulkCreate(userGroups, { transaction }));
+            }
+
+            await Promise.all(promises);
+
+            await transaction.commit();
         }
         catch (error)
         {
+            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create user with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>());
+        try
+        {
+            const createdUser: User = await User.findByPk(user.user_id, {
+                include: [
+                    Role,
+                    Group
+                ]
+            });
+
+            return <IUser> this.validateOutput(createdUser.toJSON<IUser>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Create user: Failed to get user: ${error.message}`);
+        }
     };
 
     /**
@@ -130,23 +195,30 @@ export class UserServiceImpl implements UserService
      * Updates a user.
      *
      * @param body - The request body containing user data.
+     * @param options - The options for the query.
      * @returns The updated user.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user update fails.
      */
-    public async update(body: Partial<IUser>): Promise<IUser>
+    public async update(body: Partial<IUser>, options: FindOptions = {}): Promise<IUser>
     {
-        const { id, ...updatedValues } = body;
+        const { id, roles, groups, ...updatedValues } = body;
 
         let userToUpdate: User;
 
         try
         {
-            userToUpdate = await User.findByPk(id);
+            userToUpdate = await User.findByPk(id, {
+                ...options,
+                include: [
+                    Role,
+                    Group
+                ]
+            });
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update user with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update user with error: ${error.message}`);
         }
 
         if (!userToUpdate)
@@ -167,12 +239,50 @@ export class UserServiceImpl implements UserService
             }
         }
 
-        if (updatedValues.image)
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
         {
-            await ImageUtils.deleteImage(userToUpdate.image);
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
         }
 
-        await userToUpdate.update(updatedValues);
+        try
+        {
+            if (roles && roles.length)
+            {
+                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, roles, options);
+            }
+
+            if (groups && groups.length)
+            {
+                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
+            }
+
+            if (updatedValues.image)
+            {
+                await ImageUtils.deleteImage(userToUpdate.image);
+            }
+
+            await userToUpdate.update(updatedValues, {
+                returning: true,
+                transaction: options.transaction
+            });
+
+            if (transaction)
+            {
+                await transaction.commit();
+            }
+        }
+        catch (error)
+        {
+            if (transaction)
+            {
+                await transaction.rollback();
+            }
+
+            throw new ServerError(ServerError.INTERNAL, `Update Associations: Failed to update user with error: ${error.message}`);
+        }
 
         return <IUser> this.validateOutput(userToUpdate.toJSON<IUser>());
     }
@@ -193,7 +303,13 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            user = await User.findByPk(id, options);
+            user = await User.findByPk(id, {
+                ...options,
+                include: [
+                    { model: Group, include: [{ model: Role, include: [Permission] }] },
+                    { model: Role, include: [Permission] }
+                ]
+            });
         }
         catch (error)
         {
@@ -205,7 +321,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>());
+        return <IUser> this.validateOutput(user.toJSON<IUser>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -317,7 +433,13 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, { where: filters, ...options });
+            users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, {
+                where: filters, ...options,
+                include: [
+                    { model: Group, include: [{ model: Role, include: [Permission] }] },
+                    { model: Role, include: [Permission] }
+                ]
+            });
         }
         catch (error)
         {
@@ -326,6 +448,59 @@ export class UserServiceImpl implements UserService
 
         return <IPaginatedResult<IUser>> this.validateOutput(users, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Resend onboarding email to user.
+     *
+     * @param body - The request body containing user ID.
+     * @param options - The query options.
+     * @throws ServerError if user retrieval fails.
+     */
+
+    public async resendOnboardingEmail(body: Partial<IById>, options: FindOptions = {}): Promise<IUser>
+    {
+        const { id } = body;
+
+        let user: IUser;
+
+        try
+        {
+            user = await this.fetchById({ id }, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, error.message);
+        }
+
+        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.USER_LOGIN }, {
+            subject: user.user_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        });
+
+        const { queues } = RabbitConfig;
+
+        const createUserData = {
+            from: process.env.FROM_MAIL,
+            to: user.email,
+            subject: SendGridTemplates[Actions.ONBOARD_USER].subject,
+            data: {
+                action: Actions.ONBOARD_USER,
+                user_id: user.user_id,
+                first_name: user.first_name,
+                last_name: user.last_name,
+                access_token: access_token
+            }
+        };
+
+        logger.info(createUserData, "ResendEmail: user create data");
+
+        await RabbitManager.getInstance().publish(createUserData,
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
+        );
+
+        return user;
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
@@ -352,6 +527,57 @@ export class UserServiceImpl implements UserService
         }
 
         return outputValidation.value;
+    };
+
+    /**
+     * Function to update associated entities of a user.
+     *
+     * @param userToUpdate - The updated company.
+     * @param associationType - The name of the table that you want to update.
+     * @param userId - The user id.
+     * @param associationData - The updated values.
+     * @param options - The options for the query.
+     * @throws ServerError if update fails.
+     */
+
+    private async updateAssociatedEntities(userToUpdate: User, associationType: AssociationTypes, userId: string, associationData: IRole[] | IGroup[], options: FindOptions): Promise<void>
+    {
+        try
+        {
+            const isRole: boolean = associationType === "roles";
+            const associationModel = isRole ? UserRole : UserGroup;
+            const foreignKey = isRole ? "role_id" : "group_id";
+
+            const incomingIds: string[] = associationData.map((item: IRole | IGroup) => item[foreignKey]);
+            const existingIds: string[] = userToUpdate.toJSON<IUser>()[associationType].map((item: IRole | IGroup) => item[foreignKey]);
+
+            const idsToRemove: string[] = existingIds.filter((id: string): boolean => !incomingIds.includes(id));
+            const idsToAdd = associationData.filter((item: IRole | IGroup): boolean => !existingIds.includes(item[foreignKey]));
+
+            if (idsToRemove.length)
+            {
+                await (associationModel as ModelStatic<UserRole | UserGroup>).destroy({
+                    where: {
+                        user_id: userId,
+                        [foreignKey]: idsToRemove
+                    },
+                    transaction: options.transaction
+                });
+            }
+
+            if (idsToAdd.length)
+            {
+                const newAssociations = idsToAdd.map((item: IRole | IGroup) => ({
+                    user_id: userId,
+                    [foreignKey]: item[foreignKey]
+                }));
+                await (associationModel as ModelStatic<UserRole | UserGroup>).bulkCreate(newAssociations, { transaction: options.transaction });
+            }
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update user associated entities with error:  ${error.message}`);
+        }
     };
 }
 
