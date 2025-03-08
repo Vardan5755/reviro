@@ -5,7 +5,7 @@ elif [[ -f "./package.json" ]];then
 fi
 
 echo "Running migrations..."
-npx sequelize-cli db:migrate
+npx sequelize-cli db:migrate --env development
 
 echo "Running seeders..."
-npx sequelize-cli db:seed:all
+npx sequelize-cli db:seed:all --env development

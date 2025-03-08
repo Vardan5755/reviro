@@ -14,7 +14,7 @@ services:
       - "5432:5432"
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -d postgres" ]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d reviro"]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -41,13 +41,56 @@ services:
       start_period: 0s
       timeout: 0s
 
-  redis:
-    image: redis:latest
-    container_name: redis
+#  redis:
+#    image: redis:latest
+#    container_name: redis
+#    ports:
+#      - '6379:6379'
+#    volumes:
+#      - redis-data:/data
+#    networks:
+#      - reviro-network
+#    restart: always
+
+  reviro-backend:
+    build: .
+    container_name: reviro-backend
     ports:
-      - '6379:6379'
-    volumes:
-      - redis-data:/data
+      - "5003:5000"
+    environment:
+      - APP_PORT=5000
+      - APP_HOST=http://localhost:5000
+      - RABBIT_HOST=amqp://guest:guest@rabbitmq:5672/
+      - NODE_ENV=development
+      - TEST_MODE=true
+      - CORS_ENABLED=true
+      - CORS_DOMAINS=http://localhost:5200
+      - ADVERSUS_API_KEY=tes_api_key
+      - FRONTEND_HOST=http://localhost:5200
+      - SELF_ONBOARDING_HOST=http://localhost:5200/self-onboarding/start
+      - REVIRO_HOST=reviro.co
+      - DISABLE_CRON=true
+      - IS_FIRST_RUN=true
+      - REQUEST_BODY_LIMIT=5mb
+      - SESSION_SECRET=secret
+      - JWT_SECRET=jwt_secret
+      - SOCKET_PATH=/socket
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - POSTGRES_DB=reviro
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=eYVX7EwVmmxKPCDmwMtyKVge8oLd2t81
+      - GOOGLE_CLIENT_ID=651012654912-pi9kp0a6sbvv5j50bkg81r8hg270ffkh.apps.googleusercontent.com
+      - GOOGLE_CLIENT_SECRET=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
+      - GOOGLE_PLACES_API_KEY=AIzaSyA2YwIRR4VA8M-unzAZhnSFvl8v3ZyTUmQ
+      - GOOGLE_REVIEWS_URL=https://search.google.com/local/writereview
+      - GOOGLE_CALLBACK_URL=http://localhost:5003/api/v1/auth/oauth/callback
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - reviro-network
     restart: always

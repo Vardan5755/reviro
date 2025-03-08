@@ -1,8 +1,8 @@
 {
-  "host": "localhost",
+  "host": "postgres",
   "port": 5432,
   "username": "postgres",
-  "password": "1234",
+  "password": "password",
   "database": "reviro",
   "dialect": "postgres",
   "logging": "false",

@@ -52,6 +52,7 @@ build:
       pnpm run build:staging
       "
   only:
+#    - development
     - stage
 
 #unit-tests:
@@ -95,9 +96,9 @@ build:
 #      alias: docker
 #      command: ["--tls=false"]
 #  variables:
-#    DOCKER_HOST: "tcp://docker:2375"  # Connect to the Docker service
+#    DOCKER_HOST: "tcp://docker:2375"
 #    DOCKER_DRIVER: overlay2
-#    DOCKER_TLS_CERTDIR: ""  # Disable TLS for Docker daemon
+#    DOCKER_TLS_CERTDIR: ""
 #  before_script:
 #    - echo "Installing dependencies..."
 #    - apk add --no-cache docker docker-compose postgresql-client
@@ -120,14 +121,17 @@ build:
 #    - echo "Starting databases..."
 #    - docker compose -f db-compose.yml up -d
 #
+#    - echo "Generated .env image:"
+#    - printenv
+#
 #    - chmod +x ./scripts
 #    - sh ./scripts/initialize_services/wait-for-db-docker.sh
 #
 #    - echo "Initializing services..."
 #    - sh ./scripts/initialize_services/initialize.sh
 #
-#    - echo "Starting main services..."
-#    - docker compose -f docker-compose.yml up -d
+##    - echo "Starting main services..."
+##    - docker compose -f docker-compose.yml up -d
 #
 #    - echo "Waiting for services to be ready..."
 #    - sleep 10

@@ -6,7 +6,6 @@ import { JobStarterManager } from "@config/job/JobStarterManager";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { RedisManager } from "@config/redis/RedisManager";
 import { StripeManager } from "@config/stripe/StripeManager";
 import { App } from "./app";
 
@@ -16,7 +15,7 @@ import { App } from "./app";
  */
 new App(
     PostgresManager.getInstance(),
-    RedisManager.getInstance(),
+    // RedisManager.getInstance(),
     RabbitManager.getInstance(),
     LoginManager.getInstance(),
     StripeManager.getInstance(),
