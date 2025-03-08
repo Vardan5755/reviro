@@ -2,16 +2,10 @@ import { LoginTypes } from "@common/io/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
 
 import { createLogger } from "@utils/logger/Log";
@@ -103,6 +97,11 @@ export class UserLocalStrategy implements AuthStrategy
                     if (!user)
                     {
                         return done(null, false, { message: "Incorrect email or password" });
+                    }
+
+                    if (!user.is_active)
+                    {
+                        return done(null, false, { message: "Can not login: User is inactive" });
                     }
 
                     bcrypt.compare(validation.value.password, user.password, (err: Error, res: boolean): void =>

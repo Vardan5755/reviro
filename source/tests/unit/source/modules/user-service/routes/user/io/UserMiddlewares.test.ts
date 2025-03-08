@@ -1,13 +1,20 @@
-import { UserMiddlewares } from "@modules/user-service/routes/user/io/UserMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import { ValidationTargets } from "@common/io/ValidationTargets";
+import {
+    authorize,
+    verifyJwtToken
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import { UserPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import {
+    UserPermissions
+} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {
+    UserMiddlewares
+} from "@modules/user-service/routes/user/io/UserMiddlewares";
 import {
     UserDataValidator
 } from "@modules/user-service/services/user/validator/UserDataValidator";
+import { HttpMethods } from "@utils/http/HttpMethods";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -80,6 +87,20 @@ describe("UserMiddlewares", (): void =>
             expect.any(Function),
             ValidationTargets.PARAMS
         );
+    });
+
+    it("should define emailMiddlewares middlewares", async (): Promise<void> =>
+    {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = UserMiddlewares.create.emailMiddlewares;
+
+        await authMiddleware(req, res, next);
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(UserPermissions.RESEND_USER_ONBOARDING_EMAIL);
+        expect(validate).toHaveBeenCalled();
     });
 
     it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> =>

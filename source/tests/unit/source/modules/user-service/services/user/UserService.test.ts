@@ -7,7 +7,8 @@ const mockUser: IUser = {
     user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     first_name: "John",
     last_name: "Doe",
-    title:"John Doe",
+    title: "John Doe",
+    is_active: true,
     email: "john.doe@example.com",
     gender: "male",
     google_id: "123",
@@ -35,7 +36,7 @@ const mockReviewerService: jest.Mocked<UserService> = {
     fetchAll: jest.fn().mockResolvedValue(mockPaginatedResult),
     fetchByEmail: jest.fn().mockResolvedValue(mockUser),
     fetchByGoogleId: jest.fn().mockResolvedValue(mockUser),
-
+    resendOnboardingEmail: jest.fn().mockResolvedValue(mockUser),
     delete: jest.fn(),
     validateOutput: jest.fn()
 };

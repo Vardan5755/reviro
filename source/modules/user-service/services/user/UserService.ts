@@ -16,5 +16,7 @@ export interface UserService extends Service
 
     fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IUser>;
 
+    resendOnboardingEmail(params: Partial<IById>, options?: FindOptions): Promise<IUser>;
+
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<IUser>;
 }

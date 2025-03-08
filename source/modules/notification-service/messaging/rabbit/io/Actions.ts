@@ -8,4 +8,5 @@ export enum Actions
     PROCESS_REVIEWS_WEBHOOK = "process-reviews-webhook",
     CREATE_LOCATION = "create-location",
     CREATE_STRIPE_CUSTOMER = "create-stripe-customer",
+    ONBOARD_USER = "onboard-user",
 }

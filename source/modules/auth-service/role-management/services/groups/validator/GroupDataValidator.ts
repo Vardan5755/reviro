@@ -1,10 +1,6 @@
 import { Constants } from "@common/io/Constants";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -21,6 +17,19 @@ export class GroupDataValidator
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
         roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).min(1).required()
+    });
+
+    /**
+     * Schema for validating the request body of assigning a group.
+     */
+    public static assignGroupRequestBodySchema: ObjectSchema = joi.object().keys({
+        group_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().required(),
+        description: joi.string().allow(null, ""),
+        label: joi.string().allow(null, "")
     });
 
     /**
@@ -56,7 +65,7 @@ export class GroupDataValidator
     /**
      * Schema for validating the output of a group.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         group_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

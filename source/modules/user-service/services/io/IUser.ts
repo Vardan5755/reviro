@@ -1,6 +1,4 @@
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 
 export interface IUser
@@ -11,6 +9,7 @@ export interface IUser
     must_change_password?: boolean;
     password?: string;
     first_name: string;
+    is_active: boolean;
     last_name: string;
     gender: string;
     title: string;

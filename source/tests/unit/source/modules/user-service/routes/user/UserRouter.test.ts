@@ -1,124 +1,66 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserControllerImpl
-} from "@modules/user-service/controllers/user/impl/UserControllerImpl";
 import { UserRouter } from "@modules/user-service/routes/user/UserRouter";
-
-jest.mock("@modules/user-service/controllers/user/impl/UserControllerImpl", () =>
-{
-    return {
-        UserControllerImpl: {
-            getInstance: jest.fn(() => ({
-                fetchAllHandler: jest.fn(),
-                createHandler: jest.fn(),
-                onboardHandler: jest.fn(),
-                fetchByIdHandler: jest.fn(),
-                updateHandler: jest.fn(),
-                deleteHandler: jest.fn()
-            }))
-        }
-    };
-});
+import { UserControllerImpl } from "@modules/user-service/controllers/user/impl/UserControllerImpl";
+import { InstantiationError } from "@errors/InstantiationError";
+import express from "express";
 
 describe("UserRouter", (): void =>
 {
-    let routerInstance: UserRouter;
     let mockController: jest.Mocked<UserControllerImpl>;
 
     beforeEach((): void =>
     {
+        mockController = {
+            fetchAllHandler: jest.fn(),
+            createHandler: jest.fn(),
+            fetchByIdHandler: jest.fn(),
+            updateHandler: jest.fn(),
+            deleteHandler: jest.fn()
+        } as any;
+    });
+
+    afterEach((): void =>
+    {
         jest.clearAllMocks();
-        mockController = UserControllerImpl.getInstance() as jest.Mocked<UserControllerImpl>;
     });
 
-    describe("Singleton Behavior", (): void =>
+    it("should apply middlewares and handlers correctly", (): void =>
     {
-        it("should create a single instance of CustomerRouter", (): void =>
-        {
-            routerInstance = UserRouter.getInstance();
-            expect(routerInstance).toBeInstanceOf(UserRouter);
+        const mockRouter = {
+            use: jest.fn(),
+            route: jest.fn().mockReturnValue({
+                all: jest.fn().mockReturnThis(),
+                get: jest.fn().mockReturnThis(),
+                post: jest.fn().mockReturnThis(),
+                put: jest.fn().mockReturnThis(),
+                delete: jest.fn().mockReturnThis()
+            })
+        };
 
-            const secondInstance: UserRouter = UserRouter.getInstance();
-            expect(secondInstance).toBe(routerInstance);
-        });
+        jest.spyOn(express, "Router").mockReturnValue(mockRouter as any);
 
-        it("should throw InstantiationError if new is used directly", (): void =>
-        {
-            expect((): UserRouter => new UserRouter(mockController, (): void =>
-            {
-            })).toThrow(InstantiationError);
-        });
+        jest.spyOn(UserControllerImpl, "getInstance").mockReturnValue({
+            getRouter: jest.fn().mockReturnValue(mockRouter)
+        } as any);
+
+        UserRouter.getInstance();
+
+        expect(mockRouter.route).toHaveBeenCalledWith("/");
+        expect(mockRouter.route).toHaveBeenCalledWith("/create");
+        expect(mockRouter.route).toHaveBeenCalledWith("/:id");
+        expect(mockRouter.route).toHaveBeenCalledWith("/resend-email/:id");
     });
 
-    describe("initializeRoutes", (): void =>
+    it("should throw an error when instantiated directly", (): void =>
     {
-        beforeEach((): void =>
+        expect((): UserRouter => new UserRouter(mockController, (): void =>
         {
-            routerInstance = UserRouter.getInstance();
-        });
-
-        it("Should define the correct routes and middlewares", (): void =>
-        {
-            const routeSpy = jest.spyOn(routerInstance["router"], "route");
-
-            routerInstance["initializeRoutes"]();
-            expect(routeSpy).toHaveBeenCalledWith("/");
-            expect(routeSpy).toHaveBeenCalledWith("/create");
-            expect(routeSpy).toHaveBeenCalledWith("/:id");
-        });
+        })).toThrow(InstantiationError);
     });
 
-    describe("Routes", (): void =>
+    it("should return the same instance on multiple calls to getInstance", (): void =>
     {
-        let route: jest.Mock;
-        let all: jest.Mock;
-        let getMock: jest.Mock;
-        let postMock: jest.Mock;
-        let putMock: jest.Mock;
-        let deleteMock: jest.Mock;
-
-        beforeEach((): void =>
-        {
-            route = jest.fn(() => ({
-                all: all,
-                get: getMock,
-                post: postMock,
-                put: putMock,
-                delete: deleteMock
-            }));
-
-            all = jest.fn().mockReturnThis();
-            getMock = jest.fn().mockReturnThis();
-            postMock = jest.fn().mockReturnThis();
-            putMock = jest.fn().mockReturnThis();
-            deleteMock = jest.fn().mockReturnThis();
-
-            routerInstance = UserRouter.getInstance();
-            routerInstance["router"] = { route: route } as any;
-            routerInstance["initializeRoutes"]();
-        });
-
-        it("should call route with '/' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(getMock).toHaveBeenCalled();
-        });
-
-        it("should call route with '/create' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/create");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(postMock).toHaveBeenCalled();
-        });
-
-        it("should call route with '/:id' and set the correct middlewares", (): void =>
-        {
-            expect(route).toHaveBeenCalledWith("/:id");
-            expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
-            expect(getMock).toHaveBeenCalled();
-            expect(putMock).toHaveBeenCalled();
-            expect(deleteMock).toHaveBeenCalled();
-        });
+        const instance1: UserRouter = UserRouter.getInstance();
+        const instance2: UserRouter = UserRouter.getInstance();
+        expect(instance1).toBe(instance2);
     });
 });

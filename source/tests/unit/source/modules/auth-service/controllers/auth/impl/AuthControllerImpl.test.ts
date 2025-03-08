@@ -1,32 +1,44 @@
-import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import { Constants } from "@common/io/Constants";
+import { LoginTypes } from "@common/io/LoginTypes";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
-import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
+import { UserError } from "@errors/UserError";
+import { ValidationError } from "@errors/ValidationError";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthController
+} from "@modules/auth-service/controllers/auth/AuthController";
+import {
+    AuthControllerImpl
+} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import {
+    PasswordValidator
+} from "@modules/auth-service/controllers/validator/PasswordValidator";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { LoginTypes } from "@common/io/LoginTypes";
-import { HttpError } from "@errors/HttpError";
-import { constants as HttpStatuses } from "node:http2";
 import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { createLogger } from "@utils/logger/Log";
-import pino from "pino";
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     CustomerServiceImpl
 } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
-import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
-import { ValidationError } from "@errors/ValidationError";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { Constants } from "@common/io/Constants";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { ValidationResult } from "joi";
-import { UserServiceImpl } from "../../../../../../../../modules/user-service/services/user/impl/UserServiceImpl";
-import { UserError } from "@errors/UserError";
+import { constants as HttpStatuses } from "node:http2";
+import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -72,7 +84,7 @@ jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", ()
     CustomerServiceImpl: {
         getInstance: jest.fn().mockReturnValue({
             update: jest.fn(),
-            fetchByEmail:jest.fn()
+            fetchByEmail: jest.fn()
         })
     }
 }));
@@ -111,6 +123,7 @@ jest.mock("@config/db/models/User", () =>
         user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         first_name: "John",
         last_name: "Doe",
+        is_active: true,
         password: "12334",
         email: "john.doe@example.com",
         google_id: "123",
@@ -144,7 +157,8 @@ describe("AuthControllerImpl", (): void =>
     it("should throw an InstantiationError when instantiated directly", (): void =>
     {
         expect((): AuthControllerImpl => new AuthControllerImpl((): void =>
-        {})).toThrow(InstantiationError);
+        {
+        })).toThrow(InstantiationError);
     });
 
     it("should return the same instance when getInstance is called", (): void =>
@@ -206,6 +220,7 @@ describe("AuthControllerImpl", (): void =>
                 verified_user: {
                     id: "user123",
                     login_type: "USER",
+                    is_active: true,
                     password: "password"
                 }
             }
@@ -239,7 +254,7 @@ describe("AuthControllerImpl", (): void =>
         {
             const mockValidation: ValidationResult = {
                 error: null,
-                value: { email: "user@example.com" }
+                value: { email: "user@example.com", is_active: true }
             };
 
             (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
@@ -281,10 +296,10 @@ describe("AuthControllerImpl", (): void =>
 
             (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
 
-            const mockFetchByEmail = jest.fn().mockResolvedValue(null);
-            UserServiceImpl.prototype.fetchByEmail = mockFetchByEmail;
+            UserServiceImpl.prototype.fetchByEmail = jest.fn().mockResolvedValue(null);
+            await controller.forgotHandler(req as any, res as any, next);
 
-            await expect(controller.forgotHandler(req as any, res as any, next)).rejects.toThrowError(new UserError(UserError.USER_NOT_FOUND, "User with email: user@example.com does not exist"));
+            expect(next).toHaveBeenCalledWith(new UserError(UserError.USER_NOT_FOUND, `User with email: ${mockValidation.value.email} does not exist`));
         });
     });
 

@@ -8,9 +8,7 @@ import Role from "@config/db/models/Role";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
@@ -20,46 +18,24 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     IBaseEvent,
     ICreatePayment,
     ICreatePaymentCompanyData
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {
-    StripeServiceSelfImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import {
-    ICheckoutSession,
-    IPrice
-} from "@modules/payment-service/services/stripe/io/IStripe";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import {
-    IAdversusPayload,
-    IAdversusResponse
-} from "@modules/user-service/services/io/IAdversus";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import { ICheckoutSession, IPrice } from "@modules/payment-service/services/stripe/io/IStripe";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
 import {
     ICompanyOnboarding,
     ICustomer,
@@ -406,6 +382,7 @@ export class CustomerServiceImpl implements CustomerService
             transaction = await PostgresManager.getInstance().sequelize.transaction();
             options.transaction = transaction;
         }
+
         try
         {
             if (is_role_needed)
@@ -705,7 +682,10 @@ export class CustomerServiceImpl implements CustomerService
             const baseURL: string = process.env.SELF_ONBOARDING_HOST || Config.getInstance().commonConfig.self_onboarding_host;
             const periods: IPeriod[] = PaymentUtils.reconstructPeriods(body);
 
-            const price: IPrice = <IPrice> await StripeServiceImpl.getInstance().getPrice({ id: body.price_id, stripe_account: body.stripe_account });
+            const price: IPrice = <IPrice> await StripeServiceImpl.getInstance().getPrice({
+                id: body.price_id,
+                stripe_account: body.stripe_account
+            });
 
             const params: Partial<IAdversusPayload> = {
                 gender: body.gender,

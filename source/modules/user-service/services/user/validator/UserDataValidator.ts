@@ -1,15 +1,11 @@
 import { Constants } from "@common/io/Constants";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    ReviewDataValidator
-} from "@modules/review-service/services/validator/ReviewDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -21,21 +17,20 @@ export class UserDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
-        location_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null, ""),
         password: joi.string().required(),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
+        is_active: joi.boolean().required(),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email().required(),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
-    });
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
+        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, ""),
+        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(null, "")
+    }).xor("roles", "groups");
 
     /**
      * Schema for validating the request body of getting a user by email.
@@ -74,10 +69,13 @@ export class UserDataValidator
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        is_active: joi.boolean().allow(null, ""),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().allow(null, ""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, ""),
+        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(null, "")
     });
 
     /**
@@ -104,6 +102,7 @@ export class UserDataValidator
         password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         image: joi.string().allow(null, ""),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        is_active: joi.boolean().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().required(),
@@ -112,50 +111,8 @@ export class UserDataValidator
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
-        roles: joi.array().items(
-            joi.object({
-                role_id: joi.string().uuid({
-                    version: Constants.UUIDV4,
-                    separator: Constants.SEPARATOR
-                }),
-                name: joi.string(),
-                permissions: joi.array().items(
-                    joi.object({
-                        permission_id: joi.string().uuid({
-                            version: Constants.UUIDV4,
-                            separator: Constants.SEPARATOR
-                        }),
-                        name: joi.string(),
-                        tag: joi.string()
-                    })
-                )
-            })
-        ),
-        groups: joi.array().items(
-            joi.object({
-                group_id: joi.string(),
-                name: joi.string(),
-                roles: joi.array().items(
-                    joi.object({
-                        role_id: joi.string().uuid({
-                            version: Constants.UUIDV4,
-                            separator: Constants.SEPARATOR
-                        }),
-                        name: joi.string(),
-                        permissions: joi.array().items(
-                            joi.object({
-                                permission_id: joi.string().uuid({
-                                    version: Constants.UUIDV4,
-                                    separator: Constants.SEPARATOR
-                                }),
-                                name: joi.string(),
-                                tag: joi.string()
-                            })
-                        )
-                    })
-                )
-            })),
-        permissions: joi.array().items(joi.object().max(Constants.MAX_STRING_LENGTH)),
+        roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
+        groups: joi.array().items(GroupDataValidator.outputSchema).allow(null, ""),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -177,12 +134,13 @@ export class UserDataValidator
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        is_active: joi.boolean().allow(null, ""),
         email: joi.string().email().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema.allow(null)).allow(null),
         reviews: joi.array().items(ReviewDataValidator.outputSchema.allow(null)).allow(null),
-        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")).allow(null),
-        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")).allow(null),
+        roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
+        groups: joi.array().items(GroupDataValidator.outputSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
     });

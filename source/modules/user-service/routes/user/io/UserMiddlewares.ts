@@ -33,6 +33,10 @@ export const UserMiddlewares = {
         createMiddlewares: [
             authorize(UserPermissions.CREATE_USER),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+        ],
+        emailMiddlewares: [
+            authorize(UserPermissions.RESEND_USER_ONBOARDING_EMAIL),
+            (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     fetch: {

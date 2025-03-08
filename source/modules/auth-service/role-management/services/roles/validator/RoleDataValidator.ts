@@ -2,9 +2,7 @@ import { Constants } from "@common/io/Constants";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -24,7 +22,7 @@ export class RoleDataValidator
     });
 
     /**
-     * Schema for validating the request body of assigning a role to the group.
+     * Schema for validating the request body of assigning a role.
      */
     public static assignRoleRequestBodySchema: ObjectSchema = joi.object().keys({
         role_id: joi.string().uuid({
