@@ -1,6 +1,4 @@
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
@@ -10,9 +8,41 @@ jest.mock("@utils/validator/SetupValidator", () => ({
 const user = {
     first_name: "John",
     last_name: "Doe",
+    is_active: true,
     email: "john.doe@example.com",
     password: "password",
-    google_id: "123"
+    google_id: "123",
+    roles: [
+        {
+            role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+            name: "read:user",
+            created_at: Date.now(),
+            updated_at: Date.now(),
+            permissions: [
+                {
+                    permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                    name: "read:user",
+                    created_at: Date.now(),
+                    updated_at: Date.now()
+                }
+            ]
+        }
+    ]
+};
+
+const data = {
+    first_name: "John",
+    last_name: "Doe",
+    is_active: true,
+    email: "john.doe@example.com",
+    password: "password",
+    google_id: "123",
+    roles: [
+        {
+            role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+            name: "read:user"
+        }
+    ]
 };
 
 const expectValidationError = (result: any, messageFragment: any): void =>
@@ -31,7 +61,7 @@ describe("UserDataValidator", (): void =>
     {
         it("should validate a valid create request body", (): void =>
         {
-            result = UserDataValidator.validateCreateRequestBody(user);
+            result = UserDataValidator.validateCreateRequestBody(data);
             expect(result.error).toBeUndefined();
         });
 
@@ -235,8 +265,46 @@ describe("UserDataValidator", (): void =>
                 profile_picture: "profile.jpg",
                 locations: [null],
                 reviews: [null],
-                roles: ["user"],
-                groups: ["group1"],
+                roles: [
+                    {
+                        role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                        name: "read:user",
+                        permissions: [
+                            {
+                                permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                                name: "read:user",
+                                created_at: 1633046400000,
+                                updated_at: 1633046400000
+                            }
+                        ],
+                        created_at: 1633046400000,
+                        updated_at: 1633046400000
+                    }
+                ],
+                groups: [
+                    {
+                        group_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                        name: "read:user",
+                        roles: [
+                            {
+                                role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                                name: "read:user",
+                                created_at: 1633046400000,
+                                updated_at: 1633046400000,
+                                permissions: [
+                                    {
+                                        permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+                                        name: "read:user",
+                                        created_at: 1633046400000,
+                                        updated_at: 1633046400000
+                                    }
+                                ]
+                            }
+                        ],
+                        created_at: 1633046400000,
+                        updated_at: 1633046400000
+                    }
+                ],
                 created_at: 1633046400000,
                 updated_at: 1633046400000
             };

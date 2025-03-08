@@ -3,11 +3,7 @@ import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    IRoleTypes,
-    PermissionDefinitions,
-    RoleDefinitions
-} from "@config/init/auth/AuthData";
+import { IRoleTypes, PermissionDefinitions, RoleDefinitions } from "@config/init/auth/AuthData";
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -188,6 +184,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Super",
                 last_name: "Admin",
+                is_active: true,
                 gender: "male",
                 title: "Mr",
                 email: "superadmin@gmail.com"
@@ -197,6 +194,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Tech Super",
                 last_name: "Admin",
+                is_active: true,
                 gender: "male",
                 title: "Mr",
                 email: "levon.safaryan@reviro.co"
@@ -207,6 +205,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
+                is_active: true,
                 gender: "female",
                 title: "Ms",
                 email: "ernest.chakhoyan@reviro.co"
@@ -216,6 +215,7 @@ export class InitAuthManager extends ServiceManager
                 password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
                 first_name: "Test",
                 last_name: "User",
+                is_active: true,
                 gender: "male",
                 title: "Mr",
                 email: "test@reviro.co"

@@ -1,7 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -32,7 +30,11 @@ export class SendgridDataValidator
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required(),
+        }),
+        user_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }),
         first_name: joi.when("action", {
             is: Actions.ONBOARD_CUSTOMER,
             then: joi.string().required(),
@@ -43,7 +45,7 @@ export class SendgridDataValidator
             then: joi.string().required(),
             otherwise: joi.string().allow(null, "")
         })
-    });
+    }).xor("user_id", "customer_id");
 
     /**
      * Schema for validating the request body of sending a rendering email.

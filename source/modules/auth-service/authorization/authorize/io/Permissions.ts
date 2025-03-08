@@ -10,6 +10,7 @@ export enum UserPermissions
     UPDATE_USER = "update:user",
     UPDATE_USER_SELF = "update:user:self",
     DELETE_USER = "delete:user",
+    RESEND_USER_ONBOARDING_EMAIL = "resend:onboarding:email",
     IMPERSONATE_USER = "impersonate:user"
 }
 
@@ -26,7 +27,7 @@ export enum CustomerPermissions
     READ_CUSTOMER_SELF = "read:customer:self",
     UPDATE_CUSTOMER_SELF = "update:customer:self",
     READ_CUSTOMER_STRICT = "read:customer:strict",
-    RESEND_ONBOARDING_EMAIL = "resend:onboarding:email",
+    RESEND_CUSTOMER_ONBOARDING_EMAIL = "resend:onboarding:email",
     IMPERSONATE_CUSTOMER = "impersonate:customer"
 }
 

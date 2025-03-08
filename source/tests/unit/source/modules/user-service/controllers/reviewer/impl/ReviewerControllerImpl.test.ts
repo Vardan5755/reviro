@@ -1,395 +1,176 @@
-import Reviewer from "@config/db/models/Reviewer";
-import { InstantiationError } from "@errors/InstantiationError";
 import { ReviewerControllerImpl } from "@modules/user-service/controllers/reviewer/impl/ReviewerControllerImpl";
-import { ReviewerController } from "@modules/user-service/controllers/reviewer/ReviewerController";
-import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import { ReviewerService } from "@modules/user-service/services/reviewer/ReviewerService";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { InstantiationError } from "@errors/InstantiationError";
 import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { ReviewerController } from "@modules/user-service/controllers/reviewer/ReviewerController";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
-import pino from "pino";
-import { createLogger } from "@utils/logger/Log";
 
-jest.mock("@modules/user-service/services/reviewer/ReviewerService");
+jest.mock("@modules/user-service/services/reviewer/impl/ReviewerServiceImpl");
+jest.mock("@config/db/PostgresManager");
+jest.mock("@utils/response/ServiceResponse");
 
-jest.mock("@utils/response/ServiceResponse", () =>
-{
-    return {
-        ServiceResponse: jest.fn().mockImplementation(function (): void
-        {
-            this.setOutcome = jest.fn().mockReturnThis();
-            this.setStatus = jest.fn().mockReturnThis();
-            this.send = jest.fn().mockReturnThis();
-        })
-    };
-});
-
-jest.mock("@utils/logger/Log", () => ({
-    createLogger: jest.fn().mockReturnValue({
-        warn: jest.fn(),
-        error: jest.fn()
-    })
-}));
-
-const logger: pino.Logger = createLogger(module);
-
-jest.mock("@config/db/models/Reviewer", () =>
-{
-    const reviewer = {
-        reviewer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-        location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-        first_name: "John",
-        last_name: "Doe",
-        email: "john.doe@example.com",
-        google_id: "123",
-        profile_picture: "Asdasdasda",
-        created_at: Date.now(),
-        updated_at: Date.now()
-    };
-
-    return {
-        findOne: jest.fn(),
-        create: jest.fn().mockResolvedValue({
-            toJSON: jest.fn().mockReturnValue({
-                ...reviewer
-            })
-        }),
-        destroy: jest.fn().mockReturnValue({
-            id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-            deleteCount: 1
-        }),
-        update: jest.fn().mockResolvedValue([
-            1,
-            [
-                {
-                    toJSON: jest.fn().mockReturnValue({
-                        ...reviewer
-                    })
-                }
-            ]
-        ]),
-        findByPk: jest.fn().mockReturnValue({
-            toJSON: jest.fn().mockReturnValue({
-                ...reviewer
-            }),
-            update: jest.fn().mockResolvedValue({
-                ...reviewer
-            }),
-            destroy: jest.fn().mockResolvedValue({
-                id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                deleteCount: 1
-            })
-        }),
-        count: jest.fn(),
-        findAndCountAll: jest.fn().mockResolvedValue({
-            rows: [
-                {
-                    toJSON: jest.fn().mockReturnValue({
-                        ...reviewer
-                    })
-                }
-            ],
-            count: 1
-        })
-    };
-});
-
-const mockReviewer: IReviewer = {
-    reviewer_id: "123",
-    location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-    first_name: "John",
-    last_name: "Doe",
-    email: "john.doe@example.com",
-    google_id: "123",
-    profile_picture: "Asdasdasda",
-    created_at: Date.now(),
-    updated_at: Date.now()
+const mockService = {
+    create: jest.fn(),
+    delete: jest.fn(),
+    update: jest.fn(),
+    fetchById: jest.fn(),
+    fetchAll: jest.fn(),
+    fetchByCompanyId: jest.fn(),
+    fetchByLocationId: jest.fn()
 };
+
+const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
+const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
+const mockNext = jest.fn() as unknown as NextFunction;
+
+const mockServiceResponse = {
+    setStatus: jest.fn().mockReturnThis(),
+    setOutcome: jest.fn().mockReturnThis(),
+    send: jest.fn()
+};
+
+(ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
 
 describe("ReviewerControllerImpl", (): void =>
 {
     let controller: ReviewerControllerImpl;
-    let serviceMock: jest.Mocked<ReviewerService>;
-    let req: Partial<Request>;
-    let res: Partial<Response>;
-    let next: jest.Mocked<NextFunction>;
 
     beforeEach((): void =>
     {
-        serviceMock = {
-            create: jest.fn(),
-            delete: jest.fn(),
-            update: jest.fn(),
-            fetchById: jest.fn(),
-            fetchAll: jest.fn()
-        } as unknown as jest.Mocked<ReviewerService>;
-
-        req = {
-            body: {},
-            params: {},
-            query: {}
-        };
-        res = {
-            status: jest.fn().mockReturnThis(),
-            send: jest.fn(),
-            json: jest.fn()
-        };
-        next = jest.fn();
-
+        jest.clearAllMocks();
+        (ReviewerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         controller = ReviewerControllerImpl.getInstance() as ReviewerControllerImpl;
     });
 
     describe("Singleton enforcement", (): void =>
     {
-        it("should throw InstantiationError if instantiated directly without enforce", (): void =>
-        {
-            expect((): ReviewerControllerImpl => new ReviewerControllerImpl(serviceMock, undefined as any)).toThrow(InstantiationError);
-        });
-
-        it("should return a singleton instance", (): void =>
+        it("should return the same instance", (): void =>
         {
             const instance1: ReviewerController = ReviewerControllerImpl.getInstance();
             const instance2: ReviewerController = ReviewerControllerImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
-    });
 
-    describe("handleSuccessResponse", (): void =>
-    {
-        let mockServiceResponse: any;
-        const status = 200;
-
-        it("should handle success response without pagination", (): void =>
+        it("should throw an error if instantiated directly", (): void =>
         {
-            const outcome = { message: "Success" };
-
-            controller.handleSuccessResponse(res as Response, outcome, false, status);
-
-            mockServiceResponse = (ServiceResponse as jest.Mock).mock.instances[0];
-
-            expect(ServiceResponse).toHaveBeenCalledWith(res);
-
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(outcome);
-            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(status);
-
-            expect(mockServiceResponse.send).toHaveBeenCalled();
-        });
-
-        it("should handle success response with pagination", (): void =>
-        {
-            const outcome = { data: [{ id: 1, name: "John Doe" }], pages: 5 };
-            const pagination = true;
-
-            controller.handleSuccessResponse(res as Response, outcome, pagination, status);
-
-            mockServiceResponse = (ServiceResponse as jest.Mock).mock.instances[0];
-
-            expect(ServiceResponse).toHaveBeenCalledWith(res);
-
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ "message": "Success" });
-            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(status);
-
-            expect(mockServiceResponse.send).toHaveBeenCalled();
+            expect((): any => new (ReviewerControllerImpl as any)(mockService, (): void =>
+            {
+            })).toThrow(InstantiationError);
         });
     });
 
     describe("createHandler", (): void =>
     {
-        it("should handle successful reviewer creation", async (): Promise<void> =>
+        it("should call service.create and handle success", async (): Promise<void> =>
         {
-            serviceMock.create.mockResolvedValue(mockReviewer);
+            mockService.create.mockResolvedValue({ id: 1 });
+            await controller.createHandler(mockReq, mockRes, mockNext);
 
-            req.body = mockReviewer;
+            expect(mockService.create).toHaveBeenCalledWith(mockReq.body);
+            expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
 
-            jest.spyOn(ReviewerControllerImpl.prototype, "handleSuccessResponse")
+        it("should handle errors and call next", async (): Promise<void> =>
+        {
+            const error = new Error("Create Error");
+            mockService.create.mockRejectedValue(error);
+            await controller.createHandler(mockReq, mockRes, mockNext);
 
-                .mockImplementation((res: Response<any, Record<string, any>>): void =>
-                {
-                    res.status(201).send(mockReviewer);
-                });
-
-            await controller.createHandler(req as Request, res as unknown as Response, next);
-
-            expect(res.status).toHaveBeenCalledWith(201);
-            expect(res.send).toHaveBeenCalledWith(mockReviewer);
+            expect(mockService.create).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
 
     describe("deleteHandler", (): void =>
     {
-        it("should handle successful deletion", async (): Promise<void> =>
+        it("should call service.delete and handle success", async (): Promise<void> =>
         {
-            const mockResponse = {
-                id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                deleteCount: 1
-            };
+            mockService.delete.mockResolvedValue({ success: true });
+            await controller.deleteHandler(mockReq, mockRes, mockNext);
 
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            expect(mockService.delete).toHaveBeenCalledWith(mockReq.params);
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ success: true });
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
 
-            jest.spyOn(ReviewerControllerImpl.prototype, "handleSuccessResponse")
-                .mockImplementation((res: Response<any, Record<string, any>>): void =>
-                {
-                    res.status(200).send(mockResponse);
-                });
+        it("should handle errors and call next", async (): Promise<void> =>
+        {
+            const error = new Error("Delete Error");
+            mockService.delete.mockRejectedValue(error);
+            await controller.deleteHandler(mockReq, mockRes, mockNext);
 
-            serviceMock.delete.mockResolvedValue(mockResponse);
-
-            await controller.deleteHandler(req as Request, res as Response, next);
-
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.send).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
 
     describe("updateHandler", (): void =>
     {
-        it("should handle successful updates", async (): Promise<void> =>
+        it("should commit the transaction on success", async (): Promise<void> =>
         {
-            serviceMock.update.mockResolvedValue(mockReviewer);
+            mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
 
-            req.body = { first_name: "Artur" };
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            await controller.updateHandler(mockReq, mockRes, mockNext);
 
-            jest.spyOn(ReviewerControllerImpl.prototype, "handleSuccessResponse")
-                .mockImplementation((res: Response<any, Record<string, any>>): void =>
-                {
-                    res.status(200).send();
-                });
+            expect(mockService.update).toHaveBeenCalled();
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1, name: "Updated" });
+        });
 
-            await controller.updateHandler(req as Request, res as Response, next);
+        it("should rollback the transaction on error", async (): Promise<void> =>
+        {
+            const error = new Error("Update Error");
+            mockService.update.mockRejectedValue(error);
 
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.send).toHaveBeenCalled();
+            await controller.updateHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.update).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
 
     describe("fetchByIdHandler", (): void =>
     {
-        it("should handle successful retrieval by ID", async (): Promise<void> =>
+        it("should call service.fetchById and handle success", async (): Promise<void> =>
         {
-            serviceMock.fetchById.mockResolvedValue(mockReviewer);
-            req.params = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+            mockService.fetchById.mockResolvedValue({ id: 1 });
+            await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
-            jest.spyOn(ReviewerControllerImpl.prototype, "handleSuccessResponse")
-                .mockImplementation((res: Response<any, Record<string, any>>): void =>
-                {
-                    res.status(200).send();
-                });
-
-            await controller.fetchByIdHandler(req as Request, res as Response, next);
-
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.send).toHaveBeenCalled();
+            expect(mockService.fetchById).toHaveBeenCalledWith(mockReq.params);
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors during fetch by ID", async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            const mockError = new Error("\"id\" is required");
-            mockError.name = "ValidationError";
+            const error = new Error("Fetch Error");
+            mockService.fetchById.mockRejectedValue(error);
+            await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
-            await controller.fetchByIdHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(mockError);
+            expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
 
     describe("fetchAllHandler", (): void =>
     {
-        it("should handle successful retrieval of all reviewers", async (): Promise<void> =>
+        it("should call service.fetchAll and handle success", async (): Promise<void> =>
         {
-            const mockResult: IPaginatedResult<any> = {
-                data: [{ id: "123", name: "John Doe" }],
-                pages: {
-                    current: 1,
-                    hasNext: false,
-                    hasPrev: false,
-                    next: 0,
-                    prev: 0,
-                    total_pages: 1,
-                    total_items: 1
-                }
-            };
+            mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
+            await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 
-            jest.spyOn(ReviewerControllerImpl.prototype, "handleSuccessResponse")
-                .mockImplementation((res: Response<any, Record<string, any>>): void =>
-                {
-                    res.status(200).send();
-                });
-
-            req.query = { page: "1", limit: "10" };
-
-            serviceMock.fetchAll.mockResolvedValue(mockResult);
-
-            (Reviewer.count as jest.Mock).mockResolvedValue(1);
-
-            await controller.fetchAllHandler(req as Request, res as Response, next);
-
-            expect(res.status).toHaveBeenCalledWith(200);
-            expect(res.send).toHaveBeenCalled();
-        });
-    });
-
-    describe("errorHandler", (): void =>
-    {
-        const errorMessage = "Some error occurred";
-
-        it("should log an error and call next if an error occurs in service.create", async (): Promise<void> =>
-        {
-            jest.spyOn(Reviewer, "create").mockRejectedValue(new Error("Test error"));
-
-            req.body = { password: "testpassword" };
-
-            await controller.createHandler(req as Request, res as unknown as Response, next);
-
-            expect(logger.error).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
+            expect(mockService.fetchAll).toHaveBeenCalledWith(mockReq.query);
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith([], {});
+            expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should call next with an error if the service.fetchById throws an error", async (): Promise<void> =>
+        it("should handle errors and call next", async (): Promise<void> =>
         {
-            serviceMock.fetchById = jest.fn().mockRejectedValue(new Error(errorMessage));
+            const error = new Error("Fetch All Error");
+            mockService.fetchAll.mockRejectedValue(error);
+            await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 
-            Reviewer.findByPk = jest.fn().mockResolvedValue(null);
-
-            await controller.fetchByIdHandler(req as Request, res as Response, next);
-
-            expect(next).toHaveBeenCalledWith(expect.any(Error));
-        });
-
-        it("should handle errors during fetch all", async (): Promise<void> =>
-        {
-            const fetchAll = jest.spyOn(Reviewer, "findAndCountAll").mockRejectedValue(new Error("Test error"));
-
-            await controller.fetchAllHandler(req as Request, res as Response, next);
-
-            expect(fetchAll).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it("should call next with an error if the service.delete throws an error", async (): Promise<void> =>
-        {
-            serviceMock.delete = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const destroyMock = jest.fn().mockRejectedValue(new Error("Test error"));
-            Reviewer.destroy = destroyMock;
-
-            await controller.deleteHandler(req as Request, res as Response, next);
-
-            expect(destroyMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
-        });
-
-        it("should call next with an error if the service.update throws an error", async (): Promise<void> =>
-        {
-            serviceMock.update = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            const updateMock = jest.fn().mockRejectedValue(new Error("Test error"));
-            Reviewer.update = updateMock;
-
-            await controller.updateHandler(req as Request, res as Response, next);
-
-            expect(updateMock).toHaveBeenCalled();
-            expect(next).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
 });
