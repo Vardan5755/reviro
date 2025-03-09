@@ -1,16 +1,25 @@
+import { IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import Role from "@config/db/models/Role";
+import RolePermission from "@config/db/models/RolePermission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { RoleServiceImpl } from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
-import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IRole,
+    IRoleRequest
+} from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    RoleServiceImpl
+} from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
+import {
+    RoleService
+} from "@modules/auth-service/role-management/services/roles/RoleService";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IDeleteBody } from "@common/io/ICustomService";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
-import { ValidationError } from "@errors/ValidationError";
-import RolePermission from "@config/db/models/RolePermission";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/auth-service/role-management/services/roles/validator/RoleDataValidator");
@@ -109,10 +118,12 @@ const createdRole = {
     role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     name: "John",
     description: "Doe",
+    is_editable:true,
     permissions: [
         {
             permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             name: "as",
+            is_editable:true,
             created_at: 0,
             updated_at: 0
         }
@@ -210,6 +221,7 @@ describe("RoleServiceImpl", (): void =>
             name: "Existing Role",
             description: "Test description",
             label: "Test label",
+            is_editable:true,
             permissions: []
         };
 
@@ -327,12 +339,14 @@ describe("RoleServiceImpl", (): void =>
                 {
                     permission_id: "permission-1",
                     name: "",
+                    is_editable:true,
                     created_at: 0,
                     updated_at: 0
                 },
                 {
                     permission_id: "permission-2",
                     name: "",
+                    is_editable:true,
                     created_at: 0,
                     updated_at: 0
                 }

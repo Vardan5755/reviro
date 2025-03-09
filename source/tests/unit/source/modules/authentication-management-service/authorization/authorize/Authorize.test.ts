@@ -27,13 +27,15 @@ describe("Authorize", (): void =>
                         {
                             role_id: "role_1",
                             name: "admin",
-                            permissions: [{ name: "delete:data" }],
+                            is_editable:true,
+                            permissions: [{ name: "delete:data", is_editable:true }],
                             created_at: 1609459200000,
                             updated_at: 1609459200000
                         }
                     ],
                     group_id: "",
                     name: "",
+                    is_editable:true,
                     created_at: 0,
                     updated_at: 0
                 }
@@ -42,9 +44,10 @@ describe("Authorize", (): void =>
                 {
                     role_id: "role_2",
                     name: "user",
+                    is_editable:true,
                     permissions: [
-                        { name: "read:data" },
-                        { name: "write:data" }
+                        { name: "read:data", is_editable:true },
+                        { name: "write:data", is_editable:true }
                     ],
                     created_at: 1609459200000,
                     updated_at: 1609459200000

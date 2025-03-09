@@ -1,28 +1,34 @@
+import { AssociationTypes } from "@common/io/AssociationTypes";
+import { Constants } from "@common/io/Constants";
 import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import Group from "@config/db/models/Group";
+import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
+import UserGroup from "@config/db/models/UserGroup";
+import UserRole from "@config/db/models/UserRole";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
+import {
+    UserDataValidator
+} from "@modules/user-service/services/user/validator/UserDataValidator";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
-import UserGroup from "@config/db/models/UserGroup";
-import Role from "@config/db/models/Role";
-import Group from "@config/db/models/Group";
-import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { FindOptions } from "sequelize";
-import UserRole from "@config/db/models/UserRole";
-import { AssociationTypes } from "@common/io/AssociationTypes";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { Constants } from "@common/io/Constants";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -191,6 +197,7 @@ const createdUser: IUser = {
         {
             role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
             name: "read:user",
+            is_editable:true,
             created_at: 0,
             updated_at: 0
         }
@@ -198,6 +205,7 @@ const createdUser: IUser = {
     groups: [
         {
             group_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+            is_editable:true,
             name: "read:user",
             created_at: 0,
             updated_at: 0
@@ -436,8 +444,8 @@ describe("UserServiceImpl", (): void =>
     describe("updateAssociatedEntities", (): void =>
     {
         const associationData: (IRole | IGroup)[] = [
-            { role_id: "role-1", name: "test1", created_at: 0, updated_at: 0 },
-            { role_id: "role-2", name: "test2", created_at: 0, updated_at: 0 }
+            { role_id: "role-1", name: "test1", is_editable:true, created_at: 0, updated_at: 0 },
+            { role_id: "role-2", name: "test2", is_editable:true, created_at: 0, updated_at: 0 }
         ];
         const userToUpdate = {
             toJSON: jest.fn().mockReturnValue({

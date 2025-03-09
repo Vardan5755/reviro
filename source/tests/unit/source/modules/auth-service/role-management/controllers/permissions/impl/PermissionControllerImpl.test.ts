@@ -1,14 +1,17 @@
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     PermissionControllerImpl
 } from "@modules/auth-service/role-management/controllers/permissions/impl/PermissionControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { NextFunction, Request, Response } from "express";
-import { constants as HttpStatuses } from "node:http2";
+import {
+    PermissionController
+} from "@modules/auth-service/role-management/controllers/permissions/PermissionController";
 import {
     PermissionServiceImpl
 } from "@modules/auth-service/role-management/services/permissions/impl/PermissionsServiceImpl";
-import { PermissionController } from "@modules/auth-service/role-management/controllers/permissions/PermissionController";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/auth-service/role-management/services/permissions/impl/PermissionsServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -22,7 +25,7 @@ const mockService = {
     fetchAll: jest.fn()
 };
 
-const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
+const mockReq = { body: {}, params: {}, query: {} } as unknown as CustomRequest;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 

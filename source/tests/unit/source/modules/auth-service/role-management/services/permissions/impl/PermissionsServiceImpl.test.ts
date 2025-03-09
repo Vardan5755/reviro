@@ -74,6 +74,7 @@ const createdPermission = {
     tag: "tag",
     description: "description",
     label: "label",
+    is_editable:true,
     created_at: Date.now(),
     updated_at: Date.now()
 };

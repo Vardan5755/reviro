@@ -1,8 +1,12 @@
 import { IById } from "@common/io/ICustomService";
-import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    PermissionService
+} from "@modules/auth-service/role-management/services/permissions/PermissionService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -18,7 +22,8 @@ describe("PermissionService", (): void =>
         permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         name: "John",
         description: "Doe",
-        label: "label"
+        label: "label",
+        is_editable:true
     };
 
     const createdPermission: IPermission = {
@@ -26,6 +31,7 @@ describe("PermissionService", (): void =>
         name: "John",
         description: "Doe",
         label: "label",
+        is_editable:true,
         created_at: Date.now(),
         updated_at: Date.now()
     };
