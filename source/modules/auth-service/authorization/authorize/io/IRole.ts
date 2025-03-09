@@ -9,6 +9,7 @@ export interface IRole
     name: string;
     description?: string;
     label?: string;
+    is_editable: boolean;
     permissions?: IPermission[];
     created_at: number;
     updated_at: number;

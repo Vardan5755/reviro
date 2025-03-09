@@ -1,19 +1,24 @@
+import { IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { IPermission, IPermissionRequst } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IPermission,
+    IPermissionRequest
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
 import {
     PermissionServiceImpl
 } from "@modules/auth-service/role-management/services/permissions/impl/PermissionsServiceImpl";
-import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IDeleteBody } from "@common/io/ICustomService";
+import {
+    PermissionService
+} from "@modules/auth-service/role-management/services/permissions/PermissionService";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
-import { ValidationError } from "@errors/ValidationError";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -218,7 +223,7 @@ describe("PermissionsServiceImpl", (): void =>
 
     describe("update()", (): void =>
     {
-        const body: Partial<IPermissionRequst> = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "updated_name" };
+        const body: Partial<IPermissionRequest> = { id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "updated_name" };
 
         it("should update permission successfully", async (): Promise<void> =>
         {

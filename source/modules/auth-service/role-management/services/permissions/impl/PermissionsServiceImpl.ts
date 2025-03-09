@@ -6,7 +6,7 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     IPermission,
-    IPermissionRequst
+    IPermissionRequest
 } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import {
     PermissionService
@@ -63,7 +63,7 @@ export class PermissionServiceImpl implements PermissionService
      * @throws ValidationError if validation fails.
      * @throws ServerError if permission creation fails.
      */
-    public async create(body: Partial<IPermissionRequst>): Promise<IPermission>
+    public async create(body: Partial<IPermissionRequest>): Promise<IPermission>
     {
         const { name, description, label, tag } = body;
 
@@ -78,7 +78,12 @@ export class PermissionServiceImpl implements PermissionService
 
         try
         {
-            permission = await Permission.create({ name, description, label, tag });
+            permission = await Permission.create({
+                name,
+                description,
+                label,
+                tag
+            });
 
             return <IPermission> this.validateOutput(permission.toJSON<IPermission>());
         }
@@ -126,7 +131,7 @@ export class PermissionServiceImpl implements PermissionService
      * @throws ValidationError if validation fails.
      * @throws ServerError if permission update fails.
      */
-    public async update(body: Partial<IPermissionRequst>): Promise<IPermission>
+    public async update(body: Partial<IPermissionRequest>): Promise<IPermission>
     {
         const { id, ...updatedValues } = body;
 
@@ -210,7 +215,12 @@ export class PermissionServiceImpl implements PermissionService
 
         try
         {
-            permissions = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, { where: filters, ...options });
+            permissions = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, {
+                where: {
+                    ...filters,
+                    is_editable: true
+                }, ...options
+            });
         }
         catch (error)
         {

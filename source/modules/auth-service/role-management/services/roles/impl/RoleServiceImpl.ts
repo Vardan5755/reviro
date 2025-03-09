@@ -7,10 +7,19 @@ import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
-import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    IRole,
+    IRoleRequest
+} from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    RoleService
+} from "@modules/auth-service/role-management/services/roles/RoleService";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -281,7 +290,7 @@ export class RoleServiceImpl implements RoleService
         try
         {
             roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, {
-                where: filters, ...options,
+                where: { ...filters, is_editable: true }, ...options,
                 include: [Permission]
             });
         }

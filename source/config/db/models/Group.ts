@@ -47,6 +47,9 @@ export default class Group extends Model<IGroup, GroupCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: true, unique: true })
     declare label: string;
 
+    @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
+    declare is_editable: boolean;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

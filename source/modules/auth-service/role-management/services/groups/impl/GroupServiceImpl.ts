@@ -289,7 +289,7 @@ export class GroupServiceImpl implements GroupService
         try
         {
             groups = await PaginationUtils.paginate<Group, IGroup>(Group, paginationParams, {
-                where: filters, ...options,
+                where: { ...filters, is_editable: true }, ...options,
                 include: { model: Role, include: [Permission] }
             });
         }

@@ -46,10 +46,10 @@ const AllPermissions: Record<string, Array<string>> = {
  */
 export enum IRoleTypes
 {
-    SuperAdmin = "SuperAdmin",
-    TechSuperAdmin = "TechSuperAdmin",
+    SuperAdmin = "Super Admin",
+    TechSuperAdmin = "Tech Super Admin",
     Admin = "Admin",
-    FulfillmentAgent = "FulfillmentAgent",
+    FulfillmentAgent = "Fulfillment Agent",
     Customer = "Customer",
     Reviewer = "Reviewer"
 }
@@ -114,7 +114,7 @@ export const PermissionDefinitions = {
         tag: "template",
         values: Object.values(TemplatePermissions)
     },
-    GroupPermissions : {
+    GroupPermissions: {
         tag: "group",
         values: Object.values(GroupPermissions)
     },
@@ -129,6 +129,15 @@ export const PermissionDefinitions = {
 };
 
 /**
+ * Not editable permissions list
+ */
+export const NotEditablePermissions: string[] = [
+    PermissionsForPermissions.CREATE_PERMISSION,
+    PermissionsForPermissions.UPDATE_PERMISSION,
+    PermissionsForPermissions.DELETE_PERMISSION
+];
+
+/**
  * Admin permissions
  */
 const AdminPermissions: Record<string, Array<string>> = {
@@ -138,8 +147,9 @@ const AdminPermissions: Record<string, Array<string>> = {
 /**
  * Role definitions
  */
-export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
+export const RoleDefinitions: Record<string, Record<string, Array<string> | boolean>> = {
     [IRoleTypes.SuperAdmin]: {
+        is_editable: true,
         permissions: [
             ...AdminPermissions.permissions,
             PermissionsForPermissions.READ_PERMISSION,
@@ -147,14 +157,22 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
         ]
     },
     [IRoleTypes.TechSuperAdmin]: {
+        is_editable: false,
         permissions: [
             ...AdminPermissions.permissions,
             ...Object.values(PermissionsForPermissions)
         ]
     },
-    [IRoleTypes.Admin]: AdminPermissions,
-    [IRoleTypes.FulfillmentAgent]: AdminPermissions,
+    [IRoleTypes.Admin]: {
+        is_editable: true,
+        permissions: [...AdminPermissions.permissions]
+    },
+    [IRoleTypes.FulfillmentAgent]: {
+        is_editable: true,
+        permissions: [...AdminPermissions.permissions]
+    },
     [IRoleTypes.Customer]: {
+        is_editable: false,
         permissions: [
             CustomerPermissions.READ_CUSTOMER_SELF,
             CustomerPermissions.UPDATE_CUSTOMER_SELF,
@@ -185,6 +203,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string>>> = {
         ]
     },
     [IRoleTypes.Reviewer]: {
+        is_editable: false,
         permissions: [
             ReviewerPermissions.READ_REVIEWER_SELF,
             ReviewerPermissions.UPDATE_REVIEWER_SELF,

@@ -22,6 +22,11 @@ module.exports = {
                 type: Sequelize.STRING,
                 unique: true
             },
+            is_editable: {
+                type: Sequelize.BOOLEAN,
+                allowNull: false,
+                defaultValue: true
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

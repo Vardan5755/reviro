@@ -1,6 +1,10 @@
 import { Constants } from "@common/io/Constants";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -16,6 +20,7 @@ export class GroupDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, "").default(true),
         roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).min(1).required()
     });
 
@@ -74,6 +79,7 @@ export class GroupDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -89,6 +95,7 @@ export class GroupDataValidator
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, ""),
         roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
