@@ -1,0 +1,56 @@
+import { IRoleTypes } from "@config/init/auth/AuthData";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    IUserProfile
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+
+/**
+ * Utility class for authentication.
+ */
+export class AuthUtils
+{
+    /**
+     * Filters out items that the user does not have permission to edit.
+     *
+     * @param items - The items to filter.
+     * @param user - The user to check the permissions of.
+     * @returns The filtered items.
+     */
+    public static filterRestrictedData<T extends { is_editable?: boolean }>(
+        items: T[] | undefined,
+        user?: IUserProfile
+    ): T[]
+    {
+        if (!items)
+        {
+            return [];
+        }
+
+        if (AuthUtils.hasTechSuperAdminRole(user))
+        {
+            return items;
+        }
+
+        return items.filter((item: T): boolean => item.is_editable !== false);
+    }
+
+    /**
+     * Checks if the user has the TechSuperAdmin role.
+     *
+     * @param user - The user to check the permissions of.
+     * @returns True if the user has the TechSuperAdmin role, false otherwise
+     * @throws AuthorizationError if the user does not have the TechSuperAdmin role.
+     */
+    private static hasTechSuperAdminRole(user?: IUserProfile): boolean
+    {
+        if (!user) return false;
+
+        return (
+            user.roles?.some((role: IRole): boolean => role.name === IRoleTypes.TechSuperAdmin) ||
+            user.groups?.some((group: IGroup): boolean => group.roles?.some(role => role.name === IRoleTypes.TechSuperAdmin))
+        );
+    }
+}

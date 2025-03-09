@@ -2,7 +2,9 @@ import { Constants } from "@common/io/Constants";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -18,6 +20,7 @@ export class RoleDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, "").default(true),
         permissions: joi.array().items(PermissionDataValidator.assignPermissionRequestBodySchema).min(1).required()
     });
 
@@ -75,6 +78,7 @@ export class RoleDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().required(),
         permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -91,6 +95,7 @@ export class RoleDataValidator
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, ""),
         permissions: joi.array().items(PermissionDataValidator.outputAttributesSchema).allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")

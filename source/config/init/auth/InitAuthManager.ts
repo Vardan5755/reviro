@@ -3,10 +3,19 @@ import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { IRoleTypes, PermissionDefinitions, RoleDefinitions } from "@config/init/auth/AuthData";
+import {
+    IRoleTypes,
+    NotEditablePermissions,
+    PermissionDefinitions,
+    RoleDefinitions
+} from "@config/init/auth/AuthData";
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import pino from "pino";
@@ -124,7 +133,14 @@ export class InitAuthManager extends ServiceManager
 
                 for (const permission of values)
                 {
-                    permissionsToCreate.push({ name: permission, tag });
+                    const permissionToCreate: Partial<IPermission> = { name: permission, tag };
+
+                    if (NotEditablePermissions.includes(permission))
+                    {
+                        permissionToCreate.is_editable = false;
+                    }
+
+                    permissionsToCreate.push(permissionToCreate);
                 }
             }
 
@@ -133,8 +149,12 @@ export class InitAuthManager extends ServiceManager
                 transaction
             });
 
-            const rolesToCreate = Object.keys(RoleDefinitions).map((roleName) => ({
-                name: roleName
+            const rolesToCreate: Partial<IRole>[] = Object.entries(RoleDefinitions).map(([
+                roleName,
+                roleDefinition
+            ]): Partial<IRole> => ({
+                name: roleName,
+                is_editable: roleDefinition.is_editable as boolean
             }));
 
             await Role.bulkCreate(rolesToCreate, {
@@ -158,7 +178,7 @@ export class InitAuthManager extends ServiceManager
                 }
 
                 const rolePermissions: Permission[] = allPermissions
-                    .filter((permission: Permission): boolean => roleDefinition.permissions.includes(permission.name));
+                    .filter((permission: Permission): boolean => (roleDefinition.permissions as Array<string>).includes(permission.name));
 
                 await role.$set("permissions", rolePermissions, { transaction });
             }

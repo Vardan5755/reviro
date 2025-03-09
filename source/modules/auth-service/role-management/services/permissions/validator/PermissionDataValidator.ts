@@ -17,6 +17,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, "").default(true),
         tag: joi.string().required()
     });
 
@@ -75,6 +76,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().required(),
         tag: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -91,6 +93,7 @@ export class PermissionDataValidator
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
+        is_editable: joi.boolean().allow(null, ""),
         tag: joi.string().allow(null, ""),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")

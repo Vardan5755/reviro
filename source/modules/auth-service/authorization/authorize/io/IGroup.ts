@@ -10,6 +10,7 @@ export interface IGroup
     name: string;
     description?: string;
     label?: string;
+    is_editable: boolean;
     roles?: IRole[];
     permissions?: IPermission[];
     created_at: number;

@@ -7,6 +7,7 @@ export interface IPermission
     name: string;
     description?: string;
     label?: string;
+    is_editable: boolean;
     group_id?: string;
     role_id?: string;
     tag?: string;
@@ -17,7 +18,7 @@ export interface IPermission
 /**
  * The permission request interface.
  */
-export interface IPermissionRequst extends IPermission
+export interface IPermissionRequest extends IPermission
 {
     id: string;
 }
