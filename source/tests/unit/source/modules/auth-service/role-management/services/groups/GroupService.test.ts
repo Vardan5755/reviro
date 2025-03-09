@@ -1,8 +1,12 @@
 import { IById } from "@common/io/ICustomService";
-import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    GroupService
+} from "@modules/auth-service/role-management/services/groups/GroupService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -19,10 +23,12 @@ describe("GroupService", (): void =>
         name: "John",
         description: "Doe",
         label: "label",
+        is_editable:true,
         roles: [
             {
                 role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: "",
+                is_editable:true,
                 created_at: 0,
                 updated_at: 0
             }
@@ -34,10 +40,12 @@ describe("GroupService", (): void =>
         name: "John",
         description: "Doe",
         label: "label",
+        is_editable:true,
         roles: [
             {
                 role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: "",
+                is_editable:true,
                 created_at: 0,
                 updated_at: 0
             }

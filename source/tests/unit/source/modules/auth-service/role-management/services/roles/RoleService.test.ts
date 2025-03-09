@@ -1,8 +1,10 @@
 import { IById } from "@common/io/ICustomService";
-import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    RoleService
+} from "@modules/auth-service/role-management/services/roles/RoleService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
-import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -18,10 +20,12 @@ describe("RoleService", (): void =>
         role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         name: "John",
         description: "Doe",
+        is_editable:true,
         permissions: [
             {
                 permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: "",
+                is_editable:true,
                 created_at: 0,
                 updated_at: 0
             }
@@ -33,10 +37,12 @@ describe("RoleService", (): void =>
         name: "John",
         description: "Doe",
         label: "label",
+        is_editable:true,
         permissions: [
             {
                 permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: "",
+                is_editable:true,
                 created_at: 0,
                 updated_at: 0
             }

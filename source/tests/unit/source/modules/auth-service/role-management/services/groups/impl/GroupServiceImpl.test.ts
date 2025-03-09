@@ -1,16 +1,25 @@
+import { IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import Group from "@config/db/models/Group";
+import GroupRole from "@config/db/models/GroupRole";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { IGroup, IGroupRequest } from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
-import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IGroup,
+    IGroupRequest
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    GroupService
+} from "@modules/auth-service/role-management/services/groups/GroupService";
+import {
+    GroupServiceImpl
+} from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import {
+    GroupDataValidator
+} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IDeleteBody } from "@common/io/ICustomService";
-import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
-import GroupRole from "@config/db/models/GroupRole";
-import { ValidationError } from "@errors/ValidationError";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -114,10 +123,12 @@ const createdGroup = {
     name: "John",
     description: "Doe",
     label: "label",
+    is_editable:true,
     roles: [
         {
             role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             name: "",
+            is_editable:true,
             created_at: 0,
             updated_at: 0
         }
@@ -135,10 +146,12 @@ describe("GroupServiceImpl", (): void =>
         name: "John",
         description: "Doe",
         label: "label",
+        is_editable:true,
         roles: [
             {
                 role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 name: "",
+                is_editable:true,
                 created_at: 0,
                 updated_at: 0
             }
@@ -306,12 +319,14 @@ describe("GroupServiceImpl", (): void =>
                 {
                     role_id: "role-1",
                     name: "",
+                    is_editable:true,
                     created_at: 0,
                     updated_at: 0
                 },
                 {
                     role_id: "role-2",
                     name: "",
+                    is_editable:true,
                     created_at: 0,
                     updated_at: 0
                 }

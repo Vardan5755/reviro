@@ -1,10 +1,17 @@
-import { GroupControllerImpl } from "@modules/auth-service/role-management/controllers/groups/impl/GroupControllerImpl";
 import { InstantiationError } from "@errors/InstantiationError";
-import { NextFunction, Request, Response } from "express";
-import { constants as HttpStatuses } from "node:http2";
-import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
-import { GroupController } from "@modules/auth-service/role-management/controllers/groups/GroupController";
+import {
+    GroupController
+} from "@modules/auth-service/role-management/controllers/groups/GroupController";
+import {
+    GroupControllerImpl
+} from "@modules/auth-service/role-management/controllers/groups/impl/GroupControllerImpl";
+import {
+    GroupServiceImpl
+} from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -18,7 +25,7 @@ const mockService = {
     fetchAll: jest.fn()
 };
 
-const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
+const mockReq = { body: {}, params: {}, query: {} } as unknown as CustomRequest;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
