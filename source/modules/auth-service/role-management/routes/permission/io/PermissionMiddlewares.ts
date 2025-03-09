@@ -8,11 +8,11 @@ import { validate } from "@common/middleware/ValidateMiddleware";
 import {
     PermissionsForPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { NextFunction, Request, Response } from "express";
 
 export const PermissionMiddlewares = {
     common: {

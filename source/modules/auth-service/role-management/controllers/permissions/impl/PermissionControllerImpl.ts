@@ -1,6 +1,13 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    IPermission
+} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import {
+    IUserProfile,
+    IVerifiedRequest
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
     PermissionController
 } from "@modules/auth-service/role-management/controllers/permissions/PermissionController";
 import {
@@ -9,13 +16,14 @@ import {
 import {
     PermissionService
 } from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import { AuthUtils } from "@utils/auth/AuthUtils";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -178,13 +186,15 @@ export class PermissionControllerImpl implements PermissionController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchAllHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let permissions: IPaginatedResult<IPermission>;
 
         try
         {
             permissions = <IPaginatedResult<IPermission>> await this.service.fetchAll(req.query);
+            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            permissions.data = AuthUtils.filterRestrictedData<IPermission>(permissions.data, user);
         }
         catch (error)
         {

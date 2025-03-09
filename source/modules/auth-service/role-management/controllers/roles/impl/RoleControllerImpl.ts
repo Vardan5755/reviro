@@ -2,6 +2,10 @@ import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
+    IUserProfile,
+    IVerifiedRequest
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
     RoleController
 } from "@modules/auth-service/role-management/controllers/roles/RoleController";
 import {
@@ -10,6 +14,8 @@ import {
 import {
     RoleService
 } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { AuthUtils } from "@utils/auth/AuthUtils";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -178,13 +184,16 @@ export class RoleControllerImpl implements RoleController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchAllHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let roles: IPaginatedResult<IRole>;
 
         try
         {
             roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query);
+
+            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            roles.data = AuthUtils.filterRestrictedData<IRole>(roles.data, user);
         }
         catch (error)
         {

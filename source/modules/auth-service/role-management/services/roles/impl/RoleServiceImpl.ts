@@ -290,7 +290,7 @@ export class RoleServiceImpl implements RoleService
         try
         {
             roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, {
-                where: { ...filters, is_editable: true }, ...options,
+                where: filters, ...options,
                 include: [Permission]
             });
         }

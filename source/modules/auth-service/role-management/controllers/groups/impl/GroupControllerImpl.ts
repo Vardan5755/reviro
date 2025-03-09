@@ -1,19 +1,29 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    IUserProfile,
+    IVerifiedRequest
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
     GroupController
 } from "@modules/auth-service/role-management/controllers/groups/GroupController";
 import {
+    GroupService
+} from "@modules/auth-service/role-management/services/groups/GroupService";
+import {
     GroupServiceImpl
 } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import { AuthUtils } from "@utils/auth/AuthUtils";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -176,13 +186,15 @@ export class GroupControllerImpl implements GroupController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchAllHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let groups: IPaginatedResult<IGroup>;
 
         try
         {
             groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query);
+            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            groups.data = AuthUtils.filterRestrictedData<IGroup>(groups.data, user);
         }
         catch (error)
         {

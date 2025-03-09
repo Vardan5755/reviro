@@ -216,10 +216,7 @@ export class PermissionServiceImpl implements PermissionService
         try
         {
             permissions = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, {
-                where: {
-                    ...filters,
-                    is_editable: true
-                }, ...options
+                where: filters, ...options
             });
         }
         catch (error)
