@@ -19,8 +19,7 @@ module.exports = {
                 type: Sequelize.STRING
             },
             description: {
-                type: Sequelize.STRING,
-                unique: true
+                type: Sequelize.STRING
             },
             label: {
                 type: Sequelize.STRING
