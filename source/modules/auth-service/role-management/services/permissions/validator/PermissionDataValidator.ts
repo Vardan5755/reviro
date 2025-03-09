@@ -32,7 +32,7 @@ export class PermissionDataValidator
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
-        tag: joi.string().required()
+        tag: joi.string().allow(null, "")
     });
 
     /**
