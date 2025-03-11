@@ -194,7 +194,11 @@ export class PermissionControllerImpl implements PermissionController
         {
             permissions = <IPaginatedResult<IPermission>> await this.service.fetchAll(req.query);
             const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
-            permissions.data = AuthUtils.filterRestrictedData<IPermission>(permissions.data, user);
+            permissions.data = AuthUtils.filterRestrictedData<IPermission>(
+                permissions.data,
+                user,
+                (): IPermission[] => permissions.data.filter((item: IPermission): boolean => item.is_editable !== false)
+            );
         }
         catch (error)
         {

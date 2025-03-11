@@ -1,4 +1,6 @@
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 
 export interface IUser
@@ -15,6 +17,7 @@ export interface IUser
     title: string;
     phone_number?: string;
     landline_number?: string;
+    is_editable: boolean;
     image?: string;
     profile_picture?: string;
     email: string;

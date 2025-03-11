@@ -1,7 +1,7 @@
-import { AuthManager } from "@tests/utils/auth/AuthManager";
-import { createLogger } from "@utils/logger/Log";
-import pino from "pino";
-import { DataProvider } from "@tests/utils/auth/DataProvider";
+import { AuthManager } from '@tests/utils/auth/AuthManager';
+import { DataProvider } from '@tests/utils/auth/DataProvider';
+import { createLogger } from '@utils/logger/Log';
+import pino from 'pino';
 
 const logger: pino.Logger = createLogger(module);
 

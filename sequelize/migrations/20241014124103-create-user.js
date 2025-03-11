@@ -49,6 +49,11 @@ module.exports = {
                 type: Sequelize.BOOLEAN,
                 allowNull: false
             },
+            is_editable: {
+                type: Sequelize.BOOLEAN,
+                allowNull: false,
+                defaultValue: true
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

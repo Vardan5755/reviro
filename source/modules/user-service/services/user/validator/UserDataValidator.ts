@@ -1,11 +1,21 @@
 import { Constants } from "@common/io/Constants";
-import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
-import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    GroupDataValidator
+} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import {
+    RoleDataValidator
+} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    ReviewDataValidator
+} from "@modules/review-service/services/validator/ReviewDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -22,7 +32,8 @@ export class UserDataValidator
         image: joi.string().allow(null, ""),
         password: joi.string().allow(null, ""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
-        is_active: joi.boolean().required(),
+        is_active: joi.boolean().allow(null, "").default(true),
+        is_editable: joi.boolean().allow(null, "").default(true),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -103,6 +114,7 @@ export class UserDataValidator
         image: joi.string().allow(null, ""),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         is_active: joi.boolean().required(),
+        is_editable: joi.boolean().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().required(),

@@ -193,7 +193,11 @@ export class RoleControllerImpl implements RoleController
             roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query);
 
             const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
-            roles.data = AuthUtils.filterRestrictedData<IRole>(roles.data, user);
+            roles.data = AuthUtils.filterRestrictedData<IRole>(
+                roles.data,
+                user,
+                (): IRole[] => roles.data.filter((item: IRole): boolean => item.is_editable !== false)
+            );
         }
         catch (error)
         {

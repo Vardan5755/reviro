@@ -13,15 +13,17 @@ import {
 export class AuthUtils
 {
     /**
-     * Filters out items that the user does not have permission to edit.
+     *  Filters out items that the user does not have permission to edit.
      *
      * @param items - The items to filter.
      * @param user - The user to check the permissions of.
+     * @param callback - A callback function to further filter the items.
      * @returns The filtered items.
      */
     public static filterRestrictedData<T extends { is_editable?: boolean }>(
         items: T[] | undefined,
-        user?: IUserProfile
+        user: IUserProfile,
+        callback: (items: T[]) => T[]
     ): T[]
     {
         if (!items)
@@ -34,7 +36,7 @@ export class AuthUtils
             return items;
         }
 
-        return items.filter((item: T): boolean => item.is_editable !== false);
+        return callback(items);
     }
 
     /**

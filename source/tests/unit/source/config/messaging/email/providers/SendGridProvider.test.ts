@@ -1,17 +1,25 @@
-import { SendGridProvider } from "@config/messaging/email/providers/SendGridProvider";
+import {
+    SendGridProvider
+} from "@config/messaging/email/providers/SendGridProvider";
+import {
+    SendgridDataValidator
+} from "@config/messaging/email/validator/SendgridDataValidator";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
-import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
-import dotenv from "dotenv";
-import { SendgridDataValidator } from "@config/messaging/email/validator/SendgridDataValidator";
 import { ValidationError } from "@errors/ValidationError";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
 import { createLogger } from "@utils/logger/Log";
-import pino from "pino";
-import { HandlebarsUtils } from "@utils/rendering/HandlebarsUtils";
 import { PdfUtils } from "@utils/pdf/PdfUtils";
+import { HandlebarsUtils } from "@utils/rendering/HandlebarsUtils";
+import dotenv from "dotenv";
 import fsExtra from "fs-extra";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
+import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -94,6 +102,7 @@ describe("SendGridProvider", (): void =>
                     email: "john.doe@example.com",
                     gender: "Male",
                     landline_number: "1234567890",
+                    is_editable: true,
                     source_of_client: "Referral"
                 }
             });

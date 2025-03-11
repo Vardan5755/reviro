@@ -1,16 +1,25 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import { UserController } from "@modules/user-service/controllers/user/UserController";
+import {
+    IUserProfile,
+    IVerifiedRequest
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    UserController
+} from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
+import { AuthUtils } from "@utils/auth/AuthUtils";
+import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { CustomRequest } from "@utils/http/CustomRequest";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -205,6 +214,13 @@ export class UserControllerImpl implements UserController
         try
         {
             users = <IPaginatedResult<IUser>> await this.service.fetchAll(req.query);
+
+            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            users.data = AuthUtils.filterRestrictedData<IUser>(
+                users.data,
+                user,
+                (): IUser[] => users.data.filter((item: IUser): boolean => item.is_editable !== false)
+            );
         }
         catch (error)
         {

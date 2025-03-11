@@ -194,7 +194,11 @@ export class GroupControllerImpl implements GroupController
         {
             groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query);
             const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
-            groups.data = AuthUtils.filterRestrictedData<IGroup>(groups.data, user);
+            groups.data = AuthUtils.filterRestrictedData<IGroup>(
+                groups.data,
+                user,
+                (): IGroup[] => groups.data.filter((item: IGroup): boolean => item.is_editable !== false)
+            );
         }
         catch (error)
         {
