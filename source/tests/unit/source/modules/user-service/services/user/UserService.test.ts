@@ -9,6 +9,7 @@ const mockUser: IUser = {
     last_name: "Doe",
     title: "John Doe",
     is_active: true,
+    is_editable: true,
     email: "john.doe@example.com",
     gender: "male",
     google_id: "123",

@@ -10,13 +10,17 @@ jest.mock("@utils/validator/SetupValidator", () => ({
 const permission = {
     name: "John",
     description: "Doe",
-    label: "label"
+    tag: "as",
+    label: "label",
+    is_editable: true
 };
 
 const data = {
     permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     name: "John",
     description: "Doe",
+    tag: "as",
+    is_editable: true,
     label: "label",
     created_at: Date.now(),
     updated_at: Date.now()

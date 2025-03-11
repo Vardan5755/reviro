@@ -11,24 +11,19 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { FindOptions } from "sequelize";
+import Permission from "@config/db/models/Permission";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -187,6 +182,7 @@ const user = {
 const createdUser: IUser = {
     user_id: "123",
     first_name: "John",
+    is_editable: true,
     last_name: "Doe",
     title: "John Doe",
     is_active: true,
@@ -197,7 +193,7 @@ const createdUser: IUser = {
         {
             role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
             name: "read:user",
-            is_editable:true,
+            is_editable: true,
             created_at: 0,
             updated_at: 0
         }
@@ -205,7 +201,7 @@ const createdUser: IUser = {
     groups: [
         {
             group_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
-            is_editable:true,
+            is_editable: true,
             name: "read:user",
             created_at: 0,
             updated_at: 0
@@ -356,10 +352,22 @@ describe("UserServiceImpl", (): void =>
             expect(User.create).toHaveBeenCalled();
             expect(User.findByPk).toHaveBeenCalledWith("user-123", {
                 include: [
-                    Role,
-                    Group
+                    {
+                        model: Group,
+                        include: [
+                            {
+                                model: Role,
+                                include: [Permission]
+                            }
+                        ]
+                    },
+                    {
+                        model: Role,
+                        include: [Permission]
+                    }
                 ]
-            });
+            }
+            );
         });
     });
 
@@ -444,8 +452,8 @@ describe("UserServiceImpl", (): void =>
     describe("updateAssociatedEntities", (): void =>
     {
         const associationData: (IRole | IGroup)[] = [
-            { role_id: "role-1", name: "test1", is_editable:true, created_at: 0, updated_at: 0 },
-            { role_id: "role-2", name: "test2", is_editable:true, created_at: 0, updated_at: 0 }
+            { role_id: "role-1", name: "test1", is_editable: true, created_at: 0, updated_at: 0 },
+            { role_id: "role-2", name: "test2", is_editable: true, created_at: 0, updated_at: 0 }
         ];
         const userToUpdate = {
             toJSON: jest.fn().mockReturnValue({
@@ -602,6 +610,23 @@ describe("UserServiceImpl", (): void =>
             expect(updatedUser.password).toBe(hashedPassword);
 
             expect(mockUser.update).toHaveBeenCalled();
+        });
+
+        it("should throw ServerError if retrieving the updated user fails", async (): Promise<void> =>
+        {
+            const errorMessage = "Failed to retrieve updated user";
+
+            (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
+
+            (User.findByPk as jest.Mock)
+                .mockResolvedValueOnce(mockUser)
+                .mockRejectedValueOnce(new Error(errorMessage));
+
+            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
+
+            await expect(service.update(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Update role: Failed to get role: ${errorMessage}`)
+            );
         });
 
         it("should update roles if roles are provided", async (): Promise<void> =>

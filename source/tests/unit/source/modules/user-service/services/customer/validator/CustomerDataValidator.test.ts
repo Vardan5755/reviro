@@ -1,9 +1,5 @@
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import {
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
 import { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
@@ -17,7 +13,7 @@ const mockData = {
     stripe_account: "reviro",
     phone_number: "1234567890",
     title: "John Doe",
-    customer_call_date:123,
+    customer_call_date: 123,
     onboarding_status: OnboardingStatuses.CREATED,
     source_of_client: "reviro",
     email: "john.doe@example.com",
@@ -38,7 +34,7 @@ const solfOnboardData = {
     stripe_account: "reviro",
     phone_number: "1234567890",
     title: "John Doe",
-    customer_call_date:123,
+    customer_call_date: 123,
     source_of_client: "reviro",
     email: "john.doe@example.com",
     gender: "Male",
@@ -46,17 +42,17 @@ const solfOnboardData = {
     responsible_sales_agent: "Agent Smith",
     lead_id: "lead-123",
     esign_template_id: "1234",
-    business_goals:"123",
-    company_name:"company",
-    one_off_price_id:"123",
-    location_count:1,
-    duration:2,
-    start_date:"2026",
-    licence_fee:"59.9",
-    currency:"usd",
-    price_id:"123",
-    licence_billing_cycle:"monthly",
-    monthly_price_id:"1234"
+    business_goals: "123",
+    company_name: "company",
+    one_off_price_id: "123",
+    location_count: 1,
+    duration: 2,
+    start_date: "2026",
+    licence_fee: "59.9",
+    currency: "usd",
+    price_id: "123",
+    licence_billing_cycle: "monthly",
+    monthly_price_id: "1234"
 };
 const mockCustomerWithCompanies = {
     customer: {
@@ -65,7 +61,7 @@ const mockCustomerWithCompanies = {
         image: "asdasmdkamsd",
         stripe_account: "reviro",
         title: "John Doe",
-        customer_call_date:123,
+        customer_call_date: 123,
         phone_number: "1234567890",
         email: "john.doe@example.com",
         source_of_client: "reviro",
@@ -249,7 +245,7 @@ describe("CustomerDataValidator", (): void =>
         {
             const invalidData = {
                 customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                customer_call_date:123,
+                customer_call_date: 123,
                 first_name: "John"
             };
             result = CustomerDataValidator.outputValidate(invalidData);
@@ -360,14 +356,14 @@ describe("CustomerDataValidator", (): void =>
                 gender: "male",
                 first_name: "John",
                 last_name: "Doe",
-                customer_call_date:123,
+                customer_call_date: 123,
                 phone_number: "1234567890",
-                email:"test@example.com",
-                stripe_account:"reviro"
+                email: "test@example.com",
+                stripe_account: "reviro"
             },
-            companies:[
+            companies: [
                 {
-                    name:"Reviro"
+                    name: "Reviro"
                 }
             ]
         };
@@ -449,6 +445,15 @@ describe("CustomerDataValidator", (): void =>
             };
             result = CustomerDataValidator.outputSingleAttributesValidate(invalidAttributes);
             expectValidationError(result, "extra_field");
+        });
+    });
+
+    describe("validateOnboardingURLOutput", (): void =>
+    {
+        it("validates an array of customer outputs", (): void =>
+        {
+            result = CustomerDataValidator.validateOnboardingURLOutput({ self_onboarding_url: "as" });
+            expect(result.error).toBeUndefined();
         });
     });
 

@@ -22,14 +22,18 @@ const data = {
     name: "John",
     description: "Doe",
     label: "label",
+    is_editable: true,
     roles: [
         {
             role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             name: "as",
+            is_editable: true,
             permissions: [
                 {
                     permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     name: "permission",
+                    tag: "as",
+                    is_editable: true,
                     created_at: Date.now(),
                     updated_at: Date.now()
                 }

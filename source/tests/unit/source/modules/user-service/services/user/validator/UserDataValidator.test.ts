@@ -10,18 +10,22 @@ const user = {
     last_name: "Doe",
     is_active: true,
     email: "john.doe@example.com",
+    is_editable: true,
     password: "password",
     google_id: "123",
     roles: [
         {
             role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
             name: "read:user",
+            is_editable: true,
             created_at: Date.now(),
             updated_at: Date.now(),
             permissions: [
                 {
                     permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                     name: "read:user",
+                    tag: "as",
+                    is_editable: true,
                     created_at: Date.now(),
                     updated_at: Date.now()
                 }
@@ -34,6 +38,7 @@ const data = {
     first_name: "John",
     last_name: "Doe",
     is_active: true,
+    is_editable: true,
     email: "john.doe@example.com",
     password: "password",
     google_id: "123",
@@ -269,10 +274,13 @@ describe("UserDataValidator", (): void =>
                     {
                         role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                         name: "read:user",
+                        is_editable: true,
                         permissions: [
                             {
                                 permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                                 name: "read:user",
+                                is_editable: true,
+                                tag: "as",
                                 created_at: 1633046400000,
                                 updated_at: 1633046400000
                             }
@@ -285,16 +293,20 @@ describe("UserDataValidator", (): void =>
                     {
                         group_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                         name: "read:user",
+                        is_editable: true,
                         roles: [
                             {
                                 role_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                                 name: "read:user",
+                                is_editable: true,
                                 created_at: 1633046400000,
                                 updated_at: 1633046400000,
                                 permissions: [
                                     {
                                         permission_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
                                         name: "read:user",
+                                        is_editable: true,
+                                        tag: "as",
                                         created_at: 1633046400000,
                                         updated_at: 1633046400000
                                     }

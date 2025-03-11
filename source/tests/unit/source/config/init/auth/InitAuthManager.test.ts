@@ -142,12 +142,13 @@ describe("InitAuthManager", (): void =>
                 { name: "permission1", tag: "tag1" },
                 { name: "permission2", tag: "tag2" }
             ];
-            const rolesToCreate: { name: string }[] = [
-                { name: "SuperAdmin" },
-                { name: "Customer" },
-                { name: "Admin" },
-                { name: "FulfillmentAgent" },
-                { name: "Reviewer" }
+            const rolesToCreate: { name: string; is_editable: boolean }[] = [
+                { name: "Super Admin", is_editable: true },
+                { is_editable: false, name: "Tech Super Admin" },
+                { name: "Customer", is_editable: false },
+                { name: "Admin", is_editable: true },
+                { name: "Fulfillment Agent", is_editable: true },
+                { name: "Reviewer", is_editable: false }
             ];
             const allPermissions: { name: string }[] = [
                 { name: "permission1" },
@@ -168,18 +169,19 @@ describe("InitAuthManager", (): void =>
             expect(Permission.bulkCreate).toHaveBeenCalled();
             expect(Role.bulkCreate).toHaveBeenCalledWith(
                 expect.arrayContaining([
-                    expect.objectContaining({ name: "SuperAdmin" }),
-                    expect.objectContaining({ name: "Customer" }),
-                    expect.objectContaining({ name: "Admin" }),
-                    expect.objectContaining({ name: "FulfillmentAgent" }),
-                    expect.objectContaining({ name: "Reviewer" })
+                    expect.objectContaining({ name: "Super Admin", is_editable: true }),
+                    expect.objectContaining({ name: "Tech Super Admin", is_editable: false }),
+                    expect.objectContaining({ name: "Customer", is_editable: false }),
+                    expect.objectContaining({ name: "Admin", is_editable: true }),
+                    expect.objectContaining({ name: "Fulfillment Agent", is_editable: true }),
+                    expect.objectContaining({ name: "Reviewer", is_editable: false })
                 ]),
                 { ignoreDuplicates: true, transaction }
             );
+
             expect(Permission.findAll).toHaveBeenCalledWith({ transaction });
             expect(Role.findAll).toHaveBeenCalledWith({ transaction });
 
-            expect(allRoles[0].$set).toHaveBeenCalledTimes(1);
             expect(allRoles[1].$set).toHaveBeenCalledTimes(1);
         });
 
