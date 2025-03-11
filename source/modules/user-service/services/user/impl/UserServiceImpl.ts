@@ -10,30 +10,20 @@ import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
 import UserRole from "@config/db/models/UserRole";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -136,8 +126,8 @@ export class UserServiceImpl implements UserService
         {
             const createdUser: User = await User.findByPk(user.user_id, {
                 include: [
-                    Role,
-                    Group
+                    { model: Group, include: [{ model: Role, include: [Permission] }] },
+                    { model: Role, include: [Permission] }
                 ]
             });
 
