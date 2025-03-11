@@ -1,6 +1,4 @@
-import {
-    ReviewerDataValidator
-} from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
+import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
@@ -166,6 +164,15 @@ describe("ReviewerDataValidator", (): void =>
         });
     });
 
+    describe("validateFetchByIdRequestBody", (): void =>
+    {
+        it("validates valid update request parameters", (): void =>
+        {
+            result = ReviewerDataValidator.validateFetchByIdRequestBody(validData);
+            expect(result.error).toBeUndefined();
+        });
+    });
+
     describe("outputAttributesValidate", (): void =>
     {
         it("validates valid output attributes", (): void =>
@@ -183,13 +190,13 @@ describe("ReviewerDataValidator", (): void =>
                         updated_at: Date.now()
                     }
                 ],
-                pages:{
+                pages: {
                     current: 1,
                     hasNext: true,
                     hasPrev: true,
-                    next:1,
-                    prev:3,
-                    total_pages:2,
+                    next: 1,
+                    prev: 3,
+                    total_pages: 2,
                     total_items: 10
                 }
             };
@@ -206,14 +213,14 @@ describe("ReviewerDataValidator", (): void =>
 
         it("returns an error for invalid `reviewer_id` format", (): void =>
         {
-            const invalidData = { data:[{ ...reviewer, reviewer_id: "invalid-uuid" }] };
+            const invalidData = { data: [{ ...reviewer, reviewer_id: "invalid-uuid" }] };
             result = ReviewerDataValidator.outputAttributesValidate(invalidData);
             expectValidationError(result, "reviewer_id");
         });
 
         it("returns an error for missing `created_at` field", (): void =>
         {
-            const invalidData = { data:[{ ...reviewer, created_at: undefined }] };
+            const invalidData = { data: [{ ...reviewer, created_at: undefined }] };
             result = ReviewerDataValidator.outputAttributesValidate(invalidData);
             expectValidationError(result, "pages");
         });

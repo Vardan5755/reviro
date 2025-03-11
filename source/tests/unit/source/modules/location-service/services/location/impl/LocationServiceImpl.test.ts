@@ -2,34 +2,25 @@ import Location from "@config/db/models/Location";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ILocation, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    LocationService
-} from "@modules/location-service/services/location/LocationService";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import {
-    TemplateServiceImpl
-} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import { ValidationError } from "@errors/ValidationError";
 import { ValidationResult } from "joi";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import { FindOptions } from "sequelize";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import Customer from "@config/db/models/Customer";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -39,11 +30,16 @@ jest.mock("@config/db/models/Location", () =>
         company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         location_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        is_initial_fetch: true,
+        place_id: "place123",
+        name: "name123",
+        heroboard_name: "heroboard_name123",
+        google_id: "google123",
         slug: "slug123",
         is_heroboard_active: true,
         image: "image_url",
-        created_at: Date.now(),
-        updated_at: Date.now()
+        created_at: 1741705220080,
+        updated_at: 1741705220080
     };
 
     return {
@@ -150,8 +146,8 @@ const createdLocation = {
     slug: "slug123",
     is_heroboard_active: true,
     image: "image_url",
-    created_at: Date.now(),
-    updated_at: Date.now()
+    created_at: 1741705220080,
+    updated_at: 1741705220080
 };
 
 describe("LocationServiceImpl", (): void =>
@@ -340,14 +336,14 @@ describe("LocationServiceImpl", (): void =>
                 })
             });
             jest.spyOn(TemplateServiceImpl.getInstance(), "fetchByLocationId").mockResolvedValue({
-                web:[
+                web: [
                     {
                         name: "asda",
                         material_type: "",
                         formats: []
                     }
                 ],
-                physical:[
+                physical: [
                     {
                         name: "asda",
                         material_type: "",
@@ -373,6 +369,58 @@ describe("LocationServiceImpl", (): void =>
 
             expect(Location.bulkCreate).toHaveBeenCalled();
             expect(result).toEqual(createdLocation);
+        });
+
+        it("should create a location successfully and trigger review job if DISABLE_CRON is not true", async (): Promise<void> =>
+        {
+            process.env.DISABLE_CRON = "false";
+
+            (Location.create as jest.Mock).mockResolvedValue({
+                toJSON: jest.fn().mockReturnValue({
+                    customer_id: "test_customer_id",
+                    company_id: "test_company_id",
+                    locations: [createdLocation]
+                })
+            });
+
+            jest.spyOn(TemplateServiceImpl.getInstance(), "fetchByLocationId").mockResolvedValue({
+                web: [
+                    {
+                        name: "asda",
+                        material_type: "",
+                        formats: []
+                    }
+                ],
+                physical: [
+                    {
+                        name: "asda",
+                        material_type: "",
+                        formats: []
+                    }
+                ]
+            });
+
+            jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
+
+            const mockPublish = jest.fn();
+            const mockGetInstance = jest.fn().mockReturnValue({
+                publish: mockPublish
+            });
+
+            jest.spyOn(RabbitManager, "getInstance").mockImplementation(mockGetInstance);
+
+            const mockInitiateFetchReviewsJob = jest.fn();
+            jest.spyOn(ReviewServiceImpl.getInstance(), "initiateFetchReviewsJob").mockImplementation(mockInitiateFetchReviewsJob);
+
+            const result: ILocation[] = await locationService.create({
+                customer_id: "test_customer_id",
+                company_id: "test_company_id",
+                locations: [createdLocation]
+            });
+
+            expect(Location.bulkCreate).toHaveBeenCalled();
+            expect(result).toEqual(createdLocation);
+            expect(mockInitiateFetchReviewsJob).toHaveBeenCalledWith([createdLocation]);
         });
 
         it("should throw an error if location creation fails", async (): Promise<void> =>
@@ -478,19 +526,19 @@ describe("LocationServiceImpl", (): void =>
             customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             first_name: "John",
             last_name: "Doe",
-            title:"John Doe",
+            title: "John Doe",
             email: "john.doe@example.com",
             gender: "male",
-            customer_call_date:123,
-            landline_number:"reviro",
-            phone_number:"077777777",
-            source_of_client:"reviro",
-            stripe_account:"reviro",
-            responsible_sales_agent:"reviro",
-            business_goals:["reviro"],
-            lead_id:"12344",
-            created_at:Date.now(),
-            updated_at:Date.now(),
+            customer_call_date: 123,
+            landline_number: "reviro",
+            phone_number: "077777777",
+            source_of_client: "reviro",
+            stripe_account: "reviro",
+            responsible_sales_agent: "reviro",
+            business_goals: ["reviro"],
+            lead_id: "12344",
+            created_at: Date.now(),
+            updated_at: Date.now(),
             companies: [
                 {
                     company_id: "company1",
@@ -548,7 +596,8 @@ describe("LocationServiceImpl", (): void =>
             ] as any;
 
             jest.spyOn(SocketManager.getInstance(), "broadcast").mockImplementation((): void =>
-            {});
+            {
+            });
             jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer);
             jest.spyOn(Location, "bulkCreate").mockResolvedValue(mockLocation);
             jest.spyOn(locationService, "validateOutput").mockReturnValue(mockLocation);
@@ -651,8 +700,8 @@ describe("LocationServiceImpl", (): void =>
                 email: "test@example.com",
                 first_name: "John",
                 last_name: "Doe",
-                gender:"male",
-                title:"reviro"
+                gender: "male",
+                title: "reviro"
             } as ICustomer;
             const mockAccessToken = "mockAccessToken";
 

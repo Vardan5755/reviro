@@ -79,6 +79,7 @@ describe("UserOauthStrategy", (): void =>
         const mockUser = {
             user_id: "1",
             google_id: "old-google-id",
+            is_editable: true,
             title: "test",
             is_active: true,
             email: "test@example.com",

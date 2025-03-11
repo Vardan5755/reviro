@@ -1,17 +1,12 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    RoleControllerImpl
-} from "@modules/auth-service/role-management/controllers/roles/impl/RoleControllerImpl";
-import {
-    RoleController
-} from "@modules/auth-service/role-management/controllers/roles/RoleController";
-import {
-    RoleServiceImpl
-} from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
+import { RoleControllerImpl } from "@modules/auth-service/role-management/controllers/roles/impl/RoleControllerImpl";
+import { RoleController } from "@modules/auth-service/role-management/controllers/roles/RoleController";
+import { RoleServiceImpl } from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 
 jest.mock("@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -159,13 +154,28 @@ describe("RoleControllerImpl", (): void =>
 
     describe("fetchAllHandler", (): void =>
     {
-        it("should call service.fetchAll and handle success", async (): Promise<void> =>
+        it("should call service.fetchAll and handle success with user filtering", async (): Promise<void> =>
         {
-            mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
+            const mockUser = { id: "123", role: "admin" };
+            const mockRoles = {
+                data: [
+                    { id: "role1" },
+                    { id: "role2" }
+                ], pages: {}
+            };
+            const filteredRoles = [{ id: "role1" }];
+
+            mockService.fetchAll.mockResolvedValue(mockRoles);
+
+            mockReq.service_data = { verified_user: mockUser as any };
+
+            jest.spyOn(AuthUtils, "filterRestrictedData").mockReturnValue(filteredRoles as any);
+
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.fetchAll).toHaveBeenCalledWith(mockReq.query);
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith([], {});
+            expect(AuthUtils.filterRestrictedData).toHaveBeenCalled();
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(filteredRoles, {});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 

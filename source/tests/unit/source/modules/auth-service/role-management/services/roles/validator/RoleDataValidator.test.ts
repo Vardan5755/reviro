@@ -20,10 +20,13 @@ const data = {
     role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     name: "John",
     description: "Doe",
+    is_editable: true,
     permissions: [
         {
             permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             name: "as",
+            is_editable: true,
+            tag: "as",
             created_at: 0,
             updated_at: 0
         }
