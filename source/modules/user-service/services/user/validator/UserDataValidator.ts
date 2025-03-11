@@ -20,7 +20,7 @@ export class UserDataValidator
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(null, ""),
-        password: joi.string().required(),
+        password: joi.string().allow(null, ""),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_active: joi.boolean().required(),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
@@ -30,7 +30,7 @@ export class UserDataValidator
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
         roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, ""),
         groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(null, "")
-    }).xor("roles", "groups");
+    }).or("roles", "groups");
 
     /**
      * Schema for validating the request body of getting a user by email.
