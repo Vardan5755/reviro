@@ -215,6 +215,7 @@ export class InitAuthManager extends ServiceManager
                 first_name: "Tech Super",
                 last_name: "Admin",
                 is_active: true,
+                is_editable: false,
                 gender: "male",
                 title: "Mr",
                 email: "levon.safaryan@reviro.co"
