@@ -48,7 +48,10 @@ export class AuthUtils
      */
     private static hasTechSuperAdminRole(user?: IUserProfile): boolean
     {
-        if (!user) return false;
+        if (!user)
+        {
+            return false;
+        }
 
         return (
             user.roles?.some((role: IRole): boolean => role.name === IRoleTypes.TechSuperAdmin) ||
