@@ -49,5 +49,5 @@ export interface ISubscriptionQuantityIncrement
 export interface ICreatePaymentCompanyData
 {
     company: Partial<ICompany>;
-    locations: Partial<ILocation>[];
+    locations: ILocation[];
 }

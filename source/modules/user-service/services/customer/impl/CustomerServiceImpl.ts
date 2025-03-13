@@ -8,7 +8,9 @@ import Role from "@config/db/models/Role";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
@@ -18,24 +20,49 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
-import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    CompanyServiceImpl
+} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     IBaseEvent,
     ICreatePayment,
     ICreatePaymentCompanyData
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
-import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import { ICheckoutSession, IPrice } from "@modules/payment-service/services/stripe/io/IStripe";
-import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
-import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import {
+    StripeServiceSelfImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import {
+    ICheckoutSession,
+    IPrice
+} from "@modules/payment-service/services/stripe/io/IStripe";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import {
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
+import {
+    CustomerDataValidator
+} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import {
+    IAdversusPayload,
+    IAdversusResponse
+} from "@modules/user-service/services/io/IAdversus";
 import {
     ICompanyOnboarding,
     ICustomer,
@@ -206,16 +233,25 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to onboard customer: ${err.message}`);
         }
 
-        await Promise.all(customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
-            this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction)))
-            .then(async (createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void> => await this.publishEvents(customer, createPaymentCompanyData))
-            .then(async (): Promise<void> => await transaction.commit())
-            .catch(async (err): Promise<void> =>
-            {
-                logger.error(`Failed to create company or its associations: ${err.message}`);
-                await transaction.rollback();
-                throw err;
-            });
+        try
+        {
+            const createPaymentCompanyData: ICreatePaymentCompanyData[] =
+            await Promise.all(
+                customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
+                    this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
+            );
+            await this.publishEvents(customer, createPaymentCompanyData);
+            await transaction.commit();
+
+            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData) => companyData.locations).flat();
+            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
+        }
+        catch (err)
+        {
+            logger.error(`Failed to create company or its associations: ${err.message}`);
+            await transaction.rollback();
+            throw err;
+        }
 
         return customer;
     }

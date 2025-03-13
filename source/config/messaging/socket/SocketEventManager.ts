@@ -22,8 +22,22 @@ const logger: pino.Logger = createLogger(module);
  */
 export class SocketEventManager extends ServiceManager
 {
+    /**
+     * Singleton instance of the SocketEventManager class.
+     * @private
+     */
     private static instance: SocketEventManager;
+
+    /**
+     * The SocketManager instance.
+     * @private
+     */
     private _io: SocketManager | null = null;
+
+    /**
+     * The SocketEventHandler instance.
+     * @private
+     */
     private eventHandler: SocketEventHandler;
 
     private constructor(enforce: () => void)

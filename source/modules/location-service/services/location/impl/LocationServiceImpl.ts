@@ -180,7 +180,7 @@ export class LocationServiceImpl implements LocationService
 
         const disableCron: boolean = process.env.DISABLE_CRON === "true";
 
-        if (!disableCron)
+        if (!disableCron && !isOnboardingFlow)
         {
             await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(plainLocations);
         }
