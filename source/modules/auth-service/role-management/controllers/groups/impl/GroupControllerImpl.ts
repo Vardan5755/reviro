@@ -4,6 +4,7 @@ import {
     IGroup
 } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import {
+    IServiceData,
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
@@ -167,7 +168,8 @@ export class GroupControllerImpl implements GroupController
 
         try
         {
-            group = await this.service.fetchById(req.params);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            group = await this.service.fetchById(req.params, null, service_data);
         }
         catch (error)
         {
@@ -192,8 +194,11 @@ export class GroupControllerImpl implements GroupController
 
         try
         {
-            groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query);
-            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query, null, service_data);
+
+            const user: IUserProfile = service_data.verified_user;
             groups.data = AuthUtils.filterRestrictedData<IGroup>(
                 groups.data,
                 user,

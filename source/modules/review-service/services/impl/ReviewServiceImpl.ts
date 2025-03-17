@@ -444,7 +444,7 @@ export class ReviewServiceImpl implements ReviewService
             }
         }
 
-        return <IPaginatedResult<IReview>> this.validateOutput(reviews, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IReview>> this.validateOutput(reviews, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -516,7 +516,7 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviews with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IReview>> this.validateOutput(reviews, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IReview>> this.validateOutput(reviews, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

@@ -191,7 +191,7 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
         }
 
-        return <IPermission> this.validateOutput(permission.toJSON<IPermission>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <IPermission> this.validateOutput(permission.toJSON<IPermission>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -224,7 +224,7 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all permissions with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IPermission>> this.validateOutput(permissions, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IPermission>> this.validateOutput(permissions, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

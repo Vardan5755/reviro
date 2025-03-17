@@ -3,6 +3,7 @@ import { Constants } from "@common/io/Constants";
 import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Group from "@config/db/models/Group";
+import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
@@ -11,19 +12,26 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
+import {
+    UserDataValidator
+} from "@modules/user-service/services/user/validator/UserDataValidator";
 import { ImageUtils } from "@utils/image/ImageUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { FindOptions } from "sequelize";
-import Permission from "@config/db/models/Permission";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -104,7 +112,7 @@ jest.mock("@config/db/models/User", () =>
     };
 });
 
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         generateJWT: jest.fn()
     }
@@ -757,7 +765,7 @@ describe("UserServiceImpl", (): void =>
         {
             jest.spyOn(service, "fetchById").mockResolvedValue(createdUser);
 
-            (JWT.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
+            (AuthenticationService.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
 
             jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
 
@@ -765,7 +773,7 @@ describe("UserServiceImpl", (): void =>
 
             expect(service.fetchById).toHaveBeenCalledWith({ id: "123" }, {});
 
-            expect(JWT.generateJWT).toHaveBeenCalledWith(
+            expect(AuthenticationService.generateJWT).toHaveBeenCalledWith(
                 { login_type: "USER_LOGIN" },
                 { subject: "123", expiresIn: Constants.DEFAULT_JWT_EXPIRATION }
             );

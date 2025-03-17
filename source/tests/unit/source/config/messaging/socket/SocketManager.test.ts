@@ -1,13 +1,15 @@
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import http from "http";
-import { Server as SocketIOServer } from "socket.io";
-import dotenv from "dotenv";
-import pino from "pino";
-import { createLogger } from "@utils/logger/Log";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { SocketError } from "@errors/SocketError";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { createLogger } from "@utils/logger/Log";
+import dotenv from "dotenv";
+import http from "http";
+import pino from "pino";
+import { Server as SocketIOServer } from "socket.io";
 
 const logger: pino.Logger = createLogger(module);
 dotenv.config();
@@ -191,7 +193,7 @@ describe("SocketManager", (): void =>
             }
         };
 
-        jest.spyOn(JWT, "verifyJwt").mockReturnValue({ userId: 123 } as any);
+        jest.spyOn(AuthenticationService, "verifyJwt").mockReturnValue({ userId: 123 } as any);
 
         const mockIoInstance = {
             on: jest.fn(),
@@ -302,7 +304,7 @@ describe("SocketManager", (): void =>
             }
         };
 
-        jest.spyOn(JWT, "verifyJwt").mockImplementation((): never =>
+        jest.spyOn(AuthenticationService, "verifyJwt").mockImplementation((): never =>
         {
             throw new Error("Mock error");
         });

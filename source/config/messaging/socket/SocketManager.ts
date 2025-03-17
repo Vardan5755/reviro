@@ -3,7 +3,9 @@ import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { SocketError } from "@errors/SocketError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
@@ -105,7 +107,7 @@ export class SocketManager extends ServiceManager
                         return;
                     }
 
-                    (socket as any).verified_user = JWT.verifyJwt(token, false);
+                    (socket as any).verified_user = AuthenticationService.verifyJwt(token, false);
 
                     next();
                 }

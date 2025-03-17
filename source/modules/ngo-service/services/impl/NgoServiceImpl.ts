@@ -274,7 +274,7 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all ngos with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<INgo>> this.validateOutput(ngos, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<INgo>> this.validateOutput(ngos, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

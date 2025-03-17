@@ -1,11 +1,14 @@
+import Partner from "@config/db/models/Partner";
 import UserGroup from "@config/db/models/UserGroup";
 import UserRole from "@config/db/models/UserRole";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import {
+    BelongsTo,
     BelongsToMany,
     Column,
     DataType,
     Default,
+    ForeignKey,
     Index,
     Model,
     PrimaryKey,
@@ -31,11 +34,17 @@ export default class User extends Model<IUser, UserCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare user_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
-    declare password: string;
+    @Index
+    @Column({ type: DataType.STRING })
+    declare parent_id: string;
 
-    @Index("user_google_id_index")
-    @Column({ type: DataType.STRING, unique: true, allowNull: true })
+    @ForeignKey(() => Partner)
+    @Index
+    @Column({ type: DataType.STRING })
+    declare partner_id: string;
+
+    @Index
+    @Column({ type: DataType.STRING, unique: true })
     declare google_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -44,19 +53,22 @@ export default class User extends Model<IUser, UserCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
+    declare password: string;
+
+    @Column({ type: DataType.STRING })
     declare gender: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare title: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare phone_number: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare landline_number: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare image: string;
 
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
@@ -64,6 +76,9 @@ export default class User extends Model<IUser, UserCreationAttributes>
 
     @Column({ type: DataType.BOOLEAN, allowNull: false })
     declare is_active: boolean;
+
+    @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
+    declare is_external: boolean;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
     declare is_editable: boolean;
@@ -81,6 +96,9 @@ export default class User extends Model<IUser, UserCreationAttributes>
         defaultValue: (): number => Date.now()
     })
     declare updated_at: number;
+
+    @BelongsTo(() => Partner)
+    declare partner: Partner;
 
     @BelongsToMany(() => Group, {
         through: () => UserGroup,

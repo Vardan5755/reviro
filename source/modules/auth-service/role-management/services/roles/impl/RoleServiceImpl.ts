@@ -4,6 +4,7 @@ import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -14,6 +15,10 @@ import {
     IRole,
     IRoleRequest
 } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    IServiceData,
+    IUserProfile
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
     RoleService
 } from "@modules/auth-service/role-management/services/roles/RoleService";
@@ -71,7 +76,7 @@ export class RoleServiceImpl implements RoleService
      */
     public async create(body: Partial<IRoleRequest>): Promise<IRole>
     {
-        const { name, description, label, permissions } = body;
+        const { name, description, label, partner_id = null, permissions } = body;
 
         const existingRole: number = await Role.count({ where: { name } });
 
@@ -86,7 +91,7 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            role = await Role.create({ name, description, label }, { transaction });
+            role = await Role.create({ name, description, label, partner_id }, { transaction });
 
             const rolePermissions = permissions.map((perm: IPermission) => ({
                 role_id: role.role_id,
@@ -242,11 +247,12 @@ export class RoleServiceImpl implements RoleService
      *
      * @param body - The request body containing role ID.
      * @param options - The options to use when finding the role.
+     * @param service_data - The service data.
      * @returns The role with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if role retrieval fails.
      */
-    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IRole>
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IRole>
     {
         const { id } = body;
         let role: Role;
@@ -265,16 +271,29 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.NOT_FOUND, `Role with ID ${id} not found.`);
         }
 
-        return <IRole> this.validateOutput(role.toJSON<IRole>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainRole: IRole = role.toJSON<IRole>();
+        const user: IUserProfile = service_data.verified_user;
+        const partnerId: string = user.partner_id;
+
+        if (user.is_external && partnerId && plainRole.partner_id !== partnerId)
+        {
+            throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this role.");
+        }
+
+        return <IRole> this.validateOutput(plainRole, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
-     * Fetches all roles.
+     * Fetch all roles.
      *
-     * @returns An array of all roles.
+     * @param params - The request parameters.
+     * @param options - The options to use when finding the roles.
+     * @param service_data - The service data.
+     * @returns All roles.
+     * @throws ValidationError if validation fails.
      * @throws ServerError if role retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IRole>>
+    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IRole>>
     {
         const {
             paginationParams,
@@ -299,7 +318,15 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all roles with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IRole>> this.validateOutput(roles, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        const user: IUserProfile = service_data.verified_user;
+        const partnerId: string = user.partner_id;
+
+        if (user.is_external && partnerId)
+        {
+            roles.data = roles.data.filter((role: IRole): boolean => role.partner_id === partnerId);
+        }
+
+        return <IPaginatedResult<IRole>> this.validateOutput(roles, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

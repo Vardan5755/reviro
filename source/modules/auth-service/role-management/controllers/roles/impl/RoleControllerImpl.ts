@@ -2,6 +2,7 @@ import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
+    IServiceData,
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
@@ -165,7 +166,8 @@ export class RoleControllerImpl implements RoleController
 
         try
         {
-            role = await this.service.fetchById(req.params);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            role = await this.service.fetchById(req.params, null, service_data);
         }
         catch (error)
         {
@@ -190,9 +192,10 @@ export class RoleControllerImpl implements RoleController
 
         try
         {
-            roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query, null, service_data);
 
-            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            const user: IUserProfile = service_data.verified_user;
             roles.data = AuthUtils.filterRestrictedData<IRole>(
                 roles.data,
                 user,

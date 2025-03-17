@@ -2,16 +2,18 @@ import { AuthorizationError } from "@errors/AuthorizationError";
 import { HttpError } from "@errors/HttpError";
 import { ServerError } from "@errors/ServerError";
 import {
-    Authorize
-} from "@modules/auth-service/authorization/authorize/Authorize";
+    AuthorizationService
+} from "@modules/auth-service/authorization/authorize/AuthorizationService";
 import {
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
@@ -84,7 +86,7 @@ export function authorize(needAllOrFirst: string | string[], ...needAny: string[
 
         try
         {
-            const authorizeData: IAuthorizedData = Authorize.authorize({
+            const authorizeData: IAuthorizedData = AuthorizationService.authorize({
                 needAny,
                 needAll
             }, user);
@@ -120,7 +122,7 @@ export function verifyJwtToken(ignoreExpire: boolean = false): (req: Request, re
 
         try
         {
-            const authData: IAuthJwtData = await JWT.verifyJwt(token, ignoreExpire);
+            const authData: IAuthJwtData = await AuthenticationService.verifyJwt(token, ignoreExpire);
 
             const validRequest: IVerifiedRequest = <IVerifiedRequest>req;
             validRequest.service_data = validRequest.service_data || {};
@@ -156,7 +158,7 @@ export function verifyIfFirstAttempt(): (req: Request, res: Response, next: Next
 
         try
         {
-            const authData: Partial<IAuthJwtData> = await JWT.verifyIsFirstAttempt(token);
+            const authData: Partial<IAuthJwtData> = await AuthenticationService.verifyIsFirstAttempt(token);
 
             if (!Object.keys(authData).length)
             {

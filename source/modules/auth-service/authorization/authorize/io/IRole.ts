@@ -6,6 +6,7 @@ import { IPermission } from "./IPermission";
 export interface IRole
 {
     role_id: string;
+    partner_id?: string;
     name: string;
     description?: string;
     label?: string;

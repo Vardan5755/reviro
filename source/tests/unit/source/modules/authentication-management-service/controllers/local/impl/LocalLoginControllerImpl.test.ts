@@ -1,18 +1,20 @@
 import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
     LocalLoginControllerImpl
 } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { constants as HttpStatuses } from "node:http2";
-import { Request, Response } from "express";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import {
     LocalLoginController
 } from "@modules/auth-service/controllers/local/LocalLoginController";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         generateJWT: jest.fn().mockImplementationOnce((data: any): string => `custom.jwt.token.${data.user}`),
         verifyJwt: jest.fn().mockImplementationOnce((token: any) =>
@@ -111,8 +113,8 @@ describe("LocalLoginControllerImpl", (): void =>
                 payload: { id: "user-id", login_type: "local" }
             };
 
-            const generateJWTMock = jest.spyOn(JWT, "generateJWT").mockReturnValue("mocked.jwt.token");
-            const verifyJwtMock = jest.spyOn(JWT, "verifyJwt").mockResolvedValue(mockAuthData);
+            const generateJWTMock = jest.spyOn(AuthenticationService, "generateJWT").mockReturnValue("mocked.jwt.token");
+            const verifyJwtMock = jest.spyOn(AuthenticationService, "verifyJwt").mockResolvedValue(mockAuthData);
 
             const req = { user: { id: "user-id", login_type: "local" } } as unknown as Request;
 
@@ -128,7 +130,7 @@ describe("LocalLoginControllerImpl", (): void =>
         it("should handle an error during login", async (): Promise<void> =>
         {
             const error = new Error("JWT error");
-            jest.spyOn(JWT, "generateJWT").mockImplementation((): never =>
+            jest.spyOn(AuthenticationService, "generateJWT").mockImplementation((): never =>
             {
                 throw error;
             });

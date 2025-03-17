@@ -39,37 +39,37 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare stripe_customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare payment_method_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare website: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare nature_of_business: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare size: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare stripe_account: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare stripe_subscription_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare payment_method_last_4: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare payment_method_type: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare image: string;
 
     @Column({

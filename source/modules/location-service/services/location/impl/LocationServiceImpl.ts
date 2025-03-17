@@ -17,7 +17,9 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
@@ -226,7 +228,7 @@ export class LocationServiceImpl implements LocationService
         const customer_id: string = customer.customer_id;
         const company_id: string = customer.companies[0].company_id;
 
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
             subject: customer.customer_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         }, customer.password);
@@ -430,7 +432,7 @@ export class LocationServiceImpl implements LocationService
             return null;
         }
 
-        return <ILocation> this.validateOutput(location.toJSON<ILocation>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <ILocation> this.validateOutput(location.toJSON<ILocation>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -480,7 +482,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all locations with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<ILocation>> this.validateOutput(locations, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ILocation>> this.validateOutput(locations, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

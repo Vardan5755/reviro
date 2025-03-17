@@ -36,28 +36,28 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare template_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare status: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare locale: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare email: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare mobile: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare company_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare signing_order: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare auto_sign: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

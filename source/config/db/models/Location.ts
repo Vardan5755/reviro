@@ -42,34 +42,34 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare name: string;
 
-    @Column({ type: DataType.STRING, unique: true, allowNull: true })
+    @Column({ type: DataType.STRING, unique: true })
     declare place_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare address: string;
 
     @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare slug: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare heroboard_name: string;
 
-    @Column({ type: DataType.BOOLEAN, allowNull: true })
+    @Column({ type: DataType.BOOLEAN })
     declare formal_language_enabled: boolean;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare link: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare image: string;
 
-    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
+    @Column({ type: DataType.BOOLEAN, defaultValue: true })
     declare is_heroboard_active: boolean;
 
-    @Column({ type: DataType.BOOLEAN, defaultValue: true, allowNull: true })
+    @Column({ type: DataType.BOOLEAN, defaultValue: true })
     declare is_initial_fetch: boolean;
 
     @Column({

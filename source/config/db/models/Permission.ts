@@ -35,13 +35,13 @@ export default class Permission extends Model<IPermission, PermissionCreationAtt
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare tag: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare description: string;
 
-    @Column({ type: DataType.STRING, allowNull: true, unique: true })
+    @Column({ type: DataType.STRING, unique: true })
     declare label: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })

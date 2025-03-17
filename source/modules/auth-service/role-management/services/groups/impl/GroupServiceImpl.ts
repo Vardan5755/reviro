@@ -5,6 +5,7 @@ import GroupRole from "@config/db/models/GroupRole";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -13,6 +14,10 @@ import {
     IGroupRequest
 } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    IServiceData,
+    IUserProfile
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
     GroupService
 } from "@modules/auth-service/role-management/services/groups/GroupService";
@@ -70,7 +75,7 @@ export class GroupServiceImpl implements GroupService
      */
     public async create(body: Partial<IGroupRequest>): Promise<IGroup>
     {
-        const { name, description, label, roles } = body;
+        const { name, description, label, partner_id = null, roles } = body;
 
         const existingGroup: number = await Group.count({ where: { name } });
 
@@ -85,7 +90,7 @@ export class GroupServiceImpl implements GroupService
 
         try
         {
-            group = await Group.create({ name, description, label }, { transaction });
+            group = await Group.create({ name, description, label, partner_id }, { transaction });
 
             const groupRole = roles.map((role: IRole) => ({
                 group_id: group.group_id,
@@ -240,11 +245,12 @@ export class GroupServiceImpl implements GroupService
      *
      * @param body - The request body containing group ID.
      * @param options - The options to use when finding the group.
+     * @param service_data - The service data containing the verified user.
      * @returns The group with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group retrieval fails.
      */
-    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IGroup>
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id } = body;
         let group: Group;
@@ -263,17 +269,29 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.NOT_FOUND, `Group with ID ${id} not found.`);
         }
 
-        return <IGroup> this.validateOutput(group.toJSON<IGroup>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainGroup: IGroup = group.toJSON<IGroup>();
+        const user: IUserProfile = service_data.verified_user;
+        const partnerId: string = user.partner_id;
+
+        if (user.is_external && partnerId && plainGroup.partner_id !== partnerId)
+        {
+            throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this group.");
+        }
+
+        return <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
-     * Fetches all groups.
-     * Fetches all groups.
+     * Fetch all groups.
      *
-     * @returns An array of all groups.
+     * @param params - The request parameters.
+     * @param options - The options to use when finding the groups.
+     * @param service_data - The service data containing the verified user.
+     * @returns All groups.
+     * @throws ValidationError if validation fails.
      * @throws ServerError if group retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IGroup>>
+    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IGroup>>
     {
         const {
             paginationParams,
@@ -298,7 +316,15 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all groups with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IGroup>> this.validateOutput(groups, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        const user: IUserProfile = service_data.verified_user;
+        const partnerId: string = user.partner_id;
+
+        if (user.is_external && partnerId)
+        {
+            groups.data = groups.data.filter((group: IGroup): boolean => group.partner_id === partnerId);
+        }
+
+        return <IPaginatedResult<IGroup>> this.validateOutput(groups, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

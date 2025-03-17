@@ -7,9 +7,11 @@ import {
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
@@ -101,12 +103,12 @@ export class LocalLoginControllerImpl implements LocalLoginController
         {
             const user = req.user as IAuthUserPayload;
 
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
 
-            const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
+            const authJwtData: IAuthJwtData = await AuthenticationService.verifyJwt(jwt, false);
 
             res.cookie(AuthConstants.ACCESS_TOKEN, `${AuthConstants.BEARER_PREFIX}${jwt}`, { maxAge: 60 * 60 * 1000 });
 

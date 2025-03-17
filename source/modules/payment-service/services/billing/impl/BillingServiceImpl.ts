@@ -212,7 +212,7 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all billings with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IBilling>> this.validateOutput(billings, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IBilling>> this.validateOutput(billings, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

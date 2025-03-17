@@ -7,6 +7,7 @@ import { IRole } from "./IRole";
 export interface IGroup
 {
     group_id: string;
+    partner_id?: string;
     name: string;
     description?: string;
     label?: string;

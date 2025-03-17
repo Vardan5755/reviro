@@ -46,7 +46,7 @@ export default class Billing extends Model<IBilling, BillingCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare postcode: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare vat_number: string;
 
     @Column({

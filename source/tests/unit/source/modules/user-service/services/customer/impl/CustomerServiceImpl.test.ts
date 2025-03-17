@@ -1,36 +1,59 @@
+import { Constants } from "@common/io/Constants";
 import { IDeleteBody } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
 import Customer from "@config/db/models/Customer";
+import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { IRoleTypes } from "@config/init/auth/AuthData";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import { ICompanyOnboarding, ICustomer, ICustomerOnboarding } from "@modules/user-service/services/io/ICustomer";
-import { ImageUtils } from "@utils/image/ImageUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { ValidationResult } from "joi";
-import Role from "@config/db/models/Role";
-import { IRoleTypes } from "@config/init/auth/AuthData";
-import { InstantiationError } from "@errors/InstantiationError";
-import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
-import pino from "pino";
-import { createLogger } from "@utils/logger/Log";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import { Transaction } from "sequelize";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { ValidationTypes } from "@common/io/ResponseTypes";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { Constants } from "@common/io/Constants";
-import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
-import { PaymentUtils } from "@utils/common/PaymentUtils";
-import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    CompanyServiceImpl
+} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    StripeServiceImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import {
+    StripeServiceSelfImpl
+} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import {
+    CustomerService
+} from "@modules/user-service/services/customer/CustomerService";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    CustomerDataValidator
+} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import {
+    IAdversusPayload,
+    IAdversusResponse
+} from "@modules/user-service/services/io/IAdversus";
+import {
+    ICompanyOnboarding,
+    ICustomer,
+    ICustomerOnboarding
+} from "@modules/user-service/services/io/ICustomer";
+import { PaymentUtils } from "@utils/common/PaymentUtils";
+import { ImageUtils } from "@utils/image/ImageUtils";
+import { createLogger } from "@utils/logger/Log";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { PasswordUtils } from "@utils/password/PasswordUtils";
+import { ValidationResult } from "joi";
+import pino from "pino";
+import { Transaction } from "sequelize";
 
 jest.mock("@config/db/models/Customer");
 jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator");
@@ -54,7 +77,7 @@ jest.mock("@utils/image/ImageUtils", () => ({
         deleteImage: jest.fn().mockResolvedValue(true)
     }
 }));
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         generateJWT: jest.fn()
     }
@@ -236,7 +259,7 @@ describe("CustomerServiceImpl", (): void =>
 
     it("should throw ServerError if RabbitMQ publish fails", async (): Promise<void> =>
     {
-        jest.spyOn(JWT, "generateJWT").mockReturnValue("mock_access_token");
+        jest.spyOn(AuthenticationService, "generateJWT").mockReturnValue("mock_access_token");
 
         jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
             publish: jest.fn().mockRejectedValue(new Error("RabbitMQ error"))
@@ -1243,7 +1266,7 @@ describe("CustomerServiceImpl", (): void =>
         {
             jest.spyOn(service, "fetchById").mockResolvedValue(createdCustomer);
 
-            (JWT.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
+            (AuthenticationService.generateJWT as jest.Mock).mockReturnValue("mock_access_token");
 
             jest.spyOn(RabbitManager.getInstance(), "publish").mockResolvedValue(undefined);
 
@@ -1251,7 +1274,7 @@ describe("CustomerServiceImpl", (): void =>
 
             expect(service.fetchById).toHaveBeenCalledWith({ id: "123" }, {});
 
-            expect(JWT.generateJWT).toHaveBeenCalledWith(
+            expect(AuthenticationService.generateJWT).toHaveBeenCalledWith(
                 { login_type: "CUSTOMER_LOGIN" },
                 { subject: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", expiresIn: Constants.DEFAULT_JWT_EXPIRATION }
             );

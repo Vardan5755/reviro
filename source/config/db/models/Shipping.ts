@@ -37,16 +37,16 @@ export default class Shipping extends Model<IShipping, ShippingCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare street: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare city: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare country: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare postcode: string;
 
     @Column({

@@ -1,5 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import {
     AuthController
 } from "@modules/auth-service/controllers/auth/AuthController";
@@ -14,7 +16,7 @@ jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn(() => ({ error: jest.fn() }))
 }));
 
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         generateJWT: jest.fn().mockReturnValue("new.jwt.token")
     }
@@ -184,7 +186,7 @@ describe("AuthControllerImpl", (): void =>
             const jsonMock = jest.fn();
             const mockRes = { json: jsonMock } as unknown as Response;
 
-            jest.spyOn(JWT, "generateJWT").mockReturnValue(mockJwt);
+            jest.spyOn(AuthenticationService, "generateJWT").mockReturnValue(mockJwt);
             jest.spyOn(authController, "handleSuccessResponse").mockImplementation((res, data: {}): void =>
             {
                 res.json(data);
@@ -192,7 +194,7 @@ describe("AuthControllerImpl", (): void =>
 
             await authController.refreshJwtTokenHandler(req, mockRes, mockNext);
 
-            const payload = (JWT.generateJWT as jest.Mock).mock.calls[0][0];
+            const payload = (AuthenticationService.generateJWT as jest.Mock).mock.calls[0][0];
             expect(payload.login_type).toBe("user");
             expect(jsonMock).toHaveBeenCalledWith({ access_token: `Bearer ${mockJwt}` });
         });

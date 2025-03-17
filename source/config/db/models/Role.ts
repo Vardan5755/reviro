@@ -1,5 +1,6 @@
 import Customer from "@config/db/models/Customer";
 import CustomerRole from "@config/db/models/CustomerRole";
+import Partner from "@config/db/models/Partner";
 import Reviewer from "@config/db/models/Reviewer";
 import ReviewerRole from "@config/db/models/ReviewerRole";
 import RolePermission from "@config/db/models/RolePermission";
@@ -7,10 +8,13 @@ import User from "@config/db/models/User";
 import UserRole from "@config/db/models/UserRole";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
+    BelongsTo,
     BelongsToMany,
     Column,
     DataType,
     Default,
+    ForeignKey,
+    Index,
     Model,
     PrimaryKey,
     Table
@@ -34,13 +38,18 @@ export default class Role extends Model<IRole, RoleCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare role_id: string;
 
+    @ForeignKey(() => Partner)
+    @Index
+    @Column({ type: DataType.STRING })
+    declare partner_id: string;
+
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare description: string;
 
-    @Column({ type: DataType.STRING, allowNull: true, unique:true })
+    @Column({ type: DataType.STRING, unique:true })
     declare label: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
@@ -83,4 +92,7 @@ export default class Role extends Model<IRole, RoleCreationAttributes>
         constraints: false
     })
     declare reviewer: Reviewer;
+
+    @BelongsTo(() => Partner)
+    declare partner: Partner;
 }

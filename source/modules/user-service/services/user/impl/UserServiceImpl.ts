@@ -15,6 +15,7 @@ import {
 } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -25,7 +26,13 @@ import {
     IPermission
 } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    IServiceData,
+    IUserProfile
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -306,11 +313,12 @@ export class UserServiceImpl implements UserService
      *
      * @param body - The request body containing user ID.
      * @param options - The options to use when finding the user.
+     * @param service_data - The service data containing the verified user.
      * @returns The user with the specified ID.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IUser>
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data?: IServiceData): Promise<IUser>
     {
         const { id } = body;
         let user: User;
@@ -335,7 +343,21 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainUser: IUser = user.toJSON<IUser>();
+
+        const userProfile: IUserProfile = service_data?.verified_user;
+
+        if (userProfile)
+        {
+            const partnerId: string = userProfile?.partner_id;
+
+            if (userProfile.is_external && partnerId && plainUser.partner_id !== partnerId)
+            {
+                throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this role.");
+            }
+        }
+
+        return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -378,7 +400,7 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <IUser> this.validateOutput(user.toJSON<IUser>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -429,7 +451,7 @@ export class UserServiceImpl implements UserService
      * @returns An array of all users.
      * @throws ServerError if user retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IUser>>
+    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IUser>>
     {
         const {
             paginationParams,
@@ -460,7 +482,15 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IUser>> this.validateOutput(users, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        const userProfile: IUserProfile = service_data.verified_user;
+        const partnerId: string = userProfile.partner_id;
+
+        if (userProfile.is_external && partnerId)
+        {
+            users.data = users.data.filter((user: IUser): boolean => user.partner_id === partnerId && user.user_id !== userProfile.id);
+        }
+
+        return <IPaginatedResult<IUser>> this.validateOutput(users, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**
@@ -486,7 +516,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
 
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.USER_LOGIN }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.USER_LOGIN }, {
             subject: user.user_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });

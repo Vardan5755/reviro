@@ -37,7 +37,7 @@ export default class Subscription extends Model<ISubscription, SubscriptionCreat
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.NUMBER, allowNull: true })
+    @Column({ type: DataType.NUMBER })
     declare trial_duration: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false })

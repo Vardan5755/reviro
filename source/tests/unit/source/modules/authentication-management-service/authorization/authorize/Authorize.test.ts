@@ -1,7 +1,7 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import {
-    Authorize
-} from "@modules/auth-service/authorization/authorize/Authorize";
+    AuthorizationService
+} from "@modules/auth-service/authorization/authorize/AuthorizationService";
 import {
     IUserProfile
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
@@ -62,7 +62,7 @@ describe("Authorize", (): void =>
     {
         it("should return authorized data when user has all needed permissions", (): void =>
         {
-            const result: IAuthorizedData = Authorize.authorize({
+            const result: IAuthorizedData = AuthorizationService.authorize({
                 needAny: [
                     "read:data",
                     "write:data"
@@ -91,7 +91,7 @@ describe("Authorize", (): void =>
 
             expect((): void =>
             {
-                Authorize.authorize({ needAny, needAll }, mockUser);
+                AuthorizationService.authorize({ needAny, needAll }, mockUser);
             }).toThrowErrorMatchingInlineSnapshot(
                 "\"Not authorized for this actions [create:customer].\""
             );
@@ -99,14 +99,14 @@ describe("Authorize", (): void =>
 
         it("should throw ServerError if there is an error in getting user permissions", (): void =>
         {
-            jest.spyOn(Authorize as any, "getUserPermissions").mockImplementationOnce((): never =>
+            jest.spyOn(AuthorizationService as any, "getUserPermissions").mockImplementationOnce((): never =>
             {
                 throw new Error("Error fetching user permissions");
             });
 
             expect((): void =>
             {
-                Authorize.authorize({ needAny: [], needAll: [] }, mockUser);
+                AuthorizationService.authorize({ needAny: [], needAll: [] }, mockUser);
             }).toThrow("Error fetching user permissions");
         });
     });
@@ -124,7 +124,7 @@ describe("Authorize", (): void =>
             const needAll: string[] = ["read:data"];
             const needAny: string[] = ["write:data"];
 
-            result = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            result = AuthorizationService["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
 
             expect(result).toEqual({
                 granted_all: ["write:data"],
@@ -145,7 +145,7 @@ describe("Authorize", (): void =>
 
             expect((): void =>
             {
-                Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+                AuthorizationService["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
             }).toThrow(expect.any(AuthorizationError));
         });
 
@@ -155,7 +155,7 @@ describe("Authorize", (): void =>
             const needAll: string[] = [];
             const needAny: string[] = ["read:data:self"];
 
-            result = Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+            result = AuthorizationService["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
 
             expect(result.granted_self).toEqual(["read:data:self"]);
             expect(result.granted_all).toEqual([]);
@@ -169,7 +169,7 @@ describe("Authorize", (): void =>
 
             expect((): void =>
             {
-                Authorize["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
+                AuthorizationService["checkPermissions"](mockUser, grantedPermissions, needAny, needAll);
             }).toThrow(expect.any(AuthorizationError));
         });
     });
@@ -180,7 +180,7 @@ describe("Authorize", (): void =>
 
         it("should return the correct set of unique permissions from roles and groups", (): void =>
         {
-            result = Authorize["getUserPermissions"](mockUser);
+            result = AuthorizationService["getUserPermissions"](mockUser);
 
             expect(result).toEqual(expect.arrayContaining([
                 "read:data",
@@ -195,7 +195,7 @@ describe("Authorize", (): void =>
             mockUser.roles = [];
             mockUser.groups = [];
 
-            result = Authorize["getUserPermissions"](mockUser);
+            result = AuthorizationService["getUserPermissions"](mockUser);
             expect(result).toEqual([]);
         });
     });

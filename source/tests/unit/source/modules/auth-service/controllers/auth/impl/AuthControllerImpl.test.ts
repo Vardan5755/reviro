@@ -1,21 +1,41 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/LoginTypes";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
-import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    AuthController
+} from "@modules/auth-service/controllers/auth/AuthController";
+import {
+    AuthControllerImpl
+} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import {
+    PasswordValidator
+} from "@modules/auth-service/controllers/validator/PasswordValidator";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
@@ -42,7 +62,7 @@ jest.mock("@config/rabbit/RabbitManager", () => ({
     }
 }));
 
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         generateJWT: jest.fn(),
         verifyJwt: jest.fn()
@@ -241,14 +261,14 @@ describe("AuthControllerImpl", (): void =>
             };
 
             (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
-            (JWT.generateJWT as jest.Mock).mockReturnValue("fakeJWT");
+            (AuthenticationService.generateJWT as jest.Mock).mockReturnValue("fakeJWT");
 
             const mockPublish = jest.fn();
             (RabbitManager.getInstance().publish as jest.Mock).mockImplementation(mockPublish);
 
             await controller.forgotHandler(req as any, res as any, next);
 
-            expect(JWT.generateJWT).toHaveBeenCalledWith(
+            expect(AuthenticationService.generateJWT).toHaveBeenCalledWith(
                 { login_type: "USER_LOGIN" },
                 { subject: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", expiresIn: Constants.DEFAULT_JWT_EXPIRATION },
                 "12334"
@@ -338,7 +358,7 @@ describe("AuthControllerImpl", (): void =>
             (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
             (PasswordUtils.generatePassword as jest.Mock).mockResolvedValue({ hashedPassword: mockHashedPassword });
             (CustomerServiceImpl.getInstance().update as jest.Mock).mockResolvedValue(true);
-            (JWT.verifyJwt as jest.Mock).mockResolvedValue({
+            (AuthenticationService.verifyJwt as jest.Mock).mockResolvedValue({
                 user: { id: "user-123", is_self_onboarded: true, login_type: "normal" }
             });
 
@@ -360,7 +380,7 @@ describe("AuthControllerImpl", (): void =>
 
             const req = { service_data: { verified_user: {} } };
 
-            jest.spyOn(JWT, "generateJWT").mockImplementationOnce((): never =>
+            jest.spyOn(AuthenticationService, "generateJWT").mockImplementationOnce((): never =>
             {
                 throw mockError;
             });

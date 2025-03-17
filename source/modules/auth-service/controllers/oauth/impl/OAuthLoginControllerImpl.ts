@@ -6,7 +6,9 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     AuthScopes
 } from "@modules/auth-service/authorization/authorize/io/AuthenticationOptions";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
@@ -144,7 +146,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
 
             const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
 
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });

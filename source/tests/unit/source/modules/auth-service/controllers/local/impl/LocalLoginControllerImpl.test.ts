@@ -1,6 +1,8 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
@@ -179,8 +181,8 @@ describe("LocalLoginController", (): void =>
             const jwt = "mock-jwt-token";
             const authJwtData = { user: { id: "user-id", login_type: "email" } };
 
-            JWT.generateJWT = jest.fn().mockReturnValue(jwt);
-            JWT.verifyJwt = jest.fn().mockResolvedValue(authJwtData);
+            AuthenticationService.generateJWT = jest.fn().mockReturnValue(jwt);
+            AuthenticationService.verifyJwt = jest.fn().mockResolvedValue(authJwtData);
 
             const mockSetStatus = jest.fn().mockReturnThis();
             const mockSetOutcome = jest.fn().mockReturnThis();

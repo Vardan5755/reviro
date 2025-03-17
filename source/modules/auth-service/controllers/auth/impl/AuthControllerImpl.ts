@@ -16,9 +16,11 @@ import {
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     AuthController
 } from "@modules/auth-service/controllers/auth/AuthController";
@@ -180,7 +182,7 @@ export class AuthControllerImpl implements AuthController
         {
             const user: IUserProfile = req.service_data.verified_user;
 
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: "7d"
             });
@@ -223,13 +225,13 @@ export class AuthControllerImpl implements AuthController
                 is_role_needed
             });
 
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
 
             req.headers.authorization = `${AuthConstants.BEARER_PREFIX}${jwt}`;
-            const authJwtData: IAuthJwtData = await JWT.verifyJwt(jwt, false);
+            const authJwtData: IAuthJwtData = await AuthenticationService.verifyJwt(jwt, false);
 
             this.handleSuccessResponse(res, authJwtData.user, false, HttpStatuses.HTTP_STATUS_CREATED);
         }
@@ -280,7 +282,7 @@ export class AuthControllerImpl implements AuthController
             password = user.password;
         }
 
-        const access_token: string = JWT.generateJWT({ login_type }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type }, {
             subject: id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         }, password);

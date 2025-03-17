@@ -1,19 +1,26 @@
-import { authenticateApiKey, authorize, verifyIfFirstAttempt, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import {
+    authenticateApiKey,
+    authorize,
+    verifyIfFirstAttempt,
+    verifyJwtToken
+} from "@common/middleware/AuthorizeMiddleware";
+import { AuthorizationError } from "@errors/AuthorizationError";
+import { HttpError } from "@errors/HttpError";
 import { ServerError } from "@errors/ServerError";
 import {
-    Authorize
-} from "@modules/auth-service/authorization/authorize/Authorize";
+    AuthorizationService
+} from "@modules/auth-service/authorization/authorize/AuthorizationService";
 import {
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { NextFunction, Response } from "express";
-import { HttpError } from "@errors/HttpError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
-import { AuthorizationError } from "@errors/AuthorizationError";
 
-jest.mock("@modules/auth-service/authorization/authorize/Authorize");
-jest.mock("@modules/auth-service/authorization/verify/jwt/JWT", () => ({
+jest.mock("@modules/auth-service/authorization/authorize/AuthorizationService");
+jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
     JWT: {
         verifyJwt: jest.fn(),
         verifyIsFirstAttempt: jest.fn()
@@ -81,7 +88,7 @@ describe("AuthorizeMiddleware", (): void =>
 
         it("should call next when the user has the necessary permissions (needAny)", async (): Promise<void> =>
         {
-            (Authorize.authorize as jest.Mock) = mockAuthorize;
+            (AuthorizationService.authorize as jest.Mock) = mockAuthorize;
 
             authorize("PERMISSION_A")(req, res, next);
 
@@ -94,7 +101,7 @@ describe("AuthorizeMiddleware", (): void =>
 
         it("should call next when the user has all the necessary permissions (needAll and needAny)", async (): Promise<void> =>
         {
-            (Authorize.authorize as jest.Mock) = mockAuthorize;
+            (AuthorizationService.authorize as jest.Mock) = mockAuthorize;
 
             authorize(["PERMISSION_A"], "PERMISSION_B")(req, res, next);
 
@@ -127,7 +134,7 @@ describe("AuthorizeMiddleware", (): void =>
 
         it("should call next with an error if authorization fails", async (): Promise<void> =>
         {
-            (Authorize.authorize as jest.Mock) = jest.fn().mockImplementation((): never =>
+            (AuthorizationService.authorize as jest.Mock) = jest.fn().mockImplementation((): never =>
             {
                 throw new Error("Authorization failed");
             });
@@ -142,13 +149,13 @@ describe("AuthorizeMiddleware", (): void =>
     {
         it("should call next if the token is valid", async (): Promise<void> =>
         {
-            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockAuthData);
+            (AuthenticationService.verifyJwt as jest.Mock).mockResolvedValue(mockAuthData);
 
             req.headers.authorization = "Bearer valid-token";
 
             await verifyJwtToken()(req, res, next);
 
-            expect(JWT.verifyJwt).toHaveBeenCalledWith("valid-token", false);
+            expect(AuthenticationService.verifyJwt).toHaveBeenCalledWith("valid-token", false);
             expect(req.service_data.verified_user).toEqual(mockAuthData.user);
             expect(req.service_data.jwtPayload).toEqual(mockAuthData.payload);
             expect(next).toHaveBeenCalled();
@@ -156,7 +163,7 @@ describe("AuthorizeMiddleware", (): void =>
 
         it("should call next with error if the token is invalid", async (): Promise<void> =>
         {
-            (JWT.verifyJwt as jest.Mock).mockRejectedValue(new Error("Invalid token"));
+            (AuthenticationService.verifyJwt as jest.Mock).mockRejectedValue(new Error("Invalid token"));
 
             req.headers.authorization = "Bearer invalid-token";
 
@@ -197,7 +204,7 @@ describe("AuthorizeMiddleware", (): void =>
         it("should call next with an error if no valid user data is found", async (): Promise<void> =>
         {
             const mockJwtData = { user: null, payload: null };
-            (JWT.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
+            (AuthenticationService.verifyJwt as jest.Mock).mockResolvedValue(mockJwtData);
 
             req.headers.authorization = "Bearer valid-token";
 
@@ -211,13 +218,13 @@ describe("AuthorizeMiddleware", (): void =>
     {
         it("should call next if token is valid and it's the first attempt", async (): Promise<void> =>
         {
-            (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue(mockAuthData);
+            (AuthenticationService.verifyIsFirstAttempt as jest.Mock).mockResolvedValue(mockAuthData);
 
             req.headers.authorization = "Bearer valid-token";
 
             await verifyIfFirstAttempt()(req, res, next);
 
-            expect(JWT.verifyIsFirstAttempt).toHaveBeenCalledWith("valid-token");
+            expect(AuthenticationService.verifyIsFirstAttempt).toHaveBeenCalledWith("valid-token");
             expect(req.service_data.verified_user).toEqual(mockAuthData.user);
             expect(req.service_data.jwtPayload).toEqual(mockAuthData.payload);
             expect(next).toHaveBeenCalled();
@@ -225,7 +232,7 @@ describe("AuthorizeMiddleware", (): void =>
 
         it("should call next with error if token has already been used or password has been changed", async (): Promise<void> =>
         {
-            (JWT.verifyIsFirstAttempt as jest.Mock).mockResolvedValue({});
+            (AuthenticationService.verifyIsFirstAttempt as jest.Mock).mockResolvedValue({});
 
             req.headers.authorization = "Bearer valid-token";
 
@@ -250,7 +257,7 @@ describe("AuthorizeMiddleware", (): void =>
         it("should call next with error if verifyIsFirstAttempt fails", async (): Promise<void> =>
         {
             const error = new Error("Some error");
-            (JWT.verifyIsFirstAttempt as jest.Mock).mockRejectedValue(error);
+            (AuthenticationService.verifyIsFirstAttempt as jest.Mock).mockRejectedValue(error);
 
             req.headers.authorization = "Bearer valid-token";
 

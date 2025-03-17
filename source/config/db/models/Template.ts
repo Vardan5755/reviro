@@ -25,7 +25,7 @@ export class Template extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare material_type: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare file_path: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

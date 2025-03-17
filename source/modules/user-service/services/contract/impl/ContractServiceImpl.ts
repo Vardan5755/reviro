@@ -354,7 +354,7 @@ export class ContractServiceImpl implements ContractService
             throw new ServerError(ServerError.NOT_FOUND, `Contract with id: ${id} does not exist`);
         }
 
-        return <IContract> this.validateOutput(contract.toJSON<IContract>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <IContract> this.validateOutput(contract.toJSON<IContract>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -439,7 +439,7 @@ export class ContractServiceImpl implements ContractService
             return null;
         }
 
-        return <IContract> this.validateOutput(contract.toJSON<IContract>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <IContract> this.validateOutput(contract.toJSON<IContract>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -475,7 +475,7 @@ export class ContractServiceImpl implements ContractService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IContract>> this.validateOutput(contracts, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IContract>> this.validateOutput(contracts, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

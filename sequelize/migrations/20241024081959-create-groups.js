@@ -10,6 +10,17 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
+            partner_id: {
+                type: Sequelize.STRING,
+                unique: true,
+                allowNull: true,
+                references: {
+                    model: "partners",
+                    key: "partner_id"
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE"
+            },
             name: {
                 type: Sequelize.STRING,
                 allowNull: false,

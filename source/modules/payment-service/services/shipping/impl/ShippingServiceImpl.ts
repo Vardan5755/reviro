@@ -205,7 +205,7 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all shippings with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IShipping>> this.validateOutput(shippings, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IShipping>> this.validateOutput(shippings, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

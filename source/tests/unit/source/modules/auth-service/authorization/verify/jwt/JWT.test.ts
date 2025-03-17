@@ -1,9 +1,16 @@
+import { LoginTypes } from "@common/io/LoginTypes";
 import { HttpError } from "@errors/HttpError";
+import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    IServiceConfig
+} from "@modules/auth-service/authorization/verify/jwt/io/IConfig";
 import {
     IAuthJwtData
 } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
 import {
     JwtValidator
 } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
@@ -13,10 +20,8 @@ import {
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload } from "jsonwebtoken";
-import { LoginTypes } from "@common/io/LoginTypes";
-import { IServiceConfig } from "@modules/auth-service/authorization/verify/jwt/io/IConfig";
-import { TokenError } from "@errors/TokenError";
 import pino from "pino";
+
 const logger: pino.Logger = createLogger(module);
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl", () => ({
     UserServiceImpl: {
@@ -93,7 +98,7 @@ describe("JWT Class", (): void =>
 
             mockFetchById.mockRejectedValue(new Error("Database error"));
 
-            await expect(JWT.verifyJwt(token, false)).rejects.toThrow("Database error");
+            await expect(AuthenticationService.verifyJwt(token, false)).rejects.toThrow("Database error");
 
             expect(logger.error).toHaveBeenCalledWith("Database error");
 
@@ -102,13 +107,13 @@ describe("JWT Class", (): void =>
 
         it("should correctly handle proxy pattern for lazyServices", (): void =>
         {
-            const proxyService: IServiceConfig = JWT.lazyServices[LoginTypes.REVIEWER_LOGIN];
+            const proxyService: IServiceConfig = AuthenticationService.lazyServices[LoginTypes.REVIEWER_LOGIN];
             expect(proxyService.instance).toBeDefined();
         });
 
         it("should correctly handle proxy pattern for lazyServices", (): void =>
         {
-            const proxyService: IServiceConfig = JWT.lazyServices[LoginTypes.CUSTOMER_LOGIN];
+            const proxyService: IServiceConfig = AuthenticationService.lazyServices[LoginTypes.CUSTOMER_LOGIN];
             expect(proxyService.instance).toBeDefined();
         });
 
@@ -116,7 +121,7 @@ describe("JWT Class", (): void =>
         {
             const invalidLoginType = "INVALID_LOGIN_TYPE" as LoginTypes;
 
-            Object.defineProperty(JWT, "services", {
+            Object.defineProperty(AuthenticationService, "services", {
                 value: {
                     [LoginTypes.USER_LOGIN]: jest.fn(),
                     [LoginTypes.CUSTOMER_LOGIN]: jest.fn()
@@ -126,7 +131,7 @@ describe("JWT Class", (): void =>
 
             const invalidServiceAccess = (): void =>
             {
-                JWT.lazyServices[invalidLoginType];
+                AuthenticationService.lazyServices[invalidLoginType];
             };
 
             expect(invalidServiceAccess).toThrow(new Error(`Service not found for login type: ${invalidLoginType}`));
@@ -144,7 +149,7 @@ describe("JWT Class", (): void =>
                 callback(error, null);
             });
 
-            await expect(JWT.verifyJwt(token, ignoreExpire)).rejects.toThrow(HttpError);
+            await expect(AuthenticationService.verifyJwt(token, ignoreExpire)).rejects.toThrow(HttpError);
 
             expect(logger.error).toHaveBeenCalledWith(`JWT verification error:  JsonWebTokenError: ${errorMessage}`, expect.any(Error));
         });
@@ -169,7 +174,7 @@ describe("JWT Class", (): void =>
 
             mockFetchById.mockResolvedValue(mockUser);
 
-            result = await JWT.verifyJwt(token, false);
+            result = await AuthenticationService.verifyJwt(token, false);
 
             expect(result.payload.sub).toBe("123");
             expect(result.user).toBeDefined();
@@ -190,7 +195,7 @@ describe("JWT Class", (): void =>
                 throw error;
             });
 
-            expect((): string => JWT.generateJWT(payload, signOptions, secret)).toThrow(TokenError);
+            expect((): string => AuthenticationService.generateJWT(payload, signOptions, secret)).toThrow(TokenError);
 
             expect(logger.error).toHaveBeenCalledWith(`Error generating JWT token: ${error.message}`);
         });
@@ -222,7 +227,7 @@ describe("JWT Class", (): void =>
 
             jest.spyOn(JwtValidator, "payloadValidate").mockReturnValue(validationError);
 
-            await expect(JWT.verifyJwt(token, false)).rejects.toThrow(new ValidationError(ValidationError.INPUT, "Invalid payload"));
+            await expect(AuthenticationService.verifyJwt(token, false)).rejects.toThrow(new ValidationError(ValidationError.INPUT, "Invalid payload"));
             expect(logger.error).toHaveBeenCalledWith("Invalid payload");
         });
 
@@ -235,7 +240,7 @@ describe("JWT Class", (): void =>
                 throw new Error(errorMessage);
             });
 
-            expect((): JwtPayload => JWT["decode"](token)).toThrow(TokenError);
+            expect((): JwtPayload => AuthenticationService["decode"](token)).toThrow(TokenError);
 
             expect(logger.error).toHaveBeenCalledWith(
                 `Error decoding JWT token: ${errorMessage}`
@@ -251,7 +256,7 @@ describe("JWT Class", (): void =>
                 fetchById: jest.fn().mockResolvedValue(mockUser)
             };
 
-            Object.defineProperty(JWT, "lazyServices", {
+            Object.defineProperty(AuthenticationService, "lazyServices", {
                 value: {
                     [LoginTypes.USER_LOGIN]: {
                         instance: mockInstance
@@ -260,7 +265,7 @@ describe("JWT Class", (): void =>
                 writable: true
             });
 
-            const result: Partial<IAuthJwtData> = await JWT.verifyIsFirstAttempt(token);
+            const result: Partial<IAuthJwtData> = await AuthenticationService.verifyIsFirstAttempt(token);
 
             expect(result).toEqual({});
         });
@@ -268,7 +273,7 @@ describe("JWT Class", (): void =>
         it("should return user profile for the first authentication attempt", async (): Promise<void> =>
         {
             (jwt.decode as jest.Mock).mockReturnValue(decodedPayload);
-            jest.spyOn(JWT, "verify").mockResolvedValue(token as unknown as never);
+            jest.spyOn(AuthenticationService, "verify").mockResolvedValue(token as unknown as never);
 
             const mockInstance = {
                 fetchById: jest.fn().mockResolvedValue({ user_id: "123", email: "test@example.com" }),
@@ -279,7 +284,7 @@ describe("JWT Class", (): void =>
                 validateOutput: jest.fn()
             };
 
-            Object.defineProperty(JWT, "lazyServices", {
+            Object.defineProperty(AuthenticationService, "lazyServices", {
                 value: {
                     [LoginTypes.USER_LOGIN]: {
                         instance: mockInstance
@@ -288,7 +293,7 @@ describe("JWT Class", (): void =>
                 writable: true
             });
 
-            const result: Partial<IAuthJwtData> = await JWT.verifyIsFirstAttempt(token);
+            const result: Partial<IAuthJwtData> = await AuthenticationService.verifyIsFirstAttempt(token);
 
             expect(result).toBeDefined();
             expect(result?.user).toBeDefined();
@@ -298,9 +303,9 @@ describe("JWT Class", (): void =>
 
         it("should verify the token and return user details", async (): Promise<void> =>
         {
-            jest.spyOn(JWT, "generateJWT").mockReturnValue(token);
+            jest.spyOn(AuthenticationService, "generateJWT").mockReturnValue(token);
 
-            jest.spyOn(JWT, "verifyJwt").mockResolvedValue({
+            jest.spyOn(AuthenticationService, "verifyJwt").mockResolvedValue({
                 user: {
                     access_token: token,
                     login_type: "USER_LOGIN",
@@ -315,7 +320,7 @@ describe("JWT Class", (): void =>
                 payload
             });
 
-            result = await JWT.verifyJwt(token, false);
+            result = await AuthenticationService.verifyJwt(token, false);
 
             expect(result.user).toHaveProperty("access_token", token);
             expect(result.user).toHaveProperty("login_type", "USER_LOGIN");

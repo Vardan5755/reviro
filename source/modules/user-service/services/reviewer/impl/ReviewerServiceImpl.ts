@@ -298,7 +298,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all reviewers with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<IReviewer>> this.validateOutput(reviewers, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<IReviewer>> this.validateOutput(reviewers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

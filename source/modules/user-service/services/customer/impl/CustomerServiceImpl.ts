@@ -19,7 +19,9 @@ import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
@@ -313,7 +315,7 @@ export class CustomerServiceImpl implements CustomerService
                 throw err;
             });
 
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
             subject: customer.customer_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
@@ -484,7 +486,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -520,7 +522,7 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
             subject: customer.customer_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
@@ -568,7 +570,7 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -646,7 +648,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<ICustomer>> this.validateOutput(customers, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ICustomer>> this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
@@ -671,7 +673,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
 
-        const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
             subject: customer.customer_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
@@ -1069,7 +1071,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            const access_token: string = JWT.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
                 subject: customer.customer_id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             }, customer.password);

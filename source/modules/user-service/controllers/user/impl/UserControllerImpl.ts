@@ -1,6 +1,7 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
+    IServiceData,
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
@@ -188,7 +189,9 @@ export class UserControllerImpl implements UserController
 
         try
         {
-            user = await this.service.fetchById(req.params);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            user = await this.service.fetchById(req.params, null, service_data);
         }
         catch (error)
         {
@@ -213,9 +216,11 @@ export class UserControllerImpl implements UserController
 
         try
         {
-            users = <IPaginatedResult<IUser>> await this.service.fetchAll(req.query);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            users = <IPaginatedResult<IUser>> await this.service.fetchAll(req.query, null, service_data);
+
+            const user: IUserProfile = service_data.verified_user;
             users.data = AuthUtils.filterRestrictedData<IUser>(
                 users.data,
                 user,

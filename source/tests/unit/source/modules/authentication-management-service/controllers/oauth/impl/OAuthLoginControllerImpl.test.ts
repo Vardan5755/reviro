@@ -1,5 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { JWT } from "@modules/auth-service/authorization/verify/jwt/JWT";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
 import {
     AuthConstants
@@ -175,7 +177,7 @@ describe("OAuthLoginControllerImpl", (): void =>
                     heroboard_id: user.heroboard_id
                 })
             };
-            const jwt: string = JWT.generateJWT({ login_type: user.login_type }, {
+            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
                 subject: user.id,
                 expiresIn: "1d"
             });
@@ -191,7 +193,7 @@ describe("OAuthLoginControllerImpl", (): void =>
         it("should call next with error if JWT generation fails", async (): Promise<void> =>
         {
             mockRequest.user = { id: "123", login_type: "google" };
-            jest.spyOn(JWT, "generateJWT").mockImplementationOnce((): never =>
+            jest.spyOn(AuthenticationService, "generateJWT").mockImplementationOnce((): never =>
             {
                 throw new Error("JWT generation failed");
             });

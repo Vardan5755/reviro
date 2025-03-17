@@ -37,11 +37,13 @@ export interface IUserProfile
     image: string;
     login_type: string;
     google_id?: string;
+    partner_id?: string;
     first_name: string;
     last_name: string;
     gender?: string;
     title?: string;
     is_self_onboarded?: boolean;
+    is_external?: boolean;
     phone_number?: string;
     landline_number?: string;
     password?: string;

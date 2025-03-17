@@ -2,6 +2,7 @@ import Customer from "@config/db/models/Customer";
 import CustomerGroup from "@config/db/models/CustomerGroup";
 import GroupPermission from "@config/db/models/GroupPermission";
 import GroupRole from "@config/db/models/GroupRole";
+import Partner from "@config/db/models/Partner";
 import Reviewer from "@config/db/models/Reviewer";
 import ReviewerGroup from "@config/db/models/ReviewerGroup";
 import User from "@config/db/models/User";
@@ -10,10 +11,13 @@ import {
     IGroup
 } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import {
+    BelongsTo,
     BelongsToMany,
     Column,
     DataType,
     Default,
+    ForeignKey,
+    Index,
     Model,
     PrimaryKey,
     Table
@@ -38,13 +42,18 @@ export default class Group extends Model<IGroup, GroupCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare group_id: string;
 
+    @ForeignKey(() => Partner)
+    @Index
+    @Column({ type: DataType.STRING })
+    declare partner_id: string;
+
     @Column({ type: DataType.STRING, allowNull: false, unique: true })
     declare name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare description: string;
 
-    @Column({ type: DataType.STRING, allowNull: true, unique: true })
+    @Column({ type: DataType.STRING, unique: true })
     declare label: string;
 
     @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
@@ -93,4 +102,7 @@ export default class Group extends Model<IGroup, GroupCreationAttributes>
         constraints: false
     })
     declare reviewer: Reviewer;
+
+    @BelongsTo(() => Partner)
+    declare partner: Partner;
 }

@@ -11,7 +11,7 @@ import { IUserProfile } from "./io/IVerifiedRequest";
 /**
  * Class representing the authorization service.
  */
-export class Authorize
+export class AuthorizationService
 {
     /**
      * Authorizes the user based on the provided permissions.

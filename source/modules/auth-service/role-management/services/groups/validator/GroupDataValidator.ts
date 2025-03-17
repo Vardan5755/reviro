@@ -17,6 +17,10 @@ export class GroupDataValidator
      * Schema for validating the request body of creating a group.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),
@@ -75,6 +79,10 @@ export class GroupDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         roles: joi.array().items(RoleDataValidator.outputSchema).min(1).required(),
         name: joi.string().required(),
         description: joi.string().allow(null, ""),
@@ -92,6 +100,10 @@ export class GroupDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null, ""),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         name: joi.string().allow(null, ""),
         description: joi.string().allow(null, ""),
         label: joi.string().allow(null, ""),

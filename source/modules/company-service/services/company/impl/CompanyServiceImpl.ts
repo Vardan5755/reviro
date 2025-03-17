@@ -305,7 +305,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${id} `);
         }
 
-        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -353,7 +353,7 @@ export class CompanyServiceImpl implements CompanyService
             return null;
         }
 
-        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), Object.keys(options).length ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -393,7 +393,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all companies with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<ICompany>> this.validateOutput(companies, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ICompany>> this.validateOutput(companies, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
     /**

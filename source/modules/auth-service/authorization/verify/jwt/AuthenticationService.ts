@@ -42,7 +42,7 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Class to handle JWT token verification and authentication
  */
-export class JWT
+export class AuthenticationService
 {
     /**
      * Lazy services for different login types
@@ -61,7 +61,7 @@ export class JWT
         {
             if (!(prop in target))
             {
-                const serviceFactory: () => IServiceConfig = JWT.services[prop];
+                const serviceFactory: () => IServiceConfig = AuthenticationService.services[prop];
 
                 if (!serviceFactory)
                 {
@@ -236,10 +236,12 @@ export class JWT
             access_token: `Bearer ${token}`,
             password: user["password"] || "",
             google_id: user.google_id,
+            partner_id: user["partner_id"],
             first_name: user.first_name,
             last_name: user.last_name,
             gender: user["gender"] || "",
             is_self_onboarded: user["is_self_onboarded"] || false,
+            is_external: user["is_external"] || false,
             title: user["title"] || "",
             phone_number: user["phone_number"] || "",
             landline_number: user["landline_number"] || "",

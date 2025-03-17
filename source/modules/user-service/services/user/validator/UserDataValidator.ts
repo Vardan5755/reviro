@@ -26,6 +26,10 @@ export class UserDataValidator
      * Schema for validating the request body of creating a user.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        parent_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -34,6 +38,7 @@ export class UserDataValidator
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_active: joi.boolean().allow(null, "").default(true),
         is_editable: joi.boolean().allow(null, "").default(true),
+        is_external: joi.boolean().allow(null, "").default(false),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -104,17 +109,26 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        parent_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null, ""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         image: joi.string().allow(null, ""),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         is_active: joi.boolean().required(),
         is_editable: joi.boolean().required(),
+        is_external: joi.boolean().required(),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         email: joi.string().email().required(),
@@ -137,6 +151,14 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null, ""),
+        parent_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
@@ -147,6 +169,8 @@ export class UserDataValidator
         gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         is_active: joi.boolean().allow(null, ""),
+        is_external: joi.boolean().allow(null, ""),
+        is_editable: joi.boolean().allow(null, ""),
         email: joi.string().email().allow(null, ""),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         locations: joi.array().items(LocationDataValidator.outputSchema.allow(null)).allow(null),

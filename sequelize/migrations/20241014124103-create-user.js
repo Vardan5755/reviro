@@ -10,6 +10,19 @@ module.exports = {
                 allowNull: false,
                 primaryKey: true
             },
+            parent_id: {
+                type: Sequelize.STRING
+            },
+            partner_id: {
+                type: Sequelize.STRING,
+                allowNull: true,
+                references: {
+                    model: "partners",
+                    key: "partner_id"
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE"
+            },
             google_id: {
                 type: Sequelize.STRING,
                 unique: true
@@ -48,6 +61,11 @@ module.exports = {
             is_active: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false
+            },
+            is_external: {
+                type: Sequelize.BOOLEAN,
+                allowNull: false,
+                defaultValue: false
             },
             is_editable: {
                 type: Sequelize.BOOLEAN,

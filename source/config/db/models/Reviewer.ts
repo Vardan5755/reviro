@@ -33,14 +33,14 @@ export default class Reviewer extends Model<IReviewer, ReviewerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare reviewer_id: string;
 
-    @Index("reviewer_google_id_index")
-    @Column({ type: DataType.STRING, unique: true, allowNull: true })
+    @Index
+    @Column({ type: DataType.STRING, unique: true })
     declare google_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare location_id: string;
 
-    @Column({ type: DataType.BOOLEAN, allowNull: true })
+    @Column({ type: DataType.BOOLEAN })
     declare must_change_password: boolean;
 
     @Column({ type: DataType.STRING, allowNull: false })
@@ -49,13 +49,13 @@ export default class Reviewer extends Model<IReviewer, ReviewerCreationAttribute
     @Column({ type: DataType.STRING, allowNull: false })
     declare last_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: true, unique: true })
+    @Column({ type: DataType.STRING, unique: true })
     declare email: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare image: string;
 
-    @Column({ type: DataType.STRING, allowNull: true })
+    @Column({ type: DataType.STRING })
     declare profile_picture: string;
 
     @Column({

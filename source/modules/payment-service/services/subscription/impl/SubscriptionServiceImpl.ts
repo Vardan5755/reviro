@@ -207,7 +207,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all subscriptions with error:  ${error.message}`);
         }
 
-        return <IPaginatedResult<ISubscription>> this.validateOutput(subscriptions, Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+        return <IPaginatedResult<ISubscription>> this.validateOutput(subscriptions, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
