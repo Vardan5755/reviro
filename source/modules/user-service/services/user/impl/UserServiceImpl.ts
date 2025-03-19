@@ -232,7 +232,12 @@ export class UserServiceImpl implements UserService
     {
         const { id, roles, groups, ...updatedValues } = body;
 
-        this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, service_data.verified_user);
+        const userProfile: IUserProfile = service_data?.verified_user;
+
+        if (userProfile)
+        {
+            this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, service_data.verified_user);
+        }
 
         let userToUpdate: User;
 
