@@ -71,4 +71,15 @@ export class LoginDataValidator
     {
         return setupValidator(data, LoginDataValidator.localLoginRequestBodySchema);
     }
+
+    /**
+     * Validates the request body for after login.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateAfterLoginRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LoginDataValidator.oauthLoginRequestBodySchema);
+    }
 }

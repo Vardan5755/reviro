@@ -132,11 +132,13 @@ export class AuthControllerImpl implements AuthController
      */
     public afterLoginHandler: (req: IVerifiedRequest, res: Response) => Promise<void> = async (req: IVerifiedRequest, res: Response) =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLocalLoginRequestBody(req.query);
+        const validation: ValidationResult = LoginDataValidator.validateAfterLoginRequestBody(req.query);
 
         if (validation.error)
         {
             this.handleFailResponse(res, new HttpError(HttpError.NOT_AUTHORIZED, validation.error.message), HttpStatuses.HTTP_STATUS_BAD_REQUEST);
+
+            return;
         }
 
         try
