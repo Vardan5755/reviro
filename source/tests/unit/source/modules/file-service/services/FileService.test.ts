@@ -1,12 +1,12 @@
-import { ImageService } from "@modules/file-service/services/ImageService";
-import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
+import { FileService } from "@modules/file-service/services/FIleService";
+import { IFileUploadResponse } from "@modules/file-service/services/io/IFile";
 
 const mockUpload = jest.fn();
 
-describe("ImageService", (): void =>
+describe("FileService", (): void =>
 {
-    let imageService: ImageService;
-    let result: IImageUploadResponse;
+    let imageService: FileService;
+    let result: IFileUploadResponse;
 
     const image = {
         image: "asdknkasdmasd"
@@ -18,7 +18,7 @@ describe("ImageService", (): void =>
     {
         imageService = {
             upload: mockUpload
-        } as unknown as ImageService;
+        } as unknown as FileService;
     });
 
     describe("upload", (): void =>

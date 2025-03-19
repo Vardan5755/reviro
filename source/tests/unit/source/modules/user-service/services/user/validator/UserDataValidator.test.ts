@@ -11,6 +11,9 @@ const user = {
     is_active: true,
     email: "john.doe@example.com",
     is_editable: true,
+    is_external: false,
+    parent_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
+    partner_id: "5edd60da-5c0a-47ca-ad3f-10e30bdb02ee",
     password: "password",
     google_id: "123",
     roles: [
@@ -39,6 +42,7 @@ const data = {
     last_name: "Doe",
     is_active: true,
     is_editable: true,
+    is_external: false,
     email: "john.doe@example.com",
     password: "password",
     google_id: "123",

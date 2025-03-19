@@ -1,6 +1,4 @@
-import {
-    ImageDataValidator
-} from "@modules/file-service/services/validator/ImageDataValidator";
+import { FileDataValidator } from "@modules/file-service/services/validator/FileDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
@@ -8,7 +6,7 @@ jest.mock("@utils/validator/SetupValidator", () => ({
 }));
 
 const image = {
-    image:"asdas"
+    image: "asdas"
 };
 
 const expectValidationError = (result: any, messageFragment: string): void =>
@@ -17,7 +15,7 @@ const expectValidationError = (result: any, messageFragment: string): void =>
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe("ImageDataValidator", (): void =>
+describe("FileDataValidator", (): void =>
 {
     let result: ValidationResult;
 
@@ -25,14 +23,14 @@ describe("ImageDataValidator", (): void =>
     {
         it("should validate a validate output", (): void =>
         {
-            result = ImageDataValidator.outputValidate(image);
+            result = FileDataValidator.outputValidate(image);
             expect(result.error).toBeUndefined();
         });
 
         it("returns an error for validate output", (): void =>
         {
             const invalidData = { image: undefined };
-            result = ImageDataValidator.outputValidate(invalidData);
+            result = FileDataValidator.outputValidate(invalidData);
             expectValidationError(result, "image");
         });
     });

@@ -3,6 +3,12 @@ import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { LoginTypes } from "@common/io/LoginTypes";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import {
+    PartnerAccessControlServiceImpl
+} from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import {
+    PartnerAccessControlService
+} from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
@@ -15,7 +21,6 @@ import {
 } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -41,7 +46,7 @@ import { UserService } from "@modules/user-service/services/user/UserService";
 import {
     UserDataValidator
 } from "@modules/user-service/services/user/validator/UserDataValidator";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -58,7 +63,15 @@ const logger: pino.Logger = createLogger(module);
  */
 export class UserServiceImpl implements UserService
 {
+    /**
+     * Singleton instance of UserService.
+     */
     private static instance: UserService;
+
+    /**
+     * The partner access control service instance.
+     */
+    private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
      * Private constructor to enforce a Singleton pattern.
@@ -72,6 +85,8 @@ export class UserServiceImpl implements UserService
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserServiceImpl.getInstance() instead of new.");
         }
+
+        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
     }
 
     /**
@@ -100,6 +115,8 @@ export class UserServiceImpl implements UserService
     public async create(body: Partial<IUser>): Promise<IUser>
     {
         let user: User;
+
+        this.partnerAccessControlService.enforcePartnerIdIfExternalUser(body);
 
         body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
 
@@ -160,11 +177,12 @@ export class UserServiceImpl implements UserService
      * Deletes a user by ID.
      *
      * @param body - The request body containing user ID.
+     * @param service_data - The service data containing the verified user.
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user deletion fails.
      */
-    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    public async delete(body: Partial<IById>, service_data: IServiceData): Promise<IDeleteBody>
     {
         const { id } = body;
         let user: User;
@@ -183,9 +201,11 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
 
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(user, service_data.verified_user);
+
         try
         {
-            await ImageUtils.deleteImage(user.image);
+            await FileUtils.deleteImage(user.image);
             await user.destroy({ force: true });
         }
         catch (error)
@@ -203,13 +223,16 @@ export class UserServiceImpl implements UserService
      *
      * @param body - The request body containing user data.
      * @param options - The options for the query.
+     * @param service_data - The service data containing the verified user.
      * @returns The updated user.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user update fails.
      */
-    public async update(body: Partial<IUser>, options: FindOptions = {}): Promise<IUser>
+    public async update(body: Partial<IUser>, options: FindOptions = {}, service_data: IServiceData): Promise<IUser>
     {
         const { id, roles, groups, ...updatedValues } = body;
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, service_data.verified_user);
 
         let userToUpdate: User;
 
@@ -268,7 +291,7 @@ export class UserServiceImpl implements UserService
 
             if (updatedValues.image)
             {
-                await ImageUtils.deleteImage(userToUpdate.image);
+                await FileUtils.deleteImage(userToUpdate.image);
             }
 
             await userToUpdate.update(updatedValues, {
@@ -349,12 +372,7 @@ export class UserServiceImpl implements UserService
 
         if (userProfile)
         {
-            const partnerId: string = userProfile?.partner_id;
-
-            if (userProfile.is_external && partnerId && plainUser.partner_id !== partnerId)
-            {
-                throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this role.");
-            }
+            this.partnerAccessControlService.enforcePartnerAccess<IUser>(plainUser, service_data.verified_user);
         }
 
         return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
@@ -482,13 +500,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
 
-        const userProfile: IUserProfile = service_data.verified_user;
-        const partnerId: string = userProfile.partner_id;
-
-        if (userProfile.is_external && partnerId)
-        {
-            users.data = users.data.filter((user: IUser): boolean => user.partner_id === partnerId && user.user_id !== userProfile.id);
-        }
+        users.data = this.partnerAccessControlService.filterByPartner<IUser>(users.data, service_data.verified_user, "partner_id", "user_id");
 
         return <IPaginatedResult<IUser>> this.validateOutput(users, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

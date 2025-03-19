@@ -10,43 +10,20 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {
-    StripeServiceSelfImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import {
-    IAdversusPayload,
-    IAdversusResponse
-} from "@modules/user-service/services/io/IAdversus";
-import {
-    ICompanyOnboarding,
-    ICustomer,
-    ICustomerOnboarding
-} from "@modules/user-service/services/io/ICustomer";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
+import { ICompanyOnboarding, ICustomer, ICustomerOnboarding } from "@modules/user-service/services/io/ICustomer";
 import { PaymentUtils } from "@utils/common/PaymentUtils";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -70,15 +47,15 @@ jest.mock("@modules/company-service/services/company/impl/CompanyServiceImpl", (
         }
     };
 });
-jest.mock("@utils/image/ImageUtils", () => ({
-    ImageUtils: {
+jest.mock("@utils/image/FileUtils", () => ({
+    FileUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)
     }
 }));
 jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
-    JWT: {
+    AuthenticationService: {
         generateJWT: jest.fn()
     }
 }));
@@ -643,7 +620,7 @@ describe("CustomerServiceImpl", (): void =>
                 hashedPassword: hashedPassword
             });
 
-            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
+            jest.spyOn(FileUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
             const updatedUser: ICustomer = await service.update(body);
 
@@ -679,7 +656,7 @@ describe("CustomerServiceImpl", (): void =>
                 password: hashedPassword
             });
 
-            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
+            jest.spyOn(FileUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
             await service.update(body);
 
@@ -714,7 +691,7 @@ describe("CustomerServiceImpl", (): void =>
                     transaction: jest.fn().mockResolvedValue(mockTransaction)
                 }
             });
-            (ImageUtils.updateImage as jest.Mock).mockResolvedValue("news-image.jpg");
+            (FileUtils.updateImage as jest.Mock).mockResolvedValue("news-image.jpg");
 
             await service.update(body);
 
@@ -727,7 +704,7 @@ describe("CustomerServiceImpl", (): void =>
                 { transaction: mockTransaction }
             );
             expect(mockUser.toJSON).toHaveBeenCalled();
-            expect(ImageUtils.deleteImage).toHaveBeenCalled();
+            expect(FileUtils.deleteImage).toHaveBeenCalled();
         });
     });
 

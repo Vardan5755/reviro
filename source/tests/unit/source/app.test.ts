@@ -187,7 +187,7 @@ describe("App", (): void =>
         app["app"].use = mockUse;
 
         app["initializeStaticPaths"]();
-        expect(mockUse).toHaveBeenCalledWith("/images", expect.anything());
+        expect(mockUse).toHaveBeenCalledWith("/uploads", expect.anything());
         expect(mockUse).toHaveBeenCalledWith("/templates", expect.anything());
         expect(mockUse).toHaveBeenCalledWith("/certificates", expect.anything());
         expect(mockUse).toHaveBeenCalledWith("/assets", expect.anything());

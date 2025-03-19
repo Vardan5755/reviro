@@ -1,37 +1,38 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { ImageControllerImpl } from "@modules/file-service/controllers/impl/ImageControllerImpl";
-import { ImageServiceImpl } from "@modules/file-service/services/impl/ImageServiceImpl";
-import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
+import { FileControllerImpl } from "@modules/file-service/controllers/impl/FileControllerImpl";
+import { FileServiceImpl } from "@modules/file-service/services/impl/FileServiceImpl";
+import { IFileUploadResponse } from "@modules/file-service/services/io/IFile";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
-import { ImageController } from "@modules/file-service/controllers/ImageController";
+import { FileController } from "@modules/file-service/controllers/FileController";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 
-jest.mock("@modules/file-service/services/impl/ImageServiceImpl");
+jest.mock("@modules/file-service/services/impl/FileServiceImpl");
 jest.mock("@utils/response/ServiceResponse");
 
 const mockService = {
-    upload: jest.fn()
+    upload: jest.fn(),
+    uploadMultiple: jest.fn()
 };
 
 const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
 const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
-describe("ImageControllerImpl", () =>
+describe("ImageControllerImpl", (): void =>
 {
-    let controller: ImageControllerImpl;
+    let controller: FileControllerImpl;
 
-    beforeEach(() =>
+    beforeEach((): void =>
     {
-        (ImageServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
+        (FileServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
 
-        controller = ImageControllerImpl.getInstance() as ImageControllerImpl;
+        controller = FileControllerImpl.getInstance() as FileControllerImpl;
     });
 
-    describe("handleSuccessResponse", () =>
+    describe("handleSuccessResponse", (): void =>
     {
-        it("should handle response without pagination", () =>
+        it("should handle response without pagination", (): void =>
         {
             const mockOutcome = { message: "Success" };
 
@@ -49,12 +50,14 @@ describe("ImageControllerImpl", () =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle response with pagination", () =>
+        it("should handle response with pagination", (): void =>
         {
-            const mockOutcome = { data: [
-                "item1",
-                "item2"
-            ], pages: 2 };
+            const mockOutcome = {
+                data: [
+                    "item1",
+                    "item2"
+                ], pages: 2
+            };
 
             const mockServiceResponse = {
                 setStatus: jest.fn().mockReturnThis(),
@@ -70,7 +73,7 @@ describe("ImageControllerImpl", () =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should set custom status code", () =>
+        it("should set custom status code", (): void =>
         {
             const mockOutcome = { message: "Success" };
 
@@ -88,47 +91,48 @@ describe("ImageControllerImpl", () =>
         });
     });
 
-    describe("constructor", () =>
+    describe("constructor", (): void =>
     {
-        it("should throw an error if not using singleton pattern", () =>
+        it("should throw an error if not using singleton pattern", (): void =>
         {
-            expect(() => new ImageControllerImpl(mockService, () =>
-            {})).toThrow(InstantiationError);
+            expect((): FileControllerImpl => new FileControllerImpl(mockService, (): void =>
+            {
+            })).toThrow(InstantiationError);
         });
 
-        it("should create an instance with the singleton pattern", () =>
+        it("should create an instance with the singleton pattern", (): void =>
         {
-            const controller: ImageController = ImageControllerImpl.getInstance();
-            expect(controller).toBeInstanceOf(ImageControllerImpl);
+            const controller: FileController = FileControllerImpl.getInstance();
+            expect(controller).toBeInstanceOf(FileControllerImpl);
         });
     });
 
-    describe("uploadHandler", () =>
+    describe("uploadHandler", (): void =>
     {
-        it("should handle image upload successfully", async () =>
+        it("should handle image upload successfully", async (): Promise<void> =>
         {
-            const mockImageResponse: IImageUploadResponse = { path: "https://example.com/image.jpg" };
+            const mockImageResponse: IFileUploadResponse = { path: "https://example.com/image.jpg" };
             mockService.upload = jest.fn().mockResolvedValue(mockImageResponse);
 
-            jest.spyOn(ImageControllerImpl.prototype, "handleSuccessResponse")
+            jest.spyOn(FileControllerImpl.prototype, "handleSuccessResponse")
                 .mockImplementation((res: Response<any, Record<string, any>>): void =>
                 {
                     res.status(201);
                 });
 
-            const controller: ImageController = ImageControllerImpl.getInstance();
+            const controller: FileController = FileControllerImpl.getInstance();
             await controller.uploadHandler(mockReq as any, mockRes, mockNext);
 
             expect(mockService.upload).toHaveBeenCalled();
             expect(mockRes.status).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
         });
 
-        it("should handle error during image upload", async () =>
+        it("should handle error during image upload", async (): Promise<void> =>
         {
             const mockError = new Error("Upload failed");
             mockService.upload = jest.fn().mockRejectedValue(mockError);
 
-            const controller: ImageController = ImageControllerImpl.getInstance();
+            const controller: FileController = FileControllerImpl.getInstance();
             await controller.uploadHandler(mockReq as any, mockRes, mockNext);
 
             expect(mockService.upload).toHaveBeenCalled();

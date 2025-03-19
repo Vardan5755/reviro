@@ -1,4 +1,4 @@
-import { IById } from "@common/io/ICustomService";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import {
     IServiceData
@@ -11,7 +11,9 @@ export interface UserService extends Service
 {
     create(body: Partial<IUser>): Promise<IUser>;
 
-    update(body: Partial<IUser>): Promise<IUser>;
+    update(body: Partial<IUser>, options?: FindOptions, service_data?: IServiceData): Promise<IUser>;
+
+    delete(body: Partial<IById>, service_data?: IServiceData): Promise<IDeleteBody>;
 
     fetchById(params: Partial<IById>, options?: FindOptions, service_data?: IServiceData): Promise<IUser>;
 

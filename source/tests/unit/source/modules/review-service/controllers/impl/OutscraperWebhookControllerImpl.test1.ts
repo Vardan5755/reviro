@@ -15,7 +15,7 @@ import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/review-service/services/impl/ReviewServiceImpl");
 jest.mock("@config/db/PostgresManager");
-jest.mock("@utils/image/ImageUtils");
+jest.mock("@utils/image/FileUtils");
 jest.mock("@utils/response/ServiceResponse");
 
 const mockService = {

@@ -18,7 +18,7 @@ import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import {
     ISubscription
 } from "@modules/payment-service/services/io/ISubscription";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -163,7 +163,7 @@ export class CompanyServiceImpl implements CompanyService
 
         try
         {
-            await ImageUtils.deleteImage(company.image);
+            await FileUtils.deleteImage(company.image);
             await company.destroy({ force: true });
         }
         catch (error)
@@ -496,7 +496,7 @@ export class CompanyServiceImpl implements CompanyService
 
         if (updatedValues.image)
         {
-            await ImageUtils.deleteImage(companyToUpdate.image);
+            await FileUtils.deleteImage(companyToUpdate.image);
         }
     }
 }

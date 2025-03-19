@@ -1,10 +1,15 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import {
+    PartnerAccessControlServiceImpl
+} from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import {
+    PartnerAccessControlService
+} from "@common/partner/PartnerAccessControlService";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -16,8 +21,7 @@ import {
     IRoleRequest
 } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
-    IServiceData,
-    IUserProfile
+    IServiceData
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
     RoleService
@@ -35,7 +39,15 @@ import { FindOptions, Transaction } from "sequelize";
  */
 export class RoleServiceImpl implements RoleService
 {
+    /**
+     * Singleton instance of RoleService.
+     */
     private static instance: RoleService;
+
+    /**
+     * The partner access control service instance.
+     */
+    private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
      * Private constructor to enforce a Singleton pattern.
@@ -49,6 +61,8 @@ export class RoleServiceImpl implements RoleService
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use RoleServiceImpl.getInstance() instead of new.");
         }
+
+        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
     }
 
     /**
@@ -126,44 +140,60 @@ export class RoleServiceImpl implements RoleService
      * Deletes a role by ID.
      *
      * @param body - The request body containing role ID.
+     * @param service_data - The service data.
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
      * @throws ServerError if role deletion fails.
      */
-    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    public async delete(body: Partial<IById>, service_data: IServiceData): Promise<IDeleteBody>
     {
         const { id } = body;
-        let deleteCount: number;
+        let role: Role;
 
         try
         {
-            deleteCount = await Role.destroy({ where: { role_id: id } });
+            role = await Role.findByPk(id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete role with error:  ${error.message}`);
         }
 
-        if (!deleteCount)
+        if (!role)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Role with ID ${id} not found.`);
         }
 
-        return { id, deleteCount };
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IRole>>(role, service_data.verified_user);
+
+        try
+        {
+            await role.destroy({ force: true });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
+        }
+
+        return { id };
     };
 
     /**
      * Updates a role.
      *
      * @param body - The request body containing role data.
+     * @param options - The options to use when updating the role.
+     * @param service_data - The service data.
      * @returns The updated role.
      * @throws ValidationError if validation fails.
      * @throws ServerError if role update fails.
      */
-    public async update(body: Partial<IRoleRequest>): Promise<IRole>
+    public async update(body: Partial<IRoleRequest>, options: FindOptions = {}, service_data: IServiceData): Promise<IRole>
     {
         const { id, ...updatedValues } = body;
         const { name, description, label, permissions: incomingPermissions } = updatedValues;
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IRole>>(body, service_data.verified_user);
 
         let roleToUpdate: Role;
 
@@ -272,13 +302,8 @@ export class RoleServiceImpl implements RoleService
         }
 
         const plainRole: IRole = role.toJSON<IRole>();
-        const user: IUserProfile = service_data.verified_user;
-        const partnerId: string = user.partner_id;
 
-        if (user.is_external && partnerId && plainRole.partner_id !== partnerId)
-        {
-            throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this role.");
-        }
+        this.partnerAccessControlService.enforcePartnerAccess<IRole>(plainRole, service_data.verified_user);
 
         return <IRole> this.validateOutput(plainRole, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
@@ -318,13 +343,7 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all roles with error:  ${error.message}`);
         }
 
-        const user: IUserProfile = service_data.verified_user;
-        const partnerId: string = user.partner_id;
-
-        if (user.is_external && partnerId)
-        {
-            roles.data = roles.data.filter((role: IRole): boolean => role.partner_id === partnerId);
-        }
+        roles.data = this.partnerAccessControlService.filterByPartner<IRole>(roles.data, service_data.verified_user);
 
         return <IPaginatedResult<IRole>> this.validateOutput(roles, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

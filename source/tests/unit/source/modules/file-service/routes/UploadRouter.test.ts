@@ -1,13 +1,11 @@
-import { ImageRouter } from "@modules/file-service/routes/ImageRouter";
+import { UploadRouter } from "@modules/file-service/routes/UploadRouter";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    ImageControllerImpl
-} from "@modules/file-service/controllers/impl/ImageControllerImpl";
+import { FileControllerImpl } from "@modules/file-service/controllers/impl/FileControllerImpl";
 
-jest.mock("@modules/file-service/controllers/impl/ImageControllerImpl", () =>
+jest.mock("@modules/file-service/controllers/impl/FileControllerImpl", () =>
 {
     return {
-        ImageControllerImpl: {
+        FileControllerImpl: {
             getInstance: jest.fn(() => ({
                 uploadHandler: jest.fn()
             }))
@@ -15,15 +13,15 @@ jest.mock("@modules/file-service/controllers/impl/ImageControllerImpl", () =>
     };
 });
 
-describe("ImageRouter", (): void =>
+describe("UploadRouter", (): void =>
 {
-    let routerInstance: ImageRouter;
-    let mockController: jest.Mocked<ImageControllerImpl>;
+    let routerInstance: UploadRouter;
+    let mockController: jest.Mocked<FileControllerImpl>;
 
     beforeEach((): void =>
     {
         jest.clearAllMocks();
-        mockController = ImageControllerImpl.getInstance() as jest.Mocked<ImageControllerImpl>;
+        mockController = FileControllerImpl.getInstance() as jest.Mocked<FileControllerImpl>;
     });
 
     afterEach((): void =>
@@ -35,16 +33,16 @@ describe("ImageRouter", (): void =>
     {
         it("should create a single instance of CustomerRouter", (): void =>
         {
-            routerInstance = ImageRouter.getInstance();
-            expect(routerInstance).toBeInstanceOf(ImageRouter);
+            routerInstance = UploadRouter.getInstance();
+            expect(routerInstance).toBeInstanceOf(UploadRouter);
 
-            const secondInstance: ImageRouter = ImageRouter.getInstance();
+            const secondInstance: UploadRouter = UploadRouter.getInstance();
             expect(secondInstance).toBe(routerInstance);
         });
 
         it("should throw InstantiationError if new is used directly", (): void =>
         {
-            expect((): ImageRouter => new ImageRouter(mockController, (): void =>
+            expect((): UploadRouter => new UploadRouter(mockController, (): void =>
             {
             })).toThrow(InstantiationError);
         });
@@ -54,7 +52,7 @@ describe("ImageRouter", (): void =>
     {
         beforeEach((): void =>
         {
-            routerInstance = ImageRouter.getInstance();
+            routerInstance = UploadRouter.getInstance();
         });
 
         it("Should define the correct routes and middlewares", (): void =>
@@ -62,7 +60,7 @@ describe("ImageRouter", (): void =>
             const routeSpy = jest.spyOn(routerInstance["router"], "route");
 
             routerInstance["initializeRoutes"]();
-            expect(routeSpy).toHaveBeenCalledWith("/upload");
+            expect(routeSpy).toHaveBeenCalledWith("/");
         });
     });
 
@@ -82,14 +80,14 @@ describe("ImageRouter", (): void =>
             all = jest.fn().mockReturnThis();
             postMock = jest.fn().mockReturnThis();
 
-            routerInstance = ImageRouter.getInstance();
+            routerInstance = UploadRouter.getInstance();
             routerInstance["router"] = { route: route } as any;
             routerInstance["initializeRoutes"]();
         });
 
         it("should call route with '/' and set the correct middlewares", (): void =>
         {
-            expect(route).toHaveBeenCalledWith("/upload");
+            expect(route).toHaveBeenCalledWith("/");
             expect(all).toHaveBeenCalledWith(expect.any(Function), expect.any(Function));
             expect(postMock).toHaveBeenCalled();
         });

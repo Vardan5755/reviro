@@ -1,8 +1,8 @@
 import { FileRouter } from "@modules/file-service/routes/FileRouter";
 import { InstantiationError } from "@errors/InstantiationError";
 
-jest.mock("@modules/file-service/routes/ImageRouter", () => ({
-    ImageRouter: {
+jest.mock("@modules/file-service/routes/UploadRouter", () => ({
+    UploadRouter: {
         getInstance: jest.fn().mockReturnValue({
             getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })
@@ -36,9 +36,11 @@ describe("FileRouter", (): void =>
     it("should throw an InstantiationError if instantiated directly", (): void =>
     {
         expect((): FileRouter => new FileRouter((): void =>
-        {})).toThrow(InstantiationError);
+        {
+        })).toThrow(InstantiationError);
         expect((): FileRouter => new FileRouter((): void =>
-        {})).toThrow(
+        {
+        })).toThrow(
             "Error: Instantiation failed: Use FileRouter.getInstance() instead of new."
         );
     });
@@ -50,7 +52,7 @@ describe("FileRouter", (): void =>
 
         const { __mockRouterInstance } = jest.requireMock("express");
 
-        expect(__mockRouterInstance.use).toHaveBeenCalledWith("/image", expect.any(Object));
+        expect(__mockRouterInstance.use).toHaveBeenCalledWith("/upload", expect.any(Object));
     });
 
     it("should create and return a singleton instance using getInstance", (): void =>

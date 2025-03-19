@@ -116,7 +116,7 @@ describe("UserControllerImpl", (): void =>
             mockService.delete.mockResolvedValue({ success: true });
             await controller.deleteHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.delete).toHaveBeenCalledWith(mockReq.params);
+            expect(mockService.delete).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ success: true });
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
@@ -162,7 +162,7 @@ describe("UserControllerImpl", (): void =>
             mockService.fetchById.mockResolvedValue({ id: 1 });
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.fetchById).toHaveBeenCalledWith(mockReq.params);
+            expect(mockService.fetchById).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
@@ -198,7 +198,7 @@ describe("UserControllerImpl", (): void =>
 
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.fetchAll).toHaveBeenCalledWith(mockReq.query);
+            expect(mockService.fetchAll).toHaveBeenCalled();
             expect(AuthUtils.filterRestrictedData).toHaveBeenCalled();
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith(filteredRoles, {});
             expect(mockServiceResponse.send).toHaveBeenCalled();

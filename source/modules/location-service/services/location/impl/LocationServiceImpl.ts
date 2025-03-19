@@ -58,7 +58,7 @@ import {
     ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -352,7 +352,7 @@ export class LocationServiceImpl implements LocationService
 
         try
         {
-            await ImageUtils.deleteImage(location.image);
+            await FileUtils.deleteImage(location.image);
             await location.destroy({ force: true });
         }
         catch (error)
@@ -603,7 +603,7 @@ export class LocationServiceImpl implements LocationService
 
         if (updatedValues.image)
         {
-            await ImageUtils.deleteImage(locationToUpdate.image);
+            await FileUtils.deleteImage(locationToUpdate.image);
         }
     }
 }

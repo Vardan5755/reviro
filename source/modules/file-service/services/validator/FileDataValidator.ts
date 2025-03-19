@@ -4,15 +4,16 @@ import joi, { ObjectSchema, ValidationResult } from "joi";
 /**
  * Class for validating image data using joi schemas.
  */
-export class ImageDataValidator
+export class FileDataValidator
 {
     /**
      * Schema for validating the output of uploading an image.
      * @private
      */
-    private static outputSchema: ObjectSchema = joi.object({
-        image: joi.string().required()
-    });
+    private static outputSchema: ObjectSchema = joi.object().pattern(
+        joi.string(),
+        joi.string().required()
+    ).required();
 
     /**
      * Schema for validating the output of uploading an image.
@@ -21,6 +22,6 @@ export class ImageDataValidator
      */
     public static outputValidate(data: {}): ValidationResult
     {
-        return setupValidator(data, ImageDataValidator.outputSchema);
+        return setupValidator(data, FileDataValidator.outputSchema);
     }
 }

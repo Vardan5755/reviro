@@ -1,4 +1,4 @@
-import { IById } from "@common/io/ICustomService";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
@@ -11,7 +11,9 @@ export interface RoleService extends Service
 {
     create(body: Partial<IRole>): Promise<IRole>;
 
-    update(body: Partial<IRole>): Promise<IRole>;
+    update(body: Partial<IRole>, options?: FindOptions, service_data?: IServiceData): Promise<IRole>;
+
+    delete(body: Partial<IById>, service_data?: IServiceData): Promise<IDeleteBody>;
 
     fetchById(params: Partial<IById>, options?: FindOptions, service_data?: IServiceData): Promise<IRole>;
 

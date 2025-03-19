@@ -1,26 +1,17 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    RoleManagementRouter
-} from "@modules/auth-service/role-management/routes/RoleManagementRouter";
+import { RoleManagementRouter } from "@modules/auth-service/role-management/routes/RoleManagementRouter";
 import { AuthBaseRouter } from "@modules/auth-service/routes/AuthBaseRouter";
-import {
-    CompanyBaseRouter
-} from "@modules/company-service/routes/CompanyBaseRouter";
+import { CompanyBaseRouter } from "@modules/company-service/routes/CompanyBaseRouter";
 import { FileRouter } from "@modules/file-service/routes/FileRouter";
-import {
-    LocationBaseRouter
-} from "@modules/location-service/routes/LocationBaseRouter";
+import { LocationBaseRouter } from "@modules/location-service/routes/LocationBaseRouter";
 import { NgoRouter } from "@modules/ngo-service/routes/NgoRouter";
 import { PaymentRouter } from "@modules/payment-service/routes/PaymentRouter";
 import { ReviewRouter } from "@modules/review-service/routes/ReviewRouter";
-import {
-    CustomerRouter
-} from "@modules/user-service/routes/customer/CustomerRouter";
-import {
-    ReviewerRouter
-} from "@modules/user-service/routes/reviewer/ReviewerRouter";
+import { CustomerRouter } from "@modules/user-service/routes/customer/CustomerRouter";
+import { ReviewerRouter } from "@modules/user-service/routes/reviewer/ReviewerRouter";
 import { UserRouter } from "@modules/user-service/routes/user/UserRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
+import { FulfillmentBaseRouter } from "@modules/fulfillment-service/routes/FulfillmentBaseRouter";
 
 /**
  * Class representing the API router.
@@ -123,6 +114,13 @@ export class ApiRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/authorization", RoleManagementRouter.getInstance());
+
+        /**
+         * Use the `FulfillmentBaseRouter` for handling `/fulfillment` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/fulfillment", FulfillmentBaseRouter.getInstance());
     }
 
     /**

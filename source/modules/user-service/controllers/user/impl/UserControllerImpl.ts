@@ -101,31 +101,6 @@ export class UserControllerImpl implements UserController
     };
 
     /**
-     * Handles resending the onboarding email to a user.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public resendOnboardingEmailHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
-    {
-        let user: IUser;
-
-        try
-        {
-            user = await this.service.resendOnboardingEmail(req.params);
-        }
-        catch (error)
-        {
-            next(error);
-
-            return;
-        }
-
-        this.handleSuccessResponse(res, user);
-    };
-
-    /**
      * Handles the deletion of a user.
      *
      * @param req - The request object.
@@ -138,7 +113,8 @@ export class UserControllerImpl implements UserController
 
         try
         {
-            deleteBody = await this.service.delete(req.params);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            deleteBody = await this.service.delete(req.params, service_data);
         }
         catch (error)
         {
@@ -163,7 +139,9 @@ export class UserControllerImpl implements UserController
 
         try
         {
-            user = await this.service.update({ ...req.body, ...req.params });
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            user = await this.service.update({ ...req.body, ...req.params }, null, service_data);
         }
         catch (error)
         {
@@ -236,6 +214,31 @@ export class UserControllerImpl implements UserController
         }
 
         this.handleSuccessResponse(res, users, true);
+    };
+
+    /**
+     * Handles resending the onboarding email to a user.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public resendOnboardingEmailHandler: (req: CustomRequest, res: Response, next: NextFunction) => Promise<void> = async (req: CustomRequest, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let user: IUser;
+
+        try
+        {
+            user = await this.service.resendOnboardingEmail(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, user);
     };
 
     /**

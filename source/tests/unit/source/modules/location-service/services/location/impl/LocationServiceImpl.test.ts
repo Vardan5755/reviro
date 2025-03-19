@@ -1,26 +1,26 @@
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Customer from "@config/db/models/Customer";
 import Location from "@config/db/models/Location";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
 import { ILocation, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { LocationService } from "@modules/location-service/services/location/LocationService";
-import { ImageUtils } from "@utils/image/ImageUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
-import { ValidationError } from "@errors/ValidationError";
-import { ValidationResult } from "joi";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import { FindOptions } from "sequelize";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { SocketEvents } from "@config/messaging/socket/io/ISocket";
-import Customer from "@config/db/models/Customer";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { FileUtils } from "@utils/image/FileUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import { FindOptions } from "sequelize";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -108,8 +108,8 @@ jest.mock("@config/db/PostgresManager", () =>
 
 jest.mock("@config/db/models/Billing");
 
-jest.mock("@utils/image/ImageUtils", () => ({
-    ImageUtils: {
+jest.mock("@utils/image/FileUtils", () => ({
+    FileUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)
@@ -283,7 +283,7 @@ describe("LocationServiceImpl", (): void =>
                 expect.anything()
             );
 
-            expect(ImageUtils.deleteImage).toHaveBeenCalled();
+            expect(FileUtils.deleteImage).toHaveBeenCalled();
         });
 
         it("should update shipping if it exists", async (): Promise<void> =>
@@ -448,11 +448,11 @@ describe("LocationServiceImpl", (): void =>
         it("should delete a location successfully", async (): Promise<void> =>
         {
             (Location.findByPk as jest.Mock).mockResolvedValue(mockLocation);
-            ImageUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
             await locationService.delete(body);
 
-            expect(ImageUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
             expect(mockLocation.destroy).toHaveBeenCalledWith({ force: true });
         });
 
@@ -466,7 +466,7 @@ describe("LocationServiceImpl", (): void =>
         it("should throw an error if image deletion fails", async (): Promise<void> =>
         {
             Location.findByPk = jest.fn().mockResolvedValue(mockLocation);
-            ImageUtils.deleteImage = jest.fn().mockRejectedValue(new Error("Delete image failed"));
+            FileUtils.deleteImage = jest.fn().mockRejectedValue(new Error("Delete image failed"));
 
             await expect(locationService.delete(body)).rejects.toThrow(ServerError);
             await expect(locationService.delete(body)).rejects.toThrow("Failed to delete customer images with error:  Delete image failed");
@@ -494,7 +494,7 @@ describe("LocationServiceImpl", (): void =>
 
             jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
             (Location.findByPk as jest.Mock).mockResolvedValue(mockLocation);
-            (ImageUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
+            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
 
             await locationService.update(body);
 

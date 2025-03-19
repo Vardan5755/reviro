@@ -1,11 +1,16 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
+import {
+    PartnerAccessControlServiceImpl
+} from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import {
+    PartnerAccessControlService
+} from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import GroupRole from "@config/db/models/GroupRole";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -15,8 +20,7 @@ import {
 } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
-    IServiceData,
-    IUserProfile
+    IServiceData
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
     GroupService
@@ -34,7 +38,15 @@ import { FindOptions, Transaction } from "sequelize";
  */
 export class GroupServiceImpl implements GroupService
 {
+    /**
+     * Singleton instance of GroupService.
+     */
     private static instance: GroupService;
+
+    /**
+     * The partner access control service instance.
+     */
+    private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
      * Private constructor to enforce a Singleton pattern.
@@ -48,6 +60,8 @@ export class GroupServiceImpl implements GroupService
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GroupServiceImpl.getInstance() instead of new.");
         }
+
+        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
     }
 
     /**
@@ -125,44 +139,60 @@ export class GroupServiceImpl implements GroupService
      * Deletes a group by ID.
      *
      * @param body - The request body containing group ID.
+     * @param service_data - The service data containing the verified user.
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group deletion fails.
      */
-    public async delete(body: Partial<IById>): Promise<IDeleteBody>
+    public async delete(body: Partial<IById>, service_data: IServiceData): Promise<IDeleteBody>
     {
         const { id } = body;
-        let deleteCount: number;
+        let group: Group;
 
         try
         {
-            deleteCount = await Group.destroy({ where: { group_id: id } });
+            group = await Group.findByPk(id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete group with error:  ${error.message}`);
         }
 
-        if (!deleteCount)
+        if (!group)
         {
             throw new ServerError(ServerError.NOT_FOUND, `Group with ID ${id} not found.`);
         }
 
-        return { id, deleteCount };
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IGroup>>(group, service_data.verified_user);
+
+        try
+        {
+            await group.destroy({ force: true });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
+        }
+
+        return { id };
     };
 
     /**
      * Updates a group.
      *
      * @param body - The request body containing group data.
+     * @param options - The options to use when updating the group.
+     * @param service_data - The service data containing the verified user.
      * @returns The updated group.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group update fails.
      */
-    public async update(body: Partial<IGroupRequest>): Promise<IGroup>
+    public async update(body: Partial<IGroupRequest>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id, ...updatedValues } = body;
         const { name, description, label, roles: incomingRoles } = updatedValues;
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IGroup>>(body, service_data.verified_user);
 
         let groupToUpdate: Group;
 
@@ -270,13 +300,8 @@ export class GroupServiceImpl implements GroupService
         }
 
         const plainGroup: IGroup = group.toJSON<IGroup>();
-        const user: IUserProfile = service_data.verified_user;
-        const partnerId: string = user.partner_id;
 
-        if (user.is_external && partnerId && plainGroup.partner_id !== partnerId)
-        {
-            throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to view this group.");
-        }
+        this.partnerAccessControlService.enforcePartnerAccess<IGroup>(plainGroup, service_data.verified_user);
 
         return <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
@@ -316,13 +341,7 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all groups with error:  ${error.message}`);
         }
 
-        const user: IUserProfile = service_data.verified_user;
-        const partnerId: string = user.partner_id;
-
-        if (user.is_external && partnerId)
-        {
-            groups.data = groups.data.filter((group: IGroup): boolean => group.partner_id === partnerId);
-        }
+        groups.data = this.partnerAccessControlService.filterByPartner<IGroup>(groups.data, service_data.verified_user);
 
         return <IPaginatedResult<IGroup>> this.validateOutput(groups, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

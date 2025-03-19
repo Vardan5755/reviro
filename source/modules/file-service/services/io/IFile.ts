@@ -4,7 +4,7 @@ export interface IImageUploadRequest
     files: {}[];
 }
 
-export interface IImageUploadResponse
+export interface IFileUploadResponse
 {
-    path: string;
+    [key: string]: string;
 }

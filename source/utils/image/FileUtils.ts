@@ -1,0 +1,215 @@
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import { ImageEntity } from "@utils/image/io/IFileUtils";
+import { Request } from "express";
+import fs from "fs";
+import multer, { FileFilterCallback, Multer, StorageEngine } from "multer";
+import path from "path";
+import sharp from "sharp";
+
+/**
+ * File helper class
+ */
+export class FileUtils
+{
+    /**
+     * File directory
+     * @private
+     */
+    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public/uploads");
+
+    /**
+     * Save base64 file
+     *
+     * @param base64String Base64 file string
+     * @param folder Folder to save the file
+     * @returns File path
+     */
+    public static async saveBase64Image(base64String: string, folder: string = FileUtils.FILE_DIRECTORY): Promise<string>
+    {
+        const matches: RegExpMatchArray = base64String.match(/^data:(.+);base64,(.+)$/);
+
+        if (!matches || matches.length !== 3)
+        {
+            throw new ValidationError(ValidationError.INPUT, "Invalid Base64 file format");
+        }
+
+        try
+        {
+            const imageBuffer: Buffer = Buffer.from(matches[2], "base64");
+            const mimeType: string = matches[1].split("/")[1];
+            const fileName: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${mimeType}`;
+            const filePath: string = path.join(folder, fileName);
+
+            fs.mkdirSync(folder, { recursive: true });
+
+            await fs.promises.writeFile(filePath, imageBuffer);
+
+            return `/uploads/${fileName}`;
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Error saving file ${error.message}`);
+        }
+    }
+
+    /**
+     * Save entity images
+     *
+     * @param entity Entity to save images
+     * @param imageFolder Folder to save the images
+     */
+    public static async saveEntityImages(entity: ImageEntity | ImageEntity[], imageFolder: string = FileUtils.FILE_DIRECTORY): Promise<void>
+    {
+        const processEntity: (entity: ImageEntity) => Promise<void> = async (entity: ImageEntity): Promise<void> =>
+        {
+            if (entity.file && typeof entity.file === "string")
+            {
+                entity.file = await FileUtils.saveBase64Image(entity.file);
+            }
+
+            await Promise.all(
+                Object.values(entity)
+                    .filter((value: any): value is ImageEntity | ImageEntity[] => typeof value === "object")
+                    .map((value: ImageEntity | ImageEntity[]): Promise<void> => FileUtils.saveEntityImages(value, imageFolder))
+            );
+        };
+
+        if (Array.isArray(entity))
+        {
+            await Promise.all(entity.map((item: ImageEntity): Promise<void> => processEntity(item)));
+        }
+        else
+        {
+            await processEntity(entity);
+        }
+    }
+
+    /**
+     * Update file
+     *
+     * @param oldImagePath Old file path
+     * @param newBase64Image New base64 file
+     * @param folder Folder to save the file
+     * @returns New file path
+     */
+    public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = FileUtils.FILE_DIRECTORY): Promise<string | undefined>
+    {
+        if (oldImagePath)
+        {
+            await FileUtils.deleteImage(oldImagePath);
+        }
+
+        if (newBase64Image)
+        {
+            return FileUtils.saveBase64Image(newBase64Image, folder);
+        }
+
+        return undefined;
+    }
+
+    /**
+     * Delete file
+     *
+     * @param imagePath File path to delete
+     * @param folder Folder to delete the file
+     */
+    public static async deleteImage(imagePath: string, folder: string = FileUtils.FILE_DIRECTORY): Promise<void>
+    {
+        try
+        {
+            if (!imagePath)
+            {
+                return;
+            }
+
+            const absolutePath: string = path.join(folder.replace("/uploads", ""), imagePath);
+
+            if (fs.existsSync(absolutePath))
+            {
+                await fs.promises.unlink(absolutePath);
+            }
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete file at path ${imagePath} with error: ${error.message}`);
+        }
+    }
+
+    /**
+     * Compress file
+     *
+     * @param file File to compress
+     * @param quality Quality of the file
+     * @returns Compressed file
+     */
+    public static async compressImage(file: string, quality: number = 70): Promise<Buffer>
+    {
+        const imageBuffer: Buffer = Buffer.from(file, "base64");
+
+        try
+        {
+            return await sharp(imageBuffer)
+                .resize({ width: 500 })
+                .png({ quality })
+                .toBuffer();
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Error compressing file ${error.message}`);
+        }
+    }
+
+    /**
+     * Setup file directory
+     *
+     * @returns Multer instance
+     */
+    public static setupFileStorage(): Multer
+    {
+        const storage: StorageEngine = multer.diskStorage({
+            destination: FileUtils.FILE_DIRECTORY,
+            filename: (req: Request, file: Express.Multer.File, cb: (error: Error | null, filename: string) => void): void =>
+            {
+                const uniqueFileName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
+
+                if (!req.body.files)
+                {
+                    req.body.files = {};
+                }
+
+                req.body.files[file.fieldname] = `/uploads/${uniqueFileName}`;
+
+                cb(null, uniqueFileName);
+            }
+        });
+
+        return multer({
+            storage,
+            limits: { fileSize: 5 * 1024 * 1024 },
+            fileFilter: (_req: Request, file: Express.Multer.File, cb: FileFilterCallback): void =>
+            {
+                const allowedMimes = [
+                    "file/jpeg",
+                    "file/jpg",
+                    "file/png",
+                    "image/jpeg",
+                    "image/jpg",
+                    "image/png",
+                    "file/gif",
+                    "application/pdf",
+                    "text/plain",
+                    "application/msword",
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                ];
+
+                if (!allowedMimes.includes(file.mimetype))
+                {
+                    return cb(new ValidationError(ValidationError.INPUT, "Only files of type jpeg, png, gif, pdf, txt, doc, docx are allowed"));
+                }
+
+                cb(null, true);
+            }
+        });
+    }
+}

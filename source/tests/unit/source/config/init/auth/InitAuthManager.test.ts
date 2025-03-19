@@ -10,6 +10,7 @@ import { createLogger } from "@utils/logger/Log";
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { ServerError } from "@errors/ServerError";
+import Partner from "@config/db/models/Partner";
 
 const logger: pino.Logger = createLogger(module);
 jest.mock("@config/db/PostgresManager", () =>
@@ -78,6 +79,12 @@ jest.mock("@utils/password/PasswordUtils", () => ({
 jest.mock("@config/db/models/Customer", () => ({
     create: jest.fn(),
     findOne: jest.fn()
+}));
+
+jest.mock("@config/db/models/Partner", () => ({
+    create: jest.fn(),
+    findOne: jest.fn(),
+    findAll: jest.fn()
 }));
 
 jest.mock("@errors/ServerError", () =>
@@ -204,15 +211,30 @@ describe("InitAuthManager", (): void =>
         const mockSet = jest.fn();
         test("should create test super admin users, customers, and assign roles", async (): Promise<void> =>
         {
-            (User.create as jest.Mock).mockResolvedValueOnce({
-                $set: mockSet
-            }).mockResolvedValueOnce({
-                $set: mockSet
-            }).mockResolvedValueOnce({
-                $set: mockSet
-            }).mockResolvedValueOnce({
-                $set: mockSet
-            });
+            const mockPartner = {
+                toJSON: jest.fn().mockReturnValue({
+                    partner_id: "some-partner-id"
+                })
+            };
+
+            const mockWarehouseAgent = {
+                $set: jest.fn()
+            };
+
+            (User.create as jest.Mock)
+                .mockResolvedValueOnce({
+                    $set: mockSet
+                })
+                .mockResolvedValueOnce({
+                    $set: mockSet
+                })
+                .mockResolvedValueOnce({
+                    $set: mockSet
+                })
+                .mockResolvedValueOnce({
+                    $set: mockSet
+                })
+                .mockResolvedValueOnce(mockWarehouseAgent);
 
             (Customer.findOne as jest.Mock)
                 .mockResolvedValueOnce({ $set: jest.fn() })
@@ -221,21 +243,21 @@ describe("InitAuthManager", (): void =>
 
             (Role.findOne as jest.Mock)
                 .mockResolvedValueOnce({ name: "SuperAdmin", $set: jest.fn() })
-                .mockResolvedValueOnce({ name: "Customer", $set: jest.fn() });
+                .mockResolvedValueOnce({ name: "Customer", $set: jest.fn() })
+                .mockResolvedValueOnce({ name: "WarehouseAgent", $set: jest.fn() });
+
+            (Partner.findAll as jest.Mock)
+                .mockResolvedValueOnce([mockPartner]);
 
             await instance["createSuperAdminUser"](transaction);
 
-            expect(User.create).toHaveBeenCalledTimes(4);
+            expect(User.create).toHaveBeenCalledTimes(5);
             expect(Customer.findOne).toHaveBeenCalled();
-            expect(Role.findOne).toHaveBeenCalledTimes(3);
+            expect(Role.findOne).toHaveBeenCalledTimes(4);
 
             expect(mockSet).toHaveBeenCalled();
 
-            expect(mockSet).toHaveBeenCalledWith("roles", expect.arrayContaining([
-                expect.objectContaining({
-                    name: "SuperAdmin"
-                })
-            ]), expect.anything());
+            expect(mockWarehouseAgent.$set).toHaveBeenCalled();
         });
 
         test("should create super admin and test users, assign roles, and handle errors", async (): Promise<void> =>

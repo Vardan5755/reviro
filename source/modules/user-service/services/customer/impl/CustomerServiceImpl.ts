@@ -74,7 +74,7 @@ import {
 } from "@modules/user-service/services/io/ICustomer";
 import { PaymentUtils } from "@utils/common/PaymentUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -358,7 +358,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            await ImageUtils.deleteImage(customer.image);
+            await FileUtils.deleteImage(customer.image);
             await customer.destroy({ force: true });
         }
         catch (error)
@@ -437,7 +437,7 @@ export class CustomerServiceImpl implements CustomerService
 
             if (updatedValues.image)
             {
-                await ImageUtils.deleteImage(customerToUpdate.image);
+                await FileUtils.deleteImage(customerToUpdate.image);
             }
 
             if (transaction)

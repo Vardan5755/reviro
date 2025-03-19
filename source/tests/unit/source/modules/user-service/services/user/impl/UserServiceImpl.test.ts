@@ -12,34 +12,27 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
+import { FileUtils } from "@utils/image/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { FindOptions } from "sequelize";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("bcryptjs", () => ({
     hash: jest.fn()
 }));
-jest.mock("@utils/image/ImageUtils", () => ({
-    ImageUtils: {
+jest.mock("@utils/image/FileUtils", () => ({
+    FileUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)
@@ -49,10 +42,13 @@ jest.mock("@config/db/models/User", () =>
 {
     const user = {
         user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         first_name: "John",
         last_name: "Doe",
         password: "12334",
         is_active: true,
+        is_external: false,
         email: "john.doe@example.com",
         google_id: "123",
         roles: [
@@ -113,7 +109,7 @@ jest.mock("@config/db/models/User", () =>
 });
 
 jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
-    JWT: {
+    AuthenticationService: {
         generateJWT: jest.fn()
     }
 }));
@@ -183,6 +179,9 @@ jest.mock("@config/db/PostgresManager", () =>
 const user = {
     first_name: "John",
     last_name: "Doe",
+    parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    is_external: false,
     email: "john.doe@example.com",
     google_id: "123"
 };
@@ -192,6 +191,9 @@ const createdUser: IUser = {
     first_name: "John",
     is_editable: true,
     last_name: "Doe",
+    parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    is_external: false,
     title: "John Doe",
     is_active: true,
     gender: "male",
@@ -219,11 +221,27 @@ const createdUser: IUser = {
     updated_at: Date.now()
 };
 
+const serviceData: IServiceData = {
+    verified_user: {
+        is_external: true,
+        id: "",
+        access_token: "",
+        image: "",
+        login_type: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        created_at: 0,
+        updated_at: 0
+    }
+};
+
 describe("UserServiceImpl", (): void =>
 {
     let service: UserServiceImpl;
     let result: IUser;
     const body = { id: "123" };
+    const options = {};
 
     beforeEach((): void =>
     {
@@ -392,7 +410,7 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.destroy as jest.Mock).mockResolvedValue(0);
 
-            await expect(service.delete(body)).rejects.toThrow(ServerError);
+            await expect(service.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should throw ServerError if deletion fails", async (): Promise<void> =>
@@ -400,7 +418,7 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.destroy as jest.Mock).mockRejectedValue(new Error("DB error"));
 
-            await expect(service.delete(body)).rejects.toThrow(ServerError);
+            await expect(service.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should throw ServerError if finding the user throws an error", async (): Promise<void> =>
@@ -410,7 +428,7 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
-            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to delete user with error:  ${errorMessage}`));
+            await expect(service.delete(body, serviceData)).rejects.toThrow(new ServerError(ServerError.INTERNAL, `Failed to delete user with error:  ${errorMessage}`));
         });
 
         it("should throw ServerError if user is not found", async (): Promise<void> =>
@@ -418,27 +436,29 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(null);
 
-            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, "User with ID 123 not found."));
+            await expect(service.delete(body, serviceData)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, "User with ID 123 not found."));
         });
 
         it("should return delete count and ID on successful deletion", async (): Promise<void> =>
         {
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
+            (FileUtils.deleteImage as jest.Mock).mockResolvedValue(true); // Ensure the mock returns a resolved value
 
-            const result: IDeleteBody = await service.delete(body);
+            const result: IDeleteBody = await service.delete(body, serviceData);
 
             expect(result).toEqual({ id: "123" });
             expect(mockUser.destroy).toHaveBeenCalledWith({ force: true });
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith(mockUser.image);
         });
 
         it("should throw ServerError if image deletion fails", async (): Promise<void> =>
         {
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
-            (ImageUtils.deleteImage as jest.Mock).mockRejectedValue(new Error("Image deletion failed"));
+            (FileUtils.deleteImage as jest.Mock).mockRejectedValue(new Error("Image deletion failed"));
 
-            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Image deletion failed"));
+            await expect(service.delete(body, serviceData)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Image deletion failed"));
         });
 
         it("should throw ServerError if user.destroy() fails", async (): Promise<void> =>
@@ -451,9 +471,9 @@ describe("UserServiceImpl", (): void =>
 
             (UserDataValidator.validateDeleteRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
-            (ImageUtils.deleteImage as jest.Mock).mockResolvedValue(undefined);
+            (FileUtils.deleteImage as jest.Mock).mockResolvedValue(undefined);
 
-            await expect(service.delete(body)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Delete operation failed"));
+            await expect(service.delete(body, serviceData)).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to delete user images with error:  Delete operation failed"));
         });
     });
 
@@ -541,7 +561,7 @@ describe("UserServiceImpl", (): void =>
 
             (User.findByPk as jest.Mock).mockResolvedValue(null);
 
-            await expect(service.update(body)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, `User with ID ${body.id} not found.`));
+            await expect(service.update(body, options, serviceData)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, `User with ID ${body.id} not found.`));
         });
 
         it("should throw ServerError if update fails after finding user", async (): Promise<void> =>
@@ -560,7 +580,7 @@ describe("UserServiceImpl", (): void =>
 
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
-            await expect(service.update(body)).rejects.toThrow(
+            await expect(service.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, "Update Associations: Failed to update user with error: DB error")
             );
         });
@@ -572,7 +592,7 @@ describe("UserServiceImpl", (): void =>
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({ value: body });
             (User.findByPk as jest.Mock).mockRejectedValue(new Error(errorMessage));
 
-            await expect(service.update(body)).rejects.toThrow(
+            await expect(service.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to update user with error: ${errorMessage}`)
             );
         });
@@ -586,7 +606,7 @@ describe("UserServiceImpl", (): void =>
 
             const generatePasswordSpy = jest.spyOn(PasswordUtils, "generatePassword").mockRejectedValue(new Error(errorMessage));
 
-            await expect(service.update(body)).rejects.toThrow(
+            await expect(service.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to create password with error: ${errorMessage}`)
             );
 
@@ -609,9 +629,9 @@ describe("UserServiceImpl", (): void =>
                 hashedPassword: hashedPassword
             });
 
-            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
+            jest.spyOn(FileUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
-            const updatedUser: IUser = await service.update(body);
+            const updatedUser: IUser = await service.update(body, options, serviceData);
 
             expect(generatePasswordSpy).toHaveBeenCalledWith(body.password);
 
@@ -630,9 +650,9 @@ describe("UserServiceImpl", (): void =>
                 .mockResolvedValueOnce(mockUser)
                 .mockRejectedValueOnce(new Error(errorMessage));
 
-            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue("new-image.jpg");
+            jest.spyOn(FileUtils, "updateImage").mockResolvedValue("new-image.jpg");
 
-            await expect(service.update(body)).rejects.toThrow(
+            await expect(service.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Update role: Failed to get role: ${errorMessage}`)
             );
         });
@@ -654,7 +674,7 @@ describe("UserServiceImpl", (): void =>
 
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
-            await service.update(updatedBody as unknown as IRole);
+            await service.update(updatedBody as unknown as IRole, options, serviceData);
 
             expect(service["updateAssociatedEntities"]).toHaveBeenCalledWith(mockUser, "roles", updatedBody.id, updatedBody.roles, expect.any(Object));
         });
@@ -676,7 +696,7 @@ describe("UserServiceImpl", (): void =>
 
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
-            await service.update(updatedBody as unknown as IGroup);
+            await service.update(updatedBody as unknown as IGroup, options, serviceData);
 
             expect(service["updateAssociatedEntities"]).toHaveBeenCalledWith(mockUser, "groups", updatedBody.id, updatedBody.groups, expect.any(Object));
         });
@@ -687,9 +707,9 @@ describe("UserServiceImpl", (): void =>
 
             (User.findByPk as jest.Mock).mockResolvedValue(mockUser);
 
-            (ImageUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
+            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
 
-            await service.update(body);
+            await service.update(body, options, serviceData);
 
             expect(mockUser.update).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -700,7 +720,7 @@ describe("UserServiceImpl", (): void =>
             );
 
             expect(mockUser.toJSON).toHaveBeenCalled();
-            expect(ImageUtils.deleteImage).toHaveBeenCalled();
+            expect(FileUtils.deleteImage).toHaveBeenCalled();
         });
     });
 
@@ -827,7 +847,7 @@ describe("UserServiceImpl", (): void =>
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockUser);
 
-            await service.fetchAll(params, options);
+            await service.fetchAll(params, options, serviceData);
 
             expect(PaginationUtils.paginate).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
@@ -846,7 +866,7 @@ describe("UserServiceImpl", (): void =>
 
             const validateOutputMock = jest.spyOn(service, "validateOutput").mockReturnValue(pages as unknown as IPaginatedResult<IUser>);
 
-            const result: IPaginatedResult<IUser> = await service.fetchAll(params, options);
+            const result: IPaginatedResult<IUser> = await service.fetchAll(params, options, serviceData);
 
             expect(result).toEqual(pages);
 
@@ -868,9 +888,9 @@ describe("UserServiceImpl", (): void =>
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database error"));
 
-            await expect(service.fetchAll(params, options)).rejects.toThrow(ServerError);
+            await expect(service.fetchAll(params, options, serviceData)).rejects.toThrow(ServerError);
 
-            await expect(service.fetchAll(params, options)).rejects.toThrow(
+            await expect(service.fetchAll(params, options, serviceData)).rejects.toThrow(
                 "Failed to get all users with error:  Database error"
             );
 
@@ -911,7 +931,7 @@ describe("UserServiceImpl", (): void =>
                 error: { message: "Invalid email format" }
             });
 
-            await expect(service.fetchByEmail(body)).rejects.toThrowError(
+            await expect(service.fetchByEmail(body)).rejects.toThrow(
                 new ValidationError(ValidationError.INPUT, "Invalid email format")
             );
 

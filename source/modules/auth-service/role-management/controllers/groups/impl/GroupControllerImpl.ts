@@ -117,7 +117,9 @@ export class GroupControllerImpl implements GroupController
 
         try
         {
-            deleteBody = await this.service.delete(req.params);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            deleteBody = await this.service.delete(req.params, service_data);
         }
         catch (error)
         {
@@ -142,7 +144,9 @@ export class GroupControllerImpl implements GroupController
 
         try
         {
-            group = await this.service.update({ ...req.body, ...req.params });
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            group = await this.service.update({ ...req.body, ...req.params }, null, service_data);
         }
         catch (error)
         {
@@ -169,6 +173,7 @@ export class GroupControllerImpl implements GroupController
         try
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
             group = await this.service.fetchById(req.params, null, service_data);
         }
         catch (error)

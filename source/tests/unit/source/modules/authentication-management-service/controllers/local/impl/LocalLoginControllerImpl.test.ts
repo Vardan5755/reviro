@@ -1,21 +1,13 @@
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    LocalLoginControllerImpl
-} from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
-import {
-    LocalLoginController
-} from "@modules/auth-service/controllers/local/LocalLoginController";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { LocalLoginControllerImpl } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
+import { LocalLoginController } from "@modules/auth-service/controllers/local/LocalLoginController";
+import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import { Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
 jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
-    JWT: {
+    AuthenticationService: {
         generateJWT: jest.fn().mockImplementationOnce((data: any): string => `custom.jwt.token.${data.user}`),
         verifyJwt: jest.fn().mockImplementationOnce((token: any) =>
             token === "custom.jwt.token.example"

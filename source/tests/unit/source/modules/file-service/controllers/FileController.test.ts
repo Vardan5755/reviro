@@ -1,15 +1,13 @@
-import {
-    ImageController
-} from "@modules/file-service/controllers/ImageController";
+import { FileController } from "@modules/file-service/controllers/FileController";
 
 describe("ImageController", (): void =>
 {
-    let imageController: ImageController;
+    let imageController: FileController;
     beforeEach((): void =>
     {
         imageController = {
             uploadHandler: jest.fn()
-        } as unknown as ImageController;
+        } as unknown as FileController;
     });
 
     it("should define uploadHandler method", (): void =>
