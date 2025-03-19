@@ -1,6 +1,9 @@
+import Item from "@config/db/models/Item";
+import PartnerItems from "@config/db/models/PartnerItems";
 import User from "@config/db/models/User";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import {
+    BelongsToMany,
     Column,
     DataType,
     Default,
@@ -59,4 +62,10 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
 
     @HasMany(() => User)
     declare users: User[];
+
+    @BelongsToMany(() => Item, {
+        through: () => PartnerItems,
+        constraints: false
+    })
+    declare items: Item[];
 }

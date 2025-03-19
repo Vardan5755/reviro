@@ -7,21 +7,15 @@ import {
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { HttpError } from "@errors/HttpError";
 import { ServerError } from "@errors/ServerError";
-import {
-    AuthorizationService
-} from "@modules/auth-service/authorization/authorize/AuthorizationService";
-import {
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthorizationService } from "@modules/auth-service/authorization/authorize/AuthorizationService";
+import { IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { NextFunction, Response } from "express";
 
 jest.mock("@modules/auth-service/authorization/authorize/AuthorizationService");
 jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
-    JWT: {
+    AuthenticationService: {
         verifyJwt: jest.fn(),
         verifyIsFirstAttempt: jest.fn()
     }

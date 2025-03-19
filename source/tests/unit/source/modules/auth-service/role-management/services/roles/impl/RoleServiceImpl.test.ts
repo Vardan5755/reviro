@@ -1,25 +1,16 @@
-import { IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/ResponseTypes";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IRole,
-    IRoleRequest
-} from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    RoleServiceImpl
-} from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
-import {
-    RoleService
-} from "@modules/auth-service/role-management/services/roles/RoleService";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { RoleServiceImpl } from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
+import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/auth-service/role-management/services/roles/validator/RoleDataValidator");
@@ -118,18 +109,33 @@ const createdRole = {
     role_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
     name: "John",
     description: "Doe",
-    is_editable:true,
+    is_editable: true,
     permissions: [
         {
             permission_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             name: "as",
-            is_editable:true,
+            is_editable: true,
             created_at: 0,
             updated_at: 0
         }
     ],
     created_at: 0,
     updated_at: 0
+};
+
+const serviceData: IServiceData = {
+    verified_user: {
+        is_external: true,
+        id: "",
+        access_token: "",
+        image: "",
+        login_type: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        created_at: 0,
+        updated_at: 0
+    }
 };
 
 describe("RoleServiceImpl", (): void =>
@@ -150,6 +156,7 @@ describe("RoleServiceImpl", (): void =>
             }
         ]
     };
+    const options = {};
 
     beforeEach((): void =>
     {
@@ -221,7 +228,7 @@ describe("RoleServiceImpl", (): void =>
             name: "Existing Role",
             description: "Test description",
             label: "Test label",
-            is_editable:true,
+            is_editable: true,
             permissions: []
         };
 
@@ -282,7 +289,7 @@ describe("RoleServiceImpl", (): void =>
 
             jest.spyOn(roleService, "validateOutput").mockReturnValue(createdRole);
 
-            await expect(roleService.update(body)).rejects.toThrow(
+            await expect(roleService.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to update role with error:  ${errorMessage}`)
             );
         });
@@ -299,7 +306,7 @@ describe("RoleServiceImpl", (): void =>
         {
             Role.findByPk = jest.fn().mockResolvedValue(null);
 
-            await expect(roleService.update(body)).rejects.toThrow(
+            await expect(roleService.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.NOT_FOUND, `Role with ID ${body.id} not found.`)
             );
         });
@@ -312,7 +319,7 @@ describe("RoleServiceImpl", (): void =>
 
             Role.findByPk = jest.fn().mockResolvedValue(roleToUpdate);
 
-            await expect(roleService.update(body)).rejects.toThrow(
+            await expect(roleService.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to update role: ${errorMessage}`)
             );
         });
@@ -323,7 +330,7 @@ describe("RoleServiceImpl", (): void =>
 
             jest.spyOn(roleService, "validateOutput").mockReturnValue(createdRole);
 
-            const result = await roleService.update(body);
+            const result = await roleService.update(body, options, serviceData);
 
             expect(roleToUpdate.update).toHaveBeenCalledWith(
                 { name: body.name, description: body.description, label: body.label },
@@ -339,14 +346,14 @@ describe("RoleServiceImpl", (): void =>
                 {
                     permission_id: "permission-1",
                     name: "",
-                    is_editable:true,
+                    is_editable: true,
                     created_at: 0,
                     updated_at: 0
                 },
                 {
                     permission_id: "permission-2",
                     name: "",
-                    is_editable:true,
+                    is_editable: true,
                     created_at: 0,
                     updated_at: 0
                 }
@@ -359,7 +366,10 @@ describe("RoleServiceImpl", (): void =>
             RolePermission.destroy = jest.fn().mockResolvedValue(true);
             RolePermission.bulkCreate = jest.fn().mockResolvedValue(true);
 
-            const result: IRole = await roleService.update({ ...body, permissions: mockIncomingPermissions });
+            const result: IRole = await roleService.update({
+                ...body,
+                permissions: mockIncomingPermissions
+            }, options, serviceData);
 
             expect(roleToUpdate.update).toHaveBeenCalledWith(
                 { name: body.name, description: body.description, label: "label" },
@@ -393,7 +403,7 @@ describe("RoleServiceImpl", (): void =>
                 })
                 .mockRejectedValueOnce(new Error(errorMessage));
 
-            await expect(roleService.update(body)).rejects.toThrow(
+            await expect(roleService.update(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Update role: Failed to get role: ${errorMessage}`)
             );
         });
@@ -406,7 +416,7 @@ describe("RoleServiceImpl", (): void =>
             const body = { id: "1" };
             Role.findByPk = jest.fn().mockResolvedValue(null);
 
-            await expect(roleService.fetchById(body)).rejects.toThrow("Role with ID 1 not found.");
+            await expect(roleService.fetchById(body, options, serviceData)).rejects.toThrow("Role with ID 1 not found.");
         });
 
         it("should fetch a role by ID successfully", async (): Promise<void> =>
@@ -420,7 +430,7 @@ describe("RoleServiceImpl", (): void =>
             jest.spyOn(roleService, "validateOutput").mockReturnValue(createdRole);
             Role.findByPk = jest.fn().mockResolvedValue(mockLocation);
 
-            await roleService.fetchById(body);
+            await roleService.fetchById(body, options, serviceData);
 
             expect(Role.findByPk).toHaveBeenCalled();
         });
@@ -429,7 +439,7 @@ describe("RoleServiceImpl", (): void =>
         {
             Role.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(roleService.fetchById(body)).rejects.toThrow(
+            await expect(roleService.fetchById(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to get role by id with error:  ${errorMessage}`)
             );
         });
@@ -441,14 +451,14 @@ describe("RoleServiceImpl", (): void =>
         {
             Role.destroy = jest.fn().mockResolvedValue(null);
 
-            await expect(roleService.delete(body)).rejects.toThrow(ServerError);
+            await expect(roleService.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should throw an error if Role.destroy fails", async (): Promise<void> =>
         {
             Role.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(roleService.delete(body)).rejects.toThrow(
+            await expect(roleService.delete(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete role with error:  ${errorMessage}`)
             );
         });
@@ -456,12 +466,13 @@ describe("RoleServiceImpl", (): void =>
         it("should return the id and deleteCount when role is deleted", async (): Promise<void> =>
         {
             const deleteCount = 1;
-            Role.destroy = jest.fn().mockResolvedValue(deleteCount);
+            const role = { destroy: jest.fn().mockResolvedValue(deleteCount) };
+            Role.findByPk = jest.fn().mockResolvedValue(role);
 
-            const result: IDeleteBody = await roleService.delete(body);
+            await roleService.delete(body, serviceData);
 
-            expect(result).toEqual({ id: "1", deleteCount });
-            expect(Role.destroy).toHaveBeenCalledWith({ where: { role_id: "1" } });
+            expect(Role.findByPk).toHaveBeenCalledWith("1");
+            expect(role.destroy).toHaveBeenCalledWith({ force: true });
         });
     });
 
@@ -501,7 +512,7 @@ describe("RoleServiceImpl", (): void =>
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockUser);
 
-            await roleService.fetchAll(params, options);
+            await roleService.fetchAll(params, options, serviceData);
 
             expect(PaginationUtils.paginate).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
@@ -518,7 +529,7 @@ describe("RoleServiceImpl", (): void =>
 
             const validateOutputMock = jest.spyOn(roleService, "validateOutput").mockReturnValue(mockPaginate as unknown as IPaginatedResult<IRole>);
 
-            const result: IPaginatedResult<IRole> = await roleService.fetchAll(params, options);
+            const result: IPaginatedResult<IRole> = await roleService.fetchAll(params, options, serviceData);
 
             expect(result).toEqual(mockPaginate);
 
@@ -540,7 +551,7 @@ describe("RoleServiceImpl", (): void =>
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));
 
-            await expect(roleService.fetchAll(params, options))
+            await expect(roleService.fetchAll(params, options, serviceData))
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all roles with error:  Database connection failed"));
         });

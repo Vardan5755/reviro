@@ -1,4 +1,5 @@
 import Customer from "@config/db/models/Customer";
+import Partner, { IPartner } from "@config/db/models/Partner";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
@@ -242,6 +243,20 @@ export class InitAuthManager extends ServiceManager
                 email: "test@reviro.co"
             }, { transaction });
 
+            const partners: Partner[] = await Partner.findAll({ limit: 1 });
+            const warehouseAgent: User = await User.create({
+                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                first_name: "Warehouse",
+                last_name: "Agent",
+                is_active: true,
+                is_editable: true,
+                is_external: true,
+                partner_id: partners[0].toJSON<IPartner>().partner_id,
+                gender: "male",
+                title: "Mr",
+                email: "warehouseagent@gmail.co"
+            }, { transaction });
+
             const customer: Customer = await Customer.findOne({
                 where: { email: "ernest.chakhoyan@reviro.co" }
             });
@@ -261,11 +276,17 @@ export class InitAuthManager extends ServiceManager
                 transaction
             });
 
+            const roleWarehouseAgent: Role = await Role.findOne({
+                where: { name: IRoleTypes.WarehouseAgent },
+                transaction
+            });
+
             await techSuperAdmin.$set("roles", [roleTechSuperAdmin], { transaction });
             await superAdmin.$set("roles", [roleSuperAdmin], { transaction });
             await testSuperAdmin.$set("roles", [roleSuperAdmin], { transaction });
             await testSuperAdmin2.$set("roles", [roleSuperAdmin], { transaction });
             await customer.$set("roles", [roleCustomer], { transaction });
+            await warehouseAgent.$set("roles", [roleWarehouseAgent], { transaction });
         }
         catch (error)
         {

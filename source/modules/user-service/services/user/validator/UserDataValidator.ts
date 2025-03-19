@@ -30,6 +30,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(null),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),

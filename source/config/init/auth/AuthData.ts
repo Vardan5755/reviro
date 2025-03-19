@@ -5,6 +5,7 @@ import {
     CustomerPermissions,
     DashboardPermissions,
     GroupPermissions,
+    ItemPermissions,
     LocationPermissions,
     NgoPermissions,
     PaymentPermissions,
@@ -37,7 +38,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(AuthPermissions),
         ...Object.values(TemplatePermissions),
         ...Object.values(GroupPermissions),
-        ...Object.values(RolePermissions)
+        ...Object.values(RolePermissions),
+        ...Object.values(ItemPermissions)
     ]
 };
 
@@ -50,6 +52,7 @@ export enum IRoleTypes
     TechSuperAdmin = "Tech Super Admin",
     Admin = "Admin",
     FulfillmentAgent = "Fulfillment Agent",
+    WarehouseAgent = "Warehouse Agent",
     Customer = "Customer",
     Reviewer = "Reviewer"
 }
@@ -125,6 +128,10 @@ export const PermissionDefinitions = {
     PermissionsForPermissions: {
         tag: "permission",
         values: Object.values(PermissionsForPermissions)
+    },
+    ItemPermissions: {
+        tag: "item",
+        values: Object.values(ItemPermissions)
     }
 };
 
@@ -142,6 +149,22 @@ export const NotEditablePermissions: string[] = [
  */
 const AdminPermissions: Record<string, Array<string>> = {
     permissions: AllPermissions.permissions.filter((permission: string): boolean => !permission.includes(":self"))
+};
+
+/**
+ * Partner admin permissions
+ */
+const PartnerPermissions: Record<string, Array<string>> = {
+    permissions: [
+        ...Object.values(UserPermissions),
+        ...Object.values(AuthPermissions),
+        ...Object.values(DashboardPermissions),
+        ...Object.values(GroupPermissions),
+        ...Object.values(RolePermissions),
+        ItemPermissions.READ_ITEM,
+        ItemPermissions.UPDATE_ITEM,
+        PermissionsForPermissions.READ_PERMISSION_STRICT
+    ]
 };
 
 /**
@@ -165,11 +188,15 @@ export const RoleDefinitions: Record<string, Record<string, Array<string> | bool
     },
     [IRoleTypes.Admin]: {
         is_editable: true,
-        permissions: [...AdminPermissions.permissions]
+        permissions: AdminPermissions.permissions
     },
     [IRoleTypes.FulfillmentAgent]: {
         is_editable: true,
-        permissions: [...AdminPermissions.permissions]
+        permissions: AdminPermissions.permissions
+    },
+    [IRoleTypes.WarehouseAgent]: {
+        is_editable: true,
+        permissions: PartnerPermissions.permissions
     },
     [IRoleTypes.Customer]: {
         is_editable: false,

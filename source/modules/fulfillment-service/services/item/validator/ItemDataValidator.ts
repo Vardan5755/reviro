@@ -1,0 +1,232 @@
+import { Constants } from "@common/io/Constants";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
+import joi, { ObjectSchema, ValidationResult } from "joi";
+
+/**
+ * Class for validating item data using joi schemas.
+ */
+export class ItemDataValidator
+{
+    /**
+     * Schema for validating the request body of creating an item.
+     */
+
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        partners: joi.array().items(joi.object().keys({
+            partner_id: joi.string().uuid({
+                version: Constants.UUIDV4,
+                separator: Constants.SEPARATOR
+            })
+        })).required(),
+        name: joi.string().required(),
+        price_per_batch: joi.string().required(),
+        batch_size: joi.string().required(),
+        status: joi.string().required(),
+        region: joi.string().required(),
+        template: joi.string().required(),
+        preview: joi.string().required(),
+        description: joi.string().allow(null, ""),
+        min_order_quantity: joi.number().required(),
+        threshold_quantity: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the request body of deleting an item by id.
+     */
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get item by id.
+     */
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of updating an item.
+     */
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        region: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        min_order_quantity: joi.number().allow(null, ""),
+        threshold_quantity: joi.number().allow(null, "")
+    });
+
+    /**
+     * Schema for validating the output of an item.
+     */
+    private static outputSchema: ObjectSchema = joi.object().keys({
+        item_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        region: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        min_order_quantity: joi.number().required(),
+        threshold_quantity: joi.number().required(),
+        partners: joi.array().items(joi.object().keys({
+            partner_id: joi.string().required(),
+            name: joi.string().required(),
+            region: joi.string().required(),
+            created_at: joi.number().required(),
+            updated_at: joi.number().required()
+        })).required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of an item attributes.
+     */
+    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        item_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(null, ""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        region: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        min_order_quantity: joi.number().allow(null, ""),
+        threshold_quantity: joi.number().allow(null, ""),
+        created_at: joi.number().allow(null, ""),
+        updated_at: joi.number().allow(null, "")
+    });
+
+    /**
+     * Schema for validating the output of a bulk item.
+     */
+    private static outputItemSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ItemDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
+
+    /**
+     * Schema for validating the output of all item attributes.
+     */
+    private static outputItemAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(ItemDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
+
+    /**
+     * Validates the request body for creating an item.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.createRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after delete by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateDeleteRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.deleteRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after get item by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after updating an item.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+
+    public static validateUpdateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.updateRequestBodySchema);
+    }
+
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of an item.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputSchema);
+    }
+
+    /**
+     * Validates the output of list of item.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputArrayValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputItemSchema);
+    }
+
+    /**
+     * Validates the output of list of users with specified attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputItemAttributesSchema);
+    }
+
+    /**
+     * Validates the output of an item single attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputSingleAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputAttributesSchema);
+    }
+}

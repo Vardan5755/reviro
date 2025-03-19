@@ -1,5 +1,5 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { ImageRouter } from "@modules/file-service/routes/ImageRouter";
+import { UploadRouter } from "@modules/file-service/routes/UploadRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -53,11 +53,11 @@ export class FileRouter extends CustomRouter
     private initializeRoutes(): void
     {
         /**
-         * Use the `ImageRouter` for handling `/image` endpoint.
+         * Use the `UploadRouter` for handling `/image` endpoint.
          * @param path - The path for the route.
          * @param router - The router instance to use.
          */
-        this.use("/image", ImageRouter.getInstance());
+        this.use("/upload", UploadRouter.getInstance());
     }
 }
 

@@ -1,27 +1,21 @@
+import { IById } from "@common/io/ICustomService";
+import { ValidationTypes } from "@common/io/ResponseTypes";
+import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
+import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import {
-    CompanyService
-} from "@modules/company-service/services/company/CompanyService";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { ValidationError } from "@errors/ValidationError";
+import { CompanyService } from "@modules/company-service/services/company/CompanyService";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { ImageUtils } from "@utils/image/ImageUtils";
+import { IBilling } from "@modules/payment-service/services/io/IBilling";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
+import { FileUtils } from "@utils/image/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import {
-    CompanyDataValidator
-} from "@modules/company-service/services/company/validator/CompanyDataValidator";
-import { ValidationError } from "@errors/ValidationError";
-import { ValidationTypes } from "@common/io/ResponseTypes";
 import { ValidationResult } from "joi";
-import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import Billing from "@config/db/models/Billing";
-import { IById } from "@common/io/ICustomService";
-import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
-import Subscription from "@config/db/models/Subscription";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -50,7 +44,7 @@ jest.mock("@config/db/models/Company", () =>
                 ...company
             })
         }),
-        build:jest.fn().mockResolvedValue({
+        build: jest.fn().mockResolvedValue({
             ...company,
             dataValues: {
                 ...company
@@ -88,8 +82,8 @@ jest.mock("@config/db/models/Company", () =>
 
 jest.mock("@config/db/models/Billing");
 
-jest.mock("@utils/image/ImageUtils", () => ({
-    ImageUtils: {
+jest.mock("@utils/image/FileUtils", () => ({
+    FileUtils: {
         saveEntityImages: jest.fn(),
         updateImage: jest.fn().mockResolvedValue(true),
         deleteImage: jest.fn().mockResolvedValue(true)
@@ -107,10 +101,10 @@ const createdCompany: ICompany = {
     company_id: "company123",
     customer_id: "customer123",
     payment_method_id: "paymentMethod123",
-    stripe_subscription_id:"1234",
-    payment_method_last_4:"1234",
-    payment_method_type:"PaymentMethod",
-    stripe_account:"reviro",
+    stripe_subscription_id: "1234",
+    payment_method_last_4: "1234",
+    payment_method_type: "PaymentMethod",
+    stripe_account: "reviro",
     image: "image_url",
     name: "Test Company",
     website: "https://testcompany.com",
@@ -202,11 +196,11 @@ describe("CompanyServiceImpl", (): void =>
         it("should delete a company successfully", async (): Promise<void> =>
         {
             (Company.findByPk as jest.Mock).mockResolvedValue(mockCompany);
-            ImageUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
             await companyService.delete(body);
 
-            expect(ImageUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
             expect(mockCompany.destroy).toHaveBeenCalledWith({ force: true });
         });
 
@@ -220,7 +214,7 @@ describe("CompanyServiceImpl", (): void =>
         it("should handle error during company destruction and throw a ServerError with the correct message", async (): Promise<void> =>
         {
             Company.findByPk = jest.fn().mockResolvedValue(mockCompany);
-            ImageUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
             const mockError = new Error("Failed to destroy company");
             mockCompany.destroy = jest.fn().mockRejectedValue(mockError);
@@ -235,7 +229,7 @@ describe("CompanyServiceImpl", (): void =>
                 })
             );
 
-            expect(ImageUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
             expect(mockCompany.destroy).toHaveBeenCalledWith({ force: true });
         });
 
@@ -271,7 +265,7 @@ describe("CompanyServiceImpl", (): void =>
 
             jest.spyOn(companyService, "validateOutput").mockReturnValue(createdCompany);
             (Company.findByPk as jest.Mock).mockResolvedValue(mockCompany);
-            (ImageUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
+            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
 
             await companyService.update(body);
 
@@ -527,24 +521,24 @@ describe("CompanyServiceImpl", (): void =>
                 $create: jest.fn()
             };
             mockBilling = {
-                billing_id:"1234",
-                company_id:"1234",
-                customer_id:"1234",
-                street:"street",
-                city:"city",
-                country:"country",
-                postcode:"postcode"
+                billing_id: "1234",
+                company_id: "1234",
+                customer_id: "1234",
+                street: "street",
+                city: "city",
+                country: "country",
+                postcode: "postcode"
             };
 
             mockSubscription = {
-                duration:123123120,
-                trial_duration:123123120,
-                start_date:Date.now(),
-                licence_fee:123,
-                price_id:"1234",
-                currency:"currency currency",
-                social_contribution_fee:"contribution fee",
-                licence_billing_cycle:"123"
+                duration: 123123120,
+                trial_duration: 123123120,
+                start_date: Date.now(),
+                licence_fee: 123,
+                price_id: "1234",
+                currency: "currency currency",
+                social_contribution_fee: "contribution fee",
+                licence_billing_cycle: "123"
             };
             mockUpdatedValues = {};
             mockOptions = { transaction: "mockTransaction" };
@@ -622,11 +616,11 @@ describe("CompanyServiceImpl", (): void =>
             const mockUpdatedImage = "new-image-url";
             mockUpdatedValues.image = "new-image-url";
 
-            jest.spyOn(ImageUtils, "updateImage").mockResolvedValue(mockUpdatedImage);
+            jest.spyOn(FileUtils, "updateImage").mockResolvedValue(mockUpdatedImage);
 
             await companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockSubscription, mockUpdatedValues, mockOptions);
 
-            expect(ImageUtils.deleteImage).toHaveBeenCalled();
+            expect(FileUtils.deleteImage).toHaveBeenCalled();
             expect(mockUpdatedValues.image).toBe(mockUpdatedImage);
         });
     });

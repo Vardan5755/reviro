@@ -1,25 +1,26 @@
-import { NextFunction, Request, Response } from "express";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationControllerImpl
 } from "@modules/location-service/controllers/location/impl/LocationControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
 import {
     LocationController
 } from "@modules/location-service/controllers/location/LocationController";
-import { constants as HttpStatuses } from "node:http2";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { ImageUtils } from "@utils/image/ImageUtils";
-import pino from "pino";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Request, Response } from "express";
+import { constants as HttpStatuses } from "node:http2";
+import pino from "pino";
+
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@modules/location-service/services/location/impl/LocationServiceImpl");
 jest.mock("@config/db/PostgresManager");
-jest.mock("@utils/image/ImageUtils");
+jest.mock("@utils/image/FileUtils");
 jest.mock("@utils/response/ServiceResponse");
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -127,7 +128,7 @@ describe("LocationControllerImpl", (): void =>
         it("should call ImageUtils.saveEntityImages and service.createSelf, then handle success", async (): Promise<void> =>
         {
             const mockLocations: {id: number; name: string}[] = [{ id: 1, name: "Location 1" }];
-            ImageUtils.saveEntityImages = jest.fn().mockResolvedValue(undefined);
+            FileUtils.saveEntityImages = jest.fn().mockResolvedValue(undefined);
             mockService.createSelf.mockResolvedValue(mockLocations);
 
             await controller.createSelfHandler(mockReq, mockRes, mockNext);

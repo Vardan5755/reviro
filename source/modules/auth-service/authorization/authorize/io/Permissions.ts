@@ -246,3 +246,17 @@ export enum PermissionsForPermissions
     UPDATE_PERMISSION_SELF = "update:permission:self",
     READ_PERMISSION_STRICT = "read:permission:strict"
 }
+
+/**
+ * The permissions for the permission.
+ */
+export enum ItemPermissions
+{
+    CREATE_ITEM = "create:item",
+    READ_ITEM = "read:item",
+    UPDATE_ITEM = "update:item",
+    DELETE_ITEM = "delete:item",
+    READ_ITEM_SELF = "read:item:self",
+    UPDATE_ITEM_SELF = "update:item:self",
+    READ_ITEM_STRICT = "read:item:strict"
+}

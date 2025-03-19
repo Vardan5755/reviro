@@ -1,13 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    AuthController
-} from "@modules/auth-service/controllers/auth/AuthController";
-import {
-    AuthControllerImpl
-} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
+import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
@@ -17,7 +11,7 @@ jest.mock("@utils/logger/Log", () => ({
 }));
 
 jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService", () => ({
-    JWT: {
+    AuthenticationService: {
         generateJWT: jest.fn().mockReturnValue("new.jwt.token")
     }
 }));

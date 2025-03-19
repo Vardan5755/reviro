@@ -1,0 +1,77 @@
+import { ValidationTargets } from "@common/io/ValidationTargets";
+import {
+    authorize,
+    verifyJwtToken
+} from "@common/middleware/AuthorizeMiddleware";
+import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
+import { validate } from "@common/middleware/ValidateMiddleware";
+import {
+    ItemPermissions
+} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {
+    ItemDataValidator
+} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { NextFunction, Request, Response } from "express";
+
+export const ItemMiddlewares = {
+    common: {
+        idRouteMiddlewares: [
+            supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT),
+            verifyJwtToken()
+        ],
+        fetchAllMiddlewares: [
+            supportedHttpMethods(HttpMethods.GET),
+            verifyJwtToken()
+        ],
+        createMiddlewares: [
+            supportedHttpMethods(HttpMethods.POST),
+            verifyJwtToken()
+        ],
+        parentIdRouteMiddlewares: [
+            supportedHttpMethods(HttpMethods.GET),
+            verifyJwtToken()
+        ]
+    },
+    create: {
+        createMiddlewares: [
+            authorize(ItemPermissions.CREATE_ITEM),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+        ]
+    },
+    fetch: {
+        fetchByIdMiddlewares: [
+            authorize(
+                ItemPermissions.CREATE_ITEM,
+                ItemPermissions.READ_ITEM,
+                ItemPermissions.READ_ITEM_SELF
+            ),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+        ]
+    },
+    update: {
+        updateByIdMiddlewares: [
+            authorize(
+                ItemPermissions.UPDATE_ITEM,
+                ItemPermissions.UPDATE_ITEM_SELF
+            ),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+        ]
+    },
+    delete: {
+        deleteByIdMiddlewares: [
+            authorize(ItemPermissions.DELETE_ITEM),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+        ]
+    },
+    all: {
+        fetchAllMiddlewares: [
+            authorize(
+                ItemPermissions.READ_ITEM,
+                ItemPermissions.READ_ITEM_STRICT,
+                ItemPermissions.READ_ITEM_SELF
+            )
+        ]
+    }
+};

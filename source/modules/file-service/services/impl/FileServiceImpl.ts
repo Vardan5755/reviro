@@ -2,11 +2,11 @@ import { ValidationTypes } from "@common/io/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { ImageService } from "@modules/file-service/services/ImageService";
-import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
+import { FileService } from "@modules/file-service/services/FIleService";
+import { IFileUploadResponse } from "@modules/file-service/services/io/IFile";
 import {
-    ImageDataValidator
-} from "@modules/file-service/services/validator/ImageDataValidator";
+    FileDataValidator
+} from "@modules/file-service/services/validator/FileDataValidator";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import dotenv from "dotenv";
@@ -21,12 +21,12 @@ const logger: pino.Logger = createLogger(module);
 /**
  * Service class for managing images.
  */
-export class ImageServiceImpl implements ImageService
+export class FileServiceImpl implements FileService
 {
     /**
-     * Singleton instance of ImageService.
+     * Singleton instance of FileService.
      */
-    private static instance: ImageService;
+    private static instance: FileService;
 
     /**
      * Private constructor to enforce a Singleton pattern.
@@ -38,23 +38,23 @@ export class ImageServiceImpl implements ImageService
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ImageServiceImpl.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use FileServiceImpl.getInstance() instead of new.");
         }
     }
 
     /**
-     * Gets the singleton instance of ImageService.
+     * Gets the singleton instance of FileService.
      *
-     * @returns The singleton instance of ImageService.
+     * @returns The singleton instance of FileService.
      */
-    public static getInstance(): ImageService
+    public static getInstance(): FileService
     {
-        if (!ImageServiceImpl.instance)
+        if (!FileServiceImpl.instance)
         {
-            ImageServiceImpl.instance = new ImageServiceImpl(Enforce);
+            FileServiceImpl.instance = new FileServiceImpl(Enforce);
         }
 
-        return ImageServiceImpl.instance;
+        return FileServiceImpl.instance;
     }
 
     /**
@@ -63,11 +63,11 @@ export class ImageServiceImpl implements ImageService
      * @returns The created image.
      * @param req - The request object containing the image to upload.
      */
-    public async upload({ body, file }: Request): Promise<IImageUploadResponse>
+    public async upload({ body, files }: Request): Promise<IFileUploadResponse>
     {
         try
         {
-            return <IImageUploadResponse> this.validateOutput({ image: body.image });
+            return <IFileUploadResponse> this.validateOutput(body.files);
         }
         catch (error)
         {
@@ -85,10 +85,10 @@ export class ImageServiceImpl implements ImageService
      * @param contract - The contract to validate.
      * @param type - The type of validation to perform.
      */
-    public validateOutput(contract: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): IImageUploadResponse | IImageUploadResponse[] | IPaginatedResult<IImageUploadResponse>
+    public validateOutput(contract: {} | {} [], type: ValidationTypes = ValidationTypes.SINGLE): IFileUploadResponse | IFileUploadResponse[] | IPaginatedResult<IFileUploadResponse>
     {
         const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
-            [ValidationTypes.SINGLE]: ImageDataValidator.outputValidate
+            [ValidationTypes.SINGLE]: FileDataValidator.outputValidate
         };
 
         const outputValidation: ValidationResult = validationMethods[type](contract);

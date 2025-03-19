@@ -1,12 +1,12 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import {
-    ImageController
-} from "@modules/file-service/controllers/ImageController";
-import { ImageService } from "@modules/file-service/services/ImageService";
+    FileController
+} from "@modules/file-service/controllers/FileController";
+import { FileService } from "@modules/file-service/services/FIleService";
 import {
-    ImageServiceImpl
-} from "@modules/file-service/services/impl/ImageServiceImpl";
-import { IImageUploadResponse } from "@modules/file-service/services/io/IImage";
+    FileServiceImpl
+} from "@modules/file-service/services/impl/FileServiceImpl";
+import { IFileUploadResponse } from "@modules/file-service/services/io/IFile";
 import { IContract } from "@modules/user-service/services/io/IContract";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -21,20 +21,20 @@ const logger: pino.Logger = createLogger(module);
  * Controller class for handling image-related operations.
  * This class provides methods to create, delete, retrieve, and assign contracts.
  */
-export class ImageControllerImpl implements ImageController
+export class FileControllerImpl implements FileController
 {
     /**
      * Singleton instance of ContractController.
      *
      * @private
      */
-    private static instance: ImageController;
+    private static instance: FileController;
 
     /**
      * The ContractService instance to use for image operations.
      * @private
      */
-    private readonly service: ImageService;
+    private readonly service: FileService;
 
     /**
      * Constructs a new ContractController instance.
@@ -43,7 +43,7 @@ export class ImageControllerImpl implements ImageController
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    constructor(service: ImageService, enforce: () => void)
+    constructor(service: FileService, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -58,14 +58,14 @@ export class ImageControllerImpl implements ImageController
      *
      * @returns The singleton instance of ContractController.
      */
-    public static getInstance(): ImageController
+    public static getInstance(): FileController
     {
-        if (!ImageControllerImpl.instance)
+        if (!FileControllerImpl.instance)
         {
-            ImageControllerImpl.instance = new ImageControllerImpl(ImageServiceImpl.getInstance(), Enforce);
+            FileControllerImpl.instance = new FileControllerImpl(FileServiceImpl.getInstance(), Enforce);
         }
 
-        return ImageControllerImpl.instance;
+        return FileControllerImpl.instance;
     }
 
     /**
@@ -77,7 +77,7 @@ export class ImageControllerImpl implements ImageController
      */
     public uploadHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let image: IImageUploadResponse;
+        let image: IFileUploadResponse;
 
         try
         {

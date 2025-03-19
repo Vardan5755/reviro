@@ -62,6 +62,11 @@ jest.mock("@utils/router/CustomRouter", () => ({
         use: jest.fn()
     }))
 }));
+jest.mock("@modules/fulfillment-service/routes/FulfillmentBaseRouter", () => ({
+    FulfillmentBaseRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
 
 describe("ApiRouter", (): void =>
 {
@@ -96,6 +101,7 @@ describe("ApiRouter", (): void =>
         expect(instance.use).toHaveBeenCalledWith("/ngo", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/file", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/authorization", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/fulfillment", expect.any(Object));
     });
 
     it("should create an instance via getInstance method", (): void =>
