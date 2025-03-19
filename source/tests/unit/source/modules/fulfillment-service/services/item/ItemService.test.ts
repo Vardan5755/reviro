@@ -1,6 +1,8 @@
 import { IById } from "@common/io/ICustomService";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
+import {
+    ItemService
+} from "@modules/fulfillment-service/services/item/ItemService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
@@ -38,7 +40,6 @@ describe("ItemService", (): void =>
         preview: "/image",
         min_order_quantity: 1,
         threshold_quantity: 1,
-        partner_id: "partner123",
         created_at: Date.now(),
         updated_at: Date.now()
     };

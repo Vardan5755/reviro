@@ -14,7 +14,7 @@ export interface IItem
     description?: string;
     min_order_quantity: number;
     threshold_quantity: number;
-    partners: IPartner[];
+    partners?: IPartner[];
     created_at?: number;
     updated_at?: number;
 }

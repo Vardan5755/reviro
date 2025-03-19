@@ -3,14 +3,22 @@ import Item from "@config/db/models/Item";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import {
+    IServiceData
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
-import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    ItemService
+} from "@modules/fulfillment-service/services/item/ItemService";
+import {
+    ItemDataValidator
+} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
 import { FileUtils } from "@utils/image/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -215,16 +223,15 @@ describe("ItemServiceImpl", (): void =>
 
     describe("create()", (): void =>
     {
-        const mockItem = {
-            partner_id: "test_user_id"
+        const mockItem: IItem = {
+            ...createdItem,
+            partners: [{ partner_id: "test_user_id", name: "Test User", region: "Test Region" }]
         };
         it("should create a Item successfully", async (): Promise<void> =>
         {
             jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
 
-            const result: IItem = await itemService.create({
-                ...mockItem
-            });
+            const result: IItem = await itemService.create(mockItem);
 
             expect(Item.create).toHaveBeenCalledWith({
                 ...mockItem

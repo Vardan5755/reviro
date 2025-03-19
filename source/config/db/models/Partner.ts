@@ -20,8 +20,8 @@ export interface IPartner
     partner_id: string;
     name: string;
     region: string;
-    created_at: number;
-    updated_at: number;
+    created_at?: number;
+    updated_at?: number;
     users?: IUser[];
 }
 
