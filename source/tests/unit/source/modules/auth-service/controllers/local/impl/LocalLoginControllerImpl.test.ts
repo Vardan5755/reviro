@@ -27,7 +27,7 @@ jest.mock("passport", () => ({
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator", () => ({
     LoginDataValidator: {
-        validateLoginRequestBody: jest.fn()
+        validateLocalLoginRequestBody: jest.fn()
     }
 }));
 
@@ -136,7 +136,7 @@ describe("LocalLoginController", (): void =>
 
             next = jest.fn();
 
-            (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue({
+            (LoginDataValidator.validateLocalLoginRequestBody as jest.Mock).mockReturnValue({
                 error: null,
                 value: { login_type: "email" }
             });

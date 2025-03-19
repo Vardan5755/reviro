@@ -132,7 +132,7 @@ export class AuthControllerImpl implements AuthController
      */
     public afterLoginHandler: (req: IVerifiedRequest, res: Response) => Promise<void> = async (req: IVerifiedRequest, res: Response) =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
+        const validation: ValidationResult = LoginDataValidator.validateLocalLoginRequestBody(req.query);
 
         if (validation.error)
         {

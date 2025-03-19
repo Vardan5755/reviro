@@ -76,7 +76,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
      */
     public oauthLoginHandler: (req: Request, res: Response, next: NextFunction) => void = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.query);
+        const validation: ValidationResult = LoginDataValidator.validateOAuthLoginRequestBody(req.query);
 
         if (validation.error)
         {
@@ -109,7 +109,7 @@ export class OAuthLoginControllerImpl implements OAuthLoginController
         try
         {
             const info: IAuthUserPayload = StringFormatter.toJson(req.query.state as string) as IAuthUserPayload;
-            const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(info);
+            const validation: ValidationResult = LoginDataValidator.validateOAuthLoginRequestBody(info);
 
             if (validation.error)
             {

@@ -12,19 +12,29 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import {
+    IGroup
+} from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    IServiceData
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
+import {
+    UserDataValidator
+} from "@modules/user-service/services/user/validator/UserDataValidator";
 import { FileUtils } from "@utils/image/FileUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { FindOptions } from "sequelize";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -341,15 +351,17 @@ describe("UserServiceImpl", (): void =>
         {
             (UserDataValidator.validateCreateRequestBody as jest.Mock).mockReturnValue({ value: user });
 
+            const userToCreate = { ...createdUser, partner_id: null };
+
             (User.create as jest.Mock).mockResolvedValue({
-                toJSON: jest.fn().mockReturnValue(createdUser)
+                toJSON: jest.fn().mockReturnValue(userToCreate)
             });
 
-            jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
+            jest.spyOn(service, "validateOutput").mockReturnValue(userToCreate);
 
-            result = await service.create(createdUser);
+            result = await service.create(userToCreate);
 
-            expect(result).toEqual(createdUser);
+            expect(result).toEqual(userToCreate);
             expect(User.create).toHaveBeenCalled();
         });
 

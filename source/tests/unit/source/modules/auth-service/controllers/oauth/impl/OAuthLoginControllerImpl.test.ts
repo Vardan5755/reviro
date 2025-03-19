@@ -1,20 +1,22 @@
-import { OAuthLoginControllerImpl } from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
+import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
-import passport from "passport";
-import { NextFunction, Request, Response } from "express";
 import {
     AuthScopes
 } from "@modules/auth-service/authorization/authorize/io/AuthenticationOptions";
+import { AuthConfig } from "@modules/auth-service/controllers/io/AuthConfig";
+import {
+    OAuthLoginControllerImpl
+} from "@modules/auth-service/controllers/oauth/impl/OAuthLoginControllerImpl";
 import {
     OAuthLoginController
 } from "@modules/auth-service/controllers/oauth/OAuthLoginController";
-import { InstantiationError } from "@errors/InstantiationError";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
+import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
+import passport from "passport";
 
 jest.mock("passport", () => ({
     authenticate: jest.fn()
@@ -119,7 +121,7 @@ describe("OAuthLoginControllerImpl", (): void =>
     it("should call passport.authenticate with correct arguments on success", (): void =>
     {
         const mockValidationResult = { value: { login_type: "google", heroboard_id: "123" } };
-        (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue(mockValidationResult);
+        (LoginDataValidator.validateOAuthLoginRequestBody as jest.Mock).mockReturnValue(mockValidationResult);
 
         const mockAuthConfig = {
             get: jest.fn().mockReturnValue({
@@ -134,7 +136,7 @@ describe("OAuthLoginControllerImpl", (): void =>
 
         controller.oauthLoginCallbackHandler(req as Request, res as Response, next);
 
-        expect(LoginDataValidator.validateLoginRequestBody).toHaveBeenCalledWith({ login_type: "google", heroboard_id: "123" });
+        expect(LoginDataValidator.validateOAuthLoginRequestBody).toHaveBeenCalledWith({ login_type: "google", heroboard_id: "123" });
         expect(passport.authenticate).toHaveBeenCalledWith("google", {
             scope: [AuthScopes.GOOGLE],
             session: false,
@@ -146,7 +148,7 @@ describe("OAuthLoginControllerImpl", (): void =>
 
     it("should handle validation error correctly", (): void =>
     {
-        (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue({
+        (LoginDataValidator.validateOAuthLoginRequestBody as jest.Mock).mockReturnValue({
             error: mockValidationError
         });
 
@@ -154,7 +156,7 @@ describe("OAuthLoginControllerImpl", (): void =>
 
         controller.oauthLoginCallbackHandler(req as Request, res as Response, next);
 
-        expect(LoginDataValidator.validateLoginRequestBody).toHaveBeenCalled();
+        expect(LoginDataValidator.validateOAuthLoginRequestBody).toHaveBeenCalled();
         expect(controller["handleFailResponse"]).toHaveBeenCalledWith(
             res,
             mockValidationError,
@@ -165,7 +167,7 @@ describe("OAuthLoginControllerImpl", (): void =>
     it("should call next with error on unexpected exception", (): void =>
     {
         const error = new Error("Unexpected error");
-        (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockImplementation((): never =>
+        (LoginDataValidator.validateOAuthLoginRequestBody as jest.Mock).mockImplementation((): never =>
         {
             throw error;
         });

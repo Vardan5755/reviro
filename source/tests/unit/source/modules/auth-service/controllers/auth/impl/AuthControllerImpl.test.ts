@@ -1,21 +1,41 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/LoginTypes";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
-import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    AuthController
+} from "@modules/auth-service/controllers/auth/AuthController";
+import {
+    AuthControllerImpl
+} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import {
+    PasswordValidator
+} from "@modules/auth-service/controllers/validator/PasswordValidator";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {
+    LocationServiceImpl
+} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    UserServiceImpl
+} from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
@@ -30,7 +50,7 @@ jest.mock("passport", () => ({
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator", () => ({
     LoginDataValidator: {
-        validateLoginRequestBody: jest.fn()
+        validateLocalLoginRequestBody: jest.fn()
     }
 }));
 
@@ -172,8 +192,8 @@ describe("AuthControllerImpl", (): void =>
             const mockLocation: ILocation = { place_id: "testPlaceId" } as ILocation;
             fetchByIdMock.mockResolvedValue(mockLocation);
 
-            const validateLoginRequestBodyMock = LoginDataValidator.validateLoginRequestBody as jest.Mock;
-            validateLoginRequestBodyMock.mockReturnValue(mockValidation);
+            const validateLocalLoginRequestBodyMock = LoginDataValidator.validateLocalLoginRequestBody as jest.Mock;
+            validateLocalLoginRequestBodyMock.mockReturnValue(mockValidation);
 
             await controller.afterLoginHandler(req as any, res as any, next);
 
@@ -184,7 +204,7 @@ describe("AuthControllerImpl", (): void =>
         {
             fetchByIdMock.mockResolvedValue(null);
 
-            (LoginDataValidator.validateLoginRequestBody as jest.Mock).mockReturnValue(mockValidation);
+            (LoginDataValidator.validateLocalLoginRequestBody as jest.Mock).mockReturnValue(mockValidation);
 
             controller["handleFailResponse"] = jest.fn();
 

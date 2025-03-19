@@ -78,7 +78,7 @@ export class LocalLoginControllerImpl implements LocalLoginController
      */
     public loginAuthHandler: (req: Request, res: Response, next: NextFunction) => void = (req: Request, res: Response, next: NextFunction): void =>
     {
-        const validation: ValidationResult = LoginDataValidator.validateLoginRequestBody(req.body);
+        const validation: ValidationResult = LoginDataValidator.validateLocalLoginRequestBody(req.body);
 
         if (validation.error)
         {

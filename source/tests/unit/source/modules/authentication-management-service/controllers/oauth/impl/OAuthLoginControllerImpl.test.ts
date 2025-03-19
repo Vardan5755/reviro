@@ -97,7 +97,7 @@ describe("OAuthLoginControllerImpl", (): void =>
     {
         it("should return 400 if validation fails", async (): Promise<void> =>
         {
-            jest.spyOn(LoginDataValidator, "validateLoginRequestBody").mockReturnValue({ error: { message: "Invalid Request" } } as any);
+            jest.spyOn(LoginDataValidator, "validateOAuthLoginRequestBody").mockReturnValue({ error: { message: "Invalid Request" } } as any);
 
             const controllerWithMethod = controller as unknown as {
                 handleFailResponse: jest.Mock;
@@ -121,7 +121,7 @@ describe("OAuthLoginControllerImpl", (): void =>
                 value: { login_type: "USER_LOGIN" }
             };
 
-            jest.spyOn(LoginDataValidator, "validateLoginRequestBody").mockReturnValue(validationResult);
+            jest.spyOn(LoginDataValidator, "validateOAuthLoginRequestBody").mockReturnValue(validationResult);
 
             mockRequest = {
                 query: { login_type: "USER_LOGIN" },

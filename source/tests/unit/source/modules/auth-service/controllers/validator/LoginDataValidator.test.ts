@@ -53,7 +53,7 @@ describe("LoginDataValidator", (): void =>
         });
     });
 
-    describe("validateLoginRequestBody", (): void =>
+    describe("validateLocalLoginRequestBody", (): void =>
     {
         it("should return validation success for valid login request body", (): void =>
         {
@@ -63,7 +63,7 @@ describe("LoginDataValidator", (): void =>
                 password: "12345678"
             };
 
-            result = LoginDataValidator.validateLoginRequestBody(validData);
+            result = LoginDataValidator.validateLocalLoginRequestBody(validData);
 
             expect(result.error).toBeUndefined();
             expect(result.value).toEqual(validData);
@@ -75,7 +75,7 @@ describe("LoginDataValidator", (): void =>
                 login_type: "INVALID_LOGIN_TYPE"
             };
 
-            result = LoginDataValidator.validateLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateLocalLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toContain(
@@ -87,7 +87,7 @@ describe("LoginDataValidator", (): void =>
         {
             const invalidData = {};
 
-            result = LoginDataValidator.validateLoginRequestBody(invalidData);
+            result = LoginDataValidator.validateLocalLoginRequestBody(invalidData);
 
             expect(result.error).toBeDefined();
             expect(result.error?.message).toMatch(/"login_type" is required/);

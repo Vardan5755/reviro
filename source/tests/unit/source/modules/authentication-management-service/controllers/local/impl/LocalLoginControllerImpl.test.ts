@@ -1,7 +1,15 @@
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { LocalLoginControllerImpl } from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
-import { LocalLoginController } from "@modules/auth-service/controllers/local/LocalLoginController";
-import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    LocalLoginControllerImpl
+} from "@modules/auth-service/controllers/local/impl/LocalLoginControllerImpl";
+import {
+    LocalLoginController
+} from "@modules/auth-service/controllers/local/LocalLoginController";
+import {
+    LoginDataValidator
+} from "@modules/auth-service/controllers/validator/LoginDataValidator";
 import { Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 
@@ -69,7 +77,7 @@ describe("LocalLoginControllerImpl", (): void =>
         it("should return a bad request response if validation fails", (): void =>
         {
             const validationError = { error: { message: "Invalid login type" } };
-            jest.spyOn(LoginDataValidator, "validateLoginRequestBody").mockReturnValue(validationError as any);
+            jest.spyOn(LoginDataValidator, "validateLocalLoginRequestBody").mockReturnValue(validationError as any);
 
             const req = { body: { login_type: "local" } } as unknown as Request;
 

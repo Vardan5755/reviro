@@ -1,4 +1,6 @@
-import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    ItemDataValidator
+} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
 import joi, { ValidationResult } from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
@@ -96,11 +98,7 @@ describe("ItemDataValidator", (): void =>
     describe("outputArrayValidation", (): void =>
     {
         const outputData = {
-            data: [
-                {
-                    ...data
-                }
-            ],
+            data: [data],
             pages: {
                 current: 1,
                 hasNext: false,

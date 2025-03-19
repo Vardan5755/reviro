@@ -21,7 +21,19 @@ export class LoginDataValidator
      * Schema for validating the request body of SSO login.
      * @private
      */
-    private static loginRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static localLoginRequestBodySchema: ObjectSchema = joi.object().keys({
+        login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
+        email: joi.string().email().required(),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        access_token: joi.string().allow(null),
+        heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH)
+    });
+
+    /**
+     * Schema for validating the request body of SSO login.
+     * @private
+     */
+    private static oauthLoginRequestBodySchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
         email: joi.string().email().required(),
         password: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -46,8 +58,19 @@ export class LoginDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateLoginRequestBody(data: {}): ValidationResult
+    public static validateOAuthLoginRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LoginDataValidator.loginRequestBodySchema);
+        return setupValidator(data, LoginDataValidator.localLoginRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for local login.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateLocalLoginRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, LoginDataValidator.oauthLoginRequestBodySchema);
     }
 }
