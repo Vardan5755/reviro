@@ -18,7 +18,7 @@ export class LoginDataValidator
     });
 
     /**
-     * Schema for validating the request body of SSO login.
+     * Schema for validating the request body of local login.
      * @private
      */
     private static localLoginRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -35,8 +35,6 @@ export class LoginDataValidator
      */
     private static oauthLoginRequestBodySchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
-        email: joi.string().email().required(),
-        password: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         access_token: joi.string().allow(null),
         heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
@@ -60,7 +58,7 @@ export class LoginDataValidator
      */
     public static validateOAuthLoginRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LoginDataValidator.localLoginRequestBodySchema);
+        return setupValidator(data, LoginDataValidator.oauthLoginRequestBodySchema);
     }
 
     /**
@@ -71,6 +69,6 @@ export class LoginDataValidator
      */
     public static validateLocalLoginRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, LoginDataValidator.oauthLoginRequestBodySchema);
+        return setupValidator(data, LoginDataValidator.localLoginRequestBodySchema);
     }
 }
