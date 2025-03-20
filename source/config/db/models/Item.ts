@@ -40,9 +40,6 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     declare status: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare region: string;
-
-    @Column({ type: DataType.STRING, allowNull: false })
     declare template: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

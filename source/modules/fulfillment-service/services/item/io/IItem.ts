@@ -8,7 +8,6 @@ export interface IItem
     price_per_batch: string;
     batch_size: string;
     status: string;
-    region: string;
     template: string;
     preview: string;
     description?: string;

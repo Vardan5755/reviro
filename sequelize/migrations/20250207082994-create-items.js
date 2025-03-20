@@ -26,10 +26,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            region: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             template: {
                 type: Sequelize.STRING,
                 allowNull: false
