@@ -4,7 +4,7 @@ import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { CompanyPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     CompanyDataValidator
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";

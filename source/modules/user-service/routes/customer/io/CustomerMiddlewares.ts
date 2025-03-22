@@ -1,5 +1,5 @@
-import { ApiKeyHeader } from "@common/io/IApiKeys";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ApiKeyHeader } from "@common/io/enum/IApiKeys";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     authenticateApiKey,
     authorize,

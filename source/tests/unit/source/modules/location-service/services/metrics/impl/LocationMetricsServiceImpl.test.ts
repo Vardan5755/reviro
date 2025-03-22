@@ -9,7 +9,7 @@ import {
 import {
     LocationMetricsDataValidator
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 jest.mock("@config/db/models/LocationMetrics", () =>
 {

@@ -1,5 +1,5 @@
 import { IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";

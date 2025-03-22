@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { LoginTypes } from "@common/io/LoginTypes";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Customer from "@config/db/models/Customer";
 import Role from "@config/db/models/Role";

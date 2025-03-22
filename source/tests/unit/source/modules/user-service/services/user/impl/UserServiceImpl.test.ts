@@ -1,7 +1,7 @@
-import { AssociationTypes } from "@common/io/AssociationTypes";
+import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { Constants } from "@common/io/Constants";
 import { IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";

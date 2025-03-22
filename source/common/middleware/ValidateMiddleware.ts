@@ -1,4 +1,4 @@
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import { ValidationError } from "@errors/ValidationError";
 import { NextFunction, Request, Response } from "express";
 import { ValidationResult } from "joi";

@@ -1,5 +1,5 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import {
     PartnerAccessControlServiceImpl
 } from "@common/partner/impl/PartnerAccessControlServiceImpl";

@@ -8,6 +8,7 @@ import {
     ItemPermissions,
     LocationPermissions,
     NgoPermissions,
+    PartnerPermissions,
     PaymentPermissions,
     PermissionsForPermissions,
     ReviewerPermissions,
@@ -39,7 +40,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(TemplatePermissions),
         ...Object.values(GroupPermissions),
         ...Object.values(RolePermissions),
-        ...Object.values(ItemPermissions)
+        ...Object.values(ItemPermissions),
+        ...Object.values(PartnerPermissions)
     ]
 };
 
@@ -132,6 +134,10 @@ export const PermissionDefinitions = {
     ItemPermissions: {
         tag: "item",
         values: Object.values(ItemPermissions)
+    },
+    PartnerPermissions: {
+        tag: "partner",
+        values: Object.values(PartnerPermissions)
     }
 };
 
@@ -154,15 +160,15 @@ const AdminPermissions: Record<string, Array<string>> = {
 /**
  * Partner admin permissions
  */
-const PartnerPermissions: Record<string, Array<string>> = {
+const PartnerPermissionsList: Record<string, Array<string>> = {
     permissions: [
         ...Object.values(UserPermissions),
         ...Object.values(AuthPermissions),
         ...Object.values(DashboardPermissions),
         ...Object.values(GroupPermissions),
         ...Object.values(RolePermissions),
-        ItemPermissions.READ_ITEM,
-        ItemPermissions.UPDATE_ITEM,
+        ItemPermissions.READ_ITEM_STRICT,
+        ItemPermissions.UPDATE_ITEM_STRICT,
         PermissionsForPermissions.READ_PERMISSION_STRICT
     ]
 };
@@ -196,7 +202,7 @@ export const RoleDefinitions: Record<string, Record<string, Array<string> | bool
     },
     [IRoleTypes.WarehouseAgent]: {
         is_editable: true,
-        permissions: PartnerPermissions.permissions
+        permissions: PartnerPermissionsList.permissions
     },
     [IRoleTypes.Customer]: {
         is_editable: false,

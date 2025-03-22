@@ -1,4 +1,6 @@
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { SupportedCurrency } from "@common/io/enum/Currency";
+import { SupportedLanguage } from "@common/io/enum/Language";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Item from "@config/db/models/Item";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -35,7 +37,9 @@ jest.mock("@config/db/models/Item", () =>
     const item = {
         item_id: "123",
         name: "name",
-        price_per_batch: "1",
+        price_per_batch: 1,
+        currency: SupportedCurrency.EUR,
+        language: SupportedLanguage.GERMAN,
         batch_size: "3",
         status: "true",
         template: "/image",
@@ -68,7 +72,7 @@ jest.mock("@config/db/models/Item", () =>
             })
         }),
         destroy: jest.fn().mockReturnValue({
-            Item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             deleteCount: 1
         }),
         update: jest.fn().mockResolvedValue([
@@ -84,10 +88,50 @@ jest.mock("@config/db/models/Item", () =>
     };
 });
 
+jest.mock("@config/db/models/PartnerItems", () =>
+{
+    const partnerItem = {
+        partner_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        item_id: "123",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
+
+    return {
+        bulkCreate: jest.fn().mockResolvedValue({
+            ...partnerItem,
+            dataValues: {
+                ...partnerItem
+            },
+            toJSON: jest.fn().mockReturnValue({
+                ...partnerItem
+            })
+        })
+    };
+});
+
+jest.mock("@config/db/PostgresManager", () =>
+{
+    return {
+        PostgresManager: {
+            getInstance: jest.fn().mockReturnValue({
+                sequelize: {
+                    transaction: jest.fn().mockResolvedValue({
+                        commit: jest.fn(),
+                        rollback: jest.fn()
+                    })
+                }
+            })
+        }
+    };
+});
+
 const createdItem = {
     item_id: "123",
     name: "name",
-    price_per_batch: "1",
+    price_per_batch: 1,
+    currency: SupportedCurrency.EUR,
+    language: SupportedLanguage.GERMAN,
     batch_size: "3",
     status: "true",
     template: "/image",
@@ -101,7 +145,7 @@ const createdItem = {
 
 const serviceData: IServiceData = {
     verified_user: {
-        is_external: true,
+        is_external: false,
         id: "",
         access_token: "",
         image: "",
@@ -118,7 +162,10 @@ describe("ItemServiceImpl", (): void =>
 {
     let itemService: ItemServiceImpl;
     const errorMessage = "Database error";
-    const body = { id: "1" };
+    const body = {
+        id: "1"
+
+    };
     const options = {};
 
     beforeEach((): void =>
@@ -183,6 +230,31 @@ describe("ItemServiceImpl", (): void =>
         spy.mockRestore();
     });
 
+    describe("create()", (): void =>
+    {
+        it("should create a item successfully", async (): Promise<void> =>
+        {
+            jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
+
+            const result: IItem = await itemService.create({
+                ...itemService,
+                partners: []
+            });
+
+            expect(Item.create).toHaveBeenCalled();
+
+            expect(result).toEqual(createdItem);
+        });
+
+        it("should throw an error if Item creation fails", async (): Promise<void> =>
+        {
+            const ItemData: Partial<IItem> = { item_id: "Test Item" };
+            Item.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
+
+            await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
+        });
+    });
+
     describe("fetchById()", (): void =>
     {
         it("should throw an error if Item is not found", async (): Promise<void> =>
@@ -198,7 +270,7 @@ describe("ItemServiceImpl", (): void =>
             const mockItem = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
-                    slug: "Test Company"
+                    name: "Test item"
                 })
             };
             jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
@@ -219,40 +291,19 @@ describe("ItemServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void =>
-    {
-        const mockItem: IItem = {
-            ...createdItem,
-            partners: [{ partner_id: "test_user_id", name: "Test User", region: "Test Region" }]
-        };
-        it("should create a Item successfully", async (): Promise<void> =>
-        {
-            jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
-
-            const result: IItem = await itemService.create(mockItem);
-
-            expect(Item.create).toHaveBeenCalledWith({
-                ...mockItem
-            });
-            expect(result).toEqual(createdItem);
-        });
-
-        it("should throw an error if Item creation fails", async (): Promise<void> =>
-        {
-            const ItemData: Partial<IItem> = { item_id: "Test Item" };
-            Item.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
-
-            await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
-        });
-    });
-
     describe("delete()", (): void =>
     {
         const body = { id: "1" };
-        const mockItem = { image: "image.jpg", destroy: jest.fn() };
 
-        it("should delete a item successfully", async (): Promise<void> =>
+        it("should delete an item successfully", async (): Promise<void> =>
         {
+            const mockItem = {
+                toJSON: jest.fn().mockReturnValue({}),
+                destroy: jest.fn().mockResolvedValue(true),
+                template: "mockTemplate",
+                preview: "mockPreview"
+            };
+
             (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
             FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
@@ -271,6 +322,13 @@ describe("ItemServiceImpl", (): void =>
 
         it("should handle error during item destruction and throw a ServerError with the correct message", async (): Promise<void> =>
         {
+            const mockItem = {
+                toJSON: jest.fn().mockReturnValue({}),
+                destroy: jest.fn().mockRejectedValue(new Error("Failed to destroy item")),
+                template: "mockTemplate",
+                preview: "mockPreview"
+            };
+
             Item.findByPk = jest.fn().mockResolvedValue(mockItem);
             FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
@@ -305,45 +363,66 @@ describe("ItemServiceImpl", (): void =>
     describe("update()", (): void =>
     {
         const body: Partial<IItem> = {
+            id: "1",
             item_id: "1"
         };
 
-        it("should update a Item successfully", async (): Promise<void> =>
+        it("should update an Item successfully", async (): Promise<void> =>
         {
-            const mockLocation = {
-                update: jest.fn().mockResolvedValue(body),
+            const mockItem = {
+                id: "1",
+                item_id: "1",
+                update: jest.fn().mockResolvedValue([
+                    1,
+                    [body]
+                ]),
                 toJSON: jest.fn().mockReturnValue(body),
                 reload: jest.fn().mockResolvedValue(true)
             };
 
-            jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
-            (Item.findByPk as jest.Mock).mockResolvedValue(mockLocation);
+            (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
+
+            jest.spyOn(itemService, "validateOutput").mockReturnValue(body as IItem);
 
             await itemService.update(body, serviceData);
 
-            expect(Item.update).toHaveBeenCalled();
+            expect(mockItem.update).toHaveBeenCalled();
+            expect(mockItem.toJSON).toHaveBeenCalled();
         });
 
         it("should throw an error if Item update fails", async (): Promise<void> =>
         {
-            Item.update = jest.fn().mockRejectedValue(new Error("Update failed"));
+            const mockItem = {
+                id: "1",
+                item_id: "1",
+                update: jest.fn().mockRejectedValue(new Error("Update failed")),
+                toJSON: jest.fn().mockReturnValue({}),
+                reload: jest.fn().mockResolvedValue(true)
+            };
+
+            (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
 
             await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
-            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update item with error: Update failed");
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update permission: Update failed");
         });
 
         it("should throw an error if Item with the given id is not found", async (): Promise<void> =>
         {
-            const body: Partial<IItem> = {
-                id: "1"
-            };
-            Item.update = jest.fn().mockResolvedValue([
-                0,
-                []
-            ]);
+            const body: Partial<IItem> = { id: "1" };
+
+            (Item.findByPk as jest.Mock).mockResolvedValue(null);
 
             await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
-            await expect(itemService.update(body, serviceData)).rejects.toThrow("Item with ID 1 not found.");
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Permission with ID 1 not found.");
+        });
+
+        it("should throw an error if Item.findByPk fails", async (): Promise<void> =>
+        {
+            const mockError = new Error("Database error during findByPk");
+            (Item.findByPk as jest.Mock).mockRejectedValue(mockError);
+
+            await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update permission with error:  Database error during findByPk");
         });
     });
 

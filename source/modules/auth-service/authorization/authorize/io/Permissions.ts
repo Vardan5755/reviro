@@ -248,7 +248,7 @@ export enum PermissionsForPermissions
 }
 
 /**
- * The permissions for the permission.
+ * The permissions for the items.
  */
 export enum ItemPermissions
 {
@@ -258,5 +258,20 @@ export enum ItemPermissions
     DELETE_ITEM = "delete:item",
     READ_ITEM_SELF = "read:item:self",
     UPDATE_ITEM_SELF = "update:item:self",
+    UPDATE_ITEM_STRICT = "update:item:strict",
     READ_ITEM_STRICT = "read:item:strict"
+}
+
+/**
+ * The permissions for the partners.
+ */
+export enum PartnerPermissions
+{
+    CREATE_PARTNER = "create:partner",
+    READ_PARTNER = "read:partner",
+    UPDATE_PARTNER = "update:partner",
+    DELETE_PARTNER = "delete:partner",
+    READ_PARTNER_SELF = "read:partner:self",
+    UPDATE_PARTNER_SELF = "update:partner:self",
+    READ_PARTNER_STRICT = "read:partner:strict"
 }

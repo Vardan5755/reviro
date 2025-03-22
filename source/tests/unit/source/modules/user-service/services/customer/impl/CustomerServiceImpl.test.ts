@@ -1,6 +1,6 @@
 import { Constants } from "@common/io/Constants";
 import { IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Customer from "@config/db/models/Customer";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";

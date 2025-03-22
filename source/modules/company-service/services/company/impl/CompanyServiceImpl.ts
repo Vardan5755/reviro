@@ -1,5 +1,5 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";

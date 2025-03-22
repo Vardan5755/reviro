@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import {
     LoginDataValidator
 } from "@modules/auth-service/controllers/validator/LoginDataValidator";

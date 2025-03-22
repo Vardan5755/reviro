@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import {
     JwtValidator
 } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";

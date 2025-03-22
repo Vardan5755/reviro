@@ -4,7 +4,7 @@ import { ContractServiceImpl } from "@modules/user-service/services/contract/imp
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ContractDataValidator } from "@modules/user-service/services/contract/validator/ContractDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { ContractService } from "@modules/user-service/services/contract/ContractService";
 import { IContract } from "@modules/user-service/services/io/IContract";
 import Contract from "@config/db/models/Contract";

@@ -1,4 +1,4 @@
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Customer from "@config/db/models/Customer";
 import Location from "@config/db/models/Location";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";

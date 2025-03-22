@@ -5,6 +5,7 @@ import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn(() => ({ error: jest.fn() }))
@@ -134,14 +135,15 @@ describe("AuthControllerImpl", (): void =>
         {
             const req = {
                 query: {
-                    login_type: "user",
-                    heroboard_id: "123"
+                    login_type: LoginTypes.USER_LOGIN,
+                    heroboard_id: "123",
+                    access_token: "test-token"
                 }
             } as unknown as CustomRequest;
 
             await authController.afterLoginHandler(req, mockRes as Response);
             expect(mockRes.redirect).toHaveBeenCalledWith(
-                `${process.env.FRONTEND_HOST}/auth-google?access_token=undefined`
+                `${process.env.FRONTEND_HOST}/auth-google?access_token=test-token`
             );
         });
 

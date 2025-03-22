@@ -9,7 +9,7 @@ import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/v
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 jest.mock("@config/db/models/Reviewer");
 jest.mock("@modules/user-service/services/reviewer/validator/ReviewerDataValidator");

@@ -1,3 +1,5 @@
+import { SupportedCurrency } from "@common/io/enum/Currency";
+import { SupportedLanguage } from "@common/io/enum/Language";
 import { IById } from "@common/io/ICustomService";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
@@ -18,7 +20,9 @@ describe("ItemService", (): void =>
 
     const item = {
         name: "name",
-        price_per_batch: "1",
+        price_per_batch: 1,
+        currency: SupportedCurrency.EUR,
+        language: SupportedLanguage.GERMAN,
         batch_size: "3",
         status: "true",
         template: "/image",
@@ -31,7 +35,9 @@ describe("ItemService", (): void =>
     const createdItem: IItem = {
         item_id: "123",
         name: "name",
-        price_per_batch: "1",
+        price_per_batch: 1,
+        currency: SupportedCurrency.EUR,
+        language: SupportedLanguage.GERMAN,
         batch_size: "3",
         status: "true",
         template: "/image",

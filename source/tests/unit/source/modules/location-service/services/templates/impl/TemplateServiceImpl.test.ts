@@ -8,7 +8,7 @@ import { TemplateDataValidator } from "@modules/location-service/services/templa
 import { ValidationError } from "@errors/ValidationError";
 import QRCode from "qrcode";
 import { Transaction } from "sequelize";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IGenerateTemplate } from "@modules/location-service/services/io/ITemplate";
 import { InstantiationError } from "@errors/InstantiationError";
 import { TemplateService } from "@modules/location-service/services/template/TemplateService";

@@ -1,5 +1,5 @@
 import { IAuthUserPayload } from "@config/auth/io/IAuth";
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 
 describe("IAuthUserPayload Interface", (): void =>
 {

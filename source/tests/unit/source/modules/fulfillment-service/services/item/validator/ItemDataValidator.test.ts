@@ -1,3 +1,5 @@
+import { SupportedCurrency } from "@common/io/enum/Currency";
+import { SupportedLanguage } from "@common/io/enum/Language";
 import {
     ItemDataValidator
 } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
@@ -9,27 +11,43 @@ jest.mock("@utils/validator/SetupValidator", () => ({
 
 const item = {
     name: "name",
-    price_per_batch: "1",
+    price_per_batch: 1,
+    currency: SupportedCurrency.EUR,
+    language: SupportedLanguage.GERMAN,
     batch_size: "3",
     status: "true",
     template: "/image",
     preview: "/image",
     min_order_quantity: 1,
-    threshold_quantity: 1,
-    partner_id: "partner123"
+    partners: [
+        {
+            partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd"
+        }
+    ],
+    threshold_quantity: 1
 };
 
 const data = {
     item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     name: "name",
-    price_per_batch: "1",
+    price_per_batch: 1,
+    currency: SupportedCurrency.EUR,
+    language: SupportedLanguage.GERMAN,
     batch_size: "3",
     status: "true",
     template: "/image",
     preview: "/image",
     min_order_quantity: 1,
     threshold_quantity: 1,
-    partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+    partners: [
+        {
+            partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            name: "name",
+            region: "region",
+            created_at: Date.now(),
+            updated_at: Date.now()
+        }
+    ],
     created_at: Date.now(),
     updated_at: Date.now()
 };
@@ -89,7 +107,7 @@ describe("ItemDataValidator", (): void =>
         {
             const invalidData = { item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
             result = ItemDataValidator.outputValidate(invalidData);
-            expectValidationError(result, "partner_id");
+            expectValidationError(result, "name");
         });
     });
 

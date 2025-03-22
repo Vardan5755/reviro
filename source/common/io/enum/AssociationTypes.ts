@@ -1,5 +1,5 @@
 /**
- * Global associaton types for the application.
+ * Global association types for the application.
  */
 export enum AssociationTypes
 {

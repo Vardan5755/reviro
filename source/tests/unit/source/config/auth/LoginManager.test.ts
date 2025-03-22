@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { LoginManager } from "@config/auth/LoginManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {

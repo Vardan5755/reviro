@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-    async up (queryInterface, Sequelize)
+    async up(queryInterface, Sequelize)
     {
         await queryInterface.createTable("partners", {
             partner_id: {
@@ -15,6 +15,14 @@ module.exports = {
                 allowNull: false
             },
             region: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            status: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            type: {
                 type: Sequelize.STRING,
                 allowNull: false
             },
@@ -31,7 +39,7 @@ module.exports = {
         });
     },
 
-    async down (queryInterface, Sequelize)
+    async down(queryInterface, Sequelize)
     {
         await queryInterface.dropTable("partners");
     }

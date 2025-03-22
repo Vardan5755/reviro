@@ -2,7 +2,7 @@ import { StripeMiddlewares } from "@modules/payment-service/routes/stripe/io/Str
 import { authorize } from "@common/middleware/AuthorizeMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { PaymentPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     PaymentDataValidator
 } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";

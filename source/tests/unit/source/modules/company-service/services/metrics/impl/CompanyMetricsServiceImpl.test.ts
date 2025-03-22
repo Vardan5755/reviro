@@ -12,7 +12,7 @@ import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
 import { ValidationError } from "@errors/ValidationError";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 jest.mock("@config/db/models/CompanyMetrics", () =>
 {

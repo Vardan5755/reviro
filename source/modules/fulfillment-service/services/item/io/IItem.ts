@@ -1,11 +1,15 @@
-import { IPartner } from "@config/db/models/Partner";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 
 export interface IItem
 {
     id?: string;
     item_id: string;
     name: string;
-    price_per_batch: string;
+    price_per_batch: number;
+    currency: string;
+    language: string;
     batch_size: string;
     status: string;
     template: string;

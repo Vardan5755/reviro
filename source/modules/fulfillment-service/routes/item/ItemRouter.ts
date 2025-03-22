@@ -1,17 +1,11 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    ItemControllerImpl
-} from "@modules/fulfillment-service/controllers/item/impl/ItemControllerImpl";
-import {
-    ItemController
-} from "@modules/fulfillment-service/controllers/item/ItemController";
-import {
-    ItemMiddlewares
-} from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
+import { ItemControllerImpl } from "@modules/fulfillment-service/controllers/item/impl/ItemControllerImpl";
+import { ItemController } from "@modules/fulfillment-service/controllers/item/ItemController";
+import { ItemMiddlewares } from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
- * Class representing the router for location-related endpoints.
+ * Class representing the router for partner-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
 export class ItemRouter extends CustomRouter

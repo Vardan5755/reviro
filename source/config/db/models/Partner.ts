@@ -1,7 +1,9 @@
 import Item from "@config/db/models/Item";
 import PartnerItems from "@config/db/models/PartnerItems";
 import User from "@config/db/models/User";
-import { IUser } from "@modules/user-service/services/io/IUser";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import {
     BelongsToMany,
     Column,
@@ -13,17 +15,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-
-// TODO: this is temporary, will be removed once the partner service is implemented or better place is found
-export interface IPartner
-{
-    partner_id: string;
-    name: string;
-    region: string;
-    created_at?: number;
-    updated_at?: number;
-    users?: IUser[];
-}
 
 interface PartnerCreationAttributes extends Omit<IPartner, "partner_id" | "created_at" | "updated_at">
 {
@@ -45,6 +36,12 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare region: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare status: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare type: string;
 
     @Column({
         type: DataType.BIGINT,
