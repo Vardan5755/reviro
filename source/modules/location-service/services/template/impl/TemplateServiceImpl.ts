@@ -1,5 +1,5 @@
 import { IById } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import { Template } from "@config/db/models/Template";
 import Config from "@config/system-config/Config";

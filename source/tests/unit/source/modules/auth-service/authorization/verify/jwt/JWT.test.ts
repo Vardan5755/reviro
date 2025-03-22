@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";

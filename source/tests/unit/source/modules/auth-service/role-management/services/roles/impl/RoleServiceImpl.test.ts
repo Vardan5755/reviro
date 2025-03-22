@@ -1,4 +1,4 @@
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import { InstantiationError } from "@errors/InstantiationError";

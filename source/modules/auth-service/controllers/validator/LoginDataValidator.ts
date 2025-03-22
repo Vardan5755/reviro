@@ -1,5 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 

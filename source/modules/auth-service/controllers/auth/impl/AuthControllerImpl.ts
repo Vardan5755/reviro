@@ -1,5 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import {
     SendGridTemplates
 } from "@config/messaging/email/io/ISendGridTemplates";

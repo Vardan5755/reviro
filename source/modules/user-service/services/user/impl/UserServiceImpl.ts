@@ -1,8 +1,8 @@
-import { AssociationTypes } from "@common/io/AssociationTypes";
+import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { LoginTypes } from "@common/io/LoginTypes";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import {
     PartnerAccessControlServiceImpl
 } from "@common/partner/impl/PartnerAccessControlServiceImpl";

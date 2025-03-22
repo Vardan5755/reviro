@@ -19,7 +19,7 @@ import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import ReviewTask from "@config/db/models/ReviewTask";
 import { ValidationError } from "@errors/ValidationError";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 const review: IReview = ({
     review_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",

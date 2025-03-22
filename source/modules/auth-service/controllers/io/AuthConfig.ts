@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { AuthStrategy } from "@config/auth/io/AuthStrategy";
 import {
     CustomerLocalStrategy

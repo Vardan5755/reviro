@@ -1,4 +1,4 @@
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     authorize,
     verifyJwtToken
@@ -42,9 +42,9 @@ export const ItemMiddlewares = {
     fetch: {
         fetchByIdMiddlewares: [
             authorize(
-                ItemPermissions.CREATE_ITEM,
                 ItemPermissions.READ_ITEM,
-                ItemPermissions.READ_ITEM_SELF
+                ItemPermissions.READ_ITEM_SELF,
+                ItemPermissions.READ_ITEM_STRICT,
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
@@ -53,7 +53,8 @@ export const ItemMiddlewares = {
         updateByIdMiddlewares: [
             authorize(
                 ItemPermissions.UPDATE_ITEM,
-                ItemPermissions.UPDATE_ITEM_SELF
+                ItemPermissions.UPDATE_ITEM_SELF,
+                ItemPermissions.UPDATE_ITEM_STRICT
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)

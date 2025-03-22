@@ -1,5 +1,5 @@
 import { IById, IMetricParams } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
 import CustomerMetrics from "@config/db/models/CustomerMetrics";
 import { InstantiationError } from "@errors/InstantiationError";

@@ -1,4 +1,4 @@
-import { LoginTypes } from "@common/io/LoginTypes";
+import { LoginTypes } from "@common/io/enum/LoginTypes";
 import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";

@@ -1,5 +1,5 @@
 import Customer from "@config/db/models/Customer";
-import Partner, { IPartner } from "@config/db/models/Partner";
+import Partner from "@config/db/models/Partner";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
@@ -17,6 +17,9 @@ import {
     IPermission
 } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import pino from "pino";

@@ -1,6 +1,7 @@
 import { FulfillmentBaseRouter } from "@modules/fulfillment-service/routes/FulfillmentBaseRouter";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ItemRouter } from "@modules/fulfillment-service/routes/item/ItemRouter";
+import { PartnerRouter } from "@modules/fulfillment-service/routes/partner/PartnerRouter";
 
 jest.mock("express", () =>
 {
@@ -21,6 +22,14 @@ jest.mock("express", () =>
 
 jest.mock("@modules/fulfillment-service/routes/item/ItemRouter", () => ({
     ItemRouter: {
+        getInstance: jest.fn().mockReturnValue({
+            getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
+        })
+    }
+}));
+
+jest.mock("@modules/fulfillment-service/routes/partner/PartnerRouter", () => ({
+    PartnerRouter: {
         getInstance: jest.fn().mockReturnValue({
             getRouter: jest.fn((): any => jest.requireMock("express").__mockRouterInstance)
         })
@@ -50,12 +59,14 @@ describe("FulfillmentBaseRouter", (): void =>
     {
         FulfillmentBaseRouter.getInstance();
         const itemRouterInstance: ItemRouter = ItemRouter.getInstance();
-
+        const partnerRouterInstance: PartnerRouter = PartnerRouter.getInstance();
         itemRouterInstance.getRouter();
-
+        partnerRouterInstance.getRouter();
         const { __mockRouterInstance } = jest.requireMock("express");
 
         expect(__mockRouterInstance.use).toHaveBeenCalledWith("/item", expect.any(Object));
+
+        expect(__mockRouterInstance.use).toHaveBeenCalledWith("/partner", expect.any(Object));
     });
 
     it("should create and return a singleton instance using getInstance", (): void =>

@@ -8,7 +8,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { IDeleteBody } from "@common/io/ICustomService";
 import { SubscriptionDataValidator } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { ValidationError } from "@errors/ValidationError";
 
 jest.mock("@utils/pagination/app/PaginationUtils");

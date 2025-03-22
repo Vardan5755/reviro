@@ -4,7 +4,7 @@ import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { LocationPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     LocationDataValidator
 } from "@modules/location-service/services/location/validator/LocationDataValidator";

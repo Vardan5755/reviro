@@ -4,7 +4,7 @@ import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { ItemPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
@@ -104,6 +104,7 @@ describe("ItemMiddlewares", (): void =>
         expect(authorize).toHaveBeenCalledWith(
             ItemPermissions.UPDATE_ITEM,
             ItemPermissions.UPDATE_ITEM_SELF,
+            ItemPermissions.UPDATE_ITEM_STRICT
         );
 
         expect(validate).toHaveBeenCalledWith(

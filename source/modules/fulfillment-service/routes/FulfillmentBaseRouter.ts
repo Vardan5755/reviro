@@ -1,9 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    ItemRouter
+} from "@modules/fulfillment-service/routes/item/ItemRouter";
+import {
+    PartnerRouter
+} from "@modules/fulfillment-service/routes/partner/PartnerRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import { ItemRouter } from "@modules/fulfillment-service/routes/item/ItemRouter";
 
 /**
- * Class representing the router for fullfilemnt-related endpoints.
+ * Class representing the router for fulfillment-related endpoints.
  * Extends the `CustomRouter` to define specific routes.
  */
 export class FulfillmentBaseRouter extends CustomRouter
@@ -59,6 +64,14 @@ export class FulfillmentBaseRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/item", ItemRouter.getInstance());
+
+        /**
+         * Use the `PartnerRouter` for handling `/partner` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/partner", PartnerRouter.getInstance());
     }
 }
 

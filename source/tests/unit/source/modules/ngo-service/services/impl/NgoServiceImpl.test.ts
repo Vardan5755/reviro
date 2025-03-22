@@ -8,7 +8,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { IDeleteBody } from "@common/io/ICustomService";
 import { NgoDataValidator } from "@modules/ngo-service/services/validator/NgoDataValidator";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 

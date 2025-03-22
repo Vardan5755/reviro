@@ -108,7 +108,7 @@ export class UserDataValidator
     /**
      * Schema for validating the output of a user.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         user_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

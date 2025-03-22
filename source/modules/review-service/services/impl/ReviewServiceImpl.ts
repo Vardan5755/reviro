@@ -1,6 +1,6 @@
 import { Constants } from "@common/io/Constants";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import Location from "@config/db/models/Location";

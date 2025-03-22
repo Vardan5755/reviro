@@ -16,7 +16,9 @@ module.exports = {
             {
                 item_id: uuidv4(),
                 name: "Organic Honey",
-                price_per_batch: "25.00",
+                price_per_batch: 25.00,
+                currency: "EUR",
+                language: "de",
                 batch_size: "5kg",
                 status: "active",
                 template: "/uploads/a6_24353.pdf",
@@ -30,7 +32,9 @@ module.exports = {
             {
                 item_id: uuidv4(),
                 name: "Almond Butter",
-                price_per_batch: "40.00",
+                price_per_batch: 40.00,
+                currency: "EUR",
+                language: "de",
                 batch_size: "10kg",
                 status: "active",
                 template: "/uploads/a6_2435efdgd3.pdf",
@@ -44,7 +48,9 @@ module.exports = {
             {
                 item_id: uuidv4(),
                 name: "Premium Olive Oil",
-                price_per_batch: "60.00",
+                price_per_batch: 60.00,
+                currency: "EUR",
+                language: "de",
                 batch_size: "15L",
                 status: "inactive",
                 template: "/uploads/a6_24343t35efdgd3.pdf",

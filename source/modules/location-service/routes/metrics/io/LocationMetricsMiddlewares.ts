@@ -1,4 +1,4 @@
-import { ValidationTargets } from "@common/io/ValidationTargets";
+import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     authorize,
     verifyJwtToken

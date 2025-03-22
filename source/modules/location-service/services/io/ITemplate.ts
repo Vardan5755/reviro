@@ -1,4 +1,4 @@
-import { ValidationTypes } from "@common/io/ResponseTypes";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import {
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";

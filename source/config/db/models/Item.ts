@@ -31,7 +31,13 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     declare name: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare price_per_batch: string;
+    declare price_per_batch: number;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare currency: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare language: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare batch_size: string;

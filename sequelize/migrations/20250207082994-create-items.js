@@ -15,6 +15,14 @@ module.exports = {
                 allowNull: false
             },
             price_per_batch: {
+                type: Sequelize.BIGINT,
+                allowNull: false
+            },
+            currency: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
+            language: {
                 type: Sequelize.STRING,
                 allowNull: false
             },

@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { SupportedCurrency } from "@common/io/enum/Currency";
+import { SupportedLanguage } from "@common/io/enum/Language";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -22,7 +22,9 @@ export class ItemDataValidator
             })
         })).required(),
         name: joi.string().required(),
-        price_per_batch: joi.string().required(),
+        price_per_batch: joi.number().required(),
+        currency: joi.string().default(SupportedCurrency.EUR),
+        language: joi.string().default(SupportedLanguage.GERMAN),
         batch_size: joi.string().required(),
         status: joi.string().required(),
         template: joi.string().required(),
@@ -57,7 +59,9 @@ export class ItemDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        price_per_batch: joi.number().allow(null, ""),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
@@ -76,7 +80,9 @@ export class ItemDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        price_per_batch: joi.number().required(),
+        currency: joi.string().required(),
+        language: joi.string().required(),
         batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -104,7 +110,9 @@ export class ItemDataValidator
             separator: Constants.SEPARATOR
         }).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        price_per_batch: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        price_per_batch: joi.number().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
