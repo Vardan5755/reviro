@@ -14,9 +14,15 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            region: {
+            region_id: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
+                references: {
+                    model: "regions",
+                    key: "region_id"
+                },
+                onDelete: "CASCADE",
+                onUpdate: "CASCADE"
             },
             status: {
                 type: Sequelize.STRING,

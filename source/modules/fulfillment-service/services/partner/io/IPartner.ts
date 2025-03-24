@@ -1,15 +1,17 @@
+import { IRegion } from "@config/db/models/Region";
 import { IUser } from "@modules/user-service/services/io/IUser";
 
 export interface IPartner
 {
     id?: string;
     partner_id: string;
+    region_id: string;
     name: string;
-    region: string;
     status: string;
     type: string;
     created_at?: number;
     updated_at?: number;
+    region?: IRegion;
     users?: IUser[];
 }
 

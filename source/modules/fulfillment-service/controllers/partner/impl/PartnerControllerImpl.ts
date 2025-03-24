@@ -1,15 +1,23 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
+import {
+    PartnerController
+} from "@modules/fulfillment-service/controllers/partner/PartnerController";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
+    PartnerService
+} from "@modules/fulfillment-service/services/partner/PartnerService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
-import { PartnerController } from "@modules/fulfillment-service/controllers/partner/PartnerController";
-import { PartnerService } from "@modules/fulfillment-service/services/partner/PartnerService";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -179,6 +187,32 @@ export class PartnerControllerImpl implements PartnerController
         try
         {
             partners = await this.service.fetchAll(req.query, null);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get Partners with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, partners, true);
+    };
+
+    /**
+     * Handles retrieving all partners by region.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchAllByRegionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let partners: IPaginatedResult<IPartner>;
+
+        try
+        {
+            partners = await this.service.fetchAllByRegion(req.query, null);
         }
         catch (error)
         {

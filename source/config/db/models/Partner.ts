@@ -1,14 +1,17 @@
 import Item from "@config/db/models/Item";
 import PartnerItems from "@config/db/models/PartnerItems";
+import Region from "@config/db/models/Region";
 import User from "@config/db/models/User";
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import {
+    BelongsTo,
     BelongsToMany,
     Column,
     DataType,
     Default,
+    ForeignKey,
     HasMany,
     Model,
     PrimaryKey,
@@ -34,8 +37,9 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare name: string;
 
+    @ForeignKey(() => Region)
     @Column({ type: DataType.STRING, allowNull: false })
-    declare region: string;
+    declare region_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare status: string;
@@ -65,4 +69,7 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
         constraints: false
     })
     declare items: Item[];
+
+    @BelongsTo(() => Region)
+    declare region: Region;
 }
