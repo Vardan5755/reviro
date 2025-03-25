@@ -200,32 +200,6 @@ export class PartnerControllerImpl implements PartnerController
     };
 
     /**
-     * Handles retrieving all partners by region.
-     *
-     * @param req - The request object.
-     * @param res - The response object.
-     * @param next - The next middleware function.
-     */
-    public fetchAllByRegionHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
-    {
-        let partners: IPaginatedResult<IPartner>;
-
-        try
-        {
-            partners = await this.service.fetchAllByRegion(req.query, null);
-        }
-        catch (error)
-        {
-            logger.error(`Failed to get Partners with error: ${error.message}`);
-            next(error);
-
-            return;
-        }
-
-        this.handleSuccessResponse(res, partners, true);
-    };
-
-    /**
      * Handles the service response.
      *
      * @param res - The response object.

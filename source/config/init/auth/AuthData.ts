@@ -11,6 +11,7 @@ import {
     PartnerPermissions,
     PaymentPermissions,
     PermissionsForPermissions,
+    RegionPermissions,
     ReviewerPermissions,
     ReviewPermissions,
     RolePermissions,
@@ -41,7 +42,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(GroupPermissions),
         ...Object.values(RolePermissions),
         ...Object.values(ItemPermissions),
-        ...Object.values(PartnerPermissions)
+        ...Object.values(PartnerPermissions),
+        ...Object.values(RegionPermissions)
     ]
 };
 
@@ -138,6 +140,10 @@ export const PermissionDefinitions = {
     PartnerPermissions: {
         tag: "partner",
         values: Object.values(PartnerPermissions)
+    },
+    RegionPermissions: {
+        tag: "region",
+        values: Object.values(RegionPermissions)
     }
 };
 

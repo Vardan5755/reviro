@@ -12,6 +12,7 @@ module.exports = {
             },
             iso: {
                 type: Sequelize.STRING,
+                unique: true,
                 allowNull: false
             },
             name: {

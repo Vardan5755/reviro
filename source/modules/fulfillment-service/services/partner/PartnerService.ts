@@ -17,6 +17,4 @@ export interface PartnerService extends Service
     fetchById(params: Partial<IPartner>, options?: FindOptions): Promise<IPartner>;
 
     fetchAll(params: {}, options?: FindOptions): Promise<IPaginatedResult<IPartner>>;
-
-    fetchAllByRegion(params: {}, options?: FindOptions): Promise<IPaginatedResult<IPartner>>;
 }

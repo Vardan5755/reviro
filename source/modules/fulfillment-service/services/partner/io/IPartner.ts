@@ -1,4 +1,4 @@
-import { IRegion } from "@config/db/models/Region";
+import { IRegion } from "@modules/region-service/services/io/IRegion";
 import { IUser } from "@modules/user-service/services/io/IUser";
 
 export interface IPartner

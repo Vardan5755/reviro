@@ -14,8 +14,8 @@ module.exports = {
                 partner_id: uuidv4(),
                 region_id: regionRows[0].region_id,
                 name: "Partner 1",
-                status: "Active",
-                type: "Partner",
+                status: "active",
+                type: "warehouse",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -23,8 +23,35 @@ module.exports = {
                 partner_id: uuidv4(),
                 region_id: regionRows[1].region_id,
                 name: "Partner 2",
-                status: "Active",
-                type: "Partner",
+                status: "active",
+                type: "warehouse",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                partner_id: uuidv4(),
+                region_id: regionRows[2].region_id,
+                name: "Partner 3",
+                status: "active",
+                type: "warehouse",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                partner_id: uuidv4(),
+                region_id: regionRows[3].region_id,
+                name: "Partner 4",
+                status: "active",
+                type: "warehouse",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                partner_id: uuidv4(),
+                region_id: regionRows[4].region_id,
+                name: "Partner 5",
+                status: "active",
+                type: "warehouse",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

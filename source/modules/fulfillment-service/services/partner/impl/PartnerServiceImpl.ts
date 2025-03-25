@@ -68,7 +68,9 @@ export class PartnerServiceImpl implements PartnerService
 
         try
         {
-            partner = await Partner.create({ ... body, region_id: body.region.region_id });
+            partner = await Partner.create(body);
+
+            await partner.reload({ include: [Region] });
         }
         catch (error)
         {
@@ -133,6 +135,10 @@ export class PartnerServiceImpl implements PartnerService
                 returning: true,
                 individualHooks: true
             });
+
+            await updatedPartner.reload({
+                include: [Region]
+            });
         }
         catch (error)
         {
@@ -162,8 +168,7 @@ export class PartnerServiceImpl implements PartnerService
 
         try
         {
-            partner = await Partner.findOne({
-                where: { partner_id: id },
+            partner = await Partner.findByPk(id, {
                 include: [
                     User,
                     Region
@@ -190,56 +195,6 @@ export class PartnerServiceImpl implements PartnerService
      * @throws ServerError if partner retrieval fails.
      */
     public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IPartner>>
-    {
-        const {
-            paginationParams,
-            filters
-        } = PaginationUtils.prepareFetchOptions({
-            params,
-            defaultSortBy: "partner_id"
-        });
-
-        let partners: IPaginatedResult<IPartner>;
-
-        try
-        {
-            const findOptions: FindOptions = {
-                where: filters, ...options,
-                include: [
-                    User,
-                    Region
-                ]
-            };
-
-            if (params["iso"])
-            {
-                findOptions.include = [
-                    {
-                        model: Region,
-                        where: {
-                            iso: params["iso"]
-                        }
-                    }
-                ];
-            }
-
-            partners = await PaginationUtils.paginate<Partner, IPartner>(Partner, paginationParams, findOptions);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all partners with error:  ${error.message}`);
-        }
-
-        return <IPaginatedResult<IPartner>> this.validateOutput(partners, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
-    };
-
-    /**
-     * Gets all partners by region.
-     *
-     * @returns An array of all partners.
-     * @throws ServerError if partner retrieval fails.
-     */
-    public async fetchAllByRegion(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IPartner>>
     {
         const {
             paginationParams,

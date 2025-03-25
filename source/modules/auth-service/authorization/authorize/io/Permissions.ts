@@ -275,3 +275,17 @@ export enum PartnerPermissions
     UPDATE_PARTNER_SELF = "update:partner:self",
     READ_PARTNER_STRICT = "read:partner:strict"
 }
+
+/**
+ * The permissions for the regions.
+ */
+export enum RegionPermissions
+{
+    CREATE_REGION = "create:region",
+    READ_REGION = "read:region",
+    UPDATE_REGION = "update:region",
+    DELETE_REGION = "delete:region",
+    READ_REGION_SELF = "read:region:self",
+    UPDATE_REGION_SELF = "update:region:self",
+    READ_REGION_STRICT = "read:region:strict"
+}

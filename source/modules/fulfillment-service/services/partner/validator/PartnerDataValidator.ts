@@ -4,6 +4,9 @@ import {
     PartnerType
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import {
+    RegionDataValidator
+} from "@modules/region-service/services/validator/RegionDataValidator";
+import {
     UserDataValidator
 } from "@modules/user-service/services/user/validator/UserDataValidator";
 import {
@@ -22,18 +25,11 @@ export class PartnerDataValidator
      */
 
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().required(),
-        region: joi.object().keys({
-            region_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            }).required(),
-            iso: joi.string().allow(null, ""),
-            name: joi.string().allow(null, ""),
-            currency_code: joi.string().allow(null, ""),
-            currency_name: joi.string().allow(null, ""),
-            phone: joi.string().allow(null, "")
+        region_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
         }).required(),
+        name: joi.string().required(),
         status: joi.string().default(PartnerStatus.ACTIVE),
         type: joi.string().default(PartnerType.WAREHOUSE)
     });
@@ -63,7 +59,6 @@ export class PartnerDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        region: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
     });
@@ -77,17 +72,7 @@ export class PartnerDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        region: joi.object().keys({
-            region_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            }).required(),
-            iso: joi.string().allow(null, ""),
-            name: joi.string().allow(null, ""),
-            currency_code: joi.string().allow(null, ""),
-            currency_name: joi.string().allow(null, ""),
-            phone: joi.string().allow(null, "")
-        }).required(),
+        region: RegionDataValidator.outputSchema.required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
@@ -104,17 +89,7 @@ export class PartnerDataValidator
             separator: Constants.SEPARATOR
         }).allow(null, ""),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        region: joi.object().keys({
-            region_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            }).allow(null, ""),
-            iso: joi.string().allow(null, ""),
-            name: joi.string().allow(null, ""),
-            currency_code: joi.string().allow(null, ""),
-            currency_name: joi.string().allow(null, ""),
-            phone: joi.string().allow(null, "")
-        }).allow(null, ""),
+        region: RegionDataValidator.outputAttributesSchema.allow(null),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),

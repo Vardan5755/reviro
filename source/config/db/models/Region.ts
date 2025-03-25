@@ -1,4 +1,5 @@
 import Partner from "@config/db/models/Partner";
+import { IRegion } from "@modules/region-service/services/io/IRegion";
 import {
     Column,
     DataType,
@@ -9,18 +10,6 @@ import {
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-
-export interface IRegion
-{
-    region_id: string;
-    iso: string;
-    name: string;
-    currency_code: string;
-    currency_name: string;
-    phone: string;
-    created_at: number;
-    updated_at: number;
-}
 
 interface PartnerCreationAttributes extends Omit<IRegion, "region_id" | "created_at" | "updated_at">
 {
@@ -37,7 +26,7 @@ export default class Region extends Model<IRegion, PartnerCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare region_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare iso: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
