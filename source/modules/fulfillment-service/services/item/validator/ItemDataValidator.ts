@@ -4,6 +4,7 @@ import { SupportedLanguage } from "@common/io/enum/Language";
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
 
 /**
  * Class for validating item data using joi schemas.
@@ -90,13 +91,32 @@ export class ItemDataValidator
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         min_order_quantity: joi.number().required(),
         threshold_quantity: joi.number().required(),
-        partners: joi.array().items(joi.object().keys({
-            partner_id: joi.string().required(),
-            name: joi.string().required(),
-            region: joi.string().required(),
-            created_at: joi.number().required(),
-            updated_at: joi.number().required()
-        })).required(),
+        partners: joi.array().items(PartnerDataValidator.outputSchema).required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of an inventory.
+     */
+    private static outputInventorySchema: ObjectSchema = joi.object().keys({
+        item_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        price_per_batch: joi.number().required(),
+        currency: joi.string().required(),
+        language: joi.string().required(),
+        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        current_stock: joi.number().required(),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        min_order_quantity: joi.number().required(),
+        threshold_quantity: joi.number().required(),
+        partner: PartnerDataValidator.outputSchema.required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -115,6 +135,7 @@ export class ItemDataValidator
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        partners: joi.array().items(PartnerDataValidator.outputAttributesSchema).allow(null),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
@@ -137,6 +158,14 @@ export class ItemDataValidator
      */
     private static outputItemAttributesSchema: ObjectSchema = joi.object({
         data: joi.array().items(ItemDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
+
+    /**
+     * Schema for validating the output of a bulk inventory.
+     */
+    private static outputInventoryArraySchema: ObjectSchema = joi.object({
+        data: joi.array().items(ItemDataValidator.outputInventorySchema).required(),
         pages: PaginationValidator.paginationOutputSchema.required()
     });
 
@@ -232,5 +261,16 @@ export class ItemDataValidator
     public static outputSingleAttributesValidate(data: {}): ValidationResult
     {
         return setupValidator(data, ItemDataValidator.outputAttributesSchema);
+    }
+
+    /**
+     * Validates the output of an inventory.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputInventoryValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputInventoryArraySchema);
     }
 }

@@ -8,9 +8,18 @@ import {
     ItemController
 } from "@modules/fulfillment-service/controllers/item/ItemController";
 import {
+    InventoryServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/InventoryServiceImpl";
+import {
     ItemServiceImpl
 } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
-import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    InventoryService
+} from "@modules/fulfillment-service/services/item/InventoryService";
+import {
+    IItem,
+    IPartnerItems
+} from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     ItemService
 } from "@modules/fulfillment-service/services/item/ItemService";
@@ -42,13 +51,20 @@ export class ItemControllerImpl implements ItemController
     private service: ItemService;
 
     /**
+     * The InventoryService instance.
+     * @private
+     */
+    private inventoryService: InventoryService;
+
+    /**
      * Constructs a new ItemController instance.
      *
      * @param service - The ItemService instance to use for item operations.
+     * @param inventoryService - The ItemService instance to use for item operations.
      * @param enforce - A function to enforce the Singleton pattern.
      * @throws Error if instantiated directly.
      */
-    constructor(service: ItemService, enforce: () => void)
+    constructor(service: ItemService, inventoryService: InventoryService, enforce: () => void)
     {
         if (enforce !== Enforce)
         {
@@ -56,6 +72,7 @@ export class ItemControllerImpl implements ItemController
         }
 
         this.service = service;
+        this.inventoryService = inventoryService;
     }
 
     /**
@@ -67,7 +84,11 @@ export class ItemControllerImpl implements ItemController
     {
         if (!ItemControllerImpl.instance)
         {
-            ItemControllerImpl.instance = new ItemControllerImpl(ItemServiceImpl.getInstance(), Enforce);
+            ItemControllerImpl.instance = new ItemControllerImpl(
+                ItemServiceImpl.getInstance(),
+                InventoryServiceImpl.getInstance(),
+                Enforce
+            );
         }
 
         return ItemControllerImpl.instance;
@@ -200,7 +221,35 @@ export class ItemControllerImpl implements ItemController
         }
         catch (error)
         {
-            logger.error(`Failed to get Items with error: ${error.message}`);
+            logger.error(`Failed to get Invents with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, items, true);
+    };
+
+    /**
+     * Handles retrieving all inventories.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchInventoryHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let items: IPaginatedResult<IPartnerItems>;
+
+        try
+        {
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            items = await this.inventoryService.fetchAll(req.query, null, service_data);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get Inventory with error: ${error.message}`);
             next(error);
 
             return;

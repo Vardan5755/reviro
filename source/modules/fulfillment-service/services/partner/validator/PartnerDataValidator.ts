@@ -1,17 +1,8 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PartnerStatus,
-    PartnerType
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
-import {
-    RegionDataValidator
-} from "@modules/region-service/services/validator/RegionDataValidator";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PartnerStatus, PartnerType } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { RegionDataValidator } from "@modules/region-service/services/validator/RegionDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -66,7 +57,7 @@ export class PartnerDataValidator
     /**
      * Schema for validating the output of an partner.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -83,7 +74,7 @@ export class PartnerDataValidator
     /**
      * Schema for validating the output of a partner attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

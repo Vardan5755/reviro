@@ -2,7 +2,7 @@
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
-    async up (queryInterface, Sequelize)
+    async up(queryInterface, Sequelize)
     {
         await queryInterface.createTable("partner_items", {
             partner_item_id: {
@@ -30,6 +30,11 @@ module.exports = {
                 onDelete: "CASCADE",
                 onUpdate: "CASCADE"
             },
+            current_stock: {
+                type: Sequelize.BIGINT,
+                allowNull: false,
+                defaultValue: 0
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,
@@ -43,7 +48,7 @@ module.exports = {
         });
     },
 
-    async down (queryInterface, Sequelize)
+    async down(queryInterface, Sequelize)
     {
         await queryInterface.dropTable("partner_items");
     }

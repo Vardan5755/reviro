@@ -69,11 +69,19 @@ export class ItemRouter extends CustomRouter
             .get(...ItemMiddlewares.all.fetchAllMiddlewares, this.controller.fetchAllHandler);
 
         /**
+         * Route to fetch inventories.
+         */
+        this.route("/inventory")
+            .all(...ItemMiddlewares.common.fetchAllMiddlewares)
+            .get(...ItemMiddlewares.all.fetchAllMiddlewares, this.controller.fetchInventoryHandler);
+
+        /**
          * Route to create a new item.
          */
         this.route("/create")
             .all(...ItemMiddlewares.common.createMiddlewares)
             .post(...ItemMiddlewares.create.createMiddlewares, this.controller.createHandler);
+
         /**
          * Route to fetch, update, or delete an item by ID.
          */
