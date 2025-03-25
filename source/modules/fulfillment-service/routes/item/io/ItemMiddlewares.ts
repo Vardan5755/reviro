@@ -6,6 +6,7 @@ import {
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import {
+    InventoryPermissions,
     ItemPermissions
 } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import {
@@ -21,6 +22,10 @@ export const ItemMiddlewares = {
             verifyJwtToken()
         ],
         fetchAllMiddlewares: [
+            supportedHttpMethods(HttpMethods.GET),
+            verifyJwtToken()
+        ],
+        fetchInventoryMiddlewares: [
             supportedHttpMethods(HttpMethods.GET),
             verifyJwtToken()
         ],
@@ -70,6 +75,13 @@ export const ItemMiddlewares = {
         fetchAllMiddlewares: [
             authorize(
                 ItemPermissions.READ_ITEM,
+                ItemPermissions.READ_ITEM_STRICT,
+                ItemPermissions.READ_ITEM_SELF
+            )
+        ],
+        fetchInventoryMiddlewares: [
+            authorize(
+                InventoryPermissions.READ_INVENTORY,
                 ItemPermissions.READ_ITEM_STRICT,
                 ItemPermissions.READ_ITEM_SELF
             )

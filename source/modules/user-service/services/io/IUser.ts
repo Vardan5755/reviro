@@ -20,7 +20,6 @@ export interface IUser
     landline_number?: string;
     is_active: boolean;
     is_editable: boolean;
-    is_external: boolean;
     image?: string;
     profile_picture?: string;
     email: string;

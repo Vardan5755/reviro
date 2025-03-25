@@ -1,16 +1,27 @@
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Group from "@config/db/models/Group";
-import GroupRole from "@config/db/models/GroupRole";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { IGroup, IGroupRequest } from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
-import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
-import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import Group from '@config/db/models/Group';
+import GroupRole from '@config/db/models/GroupRole';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    IGroup,
+    IGroupRequest
+} from '@modules/auth-service/authorization/authorize/io/IGroup';
+import {
+    IServiceData
+} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {
+    GroupService
+} from '@modules/auth-service/role-management/services/groups/GroupService';
+import {
+    GroupServiceImpl
+} from '@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl';
+import {
+    GroupDataValidator
+} from '@modules/auth-service/role-management/services/groups/validator/GroupDataValidator';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -130,7 +141,6 @@ const createdGroup = {
 
 const serviceData: IServiceData = {
     verified_user: {
-        is_external: true,
         id: "",
         access_token: "",
         image: "",

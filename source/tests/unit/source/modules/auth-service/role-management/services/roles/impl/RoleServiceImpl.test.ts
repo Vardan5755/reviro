@@ -1,16 +1,27 @@
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Role from "@config/db/models/Role";
-import RolePermission from "@config/db/models/RolePermission";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
-import { RoleServiceImpl } from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
-import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
-import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import Role from '@config/db/models/Role';
+import RolePermission from '@config/db/models/RolePermission';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    IRole,
+    IRoleRequest
+} from '@modules/auth-service/authorization/authorize/io/IRole';
+import {
+    IServiceData
+} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {
+    RoleServiceImpl
+} from '@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl';
+import {
+    RoleService
+} from '@modules/auth-service/role-management/services/roles/RoleService';
+import {
+    RoleDataValidator
+} from '@modules/auth-service/role-management/services/roles/validator/RoleDataValidator';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/auth-service/role-management/services/roles/validator/RoleDataValidator");
@@ -125,7 +136,7 @@ const createdRole = {
 
 const serviceData: IServiceData = {
     verified_user: {
-        is_external: true,
+        partner_id: "1",
         id: "",
         access_token: "",
         image: "",

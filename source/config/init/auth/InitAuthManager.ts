@@ -253,7 +253,6 @@ export class InitAuthManager extends ServiceManager
                 last_name: "Agent",
                 is_active: true,
                 is_editable: true,
-                is_external: true,
                 partner_id: partners[0].toJSON<IPartner>().partner_id,
                 gender: "male",
                 title: "Mr",

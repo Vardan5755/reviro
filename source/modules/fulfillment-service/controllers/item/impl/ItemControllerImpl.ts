@@ -48,7 +48,7 @@ export class ItemControllerImpl implements ItemController
      * The ItemService instance.
      * @private
      */
-    private service: ItemService;
+    private itemService: ItemService;
 
     /**
      * The InventoryService instance.
@@ -71,7 +71,7 @@ export class ItemControllerImpl implements ItemController
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ItemControllerImpl.getInstance() instead of new.");
         }
 
-        this.service = service;
+        this.itemService = service;
         this.inventoryService = inventoryService;
     }
 
@@ -107,7 +107,7 @@ export class ItemControllerImpl implements ItemController
 
         try
         {
-            item = await this.service.create(req.body);
+            item = await this.itemService.create(req.body);
         }
         catch (error)
         {
@@ -135,7 +135,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            deleteBody = await this.service.delete(req.params, service_data);
+            deleteBody = await this.itemService.delete(req.params, service_data);
         }
         catch (error)
         {
@@ -162,7 +162,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            item = await this.service.update({ ...req.body, ...req.params }, service_data);
+            item = await this.itemService.update({ ...req.body, ...req.params }, service_data);
         }
         catch (error)
         {
@@ -190,7 +190,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            item = await this.service.fetchById(req.params, null, service_data);
+            item = await this.itemService.fetchById(req.params, null, service_data);
         }
         catch (error)
         {
@@ -217,7 +217,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            items = await this.service.fetchAll(req.query, null, service_data);
+            items = await this.itemService.fetchAll(req.query, null, service_data);
         }
         catch (error)
         {
@@ -231,7 +231,7 @@ export class ItemControllerImpl implements ItemController
     };
 
     /**
-     * Handles retrieving all inventories.
+     * Handles retrieving all inventory items.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -259,10 +259,10 @@ export class ItemControllerImpl implements ItemController
     };
 
     /**
-     * Handles the service response.
+     * Handles the itemService response.
      *
      * @param res - The response object.
-     * @param outcome - The outcome of the service operation.
+     * @param outcome - The outcome of the itemService operation.
      * @param pagination -Whether to paginate the response.
      * @param status - The HTTP status code to set.
      */

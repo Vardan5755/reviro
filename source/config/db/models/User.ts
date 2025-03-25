@@ -77,9 +77,6 @@ export default class User extends Model<IUser, UserCreationAttributes>
     @Column({ type: DataType.BOOLEAN, allowNull: false })
     declare is_active: boolean;
 
-    @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: false })
-    declare is_external: boolean;
-
     @Column({ type: DataType.BOOLEAN, allowNull: false, defaultValue: true })
     declare is_editable: boolean;
 

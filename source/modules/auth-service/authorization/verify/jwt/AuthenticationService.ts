@@ -241,7 +241,6 @@ export class AuthenticationService
             last_name: user.last_name,
             gender: user["gender"] || "",
             is_self_onboarded: user["is_self_onboarded"] || false,
-            is_external: user["is_external"] || false,
             title: user["title"] || "",
             phone_number: user["phone_number"] || "",
             landline_number: user["landline_number"] || "",

@@ -62,11 +62,6 @@ module.exports = {
                 type: Sequelize.BOOLEAN,
                 allowNull: false
             },
-            is_external: {
-                type: Sequelize.BOOLEAN,
-                allowNull: false,
-                defaultValue: false
-            },
             is_editable: {
                 type: Sequelize.BOOLEAN,
                 allowNull: false,

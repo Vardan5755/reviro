@@ -1,26 +1,26 @@
-import { SupportedCurrency } from "@common/io/enum/Currency";
-import { SupportedLanguage } from "@common/io/enum/Language";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Item from "@config/db/models/Item";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
+import { SupportedCurrency } from '@common/io/enum/Currency';
+import { SupportedLanguage } from '@common/io/enum/Language';
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import Item from '@config/db/models/Item';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
 import {
     IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
 import {
     ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
-import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+} from '@modules/fulfillment-service/services/item/impl/ItemServiceImpl';
+import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
 import {
     ItemService
-} from "@modules/fulfillment-service/services/item/ItemService";
+} from '@modules/fulfillment-service/services/item/ItemService';
 import {
     ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import { FileUtils } from "@utils/image/FileUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+} from '@modules/fulfillment-service/services/item/validator/ItemDataValidator';
+import { FileUtils } from '@utils/image/FileUtils';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -145,7 +145,6 @@ const createdItem = {
 
 const serviceData: IServiceData = {
     verified_user: {
-        is_external: false,
         id: "",
         access_token: "",
         image: "",

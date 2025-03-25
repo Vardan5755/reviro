@@ -5,6 +5,7 @@ import {
     CustomerPermissions,
     DashboardPermissions,
     GroupPermissions,
+    InventoryPermissions,
     ItemPermissions,
     LocationPermissions,
     NgoPermissions,
@@ -42,6 +43,7 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(GroupPermissions),
         ...Object.values(RolePermissions),
         ...Object.values(ItemPermissions),
+        ...Object.values(InventoryPermissions),
         ...Object.values(PartnerPermissions),
         ...Object.values(RegionPermissions)
     ]
@@ -137,6 +139,10 @@ export const PermissionDefinitions = {
         tag: "item",
         values: Object.values(ItemPermissions)
     },
+    InventoryPermissions: {
+        tag: "inventory",
+        values: Object.values(InventoryPermissions)
+    },
     PartnerPermissions: {
         tag: "partner",
         values: Object.values(PartnerPermissions)
@@ -175,6 +181,8 @@ const PartnerPermissionsList: Record<string, Array<string>> = {
         ...Object.values(RolePermissions),
         ItemPermissions.READ_ITEM_STRICT,
         ItemPermissions.UPDATE_ITEM_STRICT,
+        InventoryPermissions.READ_INVENTORY_STRICT,
+        InventoryPermissions.UPDATE_INVENTORY_STRICT,
         PermissionsForPermissions.READ_PERMISSION_STRICT
     ]
 };

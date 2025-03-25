@@ -1,8 +1,8 @@
-import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { Constants } from "@common/io/Constants";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import {
     PartnerAccessControlServiceImpl
 } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -115,8 +115,6 @@ export class UserServiceImpl implements UserService
     public async create(body: Partial<IUser>): Promise<IUser>
     {
         let user: User;
-
-        this.partnerAccessControlService.enforcePartnerIdIfExternalUser(body);
 
         body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
 

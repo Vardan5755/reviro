@@ -3,11 +3,9 @@ import {
 } from "@common/partner/PartnerAccessControlService";
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
-import { ValidationError } from "@errors/ValidationError";
 import {
     IUserProfile
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import { IUser } from "@modules/user-service/services/io/IUser";
 
 export class PartnerAccessControlServiceImpl implements PartnerAccessControlService
 {
@@ -62,7 +60,7 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         excludeUserKey?: keyof T
     ): T[]
     {
-        if (userProfile.is_external && userProfile.partner_id)
+        if (userProfile.partner_id)
         {
             return data.filter((item: T): boolean =>
                 item[partnerKey] === userProfile.partner_id &&
@@ -87,7 +85,7 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         partnerKey: keyof T = "partner_id"
     ): void
     {
-        if (userProfile.is_external && userProfile.partner_id && entity[partnerKey] !== userProfile.partner_id)
+        if (userProfile.partner_id && entity[partnerKey] !== userProfile.partner_id)
         {
             throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to access this resource.");
         }
@@ -107,38 +105,13 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         partnersKey: keyof T = "partners"
     ): void
     {
-        if (userProfile.is_external)
+        if (userProfile.partner_id)
         {
             const partners: T[keyof T] = entity[partnersKey];
 
             if (!Array.isArray(partners) || !partners.some((partner: T): boolean => partner.partner_id === userProfile.partner_id))
             {
                 throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to access this resource.");
-            }
-        }
-    }
-
-    /**
-     * Enforces the partner ID if the user is external.
-     *
-     * @param user - The user to check.
-     * @throws ValidationError if the partner ID is missing for external users.
-     */
-    public enforcePartnerIdIfExternalUser(user: Partial<IUser>): void
-    {
-        if (user.is_external)
-        {
-            if (!user.partner_id)
-            {
-                throw new ValidationError(ValidationError.INPUT, "Partner ID is required for external users.");
-            }
-        }
-
-        if (!user.is_external)
-        {
-            if (user.partner_id)
-            {
-                throw new ValidationError(ValidationError.INPUT, "Partner ID is not allowed for internal users.");
             }
         }
     }

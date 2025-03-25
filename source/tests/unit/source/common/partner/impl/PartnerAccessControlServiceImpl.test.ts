@@ -1,16 +1,21 @@
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { AuthorizationError } from "@errors/AuthorizationError";
-import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
+import {
+    PartnerAccessControlServiceImpl
+} from '@common/partner/impl/PartnerAccessControlServiceImpl';
+import {
+    PartnerAccessControlService
+} from '@common/partner/PartnerAccessControlService';
+import { AuthorizationError } from '@errors/AuthorizationError';
+import { InstantiationError } from '@errors/InstantiationError';
+import {
+    IUserProfile
+} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
 
 describe("PartnerAccessControlServiceImpl", (): void =>
 {
     let service: PartnerAccessControlServiceImpl;
     const userProfile: IUserProfile = {
         id: "1",
-        partner_id: "1",
-        is_external: true
+        partner_id: "1"
     } as IUserProfile;
 
     beforeEach((): void =>
@@ -55,8 +60,7 @@ describe("PartnerAccessControlServiceImpl", (): void =>
             const data = [{ partner_id: 1, id: 1, name: "Entity 1" }];
             const userProfile: IUserProfile = {
                 id: "1",
-                partner_id: "1",
-                is_external: false
+                partner_id: "1"
             } as IUserProfile;
             const result = service.filterByPartner(data, userProfile);
             expect(result).toEqual(data);
@@ -77,8 +81,7 @@ describe("PartnerAccessControlServiceImpl", (): void =>
             const entity = { partner_id: 1 };
             const userProfile: IUserProfile = {
                 id: "1",
-                partner_id: "1",
-                is_external: false
+                partner_id: "1"
             } as IUserProfile;
 
             expect((): void => service.enforcePartnerAccess(entity, userProfile)).not.toThrow();

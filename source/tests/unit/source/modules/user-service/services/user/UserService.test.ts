@@ -1,13 +1,12 @@
-import { IUser } from "@modules/user-service/services/io/IUser";
-import { UserService } from "@modules/user-service/services/user/UserService";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { FindOptions } from "sequelize";
+import { IUser } from '@modules/user-service/services/io/IUser';
+import { UserService } from '@modules/user-service/services/user/UserService';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { FindOptions } from 'sequelize';
 
 const mockUser: IUser = {
     user_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-    is_external: false,
     first_name: "John",
     last_name: "Doe",
     title: "John Doe",

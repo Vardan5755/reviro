@@ -1,7 +1,13 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { ItemControllerImpl } from "@modules/fulfillment-service/controllers/item/impl/ItemControllerImpl";
-import { ItemController } from "@modules/fulfillment-service/controllers/item/ItemController";
-import { ItemMiddlewares } from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
+import {
+    ItemControllerImpl
+} from "@modules/fulfillment-service/controllers/item/impl/ItemControllerImpl";
+import {
+    ItemController
+} from "@modules/fulfillment-service/controllers/item/ItemController";
+import {
+    ItemMiddlewares
+} from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -69,11 +75,11 @@ export class ItemRouter extends CustomRouter
             .get(...ItemMiddlewares.all.fetchAllMiddlewares, this.controller.fetchAllHandler);
 
         /**
-         * Route to fetch inventories.
+         * Route to fetch inventory items.
          */
         this.route("/inventory")
-            .all(...ItemMiddlewares.common.fetchAllMiddlewares)
-            .get(...ItemMiddlewares.all.fetchAllMiddlewares, this.controller.fetchInventoryHandler);
+            .all(...ItemMiddlewares.common.fetchInventoryMiddlewares)
+            .get(...ItemMiddlewares.all.fetchInventoryMiddlewares, this.controller.fetchInventoryHandler);
 
         /**
          * Route to create a new item.

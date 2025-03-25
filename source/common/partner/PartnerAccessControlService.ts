@@ -1,7 +1,6 @@
 import {
     IUserProfile
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import { IUser } from "@modules/user-service/services/io/IUser";
 
 export interface PartnerAccessControlService
 {
@@ -23,6 +22,4 @@ export interface PartnerAccessControlService
         userProfile: IUserProfile,
         partnersKey?: keyof T
     ): void;
-
-    enforcePartnerIdIfExternalUser(user: Partial<IUser>): void;
 }

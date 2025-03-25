@@ -1,40 +1,40 @@
-import { AssociationTypes } from "@common/io/enum/AssociationTypes";
-import { Constants } from "@common/io/Constants";
-import { IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Group from "@config/db/models/Group";
-import Permission from "@config/db/models/Permission";
-import Role from "@config/db/models/Role";
-import User from "@config/db/models/User";
-import UserGroup from "@config/db/models/UserGroup";
-import UserRole from "@config/db/models/UserRole";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
+import { Constants } from '@common/io/Constants';
+import { AssociationTypes } from '@common/io/enum/AssociationTypes';
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import { IDeleteBody } from '@common/io/ICustomService';
+import Group from '@config/db/models/Group';
+import Permission from '@config/db/models/Permission';
+import Role from '@config/db/models/Role';
+import User from '@config/db/models/User';
+import UserGroup from '@config/db/models/UserGroup';
+import UserRole from '@config/db/models/UserRole';
+import { RabbitManager } from '@config/rabbit/RabbitManager';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
 import {
     IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
+} from '@modules/auth-service/authorization/authorize/io/IGroup';
+import { IRole } from '@modules/auth-service/authorization/authorize/io/IRole';
 import {
     IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
 import {
     AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { IUser } from "@modules/user-service/services/io/IUser";
+} from '@modules/auth-service/authorization/verify/jwt/AuthenticationService';
+import { IUser } from '@modules/user-service/services/io/IUser';
 import {
     UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
-import { UserService } from "@modules/user-service/services/user/UserService";
+} from '@modules/user-service/services/user/impl/UserServiceImpl';
+import { UserService } from '@modules/user-service/services/user/UserService';
 import {
     UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
-import { FileUtils } from "@utils/image/FileUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import { FindOptions } from "sequelize";
+} from '@modules/user-service/services/user/validator/UserDataValidator';
+import { FileUtils } from '@utils/image/FileUtils';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import { PasswordUtils } from '@utils/password/PasswordUtils';
+import { FindOptions } from 'sequelize';
 
 jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
 jest.mock("@utils/pagination/app/PaginationUtils");
@@ -58,7 +58,6 @@ jest.mock("@config/db/models/User", () =>
         last_name: "Doe",
         password: "12334",
         is_active: true,
-        is_external: false,
         email: "john.doe@example.com",
         google_id: "123",
         roles: [
@@ -191,7 +190,6 @@ const user = {
     last_name: "Doe",
     parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-    is_external: false,
     email: "john.doe@example.com",
     google_id: "123"
 };
@@ -203,7 +201,6 @@ const createdUser: IUser = {
     last_name: "Doe",
     parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
     partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-    is_external: false,
     title: "John Doe",
     is_active: true,
     gender: "male",
@@ -233,7 +230,7 @@ const createdUser: IUser = {
 
 const serviceData: IServiceData = {
     verified_user: {
-        is_external: true,
+        partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         id: "",
         access_token: "",
         image: "",

@@ -263,6 +263,21 @@ export enum ItemPermissions
 }
 
 /**
+ * The permissions for the inventory items.
+ */
+export enum InventoryPermissions
+{
+    CREATE_INVENTORY = "create:inventory",
+    READ_INVENTORY = "read:inventory",
+    UPDATE_INVENTORY = "update:inventory",
+    DELETE_INVENTORY = "delete:inventory",
+    READ_INVENTORY_SELF = "read:inventory:self",
+    UPDATE_INVENTORY_SELF = "update:inventory:self",
+    UPDATE_INVENTORY_STRICT = "update:inventory:strict",
+    READ_INVENTORY_STRICT = "read:inventory:strict"
+}
+
+/**
  * The permissions for the partners.
  */
 export enum PartnerPermissions

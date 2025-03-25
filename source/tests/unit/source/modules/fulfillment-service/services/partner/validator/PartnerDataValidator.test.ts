@@ -1,5 +1,7 @@
-import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
-import joi, { ValidationResult } from "joi";
+import {
+    PartnerDataValidator
+} from '@modules/fulfillment-service/services/partner/validator/PartnerDataValidator';
+import joi, { ValidationResult } from 'joi';
 
 jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
@@ -28,7 +30,6 @@ const data = {
             last_name: "Doe",
             password: "12334",
             is_active: true,
-            is_external: false,
             email: "john.doe@example.com",
             google_id: "123",
             roles: [

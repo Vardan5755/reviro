@@ -6,9 +6,6 @@ const { v4: uuidv4 } = require("uuid");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
-        const partners = await queryInterface.sequelize.query("SELECT partner_id FROM partners;");
-        const partnerRows = partners[0];
-
         const existingItems = await queryInterface.sequelize.query("SELECT item_id FROM items;");
         const existingItemsIds = existingItems[0].map((row) => row.item_id);
 
@@ -19,7 +16,7 @@ module.exports = {
                 price_per_batch: 25.00,
                 currency: "EUR",
                 language: "de",
-                batch_size: "5kg",
+                batch_size: 5,
                 status: "active",
                 template: "/uploads/a6_24353.pdf",
                 preview: "/uploads/a6_24353.jpg",
@@ -35,7 +32,7 @@ module.exports = {
                 price_per_batch: 40.00,
                 currency: "EUR",
                 language: "de",
-                batch_size: "10kg",
+                batch_size: 10,
                 status: "active",
                 template: "/uploads/a6_2435efdgd3.pdf",
                 preview: "/uploads/a6_2435efdgd3.jpg",
@@ -51,7 +48,7 @@ module.exports = {
                 price_per_batch: 60.00,
                 currency: "EUR",
                 language: "de",
-                batch_size: "15L",
+                batch_size: 15,
                 status: "inactive",
                 template: "/uploads/a6_24343t35efdgd3.pdf",
                 preview: "/uploads/a6_24343t35efdgd3.png",

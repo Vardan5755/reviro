@@ -1,26 +1,46 @@
-import { Constants } from "@common/io/Constants";
-import { LoginTypes } from "@common/io/enum/LoginTypes";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { HttpError } from "@errors/HttpError";
-import { InstantiationError } from "@errors/InstantiationError";
-import { UserError } from "@errors/UserError";
-import { ValidationError } from "@errors/ValidationError";
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
-import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
-import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
-import { createLogger } from "@utils/logger/Log";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import { ValidationResult } from "joi";
-import { constants as HttpStatuses } from "node:http2";
-import pino from "pino";
+import { Constants } from '@common/io/Constants';
+import { LoginTypes } from '@common/io/enum/LoginTypes';
+import {
+    SendGridTemplates
+} from '@config/messaging/email/io/ISendGridTemplates';
+import { RabbitManager } from '@config/rabbit/RabbitManager';
+import { HttpError } from '@errors/HttpError';
+import { InstantiationError } from '@errors/InstantiationError';
+import { UserError } from '@errors/UserError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    AuthenticationService
+} from '@modules/auth-service/authorization/verify/jwt/AuthenticationService';
+import {
+    AuthController
+} from '@modules/auth-service/controllers/auth/AuthController';
+import {
+    AuthControllerImpl
+} from '@modules/auth-service/controllers/auth/impl/AuthControllerImpl';
+import {
+    LoginDataValidator
+} from '@modules/auth-service/controllers/validator/LoginDataValidator';
+import {
+    PasswordValidator
+} from '@modules/auth-service/controllers/validator/PasswordValidator';
+import { ILocation } from '@modules/location-service/services/io/ILocation';
+import {
+    LocationServiceImpl
+} from '@modules/location-service/services/location/impl/LocationServiceImpl';
+import {
+    Actions
+} from '@modules/notification-service/messaging/rabbit/io/Actions';
+import {
+    CustomerServiceImpl
+} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
+import {
+    UserServiceImpl
+} from '@modules/user-service/services/user/impl/UserServiceImpl';
+import { createLogger } from '@utils/logger/Log';
+import { PasswordUtils } from '@utils/password/PasswordUtils';
+import { ValidationResult } from 'joi';
+import { constants as HttpStatuses } from 'node:http2';
+import pino from 'pino';
 
 const logger: pino.Logger = createLogger(module);
 
@@ -108,7 +128,6 @@ jest.mock("@config/db/models/User", () =>
         parent_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         first_name: "John",
         is_editable: true,
-        is_external: false,
         last_name: "Doe",
         is_active: true,
         password: "12334",

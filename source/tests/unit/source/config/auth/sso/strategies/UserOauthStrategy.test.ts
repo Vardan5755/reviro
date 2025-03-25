@@ -1,9 +1,13 @@
-import { UserOauthStrategy } from "@config/auth/oauth/strategies/UserOauthStrategy";
-import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { Strategy } from "passport";
-import { createLogger } from "@utils/logger/Log";
-import pino from "pino";
+import {
+    UserOauthStrategy
+} from '@config/auth/oauth/strategies/UserOauthStrategy';
+import { InstantiationError } from '@errors/InstantiationError';
+import {
+    UserServiceImpl
+} from '@modules/user-service/services/user/impl/UserServiceImpl';
+import { createLogger } from '@utils/logger/Log';
+import { Strategy } from 'passport';
+import pino from 'pino';
 
 jest.mock("@modules/user-service/services/user/impl/UserServiceImpl");
 jest.mock("@utils/logger/Log", () => ({
@@ -80,7 +84,6 @@ describe("UserOauthStrategy", (): void =>
             user_id: "1",
             google_id: "old-google-id",
             is_editable: true,
-            is_external: false,
             partner_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             parent_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             title: "test",

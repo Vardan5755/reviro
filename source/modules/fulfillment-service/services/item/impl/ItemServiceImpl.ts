@@ -1,18 +1,32 @@
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import {
+    PartnerAccessControlServiceImpl
+} from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import {
+    PartnerAccessControlService
+} from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
+import Region from "@config/db/models/Region";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    IServiceData
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
-import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    ItemService
+} from "@modules/fulfillment-service/services/item/ItemService";
+import {
+    ItemDataValidator
+} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -20,7 +34,6 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
-import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -104,7 +117,14 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const createdItem: Item = await Item.findByPk(item.item_id, { include: [Partner] });
+            const createdItem: Item = await Item.findByPk(item.item_id, {
+                include: [
+                    {
+                        model: Partner,
+                        include: [Region]
+                    }
+                ]
+            });
 
             return <IItem> this.validateOutput(createdItem.toJSON<IItem>());
         }
@@ -130,7 +150,14 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, { include: [Partner] });
+            item = await Item.findByPk(id, {
+                include: [
+                    {
+                        model: Partner,
+                        include: [Region]
+                    }
+                ]
+            });
         }
         catch (error)
         {
@@ -178,7 +205,7 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            itemToUpdate = await Item.findByPk(id, { include: [Partner] });
+            itemToUpdate = await Item.findByPk(id, { include: [{ model: Partner, include:[Region] }] });
         }
         catch (error)
         {
@@ -263,7 +290,7 @@ export class ItemServiceImpl implements ItemService
         {
             items = await PaginationUtils.paginate<Item, IItem>(Item, paginationParams, {
                 where: filters, ...options,
-                include: [Partner]
+                include: [{ model: Partner, include: [Region] }]
             });
         }
         catch (error)

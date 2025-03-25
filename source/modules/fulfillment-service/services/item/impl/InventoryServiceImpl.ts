@@ -101,8 +101,7 @@ export class InventoryServiceImpl implements InventoryService
         try
         {
             items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
-                where: filters,
-                ...options,
+                where: filters, ...options,
                 include: [
                     Item,
                     { model: Partner, include: [Region] }
