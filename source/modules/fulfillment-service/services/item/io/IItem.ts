@@ -1,6 +1,5 @@
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 
 export interface IItem
 {
@@ -22,3 +21,16 @@ export interface IItem
     updated_at?: number;
 }
 
+export interface IPartnerItems extends IItem
+{
+    current_stock?: number;
+    item?: IItem;
+    partner: IPartner;
+}
+
+export enum ItemValidationTypes
+{
+    INVENTORY = "INVENTORY",
+}
+
+export type ItemValidation = ItemValidationTypes | ValidationTypes;
