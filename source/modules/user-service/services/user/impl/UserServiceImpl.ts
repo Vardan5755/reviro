@@ -204,7 +204,7 @@ export class UserServiceImpl implements UserService
         try
         {
             await FileUtils.deleteImage(user.image);
-            await user.destroy({ force: true });
+            await user.destroy();
         }
         catch (error)
         {

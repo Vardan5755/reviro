@@ -309,7 +309,7 @@ describe("ItemServiceImpl", (): void =>
             await itemService.delete(body, serviceData);
 
             expect(FileUtils.deleteImage).toHaveBeenCalled();
-            expect(mockItem.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockItem.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw an error if item is not found", async (): Promise<void> =>
@@ -345,7 +345,7 @@ describe("ItemServiceImpl", (): void =>
             );
 
             expect(FileUtils.deleteImage).toHaveBeenCalled();
-            expect(mockItem.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockItem.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw an error if finding the item fails", async (): Promise<void> =>

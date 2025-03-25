@@ -1,5 +1,5 @@
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import {
     PartnerAccessControlServiceImpl
 } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -168,7 +168,7 @@ export class RoleServiceImpl implements RoleService
 
         try
         {
-            await role.destroy({ force: true });
+            await role.destroy();
         }
         catch (error)
         {

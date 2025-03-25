@@ -483,7 +483,7 @@ describe("RoleServiceImpl", (): void =>
             await roleService.delete(body, serviceData);
 
             expect(Role.findByPk).toHaveBeenCalledWith("1");
-            expect(role.destroy).toHaveBeenCalledWith({ force: true });
+            expect(role.destroy).toHaveBeenCalledWith();
         });
     });
 

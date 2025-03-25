@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
@@ -353,7 +353,7 @@ export class LocationServiceImpl implements LocationService
         try
         {
             await FileUtils.deleteImage(location.image);
-            await location.destroy({ force: true });
+            await location.destroy();
         }
         catch (error)
         {

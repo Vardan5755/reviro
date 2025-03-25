@@ -176,7 +176,7 @@ export class ItemServiceImpl implements ItemService
         {
             await FileUtils.deleteImage(item.template);
             await FileUtils.deleteImage(item.preview);
-            await item.destroy({ force: true });
+            await item.destroy();
         }
         catch (error)
         {

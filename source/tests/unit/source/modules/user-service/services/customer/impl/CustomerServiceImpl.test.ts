@@ -1,36 +1,59 @@
-import { Constants } from "@common/io/Constants";
-import { IDeleteBody } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Customer from "@config/db/models/Customer";
-import Role from "@config/db/models/Role";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { IRoleTypes } from "@config/init/auth/AuthData";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { ILocation } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
-import { ICompanyOnboarding, ICustomer, ICustomerOnboarding } from "@modules/user-service/services/io/ICustomer";
-import { PaymentUtils } from "@utils/common/PaymentUtils";
-import { FileUtils } from "@utils/image/FileUtils";
-import { createLogger } from "@utils/logger/Log";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import { ValidationResult } from "joi";
-import pino from "pino";
-import { Transaction } from "sequelize";
+import { Constants } from '@common/io/Constants';
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import { IDeleteBody } from '@common/io/ICustomService';
+import Customer from '@config/db/models/Customer';
+import Role from '@config/db/models/Role';
+import { PostgresManager } from '@config/db/PostgresManager';
+import { IRoleTypes } from '@config/init/auth/AuthData';
+import { SocketManager } from '@config/messaging/socket/SocketManager';
+import { RabbitManager } from '@config/rabbit/RabbitManager';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    AuthenticationService
+} from '@modules/auth-service/authorization/verify/jwt/AuthenticationService';
+import {
+    CompanyServiceImpl
+} from '@modules/company-service/services/company/impl/CompanyServiceImpl';
+import { ICompany } from '@modules/company-service/services/io/ICompany';
+import { ILocation } from '@modules/location-service/services/io/ILocation';
+import {
+    LocationServiceImpl
+} from '@modules/location-service/services/location/impl/LocationServiceImpl';
+import {
+    StripeServiceImpl
+} from '@modules/payment-service/services/stripe/impl/StripeServiceImpl';
+import {
+    StripeServiceSelfImpl
+} from '@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl';
+import {
+    CustomerService
+} from '@modules/user-service/services/customer/CustomerService';
+import {
+    CustomerServiceImpl
+} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
+import {
+    CustomerDataValidator
+} from '@modules/user-service/services/customer/validator/CustomerDataValidator';
+import {
+    IAdversusPayload,
+    IAdversusResponse
+} from '@modules/user-service/services/io/IAdversus';
+import {
+    ICompanyOnboarding,
+    ICustomer,
+    ICustomerOnboarding
+} from '@modules/user-service/services/io/ICustomer';
+import { PaymentUtils } from '@utils/common/PaymentUtils';
+import { FileUtils } from '@utils/image/FileUtils';
+import { createLogger } from '@utils/logger/Log';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import { PasswordUtils } from '@utils/password/PasswordUtils';
+import { ValidationResult } from 'joi';
+import pino from 'pino';
+import { Transaction } from 'sequelize';
 
 jest.mock("@config/db/models/Customer");
 jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator");
@@ -463,7 +486,7 @@ describe("CustomerServiceImpl", (): void =>
             const result: IDeleteBody = await service.delete(body);
 
             expect(result).toEqual({ id: "123" });
-            expect(mockUser.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockUser.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw ServerError if Customer.findByPk fails", async (): Promise<void> =>

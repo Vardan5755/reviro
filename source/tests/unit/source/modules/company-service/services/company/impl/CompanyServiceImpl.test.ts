@@ -1,21 +1,29 @@
-import { IById } from "@common/io/ICustomService";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Billing from "@config/db/models/Billing";
-import Company from "@config/db/models/Company";
-import Subscription from "@config/db/models/Subscription";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { CompanyService } from "@modules/company-service/services/company/CompanyService";
-import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
-import { ICompany } from "@modules/company-service/services/io/ICompany";
-import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
-import { FileUtils } from "@utils/image/FileUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { ValidationResult } from "joi";
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import { IById } from '@common/io/ICustomService';
+import Billing from '@config/db/models/Billing';
+import Company from '@config/db/models/Company';
+import Subscription from '@config/db/models/Subscription';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    CompanyService
+} from '@modules/company-service/services/company/CompanyService';
+import {
+    CompanyServiceImpl
+} from '@modules/company-service/services/company/impl/CompanyServiceImpl';
+import {
+    CompanyDataValidator
+} from '@modules/company-service/services/company/validator/CompanyDataValidator';
+import { ICompany } from '@modules/company-service/services/io/ICompany';
+import { IBilling } from '@modules/payment-service/services/io/IBilling';
+import {
+    ISubscription
+} from '@modules/payment-service/services/io/ISubscription';
+import { FileUtils } from '@utils/image/FileUtils';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import { ValidationResult } from 'joi';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -201,7 +209,7 @@ describe("CompanyServiceImpl", (): void =>
             await companyService.delete(body);
 
             expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
-            expect(mockCompany.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockCompany.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw an error if company is not found", async (): Promise<void> =>
@@ -230,7 +238,7 @@ describe("CompanyServiceImpl", (): void =>
             );
 
             expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
-            expect(mockCompany.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockCompany.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw an error if finding the company fails", async (): Promise<void> =>

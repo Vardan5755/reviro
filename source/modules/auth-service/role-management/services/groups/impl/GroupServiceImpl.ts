@@ -1,5 +1,5 @@
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import {
     PartnerAccessControlServiceImpl
 } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -167,7 +167,7 @@ export class GroupServiceImpl implements GroupService
 
         try
         {
-            await group.destroy({ force: true });
+            await group.destroy();
         }
         catch (error)
         {

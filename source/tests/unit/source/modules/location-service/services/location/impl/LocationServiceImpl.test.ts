@@ -1,26 +1,44 @@
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import Customer from "@config/db/models/Customer";
-import Location from "@config/db/models/Location";
-import { SocketEvents } from "@config/messaging/socket/io/ISocket";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { RabbitManager } from "@config/rabbit/RabbitManager";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ValidationError } from "@errors/ValidationError";
-import { ILocation, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
-import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
-import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
-import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
-import { FileUtils } from "@utils/image/FileUtils";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { ValidationResult } from "joi";
-import { FindOptions } from "sequelize";
+import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import Customer from '@config/db/models/Customer';
+import Location from '@config/db/models/Location';
+import { SocketEvents } from '@config/messaging/socket/io/ISocket';
+import { SocketManager } from '@config/messaging/socket/SocketManager';
+import { RabbitManager } from '@config/rabbit/RabbitManager';
+import { InstantiationError } from '@errors/InstantiationError';
+import { ServerError } from '@errors/ServerError';
+import { ValidationError } from '@errors/ValidationError';
+import {
+    ILocation,
+    ILocationBulkSelf
+} from '@modules/location-service/services/io/ILocation';
+import {
+    LocationServiceImpl
+} from '@modules/location-service/services/location/impl/LocationServiceImpl';
+import {
+    LocationService
+} from '@modules/location-service/services/location/LocationService';
+import {
+    LocationDataValidator
+} from '@modules/location-service/services/location/validator/LocationDataValidator';
+import {
+    TemplateServiceImpl
+} from '@modules/location-service/services/template/impl/TemplateServiceImpl';
+import { IShipping } from '@modules/payment-service/services/io/IShipping';
+import {
+    ReviewServiceImpl
+} from '@modules/review-service/services/impl/ReviewServiceImpl';
+import {
+    CustomerServiceImpl
+} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
+import {
+    ICustomer,
+    OnboardingStatuses
+} from '@modules/user-service/services/io/ICustomer';
+import { FileUtils } from '@utils/image/FileUtils';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import { ValidationResult } from 'joi';
+import { FindOptions } from 'sequelize';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -453,7 +471,7 @@ describe("LocationServiceImpl", (): void =>
             await locationService.delete(body);
 
             expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
-            expect(mockLocation.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockLocation.destroy).toHaveBeenCalledWith();
         });
 
         it("should throw an error if location is not found", async (): Promise<void> =>

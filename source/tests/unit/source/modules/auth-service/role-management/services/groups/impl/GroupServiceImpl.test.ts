@@ -458,7 +458,7 @@ describe("GroupServiceImpl", (): void =>
             await groupService.delete(body, serviceData);
 
             expect(Group.findByPk).toHaveBeenCalledWith("1");
-            expect(group.destroy).toHaveBeenCalledWith({ force: true });
+            expect(group.destroy).toHaveBeenCalledWith();
         });
     });
 

@@ -457,7 +457,7 @@ describe("UserServiceImpl", (): void =>
             const result: IDeleteBody = await service.delete(body, serviceData);
 
             expect(result).toEqual({ id: "123" });
-            expect(mockUser.destroy).toHaveBeenCalledWith({ force: true });
+            expect(mockUser.destroy).toHaveBeenCalledWith();
             expect(FileUtils.deleteImage).toHaveBeenCalledWith(mockUser.image);
         });
 
