@@ -1,6 +1,6 @@
 import { Constants } from "@common/io/Constants";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import Location from "@config/db/models/Location";
@@ -65,6 +65,18 @@ export class ReviewServiceImpl implements ReviewService
      * @private
      */
     private static readonly FIFTEEN_MINUTES_SECONDS: number = 15 * 60;
+
+    /**
+     * The number of reviews to fetch in test mode.
+     * @private
+     */
+    private static readonly TEST_MODE_REVIEW_COUNT: number = 10;
+
+    /**
+     * The number of reviews to fetch in production mode.
+     * @private
+     */
+    private static readonly PROD_MODE_REVIEW_COUNT_UNLIMITED: number = 0;
 
     /**
      * Indicates if the cron job has been initialized.
@@ -613,11 +625,15 @@ export class ReviewServiceImpl implements ReviewService
     {
         const nowInSeconds: number = Math.floor(Date.now() / 1000);
         const cutoffTimestamp: number = nowInSeconds - ReviewServiceImpl.FIFTEEN_MINUTES_SECONDS;
+        const reviewsLimit: number = process.env.TEST_MODE === "true"
+            ? ReviewServiceImpl.TEST_MODE_REVIEW_COUNT
+            : ReviewServiceImpl.PROD_MODE_REVIEW_COUNT_UNLIMITED;
 
         let response: AxiosResponse<IAxiosResponse>;
+
         const params: Record<string, any> = {
             query: [uniquePlace.placeId],
-            reviewsLimit: 0,
+            reviewsLimit,
             webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
             language: "en",
             fields: "name,full_address,rating,reviews,reviews_data,google_id,place_id,reviews_link,reviews_id,location_link"

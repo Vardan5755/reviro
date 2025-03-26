@@ -1,12 +1,12 @@
-import { SupportedCurrency } from "@common/io/enum/Currency";
-import { SupportedLanguage } from "@common/io/enum/Language";
-import { IById } from "@common/io/ICustomService";
-import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import { SupportedCurrency } from '@common/io/enum/Currency';
+import { SupportedLanguage } from '@common/io/enum/Language';
+import { IById } from '@common/io/ICustomService';
+import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
 import {
     ItemService
-} from "@modules/fulfillment-service/services/item/ItemService";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { FindOptions } from "sequelize";
+} from '@modules/fulfillment-service/services/item/ItemService';
+import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
+import { FindOptions } from 'sequelize';
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
@@ -23,11 +23,12 @@ describe("ItemService", (): void =>
         price_per_batch: 1,
         currency: SupportedCurrency.EUR,
         language: SupportedLanguage.GERMAN,
-        batch_size: "3",
+        batch_size: 3,
         status: "true",
         template: "/image",
         preview: "/image",
         min_order_quantity: 1,
+        heroboard_url: "http://example.com",
         threshold_quantity: 1,
         partner_id: "partner123"
     };
@@ -38,10 +39,11 @@ describe("ItemService", (): void =>
         price_per_batch: 1,
         currency: SupportedCurrency.EUR,
         language: SupportedLanguage.GERMAN,
-        batch_size: "3",
+        batch_size: 3,
         status: "true",
         template: "/image",
         preview: "/image",
+        heroboard_url: "http://example.com",
         min_order_quantity: 1,
         threshold_quantity: 1,
         created_at: Date.now(),

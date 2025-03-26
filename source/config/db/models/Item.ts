@@ -39,8 +39,8 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare language: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
-    declare batch_size: string;
+    @Column({ type: DataType.NUMBER, allowNull: false })
+    declare batch_size: number;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare status: string;
@@ -55,6 +55,9 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     declare description: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
+    declare heroboard_url: string;
+
+    @Column({ type: DataType.NUMBER, unique:true, allowNull: false })
     declare min_order_quantity: number;
 
     @Column({ type: DataType.STRING, allowNull: false })

@@ -1,9 +1,9 @@
-import { SupportedCurrency } from "@common/io/enum/Currency";
-import { SupportedLanguage } from "@common/io/enum/Language";
+import { SupportedCurrency } from '@common/io/enum/Currency';
+import { SupportedLanguage } from '@common/io/enum/Language';
 import {
     ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import joi, { ValidationResult } from "joi";
+} from '@modules/fulfillment-service/services/item/validator/ItemDataValidator';
+import joi, { ValidationResult } from 'joi';
 
 jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
@@ -14,10 +14,11 @@ const item = {
     price_per_batch: 1,
     currency: SupportedCurrency.EUR,
     language: SupportedLanguage.GERMAN,
-    batch_size: "3",
+    batch_size: 3,
     status: "true",
     template: "/image",
     preview: "/image",
+    heroboard_url: "http://example.com",
     min_order_quantity: 1,
     partners: [
         {
@@ -33,10 +34,11 @@ const data = {
     price_per_batch: 1,
     currency: SupportedCurrency.EUR,
     language: SupportedLanguage.GERMAN,
-    batch_size: "3",
+    batch_size: 3,
     status: "true",
     template: "/image",
     preview: "/image",
+    heroboard_url: "http://example.com",
     min_order_quantity: 1,
     threshold_quantity: 1,
     partners: [

@@ -27,7 +27,7 @@ module.exports = {
                 allowNull: false
             },
             batch_size: {
-                type: Sequelize.STRING,
+                type: Sequelize.BIGINT,
                 allowNull: false
             },
             status: {
@@ -47,6 +47,11 @@ module.exports = {
             },
             min_order_quantity: {
                 type: Sequelize.BIGINT,
+                allowNull: false
+            },
+            heroboard_url: {
+                type: Sequelize.STRING,
+                unique: true,
                 allowNull: false
             },
             threshold_quantity: {

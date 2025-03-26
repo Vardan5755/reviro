@@ -22,6 +22,7 @@ module.exports = {
                 preview: "/uploads/a6_24353.jpg",
                 description: "Pure organic honey from wildflowers.",
                 min_order_quantity: 10,
+                heroboard_url: "http://example.com/1",
                 threshold_quantity: 5,
                 created_at: 1710230400000,
                 updated_at: 1710230400000
@@ -37,6 +38,7 @@ module.exports = {
                 template: "/uploads/a6_2435efdgd3.pdf",
                 preview: "/uploads/a6_2435efdgd3.jpg",
                 description: "Smooth and natural almond butter.",
+                heroboard_url: "http://example.com/2",
                 min_order_quantity: 20,
                 threshold_quantity: 10,
                 created_at: 1710230500000,
@@ -52,6 +54,7 @@ module.exports = {
                 status: "inactive",
                 template: "/uploads/a6_24343t35efdgd3.pdf",
                 preview: "/uploads/a6_24343t35efdgd3.png",
+                heroboard_url: "http://example.com/3",
                 description: "Cold-pressed extra virgin olive oil.",
                 min_order_quantity: 30,
                 threshold_quantity: 15,

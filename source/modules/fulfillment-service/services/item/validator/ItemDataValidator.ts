@@ -1,10 +1,14 @@
 import { Constants } from "@common/io/Constants";
 import { SupportedCurrency } from "@common/io/enum/Currency";
 import { SupportedLanguage } from "@common/io/enum/Language";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    PartnerDataValidator
+} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
 
 /**
  * Class for validating item data using joi schemas.
@@ -24,13 +28,14 @@ export class ItemDataValidator
         })).required(),
         name: joi.string().required(),
         price_per_batch: joi.number().required(),
-        currency: joi.string().default(SupportedCurrency.EUR),
-        language: joi.string().default(SupportedLanguage.GERMAN),
-        batch_size: joi.string().required(),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedCurrency.EUR),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedLanguage.GERMAN),
+        batch_size: joi.number().required(),
         status: joi.string().required(),
         template: joi.string().required(),
         preview: joi.string().required(),
         description: joi.string().allow(null, ""),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),
         threshold_quantity: joi.number().required()
     });
@@ -63,11 +68,12 @@ export class ItemDataValidator
         price_per_batch: joi.number().allow(null, ""),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        batch_size: joi.number().allow(null),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         min_order_quantity: joi.number().allow(null, ""),
         threshold_quantity: joi.number().allow(null, "")
     });
@@ -84,12 +90,13 @@ export class ItemDataValidator
         price_per_batch: joi.number().required(),
         currency: joi.string().required(),
         language: joi.string().required(),
-        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        batch_size: joi.number().required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         min_order_quantity: joi.number().required(),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         threshold_quantity: joi.number().required(),
         partners: joi.array().items(PartnerDataValidator.outputSchema).required(),
         created_at: joi.number().required(),
@@ -108,12 +115,13 @@ export class ItemDataValidator
         price_per_batch: joi.number().required(),
         currency: joi.string().required(),
         language: joi.string().required(),
-        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        batch_size: joi.number().required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         current_stock: joi.number().required(),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),
         threshold_quantity: joi.number().required(),
         partner: PartnerDataValidator.outputSchema.required(),
@@ -133,12 +141,13 @@ export class ItemDataValidator
         price_per_batch: joi.number().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        batch_size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        batch_size: joi.number().allow(null),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         partners: joi.array().items(PartnerDataValidator.outputAttributesSchema).allow(null),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         min_order_quantity: joi.number().allow(null, ""),
         threshold_quantity: joi.number().allow(null, ""),
         created_at: joi.number().allow(null, ""),

@@ -1,5 +1,7 @@
-import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 
 export interface IItem
 {
@@ -9,11 +11,12 @@ export interface IItem
     price_per_batch: number;
     currency: string;
     language: string;
-    batch_size: string;
+    batch_size: number;
     status: string;
     template: string;
     preview: string;
     description?: string;
+    heroboard_url: string;
     min_order_quantity: number;
     threshold_quantity: number;
     partners?: IPartner[];
