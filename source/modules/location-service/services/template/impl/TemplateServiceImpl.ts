@@ -123,13 +123,15 @@ export class TemplateServiceImpl implements TemplateService
                         template
                     });
                 }
+                else
+                {
+                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
+                        ...template,
+                        locale
+                    });
 
-                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
-                    ...template,
-                    locale
-                });
-
-                generatedTemplates.push({ ...newGeneratedTemplate, template });
+                    generatedTemplates.push({ ...newGeneratedTemplate, template });
+                }
             }
 
             const {
