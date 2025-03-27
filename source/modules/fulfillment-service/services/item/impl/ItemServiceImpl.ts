@@ -248,7 +248,7 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, { ...options, include: [Partner] });
+            item = await Item.findByPk(id, { ...options, include: [{ model: Partner, include: [Region] }] });
         }
         catch (error)
         {
