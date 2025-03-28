@@ -4,7 +4,14 @@ import {
 
 export interface PartnerAccessControlService
 {
-    filterByPartner<T extends Record<string, any>>(
+    filterBasedOnPartner<T extends Record<string, any>>(
+        data: T[],
+        userProfile: IUserProfile,
+        partnerKey?: keyof T,
+        excludeUserKey?: keyof T
+    ): T[];
+
+    filterBasedOnPartners<T extends Record<string, any>>(
         data: T[],
         userProfile: IUserProfile,
         partnerKey?: keyof T,

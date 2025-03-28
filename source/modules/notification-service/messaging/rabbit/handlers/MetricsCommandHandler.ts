@@ -90,6 +90,8 @@ export class MetricsCommandHandler implements Consumer
             return;
         }
 
+        // TODO: Handle duplicate messages and ensure exactly-once processing
+
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try

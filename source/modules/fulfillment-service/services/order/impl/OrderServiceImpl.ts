@@ -1,0 +1,649 @@
+import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
+import {
+    PartnerAccessControlServiceImpl
+} from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import {
+    PartnerAccessControlService
+} from "@common/partner/PartnerAccessControlService";
+import Batch, { IBatch } from "@config/db/models/Batch";
+import Item from "@config/db/models/Item";
+import Order from "@config/db/models/Order";
+import OrderItems from "@config/db/models/OrderItems";
+import Partner from "@config/db/models/Partner";
+import { PostgresManager } from "@config/db/PostgresManager";
+import { BadRequestError } from "@errors/BadRequestError";
+import { InstantiationError } from "@errors/InstantiationError";
+import { ServerError } from "@errors/ServerError";
+import { ValidationError } from "@errors/ValidationError";
+import {
+    IServiceData
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    IGenerateBatchesForOrder,
+    IOrder,
+    IOrderItem,
+    OrderStatus
+} from "@modules/fulfillment-service/services/order/io/IOrder";
+import {
+    OrderService
+} from "@modules/fulfillment-service/services/order/OrderService";
+import {
+    OrderDataValidator
+} from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
+import { FilterUtils } from "@utils/filters/FilterUtils";
+import { QrUtils } from "@utils/image/QrUtils";
+import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
+import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
+import { ValidationResult } from "joi";
+import { FindOptions, Op, Transaction } from "sequelize";
+import { Sequelize } from "sequelize-typescript";
+
+/**
+ * Service class for managing orders.
+ */
+export class OrderServiceImpl implements OrderService
+{
+    /**
+     * The singleton instance of OrderService.
+     * @private
+     */
+    private static instance: OrderServiceImpl;
+
+    /**
+     * The partner access control service instance.
+     */
+    private readonly partnerAccessControlService: PartnerAccessControlService;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
+     *
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @throws Error if instantiation is attempted directly.
+     */
+    constructor(enforce: () => void)
+    {
+        if (enforce !== Enforce)
+        {
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use OrderService.getInstance() instead of new.");
+        }
+
+        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+    }
+
+    /**
+     * Gets the singleton instance of OrderService.
+     *
+     * @returns The singleton instance of OrderService.
+     */
+    public static getInstance(): OrderService
+    {
+        if (!OrderServiceImpl.instance)
+        {
+            OrderServiceImpl.instance = new OrderServiceImpl(Enforce);
+        }
+
+        return OrderServiceImpl.instance;
+    }
+
+    /**
+     * Creates a new order.
+     *
+     * @param body - The request body containing order data.
+     * @param service_data - The service data containing user information.
+     * @returns The created order.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if order creation fails.
+     */
+    public async create(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
+    {
+        const partner_id: string = service_data.verified_user.partner_id;
+
+        if (!partner_id)
+        {
+            throw new ValidationError(ValidationError.INPUT, "Partner ID is required when creating an order.");
+        }
+
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+        let order: Order;
+
+        try
+        {
+            order = await Order.create({
+                ...body,
+                partner_id
+            }, { transaction });
+
+            const orderItems: OrderItems[] = await OrderItems.bulkCreate(
+                body.items.map((item: IItem): IOrderItem => ({
+                    order_id: order.order_id,
+                    item_id: item.item_id,
+                    order_quantity: item.order_quantity,
+                    received_quantity: item.received_quantity || 0
+                })),
+                { transaction, returning: true }
+            );
+
+            await this.generateBatchesForItems({
+                orderId: order.order_id,
+                items: body.items,
+                orderItems,
+                transaction
+            });
+
+            // TODO: Refactor to use a queue for this operation
+            await QrUtils.buildOrderZipArchive(order.order_id);
+
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create order: ${error.message}`);
+        }
+
+        try
+        {
+            const createdItem: Order = await Order.findByPk(order.order_id, {
+                include: [
+                    Partner,
+                    {
+                        model: Item,
+                        through: {
+                            as: "order_items",
+                            attributes: [
+                                "order_quantity",
+                                "received_quantity"
+                            ]
+                        }
+                    }
+                ]
+            });
+
+            const plainOrder: IOrder = createdItem.toJSON<IOrder>();
+
+            const result: IOrder = {
+                ...plainOrder,
+                items: plainOrder.items.map((item: IItem) => ({
+                    ...item,
+                    order_quantity: Number(item.order_items.order_quantity),
+                    received_quantity: Number(item.order_items.received_quantity)
+                }))
+            };
+
+            return <IOrder> this.validateOutput(result);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Update item: Failed to get order: ${error.message}`);
+        }
+    }
+
+    /**
+     * Delete an item by ID.
+     *
+     * @param body - The request body containing item ID.
+     * @param service_data - The service data containing user information.
+     * @returns An object containing the ID and delete count.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if item deletion fails.
+     */
+    public async delete(body: Partial<IById>, service_data: IServiceData): Promise<IDeleteBody>
+    {
+        const { id } = body;
+        let order: Order;
+
+        try
+        {
+            order = await Order.findByPk(id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete order with error:  ${error.message}`);
+        }
+
+        if (!order)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Order with ID ${id} not found.`);
+        }
+
+        const plainItem: IOrder = order.toJSON<IOrder>();
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(plainItem, service_data.verified_user);
+
+        try
+        {
+            await order.destroy();
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete item images with error:  ${error.message}`);
+        }
+
+        return { id };
+    };
+
+    /**
+     * Updates an order.
+     *
+     * @param body - The request body containing order data.
+     * @param service_data - The service data containing user information.
+     * @returns The updated order.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if order update fails.
+     */
+    public async update(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
+    {
+        const { id, items: incomingItems, ...updatedValues } = body;
+
+        const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
+
+        let orderToUpdate: Order;
+
+        try
+        {
+            orderToUpdate = await Order.findByPk(id, { include: [Item] });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update order with error:  ${error.message}`);
+        }
+
+        if (!orderToUpdate)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Order with ID ${id} not found.`);
+        }
+
+        const plainOrder: IOrder = orderToUpdate.toJSON<IOrder>();
+
+        if (plainOrder.status && plainOrder.status === OrderStatus.ORDER_APPROVED)
+        {
+            throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
+        }
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(orderToUpdate, service_data.verified_user);
+
+        const existingItems: IItem[] = plainOrder.items ?? [];
+        const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
+        const incomingItemIds: string[] = (incomingItems || []).map((item: IItem): string => item.item_id);
+
+        const itemsToRemove: string[] = existingItemIds.filter(
+            (id: string): boolean => !incomingItemIds.includes(id)
+        );
+
+        const itemsToAdd: IItem[] = (incomingItems || []).filter(
+            (item: IItem): boolean => !existingItemIds.includes(item.item_id)
+        );
+
+        if (incomingItems && (existingItemIds.length - itemsToRemove.length + itemsToAdd.length) <= 0)
+        {
+            throw new ValidationError(ValidationError.INPUT, "At least one item must be present in the order.");
+        }
+
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        try
+        {
+            await orderToUpdate.update(validParams, { transaction });
+
+            if (itemsToRemove.length > 0)
+            {
+                const orderItemsToRemove: OrderItems[] = await OrderItems.findAll({
+                    where: { order_id: id, item_id: itemsToRemove },
+                    transaction
+                });
+
+                const orderItemIds: string[] = orderItemsToRemove.map(oi => oi.order_item_id);
+
+                await Batch.destroy({
+                    where: { order_item_id: orderItemIds },
+                    transaction
+                });
+
+                await OrderItems.destroy({
+                    where: {
+                        order_id: id,
+                        item_id: itemsToRemove
+                    },
+                    transaction
+                });
+
+                for (const itemId of itemsToRemove)
+                {
+                    // TODO: Refactor to use a queue for this operation
+                    await QrUtils.deleteItemFiles(id, itemId);
+                }
+            }
+
+            if (itemsToAdd.length > 0)
+            {
+                const newOrderItems: IOrderItem[] = itemsToAdd.map((item: IItem): IOrderItem => ({
+                    order_id: id,
+                    item_id: item.item_id,
+                    order_quantity: item.order_quantity,
+                    received_quantity: item.received_quantity || 0
+                }));
+
+                const orderItems: OrderItems[] = await OrderItems.bulkCreate(newOrderItems, {
+                    transaction,
+                    returning: true
+                });
+
+                await this.generateBatchesForItems({
+                    orderId: id,
+                    items: itemsToAdd,
+                    orderItems,
+                    transaction
+                });
+            }
+
+            // TODO: Refactor to use a queue for this operation
+            await QrUtils.buildOrderZipArchive(id);
+
+            if (body.status && body.status === OrderStatus.ORDER_APPROVED)
+            {
+                // TODO: Refactor to use a queue for this operation
+                await QrUtils.deleteOrderFiles(id);
+            }
+
+            await transaction.commit();
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
+        }
+
+        try
+        {
+            const updatedItem: Order = await Order.findByPk(id, {
+                include: [
+                    Partner,
+                    {
+                        model: Item,
+                        through: {
+                            as: "order_items",
+                            attributes: [
+                                "order_quantity",
+                                "received_quantity"
+                            ]
+                        }
+                    }
+                ]
+            });
+
+            const plainOrder: IOrder = updatedItem.toJSON<IOrder>();
+
+            const result: IOrder = {
+                ...plainOrder,
+                items: plainOrder.items.map((item: IItem) => ({
+                    ...item,
+                    order_quantity: Number(item.order_items.order_quantity),
+                    received_quantity: Number(item.order_items.received_quantity)
+                }))
+            };
+
+            return <IOrder> this.validateOutput(result);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Update item: Failed to get order: ${error.message}`);
+        }
+    }
+
+    /**
+     * Gets an order by ID.
+     *
+     * @param body - The request body containing order ID.
+     * @param options - The options to use when finding the order.
+     * @param service_data - The service data containing user information.
+     * @returns The order with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if order retrieval fails.
+     */
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IOrder>
+    {
+        const { id } = body;
+        let order: Order;
+
+        try
+        {
+            order = await Order.findByPk(id, {
+                ...options, include: [
+                    Partner,
+                    {
+                        model: Item,
+                        through: {
+                            as: "order_items",
+                            attributes: [
+                                "order_quantity",
+                                "received_quantity"
+                            ]
+                        }
+                    }
+                ]
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get order by id with error:  ${error.message}`);
+        }
+
+        if (!order)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Order with ID ${id} not found.`);
+        }
+
+        const plainOrder: IOrder = order.toJSON<IOrder>();
+
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(plainOrder, service_data.verified_user);
+
+        const result: IOrder = {
+            ...plainOrder,
+            items: plainOrder.items.map((item: IItem) => ({
+                ...item,
+                order_quantity: Number(item.order_items.order_quantity),
+                received_quantity: Number(item.order_items.received_quantity)
+            }))
+        };
+
+        return <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+    };
+
+    /**
+     * Fetches all orders.
+     *
+     * @returns An array of all orders.
+     * @throws ServerError if order retrieval fails.
+     */
+    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IOrder>>
+    {
+        const {
+            paginationParams,
+            filters
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "order_id",
+            searchFields: ["status"]
+        });
+
+        let orders: IPaginatedResult<IOrder>;
+
+        try
+        {
+            orders = await PaginationUtils.paginate<Order, IOrder>(Order, paginationParams, {
+                where: filters, ...options,
+                include: [
+                    Partner,
+                    {
+                        model: Item,
+                        through: {
+                            as: "order_items",
+                            attributes: [
+                                "order_quantity",
+                                "received_quantity"
+                            ]
+                        }
+                    }
+                ]
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all orders with error:  ${error.message}`);
+        }
+
+        orders.data = this.partnerAccessControlService.filterBasedOnPartner<IOrder>(orders.data, service_data.verified_user);
+        orders.data = orders.data.map((order: IOrder) =>
+        {
+            return {
+                ...order,
+                items: order.items.map((item: IItem) => ({
+                    ...item,
+                    order_quantity: Number(item.order_items.order_quantity),
+                    received_quantity: Number(item.order_items.received_quantity)
+                }))
+            };
+        });
+
+        return <IPaginatedResult<IOrder>> this.validateOutput(orders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
+    };
+
+    /**
+     * Validates the output model and returns the validated model or throws an error if validation fails.
+     *
+     * @returns The validated model.
+     * @throws ValidationError if output validation fails.
+     * @param order
+     * @param type
+     */
+    public validateOutput(order: {} | {}[], type: ValidationTypes = ValidationTypes.SINGLE): IOrder | IOrder[] | IPaginatedResult<IOrder>
+    {
+        const validationMethods: Partial<Record<ValidationTypes, (data: {}) => ValidationResult>> = {
+            [ValidationTypes.SINGLE]: OrderDataValidator.outputValidate,
+            [ValidationTypes.ALL]: OrderDataValidator.outputArrayValidate,
+            [ValidationTypes.ATTRIBUTES]: OrderDataValidator.outputAttributesValidate
+        };
+
+        const outputValidation: ValidationResult = validationMethods[type](order);
+
+        if (outputValidation.error)
+        {
+            throw new ValidationError(ValidationError.OUTPUT, outputValidation.error.message);
+        }
+
+        return outputValidation.value;
+    }
+
+    /**
+     * Generate batches for items.
+     *
+     * @param orderId - The order ID.
+     * @param items - The items to generate batches for.
+     * @param orderItems - The order items to generate batches for.
+     * @param transaction - The transaction to use.
+     */
+    private async generateBatchesForItems({
+        orderId,
+        items,
+        orderItems,
+        transaction
+    }: IGenerateBatchesForOrder): Promise<void>
+    {
+        try
+        {
+            const itemIdToOrderItemMap = new Map(orderItems.map((orderItem: OrderItems): [string, OrderItems] => [
+                orderItem.item_id,
+                orderItem
+            ]));
+
+            const allOrderItems: OrderItems[] = await OrderItems.findAll({
+                where: { item_id: items.map((item: IItem): string => item.item_id) },
+                attributes: [
+                    "order_item_id",
+                    "item_id"
+                ],
+                raw: true
+            });
+
+            const batches: Batch[] = await Batch.findAll({
+                where: {
+                    order_item_id: {
+                        [Op.in]: allOrderItems.map((orderItem: OrderItems): string => orderItem.order_item_id)
+                    }
+                },
+                attributes: [
+                    "order_item_id",
+                    [
+                        Sequelize.fn("MAX", Sequelize.col("batch_number")),
+                        "max_batch"
+                    ]
+                ],
+                group: ["order_item_id"],
+                raw: true
+            });
+
+            const itemMaxBatchMap: Record<string, number> = {};
+
+            for (const batch of batches)
+            {
+                const item: OrderItems = allOrderItems.find((orderItem: OrderItems): boolean => orderItem.order_item_id === batch.order_item_id);
+
+                if (!item)
+                {
+                    continue;
+                }
+
+                const currentMax: number = itemMaxBatchMap[item.item_id] || 0;
+                itemMaxBatchMap[item.item_id] = Math.max(currentMax, Number(batch["max_batch"]));
+            }
+
+            const allBatches: IBatch[] = [];
+
+            for (const item of items)
+            {
+                const baseUrl: string = item.heroboard_url;
+                const orderItem: OrderItems = itemIdToOrderItemMap.get(item.item_id);
+                const startBatch: number = itemMaxBatchMap[item.item_id] || 0;
+                const quantity: number = orderItem.order_quantity;
+
+                if (quantity < item.min_order_quantity)
+                {
+                    throw new BadRequestError(BadRequestError.NOT_ALLOWED, `Order quantity for item ${item.item_id} is less than the minimum order quantity: ${item.min_order_quantity}`);
+                }
+
+                for (let i = 1; i <= quantity; i++)
+                {
+                    const batchIndex: number = startBatch + i;
+                    const batchUrl = `${baseUrl}/${batchIndex}`;
+                    const qrPath: string = await QrUtils.generateQRCodeForURL(
+                        batchUrl, orderId, item.item_id, batchIndex, item.template
+                    );
+
+                    allBatches.push({
+                        order_item_id: orderItem.order_item_id,
+                        batch_number: batchIndex,
+                        qr_code_url: batchUrl,
+                        qr_code_path: qrPath
+                    });
+                }
+
+                await QrUtils.buildItemZip(orderId, item.item_id);
+            }
+
+            await Batch.bulkCreate(allBatches, { transaction });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to generate batches for items: ${error.message}`);
+        }
+    }
+}
+
+/**
+ * Function to enforce the Singleton pattern.
+ */
+function Enforce(): void
+{
+}

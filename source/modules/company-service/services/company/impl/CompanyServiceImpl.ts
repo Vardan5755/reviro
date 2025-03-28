@@ -246,10 +246,7 @@ export class CompanyServiceImpl implements CompanyService
 
         try
         {
-            updatedCompany = await Company.findOne({
-                where: { company_id },
-                ...options
-            });
+            updatedCompany = await Company.findByPk(company_id, options);
         }
         catch (error)
         {

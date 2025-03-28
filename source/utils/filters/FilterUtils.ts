@@ -11,13 +11,15 @@ export class FilterUtils
      * @param params - The object to filter.
      * @returns The filtered object.
      */
-    public static filterValidObjectValues: (params: Record<string, any>) => Record<string, string> = (params: Record<string, any>): Record<string, string> =>
+    public static filterValidObjectValues<T extends Record<string, any>>(params: Partial<T>): Partial<T>
     {
         return Object.fromEntries(
-            Object.entries(params).filter(([
-                _,
-                value
-            ]): boolean => value !== null && value !== undefined)
-        );
-    };
+            Object.entries(params).filter(
+                ([
+                    _,
+                    value
+                ]): boolean => value !== null && value !== undefined
+            )
+        ) as Partial<T>;
+    }
 }

@@ -221,7 +221,7 @@ export class ItemControllerImpl implements ItemController
         }
         catch (error)
         {
-            logger.error(`Failed to get Invents with error: ${error.message}`);
+            logger.error(`Failed to get items with error: ${error.message}`);
             next(error);
 
             return;

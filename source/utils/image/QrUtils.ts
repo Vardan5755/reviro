@@ -1,0 +1,172 @@
+import { ServerError } from "@errors/ServerError";
+import archiver, { Archiver, ArchiverError } from "archiver";
+import fs, { WriteStream } from "fs";
+import fsp from "fs/promises";
+import path from "path";
+import QRCode from "qrcode";
+
+/**
+ * Utility class for QR code generation.
+ */
+export class QrUtils
+{
+    /**
+     * File directory
+     * @private
+     */
+    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public/");
+
+    /**
+     * Generates a QR code for the given URL.
+     *
+     * @param url - The URL to generate the QR code for.
+     * @param orderId - The order ID.
+     * @param itemId - The item ID.
+     * @param batchNumber - The batch number.
+     * @param templatePath - The path to the template file.
+     * @returns The path to the generated QR code.
+     */
+    public static async generateQRCodeForURL(
+        url: string,
+        orderId: string,
+        itemId: string,
+        batchNumber: number,
+        templatePath: string
+    ): Promise<string>
+    {
+        try
+        {
+            const batchFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}`, `batch-${batchNumber}`);
+            await fsp.mkdir(batchFolder, { recursive: true });
+
+            const qrPath: string = path.join(batchFolder, "qr.png");
+            const templateDest: string = path.join(batchFolder, "template.png");
+
+            await QRCode.toFile(qrPath, url);
+            await fsp.copyFile(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
+
+            return qrPath;
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Error generating QR code: ${error.message}`);
+        }
+    }
+
+    /**
+     * Build zip archive
+     *
+     * @param orderId Order ID
+     * @returns Zip file path
+     */
+    public static async buildOrderZipArchive(orderId: string): Promise<string>
+    {
+        const orderDir: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`);
+        const zipPath: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes`, `order-${orderId}.zip`);
+
+        const exists: boolean = await fsp.stat(orderDir).then((): boolean => true).catch(() => false);
+
+        if (!exists)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Directory does not exist: ${orderDir}`);
+        }
+
+        try
+        {
+            await new Promise<void>((resolve, reject) =>
+            {
+                const output: WriteStream = fs.createWriteStream(zipPath);
+                const archive: Archiver = archiver("zip", { zlib: { level: 9 } });
+
+                output.on("close", (): void => resolve());
+                archive.on("error", (err: ArchiverError): void => reject(err));
+
+                archive.pipe(output);
+                archive.directory(orderDir, `order-${orderId}`);
+                archive.finalize();
+            });
+
+            return zipPath;
+        }
+        catch (error)
+        {
+            throw new Error(`Failed to create ZIP archive: ${error.message}`);
+        }
+    }
+
+    /**
+     * Build item zip
+     *
+     * @param orderId Order ID
+     * @param itemId Item ID
+     * @returns Zip file path
+     */
+    public static async buildItemZip(orderId: string, itemId: string): Promise<string>
+    {
+        const itemDir: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}`);
+        const zipPath: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}.zip`);
+
+        const exists: boolean = await fsp.stat(itemDir).then((): boolean => true).catch((): boolean => false);
+
+        if (!exists)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Item folder not found: ${itemDir}`);
+        }
+
+        await new Promise<void>((resolve, reject) =>
+        {
+            const output = fs.createWriteStream(zipPath);
+            const archive = archiver("zip", { zlib: { level: 9 } });
+
+            output.on("close", () => resolve());
+            archive.on("error", err => reject(err));
+
+            archive.pipe(output);
+            archive.directory(itemDir, `item-${itemId}`);
+            archive.finalize();
+        });
+
+        return zipPath;
+    }
+
+    /**
+     * Delete item files
+     *
+     * @param orderId Order ID
+     * @param itemId Item ID
+     */
+    public static async deleteItemFiles(orderId: string, itemId: string): Promise<void>
+    {
+        try
+        {
+            const itemFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}`);
+            const itemZip: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}.zip`);
+
+            await fsp.rm(itemFolder, { recursive: true, force: true });
+            await fsp.rm(itemZip, { force: true });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete item files: ${error.message}`);
+        }
+    }
+
+    /**
+     * Delete order files
+     *
+     * @param orderId Order ID
+     */
+    public static async deleteOrderFiles(orderId: string): Promise<void>
+    {
+        try
+        {
+            const orderFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`);
+
+            await fsp.rm(orderFolder, { recursive: true, force: true });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete order files: ${error.message}`);
+        }
+    }
+}

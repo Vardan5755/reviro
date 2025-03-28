@@ -53,7 +53,7 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
      * @param excludeUserKey - The key to exclude from filtering.
      * @returns The filtered data.
      */
-    public filterByPartner<T extends Record<string, any>>(
+    public filterBasedOnPartner<T extends Record<string, any>>(
         data: T[],
         userProfile: IUserProfile,
         partnerKey: keyof T = "partner_id",
@@ -69,6 +69,41 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         }
 
         return data;
+    }
+
+    /**
+     * Filters the data based on the partner ID.
+     *
+     * @param data - The data to filter.
+     * @param userProfile - The user profile data.
+     * @param partnersKey - The key to use for filtering.
+     * @param excludeUserKey - The key to exclude from filtering.
+     * @returns The filtered data.
+     */
+    public filterBasedOnPartners<T extends Record<string, any>>(
+        data: T[],
+        userProfile: IUserProfile,
+        partnersKey: keyof T = "partners",
+        excludeUserKey?: keyof T
+    ): T[]
+    {
+        if (!userProfile.partner_id)
+        {
+            return data;
+        }
+
+        return data.filter((item: T): boolean =>
+        {
+            if (excludeUserKey && item[excludeUserKey] === userProfile.id)
+            {
+                return false;
+            }
+
+            const partners: T[keyof T] = item[partnersKey];
+
+            return Array.isArray(partners)
+                && partners.some((partner: T): boolean => partner.partner_id === userProfile.partner_id);
+        });
     }
 
     /**

@@ -113,7 +113,7 @@ export class InventoryServiceImpl implements InventoryService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
 
-        items.data = this.partnerAccessControlService.filterByPartner<IPartnerItems>(items.data, service_data.verified_user);
+        items.data = this.partnerAccessControlService.filterBasedOnPartners<IPartnerItems>(items.data, service_data.verified_user);
 
         items.data = items.data.map((partnerItem: IPartnerItems) =>
         {

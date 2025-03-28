@@ -9,6 +9,7 @@ import {
     ItemPermissions,
     LocationPermissions,
     NgoPermissions,
+    OrderPermissions,
     PartnerPermissions,
     PaymentPermissions,
     PermissionsForPermissions,
@@ -45,7 +46,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(ItemPermissions),
         ...Object.values(InventoryPermissions),
         ...Object.values(PartnerPermissions),
-        ...Object.values(RegionPermissions)
+        ...Object.values(RegionPermissions),
+        ...Object.values(OrderPermissions)
     ]
 };
 
@@ -150,6 +152,10 @@ export const PermissionDefinitions = {
     RegionPermissions: {
         tag: "region",
         values: Object.values(RegionPermissions)
+    },
+    OrderPermissions: {
+        tag: "order",
+        values: Object.values(OrderPermissions)
     }
 };
 
@@ -181,6 +187,10 @@ const PartnerPermissionsList: Record<string, Array<string>> = {
         ...Object.values(RolePermissions),
         ItemPermissions.READ_ITEM_STRICT,
         ItemPermissions.UPDATE_ITEM_STRICT,
+        OrderPermissions.READ_ORDER_STRICT,
+        OrderPermissions.CREATE_ORDER,
+        OrderPermissions.UPDATE_ORDER_STRICT,
+        OrderPermissions.DELETE_ORDER_STRICT,
         InventoryPermissions.READ_INVENTORY_STRICT,
         InventoryPermissions.UPDATE_INVENTORY_STRICT,
         PermissionsForPermissions.READ_PERMISSION_STRICT

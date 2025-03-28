@@ -201,7 +201,12 @@ export class PartnerServiceImpl implements PartnerService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "partner_id"
+            defaultSortBy: "partner_id",
+            searchFields: [
+                "name",
+                "status",
+                "type"
+            ]
         });
 
         let partners: IPaginatedResult<IPartner>;

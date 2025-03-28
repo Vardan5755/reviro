@@ -1,4 +1,5 @@
 import Item from "@config/db/models/Item";
+import Order from "@config/db/models/Order";
 import PartnerItems from "@config/db/models/PartnerItems";
 import Region from "@config/db/models/Region";
 import User from "@config/db/models/User";
@@ -69,6 +70,9 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
         constraints: false
     })
     declare items: Item[];
+
+    @HasMany(() => Order)
+    declare orders: Order[];
 
     @BelongsTo(() => Region)
     declare region: Region;

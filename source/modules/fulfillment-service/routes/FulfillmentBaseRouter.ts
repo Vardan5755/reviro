@@ -3,6 +3,9 @@ import {
     ItemRouter
 } from "@modules/fulfillment-service/routes/item/ItemRouter";
 import {
+    OrderRouter
+} from "@modules/fulfillment-service/routes/order/OrderRouter";
+import {
     PartnerRouter
 } from "@modules/fulfillment-service/routes/partner/PartnerRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
@@ -72,6 +75,14 @@ export class FulfillmentBaseRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/partner", PartnerRouter.getInstance());
+
+        /**
+         * Use the `OrderRouter` for handling `/order` endpoint.
+         *
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/order", OrderRouter.getInstance());
     }
 }
 

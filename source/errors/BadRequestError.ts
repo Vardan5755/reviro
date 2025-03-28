@@ -1,0 +1,53 @@
+import { createLogger } from "@utils/logger/Log";
+import { constants as HttpStatuses } from "http2";
+import pino from "pino";
+import { CustomError } from "./CustomError";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Class representing a bad request error.
+ * Extends the CustomError class.
+ */
+export class BadRequestError extends CustomError
+{
+    /**
+     * Error code for not allowed errors.
+     */
+    public static NOT_ALLOWED: string = "NOT_ALLOWED";
+
+    /**
+     * Constructs a new instance of the BadRequestError class.
+     * @param code - The error code.
+     * @param message - The error message.
+     */
+    constructor(code: string, message: string)
+    {
+        super("BadRequestError");
+        this.code = code;
+        this.message = message;
+        this.status = this.getStatus();
+    }
+
+    /**
+     * Gets the HTTP status code based on the error code.
+     * @returns The HTTP status code.
+     */
+    private getStatus(): number
+    {
+        const statusMap: Record<string, number> = {
+            [BadRequestError.NOT_ALLOWED]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+        };
+
+        const retStatus: number = statusMap[this.code];
+
+        if (!retStatus)
+        {
+            logger.warn(`Unknown error status code ${this.code}`);
+
+            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
+        }
+
+        return retStatus;
+    }
+}

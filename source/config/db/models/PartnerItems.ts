@@ -1,6 +1,15 @@
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
-import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    ForeignKey,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
 @Table({ tableName: "partner_items", timestamps: false })

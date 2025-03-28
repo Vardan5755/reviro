@@ -414,7 +414,7 @@ describe("ItemServiceImpl", (): void =>
             (Item.findByPk as jest.Mock).mockResolvedValue(null);
 
             await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
-            await expect(itemService.update(body, serviceData)).rejects.toThrow("Permission with ID 1 not found.");
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Item with ID 1 not found.");
         });
 
         it("should throw an error if Item.findByPk fails", async (): Promise<void> =>
