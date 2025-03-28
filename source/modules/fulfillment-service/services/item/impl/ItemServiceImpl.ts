@@ -27,6 +27,7 @@ import {
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { FilterUtils } from "@utils/filters/FilterUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -98,7 +99,7 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.create(body);
+            item = await Item.create(body, { transaction });
 
             const partnerItems = body.partners.map((partner: IPartner) => ({
                 partner_id: partner.partner_id,
@@ -199,7 +200,9 @@ export class ItemServiceImpl implements ItemService
      */
     public async update(body: Partial<IItem>, service_data: IServiceData): Promise<IItem>
     {
-        const { id, ...updatedValues } = body;
+        const { id, partners: incomingPartners, ...updatedValues } = body;
+
+        const validParams: Partial<IItem> = FilterUtils.filterValidObjectValues<IItem>(updatedValues);
 
         let itemToUpdate: Item;
 
@@ -214,21 +217,67 @@ export class ItemServiceImpl implements ItemService
 
         if (!itemToUpdate)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Item with ID ${id} not found.`);
         }
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<IItem>>(itemToUpdate, service_data.verified_user);
 
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         try
         {
-            await itemToUpdate.update(updatedValues);
+            await itemToUpdate.update(validParams, { transaction });
+
+            if (incomingPartners && incomingPartners.length)
+            {
+                const incomingPartnerIds: string[] = incomingPartners.map((partner: IPartner): string => partner.partner_id);
+                const existingPartnerIds: string[] = itemToUpdate.toJSON<IItem>().partners.map((partner: IPartner): string => partner.partner_id);
+                const partnersToRemove: string[] = existingPartnerIds.filter(
+                    (partnerId: string): boolean => !incomingPartnerIds.includes(partnerId)
+                );
+                const partnersToAdd: IPartner[] = incomingPartners.filter(
+                    (partner: IPartner): boolean => !existingPartnerIds.includes(partner.partner_id)
+                );
+
+                if (partnersToRemove.length > 0)
+                {
+                    await PartnerItems.destroy({
+                        where: {
+                            item_id: id,
+                            partner_id: partnersToRemove
+                        },
+                        transaction
+                    });
+                }
+
+                if (partnersToAdd.length > 0)
+                {
+                    const newPartnerItem = partnersToAdd.map((partner: IPartner) => ({
+                        item_id: id,
+                        partner_id: partner.partner_id
+                    }));
+                    await PartnerItems.bulkCreate(newPartnerItem, { transaction });
+                }
+            }
+
+            await transaction.commit();
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update permission: ${error.message}`);
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to update item: ${error.message}`);
         }
 
-        return <IItem> this.validateOutput(itemToUpdate.toJSON<IItem>());
+        try
+        {
+            const updatedItem: Item = await Item.findByPk(id, { include: [Partner] });
+
+            return <IItem> this.validateOutput(updatedItem.toJSON<IItem>());
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Update item: Failed to get item: ${error.message}`);
+        }
     }
 
     /**
@@ -298,7 +347,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error:  ${error.message}`);
         }
 
-        items.data = this.partnerAccessControlService.filterByPartner<IItem>(items.data, service_data.verified_user);
+        items.data = this.partnerAccessControlService.filterBasedOnPartners<IItem>(items.data, service_data.verified_user);
 
         return <IPaginatedResult<IItem>> this.validateOutput(items, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

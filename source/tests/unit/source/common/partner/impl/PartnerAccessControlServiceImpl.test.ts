@@ -48,7 +48,7 @@ describe("PartnerAccessControlServiceImpl", (): void =>
                 { partner_id: "2", id: "1", name: "Entity 3" }
             ];
 
-            const result = service.filterByPartner(data, userProfile);
+            const result = service.filterBasedOnPartners(data, userProfile);
             expect(result).toEqual([
                 { partner_id: "1", id: "1", name: "Entity 1" },
                 { partner_id: "1", id: "2", name: "Entity 2" }
@@ -62,7 +62,7 @@ describe("PartnerAccessControlServiceImpl", (): void =>
                 id: "1",
                 partner_id: "1"
             } as IUserProfile;
-            const result = service.filterByPartner(data, userProfile);
+            const result = service.filterBasedOnPartners(data, userProfile);
             expect(result).toEqual(data);
         });
     });

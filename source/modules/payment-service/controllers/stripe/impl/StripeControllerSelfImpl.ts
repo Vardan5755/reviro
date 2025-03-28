@@ -1,4 +1,3 @@
-import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
@@ -126,22 +125,6 @@ export class StripeControllerSelfImpl implements StripeControllerSelf
 
         serviceResponse.send();
     };
-
-    /**
-     * Handles the case when a payment is not found.
-     *
-     * @param res - The response object.
-     * @param id - The ID of the payment.
-     */
-    // @ts-ignore
-    private handleNotFound(res: Response, id?: string): void
-    {
-        const httpError: HttpError = new HttpError(HttpError.NOT_FOUND, `Payment with id ${id} not found`);
-        new ServiceResponse(res, false)
-            .setStatus(HttpStatuses.HTTP_STATUS_NOT_FOUND)
-            .setOutcome(httpError)
-            .send();
-    }
 }
 
 /**

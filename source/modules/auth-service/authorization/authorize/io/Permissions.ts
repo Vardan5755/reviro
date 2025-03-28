@@ -291,6 +291,19 @@ export enum PartnerPermissions
     READ_PARTNER_STRICT = "read:partner:strict"
 }
 
+export enum OrderPermissions
+{
+    CREATE_ORDER = "create:order",
+    READ_ORDER = "read:order",
+    UPDATE_ORDER = "update:order",
+    UPDATE_ORDER_STRICT = "update:order:strict",
+    UPDATE_ORDER_SELF = "update:order:self",
+    DELETE_ORDER = "delete:order",
+    DELETE_ORDER_STRICT = "delete:order:strict",
+    READ_ORDER_SELF = "read:order:self",
+    READ_ORDER_STRICT = "read:order:strict"
+}
+
 /**
  * The permissions for the regions.
  */

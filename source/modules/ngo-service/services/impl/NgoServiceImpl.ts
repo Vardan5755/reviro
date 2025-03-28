@@ -1,5 +1,5 @@
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
@@ -156,7 +156,7 @@ export class NgoServiceImpl implements NgoService
 
         try
         {
-            ngo = await Ngo.findOne({ where: { ngo_id: id } });
+            ngo = await Ngo.findByPk(id);
         }
         catch (error)
         {

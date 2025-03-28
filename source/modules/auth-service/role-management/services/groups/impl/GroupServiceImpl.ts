@@ -219,7 +219,7 @@ export class GroupServiceImpl implements GroupService
             if (incomingRoles && incomingRoles.length)
             {
                 const incomingRoleIds: string[] = incomingRoles.map((role: IRole): string => role.role_id);
-                const existingRoleIds: string[] = groupToUpdate.toJSON<IGroup>().roles.map((role: Role): string => role.role_id);
+                const existingRoleIds: string[] = groupToUpdate.toJSON<IGroup>().roles.map((role: IRole): string => role.role_id);
                 const roleToRemove: string[] = existingRoleIds.filter(
                     (roleId: string): boolean => !incomingRoleIds.includes(roleId)
                 );
@@ -341,7 +341,7 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all groups with error:  ${error.message}`);
         }
 
-        groups.data = this.partnerAccessControlService.filterByPartner<IGroup>(groups.data, service_data.verified_user);
+        groups.data = this.partnerAccessControlService.filterBasedOnPartners<IGroup>(groups.data, service_data.verified_user);
 
         return <IPaginatedResult<IGroup>> this.validateOutput(groups, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

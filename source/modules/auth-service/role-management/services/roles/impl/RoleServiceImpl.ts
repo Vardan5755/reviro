@@ -343,7 +343,7 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all roles with error:  ${error.message}`);
         }
 
-        roles.data = this.partnerAccessControlService.filterByPartner<IRole>(roles.data, service_data.verified_user);
+        roles.data = this.partnerAccessControlService.filterBasedOnPartners<IRole>(roles.data, service_data.verified_user);
 
         return <IPaginatedResult<IRole>> this.validateOutput(roles, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

@@ -19,6 +19,9 @@ export class Constants
     public static readonly CONTENT_TYPE: string = "Content-Type";
     public static readonly ACCEPT_ENCODING: string = "accept-encoding";
     public static readonly OBJECT: string = "object";
+    public static readonly UNDEFINED: string = "undefined";
+    public static readonly EMPTY_STRING: "" = "";
+    public static readonly NULL: null = null;
     public static readonly MATCHERS: Record<string, RegExp> = {
         UUID_V4: /^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$/i
     };

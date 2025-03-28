@@ -1,0 +1,70 @@
+// @config/db/models/Batch.ts
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
+    BelongsTo,
+    Column,
+    DataType,
+    Default,
+    ForeignKey,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
+import { v4 as uuidv4 } from "uuid";
+import OrderItems from "./OrderItems";
+
+export interface IBatch
+{
+    batch_id?: string;
+    order_item_id: string;
+    batch_number: number;
+    qr_code_url: string;
+    qr_code_path: string;
+    created_at?: number;
+    updated_at?: number;
+}
+
+interface batchCreationAttributes extends Omit<IPartner, "batch_id" | "created_at" | "updated_at">
+{
+}
+
+@Table({ tableName: "batches", timestamps: false })
+export default class Batch extends Model<IBatch, batchCreationAttributes>
+{
+    @PrimaryKey
+    @Default(uuidv4)
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare batch_id: string;
+
+    @ForeignKey(() => OrderItems)
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare order_item_id: string;
+
+    @Column({ type: DataType.INTEGER, allowNull: false })
+    declare batch_number: number;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare qr_code_url: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare qr_code_path: string;
+
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
+    declare created_at: number;
+
+    @Column({
+        type: DataType.BIGINT,
+        allowNull: false,
+        defaultValue: (): number => Date.now()
+    })
+    declare updated_at: number;
+
+    @BelongsTo(() => OrderItems)
+    declare orderItem: OrderItems;
+}

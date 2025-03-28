@@ -189,7 +189,7 @@ export class FileUtils
             limits: { fileSize: 5 * 1024 * 1024 },
             fileFilter: (_req: Request, file: Express.Multer.File, cb: FileFilterCallback): void =>
             {
-                const allowedMimes = [
+                const allowedMimes: string[] = [
                     "file/jpeg",
                     "file/jpg",
                     "file/png",

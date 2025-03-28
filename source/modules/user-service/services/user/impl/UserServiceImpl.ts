@@ -503,7 +503,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
 
-        users.data = this.partnerAccessControlService.filterByPartner<IUser>(users.data, service_data.verified_user, "partner_id", "user_id");
+        users.data = this.partnerAccessControlService.filterBasedOnPartners<IUser>(users.data, service_data.verified_user, "partner_id", "user_id");
 
         return <IPaginatedResult<IUser>> this.validateOutput(users, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

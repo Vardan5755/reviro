@@ -18,14 +18,7 @@ export class ItemDataValidator
     /**
      * Schema for validating the request body of creating an item.
      */
-
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        partners: joi.array().items(joi.object().keys({
-            partner_id: joi.string().uuid({
-                version: Constants.UUIDV4,
-                separator: Constants.SEPARATOR
-            })
-        })).required(),
         name: joi.string().required(),
         price_per_batch: joi.number().required(),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedCurrency.EUR),
@@ -37,7 +30,8 @@ export class ItemDataValidator
         description: joi.string().allow(null, ""),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),
-        threshold_quantity: joi.number().required()
+        threshold_quantity: joi.number().required(),
+        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).required()
     });
 
     /**
@@ -48,6 +42,30 @@ export class ItemDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required()
+    });
+
+    /**
+     * Schema to assign item to order.
+     */
+    public static assignItemRequestBodySchema: ObjectSchema = joi.object().keys({
+        item_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        order_quantity: joi.number().required(),
+        min_order_quantity: joi.number().required(),
+        received_quantity: joi.number().default(0),
+        threshold_quantity: joi.number().allow(null, ""),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        price_per_batch: joi.number().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        batch_size: joi.number().allow(null),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
     });
 
     /**
@@ -64,24 +82,25 @@ export class ItemDataValidator
      * Schema for validating the request body of updating an item.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        price_per_batch: joi.number().allow(null, ""),
-        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        batch_size: joi.number().allow(null),
-        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        min_order_quantity: joi.number().allow(null, ""),
-        threshold_quantity: joi.number().allow(null, "")
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        price_per_batch: joi.number().allow(Constants.NULL),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        batch_size: joi.number().allow(Constants.NULL),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        min_order_quantity: joi.number().allow(Constants.NULL),
+        threshold_quantity: joi.number().allow(Constants.NULL),
+        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL)
     });
 
     /**
      * Schema for validating the output of an item.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         item_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -98,7 +117,9 @@ export class ItemDataValidator
         min_order_quantity: joi.number().required(),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         threshold_quantity: joi.number().required(),
-        partners: joi.array().items(PartnerDataValidator.outputSchema).required(),
+        order_quantity: joi.number().allow(null),
+        received_quantity: joi.number().allow(null),
+        partners: joi.array().items(PartnerDataValidator.outputSchema).allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -132,7 +153,7 @@ export class ItemDataValidator
     /**
      * Schema for validating the output of an item attributes.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         item_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -143,13 +164,13 @@ export class ItemDataValidator
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         batch_size: joi.number().allow(null),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        partners: joi.array().items(PartnerDataValidator.outputAttributesSchema).allow(null),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         min_order_quantity: joi.number().allow(null, ""),
         threshold_quantity: joi.number().allow(null, ""),
+        partners: joi.array().items(PartnerDataValidator.outputAttributesSchema).allow(null),
         created_at: joi.number().allow(null, ""),
         updated_at: joi.number().allow(null, "")
     });

@@ -1,8 +1,17 @@
 import { Constants } from "@common/io/Constants";
-import { PartnerStatus, PartnerType } from "@modules/fulfillment-service/services/partner/io/IPartner";
-import { RegionDataValidator } from "@modules/region-service/services/validator/RegionDataValidator";
-import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    PartnerStatus,
+    PartnerType
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
+    RegionDataValidator
+} from "@modules/region-service/services/validator/RegionDataValidator";
+import {
+    UserDataValidator
+} from "@modules/user-service/services/user/validator/UserDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -14,7 +23,6 @@ export class PartnerDataValidator
     /**
      * Schema for validating the request body of creating a partner.
      */
-
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         region_id: joi.string().uuid({
             version: Constants.UUIDV4,
@@ -23,6 +31,20 @@ export class PartnerDataValidator
         name: joi.string().required(),
         status: joi.string().default(PartnerStatus.ACTIVE),
         type: joi.string().default(PartnerType.WAREHOUSE)
+    });
+
+    /**
+     * Schema for validating the request body of creating a partner.
+     */
+    public static assignPartnerRequestBodySchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().allow(null, ""),
+        region: joi.string().allow(null, ""),
+        status: joi.string().allow(null, ""),
+        type: joi.string().allow(null, "")
     });
 
     /**
@@ -63,10 +85,10 @@ export class PartnerDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        region: RegionDataValidator.outputSchema.required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
+        region: RegionDataValidator.outputSchema.allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -155,7 +177,7 @@ export class PartnerDataValidator
     }
 
     /**
-     * Validates the output of an partner.
+     * Validates the output of a partner.
      *
      * @param data - The data to validate.
      * @returns The validation result.

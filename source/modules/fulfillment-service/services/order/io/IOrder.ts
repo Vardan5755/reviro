@@ -1,0 +1,44 @@
+import OrderItems from "@config/db/models/OrderItems";
+import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { Transaction } from "sequelize";
+
+export interface IOrder
+{
+    id?: string;
+    order_id: string;
+    partner_id: string;
+    status: string;
+    items?: IItem[];
+    partner?: IPartner;
+    created_at?: number;
+    updated_at?: number;
+}
+
+export interface IOrderItem
+{
+    order_id: string;
+    item_id: string;
+    order_quantity: number;
+    received_quantity: number;
+}
+
+export interface IGenerateBatchesForOrder
+{
+    orderId: string;
+    items: IItem[];
+    orderItems: OrderItems[];
+    transaction: Transaction;
+}
+
+export enum OrderStatus
+{
+    ORDER_CREATED = "ORDER_CREATED",
+    ORDER_SENT = "ORDER_SENT",
+    ORDER_APPROVED = "ORDER_APPROVED",
+    ORDER_RECEIVED = "ORDER_RECEIVED",
+    ORDER_CANCELLED = "ORDER_CANCELLED",
+    ORDER_COMPLETED = "ORDER_COMPLETED",
+}
