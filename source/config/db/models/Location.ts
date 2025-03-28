@@ -18,6 +18,7 @@ import Company from "./Company";
 import Ngo from "./Ngo";
 import Review from "./Review";
 import Shipping from "./Shipping";
+import CustomerOrder from "@config/db/models/CustomerOrder";
 
 interface LocationCreationAttributes extends Omit<ILocation, "location_id" | "created_at" | "updated_at">
 {
@@ -103,6 +104,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
 
     @HasMany(() => GeneratedTemplate)
     declare generatedTemplates: GeneratedTemplate[];
+
+    @HasMany(() => CustomerOrder)
+    declare customerOrders: CustomerOrder[];
 
     @BelongsTo(() => Company)
     declare company: Company;
