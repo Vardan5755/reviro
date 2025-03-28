@@ -1,8 +1,11 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { ItemRouter } from "@modules/fulfillment-service/routes/item/ItemRouter";
-import { PartnerRouter } from "@modules/fulfillment-service/routes/partner/PartnerRouter";
+import {
+    ItemRouter
+} from "@modules/fulfillment-service/routes/item/ItemRouter";
+import {
+    PartnerRouter
+} from "@modules/fulfillment-service/routes/partner/PartnerRouter";
 import { CustomRouter } from "@utils/router/CustomRouter";
-import { CustomerOrderRouter } from "@modules/fulfillment-service/routes/customer-order/CustomerOrderRouter";
 
 /**
  * Class representing the router for fulfillment-related endpoints.
@@ -69,14 +72,6 @@ export class FulfillmentBaseRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/partner", PartnerRouter.getInstance());
-
-        /**
-         * Use the `CustomerOrderRouter` for handling `/customer-order` endpoint.
-         *
-         * @param path - The path for the route.
-         * @param router - The router instance to use.
-         */
-        this.use("/customer-order", CustomerOrderRouter.getInstance());
     }
 }
 

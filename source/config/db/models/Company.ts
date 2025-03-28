@@ -18,7 +18,6 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 import Location from "./Location";
-import CustomerOrder from "@config/db/models/CustomerOrder";
 
 interface CompanyCreationAttributes extends Omit<ICompany, "company_id" | "created_at" | "updated_at">
 {
@@ -92,9 +91,6 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
 
     @HasMany(() => Location)
     declare locations: Location[];
-
-    @HasMany(() => CustomerOrder)
-    declare customerOrders: CustomerOrder[];
 
     @HasOne(() => Billing)
     declare billing: Billing;
