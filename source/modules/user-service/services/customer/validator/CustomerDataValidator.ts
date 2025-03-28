@@ -1,9 +1,17 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
-import { JwtValidator } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
-import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
-import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    JwtValidator
+} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
+import {
+    CompanyDataValidator
+} from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import {
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -221,7 +229,7 @@ export class CustomerDataValidator
     /**
      * Schema for validating the output of a customer.
      */
-    public static outputSchema: ObjectSchema = joi.object().keys({
+    private static outputSchema: ObjectSchema = joi.object().keys({
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

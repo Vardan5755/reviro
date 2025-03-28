@@ -1,12 +1,21 @@
 import CustomerGroup from "@config/db/models/CustomerGroup";
 import CustomerRole from "@config/db/models/CustomerRole";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import { BelongsToMany, Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsToMany,
+    Column,
+    DataType,
+    Default,
+    HasMany,
+    Index,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
-import CustomerOrder from "@config/db/models/CustomerOrder";
 
 interface CustomerCreationAttributes extends Omit<ICustomer, "customer_id" | "created_at" | "updated_at">
 {
@@ -102,9 +111,6 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
 
     @HasMany(() => Company)
     declare companies: Company[];
-
-    @HasMany(() => CustomerOrder)
-    declare customerOrders: CustomerOrder[];
 
     @BelongsToMany(() => Group, {
         through: () => CustomerGroup,
