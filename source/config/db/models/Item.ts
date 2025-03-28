@@ -2,8 +2,6 @@ import Order from "@config/db/models/Order";
 import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
-import PendingOrder from "@config/db/models/PendingOrder";
-import PendingOrderItems from "@config/db/models/PendingOrderItems";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     BelongsToMany,
@@ -58,7 +56,7 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: true })
     declare description: string;
 
-    @Column({ type: DataType.STRING,unique:true, allowNull: false })
+    @Column({ type: DataType.STRING, unique:true, allowNull: false })
     declare heroboard_url: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
@@ -92,10 +90,4 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
         constraints: false
     })
     declare orders: Order[];
-
-    @BelongsToMany(() => PendingOrder, {
-        through: () => PendingOrderItems,
-        constraints: false
-    })
-    declare pendingOrders: PendingOrder[];
 }
