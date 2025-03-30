@@ -14,7 +14,7 @@ export class QrUtils
      * File directory
      * @private
      */
-    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public/");
+    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public");
 
     /**
      * Generates a QR code for the given URL.
@@ -40,7 +40,7 @@ export class QrUtils
             await fsp.mkdir(batchFolder, { recursive: true });
 
             const qrPath: string = path.join(batchFolder, "qr.png");
-            const templateDest: string = path.join(batchFolder, "template.png");
+            const templateDest: string = path.join(batchFolder, "template.pdf");
 
             await QRCode.toFile(qrPath, url);
             await fsp.copyFile(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);

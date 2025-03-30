@@ -184,6 +184,7 @@ export class SendGridProvider implements IEmailProvider
         };
 
         HandlebarsUtils.registerLink();
+
         const html: string = await HandlebarsUtils.renderHtml(certificateData);
         const pdfPath: {
             outputPath: string;
