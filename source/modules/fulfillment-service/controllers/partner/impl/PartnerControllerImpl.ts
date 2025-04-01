@@ -161,7 +161,7 @@ export class PartnerControllerImpl implements PartnerController
 
         try
         {
-            partner = await this.service.fetchById(req.params, null);
+            partner = await this.service.fetchById(req.params);
         }
         catch (error)
         {
@@ -186,7 +186,7 @@ export class PartnerControllerImpl implements PartnerController
 
         try
         {
-            partners = await this.service.fetchAll(req.query, null);
+            partners = await this.service.fetchAll(req.query);
         }
         catch (error)
         {

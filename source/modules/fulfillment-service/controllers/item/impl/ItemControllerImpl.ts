@@ -17,8 +17,8 @@ import {
     InventoryService
 } from "@modules/fulfillment-service/services/item/InventoryService";
 import {
-    IItem,
-    IPartnerItems
+    IFlattenedInventoryItem,
+    IItem
 } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     ItemService
@@ -239,7 +239,7 @@ export class ItemControllerImpl implements ItemController
      */
     public fetchInventoryHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
-        let items: IPaginatedResult<IPartnerItems>;
+        let items: IPaginatedResult<IFlattenedInventoryItem>;
 
         try
         {

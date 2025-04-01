@@ -7,7 +7,6 @@ import {
 } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
-import PartnerItems from "@config/db/models/PartnerItems";
 import Region from "@config/db/models/Region";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -19,14 +18,18 @@ import {
     InventoryService
 } from "@modules/fulfillment-service/services/item/InventoryService";
 import {
+    IFlattenedInventoryItem,
     IItem,
-    IPartnerItems,
+    IItemFetchParams,
     ItemValidation,
     ItemValidationTypes
 } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     ItemDataValidator
 } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -84,7 +87,7 @@ export class InventoryServiceImpl implements InventoryService
      * @returns An array of all items.
      * @throws ServerError if item retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IPartnerItems>>
+    public async fetchAll(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IFlattenedInventoryItem>>
     {
         const {
             paginationParams,
@@ -96,15 +99,23 @@ export class InventoryServiceImpl implements InventoryService
                 searchFields: ["name"]
             });
 
-        let items: IPaginatedResult<IPartnerItems>;
+        let items: IPaginatedResult<IItem>;
 
         try
         {
-            items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
+            items = await PaginationUtils.paginate<Item, Item>(Item, paginationParams, {
                 where: filters, ...options,
                 include: [
-                    Item,
-                    { model: Partner, include: [Region] }
+                    {
+                        model: Partner,
+                        through: {
+                            as: "partner_items",
+                            attributes: ["current_stock"]
+                        },
+                        include: [Region],
+                        where: params.partner_id ? { partner_id: params.partner_id } : undefined,
+                        required: true
+                    }
                 ]
             });
         }
@@ -113,21 +124,26 @@ export class InventoryServiceImpl implements InventoryService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
 
-        items.data = this.partnerAccessControlService.filterBasedOnPartners<IPartnerItems>(items.data, service_data.verified_user);
+        items.data = this.partnerAccessControlService.filterBasedOnPartners<IItem>(items.data, service_data.verified_user);
 
-        items.data = items.data.map((partnerItem: IPartnerItems) =>
+        items.data = items.data.flatMap((item: IItem): IFlattenedInventoryItem [] =>
         {
-            const { partner, current_stock, item, ...rest } = partnerItem;
+            return item.partners.map((partner: IPartner): IFlattenedInventoryItem =>
+            {
+                const { partner_item, region, ...partnerInfo } = partner;
 
-            return {
-                ...item,
-                ...rest,
-                partner,
-                current_stock: partnerItem.current_stock
-            };
+                return {
+                    ...item,
+                    partner: {
+                        ...partnerInfo,
+                        region
+                    },
+                    current_stock: partner_item?.current_stock ?? 0
+                };
+            });
         });
 
-        return <IPaginatedResult<IPartnerItems>> this.validateOutput(items, ItemValidationTypes.INVENTORY);
+        return <IPaginatedResult<IFlattenedInventoryItem>> this.validateOutput(items, ItemValidationTypes.INVENTORY);
     };
 
     /**

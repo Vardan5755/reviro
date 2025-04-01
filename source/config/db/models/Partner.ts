@@ -76,4 +76,7 @@ export default class Partner extends Model<IPartner, PartnerCreationAttributes>
 
     @BelongsTo(() => Region)
     declare region: Region;
+
+    @HasMany(() => PartnerItems, { as: "partner_items" })
+    declare partnerItems: PartnerItems[];
 }

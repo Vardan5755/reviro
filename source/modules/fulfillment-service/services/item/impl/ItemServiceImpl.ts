@@ -17,7 +17,10 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     IServiceData
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    IItem,
+    IItemFetchParams
+} from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     ItemService
 } from "@modules/fulfillment-service/services/item/ItemService";
@@ -208,7 +211,14 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            itemToUpdate = await Item.findByPk(id, { include: [{ model: Partner, include:[Region] }] });
+            itemToUpdate = await Item.findByPk(id, {
+                include: [
+                    {
+                        model: Partner,
+                        include: [Region]
+                    }
+                ]
+            });
         }
         catch (error)
         {
@@ -297,7 +307,10 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, { ...options, include: [{ model: Partner, include: [Region] }] });
+            item = await Item.findByPk(id, {
+                ...options,
+                include: [{ model: Partner, include: [Region] }]
+            });
         }
         catch (error)
         {
@@ -322,7 +335,7 @@ export class ItemServiceImpl implements ItemService
      * @returns An array of all items.
      * @throws ServerError if item retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IItem>>
+    public async fetchAll(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IItem>>
     {
         const {
             paginationParams,
@@ -339,7 +352,13 @@ export class ItemServiceImpl implements ItemService
         {
             items = await PaginationUtils.paginate<Item, IItem>(Item, paginationParams, {
                 where: filters, ...options,
-                include: [{ model: Partner, include: [Region] }]
+                include: [
+                    {
+                        model: Partner,
+                        include: [Region],
+                        where: params.partner_id ? { partner_id: params.partner_id } : undefined
+                    }
+                ]
             });
         }
         catch (error)

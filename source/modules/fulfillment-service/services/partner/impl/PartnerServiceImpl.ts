@@ -16,7 +16,7 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
-import { IPartner } from "../io/IPartner";
+import { IPartner, IPartnerFetchParams } from "../io/IPartner";
 
 /**
  * Service class for managing partners.
@@ -194,7 +194,7 @@ export class PartnerServiceImpl implements PartnerService
      * @returns An array of all partners.
      * @throws ServerError if partner retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IPartner>>
+    public async fetchAll(params: IPartnerFetchParams, options: FindOptions = {}): Promise<IPaginatedResult<IPartner>>
     {
         const {
             paginationParams,
@@ -217,7 +217,10 @@ export class PartnerServiceImpl implements PartnerService
                 where: filters, ...options,
                 include: [
                     User,
-                    Region
+                    {
+                        model: Region,
+                        where: params.iso ? { iso: params.iso } : undefined
+                    }
                 ]
             });
         }

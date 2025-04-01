@@ -5,6 +5,8 @@ import {
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { IRegion } from "@modules/region-service/services/io/IRegion";
+import { PaginationParams } from "@utils/pagination/app/io/IPagination";
 
 export interface IItem
 {
@@ -30,11 +32,22 @@ export interface IItem
     updated_at?: number;
 }
 
+export interface IFlattenedInventoryItem extends IItem
+{
+    partner: IPartner & { region: IRegion };
+    current_stock: number;
+}
+
 export interface IPartnerItems extends IItem
 {
     current_stock?: number;
     item?: IItem;
     partner: IPartner;
+}
+
+export interface IItemFetchParams extends PaginationParams
+{
+    partner_id?: string;
 }
 
 export enum ItemValidationTypes

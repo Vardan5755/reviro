@@ -11,6 +11,7 @@ import Item from "@config/db/models/Item";
 import Order from "@config/db/models/Order";
 import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
+import PartnerItems from "@config/db/models/PartnerItems";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -23,6 +24,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     IGenerateBatchesForOrder,
     IOrder,
+    IOrderFetchParams,
     IOrderItem,
     OrderStatus
 } from "@modules/fulfillment-service/services/order/io/IOrder";
@@ -32,6 +34,9 @@ import {
 import {
     OrderDataValidator
 } from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
+import {
+    IPartnerItem
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { QrUtils } from "@utils/image/QrUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -98,15 +103,11 @@ export class OrderServiceImpl implements OrderService
      */
     public async create(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
-        const partner_id: string = service_data.verified_user.partner_id;
-
-        if (!partner_id)
-        {
-            throw new ValidationError(ValidationError.INPUT, "Partner ID is required when creating an order.");
-        }
+        const partner_id: string = service_data.verified_user.partner_id || null;
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let order: Order;
+        let zipPath: string;
 
         try
         {
@@ -133,7 +134,12 @@ export class OrderServiceImpl implements OrderService
             });
 
             // TODO: Refactor to use a queue for this operation
-            await QrUtils.buildOrderZipArchive(order.order_id);
+            zipPath = await QrUtils.buildOrderZipArchive(order.order_id);
+
+            await Order.update({ zip_path: zipPath }, {
+                where: { order_id: order.order_id },
+                transaction
+            });
 
             await transaction.commit();
         }
@@ -165,6 +171,7 @@ export class OrderServiceImpl implements OrderService
 
             const result: IOrder = {
                 ...plainOrder,
+                zip_path: zipPath,
                 items: plainOrder.items.map((item: IItem) => ({
                     ...item,
                     order_quantity: Number(item.order_items.order_quantity),
@@ -457,7 +464,7 @@ export class OrderServiceImpl implements OrderService
      * @returns An array of all orders.
      * @throws ServerError if order retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IOrder>>
+    public async fetchAll(params: IOrderFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IOrder>>
     {
         const {
             paginationParams,
@@ -475,7 +482,11 @@ export class OrderServiceImpl implements OrderService
             orders = await PaginationUtils.paginate<Order, IOrder>(Order, paginationParams, {
                 where: filters, ...options,
                 include: [
-                    Partner,
+                    {
+                        model: Partner,
+                        include: [PartnerItems],
+                        where: params.partner_id ? { partner_id: params.partner_id } : undefined
+                    },
                     {
                         model: Item,
                         through: {
@@ -495,12 +506,26 @@ export class OrderServiceImpl implements OrderService
         }
 
         orders.data = this.partnerAccessControlService.filterBasedOnPartner<IOrder>(orders.data, service_data.verified_user);
+
+        const itemIdCurrentStockMap: Record<string, number> = {};
+
+        orders.data.map((order: IOrder): void =>
+        {
+            order?.partner?.partner_items?.map((item: IPartnerItem) =>
+            {
+                const itemId: string = item.item_id;
+                const currentStock: number = item.current_stock;
+                itemIdCurrentStockMap[itemId] = Number(currentStock);
+            });
+        });
+
         orders.data = orders.data.map((order: IOrder) =>
         {
             return {
                 ...order,
                 items: order.items.map((item: IItem) => ({
                     ...item,
+                    current_stock: itemIdCurrentStockMap[item.item_id],
                     order_quantity: Number(item.order_items.order_quantity),
                     received_quantity: Number(item.order_items.received_quantity)
                 }))

@@ -118,6 +118,7 @@ export class ItemDataValidator
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         threshold_quantity: joi.number().required(),
         order_quantity: joi.number().allow(null),
+        current_stock: joi.number().allow(null),
         received_quantity: joi.number().allow(null),
         partners: joi.array().items(PartnerDataValidator.outputSchema).allow(null),
         created_at: joi.number().required(),

@@ -12,7 +12,6 @@ module.exports = {
             },
             partner_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
                 references: {
                     model: "partners",
                     key: "partner_id"
@@ -23,6 +22,10 @@ module.exports = {
             status: {
                 type: Sequelize.STRING,
                 allowNull: false
+            },
+            zip_path: {
+                type: Sequelize.STRING,
+                allowNull: true
             },
             created_at: {
                 type: Sequelize.BIGINT,

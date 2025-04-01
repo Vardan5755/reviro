@@ -64,7 +64,7 @@ export class QrUtils
         const orderDir: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`);
         const zipPath: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes`, `order-${orderId}.zip`);
 
-        const exists: boolean = await fsp.stat(orderDir).then((): boolean => true).catch(() => false);
+        const exists: boolean = await fsp.stat(orderDir).then((): boolean => true).catch((): boolean => false);
 
         if (!exists)
         {
@@ -86,7 +86,7 @@ export class QrUtils
                 archive.finalize();
             });
 
-            return zipPath;
+            return `/uploads/qr-codes/order-${orderId}.zip`;
         }
         catch (error)
         {

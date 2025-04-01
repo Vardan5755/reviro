@@ -31,11 +31,14 @@ export default class Order extends Model<IOrder, OrderCreationAttributes>
     declare order_id: string;
 
     @ForeignKey(() => Partner)
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, allowNull: true })
     declare partner_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare status: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare zip_path: string;
 
     @Column({
         type: DataType.BIGINT,

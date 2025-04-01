@@ -1,6 +1,9 @@
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
 import {
+    IPartnerItem
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
     BelongsTo,
     Column,
     DataType,
@@ -12,8 +15,12 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
+interface PartnerCreationAttributes extends Omit<IPartnerItem, "partner_id" | "created_at" | "updated_at">
+{
+}
+
 @Table({ tableName: "partner_items", timestamps: false })
-export default class PartnerItems extends Model
+export default class PartnerItems extends Model<IPartnerItem, PartnerCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
