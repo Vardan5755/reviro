@@ -67,18 +67,6 @@ export class ReviewServiceImpl implements ReviewService
     private static readonly FIFTEEN_MINUTES_SECONDS: number = 15 * 60;
 
     /**
-     * The number of reviews to fetch in test mode.
-     * @private
-     */
-    private static readonly TEST_MODE_REVIEW_COUNT: number = 10;
-
-    /**
-     * The number of reviews to fetch in production mode.
-     * @private
-     */
-    private static readonly PROD_MODE_REVIEW_COUNT_UNLIMITED: number = 0;
-
-    /**
      * Indicates if the cron job has been initialized.
      * @private
      */
@@ -626,8 +614,8 @@ export class ReviewServiceImpl implements ReviewService
         const nowInSeconds: number = Math.floor(Date.now() / 1000);
         const cutoffTimestamp: number = nowInSeconds - ReviewServiceImpl.FIFTEEN_MINUTES_SECONDS;
         const reviewsLimit: number = process.env.TEST_MODE === "true"
-            ? ReviewServiceImpl.TEST_MODE_REVIEW_COUNT
-            : ReviewServiceImpl.PROD_MODE_REVIEW_COUNT_UNLIMITED;
+            ? Number(process.env.TEST_MODE_REVIEW_COUNT)
+            : Number(process.env.PROD_MODE_REVIEW_COUNT_UNLIMITED);
 
         let response: AxiosResponse<IAxiosResponse>;
 
