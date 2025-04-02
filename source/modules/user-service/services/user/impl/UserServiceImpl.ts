@@ -491,7 +491,7 @@ export class UserServiceImpl implements UserService
         try
         {
             users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, {
-                where: filters, ...options,
+                where: this.partnerAccessControlService.buildPartnerWhere<IUser>(service_data.verified_user, filters, "partner_id", "user_id"), ...options,
                 include: [
                     { model: Group, include: [{ model: Role, include: [Permission] }] },
                     { model: Role, include: [Permission] }
@@ -502,8 +502,6 @@ export class UserServiceImpl implements UserService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all users with error:  ${error.message}`);
         }
-
-        users.data = this.partnerAccessControlService.filterBasedOnPartners<IUser>(users.data, service_data.verified_user, "partner_id", "user_id");
 
         return <IPaginatedResult<IUser>> this.validateOutput(users, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

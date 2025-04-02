@@ -391,7 +391,7 @@ export class OrderServiceImpl implements OrderService
         try
         {
             orders = await PaginationUtils.paginate<Order, IOrder>(Order, paginationParams, {
-                where: filters, ...options,
+                where: this.partnerAccessControlService.buildPartnerWhere<IOrder>(service_data.verified_user, filters), ...options,
                 include: [
                     {
                         model: Partner,
@@ -415,8 +415,6 @@ export class OrderServiceImpl implements OrderService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all orders with error:  ${error.message}`);
         }
-
-        orders.data = this.partnerAccessControlService.filterBasedOnPartner<IOrder>(orders.data, service_data.verified_user);
 
         const itemIdCurrentStockMap: Record<string, number> = {};
 

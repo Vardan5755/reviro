@@ -6,6 +6,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     IUserProfile
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { Op, WhereOptions } from "sequelize";
 
 export class PartnerAccessControlServiceImpl implements PartnerAccessControlService
 {
@@ -149,6 +150,61 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
                 throw new AuthorizationError(AuthorizationError.AUTHORIZATION_FAILED, "You are not authorized to access this resource.");
             }
         }
+    }
+
+    /**
+     * Builds a WHERE clause for partner access control.
+     *
+     * @param user - The user profile containing partner information
+     * @param baseWhere - The base WHERE clause
+     * @param partnerKey - The key in the entity that represents the partner ID
+     * @param excludeUserKey - The key to exclude from filtering
+     * @returns The modified WHERE clause
+     */
+    public buildPartnerWhere<T extends Record<string, any>>(
+        user: IUserProfile,
+        baseWhere: WhereOptions<T> = {},
+        partnerKey: keyof T = "partner_id",
+        excludeUserKey?: keyof T
+    ): WhereOptions<T>
+    {
+        if (!user.partner_id)
+        {
+            return baseWhere;
+        }
+
+        return {
+            ...baseWhere,
+            [partnerKey]: { [Op.eq]: user.partner_id },
+            ...(excludeUserKey && {
+                [excludeUserKey]: { [Op.ne]: user.id }
+            })
+        };
+    }
+
+    /**
+     * Builds a WHERE clause for multi-partner access control.
+     *
+     * @param user - The user profile containing partner information
+     * @param baseWhere - The base WHERE clause
+     * @param partnerKey - The key in the entity that represents the partner ID
+     * @returns The modified WHERE clause
+     */
+    public buildMultiPartnerWhere<T extends Record<string, any>>(
+        user: IUserProfile,
+        baseWhere: WhereOptions<T> = {},
+        partnerKey: keyof T = "partner_id"
+    ): WhereOptions<T> | undefined
+    {
+        if (!user.partner_id)
+        {
+            return baseWhere;
+        }
+
+        return {
+            ...baseWhere,
+            [partnerKey]: { [Op.eq]: user.partner_id }
+        };
     }
 }
 

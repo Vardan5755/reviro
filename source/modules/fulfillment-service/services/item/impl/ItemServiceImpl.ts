@@ -174,6 +174,7 @@ export class ItemServiceImpl implements ItemService
         }
 
         const plainItem: IItem = item.toJSON<IItem>();
+
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<IItem>>(plainItem, service_data.verified_user);
 
         try
@@ -355,8 +356,8 @@ export class ItemServiceImpl implements ItemService
                 include: [
                     {
                         model: Partner,
-                        include: [Region],
-                        where: params.partner_id ? { partner_id: params.partner_id } : undefined
+                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user, params.partner_id ? { partner_id: params.partner_id } : undefined),
+                        include: [Region]
                     }
                 ]
             });
@@ -365,8 +366,6 @@ export class ItemServiceImpl implements ItemService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error:  ${error.message}`);
         }
-
-        items.data = this.partnerAccessControlService.filterBasedOnPartners<IItem>(items.data, service_data.verified_user);
 
         return <IPaginatedResult<IItem>> this.validateOutput(items, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

@@ -1,4 +1,8 @@
 import { ValidationError } from "@errors/ValidationError";
+import {
+    IServiceData,
+    IUserProfile
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import {
     IFetchParams,
@@ -28,16 +32,32 @@ export class PaginationUtils
      * @param model - The model to paginate.
      * @param params - The pagination parameters.
      * @param options - Additional options for the query.
+     * @param accessControlCallback - Optional callback function to modify the result.
+     * @param service_data - Optional service data for access control.
      * @returns A promise that resolves to a paginated result.
      */
     public static paginate: <T extends Model, R>(
         model: ModelStatic<T>,
         params: IPaginationParams,
-        options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">
+        options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">,
+        callback?: <R extends Record<string, any>>(
+            data: R[],
+            userProfile: IUserProfile,
+            partnerKey?: keyof R,
+            accessControlCallback?: keyof R
+        ) => R[],
+        service_data?: IServiceData
     ) => Promise<IPaginatedResult<R>> = async <T extends Model, R>(
             model: ModelStatic<T>,
             params: IPaginationParams,
-            options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
+            options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {},
+            accessControlCallback: <R extends Record<string, any>>(
+                data: R[],
+                userProfile: IUserProfile,
+                partnerKey?: keyof R,
+                excludeUserKey?: keyof R
+            ) => R[] = null,
+            service_data: IServiceData = null
         ): Promise<IPaginatedResult<R>> =>
         {
             const {

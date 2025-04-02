@@ -1,5 +1,5 @@
-import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -24,6 +24,11 @@ import { FindOptions } from "sequelize";
  */
 export class PermissionServiceImpl implements PermissionService
 {
+    /**
+     * The singleton instance of `PermissionService`.
+     *
+     * @private
+     */
     private static instance: PermissionService;
 
     /**

@@ -332,7 +332,7 @@ export class GroupServiceImpl implements GroupService
         try
         {
             groups = await PaginationUtils.paginate<Group, IGroup>(Group, paginationParams, {
-                where: filters, ...options,
+                where: this.partnerAccessControlService.buildPartnerWhere(service_data.verified_user, filters), ...options,
                 include: { model: Role, include: [Permission] }
             });
         }
@@ -340,8 +340,6 @@ export class GroupServiceImpl implements GroupService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all groups with error:  ${error.message}`);
         }
-
-        groups.data = this.partnerAccessControlService.filterBasedOnPartners<IGroup>(groups.data, service_data.verified_user);
 
         return <IPaginatedResult<IGroup>> this.validateOutput(groups, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };

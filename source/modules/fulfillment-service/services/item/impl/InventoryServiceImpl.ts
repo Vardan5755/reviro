@@ -113,7 +113,7 @@ export class InventoryServiceImpl implements InventoryService
                             attributes: ["current_stock"]
                         },
                         include: [Region],
-                        where: params.partner_id ? { partner_id: params.partner_id } : undefined,
+                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user, params.partner_id ? { partner_id: params.partner_id } : undefined),
                         required: true
                     }
                 ]
@@ -123,8 +123,6 @@ export class InventoryServiceImpl implements InventoryService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
-
-        items.data = this.partnerAccessControlService.filterBasedOnPartners<IItem>(items.data, service_data.verified_user);
 
         items.data = items.data.flatMap((item: IItem): IFlattenedInventoryItem [] =>
         {
