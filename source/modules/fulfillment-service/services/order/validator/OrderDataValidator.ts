@@ -28,19 +28,9 @@ export class OrderDataValidator
     });
 
     /**
-     * Schema for validating the request body of deleting a order by id.
-     */
-    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
-        id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required()
-    });
-
-    /**
      * Schema for validating the request body of get order by id.
      */
-    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static byIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -48,13 +38,20 @@ export class OrderDataValidator
     });
 
     /**
-     * Schema for validating the request body of updating a order.
+     * Schema for validating the request body of updating an order.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         order_quantity: joi.number().allow(Constants.NULL),
         received_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().allow(Constants.NULL),
         items: joi.array().items(ItemDataValidator.assignItemRequestBodySchema).allow(Constants.NULL)
+    });
+
+    /**
+     * Schema for validating the request body of sending order files.
+     */
+    private static sendOrderFilesRequestBodySchema: ObjectSchema = joi.object().keys({
+        email: joi.string().email().required()
     });
 
     /**
@@ -116,46 +113,51 @@ export class OrderDataValidator
     }
 
     /**
-     * Validates the output after delete by id .
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateDeleteRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, OrderDataValidator.deleteRequestBodySchema);
-    }
-
-    /**
      * Validates the output after get order by id .
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    public static validateByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, OrderDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, OrderDataValidator.byIdRequestBodySchema);
     }
 
     /**
-     * Validates the output after updating a order.
+     * Validates the output after updating an order.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, OrderDataValidator.updateRequestBodySchema);
     }
 
-    public static validateUpdateRequestParams(data: {}): ValidationResult
+    /**
+     * Validates the request body for sending order files.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateSendOrderFilesRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, OrderDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, OrderDataValidator.sendOrderFilesRequestBodySchema);
     }
 
     /**
-     * Validates the output of a order.
+     * Validates the request body for updating an order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, OrderDataValidator.byIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of an order.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -185,16 +187,5 @@ export class OrderDataValidator
     public static outputAttributesValidate(data: {}): ValidationResult
     {
         return setupValidator(data, OrderDataValidator.outputItemAttributesSchema);
-    }
-
-    /**
-     * Validates the output of a order single attributes.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static outputSingleAttributesValidate(data: {}): ValidationResult
-    {
-        return setupValidator(data, OrderDataValidator.outputAttributesSchema);
     }
 }

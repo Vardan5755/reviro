@@ -36,7 +36,7 @@ import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
-    PaginationParams
+    IPaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import {
@@ -624,7 +624,7 @@ export class StripeServiceImpl implements StripeService
      */
     private async processMonthlyInvoices(): Promise<void>
     {
-        const paginationParams: PaginationParams = {
+        const paginationParams: IPaginationParams = {
             page: 1,
             limit: 500,
             sortBy: "company_id",

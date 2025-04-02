@@ -98,6 +98,11 @@ export class EmailService
         }
         catch (error)
         {
+            if (error instanceof ValidationError)
+            {
+                throw new ValidationError(ValidationError.INPUT, error.message);
+            }
+
             const errMessage: string = `Failed to send email via ${sendGridProvider.constructor.name}: ${error.message}`;
             logger.error(errMessage);
             throw new EmailProviderError(EmailProviderError.ALL_PROVIDERS_FAILED, errMessage);

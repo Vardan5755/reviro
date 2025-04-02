@@ -301,7 +301,8 @@ export enum OrderPermissions
     DELETE_ORDER = "delete:order",
     DELETE_ORDER_STRICT = "delete:order:strict",
     READ_ORDER_SELF = "read:order:self",
-    READ_ORDER_STRICT = "read:order:strict"
+    READ_ORDER_STRICT = "read:order:strict",
+    SEND_ORDER_FILES_EMAIL = "send:order:files:email",
 }
 
 /**

@@ -212,6 +212,30 @@ export class OrderControllerImpl implements OrderController
     };
 
     /**
+     * Handles sending an email with a ZIP file of orders.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public sendOrderZipEmailHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        try
+        {
+            await this.service.sendOrderZipEmail({ ...req.params, ...req.body });
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get orders with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, {});
+    };
+
+    /**
      * Handles the service response.
      *
      * @param res - The response object.

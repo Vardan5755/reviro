@@ -515,7 +515,6 @@ export class UserServiceImpl implements UserService
      * @param options - The query options.
      * @throws ServerError if user retrieval fails.
      */
-
     public async resendOnboardingEmail(body: Partial<IById>, options: FindOptions = {}): Promise<IUser>
     {
         const { id } = body;

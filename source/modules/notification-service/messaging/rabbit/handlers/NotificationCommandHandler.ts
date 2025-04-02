@@ -1,4 +1,5 @@
 import { EmailManager } from "@config/messaging/email/EmailManager";
+import { ValidationError } from "@errors/ValidationError";
 import {
     EmailDataValidator
 } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
@@ -84,6 +85,14 @@ export class NotificationCommandHandler implements Consumer
         catch (error)
         {
             logger.error(error.message);
+
+            if (error instanceof ValidationError)
+            {
+                this.channel.ack(message);
+
+                return;
+            }
+
             this.channel.nack(message);
         }
     }

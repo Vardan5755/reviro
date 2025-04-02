@@ -1,4 +1,7 @@
 import { ServerError } from "@errors/ServerError";
+import {
+    IOrderFilesInfo
+} from "@modules/fulfillment-service/services/order/io/IOrder";
 import archiver, { Archiver, ArchiverError } from "archiver";
 import fs, { WriteStream } from "fs";
 import fsp from "fs/promises";
@@ -168,5 +171,19 @@ export class QrUtils
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete order files: ${error.message}`);
         }
+    }
+
+    /**
+     * Get order zip path
+     *
+     * @param orderId Order ID
+     * @returns Zip file path
+     */
+    public static getOrderZipInfo(orderId: string): IOrderFilesInfo
+    {
+        return {
+            files_path: path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes`, `order-${orderId}.zip`),
+            file_name: `order-${orderId}.zip`
+        };
     }
 }

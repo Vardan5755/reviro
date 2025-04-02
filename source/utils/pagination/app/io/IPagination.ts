@@ -1,4 +1,4 @@
-export interface PaginationParams
+export interface IPaginationParams
 {
     page?: number;
     limit?: number;
@@ -25,7 +25,7 @@ export interface IPaginatedResult<T>
     pages: IResponsePages;
 }
 
-export interface FetchParams
+export interface IFetchParams
 {
     params: {};
     defaultSortBy?: string;

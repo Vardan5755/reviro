@@ -1,9 +1,9 @@
 import { ValidationError } from "@errors/ValidationError";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import {
-    FetchParams,
+    IFetchParams,
     IPaginatedResult,
-    PaginationParams
+    IPaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import {
     PaginationValidator
@@ -32,11 +32,11 @@ export class PaginationUtils
      */
     public static paginate: <T extends Model, R>(
         model: ModelStatic<T>,
-        params: PaginationParams,
+        params: IPaginationParams,
         options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">
     ) => Promise<IPaginatedResult<R>> = async <T extends Model, R>(
             model: ModelStatic<T>,
-            params: PaginationParams,
+            params: IPaginationParams,
             options: Omit<FindAndCountOptions, "limit" | "offset" | "order"> = {}
         ): Promise<IPaginatedResult<R>> =>
         {
@@ -118,8 +118,8 @@ export class PaginationUtils
         params,
         defaultSortBy = "id",
         searchFields = []
-    }: FetchParams): {
-        paginationParams: PaginationParams;
+    }: IFetchParams): {
+        paginationParams: IPaginationParams;
         filters: WhereOptions;
     } =>
     {
@@ -130,7 +130,7 @@ export class PaginationUtils
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const paginationParams: PaginationParams = {
+        const paginationParams: IPaginationParams = {
             page: parseInt(validation.value.page, 10),
             limit: parseInt(validation.value.limit, 10),
             sortBy: validation.value.sortBy || defaultSortBy,
@@ -159,8 +159,8 @@ export class PaginationUtils
      * @param fromCache - Whether to fetch from cache.
      * @returns A promise that resolves to an array of all data.
      */
-    public static fetchAllPages: <T>(fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
-        fetchMethod: (params: PaginationParams) => Promise<IPaginatedResult<T>>,
+    public static fetchAllPages: <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit?: number) => Promise<T[]> = async <T>(
+        fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>,
         limit: number = 100,
         fromCache: boolean = false
     ): Promise<T[]> =>

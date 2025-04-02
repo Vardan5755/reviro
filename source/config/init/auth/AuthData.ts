@@ -191,6 +191,7 @@ const PartnerPermissionsList: Record<string, Array<string>> = {
         OrderPermissions.CREATE_ORDER,
         OrderPermissions.UPDATE_ORDER_STRICT,
         OrderPermissions.DELETE_ORDER_STRICT,
+        OrderPermissions.SEND_ORDER_FILES_EMAIL,
         InventoryPermissions.READ_INVENTORY_STRICT,
         InventoryPermissions.UPDATE_INVENTORY_STRICT,
         PermissionsForPermissions.READ_PERMISSION_STRICT

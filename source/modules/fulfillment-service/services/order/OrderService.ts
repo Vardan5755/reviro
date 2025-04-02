@@ -18,4 +18,6 @@ export interface OrderService extends Service
     fetchById(params: Partial<IOrder>, options?: FindOptions, service_data?: IServiceData): Promise<IOrder>;
 
     fetchAll(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<IPaginatedResult<IOrder>>;
+
+    sendOrderZipEmail(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<void>;
 }

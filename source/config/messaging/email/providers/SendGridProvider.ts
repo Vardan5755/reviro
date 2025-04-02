@@ -83,12 +83,14 @@ export class SendGridProvider implements IEmailProvider
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        // @ts-ignore
         const { from, to, subject, data } = validation.value;
 
         const emailBody: MailDataRequired = {
             from,
             to,
-            subject: subject ? subject : SendGridTemplates[data.action].subject,
+            // TODO: communicate if the subject should be set from here dynamically or from sendgrid directly
+            // subject: subject ? subject : SendGridTemplates[data.action].subject,
             templateId: SendGridTemplates[data.action].templateId
         };
 
@@ -101,6 +103,9 @@ export class SendGridProvider implements IEmailProvider
                 break;
             case Actions.SEND_CERTIFICATE:
                 await this.handleSendCertificate(data, emailBody);
+                break;
+            case Actions.SEND_ORDER_FILES_EMAIL:
+                await this.handleSendOrderFilesEmail(data, emailBody);
                 break;
             default:
                 logger.warn(`Not supported action: ${data.action}`);
@@ -205,6 +210,38 @@ export class SendGridProvider implements IEmailProvider
             id: review_id,
             certificate: pdfPath.staticPath
         });
+    }
+
+    /**
+     * Handles sending an order files email.
+     *
+     * @param data - The data to validate.
+     * @param emailBody - The email body.
+     */
+    private async handleSendOrderFilesEmail(data: {}, emailBody: MailDataRequired): Promise<void>
+    {
+        const validation: ValidationResult = SendgridDataValidator.validateSendOrderFilesEmailBody(data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const {
+            files_path,
+            file_name
+        } = validation.value;
+
+        const attachment: Buffer = await fsExtra.readFile(files_path);
+
+        emailBody.attachments = [
+            {
+                content: StringFormatter.toBase64(attachment),
+                filename: file_name,
+                type: "application/zip",
+                disposition: "attachment"
+            }
+        ];
     }
 }
 

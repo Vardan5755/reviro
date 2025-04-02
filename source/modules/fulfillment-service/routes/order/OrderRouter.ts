@@ -75,6 +75,10 @@ export class OrderRouter extends CustomRouter
             .all(...OrderMiddlewares.common.createMiddlewares)
             .post(...OrderMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
+        this.route("/send-email/:id")
+            .all(...OrderMiddlewares.common.createMiddlewares)
+            .post(...OrderMiddlewares.create.emailMiddlewares, this.controller.sendOrderZipEmailHandler);
+
         this.route("/:id")
             .all(...OrderMiddlewares.common.idRouteMiddlewares)
             .get(...OrderMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)

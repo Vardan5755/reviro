@@ -6,7 +6,7 @@ import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { IRegion } from "@modules/region-service/services/io/IRegion";
-import { PaginationParams } from "@utils/pagination/app/io/IPagination";
+import { IPaginationParams } from "@utils/pagination/app/io/IPagination";
 
 export interface IItem
 {
@@ -45,7 +45,7 @@ export interface IPartnerItems extends IItem
     partner: IPartner;
 }
 
-export interface IItemFetchParams extends PaginationParams
+export interface IItemFetchParams extends IPaginationParams
 {
     partner_id?: string;
 }

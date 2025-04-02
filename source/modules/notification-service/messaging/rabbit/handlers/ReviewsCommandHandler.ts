@@ -53,7 +53,7 @@ import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
-    PaginationParams
+    IPaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -446,7 +446,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchLocations(transaction: Transaction): Promise<ILocation[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
+        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewConstants.PLACE_ID,
@@ -468,7 +468,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchReviewers(transaction: Transaction): Promise<IReviewer[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReviewer>> =>
+        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<IReviewer>> =>
             ReviewerServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewerConstants.REVIEWER_ID,
@@ -488,7 +488,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
     {
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<IReview>> =>
+        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<IReview>> =>
             ReviewServiceImpl.getInstance().fetchAll(params, {
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction

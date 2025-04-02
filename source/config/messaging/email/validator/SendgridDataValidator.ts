@@ -1,5 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -64,6 +66,17 @@ export class SendgridDataValidator
     });
 
     /**
+     * Schema for validating the request body of sending an order files email.
+     *
+     * @private
+     */
+    private static sendOrderFilesBody: ObjectSchema = joi.object().keys({
+        action: joi.string().valid(...Object.values(Actions)).required(),
+        files_path: joi.string().required(),
+        file_name: joi.string().required()
+    });
+
+    /**
      * Validates the request body for sending an onboarding email.
      *
      * @param data - The data to validate.
@@ -94,5 +107,16 @@ export class SendgridDataValidator
     public static validateSendCertificateEmailBody(data: {}): ValidationResult
     {
         return setupValidator(data, SendgridDataValidator.sendCertificateEmailBody, false);
+    }
+
+    /**
+     * Validates the request body for sending an order files email.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateSendOrderFilesEmailBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, SendgridDataValidator.sendOrderFilesBody);
     }
 }

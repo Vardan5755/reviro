@@ -13,6 +13,11 @@ import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
 import { PostgresManager } from "@config/db/PostgresManager";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -37,6 +42,9 @@ import {
 import {
     IPartnerItem
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { QrUtils } from "@utils/image/QrUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -246,16 +254,15 @@ export class OrderServiceImpl implements OrderService
 
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
         const orderToUpdate: Order = await this.fetchOrderOrFail(id);
-        const plainOrder: IOrder = orderToUpdate.toJSON<IOrder>();
 
-        if (plainOrder.status === OrderStatus.ORDER_APPROVED)
+        if (orderToUpdate.status === OrderStatus.ORDER_APPROVED)
         {
             throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
         }
 
         this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, service_data.verified_user);
 
-        const existingItems: IItem[] = plainOrder.items ?? [];
+        const existingItems: IItem[] = orderToUpdate.items ?? [];
         const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
         const incomingItemIds: string[] = (incomingItems || []).map((item: IItem): string => item.item_id);
 
@@ -438,6 +445,37 @@ export class OrderServiceImpl implements OrderService
 
         return <IPaginatedResult<IOrder>> this.validateOutput(orders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Sends an email with the order zip file.
+     *
+     * @param body - The request body containing order ID and email.
+     * @throws ServerError if email sending fails.
+     */
+    public async sendOrderZipEmail(body: Partial<IById>): Promise<void>
+    {
+        const { id, email } = body;
+
+        const { queues } = RabbitConfig;
+
+        const { files_path, file_name } = QrUtils.getOrderZipInfo(id);
+
+        const createUserData = {
+            from: process.env.FROM_MAIL,
+            to: email,
+            subject: SendGridTemplates[Actions.SEND_ORDER_FILES_EMAIL].subject,
+            data: {
+                action: Actions.SEND_ORDER_FILES_EMAIL,
+                files_path,
+                file_name
+            }
+        };
+
+        await RabbitManager.getInstance().publish(createUserData,
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
+        );
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

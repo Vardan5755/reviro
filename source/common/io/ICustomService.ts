@@ -1,4 +1,4 @@
-import { PaginationParams } from "@utils/pagination/app/io/IPagination";
+import { IPaginationParams } from "@utils/pagination/app/io/IPagination";
 
 export interface IDeleteBody
 {
@@ -6,7 +6,7 @@ export interface IDeleteBody
     deleteCount?: number;
 }
 
-export interface IById extends Partial<PaginationParams>, Partial<ICommonParams>
+export interface IById extends Partial<IPaginationParams>, Partial<ICommonParams>
 {
     id: string;
     customer_id: string;

@@ -37,6 +37,11 @@ export const OrderMiddlewares = {
         createMiddlewares: [
             authorize(OrderPermissions.CREATE_ORDER),
             (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+        ],
+        emailMiddlewares: [
+            authorize(OrderPermissions.SEND_ORDER_FILES_EMAIL),
+            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateSendOrderFilesRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     fetch: {
@@ -46,7 +51,7 @@ export const OrderMiddlewares = {
                 OrderPermissions.READ_ORDER_SELF,
                 OrderPermissions.READ_ORDER_STRICT
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     update: {
@@ -66,7 +71,7 @@ export const OrderMiddlewares = {
                 OrderPermissions.DELETE_ORDER,
                 OrderPermissions.DELETE_ORDER_STRICT
             ),
-            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateDeleteRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     all: {

@@ -1,6 +1,6 @@
 import { IRegion } from "@modules/region-service/services/io/IRegion";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import { PaginationParams } from "@utils/pagination/app/io/IPagination";
+import { IPaginationParams } from "@utils/pagination/app/io/IPagination";
 
 export interface IPartner
 {
@@ -25,7 +25,7 @@ export interface IPartnerItem
     current_stock: number;
 }
 
-export interface IPartnerFetchParams extends PaginationParams
+export interface IPartnerFetchParams extends IPaginationParams
 {
     iso?: string;
 }

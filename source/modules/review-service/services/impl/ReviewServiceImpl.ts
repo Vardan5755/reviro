@@ -38,7 +38,7 @@ import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
-    PaginationParams
+    IPaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
@@ -554,7 +554,7 @@ export class ReviewServiceImpl implements ReviewService
             return existingLocations;
         }
 
-        return PaginationUtils.fetchAllPages((params: PaginationParams): Promise<IPaginatedResult<ILocation>> =>
+        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewConstants.PLACE_ID,

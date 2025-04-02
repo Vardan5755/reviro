@@ -9,4 +9,5 @@ export enum Actions
     CREATE_LOCATION = "create-location",
     CREATE_STRIPE_CUSTOMER = "create-stripe-customer",
     ONBOARD_USER = "onboard-user",
+    SEND_ORDER_FILES_EMAIL = "send-order-files-email",
 }

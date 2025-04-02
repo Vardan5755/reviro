@@ -5,7 +5,7 @@ import {
 import { createLogger } from "@utils/logger/Log";
 import {
     IPaginatedResult,
-    PaginationParams
+    IPaginationParams
 } from "@utils/pagination/app/io/IPagination";
 import {
     StripePaginationParams
@@ -27,7 +27,7 @@ export class StripePaginationUtils
      */
     public static async paginate<R extends IStripeEntity>(
         fetchFunction: (params: Stripe.PaginationParams) => Promise<Stripe.ApiList<R>>,
-        params: PaginationParams,
+        params: IPaginationParams,
         options: Stripe.InvoiceListParams = {}
     ): Promise<IPaginatedResult<R>>
     {

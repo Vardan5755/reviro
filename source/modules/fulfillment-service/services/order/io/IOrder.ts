@@ -3,7 +3,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
-import { PaginationParams } from "@utils/pagination/app/io/IPagination";
+import { IPaginationParams } from "@utils/pagination/app/io/IPagination";
 import { Transaction } from "sequelize";
 
 export interface IOrder
@@ -35,9 +35,15 @@ export interface IGenerateBatchesForOrder
     transaction: Transaction;
 }
 
-export interface IOrderFetchParams extends PaginationParams
+export interface IOrderFetchParams extends IPaginationParams
 {
     partner_id?: string;
+}
+
+export interface IOrderFilesInfo
+{
+    files_path: string;
+    file_name: string;
 }
 
 export enum OrderStatus
