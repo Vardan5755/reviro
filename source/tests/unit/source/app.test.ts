@@ -1,11 +1,11 @@
-import { Constants } from "@common/io/Constants";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { ServiceManager } from "@config/ServiceManager";
-import { createLogger } from "@utils/logger/Log";
-import dotenv from "dotenv";
-import pino from "pino";
-import { App } from "../../../app";
+import { Constants } from '@common/io/Constants';
+import { PostgresManager } from '@config/db/PostgresManager';
+import { SocketManager } from '@config/messaging/socket/SocketManager';
+import { ServiceManager } from '@config/ServiceManager';
+import { createLogger } from '@utils/logger/Log';
+import dotenv from 'dotenv';
+import pino from 'pino';
+import { App } from '../../../app';
 
 const logger: pino.Logger = createLogger(module);
 const mockServiceManager = {
@@ -63,7 +63,7 @@ jest.mock("@config/messaging/socket/SocketManager", () => ({
 jest.mock("@config/system-config/Config", () => ({
     getInstance: jest.fn().mockReturnValue({
         commonConfig: {
-            requestBodyLimit: "10mb"
+            request_body_limit: "10mb"
         }
     })
 }));

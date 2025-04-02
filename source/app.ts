@@ -154,7 +154,7 @@ export class App
      */
     private setupMiddlewares(): void
     {
-        const requestBodyLimit: string = process.env.REQUEST_BODY_LIMIT || Config.getInstance().commonConfig.requestBodyLimit;
+        const requestBodyLimit: string = process.env.REQUEST_BODY_LIMIT || Config.getInstance().commonConfig.request_body_limit;
 
         this.app.use(
             bodyParser.json({

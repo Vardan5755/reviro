@@ -1,5 +1,5 @@
 export interface ICommonConfig
 {
     self_onboarding_host: string;
-    requestBodyLimit: string;
+    request_body_limit: string;
 }

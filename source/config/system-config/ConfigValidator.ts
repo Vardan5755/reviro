@@ -135,7 +135,7 @@ const rabbitQueueSchema: ObjectSchema = joi.object().keys({
  */
 const onboardingConfigSchema: ObjectSchema = joi.object().keys({
     self_onboarding_host: joi.string().required(),
-    requestBodyLimit: joi.string().required()
+    request_body_limit: joi.string().required()
 });
 
 /**

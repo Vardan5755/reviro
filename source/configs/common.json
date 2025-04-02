@@ -1,4 +1,4 @@
 {
   "self_onboarding_host": "http://localhost:5200/self-onboarding",
-  "requestBodyLimit": "5mb"
+  "request_body_limit": "5mb"
 }
