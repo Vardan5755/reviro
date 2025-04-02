@@ -21,7 +21,7 @@ export class QrUtils
      *
      * @param url - The URL to generate the QR code for.
      * @param orderId - The order ID.
-     * @param itemId - The item ID.
+     * @param itemName - The name of the item.
      * @param batchNumber - The batch number.
      * @param templatePath - The path to the template file.
      * @returns The path to the generated QR code.
@@ -29,17 +29,17 @@ export class QrUtils
     public static async generateQRCodeForURL(
         url: string,
         orderId: string,
-        itemId: string,
+        itemName: string,
         batchNumber: number,
         templatePath: string
     ): Promise<string>
     {
         try
         {
-            const batchFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `item-${itemId}`, `batch-${batchNumber}`);
+            const batchFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `${itemName}`);
             await fsp.mkdir(batchFolder, { recursive: true });
 
-            const qrPath: string = path.join(batchFolder, "qr.png");
+            const qrPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
             const templateDest: string = path.join(batchFolder, "template.pdf");
 
             await QRCode.toFile(qrPath, url);

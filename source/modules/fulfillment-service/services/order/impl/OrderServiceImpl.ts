@@ -183,7 +183,7 @@ export class OrderServiceImpl implements OrderService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Update item: Failed to get order: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Create order: Failed to get order: ${error.message}`);
         }
     }
 
@@ -225,7 +225,7 @@ export class OrderServiceImpl implements OrderService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to delete item images with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to delete order images with error:  ${error.message}`);
         }
 
         return { id };
@@ -245,43 +245,23 @@ export class OrderServiceImpl implements OrderService
         const { id, items: incomingItems, ...updatedValues } = body;
 
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
-
-        let orderToUpdate: Order;
-
-        try
-        {
-            orderToUpdate = await Order.findByPk(id, { include: [Item] });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update order with error:  ${error.message}`);
-        }
-
-        if (!orderToUpdate)
-        {
-            throw new ServerError(ServerError.NOT_FOUND, `Order with ID ${id} not found.`);
-        }
-
+        const orderToUpdate: Order = await this.fetchOrderOrFail(id);
         const plainOrder: IOrder = orderToUpdate.toJSON<IOrder>();
 
-        if (plainOrder.status && plainOrder.status === OrderStatus.ORDER_APPROVED)
+        if (plainOrder.status === OrderStatus.ORDER_APPROVED)
         {
             throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
         }
 
-        this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(orderToUpdate, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, service_data.verified_user);
 
         const existingItems: IItem[] = plainOrder.items ?? [];
         const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
         const incomingItemIds: string[] = (incomingItems || []).map((item: IItem): string => item.item_id);
 
-        const itemsToRemove: string[] = existingItemIds.filter(
-            (id: string): boolean => !incomingItemIds.includes(id)
-        );
-
-        const itemsToAdd: IItem[] = (incomingItems || []).filter(
-            (item: IItem): boolean => !existingItemIds.includes(item.item_id)
-        );
+        const itemsToRemove: string[] = existingItemIds.filter((id: string): boolean => !incomingItemIds.includes(id));
+        const itemsToAdd: IItem[] = (incomingItems || []).filter((item: IItem): boolean => !existingItemIds.includes(item.item_id));
+        const itemsToUpdate: IItem[] = (incomingItems || []).filter((item: IItem): boolean => existingItemIds.includes(item.item_id));
 
         if (incomingItems && (existingItemIds.length - itemsToRemove.length + itemsToAdd.length) <= 0)
         {
@@ -294,63 +274,21 @@ export class OrderServiceImpl implements OrderService
         {
             await orderToUpdate.update(validParams, { transaction });
 
-            if (itemsToRemove.length > 0)
-            {
-                const orderItemsToRemove: OrderItems[] = await OrderItems.findAll({
-                    where: { order_id: id, item_id: itemsToRemove },
-                    transaction
-                });
+            await this.removeOrderItems(id, itemsToRemove, transaction);
+            await this.updateOrderItems(id, itemsToUpdate, transaction);
+            const newOrderItems: OrderItems[] = await this.addOrderItems(id, itemsToAdd, transaction);
 
-                const orderItemIds: string[] = orderItemsToRemove.map(oi => oi.order_item_id);
+            await this.generateBatchesForItems({
+                orderId: id,
+                items: itemsToAdd,
+                orderItems: newOrderItems,
+                transaction
+            });
 
-                await Batch.destroy({
-                    where: { order_item_id: orderItemIds },
-                    transaction
-                });
-
-                await OrderItems.destroy({
-                    where: {
-                        order_id: id,
-                        item_id: itemsToRemove
-                    },
-                    transaction
-                });
-
-                for (const itemId of itemsToRemove)
-                {
-                    // TODO: Refactor to use a queue for this operation
-                    await QrUtils.deleteItemFiles(id, itemId);
-                }
-            }
-
-            if (itemsToAdd.length > 0)
-            {
-                const newOrderItems: IOrderItem[] = itemsToAdd.map((item: IItem): IOrderItem => ({
-                    order_id: id,
-                    item_id: item.item_id,
-                    order_quantity: item.order_quantity,
-                    received_quantity: item.received_quantity || 0
-                }));
-
-                const orderItems: OrderItems[] = await OrderItems.bulkCreate(newOrderItems, {
-                    transaction,
-                    returning: true
-                });
-
-                await this.generateBatchesForItems({
-                    orderId: id,
-                    items: itemsToAdd,
-                    orderItems,
-                    transaction
-                });
-            }
-
-            // TODO: Refactor to use a queue for this operation
             await QrUtils.buildOrderZipArchive(id);
 
-            if (body.status && body.status === OrderStatus.ORDER_APPROVED)
+            if (body.status === OrderStatus.ORDER_APPROVED)
             {
-                // TODO: Refactor to use a queue for this operation
                 await QrUtils.deleteOrderFiles(id);
             }
 
@@ -362,41 +300,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
 
-        try
-        {
-            const updatedItem: Order = await Order.findByPk(id, {
-                include: [
-                    Partner,
-                    {
-                        model: Item,
-                        through: {
-                            as: "order_items",
-                            attributes: [
-                                "order_quantity",
-                                "received_quantity"
-                            ]
-                        }
-                    }
-                ]
-            });
-
-            const plainOrder: IOrder = updatedItem.toJSON<IOrder>();
-
-            const result: IOrder = {
-                ...plainOrder,
-                items: plainOrder.items.map((item: IItem) => ({
-                    ...item,
-                    order_quantity: Number(item.order_items.order_quantity),
-                    received_quantity: Number(item.order_items.received_quantity)
-                }))
-            };
-
-            return <IOrder> this.validateOutput(result);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Update item: Failed to get order: ${error.message}`);
-        }
+        return await this.getValidatedOrderWithItems(id);
     }
 
     /**
@@ -643,7 +547,7 @@ export class OrderServiceImpl implements OrderService
                     const batchIndex: number = startBatch + i;
                     const batchUrl = `${baseUrl}/${batchIndex}`;
                     const qrPath: string = await QrUtils.generateQRCodeForURL(
-                        batchUrl, orderId, item.item_id, batchIndex, item.template
+                        batchUrl, orderId, item.name, batchIndex, item.template
                     );
 
                     allBatches.push({
@@ -654,7 +558,8 @@ export class OrderServiceImpl implements OrderService
                     });
                 }
 
-                await QrUtils.buildItemZip(orderId, item.item_id);
+                // TODO: Refactor to use a queue for this operation
+                // await QrUtils.buildItemZip(orderId, item.item_id);
             }
 
             await Batch.bulkCreate(allBatches, { transaction });
@@ -663,6 +568,181 @@ export class OrderServiceImpl implements OrderService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to generate batches for items: ${error.message}`);
         }
+    }
+
+    /**
+     * Fetches an order by ID with its associated items.
+     * Throws an error if the order is not found.
+     *
+     * @param id - The ID of the order to fetch.
+     * @returns The Sequelize Order instance.
+     * @throws ServerError.NOT_FOUND if the order does not exist.
+     */
+    private async fetchOrderOrFail(id: string): Promise<Order>
+    {
+        const order: Order = await Order.findByPk(id, { include: [Item] });
+
+        if (!order)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `Order with ID ${id} not found.`);
+        }
+
+        return order;
+    }
+
+    /**
+     * Removes the association between an order and specific items.
+     * Also deletes related batches and QR files.
+     *
+     * @param orderId - The ID of the order.
+     * @param itemIds - An array of item IDs to remove from the order.
+     * @param transaction - Sequelize transaction for consistency.
+     * @returns Promise<void>
+     */
+    private async removeOrderItems(orderId: string, itemIds: string[], transaction: Transaction): Promise<void>
+    {
+        if (!itemIds.length)
+        {
+            return;
+        }
+
+        const orderItems: OrderItems[] = await OrderItems.findAll({
+            where: { order_id: orderId, item_id: itemIds },
+            transaction
+        });
+
+        const orderItemIds: string[] = orderItems.map((orderItem: OrderItems): string => orderItem.order_item_id);
+
+        await Batch.destroy({
+            where: { order_item_id: orderItemIds },
+            transaction
+        });
+        await OrderItems.destroy({
+            where: {
+                order_id: orderId,
+                item_id: itemIds
+            }, transaction
+        });
+
+        for (const itemId of itemIds)
+        {
+            await QrUtils.deleteItemFiles(orderId, itemId);
+        }
+    }
+
+    /**
+     * Bulk updates the order quantity and received quantity of existing items in an order.
+     * Uses a raw SQL query for performance and avoids multiple sequential updates.
+     *
+     * @param orderId - The ID of the order.
+     * @param items - The items to update (must already exist in the order).
+     * @param transaction - Sequelize transaction for consistency.
+     * @returns Promise<void>
+     */
+    private async updateOrderItems(orderId: string, items: IItem[], transaction: Transaction): Promise<void>
+    {
+        if (!items.length)
+        {
+            return;
+        }
+
+        const values: string[] = [];
+        const replacements: Record<string, number | string> = {};
+
+        items.forEach((item: IItem, index: number) =>
+        {
+            const idx: number = index + 1;
+            values.push(`(:item_id_${idx}, :order_id_${idx}, :order_quantity_${idx}, :received_quantity_${idx})`);
+            replacements[`item_id_${idx}`] = item.item_id;
+            replacements[`order_id_${idx}`] = orderId;
+            replacements[`order_quantity_${idx}`] = item.order_quantity;
+            replacements[`received_quantity_${idx}`] = item.received_quantity || 0;
+        });
+
+        // language=SQL format=false
+        const updateQuery = `
+        UPDATE order_items AS oi SET
+            order_quantity = data.order_quantity,
+            received_quantity = data.received_quantity
+        FROM (
+            VALUES ${values.join(", ")}
+        ) AS data(item_id, order_id, order_quantity, received_quantity)
+        WHERE
+            oi.item_id = data.item_id AND
+            oi.order_id = data.order_id;
+    `;
+
+        await PostgresManager.getInstance().sequelize.query(updateQuery, {
+            transaction,
+            replacements
+        });
+    }
+
+    /**
+     * Adds new items to an order by creating entries in the OrderItems junction table.
+     *
+     * @param orderId - The ID of the order.
+     * @param items - An array of items to add.
+     * @param transaction - Sequelize transaction for consistency.
+     * @returns The created OrderItems entries.
+     */
+    private async addOrderItems(orderId: string, items: IItem[], transaction: Transaction): Promise<OrderItems[]>
+    {
+        if (!items.length)
+        {
+            return [];
+        }
+
+        const newOrderItems: IOrderItem[] = items.map((item: IItem): IOrderItem => ({
+            order_id: orderId,
+            item_id: item.item_id,
+            order_quantity: item.order_quantity,
+            received_quantity: item.received_quantity || 0
+        }));
+
+        return await OrderItems.bulkCreate(newOrderItems, {
+            transaction,
+            returning: true
+        });
+    }
+
+    /**
+     * Fetches the latest version of the order including partner and item associations.
+     * Flattens item-specific fields from the OrderItems table into each item.
+     * Applies final output validation before returning.
+     *
+     * @param id - The ID of the order.
+     * @returns The validated order with enriched item data.
+     * @throws ServerError.INTERNAL if retrieval fails.
+     */
+    private async getValidatedOrderWithItems(id: string): Promise<IOrder>
+    {
+        const updatedOrder: Order = await Order.findByPk(id, {
+            include: [
+                Partner,
+                {
+                    model: Item,
+                    through: {
+                        as: "order_items",
+                        attributes: [
+                            "order_quantity",
+                            "received_quantity"
+                        ]
+                    }
+                }
+            ]
+        });
+
+        const plain: IOrder = updatedOrder.toJSON<IOrder>();
+
+        return <IOrder> this.validateOutput({
+            ...plain,
+            items: plain.items.map(item => ({
+                ...item,
+                order_quantity: Number(item.order_items.order_quantity),
+                received_quantity: Number(item.order_items.received_quantity)
+            }))
+        });
     }
 }
 

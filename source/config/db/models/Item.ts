@@ -29,7 +29,7 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare item_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare name: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
