@@ -23,7 +23,7 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            zip_path: {
+            files_path: {
                 type: Sequelize.STRING,
                 allowNull: true
             },

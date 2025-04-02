@@ -63,7 +63,7 @@ export class OrderDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         status: joi.string().required(),
-        zip_path: joi.string().required(),
+        files_path: joi.string().required(),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL),
         partner: PartnerDataValidator.outputSchema.allow(Constants.NULL),
         created_at: joi.number().required(),

@@ -115,7 +115,7 @@ export class OrderServiceImpl implements OrderService
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let order: Order;
-        let zipPath: string;
+        let filesPath: string;
 
         try
         {
@@ -142,9 +142,9 @@ export class OrderServiceImpl implements OrderService
             });
 
             // TODO: Refactor to use a queue for this operation
-            zipPath = await QrUtils.buildOrderZipArchive(order.order_id);
+            filesPath = await QrUtils.buildOrderZipArchive(order.order_id);
 
-            await Order.update({ zip_path: zipPath }, {
+            await Order.update({ files_path: filesPath }, {
                 where: { order_id: order.order_id },
                 transaction
             });
@@ -179,7 +179,7 @@ export class OrderServiceImpl implements OrderService
 
             const result: IOrder = {
                 ...plainOrder,
-                zip_path: zipPath,
+                files_path: filesPath,
                 items: plainOrder.items.map((item: IItem) => ({
                     ...item,
                     order_quantity: Number(item.order_items.order_quantity),

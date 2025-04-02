@@ -12,7 +12,7 @@ export interface IOrder
     order_id: string;
     partner_id: string;
     status: string;
-    zip_path: string;
+    files_path: string;
     items?: IItem[];
     partner?: IPartner;
     created_at?: number;

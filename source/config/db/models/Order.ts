@@ -38,7 +38,7 @@ export default class Order extends Model<IOrder, OrderCreationAttributes>
     declare status: string;
 
     @Column({ type: DataType.STRING, allowNull: true })
-    declare zip_path: string;
+    declare files_path: string;
 
     @Column({
         type: DataType.BIGINT,
