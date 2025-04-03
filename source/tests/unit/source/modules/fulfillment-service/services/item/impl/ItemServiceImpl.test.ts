@@ -1,26 +1,19 @@
-import { SupportedCurrency } from '@common/io/enum/Currency';
-import { SupportedLanguage } from '@common/io/enum/Language';
-import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import {SupportedCurrency} from '@common/io/enum/Currency';
+import {SupportedLanguage} from '@common/io/enum/Language';
+import {ValidationTypes} from '@common/io/enum/ResponseTypes';
 import Item from '@config/db/models/Item';
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
-import {
-    IServiceData
-} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
-import {
-    ItemServiceImpl
-} from '@modules/fulfillment-service/services/item/impl/ItemServiceImpl';
-import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
-import {
-    ItemService
-} from '@modules/fulfillment-service/services/item/ItemService';
-import {
-    ItemDataValidator
-} from '@modules/fulfillment-service/services/item/validator/ItemDataValidator';
-import { FileUtils } from '@utils/image/FileUtils';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import {InstantiationError} from '@errors/InstantiationError';
+import {ServerError} from '@errors/ServerError';
+import {ValidationError} from '@errors/ValidationError';
+import {IServiceData} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {ItemServiceImpl} from '@modules/fulfillment-service/services/item/impl/ItemServiceImpl';
+import {IItem} from '@modules/fulfillment-service/services/item/io/IItem';
+import {ItemService} from '@modules/fulfillment-service/services/item/ItemService';
+import {ItemDataValidator} from '@modules/fulfillment-service/services/item/validator/ItemDataValidator';
+import {FileUtils} from '@utils/image/FileUtils';
+import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
+import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
+import PartnerItems from "@config/db/models/PartnerItems";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -32,8 +25,7 @@ jest.mock("@utils/image/FileUtils", () => ({
     }
 }));
 
-jest.mock("@config/db/models/Item", () =>
-{
+jest.mock("@config/db/models/Item", () => {
     const item = {
         item_id: "123",
         name: "name",
@@ -62,6 +54,7 @@ jest.mock("@config/db/models/Item", () =>
                 ...item
             })
         }),
+        count: jest.fn().mockResolvedValue(0),
         findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
                 ...item
@@ -89,8 +82,7 @@ jest.mock("@config/db/models/Item", () =>
     };
 });
 
-jest.mock("@config/db/models/PartnerItems", () =>
-{
+jest.mock("@config/db/models/PartnerItems", () => {
     const partnerItem = {
         partner_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         item_id: "123",
@@ -111,8 +103,7 @@ jest.mock("@config/db/models/PartnerItems", () =>
     };
 });
 
-jest.mock("@config/db/PostgresManager", () =>
-{
+jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -159,8 +150,7 @@ const serviceData: IServiceData = {
     }
 };
 
-describe("ItemServiceImpl", (): void =>
-{
+describe("ItemServiceImpl", (): void => {
     let itemService: ItemServiceImpl;
     const errorMessage = "Database error";
     const body = {
@@ -169,31 +159,25 @@ describe("ItemServiceImpl", (): void =>
     };
     const options = {};
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         itemService = ItemServiceImpl.getInstance() as ItemServiceImpl;
     });
 
-    describe("getInstance", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("getInstance", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: ItemService = ItemServiceImpl.getInstance();
             const instance2: ItemService = ItemServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): ItemServiceImpl => new ItemServiceImpl((): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): ItemServiceImpl => new ItemServiceImpl((): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    it("should return the validation value when output is valid", (): void =>
-    {
-        const mockItem = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
+    it("should return the validation value when output is valid", (): void => {
+        const mockItem = {id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com"};
 
         const mockValidationResult = {
             error: null,
@@ -211,12 +195,11 @@ describe("ItemServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    it("should throw a ValidationError when output validation fails", (): void =>
-    {
-        const mockItem = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com" };
+    it("should throw a ValidationError when output validation fails", (): void => {
+        const mockItem = {id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com"};
 
         const mockValidationResult = {
-            error: { message: "Invalid data format" },
+            error: {message: "Invalid data format"},
             value: null
         };
 
@@ -231,10 +214,9 @@ describe("ItemServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    describe("create()", (): void =>
-    {
-        it("should create a item successfully", async (): Promise<void> =>
-        {
+    describe("create()", (): void => {
+
+        it("should create a item successfully", async (): Promise<void> => {
             jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
 
             const result: IItem = await itemService.create({
@@ -247,27 +229,23 @@ describe("ItemServiceImpl", (): void =>
             expect(result).toEqual(createdItem);
         });
 
-        it("should throw an error if Item creation fails", async (): Promise<void> =>
-        {
-            const ItemData: Partial<IItem> = { item_id: "Test Item" };
+        it("should throw an error if Item creation fails", async (): Promise<void> => {
+            const ItemData: Partial<IItem> = {item_id: "Test Item"};
             Item.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
 
             await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
         });
     });
 
-    describe("fetchById()", (): void =>
-    {
-        it("should throw an error if Item is not found", async (): Promise<void> =>
-        {
-            const body = { id: "1" };
+    describe("fetchById()", (): void => {
+        it("should throw an error if Item is not found", async (): Promise<void> => {
+            const body = {id: "1"};
             Item.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(itemService.fetchById(body, options, serviceData)).rejects.toThrow("Item with ID 1 not found.");
         });
 
-        it("should fetch a Item by ID successfully", async (): Promise<void> =>
-        {
+        it("should fetch a Item by ID successfully", async (): Promise<void> => {
             const mockItem = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
@@ -282,8 +260,7 @@ describe("ItemServiceImpl", (): void =>
             expect(Item.findByPk).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching Item fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching Item fails", async (): Promise<void> => {
             Item.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(itemService.fetchById(body, options, serviceData)).rejects.toThrow(
@@ -292,12 +269,10 @@ describe("ItemServiceImpl", (): void =>
         });
     });
 
-    describe("delete()", (): void =>
-    {
-        const body = { id: "1" };
+    describe("delete()", (): void => {
+        const body = {id: "1"};
 
-        it("should delete an item successfully", async (): Promise<void> =>
-        {
+        it("should delete an item successfully", async (): Promise<void> => {
             const mockItem = {
                 toJSON: jest.fn().mockReturnValue({}),
                 destroy: jest.fn().mockResolvedValue(true),
@@ -314,15 +289,13 @@ describe("ItemServiceImpl", (): void =>
             expect(mockItem.destroy).toHaveBeenCalledWith();
         });
 
-        it("should throw an error if item is not found", async (): Promise<void> =>
-        {
+        it("should throw an error if item is not found", async (): Promise<void> => {
             Item.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(itemService.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
-        it("should handle error during item destruction and throw a ServerError with the correct message", async (): Promise<void> =>
-        {
+        it("should handle error during item destruction and throw a ServerError with the correct message", async (): Promise<void> => {
             const mockItem = {
                 toJSON: jest.fn().mockReturnValue({}),
                 destroy: jest.fn().mockRejectedValue(new Error("Failed to destroy item")),
@@ -350,8 +323,7 @@ describe("ItemServiceImpl", (): void =>
             expect(mockItem.destroy).toHaveBeenCalledWith();
         });
 
-        it("should throw an error if finding the item fails", async (): Promise<void> =>
-        {
+        it("should throw an error if finding the item fails", async (): Promise<void> => {
             const errorMessage = "Database connection error";
             Item.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
@@ -361,15 +333,13 @@ describe("ItemServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void =>
-    {
+    describe("update()", (): void => {
         const body: Partial<IItem> = {
             id: "1",
             item_id: "1"
         };
 
-        it("should update an Item successfully", async (): Promise<void> =>
-        {
+        it("should update an Item successfully", async (): Promise<void> => {
             const mockItem = {
                 id: "1",
                 item_id: "1",
@@ -391,8 +361,7 @@ describe("ItemServiceImpl", (): void =>
             expect(mockItem.toJSON).toHaveBeenCalled();
         });
 
-        it("should throw an error if Item update fails", async (): Promise<void> =>
-        {
+        it("should throw an error if Item update fails", async (): Promise<void> => {
             const mockItem = {
                 id: "1",
                 item_id: "1",
@@ -404,12 +373,78 @@ describe("ItemServiceImpl", (): void =>
             (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
 
             await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
-            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update permission: Update failed");
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update item: Update failed");
         });
 
-        it("should throw an error if Item with the given id is not found", async (): Promise<void> =>
-        {
-            const body: Partial<IItem> = { id: "1" };
+        it("should successfully update a group with roles", async (): Promise<void> => {
+            const mockIncomingRoles = [
+                {
+                    partner_id: "partner-1",
+                    name: "",
+                    is_editable: true,
+                    created_at: 0,
+                    updated_at: 0
+                },
+                {
+                    partner_id: "partner-2",
+                    name: "",
+                    is_editable: true,
+                    created_at: 0,
+                    updated_at: 0
+                }
+            ];
+
+            const groupToUpdate = {
+                id: body.id,
+                name: body.name,
+                description: body.description,
+                partners: [
+                    {partner_id: "role-3"},
+                    {partner_id: "role-4"}
+                ],
+                update: jest.fn().mockResolvedValue(true),
+                toJSON: jest.fn().mockReturnValue({
+                    id: body.id,
+                    name: body.name,
+                    description: body.description,
+                    partners: [
+                        {partner_id: "role-3"},
+                        {partner_id: "role-4"}
+                    ]
+                })
+            };
+
+            Item.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
+
+            jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
+
+            PartnerItems.destroy = jest.fn().mockResolvedValue(true);
+            PartnerItems.bulkCreate = jest.fn().mockResolvedValue(true);
+
+            const result: IItem = await itemService.update({
+                ...body,
+                partners: mockIncomingRoles as any
+            }, serviceData);
+
+            expect(PartnerItems.destroy).toHaveBeenCalledWith({
+                where: {item_id: body.id, partner_id: ["role-3", "role-4"]},
+                transaction: expect.anything()
+            });
+
+            expect(PartnerItems.bulkCreate).toHaveBeenCalledWith(
+                [
+                    {item_id: body.id, partner_id: "partner-1"},
+                    {item_id: body.id, partner_id: "partner-2"}
+                ],
+                {transaction: expect.anything()}
+            );
+
+            expect(result).toEqual(createdItem);
+        });
+
+
+        it("should throw an error if Item with the given id is not found", async (): Promise<void> => {
+            const body: Partial<IItem> = {id: "1"};
 
             (Item.findByPk as jest.Mock).mockResolvedValue(null);
 
@@ -417,8 +452,7 @@ describe("ItemServiceImpl", (): void =>
             await expect(itemService.update(body, serviceData)).rejects.toThrow("Item with ID 1 not found.");
         });
 
-        it("should throw an error if Item.findByPk fails", async (): Promise<void> =>
-        {
+        it("should throw an error if Item.findByPk fails", async (): Promise<void> => {
             const mockError = new Error("Database error during findByPk");
             (Item.findByPk as jest.Mock).mockRejectedValue(mockError);
 
@@ -427,19 +461,17 @@ describe("ItemServiceImpl", (): void =>
         });
     });
 
-    describe("fetchAll()", (): void =>
-    {
-        const params = { page: 1, size: 10 };
+    describe("fetchAll()", (): void => {
+        const params = {page: 1, size: 10};
         const mockPaginate = {
             rows: [],
             count: 0,
             page: 1,
             totalPages: 0
         };
-        const options = { where: { first_name: "Nonexistent" } };
+        const options = {where: {first_name: "Nonexistent"}};
 
-        it("should fetch all Items successfully", async (): Promise<void> =>
-        {
+        it("should fetch all Items successfully", async (): Promise<void> => {
             const options = {};
             const mockUser = {
                 rows: [
@@ -455,8 +487,8 @@ describe("ItemServiceImpl", (): void =>
             };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: {} }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {}}
             });
 
             const validateOutputMock = jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
@@ -469,11 +501,10 @@ describe("ItemServiceImpl", (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
-        it("should throw an error if fetching Items fails", async (): Promise<void> =>
-        {
+        it("should throw an error if fetching Items fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockPaginate);
@@ -488,16 +519,15 @@ describe("ItemServiceImpl", (): void =>
 
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
                 Item,
-                expect.objectContaining({ page: 1, size: 10 }),
-                expect.objectContaining({ where: { first_name: "Nonexistent" } })
+                expect.objectContaining({page: 1, size: 10}),
+                expect.objectContaining({where: {first_name: "Nonexistent"}})
             );
         });
 
-        it("should throw a ServerError if fetching Items fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching Items fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));

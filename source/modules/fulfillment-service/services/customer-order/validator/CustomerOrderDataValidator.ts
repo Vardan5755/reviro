@@ -1,0 +1,269 @@
+import { Constants } from "@common/io/Constants";
+import {
+    CompanyDataValidator
+} from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import {
+    ICustomerOrderStatus
+} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import {
+    ItemDataValidator
+} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    PartnerDataValidator
+} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    CustomerDataValidator
+} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
+import { setupValidator } from "@utils/validator/SetupValidator";
+import joi, { ObjectSchema, ValidationResult } from "joi";
+
+/**
+ * Class for validating CustomerOrder data using joi schemas.
+ */
+export class CustomerOrderDataValidator
+{
+    /**
+     * Schema for validating the request body of creating a customer-order.
+     */
+
+    private static createRequestBodySchema: ObjectSchema = joi.object().keys({
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        status: joi.string().default(ICustomerOrderStatus.NEW),
+        items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).min(1).required(),
+        amount: joi.number().required(),
+        priority: joi.string().required()
+    });
+
+    /**
+     * Schema for validating the request body of deleting a customer-order by id.
+     */
+    private static deleteRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get customer-order by id.
+     */
+    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+        id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required()
+    });
+
+    /**
+     * Schema for validating the request body of updating a customer-order.
+     */
+    private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).allow(Constants.NULL),
+        amount: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
+    });
+
+    /**
+     * Schema for validating the output of a customer-order.
+     */
+    private static outputSchema: ObjectSchema = joi.object().keys({
+        customer_order_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer: CustomerDataValidator.outputSchema.allow(Constants.NULL),
+        company: CompanyDataValidator.outputSchema.allow(Constants.NULL),
+        location: LocationDataValidator.outputSchema.allow(Constants.NULL),
+        partner: PartnerDataValidator.outputOrderSchema.allow(Constants.NULL),
+        items: joi.array().items(ItemDataValidator.outputOrderSchema).min(1).required(),
+        status: joi.string().required(),
+        amount: joi.number().required(),
+        priority: joi.string().required(),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
+     * Schema for validating the output of a customer-order attributes.
+     */
+    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+        customer_order_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        location_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        amount: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
+    });
+
+    /**
+     * Schema for validating the output of a bulk customer-order.
+     */
+    private static outputCustomerOrderSchema: ObjectSchema = joi.object({
+        data: joi.array().items(CustomerOrderDataValidator.outputSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
+
+    /**
+     * Schema for validating the output of all customer-order attributes.
+     */
+    private static outputCustomerOrderAttributesSchema: ObjectSchema = joi.object({
+        data: joi.array().items(CustomerOrderDataValidator.outputAttributesSchema).required(),
+        pages: PaginationValidator.paginationOutputSchema.required()
+    });
+
+    /**
+     * Validates the request body for creating a customer-order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateCreateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.createRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after delete by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateDeleteRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.deleteRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after get customer-order by id .
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByIdRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output after updating a customer-order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+
+    public static validateUpdateRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.updateRequestBodySchema);
+    }
+
+    public static validateUpdateRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates the output of a customer-order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.outputSchema);
+    }
+
+    /**
+     * Validates the output of list of customer-order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputArrayValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.outputCustomerOrderSchema);
+    }
+
+    /**
+     * Validates the output of list of customer orders with specified attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.outputCustomerOrderAttributesSchema);
+    }
+
+    /**
+     * Validates the output of a customer-order single attributes.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputSingleAttributesValidate(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.outputAttributesSchema);
+    }
+}

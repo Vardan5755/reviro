@@ -114,6 +114,7 @@ export class OrderServiceImpl implements OrderService
         const partner_id: string = service_data.verified_user.partner_id || null;
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         let order: Order;
         let filesPath: string;
 
@@ -250,7 +251,7 @@ export class OrderServiceImpl implements OrderService
      */
     public async update(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
-        const { id, items: incomingItems, ...updatedValues } = body;
+        const { id, items: incomingItems = [], ...updatedValues } = body;
 
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
         const orderToUpdate: Order = await this.fetchOrderOrFail(id);
@@ -272,7 +273,7 @@ export class OrderServiceImpl implements OrderService
 
         if (incomingItems && (existingItemIds.length - itemsToRemove.length + itemsToAdd.length) <= 0)
         {
-            throw new ValidationError(ValidationError.INPUT, "At least one item must be present in the order.");
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();

@@ -1,11 +1,11 @@
-import { ItemMiddlewares } from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { validate } from "@common/middleware/ValidateMiddleware";
-import { ItemPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {ItemMiddlewares} from "@modules/fulfillment-service/routes/item/io/ItemMiddlewares";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
+import {supportedHttpMethods} from "@common/middleware/CommonMiddleware";
+import {validate} from "@common/middleware/ValidateMiddleware";
+import {InventoryPermissions, ItemPermissions} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {HttpMethods} from "@utils/http/HttpMethods";
+import {ValidationTargets} from "@common/io/enum/ValidationTargets";
+import {ItemDataValidator} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -30,21 +30,18 @@ jest.mock("@modules/fulfillment-service/services/item/validator/ItemDataValidato
     }
 }));
 
-describe("ItemMiddlewares", (): void =>
-{
-    const req = { body: {}, params: { id: "123" } } as any;
+describe("ItemMiddlewares", (): void => {
+    const req = {body: {}, params: {id: "123"}} as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", (): void =>
-    {
+    it("should define common middlewares", (): void => {
         expect(ItemMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define create middlewares", async (): Promise<void> =>
-    {
+    it("should define create middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -61,8 +58,41 @@ describe("ItemMiddlewares", (): void =>
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async (): Promise<void> =>
-    {
+    it("should define create middlewares", async (): Promise<void> => {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = ItemMiddlewares.common.fetchInventoryMiddlewares;
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            ItemPermissions.CREATE_ITEM
+        );
+
+        expect(validate).toHaveBeenCalled();
+    });
+
+    it("should define create middlewares", async (): Promise<void> => {
+        const [
+            authMiddleware,
+            validationMiddleware
+        ] = ItemMiddlewares.common.fetchInventoryByIdsMiddlewares;
+
+        await authMiddleware(req, res, next);
+
+        await validationMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            ItemPermissions.CREATE_ITEM
+        );
+
+        expect(validate).toHaveBeenCalled();
+    });
+
+    it("should define fetch middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -84,8 +114,7 @@ describe("ItemMiddlewares", (): void =>
         );
     });
 
-    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> =>
-    {
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
         const mockValidateUpdateRequestBody = jest.fn();
         const mockValidateUpdateRequestParams = jest.fn();
 
@@ -117,8 +146,7 @@ describe("ItemMiddlewares", (): void =>
         );
     });
 
-    it("should define delete middlewares", async (): Promise<void> =>
-    {
+    it("should define delete middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -138,13 +166,28 @@ describe("ItemMiddlewares", (): void =>
         );
     });
 
-    it("should define all middlewares", (): void =>
-    {
+    it("should define all middlewares", (): void => {
         expect(ItemMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
         expect(authorize).toHaveBeenCalledWith(
             ItemPermissions.READ_ITEM,
             ItemPermissions.READ_ITEM_STRICT,
             ItemPermissions.READ_ITEM_SELF
+        );
+    });
+
+    it("should define all middlewares", (): void => {
+        expect(ItemMiddlewares.all.fetchInventoryMiddlewares).toHaveLength(1);
+        expect(authorize).toHaveBeenCalledWith(
+            InventoryPermissions.READ_INVENTORY,
+            InventoryPermissions.READ_INVENTORY_STRICT
+        );
+    });
+
+    it("should define all middlewares", (): void => {
+        expect(ItemMiddlewares.all.fetchInventoryByIdsMiddlewares).toHaveLength(2);
+        expect(authorize).toHaveBeenCalledWith(
+            InventoryPermissions.READ_INVENTORY,
+            InventoryPermissions.READ_INVENTORY_STRICT
         );
     });
 });

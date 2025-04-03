@@ -1,32 +1,20 @@
-import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import {ValidationTypes} from '@common/io/enum/ResponseTypes';
 import Group from '@config/db/models/Group';
 import GroupRole from '@config/db/models/GroupRole';
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
-import {
-    IGroup,
-    IGroupRequest
-} from '@modules/auth-service/authorization/authorize/io/IGroup';
-import {
-    IServiceData
-} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
-import {
-    GroupService
-} from '@modules/auth-service/role-management/services/groups/GroupService';
-import {
-    GroupServiceImpl
-} from '@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl';
-import {
-    GroupDataValidator
-} from '@modules/auth-service/role-management/services/groups/validator/GroupDataValidator';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
+import {InstantiationError} from '@errors/InstantiationError';
+import {ServerError} from '@errors/ServerError';
+import {ValidationError} from '@errors/ValidationError';
+import {IGroup, IGroupRequest} from '@modules/auth-service/authorization/authorize/io/IGroup';
+import {IServiceData} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {GroupService} from '@modules/auth-service/role-management/services/groups/GroupService';
+import {GroupServiceImpl} from '@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl';
+import {GroupDataValidator} from '@modules/auth-service/role-management/services/groups/validator/GroupDataValidator';
+import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
+import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@config/db/models/Group", () =>
-{
+jest.mock("@config/db/models/Group", () => {
     const group = {
         group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         name: "John",
@@ -82,8 +70,7 @@ jest.mock("@config/db/models/Group", () =>
     };
 });
 
-jest.mock("@config/db/models/GroupRole", () =>
-{
+jest.mock("@config/db/models/GroupRole", () => {
     const group = {
         group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
         role_id: "123",
@@ -104,8 +91,7 @@ jest.mock("@config/db/models/GroupRole", () =>
     };
 });
 
-jest.mock("@config/db/PostgresManager", () =>
-{
+jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -153,8 +139,7 @@ const serviceData: IServiceData = {
     }
 };
 
-describe("GroupServiceImpl", (): void =>
-{
+describe("GroupServiceImpl", (): void => {
     let groupService: GroupServiceImpl;
     const errorMessage = "Database error";
     const body = {
@@ -175,31 +160,25 @@ describe("GroupServiceImpl", (): void =>
     };
     const options = {};
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         groupService = GroupServiceImpl.getInstance() as GroupServiceImpl;
     });
 
-    describe("getInstance", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("getInstance", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: GroupService = GroupServiceImpl.getInstance();
             const instance2: GroupService = GroupServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): GroupServiceImpl => new GroupServiceImpl((): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): GroupServiceImpl => new GroupServiceImpl((): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    it("should return the validation value when output is valid", (): void =>
-    {
-        const mockGroup = { id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe" };
+    it("should return the validation value when output is valid", (): void => {
+        const mockGroup = {id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe"};
 
         const mockValidationResult = {
             error: null,
@@ -217,8 +196,7 @@ describe("GroupServiceImpl", (): void =>
         spy.mockRestore();
     });
 
-    it("should throw a ServerError if role update fails", async (): Promise<void> =>
-    {
+    it("should throw a ServerError if role update fails", async (): Promise<void> => {
         const groupToUpdate = {
             update: jest.fn().mockResolvedValue(true),
             toJSON: jest.fn().mockReturnValue(createdGroup)
@@ -233,8 +211,7 @@ describe("GroupServiceImpl", (): void =>
         );
     });
 
-    describe("create()", (): void =>
-    {
+    describe("create()", (): void => {
         const groupData: Partial<IGroupRequest> = {
             name: "Existing Group",
             description: "Test description",
@@ -242,8 +219,7 @@ describe("GroupServiceImpl", (): void =>
             roles: []
         };
 
-        it("should create a group successfully", async (): Promise<void> =>
-        {
+        it("should create a group successfully", async (): Promise<void> => {
             jest.spyOn(groupService, "validateOutput").mockReturnValue(createdGroup);
 
             const result: IGroup = await groupService.create({
@@ -255,27 +231,24 @@ describe("GroupServiceImpl", (): void =>
             expect(result).toEqual(createdGroup);
         });
 
-        it("should throw an error if group creation fails", async (): Promise<void> =>
-        {
-            const groupData: Partial<IGroup> = { group_id: "Test Company" };
+        it("should throw an error if group creation fails", async (): Promise<void> => {
+            const groupData: Partial<IGroup> = {group_id: "Test Company"};
             Group.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
 
             await expect(groupService.create(groupData)).rejects.toThrow(ServerError);
         });
 
-        it("should throw a ValidationError if group already exists", async (): Promise<void> =>
-        {
+        it("should throw a ValidationError if group already exists", async (): Promise<void> => {
             jest.spyOn(Group, "count").mockResolvedValue(1);
 
             await expect(groupService.create(groupData)).rejects.toThrow(ValidationError);
             await expect(groupService.create(groupData)).rejects.toThrow("Group with name 'Existing Group' already exists.");
         });
 
-        it("should throw a ServerError if retrieving the created group fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if retrieving the created group fails", async (): Promise<void> => {
             jest.spyOn(Group, "count").mockResolvedValue(0);
 
-            const mockGroup = { group_id: 1, name: "New Group", description: "Test description", label: "Test label" };
+            const mockGroup = {group_id: 1, name: "New Group", description: "Test description", label: "Test label"};
             jest.spyOn(Group, "create").mockResolvedValue(mockGroup as unknown as Group);
 
             jest.spyOn(Group, "findByPk").mockRejectedValue(new Error("Failed to retrieve group"));
@@ -285,15 +258,13 @@ describe("GroupServiceImpl", (): void =>
         });
     });
 
-    describe("update()", (): void =>
-    {
+    describe("update()", (): void => {
         const groupToUpdate = {
             update: jest.fn().mockResolvedValue(true),
             toJSON: jest.fn().mockReturnValue(createdGroup)
         };
 
-        it("should throw an error if the group is not found", async (): Promise<void> =>
-        {
+        it("should throw an error if the group is not found", async (): Promise<void> => {
             Group.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(groupService.update(body, options, serviceData as IServiceData)).rejects.toThrow(
@@ -301,8 +272,7 @@ describe("GroupServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if updating the group fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if updating the group fails", async (): Promise<void> => {
             const groupToUpdate = {
                 update: jest.fn().mockRejectedValue(new Error(errorMessage))
             };
@@ -314,8 +284,7 @@ describe("GroupServiceImpl", (): void =>
             );
         });
 
-        it("should successfully update a group without roles", async (): Promise<void> =>
-        {
+        it("should successfully update a group without roles", async (): Promise<void> => {
             Group.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
 
             jest.spyOn(groupService, "validateOutput").mockReturnValue(createdGroup);
@@ -323,15 +292,14 @@ describe("GroupServiceImpl", (): void =>
             const result: IGroup = await groupService.update(body, options, serviceData as IServiceData);
 
             expect(groupToUpdate.update).toHaveBeenCalledWith(
-                { name: body.name, description: body.description, label: body.label },
-                { transaction: expect.anything() }
+                {name: body.name, description: body.description, label: body.label},
+                {transaction: expect.anything()}
             );
 
             expect(result).toEqual(createdGroup);
         });
 
-        it("should successfully update a group with roles", async (): Promise<void> =>
-        {
+        it("should successfully update a group with roles", async (): Promise<void> => {
             const mockIncomingRoles = [
                 {
                     role_id: "role-1",
@@ -362,28 +330,27 @@ describe("GroupServiceImpl", (): void =>
             }, options, serviceData as IServiceData);
 
             expect(groupToUpdate.update).toHaveBeenCalledWith(
-                { name: body.name, description: body.description, label: body.label },
-                { transaction: expect.anything() }
+                {name: body.name, description: body.description, label: body.label},
+                {transaction: expect.anything()}
             );
 
             expect(GroupRole.destroy).toHaveBeenCalledWith({
-                where: { group_id: body.id, role_id: expect.anything() },
+                where: {group_id: body.id, role_id: expect.anything()},
                 transaction: expect.anything()
             });
 
             expect(GroupRole.bulkCreate).toHaveBeenCalledWith(
                 [
-                    { group_id: body.id, role_id: "role-1" },
-                    { group_id: body.id, role_id: "role-2" }
+                    {group_id: body.id, role_id: "role-1"},
+                    {group_id: body.id, role_id: "role-2"}
                 ],
-                { transaction: expect.anything() }
+                {transaction: expect.anything()}
             );
 
             expect(result).toEqual(createdGroup);
         });
 
-        it("should throw a ServerError if finding updated group fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if finding updated group fails", async (): Promise<void> => {
             Group.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
             jest.spyOn(groupService, "validateOutput").mockReturnValue(createdGroup);
 
@@ -395,18 +362,15 @@ describe("GroupServiceImpl", (): void =>
         });
     });
 
-    describe("fetchById()", (): void =>
-    {
-        it("should throw an error if group is not found", async (): Promise<void> =>
-        {
-            const body = { id: "1" };
+    describe("fetchById()", (): void => {
+        it("should throw an error if group is not found", async (): Promise<void> => {
+            const body = {id: "1"};
             Group.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(groupService.fetchById(body, options, serviceData as IServiceData)).rejects.toThrow("Group with ID 1 not found.");
         });
 
-        it("should fetch a group by ID successfully", async (): Promise<void> =>
-        {
+        it("should fetch a group by ID successfully", async (): Promise<void> => {
             const mockLocation = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
@@ -421,8 +385,7 @@ describe("GroupServiceImpl", (): void =>
             expect(Group.findByPk).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching group fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching group fails", async (): Promise<void> => {
             Group.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(groupService.fetchById(body, options, serviceData as IServiceData)).rejects.toThrow(
@@ -431,28 +394,24 @@ describe("GroupServiceImpl", (): void =>
         });
     });
 
-    describe("delete()", (): void =>
-    {
-        it("should throw an error if group is not found", async (): Promise<void> =>
-        {
+    describe("delete()", (): void => {
+        it("should throw an error if group is not found", async (): Promise<void> => {
             Group.destroy = jest.fn().mockResolvedValue(null);
 
             await expect(groupService.delete(body, serviceData as IServiceData)).rejects.toThrow(ServerError);
         });
 
-        it("should throw an error if Group.destroy fails", async (): Promise<void> =>
-        {
-            Group.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
+        it("should throw an error if Group.destroy fails", async (): Promise<void> => {
+            Group.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(groupService.delete(body, serviceData as IServiceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete group with error:  ${errorMessage}`)
             );
         });
 
-        it("should return the id and deleteCount when group is deleted", async (): Promise<void> =>
-        {
+        it("should return the id and deleteCount when group is deleted", async (): Promise<void> => {
             const deleteCount = 1;
-            const group = { destroy: jest.fn().mockResolvedValue(deleteCount) };
+            const group = {destroy: jest.fn().mockResolvedValue(deleteCount)};
             Group.findByPk = jest.fn().mockResolvedValue(group);
 
             await groupService.delete(body, serviceData);
@@ -462,19 +421,17 @@ describe("GroupServiceImpl", (): void =>
         });
     });
 
-    describe("fetchAll()", (): void =>
-    {
-        const params = { page: 1, size: 10 };
+    describe("fetchAll()", (): void => {
+        const params = {page: 1, size: 10};
         const mockPaginate = {
             rows: [],
             count: 0,
             page: 1,
             totalPages: 0
         };
-        const options = { where: { first_name: "Nonexistent" } };
+        const options = {where: {first_name: "Nonexistent"}};
 
-        it("should fetch all groups successfully", async (): Promise<void> =>
-        {
+        it("should fetch all groups successfully", async (): Promise<void> => {
             const options = {};
             const mockUser = {
                 rows: [
@@ -490,8 +447,8 @@ describe("GroupServiceImpl", (): void =>
             };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: {} }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {}}
             });
 
             const validateOutputMock = jest.spyOn(groupService, "validateOutput").mockReturnValue(createdGroup);
@@ -504,11 +461,10 @@ describe("GroupServiceImpl", (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
-        it("should throw an error if fetching groups fails", async (): Promise<void> =>
-        {
+        it("should throw an error if fetching groups fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockPaginate);
@@ -523,16 +479,15 @@ describe("GroupServiceImpl", (): void =>
 
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
                 Group,
-                expect.objectContaining({ page: 1, size: 10 }),
-                expect.objectContaining({ where: { first_name: "Nonexistent" } })
+                expect.objectContaining({page: 1, size: 10}),
+                expect.objectContaining({where: {first_name: "Nonexistent"}})
             );
         });
 
-        it("should throw a ServerError if fetching groups fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching groups fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));

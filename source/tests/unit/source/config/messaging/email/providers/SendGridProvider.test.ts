@@ -1,22 +1,14 @@
-import {
-    SendGridProvider
-} from "@config/messaging/email/providers/SendGridProvider";
-import {
-    SendgridDataValidator
-} from "@config/messaging/email/validator/SendgridDataValidator";
-import { EmailProviderError } from "@errors/EmailProviderError";
-import { InstantiationError } from "@errors/InstantiationError";
-import { ValidationError } from "@errors/ValidationError";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    ReviewServiceImpl
-} from "@modules/review-service/services/impl/ReviewServiceImpl";
-import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
-import { createLogger } from "@utils/logger/Log";
-import { PdfUtils } from "@utils/pdf/PdfUtils";
-import { HandlebarsUtils } from "@utils/rendering/HandlebarsUtils";
+import {SendGridProvider} from "@config/messaging/email/providers/SendGridProvider";
+import {SendgridDataValidator} from "@config/messaging/email/validator/SendgridDataValidator";
+import {EmailProviderError} from "@errors/EmailProviderError";
+import {InstantiationError} from "@errors/InstantiationError";
+import {ValidationError} from "@errors/ValidationError";
+import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {ReviewServiceImpl} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import SendgridClient, {MailDataRequired} from "@sendgrid/mail";
+import {createLogger} from "@utils/logger/Log";
+import {PdfUtils} from "@utils/pdf/PdfUtils";
+import {HandlebarsUtils} from "@utils/rendering/HandlebarsUtils";
 import dotenv from "dotenv";
 import fsExtra from "fs-extra";
 import pino from "pino";
@@ -39,47 +31,38 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("SendGridProvider", (): void =>
-{
-    beforeEach((): void =>
-    {
+describe("SendGridProvider", (): void => {
+    beforeEach((): void => {
         dotenv.config();
     });
 
-    describe("Singleton Pattern", (): void =>
-    {
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): SendGridProvider => new SendGridProvider((): void =>
-            {
+    describe("Singleton Pattern", (): void => {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): SendGridProvider => new SendGridProvider((): void => {
             }))
                 .toThrow(InstantiationError);
 
-            expect((): SendGridProvider => new SendGridProvider((): void =>
-            {
+            expect((): SendGridProvider => new SendGridProvider((): void => {
             }))
                 .toThrow("Error: Instantiation failed: Use SendGridProvider.getInstance() instead of new.");
         });
 
-        it("should return the same instance on multiple calls to getInstance()", (): void =>
-        {
+        it("should return the same instance on multiple calls to getInstance()", (): void => {
             const instance1: SendGridProvider = SendGridProvider.getInstance();
             const instance2: SendGridProvider = SendGridProvider.getInstance();
             expect(instance1).toBe(instance2);
         });
     });
 
-    describe("sendEmail Method", (): void =>
-    {
+    describe("sendEmail Method", (): void => {
         const sendEmailMock = jest.spyOn(SendgridClient, "send");
         const provider: SendGridProvider = SendGridProvider.getInstance();
 
-        it("should send email using SendGrid", async (): Promise<void> =>
-        {
+        it("should send email using SendGrid", async (): Promise<void> => {
             sendEmailMock.mockResolvedValueOnce([
                 {
                     statusCode: 202,
-                    body: { message: "Success" },
+                    body: {message: "Success"},
                     headers: {
                         "Content-Type": "application/json"
                     }
@@ -110,12 +93,11 @@ describe("SendGridProvider", (): void =>
             expect(sendEmailMock).toHaveBeenCalled();
         });
 
-        it("should log an error and throw an EmailProviderError when SendGrid client fails", async (): Promise<void> =>
-        {
+        it("should log an error and throw an EmailProviderError when SendGrid client fails", async (): Promise<void> => {
             jest.spyOn(SendgridClient, "send").mockRejectedValueOnce({
                 response: {
                     body: {
-                        errors: [{ message: "Invalid API key" }]
+                        errors: [{message: "Invalid API key"}]
                     }
                 }
             });
@@ -145,8 +127,7 @@ describe("SendGridProvider", (): void =>
             );
         });
 
-        it("should handle Actions.SEND_CERTIFICATE and call handleSendCertificate", async (): Promise<void> =>
-        {
+        it("should handle Actions.SEND_CERTIFICATE and call handleSendCertificate", async (): Promise<void> => {
             const handleSendCertificateMock = jest
                 .spyOn(SendGridProvider.prototype as any, "handleSendCertificate")
                 .mockResolvedValueOnce(undefined);
@@ -166,16 +147,15 @@ describe("SendGridProvider", (): void =>
 
             expect(handleSendCertificateMock).toHaveBeenCalledWith(
                 emailData.data,
-                expect.objectContaining({
+                {
                     from: "test@example.com",
                     to: "recipient@example.com",
-                    subject: "Certificate"
-                })
+                    templateId: "d-f667c011f7134d09abced8aa043e2f46"
+                }
             );
         });
 
-        it("should throw EmailProviderError if SendGrid client fails", async (): Promise<void> =>
-        {
+        it("should throw EmailProviderError if SendGrid client fails", async (): Promise<void> => {
             jest.spyOn(SendgridClient, "send").mockRejectedValueOnce(new Error("SendGrid Error"));
 
             const provider: SendGridProvider = SendGridProvider.getInstance();
@@ -190,16 +170,14 @@ describe("SendGridProvider", (): void =>
             expect(SendgridClient.send).toHaveBeenCalled();
         });
 
-        it("should throw ValidationError if sendOnboardingEmailBody validation fails", async (): Promise<void> =>
-        {
+        it("should throw ValidationError if sendOnboardingEmailBody validation fails", async (): Promise<void> => {
             jest.spyOn(SendgridDataValidator, "validateSendOnboardingEmailBody").mockReturnValue({
                 error: {
                     message: "Invalid data for onboarding email",
                     name: "ValidationError",
                     isJoi: false,
                     details: [],
-                    annotate: function (): string
-                    {
+                    annotate: function (): string {
                         throw new Error("Function not implemented.");
                     },
                     _original: undefined
@@ -227,8 +205,7 @@ describe("SendGridProvider", (): void =>
         });
     });
 
-    describe("handleSendCertificate", (): void =>
-    {
+    describe("handleSendCertificate", (): void => {
         const provider: SendGridProvider = SendGridProvider.getInstance();
         const emailBody: MailDataRequired = {
             from: "test@example.com",
@@ -245,8 +222,7 @@ describe("SendGridProvider", (): void =>
             review_id: "12345"
         };
 
-        it("should generate a certificate and add it to the email body", async (): Promise<void> =>
-        {
+        it("should generate a certificate and add it to the email body", async (): Promise<void> => {
             jest.spyOn(SendgridDataValidator, "validateSendCertificateEmailBody").mockReturnValue({
                 error: null,
                 value: user
@@ -278,8 +254,7 @@ describe("SendGridProvider", (): void =>
             expect(emailBody.attachments[0].filename).toBe("rendering.pdf");
         });
 
-        it("should throw an error if HTML rendering fails", async (): Promise<void> =>
-        {
+        it("should throw an error if HTML rendering fails", async (): Promise<void> => {
             jest.spyOn(SendgridDataValidator, "validateSendCertificateEmailBody").mockReturnValue({
                 error: null,
                 value: user
@@ -295,16 +270,14 @@ describe("SendGridProvider", (): void =>
             ).rejects.toThrow(new Error("HTML rendering failed"));
         });
 
-        it("should throw a ValidationError if validation fails", async (): Promise<void> =>
-        {
+        it("should throw a ValidationError if validation fails", async (): Promise<void> => {
             jest.spyOn(SendgridDataValidator, "validateSendCertificateEmailBody").mockReturnValue({
                 error: {
                     message: "Invalid data",
                     name: "ValidationError",
                     isJoi: false,
                     details: [],
-                    annotate: function (): string
-                    {
+                    annotate: function (): string {
                         throw new Error("Function not implemented.");
                     },
                     _original: undefined
@@ -314,17 +287,15 @@ describe("SendGridProvider", (): void =>
 
             await expect(
                 provider["handleSendCertificate"](
-                    { first_name: "", last_name: "", company_name: "", review_id: "" },
+                    {first_name: "", last_name: "", company_name: "", review_id: ""},
                     emailBody
                 )
             ).rejects.toThrow(new ValidationError(ValidationError.INPUT, "Invalid data"));
         });
     });
 
-    describe("Constructor and Environment Setup", (): void =>
-    {
-        it("should call SendgridClient.setApiKey with correct API key", (): void =>
-        {
+    describe("Constructor and Environment Setup", (): void => {
+        it("should call SendgridClient.setApiKey with correct API key", (): void => {
             const spySetApiKey = jest.spyOn(SendgridClient, "setApiKey");
             SendGridProvider.getInstance();
             expect(spySetApiKey).toHaveBeenCalledWith(process.env.SENDGRID_API_KEY);

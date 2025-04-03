@@ -318,3 +318,18 @@ export enum RegionPermissions
     UPDATE_REGION_SELF = "update:region:self",
     READ_REGION_STRICT = "read:region:strict"
 }
+
+/**
+ * The permissions for the inventory items.
+ */
+export enum CustomerOrderPermissions
+{
+    CREATE_CUSTOMER_ORDER = "create:customer:order",
+    READ_CUSTOMER_ORDER = "read:customer:order",
+    UPDATE_CUSTOMER_ORDER = "update:customer:order",
+    DELETE_CUSTOMER_ORDER = "delete:customer:order",
+    READ_CUSTOMER_ORDER_SELF = "read:customer:order:self",
+    UPDATE_CUSTOMER_ORDER_SELF = "update:customer:order:self",
+    UPDATE_CUSTOMER_ORDER_STRICT = "update:customer:order:strict",
+    READ_CUSTOMER_ORDER_STRICT = "read:customer:order:strict"
+}

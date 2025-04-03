@@ -17,6 +17,11 @@ export class BadRequestError extends CustomError
     public static NOT_ALLOWED: string = "NOT_ALLOWED";
 
     /**
+     * Error code for bad action errors.
+     */
+    public static BAD_ACTION: string = "BAD_ACTION";
+
+    /**
      * Constructs a new instance of the BadRequestError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -36,7 +41,8 @@ export class BadRequestError extends CustomError
     private getStatus(): number
     {
         const statusMap: Record<string, number> = {
-            [BadRequestError.NOT_ALLOWED]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+            [BadRequestError.NOT_ALLOWED]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
+            [BadRequestError.BAD_ACTION]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
         };
 
         const retStatus: number = statusMap[this.code];

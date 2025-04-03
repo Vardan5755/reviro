@@ -1,10 +1,10 @@
-import { PartnerControllerImpl } from "@modules/fulfillment-service/controllers/partner/impl/PartnerControllerImpl";
-import { InstantiationError } from "@errors/InstantiationError";
-import { NextFunction, Request, Response } from "express";
-import { constants as HttpStatuses } from "node:http2";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import { PartnerController } from "@modules/fulfillment-service/controllers/partner/PartnerController";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
+import {PartnerControllerImpl} from "@modules/fulfillment-service/controllers/partner/impl/PartnerControllerImpl";
+import {InstantiationError} from "@errors/InstantiationError";
+import {NextFunction, Request, Response} from "express";
+import {constants as HttpStatuses} from "node:http2";
+import {PartnerServiceImpl} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import {PartnerController} from "@modules/fulfillment-service/controllers/partner/PartnerController";
+import {ServiceResponse} from "@utils/response/ServiceResponse";
 
 jest.mock("@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -18,8 +18,8 @@ const mockService = {
     fetchAll: jest.fn()
 };
 
-const mockReq = { body: {}, params: {}, query: {} } as unknown as Request;
-const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
+const mockReq = {body: {}, params: {}, query: {}} as unknown as Request;
+const mockRes = {status: jest.fn().mockReturnThis(), json: jest.fn()} as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
 const mockServiceResponse = {
@@ -30,49 +30,40 @@ const mockServiceResponse = {
 
 (ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
 
-describe("PartnerControllerImpl", (): void =>
-{
+describe("PartnerControllerImpl", (): void => {
     let controller: PartnerControllerImpl;
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         jest.clearAllMocks();
         (PartnerServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         controller = PartnerControllerImpl.getInstance() as PartnerControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("Singleton enforcement", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: PartnerController = PartnerControllerImpl.getInstance();
             const instance2: PartnerController = PartnerControllerImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): any => new (PartnerControllerImpl as any)(mockService, (): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): any => new (PartnerControllerImpl as any)(mockService, (): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    describe("createHandler", (): void =>
-    {
-        it("should call service.create and handle success", async (): Promise<void> =>
-        {
-            mockService.create.mockResolvedValue({ id: 1 });
+    describe("createHandler", (): void => {
+        it("should call service.create and handle success", async (): Promise<void> => {
+            mockService.create.mockResolvedValue({id: 1});
             await controller.createHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.create).toHaveBeenCalledWith(mockReq.body);
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Create Error");
             mockService.create.mockRejectedValue(error);
             await controller.createHandler(mockReq, mockRes, mockNext);
@@ -82,20 +73,17 @@ describe("PartnerControllerImpl", (): void =>
         });
     });
 
-    describe("deleteHandler", (): void =>
-    {
-        it("should call service.delete and handle success", async (): Promise<void> =>
-        {
-            mockService.delete.mockResolvedValue({ success: true });
+    describe("deleteHandler", (): void => {
+        it("should call service.delete and handle success", async (): Promise<void> => {
+            mockService.delete.mockResolvedValue({success: true});
             await controller.deleteHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.delete).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ success: true });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({success: true});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Delete Error");
             mockService.delete.mockRejectedValue(error);
             await controller.deleteHandler(mockReq, mockRes, mockNext);
@@ -104,20 +92,17 @@ describe("PartnerControllerImpl", (): void =>
         });
     });
 
-    describe("updateHandler", (): void =>
-    {
-        it("should commit the transaction on success", async (): Promise<void> =>
-        {
-            mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
+    describe("updateHandler", (): void => {
+        it("should commit the transaction on success", async (): Promise<void> => {
+            mockService.update.mockResolvedValue({id: 1, name: "Updated"});
 
             await controller.updateHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.update).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1, name: "Updated" });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1, name: "Updated"});
         });
 
-        it("should rollback the transaction on error", async (): Promise<void> =>
-        {
+        it("should rollback the transaction on error", async (): Promise<void> => {
             const error = new Error("Update Error");
             mockService.update.mockRejectedValue(error);
 
@@ -128,20 +113,17 @@ describe("PartnerControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void =>
-    {
-        it("should call service.fetchById and handle success", async (): Promise<void> =>
-        {
-            mockService.fetchById.mockResolvedValue({ id: 1 });
+    describe("fetchByIdHandler", (): void => {
+        it("should call service.fetchById and handle success", async (): Promise<void> => {
+            mockService.fetchById.mockResolvedValue({id: 1});
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.fetchById).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Fetch Error");
             mockService.fetchById.mockRejectedValue(error);
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
@@ -150,11 +132,9 @@ describe("PartnerControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void =>
-    {
-        it("should call service.fetchAll and handle success", async (): Promise<void> =>
-        {
-            mockService.fetchAll.mockResolvedValue({ data: [], pages: {} });
+    describe("fetchAllHandler", (): void => {
+        it("should call service.fetchAll and handle success", async (): Promise<void> => {
+            mockService.fetchAll.mockResolvedValue({data: [], pages: {}});
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.fetchAll).toHaveBeenCalled();
@@ -162,8 +142,7 @@ describe("PartnerControllerImpl", (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Fetch All Error");
             mockService.fetchAll.mockRejectedValue(error);
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);
