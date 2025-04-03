@@ -53,9 +53,6 @@ export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCr
     declare partner_id: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
-    declare amount: number;
-
-    @Column({ type: DataType.STRING, allowNull: false })
     declare priority: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

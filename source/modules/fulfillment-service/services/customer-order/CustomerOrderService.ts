@@ -1,13 +1,17 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    IServiceData
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    ICustomerOrder
+} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
-import { ICustomerOrder } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 
 export interface CustomerOrderService extends Service
 {
-    create(body: Partial<ICustomerOrder>): Promise<ICustomerOrder>;
+    create(body: Partial<ICustomerOrder>, options?: FindOptions, service_data?: IServiceData): Promise<ICustomerOrder>;
 
     update(body: Partial<ICustomerOrder>, service_data?: IServiceData): Promise<ICustomerOrder>;
 

@@ -1,8 +1,8 @@
-import { ServerError } from "@errors/ServerError";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
-import bcrypt from "bcryptjs";
-import crypto from "crypto";
+import { ServerError } from '@errors/ServerError';
+import { PasswordUtils } from '@utils/password/PasswordUtils';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import { IPasswordPayload } from 'source/utils/password/io/IPasswordPayload';
 
 jest.mock("bcryptjs", (): any => ({
     ...jest.requireActual("bcryptjs"),
@@ -28,7 +28,7 @@ describe("PasswordManager", (): void =>
             const mockRandomBytes = crypto.randomBytes as jest.Mock;
             mockRandomBytes.mockReturnValueOnce(Buffer.from("abcdef", "hex"));
 
-            const result: PasswordPayload = await PasswordUtils.generatePassword("");
+            const result: IPasswordPayload = await PasswordUtils.generatePassword("");
 
             expect(mockRandomBytes).toHaveBeenCalledWith(6);
             expect(mockHash).toHaveBeenCalledWith("abcdef", 10);

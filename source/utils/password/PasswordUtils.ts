@@ -1,7 +1,7 @@
 import { ServerError } from "@errors/ServerError";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
-import { PasswordPayload } from "./io/PasswordPayload";
+import { IPasswordPayload } from "source/utils/password/io/IPasswordPayload";
 
 /**
  * Class to handle password management
@@ -13,7 +13,7 @@ export class PasswordUtils
      *
      * @returns The hashed password
      */
-    public static async generatePassword(otp?: string): Promise<PasswordPayload>
+    public static async generatePassword(otp?: string): Promise<IPasswordPayload>
     {
         try
         {

@@ -51,7 +51,8 @@ export class ItemDataValidator
         item_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).required()
+        }).required(),
+        order_quantity: joi.number().required()
     });
 
     /**
@@ -138,30 +139,6 @@ export class ItemDataValidator
         current_stock: joi.number().allow(null),
         received_quantity: joi.number().allow(null),
         partners: joi.array().items(PartnerDataValidator.outputSchema).allow(null),
-        created_at: joi.number().required(),
-        updated_at: joi.number().required()
-    });
-
-    /**
-     * Schema for validating the output of an item for order.
-     */
-    public static outputOrderSchema: ObjectSchema = joi.object().keys({
-        item_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        price_per_batch: joi.number().required(),
-        currency: joi.string().required(),
-        language: joi.string().required(),
-        batch_size: joi.number().required(),
-        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        min_order_quantity: joi.number().required(),
-        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        threshold_quantity: joi.number().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

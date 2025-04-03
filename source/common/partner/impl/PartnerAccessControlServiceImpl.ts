@@ -168,7 +168,7 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         excludeUserKey?: keyof T
     ): WhereOptions<T>
     {
-        if (!user.partner_id)
+        if (!user || !user.partner_id)
         {
             return baseWhere;
         }
@@ -196,7 +196,7 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         partnerKey: keyof T = "partner_id"
     ): WhereOptions<T> | undefined
     {
-        if (!user.partner_id)
+        if (!user || !user.partner_id)
         {
             return baseWhere;
         }

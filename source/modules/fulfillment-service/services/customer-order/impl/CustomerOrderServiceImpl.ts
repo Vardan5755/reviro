@@ -87,36 +87,51 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * Creates a new customer-order.
      *
      * @param body - The request body containing customer-order data.
+     * @param options - The options to use when creating the customer-order.
+     * @param service_data - The service data containing user information.
      * @returns The created customer-order.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer-order creation fails.
      */
-    public async create(body: Partial<ICustomerOrder>): Promise<ICustomerOrder>
+    public async create(body: Partial<ICustomerOrder>, options: FindOptions = {}, service_data?: IServiceData): Promise<ICustomerOrder>
     {
-        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
+        {
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
+        }
 
         let customerOrder: CustomerOrder;
 
         try
         {
-            customerOrder = await CustomerOrder.create(body, { transaction });
+            customerOrder = await CustomerOrder.create(body, { transaction: options.transaction });
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,
+                order_quantity: item.order_quantity,
                 customer_order_id: customerOrder.customer_order_id
             }));
 
-            await CustomerOrderItems.bulkCreate(customerOrderItems, { transaction });
+            await CustomerOrderItems.bulkCreate(customerOrderItems, { transaction: options.transaction });
 
-            await transaction.commit();
+            if (transaction)
+            {
+                await transaction.commit();
+            }
         }
         catch (error)
         {
-            await transaction.rollback();
+            if (transaction)
+            {
+                await transaction.rollback();
+            }
             throw new ServerError(ServerError.INTERNAL, `Failed to create customerOrder with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return await this.getValidatedCustomerOrderWithItems(customerOrder.customer_order_id);
+        return await this.getValidatedCustomerOrderWithItems(customerOrder.customer_order_id, options.transaction);
     };
 
     /**
@@ -189,12 +204,12 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(customerOrderToUpdate, service_data.verified_user);
 
-        const existingItems: IItem[] = customerOrderToUpdate.toJSON <ICustomerOrder>().items ?? [];
+        const existingItems: Partial<IItem>[] = customerOrderToUpdate.toJSON <ICustomerOrder>().items ?? [];
         const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
         const incomingItemIds: string[] = (incomingItems || []).map((item: IItem): string => item.item_id);
 
         const itemsToRemove: string[] = existingItemIds.filter((id: string): boolean => !incomingItemIds.includes(id));
-        const itemsToAdd: IItem[] = (incomingItems || []).filter(
+        const itemsToAdd: Partial<IItem>[] = (incomingItems || []).filter(
             (item: IItem): boolean => !existingItemIds.includes(item.item_id)
         );
 
@@ -247,7 +262,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Company,
                     Location,
                     Partner,
-                    Item
+                    {
+                        model: Item,
+                        through: {
+                            as: "customer_order_items",
+                            attributes: ["order_quantity"]
+                        }
+                    }
                 ]
             });
         }
@@ -265,7 +286,15 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
-        return <ICustomerOrder> this.validateOutput(plainCustomerOrder, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const result: ICustomerOrder = {
+            ...plainCustomerOrder,
+            items: plainCustomerOrder.items.map((item: Partial<IItem>) => ({
+                ...item,
+                order_quantity: Number(item.customer_order_items.order_quantity)
+            }))
+        };
+
+        return <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -296,7 +325,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Company,
                     Location,
                     Partner,
-                    Item
+                    {
+                        model: Item,
+                        through: {
+                            as: "customer_order_items",
+                            attributes: ["order_quantity"]
+                        }
+                    }
                 ]
             });
         }
@@ -304,6 +339,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get aIll customer order with error:  ${error.message}`);
         }
+
+        customerOrders.data = customerOrders.data.map((customerOrder: ICustomerOrder) =>
+        {
+            return {
+                ...customerOrder,
+                items: customerOrder.items.map((item: IItem) => ({
+                    ...item,
+                    order_quantity: Number(item.customer_order_items.order_quantity)
+                }))
+            };
+        });
 
         return <IPaginatedResult<ICustomerOrder>> this.validateOutput(customerOrders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
@@ -346,13 +392,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     private async fetchCustomerOrderOrFail(id: string): Promise<CustomerOrder>
     {
         const order: CustomerOrder = await CustomerOrder.findByPk(id, {
-            include: [
-                Customer,
-                Company,
-                Location,
-                Partner,
-                Item
-            ]
+            include: [Item]
         });
 
         if (!order)
@@ -397,7 +437,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      */
     private async addCustomerOrderItems(
         customerOrderId: string,
-        items: IItem[],
+        items: Partial<IItem>[],
         transaction: Transaction
     ): Promise<CustomerOrderItems[]>
     {
@@ -408,6 +448,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const newCustomerOrderItem: ICustomerOrderItem[] = items.map((item: IItem): ICustomerOrderItem => ({
             customer_order_id: customerOrderId,
+            order_quantity: item.order_quantity,
             item_id: item.item_id
         }));
 
@@ -422,10 +463,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * Applies final output validation before returning.
      *
      * @param id - The ID of the customer-order.
+     * @param transaction - Sequelize transaction for consistency.
      * @returns The validated order with enriched item data.
      * @throws ServerError.INTERNAL if retrieval fails.
      */
-    private async getValidatedCustomerOrderWithItems(id: string): Promise<ICustomerOrder>
+    private async getValidatedCustomerOrderWithItems(id: string, transaction?: Transaction): Promise<ICustomerOrder>
     {
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
@@ -433,11 +475,26 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 Company,
                 Location,
                 Partner,
-                Item
-            ]
+                {
+                    model: Item,
+                    through: {
+                        as: "customer_order_items",
+                        attributes: ["order_quantity"]
+                    }
+                }
+            ],
+            transaction
         });
 
-        return <ICustomerOrder> this.validateOutput(updatedOrder.toJSON<ICustomerOrder>());
+        const customerOrder: ICustomerOrder = updatedOrder.toJSON<ICustomerOrder>();
+
+        return <ICustomerOrder> this.validateOutput({
+            ...customerOrder,
+            items: customerOrder.items.map((item: Partial<IItem>) => ({
+                ...item,
+                order_quantity: Number(item.customer_order_items.order_quantity)
+            }))
+        });
     }
 }
 

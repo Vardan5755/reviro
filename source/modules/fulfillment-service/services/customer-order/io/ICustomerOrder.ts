@@ -13,14 +13,14 @@ export interface ICustomerOrder
     customer_id: string;
     company_id: string;
     location_id: string;
-    amount: number;
+    partner_id: string;
     priority: string;
     status: string;
     customer?: ICustomer;
     company?: ICompany;
     location?: ILocation;
     partner?: IPartner;
-    items: IItem[];
+    items: Partial<IItem>[];
     created_at?: number;
     updated_at?: number;
 }
@@ -28,6 +28,7 @@ export interface ICustomerOrder
 export interface ICustomerOrderItem
 {
     item_id: string;
+    order_quantity: number;
     customer_order_id: string;
 }
 

@@ -1,4 +1,4 @@
-export interface PasswordPayload
+export interface IPasswordPayload
 {
     password: string;
     hashedPassword: string;

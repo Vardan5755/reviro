@@ -51,7 +51,6 @@ export class CustomerOrderDataValidator
         }).required(),
         status: joi.string().default(ICustomerOrderStatus.NEW),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).min(1).required(),
-        amount: joi.number().required(),
         priority: joi.string().required()
     });
 
@@ -83,9 +82,9 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        order_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).allow(Constants.NULL),
-        amount: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
@@ -117,9 +116,8 @@ export class CustomerOrderDataValidator
         company: CompanyDataValidator.outputSchema.allow(Constants.NULL),
         location: LocationDataValidator.outputSchema.allow(Constants.NULL),
         partner: PartnerDataValidator.outputOrderSchema.allow(Constants.NULL),
-        items: joi.array().items(ItemDataValidator.outputOrderSchema).min(1).required(),
+        items: joi.array().items(ItemDataValidator.outputSchema).min(1).required(),
         status: joi.string().required(),
-        amount: joi.number().required(),
         priority: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -151,7 +149,6 @@ export class CustomerOrderDataValidator
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        amount: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)

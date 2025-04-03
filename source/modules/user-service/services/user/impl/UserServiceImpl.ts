@@ -50,7 +50,7 @@ import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { IPasswordPayload } from "@utils/password/io/IPasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
@@ -263,7 +263,7 @@ export class UserServiceImpl implements UserService
         {
             try
             {
-                const hashedPassword: PasswordPayload = await PasswordUtils.generatePassword(updatedValues.password);
+                const hashedPassword: IPasswordPayload = await PasswordUtils.generatePassword(updatedValues.password);
                 updatedValues.password = hashedPassword.hashedPassword;
             }
             catch (error)

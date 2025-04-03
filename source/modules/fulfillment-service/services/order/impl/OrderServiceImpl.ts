@@ -158,42 +158,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create order: ${error.message}`);
         }
 
-        try
-        {
-            const createdItem: Order = await Order.findByPk(order.order_id, {
-                include: [
-                    Partner,
-                    {
-                        model: Item,
-                        through: {
-                            as: "order_items",
-                            attributes: [
-                                "order_quantity",
-                                "received_quantity"
-                            ]
-                        }
-                    }
-                ]
-            });
-
-            const plainOrder: IOrder = createdItem.toJSON<IOrder>();
-
-            const result: IOrder = {
-                ...plainOrder,
-                files_path: filesPath,
-                items: plainOrder.items.map((item: IItem) => ({
-                    ...item,
-                    order_quantity: Number(item.order_items.order_quantity),
-                    received_quantity: Number(item.order_items.received_quantity)
-                }))
-            };
-
-            return <IOrder> this.validateOutput(result);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Create order: Failed to get order: ${error.message}`);
-        }
+        return await this.getValidatedOrderWithItems(order.order_id);
     }
 
     /**

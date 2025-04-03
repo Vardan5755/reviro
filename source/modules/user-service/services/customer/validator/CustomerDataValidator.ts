@@ -1,9 +1,17 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
-import { JwtValidator } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
-import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
-import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
-import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
+import {
+    JwtValidator
+} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
+import {
+    CompanyDataValidator
+} from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import {
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
+import {
+    PaginationValidator
+} from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -33,7 +41,7 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        is_self_onboarded: joi.boolean().allow(null)
+        is_self_onboarded: joi.boolean().default(false)
     });
 
     /**

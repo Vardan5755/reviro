@@ -29,6 +29,22 @@ import {
     CompanyServiceImpl
 } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
+import {
+    CustomerOrderServiceImpl
+} from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    OrderStatus
+} from "@modules/fulfillment-service/services/order/io/IOrder";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
@@ -73,16 +89,16 @@ import {
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
 import { PaymentUtils } from "@utils/common/PaymentUtils";
+import { DateUtils } from "@utils/date/DateUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { PasswordPayload } from "@utils/password/io/PasswordPayload";
+import { IPasswordPayload } from "@utils/password/io/IPasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
-
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
 
@@ -206,7 +222,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            const password: PasswordPayload = await PasswordUtils.generatePassword();
+            const password: IPasswordPayload = await PasswordUtils.generatePassword();
 
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
@@ -238,15 +254,24 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             const createPaymentCompanyData: ICreatePaymentCompanyData[] =
-            await Promise.all(
-                customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
-                    this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
-            );
+                await Promise.all(
+                    customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
+                        this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
+                );
+
             await this.publishEvents(customer, createPaymentCompanyData);
+
             await transaction.commit();
 
-            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData) => companyData.locations).flat();
-            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
+            try
+            {
+                const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData) => companyData.locations).flat();
+                await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
+            }
+            catch (err)
+            {
+                logger.error(`Failed to initiate fetch reviews job: ${err.message}`);
+            }
         }
         catch (err)
         {
@@ -276,7 +301,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            const password: PasswordPayload = await PasswordUtils.generatePassword();
+            const password: IPasswordPayload = await PasswordUtils.generatePassword();
 
             customer = await this.create({
                 first_name: customerOnboarding.customer.first_name,
@@ -404,7 +429,7 @@ export class CustomerServiceImpl implements CustomerService
         {
             try
             {
-                const hashedPassword: PasswordPayload = await PasswordUtils.generatePassword(updatedValues.password);
+                const hashedPassword: IPasswordPayload = await PasswordUtils.generatePassword(updatedValues.password);
                 updatedValues.password = hashedPassword.hashedPassword;
             }
             catch (error)
@@ -957,11 +982,34 @@ export class CustomerServiceImpl implements CustomerService
             customer_id: customerId
         }));
 
-        return await LocationServiceImpl.getInstance().create({
+        const plainLocations: ILocation[] = await LocationServiceImpl.getInstance().create({
             locations,
             customer_id: customerId,
             company_id: companyId
         }, { transaction }, true);
+
+        const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
+        const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+
+        const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+            item_id: item.item_id,
+            order_quantity: item.min_order_quantity
+        }));
+
+        for (const location of plainLocations)
+        {
+            await CustomerOrderServiceImpl.getInstance().create({
+                status: OrderStatus.ORDER_CREATED,
+                customer_id: customerId,
+                company_id: companyId,
+                location_id: location.location_id,
+                partner_id: partners.data[0]?.partner_id,
+                priority: DateUtils.calculatePriority(companyData.subscription.start_date),
+                items: itemIds
+            }, { transaction });
+        }
+
+        return plainLocations;
     }
 
     /**

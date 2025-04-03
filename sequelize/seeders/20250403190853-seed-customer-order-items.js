@@ -16,6 +16,7 @@ module.exports = {
             {
                 customer_order_item_id: uuidv4(),
                 customer_order_id: customerOrderRows[0].customer_order_id,
+                order_quantity: 5,
                 item_id: itemRows[0].item_id,
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -23,6 +24,7 @@ module.exports = {
             {
                 customer_order_item_id: uuidv4(),
                 customer_order_id: customerOrderRows[1].customer_order_id,
+                order_quantity: 10,
                 item_id: itemRows[1].item_id,
                 created_at: Date.now(),
                 updated_at: Date.now()

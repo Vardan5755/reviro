@@ -50,10 +50,6 @@ module.exports = {
                 onDelete: "CASCADE",
                 onUpdate: "CASCADE"
             },
-            amount: {
-                type: Sequelize.BIGINT,
-                allowNull: false
-            },
             priority: {
                 type: Sequelize.STRING,
                 allowNull: false

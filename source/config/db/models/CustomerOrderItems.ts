@@ -34,6 +34,9 @@ export default class CustomerOrderItems extends Model<ICustomerOrderItem, OrderC
     @Column({ type: DataType.STRING, allowNull: false })
     declare item_id: string;
 
+    @Column({ type: DataType.NUMBER, allowNull: false })
+    declare order_quantity: number;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

@@ -336,7 +336,7 @@ export class ItemServiceImpl implements ItemService
      * @returns An array of all items.
      * @throws ServerError if item retrieval fails.
      */
-    public async fetchAll(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IPaginatedResult<IItem>>
+    public async fetchAll(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData = {}): Promise<IPaginatedResult<IItem>>
     {
         const {
             paginationParams,

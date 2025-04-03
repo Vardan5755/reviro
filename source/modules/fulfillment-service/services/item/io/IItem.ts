@@ -1,6 +1,9 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { ICommonFetchParams } from "@common/io/ICustomService";
 import {
+    ICustomerOrderItem
+} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import {
     IOrderItem
 } from "@modules/fulfillment-service/services/order/io/IOrder";
 import {
@@ -29,6 +32,7 @@ export interface IItem
     threshold_quantity: number;
     partners?: IPartner[];
     order_items?: IOrderItem;
+    customer_order_items?: ICustomerOrderItem;
     created_at?: number;
     updated_at?: number;
 }
