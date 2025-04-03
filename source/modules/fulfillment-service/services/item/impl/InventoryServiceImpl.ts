@@ -33,7 +33,7 @@ import {
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions } from "sequelize";
+import { FindOptions, Op } from "sequelize";
 
 /**
  * Service class for managing items.
@@ -145,6 +145,76 @@ export class InventoryServiceImpl implements InventoryService
     };
 
     /**
+     * Fetches inventory's by ids.
+     *
+     * @returns An array of all items.
+     * @throws ServerError if item retrieval fails.
+     */
+    public async fetchInventoryByIds(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IFlattenedInventoryItem>
+    {
+        const { ids } = params;
+
+        if (ids.length === 0)
+        {
+            return {} as IFlattenedInventoryItem;
+        }
+
+        let items: Item[];
+
+        try
+        {
+            items = await Item.findAll({
+                where: {
+                    item_id: { [Op.in]: ids }
+                },
+                include: [
+                    {
+                        model: Partner,
+                        through: {
+                            as: "partner_items",
+                            attributes: ["current_stock"]
+                        },
+                        include: [Region],
+                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user),
+                        required: true
+                    }
+                ],
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
+        }
+
+        let plainItems: IItem[] = [];
+
+        for (const item of items)
+        {
+            plainItems.push(item.toJSON<IItem>());
+        }
+
+        plainItems = plainItems.flatMap((item: IItem): IFlattenedInventoryItem [] =>
+        {
+            return item.partners.map((partner: IPartner): IFlattenedInventoryItem =>
+            {
+                const { partner_item, region, ...partnerInfo } = partner;
+
+                return {
+                    ...item,
+                    partner: {
+                        ...partnerInfo,
+                        region
+                    },
+                    current_stock: partner_item?.current_stock ?? 0
+                };
+            });
+        });
+
+        return <IFlattenedInventoryItem> this.validateOutput(plainItems, ItemValidationTypes.INVENTORIES_PLAIN);
+    };
+
+    /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
      *
      * @returns The validated model.
@@ -156,7 +226,8 @@ export class InventoryServiceImpl implements InventoryService
     {
         const validationMethods: Partial<Record<ItemValidation, (data: {}) => ValidationResult>> = {
             [ValidationTypes.SINGLE]: ItemDataValidator.outputValidate,
-            [ItemValidationTypes.INVENTORY]: ItemDataValidator.outputInventoryValidate,
+            [ItemValidationTypes.INVENTORY]: ItemDataValidator.outputPaginatedInventoryValidate,
+            [ItemValidationTypes.INVENTORIES_PLAIN]: ItemDataValidator.outputPlainInventoryValidate,
             [ValidationTypes.ALL]: ItemDataValidator.outputArrayValidate,
             [ValidationTypes.ATTRIBUTES]: ItemDataValidator.outputAttributesValidate,
             [ValidationTypes.SINGLE_ATTRIBUTES]: ItemDataValidator.outputSingleAttributesValidate

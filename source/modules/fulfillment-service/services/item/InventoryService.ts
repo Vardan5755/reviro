@@ -10,4 +10,6 @@ import { FindOptions } from "sequelize";
 export interface InventoryService
 {
     fetchAll(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<IPaginatedResult<IFlattenedInventoryItem>>;
+
+    fetchInventoryByIds(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<IFlattenedInventoryItem>;
 }

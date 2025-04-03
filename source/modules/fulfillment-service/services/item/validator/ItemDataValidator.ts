@@ -8,7 +8,7 @@ import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
-import joi, { ObjectSchema, ValidationResult } from "joi";
+import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating item data using joi schemas.
@@ -76,6 +76,13 @@ export class ItemDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required()
+    });
+
+    /**
+     * Schema for validating the request body of get items by ids.
+     */
+    private static fetchByIdsRequestBodySchema: ObjectSchema = joi.object().keys({
+        ids: joi.array().items(joi.string()).min(Constants.MIN_PAGE_SIZE).max(Constants.MAX_PAGE_SIZE).required()
     });
 
     /**
@@ -201,6 +208,11 @@ export class ItemDataValidator
     });
 
     /**
+     * Schema for validating the output of a plain bulk inventory.
+     */
+    private static outputPlainInventoryArraySchema: ArraySchema = joi.array().items(ItemDataValidator.outputInventorySchema).required();
+
+    /**
      * Validates the request body for creating an item.
      *
      * @param data - The data to validate.
@@ -212,7 +224,7 @@ export class ItemDataValidator
     }
 
     /**
-     * Validates the output after delete by id .
+     * Validates delete request body for an item.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -223,7 +235,7 @@ export class ItemDataValidator
     }
 
     /**
-     * Validates the output after get item by id .
+     * Validates fetch by id request body for an item.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -231,6 +243,17 @@ export class ItemDataValidator
     public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, ItemDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    /**
+     * Validates fetch by ids request body for an item.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateFetchByIdsRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.fetchByIdsRequestBodySchema);
     }
 
     /**
@@ -300,8 +323,19 @@ export class ItemDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static outputInventoryValidate(data: {}): ValidationResult
+    public static outputPaginatedInventoryValidate(data: {}): ValidationResult
     {
         return setupValidator(data, ItemDataValidator.outputInventoryArraySchema);
+    }
+
+    /**
+     * Validates the output of an inventory by ids.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static outputPlainInventoryValidate(data: []): ValidationResult
+    {
+        return setupValidator(data, ItemDataValidator.outputPlainInventoryArraySchema);
     }
 }

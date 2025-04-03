@@ -28,6 +28,11 @@ export interface ICommonParams
     email: string;
 }
 
+export interface ICommonFetchParams
+{
+    ids?: string[];
+}
+
 export interface IMetricParams
 {
     id: string;

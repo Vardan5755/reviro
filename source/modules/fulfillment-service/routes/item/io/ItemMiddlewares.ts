@@ -29,6 +29,10 @@ export const ItemMiddlewares = {
             supportedHttpMethods(HttpMethods.GET),
             verifyJwtToken()
         ],
+        fetchInventoryByIdsMiddlewares: [
+            supportedHttpMethods(HttpMethods.POST),
+            verifyJwtToken()
+        ],
         createMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
             verifyJwtToken()
@@ -49,7 +53,7 @@ export const ItemMiddlewares = {
             authorize(
                 ItemPermissions.READ_ITEM,
                 ItemPermissions.READ_ITEM_SELF,
-                ItemPermissions.READ_ITEM_STRICT,
+                ItemPermissions.READ_ITEM_STRICT
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
@@ -82,9 +86,16 @@ export const ItemMiddlewares = {
         fetchInventoryMiddlewares: [
             authorize(
                 InventoryPermissions.READ_INVENTORY,
-                ItemPermissions.READ_ITEM_STRICT,
-                ItemPermissions.READ_ITEM_SELF
+                InventoryPermissions.READ_INVENTORY_STRICT
             )
+        ],
+        fetchInventoryByIdsMiddlewares: [
+            authorize(
+                InventoryPermissions.READ_INVENTORY,
+                InventoryPermissions.READ_INVENTORY_STRICT
+            ),
+            (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateFetchByIdsRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+
         ]
     }
 };

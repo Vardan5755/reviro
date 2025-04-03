@@ -1,4 +1,5 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { ICommonFetchParams } from "@common/io/ICustomService";
 import {
     IOrderItem
 } from "@modules/fulfillment-service/services/order/io/IOrder";
@@ -38,14 +39,7 @@ export interface IFlattenedInventoryItem extends IItem
     current_stock: number;
 }
 
-export interface IPartnerItems extends IItem
-{
-    current_stock?: number;
-    item?: IItem;
-    partner: IPartner;
-}
-
-export interface IItemFetchParams extends IPaginationParams
+export interface IItemFetchParams extends IPaginationParams, ICommonFetchParams
 {
     partner_id?: string;
 }
@@ -53,6 +47,7 @@ export interface IItemFetchParams extends IPaginationParams
 export enum ItemValidationTypes
 {
     INVENTORY = "INVENTORY",
+    INVENTORIES_PLAIN = "INVENTORIES_PLAIN"
 }
 
 export type ItemValidation = ItemValidationTypes | ValidationTypes;

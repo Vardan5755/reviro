@@ -22,6 +22,8 @@ export class Constants
     public static readonly UNDEFINED: string = "undefined";
     public static readonly EMPTY_STRING: "" = "";
     public static readonly NULL: null = null;
+    public static readonly MAX_PAGE_SIZE: number = 100;
+    public static readonly MIN_PAGE_SIZE: number = 1;
     public static readonly MATCHERS: Record<string, RegExp> = {
         UUID_V4: /^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$/i
     };

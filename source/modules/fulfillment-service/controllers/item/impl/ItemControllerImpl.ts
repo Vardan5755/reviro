@@ -259,6 +259,34 @@ export class ItemControllerImpl implements ItemController
     };
 
     /**
+     * Handles retrieving inventory items by ids.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public fetchInventoryByIdsHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let items: IFlattenedInventoryItem;
+
+        try
+        {
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            items = await this.inventoryService.fetchInventoryByIds(req.body, null, service_data);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get inventory by ids with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, items);
+    };
+
+    /**
      * Handles the itemService response.
      *
      * @param res - The response object.
