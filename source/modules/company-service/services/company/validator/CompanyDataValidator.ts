@@ -3,18 +3,12 @@ import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 import {
     CompanyMetricsDataValidator
 } from "@modules/company-service/services/metrics/validator/CompanyMetricsDataValidator";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    BillingDataValidator
-} from "@modules/payment-service/services/billing/validator/BillingDataValidator";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { BillingDataValidator } from "@modules/payment-service/services/billing/validator/BillingDataValidator";
 import {
     SubscriptionDataValidator
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -127,7 +121,7 @@ export class CompanyDataValidator
     /**
      * Schema for validating the output of a company.
      */
-    private static outputSchema: ObjectSchema = joi.object().keys({
+    public static outputSchema: ObjectSchema = joi.object().keys({
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

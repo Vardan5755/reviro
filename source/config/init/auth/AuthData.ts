@@ -2,6 +2,7 @@ import {
     AuthPermissions,
     BillingPermissions,
     CompanyPermissions,
+    CustomerOrderPermissions,
     CustomerPermissions,
     DashboardPermissions,
     GroupPermissions,
@@ -47,7 +48,8 @@ const AllPermissions: Record<string, Array<string>> = {
         ...Object.values(InventoryPermissions),
         ...Object.values(PartnerPermissions),
         ...Object.values(RegionPermissions),
-        ...Object.values(OrderPermissions)
+        ...Object.values(OrderPermissions),
+        ...Object.values(CustomerOrderPermissions)
     ]
 };
 
@@ -156,6 +158,10 @@ export const PermissionDefinitions = {
     OrderPermissions: {
         tag: "order",
         values: Object.values(OrderPermissions)
+    },
+    CustomerOrderPermissions: {
+        tag: "customer-order",
+        values: Object.values(CustomerOrderPermissions)
     }
 };
 
@@ -192,6 +198,7 @@ const PartnerPermissionsList: Record<string, Array<string>> = {
         OrderPermissions.UPDATE_ORDER_STRICT,
         OrderPermissions.DELETE_ORDER_STRICT,
         OrderPermissions.SEND_ORDER_FILES_EMAIL,
+        CustomerOrderPermissions.READ_CUSTOMER_ORDER_STRICT,
         InventoryPermissions.READ_INVENTORY_STRICT,
         InventoryPermissions.UPDATE_INVENTORY_STRICT,
         PermissionsForPermissions.READ_PERMISSION_STRICT

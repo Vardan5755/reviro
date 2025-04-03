@@ -1,0 +1,41 @@
+import { ICompany } from "@modules/company-service/services/io/ICompany";
+import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
+
+export interface ICustomerOrder
+{
+    id?: string;
+    customer_order_id: string;
+    customer_id: string;
+    company_id: string;
+    location_id: string;
+    amount: number;
+    priority: string;
+    status: string;
+    customer?: ICustomer;
+    company?: ICompany;
+    location?: ILocation;
+    partner?: IPartner;
+    items: IItem[];
+    created_at?: number;
+    updated_at?: number;
+}
+
+export interface ICustomerOrderItem
+{
+    item_id: string;
+    customer_order_id: string;
+}
+
+export enum ICustomerOrderStatus
+{
+    NEW = "NEW",
+    IN_PROCESS = "IN_PROCESS",
+    WAITING_FRO_SHIPPING = "WAITING_FOR_SHIPPING",
+    SHIPPED = "SHIPPED",
+    COMPLETED = "COMPLETED",
+}

@@ -1,6 +1,6 @@
-import { ApiRouter } from "@common/routes/ApiRouter";
-import { InstantiationError } from "@errors/InstantiationError";
-import { CustomRouter } from "@utils/router/CustomRouter";
+import {ApiRouter} from "@common/routes/ApiRouter";
+import {InstantiationError} from "@errors/InstantiationError";
+import {CustomRouter} from "@utils/router/CustomRouter";
 
 jest.mock("@modules/user-service/routes/customer/CustomerRouter", () => ({
     CustomerRouter: {
@@ -62,31 +62,38 @@ jest.mock("@utils/router/CustomRouter", () => ({
         use: jest.fn()
     }))
 }));
+
+jest.mock("@modules/fulfillment-service/routes/partner/PartnerRouter", () => ({
+    PartnerRouter: jest.fn().mockImplementation(() => ({
+        getInstance: jest.fn().mockReturnValue({})
+    }))
+}));
+
+jest.mock("@modules/region-service/routes/RegionRouter", () => ({
+    RegionRouter: {
+        getInstance: jest.fn().mockReturnValue({})
+    }
+}));
+
 jest.mock("@modules/fulfillment-service/routes/FulfillmentBaseRouter", () => ({
     FulfillmentBaseRouter: {
         getInstance: jest.fn().mockReturnValue({})
     }
 }));
 
-describe("ApiRouter", (): void =>
-{
-    beforeEach((): void =>
-    {
+describe("ApiRouter", (): void => {
+    beforeEach((): void => {
         jest.clearAllMocks();
     });
 
-    it("should throw an error if instantiated directly", (): void =>
-    {
-        expect((): void =>
-        {
-            new ApiRouter((): void =>
-            {
+    it("should throw an error if instantiated directly", (): void => {
+        expect((): void => {
+            new ApiRouter((): void => {
             });
         }).toThrow(InstantiationError);
     });
 
-    it("should initialize routes in the constructor", (): void =>
-    {
+    it("should initialize routes in the constructor", (): void => {
         const instance: ApiRouter = ApiRouter.getInstance();
 
         expect(CustomRouter).toHaveBeenCalledTimes(1);
@@ -102,10 +109,10 @@ describe("ApiRouter", (): void =>
         expect(instance.use).toHaveBeenCalledWith("/file", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/authorization", expect.any(Object));
         expect(instance.use).toHaveBeenCalledWith("/fulfillment", expect.any(Object));
+        expect(instance.use).toHaveBeenCalledWith("/region", expect.any(Object));
     });
 
-    it("should create an instance via getInstance method", (): void =>
-    {
+    it("should create an instance via getInstance method", (): void => {
         const instance: ApiRouter = ApiRouter.getInstance();
         expect(instance).toBeInstanceOf(Object);
     });

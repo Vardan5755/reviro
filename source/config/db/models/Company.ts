@@ -1,5 +1,6 @@
 import Billing from "@config/db/models/Billing";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
+import CustomerOrder from "@config/db/models/CustomerOrder";
 import Review from "@config/db/models/Review";
 import Subscription from "@config/db/models/Subscription";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
@@ -103,6 +104,9 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
 
     @HasOne(() => CompanyMetrics)
     declare company_metrics: CompanyMetrics;
+
+    @HasMany(() => CustomerOrder)
+    declare customerOrders: CustomerOrder[];
 
     @BelongsTo(() => Customer)
     declare customer: Customer;

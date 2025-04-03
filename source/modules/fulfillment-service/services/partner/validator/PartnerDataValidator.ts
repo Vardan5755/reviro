@@ -94,6 +94,22 @@ export class PartnerDataValidator
     });
 
     /**
+     * Schema for validating the output of a partner for order.
+     */
+    public static outputOrderSchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
      * Schema for validating the output of a partner attributes.
      */
     public static outputAttributesSchema: ObjectSchema = joi.object().keys({
