@@ -157,6 +157,34 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
     };
 
     /**
+     * Handles updating the statuses of multiple customer-orders in a batch.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public updateStatusesBatchHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let customerOrder: ICustomerOrder[];
+
+        try
+        {
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            customerOrder = await this.service.updateStatusesBatch({ ...req.body, ...req.params }, service_data);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to update customerOrder with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, customerOrder);
+    };
+
+    /**
      * Handles retrieving a customer-order by ID.
      *
      * @param req - The request object.

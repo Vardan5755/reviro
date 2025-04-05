@@ -7,6 +7,8 @@ import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
 import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
+import Subscription from "@config/db/models/Subscription";
+import { PostgresManager } from "@config/db/PostgresManager";
 import {
     SendGridTemplates
 } from "@config/messaging/email/io/ISendGridTemplates";
@@ -23,6 +25,22 @@ import {
 import {
     AuthConstants
 } from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    CustomerOrderServiceImpl
+} from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    OrderStatus
+} from "@modules/fulfillment-service/services/order/io/IOrder";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import {
     ILocation,
     ILocationBulk,
@@ -58,6 +76,7 @@ import {
     ICustomer,
     OnboardingStatuses
 } from "@modules/user-service/services/io/ICustomer";
+import { DateUtils } from "@utils/date/DateUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -65,7 +84,7 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import process from "node:process";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -212,7 +231,18 @@ export class LocationServiceImpl implements LocationService
         try
         {
             customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, true, {
-                include: [{ model: Company, attributes: ["company_id"] }]
+                include: [
+                    {
+                        model: Company,
+                        attributes: ["company_id"],
+                        include: [
+                            {
+                                model: Subscription,
+                                attributes: ["start_date"]
+                            }
+                        ]
+                    }
+                ]
             });
         }
         catch (error)
@@ -233,6 +263,8 @@ export class LocationServiceImpl implements LocationService
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         }, customer.password);
 
+        const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
+
         try
         {
             const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
@@ -242,10 +274,12 @@ export class LocationServiceImpl implements LocationService
             }));
 
             locations = await Location.bulkCreate(locationData, {
-                ...options
+                ...options,
+                transaction
             });
 
             await this.publishCustomerOnboardedEvent(customer, access_token);
+
             const disableCron: boolean = process.env.DISABLE_CRON === "true";
 
             if (!disableCron)
@@ -256,26 +290,58 @@ export class LocationServiceImpl implements LocationService
         }
         catch (error)
         {
+            await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        const plainLocations: ILocation[] = [];
-
-        for (const location of locations)
+        try
         {
-            plainLocations.push({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...location.toJSON<ILocation>() });
+            const plainLocations: ILocation[] = [];
+
+            for (const location of locations)
+            {
+                plainLocations.push({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...location.toJSON<ILocation>() });
+            }
+
+            await CustomerServiceImpl.getInstance().update({
+                id: customer_id,
+                onboarding_status: OnboardingStatuses.LOCATION_CREATED
+            }, { transaction });
+
+            const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
+            const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+
+            const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+                item_id: item.item_id,
+                order_quantity: item.min_order_quantity
+            }));
+
+            for (const location of plainLocations)
+            {
+                await CustomerOrderServiceImpl.getInstance().create({
+                    status: OrderStatus.ORDER_CREATED,
+                    customer_id,
+                    company_id,
+                    location_id: location.location_id,
+                    partner_id: partners.data[0]?.partner_id,
+                    priority: DateUtils.calculatePriority(customer.companies[0]?.subscription?.start_date),
+                    items: itemIds
+                }, { transaction });
+            }
+
+            SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
+                onboarding_status: OnboardingStatuses.LOCATION_CREATED
+            });
+
+            await transaction.commit();
+
+            return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
         }
-
-        await CustomerServiceImpl.getInstance().update({
-            id: customer_id,
-            onboarding_status: OnboardingStatuses.LOCATION_CREATED
-        });
-
-        SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
-            onboarding_status: OnboardingStatuses.LOCATION_CREATED
-        });
-
-        return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location self with error:  ${error.message}`);
+        }
     };
 
     /**

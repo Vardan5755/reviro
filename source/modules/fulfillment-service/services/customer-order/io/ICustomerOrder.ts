@@ -25,6 +25,12 @@ export interface ICustomerOrder
     updated_at?: number;
 }
 
+export interface ICustomerOrderStatusUpdate
+{
+    status: string;
+    ids: string[];
+}
+
 export interface ICustomerOrderItem
 {
     item_id: string;
@@ -32,11 +38,11 @@ export interface ICustomerOrderItem
     customer_order_id: string;
 }
 
-export enum ICustomerOrderStatus
+export enum CustomerOrderStatus
 {
     NEW = "NEW",
     IN_PROCESS = "IN_PROCESS",
-    WAITING_FRO_SHIPPING = "WAITING_FOR_SHIPPING",
+    WAITING_FOR_SHIPPING = "WAITING_FOR_SHIPPING",
     SHIPPED = "SHIPPED",
     COMPLETED = "COMPLETED",
 }

@@ -1,10 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import { CustomRouter } from "@utils/router/CustomRouter";
-import { CustomerOrderMiddlewares } from "@modules/fulfillment-service/routes/customer-order/io/CustomerOrderMiddlewares";
-import { CustomerOrderController } from "@modules/fulfillment-service/controllers/customer-order/CustomerOrderController";
+import {
+    CustomerOrderController
+} from "@modules/fulfillment-service/controllers/customer-order/CustomerOrderController";
 import {
     CustomerOrderControllerImpl
 } from "@modules/fulfillment-service/controllers/customer-order/impl/CustomerOrderControllerImpl";
+import {
+    CustomerOrderMiddlewares
+} from "@modules/fulfillment-service/routes/customer-order/io/CustomerOrderMiddlewares";
+import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
  * Class representing the router for customer-order-related endpoints.
@@ -76,6 +80,13 @@ export class CustomerOrderRouter extends CustomRouter
         this.route("/create")
             .all(...CustomerOrderMiddlewares.common.createMiddlewares)
             .post(...CustomerOrderMiddlewares.create.createMiddlewares, this.controller.createHandler);
+
+        /**
+         * Route to fetch, update, or delete a customer-order by ID.
+         */
+        this.route("/bulk")
+            .all(...CustomerOrderMiddlewares.common.bulkMiddlewares)
+            .put(...CustomerOrderMiddlewares.update.bulkUpdateMiddlewares, this.controller.updateStatusesBatchHandler);
 
         /**
          * Route to fetch, update, or delete a customer-order by ID.

@@ -1,13 +1,18 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import {
+    authorize,
+    verifyJwtToken
+} from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import { CustomerOrderPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { NextFunction, Request, Response } from "express";
+import {
+    CustomerOrderPermissions
+} from "@modules/auth-service/authorization/authorize/io/Permissions";
 import {
     CustomerOrderDataValidator
 } from "@modules/fulfillment-service/services/customer-order/validator/CustomerOrderDataValidator";
+import { HttpMethods } from "@utils/http/HttpMethods";
+import { NextFunction, Request, Response } from "express";
 
 export const CustomerOrderMiddlewares = {
     common: {
@@ -25,6 +30,10 @@ export const CustomerOrderMiddlewares = {
         ],
         createMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
+            verifyJwtToken()
+        ],
+        bulkMiddlewares: [
+            supportedHttpMethods(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT),
             verifyJwtToken()
         ],
         parentIdRouteMiddlewares: [
@@ -57,6 +66,14 @@ export const CustomerOrderMiddlewares = {
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
+        ],
+        bulkUpdateMiddlewares: [
+            authorize(
+                CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER,
+                CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER_SELF,
+                CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER_STRICT
+            ),
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateBulkUpdateStatusRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },
     delete: {

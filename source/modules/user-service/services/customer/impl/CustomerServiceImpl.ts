@@ -33,12 +33,12 @@ import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
 import {
+    CustomerOrderStatus
+} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import {
     ItemServiceImpl
 } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    OrderStatus
-} from "@modules/fulfillment-service/services/order/io/IOrder";
 import {
     PartnerServiceImpl
 } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
@@ -999,7 +999,7 @@ export class CustomerServiceImpl implements CustomerService
         for (const location of plainLocations)
         {
             await CustomerOrderServiceImpl.getInstance().create({
-                status: OrderStatus.ORDER_CREATED,
+                status: CustomerOrderStatus.NEW,
                 customer_id: customerId,
                 company_id: companyId,
                 location_id: location.location_id,

@@ -6,7 +6,6 @@ import Partner from "@config/db/models/Partner";
 import {
     ICustomerOrder
 } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
-import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import {
     BelongsTo,
     BelongsToMany,
@@ -21,7 +20,7 @@ import {
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
 
-interface CustomerOrderCreationAttributes extends Omit<IBilling, "customer_order_id" | "created_at" | "updated_at">
+interface CustomerOrderCreationAttributes extends Omit<ICustomerOrder, "customer_order_id" | "created_at" | "updated_at">
 {
 }
 

@@ -3,7 +3,7 @@ import {
     CompanyDataValidator
 } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import {
-    ICustomerOrderStatus
+    CustomerOrderStatus
 } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import {
     ItemDataValidator
@@ -49,7 +49,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        status: joi.string().default(ICustomerOrderStatus.NEW),
+        status: joi.string().default(CustomerOrderStatus.NEW),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).min(1).required(),
         priority: joi.string().required()
     });
@@ -86,6 +86,14 @@ export class CustomerOrderDataValidator
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).allow(Constants.NULL),
         priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
+    });
+
+    /**
+     * Schema for validating the request body of bulk updating a customer-order statuses.
+     */
+    private static bulkUpdateStatusesRequestBodySchema: ObjectSchema = joi.object().keys({
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        ids: joi.array().items(joi.string()).min(1).required()
     });
 
     /**
@@ -204,7 +212,7 @@ export class CustomerOrderDataValidator
     }
 
     /**
-     * Validates the output after updating a customer-order.
+     * Validates updating a customer-order request body.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -215,9 +223,20 @@ export class CustomerOrderDataValidator
         return setupValidator(data, CustomerOrderDataValidator.updateRequestBodySchema);
     }
 
+    /**
+     * Validates the request parameters for updating a customer-order.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
     public static validateUpdateRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerOrderDataValidator.fetchByIdRequestBodySchema);
+    }
+
+    public static validateBulkUpdateStatusRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.bulkUpdateStatusesRequestBodySchema);
     }
 
     /**

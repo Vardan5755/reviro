@@ -12,11 +12,11 @@ module.exports = {
         const items = [
             {
                 item_id: uuidv4(),
-                name: "Organic Honey",
-                price_per_batch: 25.00,
+                name: "A3 Poster",
+                price_per_batch: 33.3,
                 currency: "EUR",
                 language: "de",
-                batch_size: 5,
+                batch_size: 3,
                 status: "active",
                 template: "/uploads/a6.pdf",
                 preview: "/uploads/a6.jpg",
@@ -24,42 +24,42 @@ module.exports = {
                 min_order_quantity: 10,
                 heroboard_url: "http://example.com/1",
                 threshold_quantity: 5,
-                created_at: 1710230400000,
-                updated_at: 1710230400000
+                created_at: Date.now(),
+                updated_at: Date.now()
             },
             {
                 item_id: uuidv4(),
-                name: "Almond Butter",
-                price_per_batch: 40.00,
+                name: "A6 Flyer",
+                price_per_batch: 33.3,
                 currency: "EUR",
                 language: "de",
-                batch_size: 10,
+                batch_size: 5,
                 status: "active",
                 template: "/uploads/a4.pdf",
                 preview: "/uploads/a4.jpg",
                 description: "Smooth and natural almond butter.",
                 heroboard_url: "http://example.com/2",
-                min_order_quantity: 20,
-                threshold_quantity: 10,
-                created_at: 1710230500000,
-                updated_at: 1710230500000
+                min_order_quantity: 10,
+                threshold_quantity: 2,
+                created_at: Date.now(),
+                updated_at: Date.now()
             },
             {
                 item_id: uuidv4(),
-                name: "Premium Olive Oil",
-                price_per_batch: 60.00,
+                name: "Businesscards",
+                price_per_batch: 33.3,
                 currency: "EUR",
                 language: "de",
-                batch_size: 15,
+                batch_size: 100,
                 status: "inactive",
                 template: "/uploads/a3.pdf",
                 preview: "/uploads/a3.png",
                 heroboard_url: "http://example.com/3",
                 description: "Cold-pressed extra virgin olive oil.",
-                min_order_quantity: 30,
-                threshold_quantity: 15,
-                created_at: 1710230600000,
-                updated_at: 1710230600000
+                min_order_quantity: 10,
+                threshold_quantity: 2,
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((item) => !existingItemsIds.includes(item.item_id));
 

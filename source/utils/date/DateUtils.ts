@@ -1,9 +1,10 @@
+import { DatePriority, IDateRange } from "@utils/date/io/IDateUtils";
+
 export class DateUtils
 {
-    private static readonly RANGES: { max: number; label: string }[] = [
-        { max: 7, label: "1-7 days" },
-        { max: 14, label: "8-14 days" },
-        { max: 30, label: "15-30 days" }
+    private static readonly RANGES: IDateRange[] = [
+        { max: 7, label: DatePriority.HIGH },
+        { max: 14, label: DatePriority.MEDIUM }
     ];
 
     /**
@@ -24,7 +25,7 @@ export class DateUtils
      * const priority = calculatePriority(Date.now() + 5 * 86400000);
      * console.log(priority); // Output: "1-7 days"
      */
-    public static calculatePriority(startDateInMs: number): string
+    public static calculatePriorityInRange(startDateInMs: number): string
     {
         const now: number = Date.now();
         const daysRemaining: number = Math.ceil((startDateInMs - now) / (1000 * 60 * 60 * 24));
@@ -42,6 +43,40 @@ export class DateUtils
             }
         }
 
-        return "30+ days";
+        return "14+ days";
+    }
+
+    /**
+     * Calculates the priority label based on the number of days remaining
+     * from the current date until the provided start date (in milliseconds).
+     *
+     * The priority is returned as a string representing a range:
+     * - "LOW" if the start date is more than 14 days from now
+     * - "MEDIUM" if it's between 8 and 14 days from now
+     * - "HIGH" if it's within the next 7 days
+     * - "OVERDUE" if the start date is in the past
+     *
+     * @param startDateInMs - The start date in milliseconds (Unix timestamp)
+     * @returns A string representing the priority time range
+     */
+    public static calculatePriority(startDateInMs: number): string
+    {
+        const now: number = Date.now();
+        const daysRemaining: number = Math.ceil((startDateInMs - now) / (1000 * 60 * 60 * 24));
+
+        if (daysRemaining <= 0)
+        {
+            return DatePriority.OVERDUE;
+        }
+
+        for (const range of DateUtils.RANGES)
+        {
+            if (daysRemaining <= range.max)
+            {
+                return range.label;
+            }
+        }
+
+        return DatePriority.LOW;
     }
 }

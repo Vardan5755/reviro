@@ -1,4 +1,5 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { TransactionEnvType } from "@common/io/enum/Transaction";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import {
     PartnerAccessControlServiceImpl
@@ -26,7 +27,8 @@ import {
 } from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
 import {
     ICustomerOrder,
-    ICustomerOrderItem
+    ICustomerOrderItem,
+    ICustomerOrderStatusUpdate
 } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import {
     CustomerOrderDataValidator
@@ -116,11 +118,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             }));
 
             await CustomerOrderItems.bulkCreate(customerOrderItems, { transaction: options.transaction });
-
-            if (transaction)
-            {
-                await transaction.commit();
-            }
         }
         catch (error)
         {
@@ -128,10 +125,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             {
                 await transaction.rollback();
             }
+
             throw new ServerError(ServerError.INTERNAL, `Failed to create customerOrder with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return await this.getValidatedCustomerOrderWithItems(customerOrder.customer_order_id, options.transaction);
+        return await this.getValidatedCustomerOrderWithItems(customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
     };
 
     /**
@@ -238,6 +236,32 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     }
 
     /**
+     * Updates the statuses of multiple customer-orders in a batch.
+     *
+     * @param customerOrders - An array of customer-orders to update.
+     * @param service_data - The service data containing user information.
+     * @returns An array of updated customer-orders.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if batch update fails.
+     */
+    public async updateStatusesBatch(customerOrders: ICustomerOrderStatusUpdate, service_data: IServiceData): Promise<ICustomerOrder[]>
+    {
+        if (!customerOrders || !customerOrders.ids?.length)
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one customer order must be present.");
+        }
+
+        try
+        {
+            return await this.updateStatusesBatchRaw(customerOrders, service_data);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to update customer orders: ${error.message}`);
+        }
+    }
+
+    /**
      * Gets a customer-order by ID.
      *
      * @param body - The request body containing customer-order ID.
@@ -311,7 +335,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         } = PaginationUtils.prepareFetchOptions({
             params,
             defaultSortBy: "customer_order_id",
-            searchFields: ["name"]
+            searchFields: [
+                "status",
+                "priority"
+            ]
         });
 
         let customerOrders: IPaginatedResult<ICustomerOrder>;
@@ -337,7 +364,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get aIll customer order with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all customer order with error:  ${error.message}`);
         }
 
         customerOrders.data = customerOrders.data.map((customerOrder: ICustomerOrder) =>
@@ -380,6 +407,110 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         return outputValidation.value;
     };
+
+    /**
+     * Updates the statuses of multiple customer-orders in a batch.
+     *
+     * @param customerOrders - An array of customer-orders to update.
+     * @param service_data - The service data containing user information.
+     * @returns An array of updated customer-orders.
+     * @throws ServerError if batch update fails.
+     */
+    private async updateStatusesBatchRaw(customerOrders: ICustomerOrderStatusUpdate, service_data: IServiceData): Promise<ICustomerOrder[]>
+    {
+        const { status, ids } = customerOrders;
+
+        if (!ids || !ids.length)
+        {
+            return [];
+        }
+
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        try
+        {
+            const dbOrders: CustomerOrder[] = await CustomerOrder.findAll({
+                where: { customer_order_id: ids },
+                transaction
+            });
+
+            for (const order of dbOrders)
+            {
+                this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(
+                    order,
+                    service_data.verified_user
+                );
+            }
+
+            const values: string[] = [];
+            const replacements: Record<string, string> = {};
+
+            ids.forEach((id: string, index: number) =>
+            {
+                const idx = index + 1;
+                values.push(`(:customer_order_id_${idx}, :status_${idx})`);
+                replacements[`customer_order_id_${idx}`] = id;
+                replacements[`status_${idx}`] = status;
+            });
+
+            // language=SQL format=false
+            const updateQuery = `
+            UPDATE customer_orders AS co SET
+                status = data.status
+            FROM (
+                VALUES ${values.join(", ")}
+            ) AS data(customer_order_id, status)
+            WHERE co.customer_order_id = data.customer_order_id;
+        `;
+
+            await PostgresManager.getInstance().sequelize.query(updateQuery, {
+                transaction,
+                replacements
+            });
+
+            const updatedOrders: CustomerOrder[] = await CustomerOrder.findAll({
+                where: { customer_order_id: ids },
+                include: [
+                    Customer,
+                    Company,
+                    Location,
+                    Partner,
+                    {
+                        model: Item,
+                        through: {
+                            as: "customer_order_items",
+                            attributes: ["order_quantity"]
+                        }
+                    }
+                ],
+                transaction
+            });
+
+            await transaction.commit();
+
+            const plainCustomerOrders: ICustomerOrder[] = [];
+
+            for (const customerOrder of updatedOrders)
+            {
+                const plainCustomerOrder: ICustomerOrder = customerOrder.toJSON<ICustomerOrder>();
+
+                plainCustomerOrders.push({
+                    ...plainCustomerOrder,
+                    items: plainCustomerOrder.items.map((item: IItem) => ({
+                        ...item,
+                        order_quantity: Number(item.customer_order_items.order_quantity)
+                    }))
+                });
+            }
+
+            return plainCustomerOrders;
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to update statuses: ${error.message}`);
+        }
+    }
 
     /**
      * Fetches a customer-order by ID with its associated items.
@@ -464,10 +595,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      *
      * @param id - The ID of the customer-order.
      * @param transaction - Sequelize transaction for consistency.
+     * @param transactionEnvType - The type of transaction environment.
      * @returns The validated order with enriched item data.
      * @throws ServerError.INTERNAL if retrieval fails.
      */
-    private async getValidatedCustomerOrderWithItems(id: string, transaction?: Transaction): Promise<ICustomerOrder>
+    private async getValidatedCustomerOrderWithItems(id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
     {
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
@@ -485,6 +617,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             ],
             transaction
         });
+
+        if (transactionEnvType === TransactionEnvType.INTERNAL)
+        {
+            await transaction.commit();
+        }
 
         const customerOrder: ICustomerOrder = updatedOrder.toJSON<ICustomerOrder>();
 
