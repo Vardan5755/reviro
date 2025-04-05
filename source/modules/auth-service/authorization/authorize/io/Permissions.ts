@@ -331,5 +331,6 @@ export enum CustomerOrderPermissions
     READ_CUSTOMER_ORDER_SELF = "read:customer:order:self",
     UPDATE_CUSTOMER_ORDER_SELF = "update:customer:order:self",
     UPDATE_CUSTOMER_ORDER_STRICT = "update:customer:order:strict",
-    READ_CUSTOMER_ORDER_STRICT = "read:customer:order:strict"
+    READ_CUSTOMER_ORDER_STRICT = "read:customer:order:strict",
+    ASSIGN_CUSTOMER_ORDER = "assign:customer:order",
 }

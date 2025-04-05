@@ -67,7 +67,7 @@ export class CustomerOrderDataValidator
     /**
      * Schema for validating the request body of get customer-order by id.
      */
-    private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
+    private static byIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -94,6 +94,17 @@ export class CustomerOrderDataValidator
     private static bulkUpdateStatusesRequestBodySchema: ObjectSchema = joi.object().keys({
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         ids: joi.array().items(joi.string()).min(1).required()
+    });
+
+    /**
+     * Schema for validating the request body of assigning batches to customer-orders.
+     */
+    private static assignBatchesRequestBodySchema: ObjectSchema = joi.object().keys({
+        redirect_url: joi.string().uri().required(),
+        assignments: joi.array().items(joi.object().keys({
+            item_id: joi.string().required(),
+            batch_urls: joi.array().items(joi.string()).min(1).required()
+        })).min(1).required()
     });
 
     /**
@@ -208,7 +219,7 @@ export class CustomerOrderDataValidator
      */
     public static validateFetchByIdRequestBody(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerOrderDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, CustomerOrderDataValidator.byIdRequestBodySchema);
     }
 
     /**
@@ -231,12 +242,40 @@ export class CustomerOrderDataValidator
      */
     public static validateUpdateRequestParams(data: {}): ValidationResult
     {
-        return setupValidator(data, CustomerOrderDataValidator.fetchByIdRequestBodySchema);
+        return setupValidator(data, CustomerOrderDataValidator.byIdRequestBodySchema);
     }
 
+    /**
+     * Validates the request body for bulk updating customer-order statuses.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
     public static validateBulkUpdateStatusRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerOrderDataValidator.bulkUpdateStatusesRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for assigning batches to customer-orders.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateAssignBatchesRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.assignBatchesRequestBodySchema);
+    }
+
+    /**
+     * Validates the request parameters for assigning batches to customer-orders.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateAssignBatchesRequestParams(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerOrderDataValidator.byIdRequestBodySchema);
     }
 
     /**

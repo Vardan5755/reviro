@@ -45,6 +45,11 @@ export const CustomerOrderMiddlewares = {
         createMiddlewares: [
             authorize(CustomerOrderPermissions.CREATE_CUSTOMER_ORDER),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+        ],
+        assignBatchesMiddlewares: [
+            authorize(CustomerOrderPermissions.ASSIGN_CUSTOMER_ORDER),
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateAssignBatchesRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
+            (req: Request, res: Response, next: NextFunction): void => validate(CustomerOrderDataValidator.validateAssignBatchesRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
     },
     fetch: {

@@ -92,7 +92,7 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
         }
         catch (error)
         {
-            logger.error(`Failed to create customerOrder with error: ${error.message}`);
+            logger.error(`Failed to create customer order with error: ${error.message}`);
             next(error);
 
             return;
@@ -147,7 +147,7 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
         }
         catch (error)
         {
-            logger.error(`Failed to update customerOrder with error: ${error.message}`);
+            logger.error(`Failed to update customer order with error: ${error.message}`);
             next(error);
 
             return;
@@ -175,13 +175,39 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
         }
         catch (error)
         {
-            logger.error(`Failed to update customerOrder with error: ${error.message}`);
+            logger.error(`Failed to update customer order with error: ${error.message}`);
             next(error);
 
             return;
         }
 
         this.handleSuccessResponse(res, customerOrder);
+    };
+
+    /**
+     * Handles assigning batches to a customer-order.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public assignBatchesToCustomerOrderHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        try
+        {
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            await this.service.assignBatchesToCustomerOrder({ ...req.body, ...req.params }, service_data);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to assign qrs to customer order with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, {});
     };
 
     /**

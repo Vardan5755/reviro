@@ -14,17 +14,24 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            customer_order_id: {
+                type: Sequelize.STRING
+            },
             batch_number: {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },
             qr_code_url: {
                 type: Sequelize.STRING,
+                unique: true,
                 allowNull: false
             },
             qr_code_path: {
                 type: Sequelize.STRING,
                 allowNull: false
+            },
+            redirect_url: {
+                type: Sequelize.STRING
             },
             created_at: {
                 type: Sequelize.BIGINT,

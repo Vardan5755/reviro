@@ -38,6 +38,16 @@ export interface ICustomerOrderItem
     customer_order_id: string;
 }
 
+export interface IAssignCustomerOrder
+{
+    id: string;
+    redirect_url: string;
+    assignments: {
+        item_id: string;
+        batch_urls: string[];
+    }[];
+}
+
 export enum CustomerOrderStatus
 {
     NEW = "NEW",

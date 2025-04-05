@@ -82,11 +82,18 @@ export class CustomerOrderRouter extends CustomRouter
             .post(...CustomerOrderMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
         /**
-         * Route to fetch, update, or delete a customer-order by ID.
+         * Route to bulk update customer-order statuses.
          */
         this.route("/bulk")
             .all(...CustomerOrderMiddlewares.common.bulkMiddlewares)
             .put(...CustomerOrderMiddlewares.update.bulkUpdateMiddlewares, this.controller.updateStatusesBatchHandler);
+
+        /**
+         * Route to assign batches to a customer-order.
+         */
+        this.route("/:id/assign-batches")
+            .all(...CustomerOrderMiddlewares.common.createMiddlewares)
+            .post(...CustomerOrderMiddlewares.create.assignBatchesMiddlewares, this.controller.assignBatchesToCustomerOrderHandler);
 
         /**
          * Route to fetch, update, or delete a customer-order by ID.

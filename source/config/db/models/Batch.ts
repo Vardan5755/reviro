@@ -1,4 +1,3 @@
-// @config/db/models/Batch.ts
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
@@ -26,12 +25,12 @@ export interface IBatch
     updated_at?: number;
 }
 
-interface batchCreationAttributes extends Omit<IPartner, "batch_id" | "created_at" | "updated_at">
+interface BatchCreationAttributes extends Omit<IPartner, "batch_id" | "created_at" | "updated_at">
 {
 }
 
 @Table({ tableName: "batches", timestamps: false })
-export default class Batch extends Model<IBatch, batchCreationAttributes>
+export default class Batch extends Model<IBatch, BatchCreationAttributes>
 {
     @PrimaryKey
     @Default(uuidv4)
@@ -42,14 +41,20 @@ export default class Batch extends Model<IBatch, batchCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare order_item_id: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare customer_order_id: string;
+
     @Column({ type: DataType.INTEGER, allowNull: false })
     declare batch_number: number;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare qr_code_url: string;
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare qr_code_path: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare redirect_url: string;
 
     @Column({
         type: DataType.BIGINT,

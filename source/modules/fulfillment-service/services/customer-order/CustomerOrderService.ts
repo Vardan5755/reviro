@@ -4,6 +4,7 @@ import {
     IServiceData
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import {
+    IAssignCustomerOrder,
     ICustomerOrder,
     ICustomerOrderStatusUpdate
 } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
@@ -17,6 +18,8 @@ export interface CustomerOrderService extends Service
     update(body: Partial<ICustomerOrder>, service_data?: IServiceData): Promise<ICustomerOrder>;
 
     updateStatusesBatch(body: ICustomerOrderStatusUpdate, service_data?: IServiceData): Promise<ICustomerOrder[]>;
+
+    assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data?: IServiceData): Promise<void>;
 
     delete(body: Partial<IById>, service_data?: IServiceData): Promise<IDeleteBody>;
 

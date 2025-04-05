@@ -7,6 +7,7 @@ import {
 import {
     PartnerAccessControlService
 } from "@common/partner/PartnerAccessControlService";
+import Batch from "@config/db/models/Batch";
 import Company from "@config/db/models/Company";
 import Customer from "@config/db/models/Customer";
 import CustomerOrder from "@config/db/models/CustomerOrder";
@@ -28,6 +29,7 @@ import {
     CustomerOrderService
 } from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
 import {
+    IAssignCustomerOrder,
     ICustomerOrder,
     ICustomerOrderItem,
     ICustomerOrderStatusUpdate
@@ -256,6 +258,26 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     }
 
     /**
+     * Assigns scanned batches to a customer-order.
+     *
+     * @param body - The request body containing customer-order ID and batch assignments.
+     * @param service_data - The service data containing user information.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if assignment fails.
+     */
+    public async assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<void>
+    {
+        try
+        {
+            await this.assignScannedBatchesToCustomerOrder(body, service_data);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to assign batches to customer order: ${error.message}`);
+        }
+    }
+
+    /**
      * Gets a customer-order by ID.
      *
      * @param body - The request body containing customer-order ID.
@@ -376,6 +398,55 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     };
 
     /**
+     * Assigns scanned batches to a customer-order.
+     *
+     * @param body - The request body containing customer-order ID and batch assignments.
+     * @param service_data - The service data containing user information.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if assignment fails.
+     */
+    private async assignScannedBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<void>
+    {
+        /// TODO: enforce partner access
+        // this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(customerOrder, service_data.verified_user);
+        const { id, redirect_url, assignments } = body;
+
+        const allUrls: string[] = assignments.flatMap(assignment => assignment.batch_urls);
+
+        const batches: Batch[] = await Batch.findAll({ where: { qr_code_url: allUrls } });
+
+        const batchUrlToBatchMap = new Map(batches.map((batch: Batch) => [
+            batch.qr_code_url,
+            batch
+        ]));
+
+        const updates: Promise<Batch>[] = [];
+
+        for (const assignment of assignments)
+        {
+            // @ts-ignore
+            const { item_id, batch_urls } = assignment;
+
+            for (const url of batch_urls)
+            {
+                const batch: Batch = batchUrlToBatchMap.get(url);
+
+                if (!batch)
+                {
+                    throw new ValidationError(ValidationError.INPUT, `Batch with QR code ${url} not found`);
+                }
+
+                batch.redirect_url = redirect_url;
+                batch.customer_order_id = id;
+
+                updates.push(batch.save());
+            }
+        }
+
+        await Promise.all(updates);
+    }
+
+    /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
      *
      * @returns The validated model.
@@ -423,17 +494,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            const dbOrders: CustomerOrder[] = await CustomerOrder.findAll({
-                where: { customer_order_id: ids },
-                transaction
-            });
+            const dbOrders: CustomerOrder[] = await CustomerOrder.findAll({ where: { customer_order_id: ids }, transaction });
 
             for (const order of dbOrders)
             {
-                this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(
-                    order,
-                    service_data.verified_user
-                );
+                this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(order, service_data.verified_user);
             }
 
             const values: string[] = [];
