@@ -14,6 +14,8 @@ import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
 import Partner from "@config/db/models/Partner";
+import Shipping from "@config/db/models/Shipping";
+import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -149,15 +151,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            customerOrder = await CustomerOrder.findByPk(id, {
-                include: [
-                    Customer,
-                    Company,
-                    Location,
-                    Partner,
-                    Item
-                ]
-            });
+            customerOrder = await CustomerOrder.findByPk(id);
         }
         catch (error)
         {
@@ -283,8 +277,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 ...options,
                 include: [
                     Customer,
-                    Company,
-                    Location,
+                    { model: Company, include: [Subscription] },
+                    { model: Location, include: [Shipping] },
                     Partner,
                     {
                         model: Item,
@@ -349,8 +343,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
                 include: [
                     Customer,
-                    Company,
-                    Location,
+                    { model: Company, include: [Subscription] },
+                    { model: Location, include: [Shipping] },
                     Partner,
                     {
                         model: Item,
@@ -472,8 +466,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 where: { customer_order_id: ids },
                 include: [
                     Customer,
-                    Company,
-                    Location,
+                    { model: Company, include: [Subscription] },
+                    { model: Location, include: [Shipping] },
                     Partner,
                     {
                         model: Item,
@@ -522,9 +516,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      */
     private async fetchCustomerOrderOrFail(id: string): Promise<CustomerOrder>
     {
-        const order: CustomerOrder = await CustomerOrder.findByPk(id, {
-            include: [Item]
-        });
+        const order: CustomerOrder = await CustomerOrder.findByPk(id, { include: [Item] });
 
         if (!order)
         {
@@ -604,8 +596,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
                 Customer,
-                Company,
-                Location,
+                { model: Company, include: [Subscription] },
+                { model: Location, include: [Shipping] },
                 Partner,
                 {
                     model: Item,
