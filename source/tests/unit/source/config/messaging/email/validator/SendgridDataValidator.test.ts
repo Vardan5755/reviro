@@ -1,24 +1,19 @@
-import { SendgridDataValidator } from "@config/messaging/email/validator/SendgridDataValidator";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { ValidationResult } from "joi";
+import {SendgridDataValidator} from "@config/messaging/email/validator/SendgridDataValidator";
+import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {ValidationResult} from "joi";
+import {setupValidator} from "@utils/validator/SetupValidator";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
-    setupValidator: jest.fn((data: any, schema: any, allowUnknown = true): any => schema.validate(data, { allowUnknown }))
+    setupValidator: jest.fn((data: any, schema: any, allowUnknown = true): any => schema.validate(data, {allowUnknown}))
 }));
 
-import { setupValidator } from "@utils/validator/SetupValidator";
-
-describe("SendgridDataValidator", (): void=>
-{
-    afterEach((): void =>
-    {
+describe("SendgridDataValidator", (): void => {
+    afterEach((): void => {
         jest.clearAllMocks();
     });
 
-    describe("validateSendOnboardingEmailBody", (): void =>
-    {
-        it("should validate successfully with valid data", (): void =>
-        {
+    describe("validateSendOnboardingEmailBody", (): void => {
+        it("should validate successfully with valid data", (): void => {
             const data = {
                 action: Actions.ONBOARD_CUSTOMER,
                 access_token: "test_access_token",
@@ -34,8 +29,7 @@ describe("SendgridDataValidator", (): void=>
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", (): void =>
-        {
+        it("should return an error with invalid data", (): void => {
             const data = {
                 action: "INVALID_ACTION",
                 access_token: "",
@@ -48,10 +42,8 @@ describe("SendgridDataValidator", (): void=>
         });
     });
 
-    describe("validateBaseEmailBody", (): void =>
-    {
-        it("should validate successfully with valid data", (): void =>
-        {
+    describe("validateBaseEmailBody", (): void => {
+        it("should validate successfully with valid data", (): void => {
             const data = {
                 from: "sender@example.com",
                 to: "receiver@example.com",
@@ -67,8 +59,7 @@ describe("SendgridDataValidator", (): void=>
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", (): void =>
-        {
+        it("should return an error with invalid data", (): void => {
             const data = {
                 from: "invalid-email",
                 to: "",
@@ -83,10 +74,8 @@ describe("SendgridDataValidator", (): void=>
         });
     });
 
-    describe("validateSendCertificateEmailBody", (): void =>
-    {
-        it("should validate successfully with valid data", (): void =>
-        {
+    describe("validateSendCertificateEmailBody", (): void => {
+        it("should validate successfully with valid data", (): void => {
             const data = {
                 action: Actions.SEND_CERTIFICATE,
                 review_id: "00000000-0000-4000-8000-000000000000",
@@ -101,8 +90,7 @@ describe("SendgridDataValidator", (): void=>
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with invalid data", (): void =>
-        {
+        it("should return an error with invalid data", (): void => {
             const data = {
                 action: "INVALID_ACTION",
                 email: "not-an-email",
@@ -112,6 +100,37 @@ describe("SendgridDataValidator", (): void=>
             };
 
             const result: ValidationResult = SendgridDataValidator.validateSendCertificateEmailBody(data);
+
+            expect(result.error).toBeDefined();
+        });
+    });
+
+    describe("validateSendOrderFilesEmailBody", (): void => {
+        it("should validate successfully with valid data", (): void => {
+            const data = {
+                action: Actions.CREATE_LOCATION,
+                email: "john.doe@example.com",
+                first_name: "John",
+                last_name: "Doe",
+                files_path: "asa",
+                file_name: "as",
+                order_id: "00000000-0000-4000-8000-000000000000"
+            };
+
+            const result: ValidationResult = SendgridDataValidator.validateSendOrderFilesEmailBody(data);
+
+            expect(setupValidator).toHaveBeenCalledWith(data, expect.anything());
+            expect(result.error).toBeUndefined();
+        });
+
+        it("should return an error with invalid data", (): void => {
+            const data = {
+                action: "INVALID_ACTION",
+                email: "not-an-email",
+                order_id: "invalid-uuid"
+            };
+
+            const result: ValidationResult = SendgridDataValidator.validateSendOrderFilesEmailBody(data);
 
             expect(result.error).toBeDefined();
         });

@@ -9,9 +9,7 @@ import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
@@ -19,46 +17,21 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
-import {
-    ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    OrderStatus
-} from "@modules/fulfillment-service/services/order/io/IOrder";
-import {
-    PartnerServiceImpl
-} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
-import {
-    ILocation,
-    ILocationBulk,
-    ILocationBulkSelf
-} from "@modules/location-service/services/io/ILocation";
-import {
-    LocationService
-} from "@modules/location-service/services/location/LocationService";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    IBaseEvent,
-    ISubscriptionQuantityIncrement
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { OrderStatus } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
+import { LocationService } from "@modules/location-service/services/location/LocationService";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { IBaseEvent, ISubscriptionQuantityIncrement } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 // import {
 //     IGenerateTemplateGroup
 // } from "@modules/location-service/services/template/generator/io/IGenerator";
@@ -66,16 +39,9 @@ import {
 //     TemplateServiceImpl
 // } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import {
-    ReviewServiceImpl
-} from "@modules/review-service/services/impl/ReviewServiceImpl";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    ICustomer,
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
 import { DateUtils } from "@utils/date/DateUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";

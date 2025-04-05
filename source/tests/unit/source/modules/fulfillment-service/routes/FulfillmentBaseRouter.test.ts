@@ -3,7 +3,7 @@ import {InstantiationError} from "@errors/InstantiationError";
 import {ItemRouter} from "@modules/fulfillment-service/routes/item/ItemRouter";
 import {PartnerRouter} from "@modules/fulfillment-service/routes/partner/PartnerRouter";
 import {CustomerOrderRouter} from "@modules/fulfillment-service/routes/customer-order/CustomerOrderRouter";
-import {OrderRouter} from "../../../../../../modules/fulfillment-service/routes/order/OrderRouter";
+import {OrderRouter} from "@modules/fulfillment-service/routes/order/OrderRouter";
 
 jest.mock("express", () => {
     const mockRouterInstance = {

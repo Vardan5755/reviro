@@ -1,20 +1,19 @@
-import { InitAuthManager } from "@config/init/auth/InitAuthManager";
+import {InitAuthManager} from "@config/init/auth/InitAuthManager";
 import Permission from "@config/db/models/Permission";
-import { Transaction } from "sequelize";
+import {Transaction} from "sequelize";
 import Role from "@config/db/models/Role";
-import { PasswordUtils } from "@utils/password/PasswordUtils";
+import {PasswordUtils} from "@utils/password/PasswordUtils";
 import User from "@config/db/models/User";
 import Customer from "@config/db/models/Customer";
 import pino from "pino";
-import { createLogger } from "@utils/logger/Log";
-import { EmailManager } from "@config/messaging/email/EmailManager";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { ServerError } from "@errors/ServerError";
+import {createLogger} from "@utils/logger/Log";
+import {EmailManager} from "@config/messaging/email/EmailManager";
+import {PostgresManager} from "@config/db/PostgresManager";
+import {ServerError} from "@errors/ServerError";
 import Partner from "@config/db/models/Partner";
 
 const logger: pino.Logger = createLogger(module);
-jest.mock("@config/db/PostgresManager", () =>
-{
+jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -29,8 +28,7 @@ jest.mock("@config/db/PostgresManager", () =>
     };
 });
 
-jest.mock("@config/messaging/email/EmailManager", () =>
-{
+jest.mock("@config/messaging/email/EmailManager", () => {
     return {
         EmailManager: {
             getInstance: jest.fn().mockReturnValue({
@@ -51,8 +49,7 @@ jest.mock("@config/db/models/Permission", () => ({
     }))
 }));
 
-jest.mock("@config/db/models/Role", () =>
-{
+jest.mock("@config/db/models/Role", () => {
     return {
         bulkCreate: jest.fn(),
         findAll: jest.fn(),
@@ -87,8 +84,7 @@ jest.mock("@config/db/models/Partner", () => ({
     findAll: jest.fn()
 }));
 
-jest.mock("@errors/ServerError", () =>
-{
+jest.mock("@errors/ServerError", () => {
     return {
         ServerError: jest.fn().mockImplementation(() => ({
             message: "Server error",
@@ -105,65 +101,56 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("InitAuthManager", (): void =>
-{
+describe("InitAuthManager", (): void => {
     let transaction: Transaction;
     const instance: InitAuthManager = InitAuthManager.getInstance();
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         transaction = {
             commit: jest.fn(),
             rollback: jest.fn()
         } as unknown as Transaction;
     });
 
-    test("should throw an error if instantiated directly", (): void =>
-    {
-        expect((): void =>
-        {
-            new InitAuthManager((): void =>
-            {
+    it("should throw an error if instantiated directly", (): void => {
+        expect((): void => {
+            new InitAuthManager((): void => {
             });
         }).toThrow("Error: Instantiation failed: Use InitAuthManager.getInstance() instead of new.");
     });
 
-    test("should return the same instance from getInstance", (): void =>
-    {
+    it("should return the same instance from getInstance", (): void => {
         const instance1: InitAuthManager = InitAuthManager.getInstance();
         const instance2: InitAuthManager = InitAuthManager.getInstance();
 
         expect(instance1).toBe(instance2);
     });
 
-    test("should resolve the promise in gracefulStop", async (): Promise<void> =>
-    {
+    it("should resolve the promise in gracefulStop", async (): Promise<void> => {
         await expect(instance.gracefulStop()).resolves.toBeUndefined();
     });
 
-    describe("InitAuthManager - syncPermissionsAndRoles", (): void =>
-    {
-        test("should sync permissions and roles successfully", async (): Promise<void> =>
-        {
+    describe("InitAuthManager - syncPermissionsAndRoles", (): void => {
+        it("should sync permissions and roles successfully", async (): Promise<void> => {
             const permissionsToCreate: { name: string; tag: string }[] = [
-                { name: "permission1", tag: "tag1" },
-                { name: "permission2", tag: "tag2" }
+                {name: "permission1", tag: "tag1"},
+                {name: "permission2", tag: "tag2"}
             ];
             const rolesToCreate: { name: string; is_editable: boolean }[] = [
-                { name: "Super Admin", is_editable: true },
-                { is_editable: false, name: "Tech Super Admin" },
-                { name: "Customer", is_editable: false },
-                { name: "Admin", is_editable: true },
-                { name: "Fulfillment Agent", is_editable: true },
-                { name: "Reviewer", is_editable: false }
+                {name: "Super Admin", is_editable: true},
+                {is_editable: false, name: "Tech Super Admin"},
+                {name: "Customer", is_editable: false},
+                {name: "Admin", is_editable: true},
+                {name: "Fulfillment Agent", is_editable: true},
+                {name: "Reviewer", is_editable: false}
             ];
             const allPermissions: { name: string }[] = [
-                { name: "permission1" },
-                { name: "permission2" }
+                {name: "permission1"},
+                {name: "permission2"}
             ];
             const allRoles = [
-                { name: "SuperAdmin", $set: jest.fn() },
-                { name: "Customer", $set: jest.fn() }
+                {name: "SuperAdmin", $set: jest.fn()},
+                {name: "Customer", $set: jest.fn()}
             ];
 
             (Permission.bulkCreate as jest.Mock).mockResolvedValue(permissionsToCreate);
@@ -176,24 +163,23 @@ describe("InitAuthManager", (): void =>
             expect(Permission.bulkCreate).toHaveBeenCalled();
             expect(Role.bulkCreate).toHaveBeenCalledWith(
                 expect.arrayContaining([
-                    expect.objectContaining({ name: "Super Admin", is_editable: true }),
-                    expect.objectContaining({ name: "Tech Super Admin", is_editable: false }),
-                    expect.objectContaining({ name: "Customer", is_editable: false }),
-                    expect.objectContaining({ name: "Admin", is_editable: true }),
-                    expect.objectContaining({ name: "Fulfillment Agent", is_editable: true }),
-                    expect.objectContaining({ name: "Reviewer", is_editable: false })
+                    expect.objectContaining({name: "Super Admin", is_editable: true}),
+                    expect.objectContaining({name: "Tech Super Admin", is_editable: false}),
+                    expect.objectContaining({name: "Customer", is_editable: false}),
+                    expect.objectContaining({name: "Admin", is_editable: true}),
+                    expect.objectContaining({name: "Fulfillment Agent", is_editable: true}),
+                    expect.objectContaining({name: "Reviewer", is_editable: false})
                 ]),
-                { ignoreDuplicates: true, transaction }
+                {ignoreDuplicates: true, transaction}
             );
 
-            expect(Permission.findAll).toHaveBeenCalledWith({ transaction });
-            expect(Role.findAll).toHaveBeenCalledWith({ transaction });
+            expect(Permission.findAll).toHaveBeenCalledWith({transaction});
+            expect(Role.findAll).toHaveBeenCalledWith({transaction});
 
             expect(allRoles[1].$set).toHaveBeenCalledTimes(1);
         });
 
-        test("should handle error when syncing permissions and roles fails", async (): Promise<void> =>
-        {
+        it("should handle error when syncing permissions and roles fails", async (): Promise<void> => {
             (Permission.bulkCreate as jest.Mock).mockResolvedValue([]);
             (Role.bulkCreate as jest.Mock).mockResolvedValue([]);
 
@@ -206,11 +192,9 @@ describe("InitAuthManager", (): void =>
         });
     });
 
-    describe("createSuperAdminUser", (): void =>
-    {
+    describe("createSuperAdminUser", (): void => {
         const mockSet = jest.fn();
-        test("should create test super admin users, customers, and assign roles", async (): Promise<void> =>
-        {
+        it("should create test super admin users, customers, and assign roles", async (): Promise<void> => {
             const mockPartner = {
                 toJSON: jest.fn().mockReturnValue({
                     partner_id: "some-partner-id"
@@ -237,14 +221,14 @@ describe("InitAuthManager", (): void =>
                 .mockResolvedValueOnce(mockWarehouseAgent);
 
             (Customer.findOne as jest.Mock)
-                .mockResolvedValueOnce({ $set: jest.fn() })
-                .mockResolvedValueOnce({ $set: jest.fn() })
-                .mockResolvedValueOnce({ $set: jest.fn() });
+                .mockResolvedValueOnce({$set: jest.fn()})
+                .mockResolvedValueOnce({$set: jest.fn()})
+                .mockResolvedValueOnce({$set: jest.fn()});
 
             (Role.findOne as jest.Mock)
-                .mockResolvedValueOnce({ name: "SuperAdmin", $set: jest.fn() })
-                .mockResolvedValueOnce({ name: "Customer", $set: jest.fn() })
-                .mockResolvedValueOnce({ name: "WarehouseAgent", $set: jest.fn() });
+                .mockResolvedValueOnce({name: "SuperAdmin", $set: jest.fn()})
+                .mockResolvedValueOnce({name: "Customer", $set: jest.fn()})
+                .mockResolvedValueOnce({name: "WarehouseAgent", $set: jest.fn()});
 
             (Partner.findAll as jest.Mock)
                 .mockResolvedValueOnce([mockPartner]);
@@ -260,8 +244,7 @@ describe("InitAuthManager", (): void =>
             expect(mockWarehouseAgent.$set).toHaveBeenCalled();
         });
 
-        test("should create super admin and test users, assign roles, and handle errors", async (): Promise<void> =>
-        {
+        it("should create super admin and test users, assign roles, and handle errors", async (): Promise<void> => {
             (User.create as jest.Mock).mockResolvedValueOnce({
                 $set: mockSet
             }).mockResolvedValueOnce({
@@ -291,10 +274,8 @@ describe("InitAuthManager", (): void =>
         });
     });
 
-    describe("InitAuthManager - connect", (): void =>
-    {
-        beforeEach((): void =>
-        {
+    describe("InitAuthManager - connect", (): void => {
+        beforeEach((): void => {
             (PostgresManager.getInstance as jest.Mock).mockReturnValue({
                 sequelize: {
                     transaction: jest.fn().mockImplementation((fn: any): any => fn(transaction))
@@ -311,8 +292,7 @@ describe("InitAuthManager", (): void =>
             });
         });
 
-        test("should not sync permissions and roles when permissions already exist", async (): Promise<void> =>
-        {
+        it("should not sync permissions and roles when permissions already exist", async (): Promise<void> => {
             (Permission.count as jest.Mock).mockResolvedValue(1);
 
             const syncPermissionsSpy = jest.spyOn(instance as any, "syncPermissionsAndRoles").mockImplementation(jest.fn());
@@ -324,8 +304,7 @@ describe("InitAuthManager", (): void =>
             expect(createSuperAdminUserSpy).not.toHaveBeenCalled();
         });
 
-        test("should sync permissions and roles when no permissions exist", async (): Promise<void> =>
-        {
+        it("should sync permissions and roles when no permissions exist", async (): Promise<void> => {
             const syncPermissionsSpy = jest.spyOn(instance as any, "syncPermissionsAndRoles");
             const createSuperAdminUserSpy = jest.spyOn(instance as any, "createSuperAdminUser");
 
@@ -336,8 +315,7 @@ describe("InitAuthManager", (): void =>
             expect(logger.info).toHaveBeenCalledWith("Successfully synced permissions and roles");
         });
 
-        test("should handle error when syncPermissionsAndRoles fails", async (): Promise<void> =>
-        {
+        it("should handle error when syncPermissionsAndRoles fails", async (): Promise<void> => {
             jest.spyOn(instance as any, "syncPermissionsAndRoles").mockRejectedValue(new Error("Sync error"));
 
             await expect(instance.connect()).rejects.toMatchObject({
@@ -348,8 +326,7 @@ describe("InitAuthManager", (): void =>
             expect(logger.error).toHaveBeenCalledWith(expect.stringContaining("Unable to sync permissions and roles: Sync error"));
         });
 
-        test("should handle error when Permission.count fails", async (): Promise<void> =>
-        {
+        it("should handle error when Permission.count fails", async (): Promise<void> => {
             (Permission.count as jest.Mock).mockRejectedValue(new Error("Count error"));
 
             await expect(instance.connect()).rejects.toMatchObject({

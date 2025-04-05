@@ -19,7 +19,8 @@ const mockService = {
     delete: jest.fn(),
     update: jest.fn(),
     fetchById: jest.fn(),
-    fetchAll: jest.fn()
+    fetchAll: jest.fn(),
+    updateStatusesBatch: jest.fn()
 };
 
 const mockReq = {body: {}, params: {}, query: {}} as unknown as Request;
@@ -113,6 +114,27 @@ describe("CustomerOrderControllerImpl", (): void => {
             await controller.updateHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.update).toHaveBeenCalled();
+            expect(mockNext).toHaveBeenCalledWith(error);
+        });
+    });
+
+    describe("updateStatusesBatchHandler", (): void => {
+        it("should commit the transaction on success", async (): Promise<void> => {
+            mockService.updateStatusesBatch.mockResolvedValue({id: 1, name: "Updated"});
+
+            await controller.updateStatusesBatchHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.updateStatusesBatch).toHaveBeenCalled();
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1, name: "Updated"});
+        });
+
+        it("should rollback the transaction on error", async (): Promise<void> => {
+            const error = new Error("Update Error");
+            mockService.updateStatusesBatch.mockRejectedValue(error);
+
+            await controller.updateStatusesBatchHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.updateStatusesBatch).toHaveBeenCalled();
             expect(mockNext).toHaveBeenCalledWith(error);
         });
     });

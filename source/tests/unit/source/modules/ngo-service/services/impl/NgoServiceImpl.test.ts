@@ -9,6 +9,8 @@ import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
 import {IDeleteBody} from "@common/io/ICustomService";
 import {NgoDataValidator} from "@modules/ngo-service/services/validator/NgoDataValidator";
 import {ValidationTypes} from "@common/io/enum/ResponseTypes";
+import {ValidationError} from "@errors/ValidationError";
+import {ValidationResult} from "joi";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -116,6 +118,25 @@ describe("NgoServiceImpl", (): void => {
         expect(result).toEqual(mockNgo);
 
         expect(spy).toHaveBeenCalledWith(mockNgo);
+
+        spy.mockRestore();
+    });
+
+    it("should throw ValidationError when validation fails", (): void => {
+        const mockNgo = {id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd", name: "John Doe", email: "john.doe@example.com"};
+
+        const mockValidationResult = {
+            error: {
+                message: "Validation failed"
+            },
+            value: null
+        };
+
+        const spy = jest.spyOn(NgoDataValidator, "outputValidate").mockReturnValue(mockValidationResult as ValidationResult);
+
+        expect(() => ngoService.validateOutput(mockNgo, ValidationTypes.SINGLE)).toThrow(
+            new ValidationError(ValidationError.OUTPUT, "Validation failed")
+        );
 
         spy.mockRestore();
     });

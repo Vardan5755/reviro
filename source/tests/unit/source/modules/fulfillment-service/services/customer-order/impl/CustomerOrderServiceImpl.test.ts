@@ -1,30 +1,24 @@
-import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import {ValidationTypes} from '@common/io/enum/ResponseTypes';
 import CustomerOrder from '@config/db/models/CustomerOrder';
 import CustomerOrderItems from '@config/db/models/CustomerOrderItems';
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
-import {
-    IServiceData
-} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
-import {
-    CustomerOrderService
-} from '@modules/fulfillment-service/services/customer-order/CustomerOrderService';
+import {InstantiationError} from '@errors/InstantiationError';
+import {ServerError} from '@errors/ServerError';
+import {ValidationError} from '@errors/ValidationError';
+import {IServiceData} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {CustomerOrderService} from '@modules/fulfillment-service/services/customer-order/CustomerOrderService';
 import {
     CustomerOrderServiceImpl
 } from '@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl';
-import {
-    ICustomerOrder
-} from '@modules/fulfillment-service/services/customer-order/io/ICustomerOrder';
+import {ICustomerOrder} from '@modules/fulfillment-service/services/customer-order/io/ICustomerOrder';
 import {
     CustomerOrderDataValidator
 } from '@modules/fulfillment-service/services/customer-order/validator/CustomerOrderDataValidator';
-import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
-import { FileUtils } from '@utils/image/FileUtils';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
-import { Transaction } from 'sequelize';
-import { BadRequestError } from 'source/errors/BadRequestError';
+import {IItem} from '@modules/fulfillment-service/services/item/io/IItem';
+import {FileUtils} from '@utils/image/FileUtils';
+import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
+import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
+import {Transaction} from 'sequelize';
+import {BadRequestError} from '@errors/BadRequestError';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -43,7 +37,6 @@ jest.mock("@config/db/models/CustomerOrder", () => {
         company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
-        amount: 12,
         priority: "1-7",
         status: "active",
         items: [{
@@ -59,7 +52,10 @@ jest.mock("@config/db/models/CustomerOrder", () => {
             template: "/template",
             preview: "/image",
             heroboard_url: "http://example.com",
-            threshold_quantity: 12
+            threshold_quantity: 12,
+            customer_order_items: {
+                order_quantity: 12
+            }
         }]
     };
 
@@ -143,7 +139,6 @@ const createdCustomerOrder = {
     company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
-    amount: 12,
     priority: "1-7",
     status: "active",
     items: [{
@@ -336,7 +331,7 @@ describe("CustomerOrderServiceImpl", (): void => {
                     order_item_id: "1",
                     order_id: customerOrderId,
                     item_id: "item-1",
-                    order_quantity: 5,
+                    order_quantity: 10,
                     received_quantity: 3
                 },
                 {
@@ -355,10 +350,12 @@ describe("CustomerOrderServiceImpl", (): void => {
                 {
                     customer_order_id: customerOrderId,
                     item_id: "item-1",
+                    order_quantity: 5,
                 },
                 {
                     customer_order_id: customerOrderId,
                     item_id: "item-2",
+                    order_quantity: 10,
                 }
             ], {
                 transaction,
@@ -418,9 +415,11 @@ describe("CustomerOrderServiceImpl", (): void => {
             const mockCustomerOrder = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
-                    name: "Test CustomerOrder"
+                    name: "Test CustomerOrder",
+                    items: []
                 })
             };
+
             jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
             CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
 
@@ -519,6 +518,7 @@ describe("CustomerOrderServiceImpl", (): void => {
             CustomerOrder.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
 
             jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+            jest.spyOn(customerOrderService as any, "getValidatedCustomerOrderWithItems").mockResolvedValue(createdCustomerOrder);
 
             const result: ICustomerOrder = await customerOrderService.update(body, serviceData);
 
@@ -567,7 +567,7 @@ describe("CustomerOrderServiceImpl", (): void => {
             CustomerOrder.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
 
             jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
-
+            jest.spyOn(customerOrderService as any, "getValidatedCustomerOrderWithItems").mockResolvedValue(createdCustomerOrder);
             CustomerOrderItems.destroy = jest.fn().mockResolvedValue(true);
             CustomerOrderItems.bulkCreate = jest.fn().mockResolvedValue(true);
 
@@ -585,8 +585,8 @@ describe("CustomerOrderServiceImpl", (): void => {
 
             expect(CustomerOrderItems.bulkCreate).toHaveBeenCalledWith(
                 [
-                    {customer_order_id: body.id, item_id: "item-1"},
-                    {customer_order_id: body.id, item_id: "item-2"}
+                    {customer_order_id: body.id, item_id: "item-1", order_quantity: 12,},
+                    {customer_order_id: body.id, item_id: "item-2", order_quantity: 12,}
                 ],
                 expect.objectContaining({
                     transaction: expect.objectContaining({
@@ -644,7 +644,7 @@ describe("CustomerOrderServiceImpl", (): void => {
     describe("fetchAll()", (): void => {
         const params = {page: 1, size: 10};
         const mockPaginate = {
-            rows: [],
+            data: [],
             count: 0,
             page: 1,
             totalPages: 0
@@ -654,17 +654,25 @@ describe("CustomerOrderServiceImpl", (): void => {
         it("should fetch all CustomerOrders successfully", async (): Promise<void> => {
             const options = {};
             const mockUser = {
-                rows: [
+                data: [
                     {
-                        id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        name: "John Doe",
-                        email: "john.doe@example.com"
+                        customer_order_id: "some-id",
+                        items: [
+                            {
+                                item_id: "item-1",
+                                name: "Item A",
+                                customer_order_items: {
+                                    order_quantity: 5
+                                }
+                            }
+                        ]
                     }
                 ],
                 count: 1,
                 page: 1,
                 totalPages: 1
             };
+
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: {page: 1, size: 10},

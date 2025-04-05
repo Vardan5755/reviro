@@ -395,6 +395,8 @@ describe("GroupServiceImpl", (): void => {
     });
 
     describe("delete()", (): void => {
+        const body = {id: "1"};
+
         it("should throw an error if group is not found", async (): Promise<void> => {
             Group.destroy = jest.fn().mockResolvedValue(null);
 
@@ -418,6 +420,25 @@ describe("GroupServiceImpl", (): void => {
 
             expect(Group.findByPk).toHaveBeenCalledWith("1");
             expect(group.destroy).toHaveBeenCalledWith();
+        });
+
+        it("should throw an error if role is not found", async (): Promise<void> => {
+            Group.findByPk = jest.fn().mockResolvedValue(null);
+
+            await expect(groupService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Group with ID 1 not found.`)
+            );
+        });
+
+        it("should throw an error if role.destroy fails", async (): Promise<void> => {
+            const errorMessage = "Database error";
+
+            const group = {destroy: jest.fn().mockRejectedValue(new Error(errorMessage))};
+            Group.findByPk = jest.fn().mockResolvedValue(group);
+
+            await expect(groupService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${errorMessage}`)
+            );
         });
     });
 
