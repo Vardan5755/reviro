@@ -15,7 +15,8 @@ const mockService = {
     delete: jest.fn(),
     update: jest.fn(),
     fetchById: jest.fn(),
-    fetchAll: jest.fn()
+    fetchAll: jest.fn(),
+    sendOrderZipEmail: jest.fn()
 };
 
 const mockReq = {body: {}, params: {}, query: {}} as unknown as Request;
@@ -131,6 +132,29 @@ describe("OrderControllerImpl", (): void => {
             expect(mockNext).toHaveBeenCalledWith(error);
         });
     });
+
+    describe("sendOrderZipEmailHandler", (): void => {
+        it("should call service.sendOrderZipEmail and handle success", async (): Promise<void> => {
+            mockService.sendOrderZipEmail = jest.fn().mockResolvedValue(null);
+
+            await controller.sendOrderZipEmailHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.sendOrderZipEmail).toHaveBeenCalled();
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({});
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
+
+        it("should handle errors and call next", async (): Promise<void> => {
+            const error = new Error("Send Order Zip Email Error");
+
+            mockService.sendOrderZipEmail = jest.fn().mockRejectedValue(error);
+
+            await controller.sendOrderZipEmailHandler(mockReq, mockRes, mockNext);
+
+            expect(mockNext).toHaveBeenCalledWith(error);
+        });
+    });
+
 
     describe("fetchAllHandler", (): void => {
         it("should call service.fetchAll and handle success", async (): Promise<void> => {

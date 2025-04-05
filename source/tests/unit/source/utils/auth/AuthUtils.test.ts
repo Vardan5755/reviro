@@ -1,0 +1,95 @@
+import {AuthUtils} from "@utils/auth/AuthUtils";
+import {IRoleTypes} from "@config/init/auth/AuthData";
+import {IUserProfile} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {IRole} from "@modules/auth-service/authorization/authorize/io/IRole";
+import {IGroup} from "@modules/auth-service/authorization/authorize/io/IGroup";
+
+describe("AuthUtils", (): void => {
+    const mockItems = [
+        {id: 1, is_editable: true},
+        {id: 2, is_editable: false},
+    ];
+
+    const callback = jest.fn((items) => items.filter(i => i.is_editable));
+
+    afterEach((): void => {
+        jest.clearAllMocks();
+    });
+
+    describe("filterRestrictedData", (): void => {
+        it("should return empty array if items is undefined", (): void => {
+            const result = AuthUtils.filterRestrictedData(undefined, {} as IUserProfile, callback);
+            expect(result).toEqual([]);
+            expect(callback).not.toHaveBeenCalled();
+        });
+
+        it("should return original items if user is TechSuperAdmin via roles", (): void => {
+            const user: IUserProfile = {
+                roles: [{name: IRoleTypes.TechSuperAdmin} as IRole],
+                groups: []
+            } as IUserProfile;
+
+            const result = AuthUtils.filterRestrictedData(mockItems, user, callback);
+            expect(result).toEqual(mockItems);
+            expect(callback).not.toHaveBeenCalled();
+        });
+
+        it("should return original items if user is TechSuperAdmin via group roles", (): void => {
+            const user: IUserProfile = {
+                roles: [],
+                groups: [
+                    {
+                        roles: [{name: IRoleTypes.TechSuperAdmin} as IRole]
+                    } as IGroup
+                ]
+            } as IUserProfile;
+
+            const result = AuthUtils.filterRestrictedData(mockItems, user, callback);
+            expect(result).toEqual(mockItems);
+            expect(callback).not.toHaveBeenCalled();
+        });
+
+        it("should call callback if user is not TechSuperAdmin", (): void => {
+            const user: IUserProfile = {
+                roles: [{name: "SomeOtherRole"} as IRole],
+                groups: [
+                    {
+                        roles: [{name: "AnotherRole"} as IRole]
+                    } as IGroup
+                ]
+            } as IUserProfile;
+
+            const result = AuthUtils.filterRestrictedData(mockItems, user, callback);
+            expect(callback).toHaveBeenCalledWith(mockItems);
+            expect(result).toEqual([{id: 1, is_editable: true}]);
+        });
+
+        it("should call callback if user has no roles or groups", (): void => {
+            const user: IUserProfile = {
+                roles: undefined,
+                groups: undefined
+            } as IUserProfile;
+
+            AuthUtils.filterRestrictedData(mockItems, user, callback);
+            expect(callback).toHaveBeenCalledWith(mockItems);
+        });
+    });
+
+    describe("hasTechSuperAdminRole (private function)", (): void => {
+        it("should return false if user is undefined", (): void => {
+            expect(AuthUtils["hasTechSuperAdminRole"](undefined)).toBe(false);
+        });
+
+        it("should return false if no matching role or group", (): void => {
+            const user: IUserProfile = {
+                roles: [{name: "OtherRole"}],
+                groups: [
+                    {
+                        roles: [{name: "AnotherRole"}]
+                    }
+                ]
+            } as IUserProfile;
+            expect(AuthUtils["hasTechSuperAdminRole"](user)).toBe(false);
+        });
+    });
+});

@@ -32,7 +32,7 @@ jest.mock("@modules/fulfillment-service/services/customer-order/validator/Custom
     }
 }));
 
-describe("ItemMiddlewares", (): void => {
+describe("CustomerOrderMiddlewares", (): void => {
     const req = {body: {}, params: {id: "123"}} as any;
     const res = {} as any;
     const next = jest.fn();
@@ -111,6 +111,32 @@ describe("ItemMiddlewares", (): void => {
         expect(validate).toHaveBeenCalledWith(
             expect.any(Function),
             ValidationTargets.PARAMS
+        );
+    });
+
+    it("should call bulkUpdateMiddlewares after validateUpdateRequestBody", async (): Promise<void> => {
+        const mockvalidateBulkUpdateStatusRequestBody = jest.fn();
+
+        CustomerOrderDataValidator.validateBulkUpdateStatusRequestBody = mockvalidateBulkUpdateStatusRequestBody;
+
+        const [
+            validationBodyMiddleware,
+            validationParamsMiddleware
+        ] = CustomerOrderMiddlewares.update.bulkUpdateMiddlewares;
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER,
+            CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER_SELF,
+            CustomerOrderPermissions.UPDATE_CUSTOMER_ORDER_STRICT
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
         );
     });
 

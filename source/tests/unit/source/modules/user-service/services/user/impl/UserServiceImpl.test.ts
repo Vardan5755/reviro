@@ -25,8 +25,29 @@ import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {PasswordUtils} from '@utils/password/PasswordUtils';
 import {FindOptions} from 'sequelize';
+import {PostgresManager} from "../../../../../../../../config/db/PostgresManager";
 
-jest.mock("@modules/user-service/services/user/validator/UserDataValidator");
+jest.mock("@modules/user-service/services/user/validator/UserDataValidator", () => {
+    const joi = require("joi");
+    return {
+        UserDataValidator: {
+            outputSchema: joi.object({
+                id: joi.string().required()
+            }),
+            validateOnboardCustomerRequestBody: jest.fn((): boolean => true),
+            validateCreateRequestBody: jest.fn((): boolean => true),
+            validateFetchByIdRequestBody: jest.fn((): boolean => true),
+            validateUpdateRequestBody: jest.fn((): boolean => true),
+            validateUpdateRequestParams: jest.fn((): boolean => true),
+            validateDeleteRequestBody: jest.fn((): boolean => true),
+            validateBuildSelfOnboardingURLRequestBody: jest.fn((): boolean => true),
+            outputValidate: jest.fn((): boolean => true),
+            validateFetchUserByGoogleIdRequestBody: jest.fn((): boolean => true),
+            validateFetchUserByEmailRequestBody: jest.fn((): boolean => true),
+            validateOnboardingURLOutput: jest.fn((): boolean => true),
+        }
+    };
+});
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("bcryptjs", () => ({
     hash: jest.fn()
@@ -533,6 +554,29 @@ describe("UserServiceImpl", (): void => {
             await expect(service.update(body, options, serviceData)).rejects.toThrow(new ServerError(ServerError.NOT_FOUND, `User with ID ${body.id} not found.`));
         });
 
+        it("should successfully update the user and return updated data", async (): Promise<void> => {
+            const commit = jest.fn();
+            const rollback = jest.fn();
+            const mockTransaction = {commit, rollback};
+
+            const mockSequelize = {
+                transaction: jest.fn().mockResolvedValue(mockTransaction)
+            };
+
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({sequelize: mockSequelize} as any);
+
+            jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
+            (User.findByPk as jest.Mock).mockResolvedValueOnce(mockUser).mockResolvedValueOnce(mockUser);
+            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
+
+            const result = await service.update(body, {}, serviceData);
+
+            expect(mockSequelize.transaction).toHaveBeenCalled();
+            expect(commit).toHaveBeenCalled();
+            expect(result).toEqual(createdUser);
+        });
+
+
         it("should throw ServerError if update fails after finding user", async (): Promise<void> => {
             (UserDataValidator.validateUpdateRequestBody as jest.Mock).mockReturnValue({value: body});
 
@@ -703,6 +747,28 @@ describe("UserServiceImpl", (): void => {
             expect(User.findByPk).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
         });
+
+        it("should enforce partner access if userProfile exists in service_data", async (): Promise<void> => {
+
+            (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({
+                value: body
+            });
+
+            const mockToJSON = jest.fn().mockReturnValue(createdUser);
+            (User.findByPk as jest.Mock).mockResolvedValue({toJSON: mockToJSON});
+
+            const enforceSpy = jest.spyOn(service["partnerAccessControlService"], "enforcePartnerAccess").mockImplementation();
+
+            const validateOutputSpy = jest.spyOn(service, "validateOutput").mockReturnValue(createdUser);
+
+            const result: IUser = await service.fetchById(body, {}, serviceData);
+
+            expect(result).toEqual(createdUser);
+            expect(User.findByPk).toHaveBeenCalled();
+            expect(enforceSpy).toHaveBeenCalled();
+            expect(validateOutputSpy).toHaveBeenCalled();
+        });
+
 
         it("should throw an error if fetching the user fails", async (): Promise<void> => {
             (UserDataValidator.validateFetchByIdRequestBody as jest.Mock).mockReturnValue({

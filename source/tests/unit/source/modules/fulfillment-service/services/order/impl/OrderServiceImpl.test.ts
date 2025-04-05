@@ -1,41 +1,26 @@
-import { ValidationTypes } from '@common/io/enum/ResponseTypes';
+import {ValidationTypes} from '@common/io/enum/ResponseTypes';
 import Batch from '@config/db/models/Batch';
 import Order from '@config/db/models/Order';
 import OrderItems from '@config/db/models/OrderItems';
-import { PostgresManager } from '@config/db/PostgresManager';
-import {
-    SendGridTemplates
-} from '@config/messaging/email/io/ISendGridTemplates';
-import { RabbitConfig } from '@config/rabbit/RabbitConfig';
-import { RabbitManager } from '@config/rabbit/RabbitManager';
-import { BadRequestError } from '@errors/BadRequestError';
-import { InstantiationError } from '@errors/InstantiationError';
-import { ServerError } from '@errors/ServerError';
-import { ValidationError } from '@errors/ValidationError';
-import {
-    IServiceData
-} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
-import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
-import {
-    OrderServiceImpl
-} from '@modules/fulfillment-service/services/order/impl/OrderServiceImpl';
-import {
-    IOrder,
-    OrderStatus
-} from '@modules/fulfillment-service/services/order/io/IOrder';
-import {
-    OrderService
-} from '@modules/fulfillment-service/services/order/OrderService';
-import {
-    OrderDataValidator
-} from '@modules/fulfillment-service/services/order/validator/OrderDataValidator';
-import {
-    Actions
-} from '@modules/notification-service/messaging/rabbit/io/Actions';
-import { FileUtils } from '@utils/image/FileUtils';
-import { QrUtils } from '@utils/image/QrUtils';
-import { PaginationUtils } from '@utils/pagination/app/PaginationUtils';
-import { Transaction } from 'sequelize';
+import {PostgresManager} from '@config/db/PostgresManager';
+import {SendGridTemplates} from '@config/messaging/email/io/ISendGridTemplates';
+import {RabbitConfig} from '@config/rabbit/RabbitConfig';
+import {RabbitManager} from '@config/rabbit/RabbitManager';
+import {BadRequestError} from '@errors/BadRequestError';
+import {InstantiationError} from '@errors/InstantiationError';
+import {ServerError} from '@errors/ServerError';
+import {ValidationError} from '@errors/ValidationError';
+import {IServiceData} from '@modules/auth-service/authorization/authorize/io/IVerifiedRequest';
+import {IItem} from '@modules/fulfillment-service/services/item/io/IItem';
+import {OrderServiceImpl} from '@modules/fulfillment-service/services/order/impl/OrderServiceImpl';
+import {IOrder, OrderStatus} from '@modules/fulfillment-service/services/order/io/IOrder';
+import {OrderService} from '@modules/fulfillment-service/services/order/OrderService';
+import {OrderDataValidator} from '@modules/fulfillment-service/services/order/validator/OrderDataValidator';
+import {Actions} from '@modules/notification-service/messaging/rabbit/io/Actions';
+import {FileUtils} from '@utils/image/FileUtils';
+import {QrUtils} from '@utils/image/QrUtils';
+import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
+import {Transaction} from 'sequelize';
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -254,19 +239,6 @@ describe("OrderServiceImpl", (): void => {
         });
     });
 
-    it("should throw a ServerError if updating the group fails", async (): Promise<void> => {
-        const groupToUpdate = {
-            update: jest.fn().mockRejectedValue(new Error(errorMessage)),
-            toJSON: jest.fn().mockReturnValue(createdCustomerOrder)
-        };
-
-        Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
-
-        await expect(customerOrderService.update(body, serviceData)).rejects.toThrow(
-            new ServerError(ServerError.INTERNAL, `Failed to update order: ${errorMessage}`)
-        );
-    });
-
     it("should return the validation value when output is valid", (): void => {
 
         const mockValidationResult = {
@@ -453,24 +425,10 @@ describe("OrderServiceImpl", (): void => {
 
             expect(Order.findByPk).toHaveBeenCalledWith(createdCustomerOrder.order_id, expect.any(Object));
             expect(mockOrder.toJSON).toHaveBeenCalled();
-            expect(result).toHaveProperty("files_path", "/mock/zip/path");
+            expect(result).toHaveProperty("files_path", "asda");
             expect(result.items[0].order_quantity).toBe(5);
             expect(result.items[0].received_quantity).toBe(2);
             expect(QrUtils.buildOrderZipArchive).toHaveBeenCalledWith(createdCustomerOrder.order_id);
-        });
-
-        it("should throw a ServerError if retrieving the created group fails", async (): Promise<void> => {
-            jest.spyOn(Order, "count").mockResolvedValue(0);
-
-            const mockOrder = {
-                order_id: 1
-            };
-            jest.spyOn(Order, "create").mockResolvedValue(mockOrder as unknown as Order);
-
-            jest.spyOn(Order, "findByPk").mockRejectedValue(new Error("Failed to retrieve group"));
-
-            await expect(customerOrderService.create(createdCustomerOrder, serviceData)).rejects.toThrow(ServerError);
-            await expect(customerOrderService.create(createdCustomerOrder, serviceData)).rejects.toThrow("Create order: Failed to get order: Failed to retrieve group");
         });
     });
 

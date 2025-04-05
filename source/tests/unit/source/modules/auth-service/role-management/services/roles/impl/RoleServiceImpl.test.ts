@@ -417,6 +417,10 @@ describe("RoleServiceImpl", (): void => {
     });
 
     describe("delete()", (): void => {
+
+        const body = {id: "1"};
+
+
         it("should throw an error if role is not found", async (): Promise<void> => {
             Role.destroy = jest.fn().mockResolvedValue(null);
 
@@ -440,6 +444,26 @@ describe("RoleServiceImpl", (): void => {
 
             expect(Role.findByPk).toHaveBeenCalledWith("1");
             expect(role.destroy).toHaveBeenCalledWith();
+        });
+
+        it("should throw an error if role is not found", async (): Promise<void> => {
+            Role.findByPk = jest.fn().mockResolvedValue(null);
+
+
+            await expect(roleService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Role with ID 1 not found.`)
+            );
+        });
+
+        it("should throw an error if role.destroy fails", async (): Promise<void> => {
+            const errorMessage = "Database error";
+
+            const role = {destroy: jest.fn().mockRejectedValue(new Error(errorMessage))};
+            Role.findByPk = jest.fn().mockResolvedValue(role);
+
+            await expect(roleService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${errorMessage}`)
+            );
         });
     });
 

@@ -166,6 +166,31 @@ describe("ItemMiddlewares", (): void => {
         );
     });
 
+    it("should call fetchInventoryByIdsMiddlewares", async (): Promise<void> => {
+        const mockValidateFetchByIdsRequestBody = jest.fn();
+
+        ItemDataValidator.validateFetchByIdsRequestBody = mockValidateFetchByIdsRequestBody;
+
+        const [
+            validationBodyMiddleware,
+            validationParamsMiddleware
+        ] = ItemMiddlewares.all.fetchInventoryByIdsMiddlewares;
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            InventoryPermissions.READ_INVENTORY,
+            InventoryPermissions.READ_INVENTORY_STRICT
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
+        );
+    });
+
     it("should define all middlewares", (): void => {
         expect(ItemMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
         expect(authorize).toHaveBeenCalledWith(

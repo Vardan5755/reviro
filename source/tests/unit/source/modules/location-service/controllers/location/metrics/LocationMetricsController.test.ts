@@ -1,15 +1,13 @@
-import { NextFunction, Request, Response } from "express";
-import { LocationMetricsController } from "@modules/location-service/controllers/metrics/LocationMetricsController";
+import {NextFunction, Request, Response} from "express";
+import {LocationMetricsController} from "@modules/location-service/controllers/metrics/LocationMetricsController";
 
-describe("LocationMetricsController", (): void =>
-{
+describe("LocationMetricsController", (): void => {
     let controller: LocationMetricsController;
     let req: Partial<Request>;
     let res: Partial<Response>;
     let next: NextFunction;
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         req = {
             params: {},
             query: {}
@@ -26,28 +24,24 @@ describe("LocationMetricsController", (): void =>
         };
     });
 
-    test("fetchByIdHandler - should return 200 with location metrics for valid ID", async (): Promise<void> =>
-    {
-        req.params = { id: "1" };
+    it("fetchByIdHandler - should return 200 with location metrics for valid ID", async (): Promise<void> => {
+        req.params = {id: "1"};
 
-        (controller.fetchByIdHandler as jest.Mock).mockImplementation(async (req: any, res: any): Promise<void> =>
-        {
-            res.status(200).json({ success: true, data: "Location metrics by ID" });
+        (controller.fetchByIdHandler as jest.Mock).mockImplementation(async (req: any, res: any): Promise<void> => {
+            res.status(200).json({success: true, data: "Location metrics by ID"});
         });
 
         await controller.fetchByIdHandler(req as Request, res as Response, next);
 
         expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({ success: true, data: "Location metrics by ID" });
+        expect(res.json).toHaveBeenCalledWith({success: true, data: "Location metrics by ID"});
         expect(next).not.toHaveBeenCalled();
     });
 
-    test("fetchByIdHandler - should call next with error for invalid ID", async (): Promise<void> =>
-    {
-        req.params = { id: "999" };
+    it("fetchByIdHandler - should call next with error for invalid ID", async (): Promise<void> => {
+        req.params = {id: "999"};
 
-        (controller.fetchByIdHandler as jest.Mock).mockImplementation(async (req: any, res: any, next: any): Promise<void> =>
-        {
+        (controller.fetchByIdHandler as jest.Mock).mockImplementation(async (req: any, res: any, next: any): Promise<void> => {
             next(new Error("Location not found"));
         });
 
@@ -58,28 +52,24 @@ describe("LocationMetricsController", (): void =>
         expect(res.json).not.toHaveBeenCalled();
     });
 
-    test("fetchWithFiltersHandler - should return 200 with filtered metrics", async (): Promise<void> =>
-    {
-        req.query = { filter: "active" };
+    it("fetchWithFiltersHandler - should return 200 with filtered metrics", async (): Promise<void> => {
+        req.query = {filter: "active"};
 
-        (controller.fetchWithFiltersHandler as jest.Mock).mockImplementation(async (req: any, res: any): Promise<void> =>
-        {
-            res.status(200).json({ success: true, data: "Filtered location metrics" });
+        (controller.fetchWithFiltersHandler as jest.Mock).mockImplementation(async (req: any, res: any): Promise<void> => {
+            res.status(200).json({success: true, data: "Filtered location metrics"});
         });
 
         await controller.fetchWithFiltersHandler(req as Request, res as Response, next);
 
         expect(res.status).toHaveBeenCalledWith(200);
-        expect(res.json).toHaveBeenCalledWith({ success: true, data: "Filtered location metrics" });
+        expect(res.json).toHaveBeenCalledWith({success: true, data: "Filtered location metrics"});
         expect(next).not.toHaveBeenCalled();
     });
 
-    test("fetchWithFiltersHandler - should call next with error for missing filters", async (): Promise<void> =>
-    {
+    it("fetchWithFiltersHandler - should call next with error for missing filters", async (): Promise<void> => {
         req.query = {};
 
-        (controller.fetchWithFiltersHandler as jest.Mock).mockImplementation(async (req: any, res: any, next: any): Promise<void> =>
-        {
+        (controller.fetchWithFiltersHandler as jest.Mock).mockImplementation(async (req: any, res: any, next: any): Promise<void> => {
             next(new Error("Invalid filters"));
         });
 

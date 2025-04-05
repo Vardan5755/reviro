@@ -12,13 +12,11 @@ const customerOrder = {
     company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
-    amount: 12,
     priority: "1-7",
     status: "active",
     items: [{
         item_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
-        order_quantity: 12,
-        min_order_quantity: 12
+        order_quantity: 12
     }] as any
 };
 
@@ -28,7 +26,6 @@ const data = {
     company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
-    amount: 12,
     priority: "1-7",
     status: "active",
     items: [{
@@ -184,6 +181,12 @@ describe("CustomerOrderDataValidator", (): void => {
 
     it("should validate outputAttributesValidate with valid data", (): void => {
         result = CustomerOrderDataValidator.outputAttributesValidate(validData);
+
+        expect(result).toBeDefined();
+    });
+
+    it("should validate validateBulkUpdateStatusRequestBody with valid data", (): void => {
+        result = CustomerOrderDataValidator.validateBulkUpdateStatusRequestBody(validData);
 
         expect(result).toBeDefined();
     });
