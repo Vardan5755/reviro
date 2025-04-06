@@ -16,6 +16,8 @@ export interface ICustomerOrder
     partner_id: string;
     priority: string;
     status: string;
+    image: string;
+    tracking_id: string;
     customer?: ICustomer;
     company?: ICompany;
     location?: ILocation;
@@ -34,6 +36,7 @@ export interface ICustomerOrderStatusUpdate
 export interface ICustomerOrderItem
 {
     item_id: string;
+    batch_size: number;
     order_quantity: number;
     customer_order_id: string;
 }
@@ -42,10 +45,23 @@ export interface IAssignCustomerOrder
 {
     id: string;
     redirect_url: string;
-    assignments: {
-        item_id: string;
-        batch_urls: string[];
-    }[];
+    tracking_id: string;
+    image: string;
+    status: string;
+    assignments: IAssignment[];
+}
+
+export interface IAssignment
+{
+    item_id: string;
+    batch_size: number;
+    order_quantity: number;
+    batch_urls: string[];
+}
+
+export interface IInventoryItemUpdate
+{
+    items: Partial<IItem>[];
 }
 
 export enum CustomerOrderStatus

@@ -1,3 +1,4 @@
+import CustomerOrder from "@config/db/models/CustomerOrder";
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
@@ -17,8 +18,10 @@ import OrderItems from "./OrderItems";
 export interface IBatch
 {
     batch_id?: string;
+    customer_order_id?: string;
     order_item_id: string;
     batch_number: number;
+    redirect_url?: string;
     qr_code_url: string;
     qr_code_path: string;
     created_at?: number;
@@ -41,6 +44,7 @@ export default class Batch extends Model<IBatch, BatchCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare order_item_id: string;
 
+    @ForeignKey(() => CustomerOrder)
     @Column({ type: DataType.STRING, allowNull: true })
     declare customer_order_id: string;
 
@@ -71,5 +75,8 @@ export default class Batch extends Model<IBatch, BatchCreationAttributes>
     declare updated_at: number;
 
     @BelongsTo(() => OrderItems)
-    declare orderItem: OrderItems;
+    declare order_item: OrderItems;
+
+    @BelongsTo(() => CustomerOrder)
+    declare customer_orders: CustomerOrder[];
 }

@@ -34,6 +34,9 @@ module.exports = {
                 type: Sequelize.BIGINT,
                 allowNull: false
             },
+            batch_size: {
+                type: Sequelize.BIGINT
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

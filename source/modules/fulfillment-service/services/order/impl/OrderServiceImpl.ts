@@ -46,6 +46,7 @@ import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { FilterUtils } from "@utils/filters/FilterUtils";
+import { IFilePath } from "@utils/image/io/IFileUtils";
 import { QrUtils } from "@utils/image/QrUtils";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -548,7 +549,7 @@ export class OrderServiceImpl implements OrderService
                 {
                     const batchIndex: number = startBatch + i;
                     const batchUrl = `${baseUrl}/${batchIndex}`;
-                    const qrPath: string = await QrUtils.generateQRCodeForURL(
+                    const qrPaths: IFilePath = await QrUtils.generateQRCodeForURL(
                         batchUrl, orderId, item.name, batchIndex, item.template
                     );
 
@@ -556,7 +557,7 @@ export class OrderServiceImpl implements OrderService
                         order_item_id: orderItem.order_item_id,
                         batch_number: batchIndex,
                         qr_code_url: batchUrl,
-                        qr_code_path: qrPath
+                        qr_code_path: qrPaths.relativePath
                     });
                 }
 

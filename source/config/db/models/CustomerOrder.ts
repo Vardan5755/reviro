@@ -1,3 +1,4 @@
+import Batch from "@config/db/models/Batch";
 import Company from "@config/db/models/Company";
 import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
@@ -13,6 +14,7 @@ import {
     DataType,
     Default,
     ForeignKey,
+    HasMany,
     Model,
     PrimaryKey,
     Table
@@ -57,6 +59,12 @@ export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCr
     @Column({ type: DataType.STRING, allowNull: false })
     declare status: string;
 
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare image: string;
+
+    @Column({ type: DataType.STRING, allowNull: true })
+    declare tracking_id: string;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,
@@ -70,6 +78,9 @@ export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCr
         defaultValue: () => Date.now()
     })
     declare updated_at: number;
+
+    @HasMany(() => Batch)
+    declare batches: Batch[];
 
     @BelongsTo(() => Customer)
     declare customer: Customer;

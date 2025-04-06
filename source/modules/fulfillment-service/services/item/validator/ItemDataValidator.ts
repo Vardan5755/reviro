@@ -52,7 +52,8 @@ export class ItemDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        order_quantity: joi.number().required()
+        order_quantity: joi.number().required(),
+        batch_size: joi.number().required()
     });
 
     /**
@@ -139,6 +140,7 @@ export class ItemDataValidator
         current_stock: joi.number().allow(null),
         received_quantity: joi.number().allow(null),
         partners: joi.array().items(PartnerDataValidator.outputSchema).allow(null),
+        batch_urls: joi.array().items(joi.string()).allow(null),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -160,6 +162,7 @@ export class ItemDataValidator
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         current_stock: joi.number().required(),
+        is_out_of_stock: joi.boolean().required(),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),

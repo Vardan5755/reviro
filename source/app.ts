@@ -8,6 +8,7 @@ import {
     setupPrometheusMonitoring
 } from "@common/middleware/PrometheusMiddleware";
 import { ApiRouter } from "@common/routes/ApiRouter";
+import { PublicRouter } from "@common/routes/PublicRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
 import {
     SocketEventManager
@@ -188,6 +189,7 @@ export class App
      */
     private setupRoutes(): void
     {
+        this.app.use("/", PublicRouter.getInstance().getRouter());
         this.app.use("/api/v1", ApiRouter.getInstance().getRouter());
 
         setupPrometheusMonitoring(this.app);

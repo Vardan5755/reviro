@@ -2,6 +2,7 @@ import { ServerError } from "@errors/ServerError";
 import {
     IOrderFilesInfo
 } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { IFilePath } from "@utils/image/io/IFileUtils";
 import archiver, { Archiver, ArchiverError } from "archiver";
 import fs, { WriteStream } from "fs";
 import fsp from "fs/promises";
@@ -35,7 +36,7 @@ export class QrUtils
         itemName: string,
         batchNumber: number,
         templatePath: string
-    ): Promise<string>
+    ): Promise<IFilePath>
     {
         try
         {
@@ -48,7 +49,10 @@ export class QrUtils
             await QRCode.toFile(qrPath, url);
             await fsp.copyFile(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
 
-            return qrPath;
+            return {
+                absolutePath: qrPath,
+                relativePath: `/uploads/qr-codes/temp-zips/order-${orderId}/${itemName}/batch-${batchNumber}.png`
+            };
         }
         catch (error)
         {

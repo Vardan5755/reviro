@@ -101,8 +101,13 @@ export class CustomerOrderDataValidator
      */
     private static assignBatchesRequestBodySchema: ObjectSchema = joi.object().keys({
         redirect_url: joi.string().uri().required(),
+        status: joi.string().required(),
+        tracking_id: joi.string().required(),
+        image: joi.string().required(),
         assignments: joi.array().items(joi.object().keys({
             item_id: joi.string().required(),
+            batch_size: joi.number().required(),
+            order_quantity: joi.number().required(),
             batch_urls: joi.array().items(joi.string()).min(1).required()
         })).min(1).required()
     });

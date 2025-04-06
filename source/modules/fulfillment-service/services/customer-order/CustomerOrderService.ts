@@ -19,7 +19,7 @@ export interface CustomerOrderService extends Service
 
     updateStatusesBatch(body: ICustomerOrderStatusUpdate, service_data?: IServiceData): Promise<ICustomerOrder[]>;
 
-    assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data?: IServiceData): Promise<void>;
+    assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data?: IServiceData): Promise<ICustomerOrder>;
 
     delete(body: Partial<IById>, service_data?: IServiceData): Promise<IDeleteBody>;
 

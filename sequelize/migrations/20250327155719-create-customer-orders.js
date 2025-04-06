@@ -58,6 +58,12 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            tracking_id: {
+                type: Sequelize.STRING
+            },
+            image: {
+                type: Sequelize.STRING
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

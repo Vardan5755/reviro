@@ -106,7 +106,7 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     declare company_metrics: CompanyMetrics;
 
     @HasMany(() => CustomerOrder)
-    declare customerOrders: CustomerOrder[];
+    declare customer_orders: CustomerOrder[];
 
     @BelongsTo(() => Customer)
     declare customer: Customer;

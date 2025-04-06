@@ -136,7 +136,8 @@ export class InventoryServiceImpl implements InventoryService
                         ...partnerInfo,
                         region
                     },
-                    current_stock: partner_item?.current_stock ?? 0
+                    current_stock: partner_item ? Number(partner_item.current_stock) : 0,
+                    is_out_of_stock: partner_item ? Number(partner_item.current_stock) < Number(item.threshold_quantity) : false
                 };
             });
         });
@@ -171,7 +172,7 @@ export class InventoryServiceImpl implements InventoryService
                     {
                         model: Partner,
                         through: {
-                            as: "partner_items",
+                            as: "partner_item",
                             attributes: ["current_stock"]
                         },
                         include: [Region],
@@ -206,7 +207,8 @@ export class InventoryServiceImpl implements InventoryService
                         ...partnerInfo,
                         region
                     },
-                    current_stock: partner_item?.current_stock ?? 0
+                    current_stock: partner_item ? Number(partner_item.current_stock) : 0,
+                    is_out_of_stock: partner_item ? Number(partner_item.current_stock) < Number(item.threshold_quantity) : false
                 };
             });
         });

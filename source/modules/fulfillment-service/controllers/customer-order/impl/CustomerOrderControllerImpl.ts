@@ -193,11 +193,13 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
      */
     public assignBatchesToCustomerOrderHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
+        let customerOrder: ICustomerOrder;
+
         try
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            await this.service.assignBatchesToCustomerOrder({ ...req.body, ...req.params }, service_data);
+            customerOrder = await this.service.assignBatchesToCustomerOrder({ ...req.body, ...req.params }, service_data);
         }
         catch (error)
         {
@@ -207,7 +209,7 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
             return;
         }
 
-        this.handleSuccessResponse(res, {});
+        this.handleSuccessResponse(res, customerOrder);
     };
 
     /**

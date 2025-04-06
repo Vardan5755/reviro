@@ -1,12 +1,21 @@
+import CustomerOrder from "@config/db/models/CustomerOrder";
+import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Order from "@config/db/models/Order";
 import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { BelongsToMany, Column, DataType, Default, Model, PrimaryKey, Table } from "sequelize-typescript";
+import {
+    BelongsToMany,
+    Column,
+    DataType,
+    Default,
+    HasMany,
+    Model,
+    PrimaryKey,
+    Table
+} from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
-import CustomerOrder from "@config/db/models/CustomerOrder";
-import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 
 interface ItemCreationAttributes extends Omit<IItem, "item_id" | "created_at" | "updated_at">
 {
@@ -83,11 +92,14 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
         through: () => CustomerOrderItems,
         constraints: false
     })
-    declare customerOrders: CustomerOrder[];
+    declare customer_orders: CustomerOrder[];
 
     @BelongsToMany(() => Order, {
         through: () => OrderItems,
         constraints: false
     })
     declare orders: Order[];
+
+    @HasMany(() => PartnerItems)
+    declare partner_items: PartnerItems[];
 }

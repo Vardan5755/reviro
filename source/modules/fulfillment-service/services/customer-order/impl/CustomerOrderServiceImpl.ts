@@ -14,10 +14,14 @@ import CustomerOrder from "@config/db/models/CustomerOrder";
 import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
+import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
+import PartnerItems from "@config/db/models/PartnerItems";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -30,6 +34,7 @@ import {
 } from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
 import {
     IAssignCustomerOrder,
+    IAssignment,
     ICustomerOrder,
     ICustomerOrderItem,
     ICustomerOrderStatusUpdate
@@ -117,6 +122,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,
+                batch_size: item.batch_size,
                 order_quantity: item.order_quantity,
                 customer_order_id: customerOrder.customer_order_id
             }));
@@ -133,7 +139,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customerOrder with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return await this.getValidatedCustomerOrderWithItems(customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
+        return await this.getValidatedCustomerOrder(customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
     };
 
     /**
@@ -228,7 +234,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update customer order: ${error.message}`);
         }
 
-        return await this.getValidatedCustomerOrderWithItems(id);
+        return await this.getValidatedCustomerOrder(id);
     }
 
     /**
@@ -265,11 +271,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * @throws ValidationError if validation fails.
      * @throws ServerError if assignment fails.
      */
-    public async assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<void>
+    public async assignBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<ICustomerOrder>
     {
         try
         {
-            await this.assignScannedBatchesToCustomerOrder(body, service_data);
+            return this.assignScannedBatchesToCustomerOrder(body, service_data);
         }
         catch (error)
         {
@@ -292,6 +298,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const { id } = body;
 
         let customerOrder: CustomerOrder;
+        let allBatches: Batch[];
 
         try
         {
@@ -311,6 +318,22 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }
                 ]
             });
+
+            allBatches = await Batch.findAll({
+                where: {
+                    customer_order_id: id
+                },
+                attributes: [
+                    "qr_code_url",
+                    "order_item_id"
+                ],
+                include: [
+                    {
+                        model: OrderItems,
+                        attributes: ["item_id"]
+                    }
+                ]
+            });
         }
         catch (error)
         {
@@ -326,12 +349,34 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
+        const batchMap = new Map<string, string[]>();
+
+        allBatches.forEach((batch: Batch): void =>
+        {
+            const itemId: string = batch.order_item?.item_id;
+
+            if (!itemId)
+            {
+                return;
+            }
+
+            const urls: string[] = batchMap.get(itemId) || [];
+            urls.push(batch.qr_code_url);
+            batchMap.set(itemId, urls);
+        });
+
         const result: ICustomerOrder = {
             ...plainCustomerOrder,
-            items: plainCustomerOrder.items.map((item: Partial<IItem>) => ({
-                ...item,
-                order_quantity: Number(item.customer_order_items.order_quantity)
-            }))
+            items: plainCustomerOrder.items.map((item: Partial<IItem>) =>
+            {
+                const batch_urls: string[] = batchMap.get(item.item_id) || [];
+
+                return {
+                    ...item,
+                    order_quantity: Number(item.customer_order_items.order_quantity),
+                    batch_urls
+                };
+            })
         };
 
         return <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
@@ -358,6 +403,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         });
 
         let customerOrders: IPaginatedResult<ICustomerOrder>;
+        let allBatches: Batch[];
 
         try
         {
@@ -377,20 +423,56 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }
                 ]
             });
+
+            const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
+
+            allBatches = await Batch.findAll({
+                where: {
+                    customer_order_id: customerOrderIds
+                },
+                attributes: [
+                    "qr_code_url",
+                    "customer_order_id",
+                    "order_item_id"
+                ],
+                include: [
+                    {
+                        model: OrderItems,
+                        attributes: ["item_id"]
+                    }
+                ]
+            });
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customer order with error:  ${error.message}`);
         }
 
+        const batchMap = new Map<string, string[]>();
+
+        allBatches.forEach(batch =>
+        {
+            const itemId: string = batch.order_item?.item_id;
+            const key = `${batch.customer_order_id}-${itemId}`;
+            const urls: string[] = batchMap.get(key) || [];
+            urls.push(batch.qr_code_url);
+            batchMap.set(key, urls);
+        });
+
         customerOrders.data = customerOrders.data.map((customerOrder: ICustomerOrder) =>
         {
             return {
                 ...customerOrder,
-                items: customerOrder.items.map((item: IItem) => ({
-                    ...item,
-                    order_quantity: Number(item.customer_order_items.order_quantity)
-                }))
+                items: customerOrder.items.map((item: IItem) =>
+                {
+                    const batch_urls: string[] = batchMap.get(`${customerOrder.customer_order_id}-${item.item_id}`) || [];
+
+                    return {
+                        ...item,
+                        order_quantity: Number(item.customer_order_items.order_quantity),
+                        batch_urls
+                    };
+                })
             };
         });
 
@@ -405,45 +487,172 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * @throws ValidationError if validation fails.
      * @throws ServerError if assignment fails.
      */
-    private async assignScannedBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<void>
+    // TODO: optimize this function and make it more readable
+    private async assignScannedBatchesToCustomerOrder(body: IAssignCustomerOrder, service_data: IServiceData): Promise<ICustomerOrder>
     {
         /// TODO: enforce partner access
         // this.partnerAccessControlService.enforcePartnerAccess<Partial<CustomerOrder>>(customerOrder, service_data.verified_user);
-        const { id, redirect_url, assignments } = body;
+        const {
+            id,
+            redirect_url,
+            assignments,
+            status,
+            image,
+            tracking_id
+        } = body;
 
-        const allUrls: string[] = assignments.flatMap(assignment => assignment.batch_urls);
+        const itemIdToBatchUrls: Map<string, string[]> = new Map<string, string[]>();
 
-        const batches: Batch[] = await Batch.findAll({ where: { qr_code_url: allUrls } });
+        const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
-        const batchUrlToBatchMap = new Map(batches.map((batch: Batch) => [
-            batch.qr_code_url,
-            batch
-        ]));
-
-        const updates: Promise<Batch>[] = [];
-
-        for (const assignment of assignments)
+        try
         {
-            // @ts-ignore
-            const { item_id, batch_urls } = assignment;
-
-            for (const url of batch_urls)
-            {
-                const batch: Batch = batchUrlToBatchMap.get(url);
-
-                if (!batch)
+            const [
+                _,
+                [updatedCustomerOrder]
+            ] = await CustomerOrder.update(
+                { status, image, tracking_id },
                 {
-                    throw new ValidationError(ValidationError.INPUT, `Batch with QR code ${url} not found`);
+                    where: { customer_order_id: id },
+                    returning: true,
+                    transaction
                 }
+            );
 
-                batch.redirect_url = redirect_url;
-                batch.customer_order_id = id;
+            const batchSizeValues: string[] = [];
+            const batchSizeReplacements: Record<string, string | number> = {};
 
-                updates.push(batch.save());
+            assignments.forEach((assignment: IAssignment, index: number): void =>
+            {
+                const idx: number = index + 1;
+                batchSizeValues.push(`(:customer_order_id_${idx}, :item_id_${idx}, :batch_size_${idx})`);
+                batchSizeReplacements[`customer_order_id_${idx}`] = id;
+                batchSizeReplacements[`item_id_${idx}`] = assignment.item_id;
+                batchSizeReplacements[`batch_size_${idx}`] = assignment.batch_size;
+            });
+
+            // language=SQL format=false
+            const updateCustomerOrderItemsQuery = `
+                UPDATE customer_order_items AS coi SET 
+                  batch_size = data.batch_size
+                FROM (
+                    VALUES ${batchSizeValues.join(",\n")}
+                ) AS data(customer_order_id, item_id, batch_size)
+                WHERE coi.customer_order_id = data.customer_order_id AND coi.item_id = data.item_id;
+            `;
+
+            await PostgresManager.getInstance().sequelize.query(updateCustomerOrderItemsQuery, {
+                replacements: batchSizeReplacements,
+                transaction
+            });
+
+            const batchUpdateValues: string[] = [];
+            const batchUpdateReplacements: Record<string, string> = {};
+            let batchIdx: number = 1;
+
+            for (const assignment of assignments)
+            {
+                itemIdToBatchUrls.set(assignment.item_id, assignment.batch_urls);
+
+                for (const url of assignment.batch_urls)
+                {
+                    batchUpdateValues.push(`(:qr_code_url_${batchIdx}, :redirect_url_${batchIdx}, :customer_order_id_${batchIdx})`);
+                    batchUpdateReplacements[`qr_code_url_${batchIdx}`] = url;
+                    batchUpdateReplacements[`redirect_url_${batchIdx}`] = redirect_url;
+                    batchUpdateReplacements[`customer_order_id_${batchIdx}`] = id;
+                    batchIdx++;
+                }
             }
-        }
 
-        await Promise.all(updates);
+            // language=SQL format=false
+            const updateBatchQuery = `
+                UPDATE batches AS b SET 
+                  redirect_url = data.redirect_url,
+                  customer_order_id = data.customer_order_id
+                FROM (
+                  VALUES ${batchUpdateValues.join(",\n")}
+                ) AS data(qr_code_url, redirect_url, customer_order_id)
+                WHERE b.qr_code_url = data.qr_code_url;
+            `;
+
+            await PostgresManager.getInstance().sequelize.query(updateBatchQuery, {
+                replacements: batchUpdateReplacements,
+                transaction
+            });
+
+            const partnerId: string = service_data?.verified_user?.partner_id || updatedCustomerOrder.partner_id;
+
+            const stockUpdateValues: string[] = [];
+            const stockUpdateReplacements: Record<string, string | number> = {};
+
+            assignments.forEach((item: IAssignment, index: number): void =>
+            {
+                const i: number = index + 1;
+                stockUpdateValues.push(`(:partner_id_${i}, :item_id_${i}, :decrement_${i})`);
+                stockUpdateReplacements[`partner_id_${i}`] = partnerId;
+                stockUpdateReplacements[`item_id_${i}`] = item.item_id;
+                stockUpdateReplacements[`decrement_${i}`] = item.order_quantity;
+            });
+
+            // language=SQL format=false
+            const stockUpdateQuery = `
+                UPDATE partner_items AS pi SET
+                  current_stock = GREATEST(0, pi.current_stock - data.decrement)
+                FROM (
+                  VALUES ${stockUpdateValues.join(",\n")}
+                ) AS data(partner_id, item_id, decrement)
+                WHERE pi.partner_id = data.partner_id AND pi.item_id = data.item_id;
+            `;
+
+            await PostgresManager.getInstance().sequelize.query(stockUpdateQuery, {
+                transaction,
+                replacements: stockUpdateReplacements
+            });
+
+            const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(id);
+
+            const itemIdToThresholdQuantity: Map<string, number> = new Map<string, number>();
+
+            validatedCustomerOrderWithItems.items = validatedCustomerOrderWithItems.items.map((item: IItem): IItem =>
+            {
+                itemIdToThresholdQuantity.set(item.item_id, item.threshold_quantity);
+
+                return {
+                    ...item,
+                    batch_urls: itemIdToBatchUrls.get(item.item_id) || []
+                };
+            });
+
+            const itemIds: string[] = assignments.map((assignment: IAssignment): string => assignment.item_id);
+
+            const updatedPartnerItems: PartnerItems[] = await PartnerItems.findAll({
+                where: {
+                    partner_id: partnerId,
+                    item_id: itemIds
+                },
+                attributes: [
+                    "item_id",
+                    "current_stock"
+                ]
+            });
+
+            SocketManager.getInstance().broadcast(SocketEvents.INVENTORY_UPDATE, {
+                items: updatedPartnerItems.map((item: PartnerItems) => ({
+                    item_id: item.item_id,
+                    current_stock: Number(item.current_stock) || 0,
+                    is_out_of_stock: Number(item.current_stock) < Number(itemIdToThresholdQuantity.get(item.item_id) || 0)
+                }))
+            });
+
+            await transaction.commit();
+
+            return validatedCustomerOrderWithItems;
+        }
+        catch (error)
+        {
+            await transaction.rollback();
+            throw new ServerError(ServerError.INTERNAL, `Failed to assign scanned batches: ${error.message}`);
+        }
     }
 
     /**
@@ -494,7 +703,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            const dbOrders: CustomerOrder[] = await CustomerOrder.findAll({ where: { customer_order_id: ids }, transaction });
+            const dbOrders: CustomerOrder[] = await CustomerOrder.findAll({
+                where: { customer_order_id: ids },
+                transaction
+            });
 
             for (const order of dbOrders)
             {
@@ -514,12 +726,12 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             // language=SQL format=false
             const updateQuery = `
-            UPDATE customer_orders AS co SET
-                status = data.status
-            FROM (
-                VALUES ${values.join(", ")}
-            ) AS data(customer_order_id, status)
-            WHERE co.customer_order_id = data.customer_order_id;
+                UPDATE customer_orders AS co SET
+                    status = data.status
+                FROM (
+                    VALUES ${values.join(", ")}
+                ) AS data(customer_order_id, status)
+                WHERE co.customer_order_id = data.customer_order_id;
         `;
 
             await PostgresManager.getInstance().sequelize.query(updateQuery, {
@@ -637,6 +849,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const newCustomerOrderItem: ICustomerOrderItem[] = items.map((item: IItem): ICustomerOrderItem => ({
             customer_order_id: customerOrderId,
             order_quantity: item.order_quantity,
+            batch_size: item.batch_size,
             item_id: item.item_id
         }));
 
@@ -656,7 +869,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * @returns The validated order with enriched item data.
      * @throws ServerError.INTERNAL if retrieval fails.
      */
-    private async getValidatedCustomerOrderWithItems(id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
+    private async getValidatedCustomerOrder(id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
     {
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
@@ -675,7 +888,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             transaction
         });
 
-        if (transactionEnvType === TransactionEnvType.INTERNAL)
+        if (transaction && transactionEnvType === TransactionEnvType.INTERNAL)
         {
             await transaction.commit();
         }

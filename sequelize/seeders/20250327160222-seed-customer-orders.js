@@ -26,6 +26,8 @@ module.exports = {
                 location_id: locationRows[0].location_id,
                 partner_id: partnerRows[0].partner_id,
                 status: "NEW",
+                tracking_id: "1234567890",
+                image: "/uploads/1234567890.png",
                 priority: "7-14 days",
                 created_at: Date.now(),
                 updated_at: Date.now()
@@ -37,6 +39,8 @@ module.exports = {
                 location_id: locationRows[2].location_id,
                 partner_id: partnerRows[1].partner_id,
                 status: "WAITING_FOR_SHIPPING",
+                tracking_id: "0987654321",
+                image: "/uploads/0987654321.png",
                 priority: "1-7 days",
                 created_at: Date.now(),
                 updated_at: Date.now()

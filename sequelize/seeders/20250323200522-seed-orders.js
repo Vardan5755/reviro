@@ -14,7 +14,7 @@ module.exports = {
                 order_id: uuidv4(),
                 partner_id: partnerRows[0].partner_id,
                 status: "ORDER_CREATED",
-                files_path: "uploads/file1.zip",
+                files_path: "/uploads/file1.zip",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -22,7 +22,7 @@ module.exports = {
                 order_id: uuidv4(),
                 partner_id: partnerRows[0].partner_id,
                 status: "ORDER_SENT",
-                files_path: "uploads/file2.zip",
+                files_path: "/uploads/file2.zip",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -30,7 +30,7 @@ module.exports = {
                 order_id: uuidv4(),
                 partner_id: partnerRows[1].partner_id,
                 status: "ORDER_RECEIVED",
-                files_path: "uploads/file3.zip",
+                files_path: "/uploads/file3.zip",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

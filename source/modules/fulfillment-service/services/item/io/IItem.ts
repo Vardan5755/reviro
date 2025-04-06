@@ -33,6 +33,7 @@ export interface IItem
     partners?: IPartner[];
     order_items?: IOrderItem;
     customer_order_items?: ICustomerOrderItem;
+    batch_urls?: string[];
     created_at?: number;
     updated_at?: number;
 }
@@ -41,6 +42,7 @@ export interface IFlattenedInventoryItem extends IItem
 {
     partner: IPartner & { region: IRegion };
     current_stock: number;
+    is_out_of_stock: boolean;
 }
 
 export interface IItemFetchParams extends IPaginationParams, ICommonFetchParams

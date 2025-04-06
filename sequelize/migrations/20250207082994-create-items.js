@@ -16,7 +16,7 @@ module.exports = {
                 allowNull: false
             },
             price_per_batch: {
-                type: Sequelize.BIGINT,
+                type: Sequelize.FLOAT,
                 allowNull: false
             },
             currency: {

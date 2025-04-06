@@ -39,13 +39,13 @@ export class ApiRouter extends CustomRouter
 
     /**
      * Creates an instance of `ApiRouter`.
-     * Initializes the router wit all endpoint.
+     * Initializes the router wit all endpoints.
      */
     constructor(enforce: () => void)
     {
         if (enforce !== Enforce)
         {
-            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerLocalStrategy.getInstance() instead of new.");
+            throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ApiRouter.getInstance() instead of new.");
         }
 
         super();
