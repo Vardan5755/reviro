@@ -152,7 +152,7 @@ export class SendGridProvider implements IEmailProvider
     }
 
     /**
-     * Handles sending a rendering email.
+     * Handles sending a certificate email.
      *
      * @param data - The data to validate.
      * @param emailBody - The email body.

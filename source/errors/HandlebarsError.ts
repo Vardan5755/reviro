@@ -6,7 +6,7 @@ import { CustomError } from "./CustomError";
 const logger: pino.Logger = createLogger(module);
 
 /**
- * Class representing an Handlebars error.
+ * Class representing a Handlebars error.
  * Extends the CustomError class.
  */
 export class HandlebarsError extends CustomError

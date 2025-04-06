@@ -50,7 +50,7 @@ export class SendgridDataValidator
     }).xor("user_id", "customer_id");
 
     /**
-     * Schema for validating the request body of sending a rendering email.
+     * Schema for validating the request body of sending a certificate email.
      *
      * @private
      */
@@ -99,7 +99,7 @@ export class SendgridDataValidator
     }
 
     /**
-     * Validates the request body for sending a rendering email.
+     * Validates the request body for sending a certificate email.
      *
      * @param data - The data to validate.
      * @returns The validation result.
