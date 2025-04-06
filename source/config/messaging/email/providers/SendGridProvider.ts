@@ -200,7 +200,7 @@ export class SendGridProvider implements IEmailProvider
         emailBody.attachments = [
             {
                 content: StringFormatter.toBase64(attachment),
-                filename: "rendering.pdf",
+                filename: "certificate.pdf",
                 type: "application/pdf",
                 disposition: "attachment"
             }
