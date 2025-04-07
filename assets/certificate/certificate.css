@@ -19,7 +19,7 @@ body {
     background-position: center;
     background-repeat: no-repeat;
     background-size: auto 100%;
-    background-image: url('http://localhost:3000/api/v1/assets/certificate/certificate.png');
+    background-image: url('http://localhost:3000/assets/certificate/certificate.png');
 
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

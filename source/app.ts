@@ -180,8 +180,6 @@ export class App
         this.app.use(passport.initialize());
         this.app.use(passport.session());
         this.app.use(CorsUtils.setupCors());
-
-        this.initializeStaticPaths();
     }
 
     /**
@@ -189,8 +187,10 @@ export class App
      */
     private setupRoutes(): void
     {
-        this.app.use("/", PublicRouter.getInstance().getRouter());
+        this.initializeStaticPaths();
+
         this.app.use("/api/v1", ApiRouter.getInstance().getRouter());
+        this.app.use("/", PublicRouter.getInstance().getRouter());
 
         setupPrometheusMonitoring(this.app);
 
@@ -234,9 +234,9 @@ export class App
      */
     private initializeStaticPaths(): void
     {
-        this.app.use("/api/v1/uploads", express.static(path.join(__dirname, "../public/uploads")));
-        this.app.use("/api/v1/templates", express.static(path.join(__dirname, "../public/templates")));
-        this.app.use("/api/v1/certificates", express.static(path.join(__dirname, "../public/certificates")));
-        this.app.use("/api/v1/assets", express.static(path.join(__dirname, "../assets")));
+        this.app.use("uploads", express.static(path.join(__dirname, "../public/uploads")));
+        this.app.use("templates", express.static(path.join(__dirname, "../public/templates")));
+        this.app.use("certificates", express.static(path.join(__dirname, "../public/certificates")));
+        this.app.use("assets", express.static(path.join(__dirname, "../assets")));
     }
 }
