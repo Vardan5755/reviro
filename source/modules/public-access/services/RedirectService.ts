@@ -1,4 +1,4 @@
 export interface RedirectService
 {
-    resolveRedirect(params: {}): Promise<void>;
+    resolveRedirect(params: {}): Promise<string>;
 }

@@ -234,9 +234,9 @@ export class App
      */
     private initializeStaticPaths(): void
     {
-        this.app.use("/uploads", express.static(path.join(__dirname, "../public/uploads")));
-        this.app.use("/templates", express.static(path.join(__dirname, "../public/templates")));
-        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates")));
-        this.app.use("/assets", express.static(path.join(__dirname, "../assets")));
+        this.app.use("/uploads", express.static(path.join(__dirname, "../public/uploads"), { fallthrough: false }));
+        this.app.use("/templates", express.static(path.join(__dirname, "../public/templates"), { fallthrough: false }));
+        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates"), { fallthrough: false }));
+        this.app.use("/assets", express.static(path.join(__dirname, "../assets"), { fallthrough: false }));
     }
 }

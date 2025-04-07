@@ -68,7 +68,7 @@ export class RedirectRouter extends CustomRouter
         /**
          * Route to redirect to the qr-code page.
          */
-        this.route("/:item_slug/:batch_number")
+        this.route("/:item_slug([a-zA-Z0-9-_]+)/:batch_number(\\d+)")
             .get(...RedirectMiddlewares.redirect.redirectMiddlewares, this.redirectController.redirectHandler);
     }
 }

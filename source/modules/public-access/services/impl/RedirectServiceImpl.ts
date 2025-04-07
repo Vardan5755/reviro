@@ -53,7 +53,7 @@ export class RedirectServiceImpl implements RedirectService
      * @param body - The request body containing the QR code information.
      * @throws ServerError if the batch is not found or the redirect URL is missing.
      */
-    public async resolveRedirect(body: IQrRedirect): Promise<void>
+    public async resolveRedirect(body: IQrRedirect): Promise<string>
     {
         const { item_slug, batch_number } = body;
 
@@ -67,6 +67,8 @@ export class RedirectServiceImpl implements RedirectService
         {
             throw new ServerError(ServerError.INTERNAL, `Batch not found for qr code url ${qrUrl}`);
         }
+
+        return batch.redirect_url;
     }
 }
 

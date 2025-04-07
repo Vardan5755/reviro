@@ -67,14 +67,15 @@ export class RedirectControllerImpl implements RedirectController
      * Handles the creation of a new redirect-order.
      *
      * @param req - The request object.
-     * @param _res - The response object.
+     * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public redirectHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    public redirectHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {
-            await this.service.resolveRedirect(req.params);
+            const redirect_url: string = await this.service.resolveRedirect(req.params);
+            res.redirect(redirect_url);
         }
         catch (error)
         {
