@@ -141,6 +141,7 @@ export class CustomerOrderDataValidator
         location: LocationDataValidator.outputSchema.allow(Constants.NULL),
         partner: PartnerDataValidator.outputOrderSchema.allow(Constants.NULL),
         items: joi.array().items(ItemDataValidator.outputSchema).min(1).required(),
+        tracking_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().required(),
         priority: joi.string().required(),
         created_at: joi.number().required(),
@@ -172,6 +173,7 @@ export class CustomerOrderDataValidator
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
