@@ -11,6 +11,7 @@ import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -96,7 +97,7 @@ export class RoleServiceImpl implements RoleService
 
         if (existingRole > 0)
         {
-            throw new ValidationError(ValidationError.INPUT, `Role with name '${name}' already exists.`);
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Role with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.ROLE });
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();

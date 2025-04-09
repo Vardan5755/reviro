@@ -12,6 +12,7 @@ import PartnerItems from "@config/db/models/PartnerItems";
 import Region from "@config/db/models/Region";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -99,6 +100,8 @@ export class ItemServiceImpl implements ItemService
     {
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
+
+        this.checkIfUrlIsUnique(body);
 
         try
         {
@@ -369,6 +372,28 @@ export class ItemServiceImpl implements ItemService
 
         return <IPaginatedResult<IItem>> this.validateOutput(items, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Checks if the URL of the item is unique.
+     *
+     * @param body - The request body containing item data.
+     * @throws ValidationError if the URL is not unique.
+     */
+    private checkIfUrlIsUnique(body: Partial<IItem>): void
+    {
+        Item.findOne({ where: { heroboard_url: body.heroboard_url } })
+            .then((item: Item): void =>
+            {
+                if (item)
+                {
+                    throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${body.heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
+                }
+            })
+            .catch((error: Error): never =>
+            {
+                throw new ServerError(ServerError.INTERNAL, `Failed to check item URL uniqueness with error: ${error.message}`);
+            });
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

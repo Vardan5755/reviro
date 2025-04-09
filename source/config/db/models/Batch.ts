@@ -8,6 +8,7 @@ import {
     DataType,
     Default,
     ForeignKey,
+    Index,
     Model,
     PrimaryKey,
     Table
@@ -40,6 +41,7 @@ export default class Batch extends Model<IBatch, BatchCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare batch_id: string;
 
+    @Index
     @ForeignKey(() => OrderItems)
     @Column({ type: DataType.STRING, allowNull: false })
     declare order_item_id: string;
@@ -51,6 +53,7 @@ export default class Batch extends Model<IBatch, BatchCreationAttributes>
     @Column({ type: DataType.INTEGER, allowNull: false })
     declare batch_number: number;
 
+    @Index
     @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare qr_code_url: string;
 

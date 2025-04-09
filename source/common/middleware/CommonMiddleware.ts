@@ -49,18 +49,20 @@ export function errorPageHandler(err: CustomError, req: Request, res: Response, 
 
     errorResponse.errors = [
         {
-            code: err["code"],
+            code: err.code,
             name: err.name,
             forwarded: errorForwarded,
             service: Config.getInstance().appConfig.name,
             message: message,
+            fields: err.fields,
+            info: err.info,
             stack: typeof err.stack === "string" ? err.stack.split("\n") : err.stack
         }
     ];
 
-    if (err["data"])
+    if (err.data)
     {
-        errorResponse["data"] = err["data"];
+        errorResponse["data"] = err.data;
     }
 
     res.status(err["status"] || 500);

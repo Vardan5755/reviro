@@ -52,8 +52,7 @@ export class ItemDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        order_quantity: joi.number().required(),
-        batch_size: joi.number().required()
+        order_quantity: joi.number().required()
     });
 
     /**
@@ -129,6 +128,7 @@ export class ItemDataValidator
         currency: joi.string().required(),
         language: joi.string().required(),
         batch_size: joi.number().required(),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),

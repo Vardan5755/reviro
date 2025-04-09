@@ -106,7 +106,7 @@ export class CustomerOrderDataValidator
         image: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         assignments: joi.array().items(joi.object().keys({
             item_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-            batch_size: joi.number().required(),
+            batch_quantity: joi.number().required(),
             order_quantity: joi.number().required(),
             batch_urls: joi.array().items(joi.string()).min(1).required()
         })).min(1).required()

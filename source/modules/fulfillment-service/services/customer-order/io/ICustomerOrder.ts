@@ -36,7 +36,7 @@ export interface ICustomerOrderStatusUpdate
 export interface ICustomerOrderItem
 {
     item_id: string;
-    batch_size: number;
+    batch_quantity?: number;
     order_quantity: number;
     customer_order_id: string;
 }
@@ -54,7 +54,7 @@ export interface IAssignCustomerOrder
 export interface IAssignment
 {
     item_id: string;
-    batch_size: number;
+    batch_quantity: number;
     order_quantity: number;
     batch_urls: string[];
 }

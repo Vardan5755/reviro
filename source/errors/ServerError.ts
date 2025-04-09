@@ -35,13 +35,17 @@ export class ServerError extends CustomError
      * Constructs a new instance of the ServerError class.
      * @param code - The error code.
      * @param message - The error message.
+     * @param fields - Optional array of fields related to the error.
+     * @param data - Optional additional data associated with the error.
      */
-    constructor(code: string, message: string)
+    constructor(code: string, message: string, fields?: string[], data?: Record<string, any>)
     {
         super("ServerError");
         this.code = code;
         this.message = message;
         this.status = this.getStatus();
+        this.fields = fields;
+        this.data = data;
     }
 
     /**
@@ -57,13 +61,11 @@ export class ServerError extends CustomError
             [ServerError.CONFLICT]: HttpStatuses.HTTP_STATUS_CONFLICT
         };
 
-        const retStatus: number = statusMap[this.code];
+        const retStatus: number = statusMap[this.code || ""] || HttpStatuses.HTTP_STATUS_BAD_REQUEST;
 
-        if (!retStatus)
+        if (!statusMap[this.code || ""])
         {
             logger.warn(`Unknown error status code ${this.code}`);
-
-            return HttpStatuses.HTTP_STATUS_BAD_REQUEST;
         }
 
         return retStatus;

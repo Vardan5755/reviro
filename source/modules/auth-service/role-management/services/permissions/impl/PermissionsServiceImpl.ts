@@ -2,6 +2,7 @@ import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import Permission from "@config/db/models/Permission";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -76,7 +77,7 @@ export class PermissionServiceImpl implements PermissionService
 
         if (existingPermission > 0)
         {
-            throw new ValidationError(ValidationError.INPUT, `Permission with name '${name}' already exists.`);
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Permission with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.PERMISSION });
         }
 
         let permission: Permission;

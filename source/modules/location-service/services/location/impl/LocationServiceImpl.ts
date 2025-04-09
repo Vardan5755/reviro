@@ -9,29 +9,57 @@ import Review from "@config/db/models/Review";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import {
+    SendGridTemplates
+} from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import {
+    AuthenticationService
+} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import {
+    AuthConstants
+} from "@modules/auth-service/controllers/io/AuthConstants";
 import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
-import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { OrderStatus } from "@modules/fulfillment-service/services/order/io/IOrder";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
-import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
-import { LocationService } from "@modules/location-service/services/location/LocationService";
-import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
-import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { IBaseEvent, ISubscriptionQuantityIncrement } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import {
+    OrderStatus
+} from "@modules/fulfillment-service/services/order/io/IOrder";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import {
+    IPartner
+} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import {
+    ILocation,
+    ILocationBulk,
+    ILocationBulkSelf
+} from "@modules/location-service/services/io/ILocation";
+import {
+    LocationService
+} from "@modules/location-service/services/location/LocationService";
+import {
+    LocationDataValidator
+} from "@modules/location-service/services/location/validator/LocationDataValidator";
+import {
+    Actions
+} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {
+    IBaseEvent,
+    ISubscriptionQuantityIncrement
+} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 // import {
 //     IGenerateTemplateGroup
 // } from "@modules/location-service/services/template/generator/io/IGenerator";
@@ -39,9 +67,16 @@ import { IBaseEvent, ISubscriptionQuantityIncrement } from "@modules/notificatio
 //     TemplateServiceImpl
 // } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
-import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
+import {
+    ReviewServiceImpl
+} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import {
+    CustomerServiceImpl
+} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {
+    ICustomer,
+    OnboardingStatuses
+} from "@modules/user-service/services/io/ICustomer";
 import { DateUtils } from "@utils/date/DateUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
@@ -66,9 +101,9 @@ export class LocationServiceImpl implements LocationService
     private static instance: LocationService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)
@@ -114,23 +149,25 @@ export class LocationServiceImpl implements LocationService
             ...validData
         } = body;
 
+        const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
+            ...location,
+            shipping: {
+                ...location.shipping,
+                company_id,
+                customer_id
+            },
+            company_id,
+            customer_id
+        }));
+
+        await this.checkSlugsUniqueness(locationData);
+
         try
         {
             if (!options.include || !Object.keys(options.include).length)
             {
                 options.include = [{ model: Shipping, as: "shipping" }];
             }
-
-            const locationData: ILocation[] = validData.locations.map((location: ILocation): ILocation => ({
-                ...location,
-                shipping: {
-                    ...location.shipping,
-                    company_id,
-                    customer_id
-                },
-                company_id,
-                customer_id
-            }));
 
             locations = await Location.bulkCreate(locationData, options);
 
@@ -636,6 +673,59 @@ export class LocationServiceImpl implements LocationService
         if (updatedValues.image)
         {
             await FileUtils.deleteImage(locationToUpdate.image);
+        }
+    }
+
+    /**
+     * Checks the uniqueness of slugs in the provided locations.
+     *
+     * @param locations - The locations to check.
+     * @throws ValidationError if duplicate slugs are found.
+     * @private
+     */
+    private async checkSlugsUniqueness(locations: ILocation[]): Promise<void>
+    {
+        const inputSlugs: string[] = locations.map((location: ILocation): string => location.slug);
+
+        const seen = new Set<string>();
+        const inBatchDuplicates = new Set<string>();
+
+        for (const slug of inputSlugs)
+        {
+            if (seen.has(slug))
+            {
+                inBatchDuplicates.add(slug);
+            }
+            else
+            {
+                seen.add(slug);
+            }
+        }
+
+        if (inBatchDuplicates.size > 0)
+        {
+            throw new ValidationError(
+                ValidationError.DUPLICATE_ENTRY,
+                `Duplicate slugs found in input: ${[...inBatchDuplicates].join(", ")}`,
+                ["slug"],
+                { resource: ResourceTypes.LOCATION, conflicts: [...inBatchDuplicates] }
+            );
+        }
+
+        const existingLocations: Location[] = await Location.findAll({
+            where: { slug: inputSlugs }
+        });
+
+        const existingSlugs: string[] = existingLocations.map((location: Location): string => location.slug);
+
+        if (existingSlugs.length > 0)
+        {
+            throw new ValidationError(
+                ValidationError.DUPLICATE_ENTRY,
+                `Slug(s) already exist: ${existingSlugs.join(", ")}`,
+                ["slug"],
+                { resource: ResourceTypes.LOCATION, conflicts: existingSlugs }
+            );
         }
     }
 }

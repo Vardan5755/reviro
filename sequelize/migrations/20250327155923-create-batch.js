@@ -24,6 +24,7 @@ module.exports = {
             qr_code_url: {
                 type: Sequelize.STRING,
                 unique: true,
+                index: true,
                 allowNull: false
             },
             qr_code_path: {

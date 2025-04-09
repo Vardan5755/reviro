@@ -12,6 +12,7 @@ import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -95,7 +96,7 @@ export class GroupServiceImpl implements GroupService
 
         if (existingGroup > 0)
         {
-            throw new ValidationError(ValidationError.INPUT, `Group with name '${name}' already exists.`);
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Group with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.GROUP });
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();

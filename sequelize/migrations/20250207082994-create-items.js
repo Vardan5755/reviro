@@ -53,6 +53,7 @@ module.exports = {
             heroboard_url: {
                 type: Sequelize.STRING,
                 unique: true,
+                index: true,
                 allowNull: false
             },
             threshold_quantity: {

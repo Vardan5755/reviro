@@ -122,7 +122,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,
-                batch_size: item.batch_size,
                 order_quantity: item.order_quantity,
                 customer_order_id: customerOrder.customer_order_id
             }));
@@ -374,6 +373,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 return {
                     ...item,
                     order_quantity: Number(item.customer_order_items.order_quantity),
+                    batch_quantity: Number(item.customer_order_items.batch_quantity),
                     batch_urls
                 };
             })
@@ -417,8 +417,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         model: Item,
                         through: {
-                            as: "customer_order_items",
-                            attributes: ["order_quantity"]
+                            as: "customer_order_items"
                         }
                     }
                 ]
@@ -450,7 +449,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const batchMap = new Map<string, string[]>();
 
-        allBatches.forEach(batch =>
+        allBatches.forEach((batch: Batch): void =>
         {
             const itemId: string = batch.order_item?.item_id;
             const key = `${batch.customer_order_id}-${itemId}`;
@@ -470,6 +469,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     return {
                         ...item,
                         order_quantity: Number(item.customer_order_items.order_quantity),
+                        batch_quantity: Number(item.customer_order_items.batch_quantity),
                         batch_urls
                     };
                 })
@@ -525,19 +525,19 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             assignments.forEach((assignment: IAssignment, index: number): void =>
             {
                 const idx: number = index + 1;
-                batchSizeValues.push(`(:customer_order_id_${idx}, :item_id_${idx}, :batch_size_${idx})`);
+                batchSizeValues.push(`(:customer_order_id_${idx}, :item_id_${idx}, :batch_quantity_${idx})`);
                 batchSizeReplacements[`customer_order_id_${idx}`] = id;
                 batchSizeReplacements[`item_id_${idx}`] = assignment.item_id;
-                batchSizeReplacements[`batch_size_${idx}`] = assignment.batch_size;
+                batchSizeReplacements[`batch_quantity_${idx}`] = assignment.batch_quantity;
             });
 
             // language=SQL format=false
             const updateCustomerOrderItemsQuery = `
                 UPDATE customer_order_items AS coi SET 
-                  batch_size = data.batch_size
+                  batch_quantity = data.batch_quantity
                 FROM (
                     VALUES ${batchSizeValues.join(",\n")}
-                ) AS data(customer_order_id, item_id, batch_size)
+                ) AS data(customer_order_id, item_id, batch_quantity)
                 WHERE coi.customer_order_id = data.customer_order_id AND coi.item_id = data.item_id;
             `;
 
@@ -749,8 +749,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         model: Item,
                         through: {
-                            as: "customer_order_items",
-                            attributes: ["order_quantity"]
+                            as: "customer_order_items"
                         }
                     }
                 ],
@@ -769,7 +768,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     ...plainCustomerOrder,
                     items: plainCustomerOrder.items.map((item: IItem) => ({
                         ...item,
-                        order_quantity: Number(item.customer_order_items.order_quantity)
+                        order_quantity: Number(item.customer_order_items.order_quantity),
+                        batch_quantity: Number(item.customer_order_items.batch_quantity)
                     }))
                 });
             }
@@ -849,7 +849,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const newCustomerOrderItem: ICustomerOrderItem[] = items.map((item: IItem): ICustomerOrderItem => ({
             customer_order_id: customerOrderId,
             order_quantity: item.order_quantity,
-            batch_size: item.batch_size,
             item_id: item.item_id
         }));
 
@@ -881,7 +880,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     model: Item,
                     through: {
                         as: "customer_order_items",
-                        attributes: ["order_quantity"]
+                        attributes: [
+                            "order_quantity",
+                            "batch_quantity"
+                        ]
                     }
                 }
             ],
@@ -899,7 +901,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             ...customerOrder,
             items: customerOrder.items.map((item: Partial<IItem>) => ({
                 ...item,
-                order_quantity: Number(item.customer_order_items.order_quantity)
+                order_quantity: Number(item.customer_order_items.order_quantity),
+                batch_quantity: Number(item.customer_order_items.batch_quantity)
             }))
         });
     }

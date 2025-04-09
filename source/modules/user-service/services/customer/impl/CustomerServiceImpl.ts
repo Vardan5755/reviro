@@ -17,6 +17,7 @@ import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -263,20 +264,13 @@ export class CustomerServiceImpl implements CustomerService
 
             await transaction.commit();
 
-            try
-            {
-                const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData) => companyData.locations).flat();
-                await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
-            }
-            catch (err)
-            {
-                logger.error(`Failed to initiate fetch reviews job: ${err.message}`);
-            }
+            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
+            await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
         }
         catch (err)
         {
-            logger.error(`Failed to create company or its associations: ${err.message}`);
             await transaction.rollback();
+            logger.error(`Failed to create company or its associations: ${err.message}`);
             throw err;
         }
 
@@ -923,7 +917,7 @@ export class CustomerServiceImpl implements CustomerService
         }
         catch (err)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create locations with error: ${err.message}`);
+            throw err;
         }
 
         company.subscription.periods = companyData.subscription.periods;
@@ -1019,7 +1013,7 @@ export class CustomerServiceImpl implements CustomerService
      * @throws ValidationError if output validation fails.
      * @param email
      */
-    private async checkEmailExists(email: string)
+    private async checkEmailExists(email: string): Promise<void>
     {
         let existingCustomer: Customer;
 
@@ -1034,7 +1028,7 @@ export class CustomerServiceImpl implements CustomerService
 
         if (existingCustomer)
         {
-            throw new ServerError(ServerError.INTERNAL, `Customer with email ${email} already exist`);
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Customer with email ${email} already exist`, ["email"], { resource: ResourceTypes.CUSTOMER, conflicts: [email] });
         }
     }
 

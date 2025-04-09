@@ -11,6 +11,7 @@ import {
     DataType,
     Default,
     HasMany,
+    Index,
     Model,
     PrimaryKey,
     Table
@@ -59,6 +60,7 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: true })
     declare description: string;
 
+    @Index
     @Column({ type: DataType.STRING, unique:true, allowNull: false })
     declare heroboard_url: string;
 
