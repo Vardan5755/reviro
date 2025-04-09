@@ -101,7 +101,7 @@ export class ItemServiceImpl implements ItemService
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
 
-        this.checkIfUrlIsUnique(body);
+        await this.checkIfUrlIsUnique(body);
 
         try
         {
@@ -379,20 +379,23 @@ export class ItemServiceImpl implements ItemService
      * @param body - The request body containing item data.
      * @throws ValidationError if the URL is not unique.
      */
-    private checkIfUrlIsUnique(body: Partial<IItem>): void
+    private async checkIfUrlIsUnique(body: Partial<IItem>): Promise<void>
     {
-        Item.findOne({ where: { heroboard_url: body.heroboard_url } })
-            .then((item: Item): void =>
-            {
-                if (item)
-                {
-                    throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${body.heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
-                }
-            })
-            .catch((error: Error): never =>
-            {
-                throw new ServerError(ServerError.INTERNAL, `Failed to check item URL uniqueness with error: ${error.message}`);
-            });
+        let item: Item;
+
+        try
+        {
+            item = await Item.findOne({ where: { heroboard_url: body.heroboard_url } });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to check URL uniqueness with error: ${error.message}`);
+        }
+
+        if (item)
+        {
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${body.heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
+        }
     }
 
     /**
