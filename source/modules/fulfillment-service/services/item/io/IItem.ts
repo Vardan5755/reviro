@@ -38,6 +38,13 @@ export interface IItem
     updated_at?: number;
 }
 
+export interface IPartnerItems extends IItem
+{
+    current_stock?: number;
+    item?: IItem;
+    partner: IPartner;
+}
+
 export interface IFlattenedInventoryItem extends IItem
 {
     partner: IPartner & { region: IRegion };

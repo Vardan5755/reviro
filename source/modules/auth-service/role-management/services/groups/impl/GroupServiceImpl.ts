@@ -333,7 +333,7 @@ export class GroupServiceImpl implements GroupService
         try
         {
             groups = await PaginationUtils.paginate<Group, IGroup>(Group, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere(service_data.verified_user, filters), ...options,
+                where: this.partnerAccessControlService.buildPartnerWhere<IGroup>(service_data.verified_user, filters), ...options,
                 include: { model: Role, include: [Permission] }
             });
         }

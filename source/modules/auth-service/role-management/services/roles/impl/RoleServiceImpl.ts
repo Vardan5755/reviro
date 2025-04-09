@@ -335,7 +335,7 @@ export class RoleServiceImpl implements RoleService
         try
         {
             roles = await PaginationUtils.paginate<Role, IRole>(Role, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere(service_data.verified_user, filters), ...options,
+                where: this.partnerAccessControlService.buildPartnerWhere<IRole>(service_data.verified_user, filters), ...options,
                 include: [Permission]
             });
         }

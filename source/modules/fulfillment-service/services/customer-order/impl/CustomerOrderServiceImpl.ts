@@ -311,8 +311,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         model: Item,
                         through: {
-                            as: "customer_order_items",
-                            attributes: ["order_quantity"]
+                            as: "customer_order_items"
                         }
                     }
                 ]

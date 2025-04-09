@@ -7,6 +7,7 @@ import {
 } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
+import PartnerItems from "@config/db/models/PartnerItems";
 import Region from "@config/db/models/Region";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -21,6 +22,7 @@ import {
     IFlattenedInventoryItem,
     IItem,
     IItemFetchParams,
+    IPartnerItems,
     ItemValidation,
     ItemValidationTypes
 } from "@modules/fulfillment-service/services/item/io/IItem";
@@ -98,22 +100,18 @@ export class InventoryServiceImpl implements InventoryService
                 defaultSortBy: "item_id",
                 searchFields: ["name"]
             });
-
-        let items: IPaginatedResult<IItem>;
+        let items: IPaginatedResult<IPartnerItems>;
 
         try
         {
-            items = await PaginationUtils.paginate<Item, Item>(Item, paginationParams, {
-                where: filters, ...options,
+            items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
+                where: this.partnerAccessControlService.buildPartnerWhere<IPartnerItems>(service_data.verified_user, filters),
+                ...options,
                 include: [
+                    Item,
                     {
                         model: Partner,
-                        through: {
-                            as: "partner_items",
-                            attributes: ["current_stock"]
-                        },
                         include: [Region],
-                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user, params.partner_id ? { partner_id: params.partner_id } : undefined),
                         required: true
                     }
                 ]
@@ -124,22 +122,17 @@ export class InventoryServiceImpl implements InventoryService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
 
-        items.data = items.data.flatMap((item: IItem): IFlattenedInventoryItem [] =>
+        items.data = items.data.map((partnerItem: IPartnerItems) =>
         {
-            return item.partners.map((partner: IPartner): IFlattenedInventoryItem =>
-            {
-                const { partner_item, region, ...partnerInfo } = partner;
+            const { partner, current_stock, item, ...rest } = partnerItem;
 
-                return {
-                    ...item,
-                    partner: {
-                        ...partnerInfo,
-                        region
-                    },
-                    current_stock: partner_item ? Number(partner_item.current_stock) : 0,
-                    is_out_of_stock: partner_item ? Number(partner_item.current_stock) < Number(item.threshold_quantity) : false
-                };
-            });
+            return {
+                ...item,
+                ...rest,
+                partner,
+                current_stock: partnerItem ? Number(partnerItem.current_stock) : 0,
+                is_out_of_stock: partnerItem ? Number(partnerItem.current_stock) < Number(item.threshold_quantity) : false
+            };
         });
 
         return <IPaginatedResult<IFlattenedInventoryItem>> this.validateOutput(items, ItemValidationTypes.INVENTORY);
