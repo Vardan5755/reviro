@@ -124,8 +124,8 @@ export class CompanyMetricsDataValidator
      * @private
      */
     private static fetchCompanyMetricsWithFilterQuerySchema: ObjectSchema = joi.object().keys({
-        start_date: joi.number().allow(null),
-        end_date: joi.number().allow(null)
+        start_date: joi.number().allow(Constants.NULL),
+        end_date: joi.number().allow(Constants.NULL)
     });
 
     /**
@@ -144,8 +144,8 @@ export class CompanyMetricsDataValidator
      * @private
      */
     private static fetchByCustomerIdRequestQuerySchema: ObjectSchema = joi.object().keys({
-        start_date: joi.number().allow(null),
-        end_date: joi.number().allow(null)
+        start_date: joi.number().allow(Constants.NULL),
+        end_date: joi.number().allow(Constants.NULL)
     });
 
     /**

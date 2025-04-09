@@ -609,7 +609,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 replacements: stockUpdateReplacements
             });
 
-            const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(id);
+            const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(id, transaction);
 
             const itemIdToThresholdQuantity: Map<string, number> = new Map<string, number>();
 

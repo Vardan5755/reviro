@@ -171,7 +171,7 @@ export class OrderControllerImpl implements OrderController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            order = await this.service.fetchById(req.params, null, service_data);
+            order = await this.service.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -198,7 +198,7 @@ export class OrderControllerImpl implements OrderController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            orders = await this.service.fetchAll(req.query, null, service_data);
+            orders = await this.service.fetchAll(req.query, {}, service_data);
         }
         catch (error)
         {

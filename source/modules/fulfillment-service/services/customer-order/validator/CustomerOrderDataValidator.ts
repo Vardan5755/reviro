@@ -100,12 +100,12 @@ export class CustomerOrderDataValidator
      * Schema for validating the request body of assigning batches to customer-orders.
      */
     private static assignBatchesRequestBodySchema: ObjectSchema = joi.object().keys({
-        redirect_url: joi.string().uri().required(),
-        status: joi.string().required(),
-        tracking_id: joi.string().required(),
-        image: joi.string().required(),
+        redirect_url: joi.string().max(Constants.MAX_STRING_LENGTH).uri().required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        image: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         assignments: joi.array().items(joi.object().keys({
-            item_id: joi.string().required(),
+            item_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             batch_size: joi.number().required(),
             order_quantity: joi.number().required(),
             batch_urls: joi.array().items(joi.string()).min(1).required()
@@ -142,8 +142,9 @@ export class CustomerOrderDataValidator
         partner: PartnerDataValidator.outputOrderSchema.allow(Constants.NULL),
         items: joi.array().items(ItemDataValidator.outputSchema).min(1).required(),
         tracking_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        status: joi.string().required(),
-        priority: joi.string().required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        image: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        priority: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -175,6 +176,7 @@ export class CustomerOrderDataValidator
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         priority: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)

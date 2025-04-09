@@ -25,7 +25,7 @@ export class LoginDataValidator
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
         email: joi.string().email().required(),
         password: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        access_token: joi.string().allow(null),
+        access_token: joi.string().allow(Constants.NULL),
         heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
@@ -35,7 +35,7 @@ export class LoginDataValidator
      */
     private static oauthLoginRequestBodySchema: ObjectSchema = joi.object().keys({
         login_type: joi.string().valid(LoginTypes.CUSTOMER_LOGIN, LoginTypes.USER_LOGIN, LoginTypes.REVIEWER_LOGIN).required(),
-        access_token: joi.string().allow(null),
+        access_token: joi.string().allow(Constants.NULL),
         heroboard_id: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 

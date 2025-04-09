@@ -15,7 +15,7 @@ export class AwsSeSDataValidator
     private static sendOnboardingEmailBodySchema: ObjectSchema = joi.object().keys({
         from: joi.string().email().required(),
         to: joi.string().email().required(),
-        subject: joi.string().allow(null, ""),
+        subject: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         data: joi.object({
             action: joi.string().valid(Actions.ONBOARD_CUSTOMER).required(),
             customer_id: joi.string().uuid({

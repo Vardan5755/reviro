@@ -146,7 +146,7 @@ export class GroupControllerImpl implements GroupController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            group = await this.service.update({ ...req.body, ...req.params }, null, service_data);
+            group = await this.service.update({ ...req.body, ...req.params }, {}, service_data);
         }
         catch (error)
         {
@@ -174,7 +174,7 @@ export class GroupControllerImpl implements GroupController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            group = await this.service.fetchById(req.params, null, service_data);
+            group = await this.service.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -201,7 +201,7 @@ export class GroupControllerImpl implements GroupController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query, null, service_data);
+            groups = <IPaginatedResult<IGroup>> await this.service.fetchAll(req.query, {}, service_data);
 
             const user: IUserProfile = service_data.verified_user;
             groups.data = AuthUtils.filterRestrictedData<IGroup>(

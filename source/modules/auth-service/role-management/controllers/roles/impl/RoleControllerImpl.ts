@@ -144,7 +144,7 @@ export class RoleControllerImpl implements RoleController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            role = await this.service.update({ ...req.body, ...req.params }, null, service_data);
+            role = await this.service.update({ ...req.body, ...req.params }, {}, service_data);
         }
         catch (error)
         {
@@ -172,7 +172,7 @@ export class RoleControllerImpl implements RoleController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            role = await this.service.fetchById(req.params, null, service_data);
+            role = await this.service.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -199,7 +199,7 @@ export class RoleControllerImpl implements RoleController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query, null, service_data);
+            roles = <IPaginatedResult<IRole>> await this.service.fetchAll(req.query, {}, service_data);
 
             const user: IUserProfile = service_data.verified_user;
             roles.data = AuthUtils.filterRestrictedData<IRole>(

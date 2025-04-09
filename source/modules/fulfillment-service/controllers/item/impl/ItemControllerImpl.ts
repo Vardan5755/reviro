@@ -190,7 +190,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            item = await this.itemService.fetchById(req.params, null, service_data);
+            item = await this.itemService.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -217,7 +217,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            items = await this.itemService.fetchAll(req.query, null, service_data);
+            items = await this.itemService.fetchAll(req.query, {}, service_data);
         }
         catch (error)
         {
@@ -245,7 +245,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            items = await this.inventoryService.fetchAll(req.query, null, service_data);
+            items = await this.inventoryService.fetchAll(req.query, {}, service_data);
         }
         catch (error)
         {
@@ -273,7 +273,7 @@ export class ItemControllerImpl implements ItemController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            items = await this.inventoryService.fetchInventoryByIds(req.body, null, service_data);
+            items = await this.inventoryService.fetchInventoryByIds(req.body, {}, service_data);
         }
         catch (error)
         {

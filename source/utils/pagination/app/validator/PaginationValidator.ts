@@ -11,11 +11,11 @@ export class PaginationValidator
      * The schema for validating pagination input.
      */
     private static paginationInputSchema: ObjectSchema = joi.object({
-        page: joi.number().allow(null).default(1),
-        limit: joi.number().allow(null).default(10),
-        sortBy: joi.string().allow(null, ""),
-        fromCache: joi.boolean().allow(null).default(false),
-        filters: joi.string().allow(null, ""),
+        page: joi.number().allow(Constants.NULL).default(1),
+        limit: joi.number().allow(Constants.NULL).default(10),
+        sortBy: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        fromCache: joi.boolean().allow(Constants.NULL).default(false),
+        filters: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),
         search_value: joi.string().max(Constants.MAX_STRING_LENGTH)
     });

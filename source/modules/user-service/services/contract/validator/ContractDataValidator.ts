@@ -15,25 +15,25 @@ export class ContractDataValidator
     private static createRequestBodySchema: ObjectSchema = joi.object({
         email: joi.string().required(),
         redirect_url: joi.string().required(),
-        company_name: joi.string().allow(null, ""),
-        logo_url: joi.string().allow(null, ""),
-        mobile: joi.string().allow(null, ""),
-        customer_company: joi.string().allow(null, ""),
-        customer_address: joi.string().allow(null, ""),
-        customer_zip: joi.string().allow(null, ""),
-        customer_city: joi.string().allow(null, ""),
-        customer_country: joi.string().allow(null, ""),
-        customer_name: joi.string().allow(null, ""),
-        customer_vat: joi.string().allow(null, ""),
-        start_date: joi.string().allow(null, ""),
-        amount: joi.number().allow(null),
-        period: joi.string().allow(null, ""),
-        duration: joi.number().allow(null),
-        licence_billing_cycle: joi.string().allow(null),
-        licence_fee: joi.number().allow(null),
-        social_contribution_fee: joi.number().allow(null),
-        location_count: joi.number().allow(null),
-        one_off_price: joi.number().allow(null)
+        company_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        logo_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        mobile: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_company: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_address: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_zip: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_city: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_country: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_vat: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        start_date: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        amount: joi.number().allow(Constants.NULL),
+        period: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        duration: joi.number().allow(Constants.NULL),
+        licence_billing_cycle: joi.string().allow(Constants.NULL),
+        licence_fee: joi.number().allow(Constants.NULL),
+        social_contribution_fee: joi.number().allow(Constants.NULL),
+        location_count: joi.number().allow(Constants.NULL),
+        one_off_price: joi.number().allow(Constants.NULL)
     });
 
     /**
@@ -47,23 +47,23 @@ export class ContractDataValidator
             contract: joi.object({
                 id: joi.string().required(),
                 status: joi.string().required(),
-                title: joi.string().allow(null, ""),
-                metadata: joi.string().allow(null, ""),
-                source: joi.string().allow(null, ""),
-                test: joi.string().allow(null, ""),
+                title: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                metadata: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                source: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                test: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                 signers: joi.array().items(
                     joi.object({
                         id: joi.string().required(),
                         name: joi.string().required(),
                         email: joi.string().email().required(),
-                        mobile: joi.string().allow(null, ""),
-                        company_name: joi.string().allow(null, ""),
-                        redirect_url: joi.string().allow(null, ""),
+                        mobile: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                        company_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                        redirect_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                         sign_page_url: joi.string().uri().required()
                     })
-                ).allow(null)
-            }).allow(null)
-        }).allow(null)
+                ).allow(Constants.NULL)
+            }).allow(Constants.NULL)
+        }).allow(Constants.NULL)
     });
 
     /**
@@ -103,10 +103,10 @@ export class ContractDataValidator
         id: joi.string().required(),
         name: joi.string().required(),
         email: joi.string().email().required(),
-        mobile: joi.string().allow(null, ""),
-        locale: joi.string().allow(null, ""),
-        company_name: joi.string().allow(null, ""),
-        redirect_url: joi.string().allow(null, ""),
+        mobile: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        locale: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        company_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        redirect_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         sign_page_url: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
@@ -120,20 +120,20 @@ export class ContractDataValidator
         contract_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        id: joi.string().allow(null, ""),
-        name: joi.string().allow(null, ""),
-        email: joi.string().email().allow(null, ""),
-        mobile: joi.string().allow(null, ""),
-        company_name: joi.string().allow(null, ""),
-        redirect_url: joi.string().allow(null, ""),
-        sign_page_url: joi.string().allow(null, ""),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+        mobile: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        company_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        redirect_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        sign_page_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

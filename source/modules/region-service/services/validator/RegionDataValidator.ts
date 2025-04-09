@@ -46,9 +46,9 @@ export class RegionDataValidator
      * Schema for validating the request body of updating a region.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -75,14 +75,14 @@ export class RegionDataValidator
         region_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        iso: joi.string().allow(null, ""),
-        name: joi.string().allow(null, ""),
-        currency_code: joi.string().allow(null, ""),
-        currency_name: joi.string().allow(null, ""),
-        phone: joi.string().allow(null, ""),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        iso: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        currency_code: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        currency_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        phone: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

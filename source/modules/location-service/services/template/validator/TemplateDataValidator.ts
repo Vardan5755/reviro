@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -28,7 +29,7 @@ export class TemplateDataValidator
         name: joi.string().required(),
         platform: joi.string().required(),
         material_type: joi.string().required(),
-        file_path: joi.string().allow(null),
+        file_path: joi.string().allow(Constants.NULL),
         default_x: joi.number().required(),
         default_y: joi.number().required(),
         default_width: joi.number().required(),
@@ -50,7 +51,7 @@ export class TemplateDataValidator
         generated_path: joi.string().required(),
         created_at: joi.number().integer().required(),
         updated_at: joi.number().integer().required(),
-        template: TemplateDataValidator.outputTemplateDefaultSchema.allow(null)
+        template: TemplateDataValidator.outputTemplateDefaultSchema.allow(Constants.NULL)
     });
 
     /**
@@ -66,7 +67,7 @@ export class TemplateDataValidator
      * @private
      */
     private static fetchByLocationIdRequestQuerySchema: ObjectSchema = joi.object().keys({
-        locale: joi.string().allow(null, "")
+        locale: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -74,10 +75,10 @@ export class TemplateDataValidator
      * @private
      */
     public static fetchByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        x: joi.number().allow(null),
-        y: joi.number().allow(null),
-        width: joi.number().allow(null),
-        height: joi.number().allow(null)
+        x: joi.number().allow(Constants.NULL),
+        y: joi.number().allow(Constants.NULL),
+        width: joi.number().allow(Constants.NULL),
+        height: joi.number().allow(Constants.NULL)
     });
 
     /**

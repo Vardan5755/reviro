@@ -141,7 +141,7 @@ export class UserControllerImpl implements UserController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            user = await this.service.update({ ...req.body, ...req.params }, null, service_data);
+            user = await this.service.update({ ...req.body, ...req.params }, {}, service_data);
         }
         catch (error)
         {
@@ -169,7 +169,7 @@ export class UserControllerImpl implements UserController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            user = await this.service.fetchById(req.params, null, service_data);
+            user = await this.service.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -196,7 +196,7 @@ export class UserControllerImpl implements UserController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            users = <IPaginatedResult<IUser>> await this.service.fetchAll(req.query, null, service_data);
+            users = <IPaginatedResult<IUser>> await this.service.fetchAll(req.query, {}, service_data);
 
             const user: IUserProfile = service_data.verified_user;
             users.data = AuthUtils.filterRestrictedData<IUser>(

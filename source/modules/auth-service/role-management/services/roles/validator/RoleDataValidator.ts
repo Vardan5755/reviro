@@ -20,11 +20,11 @@ export class RoleDataValidator
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         name: joi.string().required(),
-        description: joi.string().allow(null, ""),
-        label: joi.string().allow(null, ""),
-        is_editable: joi.boolean().allow(null, "").default(true),
+        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
         permissions: joi.array().items(PermissionDataValidator.assignPermissionRequestBodySchema).min(1).required()
     });
 
@@ -37,8 +37,8 @@ export class RoleDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        description: joi.string().allow(null, ""),
-        label: joi.string().allow(null, "")
+        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -65,10 +65,10 @@ export class RoleDataValidator
      * Schema for validating the request body of updating a role.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().allow(null, ""),
-        description: joi.string().allow(null, ""),
-        label: joi.string().allow(null, ""),
-        permissions: joi.array().items().allow(null, "")
+        name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        permissions: joi.array().items().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -82,10 +82,10 @@ export class RoleDataValidator
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         name: joi.string().required(),
-        description: joi.string().allow(null, ""),
-        label: joi.string().allow(null, ""),
+        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         is_editable: joi.boolean().required(),
         permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).required(),
         created_at: joi.number().required(),
@@ -99,18 +99,18 @@ export class RoleDataValidator
         role_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
-        name: joi.string().allow(null, ""),
-        description: joi.string().allow(null, ""),
-        label: joi.string().allow(null, ""),
-        is_editable: joi.boolean().allow(null, ""),
-        permissions: joi.array().items(PermissionDataValidator.outputAttributesSchema).allow(null, ""),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL),
+        name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
+        permissions: joi.array().items(PermissionDataValidator.outputAttributesSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

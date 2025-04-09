@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -14,7 +15,7 @@ export class OutscraperWebhookDataValidator
         user_id: joi.string().required(),
         status: joi.string().valid("SUCCESS", "FAILED").required(),
         api_task: joi.boolean().required(),
-        results_location: joi.string().allow(null, ""),
+        results_location: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         quota_usage: joi.array()
             .items(
                 joi.object({
@@ -32,10 +33,10 @@ export class OutscraperWebhookDataValidator
         status: joi.string().valid("Success", "Failure", "Pending").required(),
         data: joi.array().items(
             joi.object({
-                name: joi.string().allow(null, ""),
-                full_address: joi.string().allow(null, ""),
-                rating: joi.number().min(0).max(5).allow(null),
-                reviews: joi.number().integer().min(0).allow(null),
+                name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                full_address: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                rating: joi.number().min(0).max(5).allow(Constants.NULL),
+                reviews: joi.number().integer().min(0).allow(Constants.NULL),
                 reviews_data: joi.array().items(
                     joi.object({
                         google_id: joi.string().required(),
@@ -43,23 +44,23 @@ export class OutscraperWebhookDataValidator
                         author_title: joi.string().required(),
                         author_id: joi.string().required(),
                         author_image: joi.string().uri().required(),
-                        review_text: joi.string().allow(null, ""),
-                        review_link: joi.string().uri().allow(null),
-                        owner_answer: joi.string().allow(null),
-                        owner_answer_timestamp: joi.number().allow(null),
-                        owner_answer_timestamp_datetime_utc: joi.string().allow(null),
-                        review_rating: joi.number().min(1).max(5).allow(null),
+                        review_text: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                        review_link: joi.string().uri().allow(Constants.NULL),
+                        owner_answer: joi.string().allow(Constants.NULL),
+                        owner_answer_timestamp: joi.number().allow(Constants.NULL),
+                        owner_answer_timestamp_datetime_utc: joi.string().allow(Constants.NULL),
+                        review_rating: joi.number().min(1).max(5).allow(Constants.NULL),
                         review_timestamp: joi.number().required(),
                         review_datetime_utc: joi.string().required(),
-                        review_likes: joi.number().min(0).allow(null),
-                        reviews_id: joi.string().allow(null)
+                        review_likes: joi.number().min(0).allow(Constants.NULL),
+                        reviews_id: joi.string().allow(Constants.NULL)
                     })
                 ).required(),
                 google_id: joi.string().required(),
                 place_id: joi.string().required(),
-                reviews_link: joi.string().uri().allow(null),
-                reviews_id: joi.string().allow(null),
-                location_link: joi.string().uri().allow(null)
+                reviews_link: joi.string().uri().allow(Constants.NULL),
+                reviews_id: joi.string().allow(Constants.NULL),
+                location_link: joi.string().uri().allow(Constants.NULL)
             })
         ).required()
     });

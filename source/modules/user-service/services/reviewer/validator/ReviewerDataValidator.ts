@@ -24,10 +24,10 @@ export class ReviewerDataValidator
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        email: joi.string().email().allow(null, ""),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
 
@@ -81,15 +81,15 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        email: joi.string().email().allow(null, ""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
         roles: joi.array().items(
@@ -134,22 +134,22 @@ export class ReviewerDataValidator
         reviewer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        email: joi.string().email().allow(null, ""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        locations: joi.array().items(LocationDataValidator.outputSchema).allow(null),
-        reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(null),
-        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
-        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(null),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        locations: joi.array().items(LocationDataValidator.outputSchema).allow(Constants.NULL),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema).allow(Constants.NULL),
+        roles: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(Constants.NULL),
+        groups: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(Constants.NULL),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

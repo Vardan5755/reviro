@@ -29,26 +29,26 @@ export class UserDataValidator
         parent_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        image: joi.string().allow(null, ""),
-        password: joi.string().allow(null, ""),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        password: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
-        is_active: joi.boolean().allow(null, "").default(true),
-        is_editable: joi.boolean().allow(null, "").default(true),
-        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        is_active: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
+        is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         phone_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         landline_number: joi.string().max(Constants.MAX_STRING_LENGTH),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
-        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, ""),
-        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(null, "")
+        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(Constants.NULL, Constants.EMPTY_STRING)
     }).or("roles", "groups");
 
     /**
@@ -82,19 +82,19 @@ export class UserDataValidator
      * Schema for validating the request body of updating a user.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        image: joi.string().allow(null, ""),
-        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        is_active: joi.boolean().allow(null, ""),
-        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        email: joi.string().email().allow(null, ""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(null, ""),
-        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(null, "")
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        is_active: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
+        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        roles: joi.array().items(RoleDataValidator.assignRoleRequestBodySchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        groups: joi.array().items(GroupDataValidator.assignGroupRequestBodySchema).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -115,32 +115,32 @@ export class UserDataValidator
         parent_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        image: joi.string().allow(null, ""),
+        password: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         is_active: joi.boolean().required(),
         is_editable: joi.boolean().required(),
-        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         email: joi.string().email().required(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH),
-        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        phone_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        landline_number: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         locations: joi.array().items(LocationDataValidator.outputSchema),
         reviews: joi.array().items(ReviewDataValidator.outputSchema),
-        roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
-        groups: joi.array().items(GroupDataValidator.outputSchema).allow(null, ""),
+        roles: joi.array().items(RoleDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        groups: joi.array().items(GroupDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -152,34 +152,34 @@ export class UserDataValidator
         user_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         parent_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
+        }).allow(Constants.NULL),
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null),
-        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
+        }).allow(Constants.NULL),
+        google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        is_active: joi.boolean().allow(null, ""),
-        is_editable: joi.boolean().allow(null, ""),
-        email: joi.string().email().allow(null, ""),
-        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        locations: joi.array().items(LocationDataValidator.outputSchema.allow(null)).allow(null),
-        reviews: joi.array().items(ReviewDataValidator.outputSchema.allow(null)).allow(null),
-        roles: joi.array().items(RoleDataValidator.outputSchema).allow(null, ""),
-        groups: joi.array().items(GroupDataValidator.outputSchema).allow(null, ""),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        is_active: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
+        is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
+        email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+        profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        locations: joi.array().items(LocationDataValidator.outputSchema.allow(Constants.NULL)).allow(Constants.NULL),
+        reviews: joi.array().items(ReviewDataValidator.outputSchema.allow(Constants.NULL)).allow(Constants.NULL),
+        roles: joi.array().items(RoleDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        groups: joi.array().items(GroupDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

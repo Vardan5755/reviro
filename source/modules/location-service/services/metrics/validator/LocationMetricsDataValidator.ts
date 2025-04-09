@@ -87,7 +87,7 @@ export class LocationMetricsDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        days: joi.number().allow(null)
+        days: joi.number().allow(Constants.NULL)
     });
 
     /**
@@ -106,8 +106,8 @@ export class LocationMetricsDataValidator
      * @private
      */
     private static fetchLocationMetricsWithFilterQuerySchema: ObjectSchema = joi.object().keys({
-        start_date: joi.number().allow(null),
-        end_date: joi.number().allow(null)
+        start_date: joi.number().allow(Constants.NULL),
+        end_date: joi.number().allow(Constants.NULL)
     });
 
     /**

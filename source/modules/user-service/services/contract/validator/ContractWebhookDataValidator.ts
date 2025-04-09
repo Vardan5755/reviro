@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -15,22 +16,22 @@ export class ContractWebhookDataValidator
         data: joi.object({
             contract: joi.object({
                 id: joi.string().required(),
-                title: joi.string().allow(null, ""),
-                metadata: joi.string().allow(null, ""),
-                source: joi.string().allow(null, ""),
-                test: joi.string().allow(null, ""),
+                title: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                metadata: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                source: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                test: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                 contract_pdf_url: joi.string().required(),
                 signers: joi.array().items(joi.object({
                     id: joi.string().required(),
-                    name: joi.string().allow(null, ""),
+                    name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                     email: joi.string().email().required(),
-                    mobile: joi.string().allow(null, ""),
-                    company_name: joi.string().allow(null, ""),
+                    mobile: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                    company_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                     events: joi.array().items(joi.object({
                         event: joi.string().required(),
                         timestamp: joi.string().required()
-                    })).allow(null),
-                    signer_field_values: joi.object().allow(null)
+                    })).allow(Constants.NULL),
+                    signer_field_values: joi.object().allow(Constants.NULL)
                 })).required()
             }).required()
         }).required()
@@ -46,7 +47,7 @@ export class ContractWebhookDataValidator
             error_code: joi.string().required(),
             error_message: joi.string().allow(""),
             contract_id: joi.string().required(),
-            metadata: joi.string().allow(null, "")
+            metadata: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
         })
     });
 

@@ -31,7 +31,7 @@ export class ReviewDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),
-        text: joi.string().required().allow(null, ""),
+        text: joi.string().required().allow(Constants.NULL, Constants.EMPTY_STRING),
         time: joi.number().default(null)
     });
 
@@ -56,8 +56,8 @@ export class ReviewDataValidator
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
         payable: joi.boolean().required(),
         rating: joi.number().required(),
-        author_url: joi.string().allow(null, ""),
-        text: joi.string().required().allow(null, ""),
+        author_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        text: joi.string().required().allow(Constants.NULL, Constants.EMPTY_STRING),
         time: joi.number().required()
     });
 
@@ -115,7 +115,7 @@ export class ReviewDataValidator
         review_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -131,9 +131,9 @@ export class ReviewDataValidator
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).required(),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).required(),
         payable: joi.boolean().required(),
-        author_url: joi.string().allow(null, ""),
-        certificate: joi.string().allow(null, ""),
-        text: joi.string().required().allow(null, ""),
+        author_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        certificate: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        text: joi.string().required().allow(Constants.NULL, Constants.EMPTY_STRING),
         time: joi.number().required(),
         rating: joi.number().required(),
         review_hash: joi.string().required(),
@@ -141,16 +141,16 @@ export class ReviewDataValidator
             reviewer_id: joi.string().uuid({
                 version: Constants.UUIDV4,
                 separator: Constants.SEPARATOR
-            }).allow(null, ""),
-            email: joi.string().email().allow(null, ""),
-            first_name: joi.string().allow(null, ""),
-            last_name: joi.string().allow(null, "")
-        }).allow(null),
+            }).allow(Constants.NULL, Constants.EMPTY_STRING),
+            email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+            first_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            last_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
+        }).allow(Constants.NULL),
         location: joi.object().keys({
-            name: joi.string().allow(null, ""),
-            heroboard_name: joi.string().allow(null, ""),
-            is_heroboard_active: joi.boolean().allow(null)
-        }).allow(null),
+            name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            heroboard_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            is_heroboard_active: joi.boolean().allow(Constants.NULL)
+        }).allow(Constants.NULL),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -162,43 +162,43 @@ export class ReviewDataValidator
         review_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         reviewer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).allow(null, ""),
-        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).allow(null, ""),
-        payable: joi.boolean().allow(null, ""),
-        author_url: joi.string().allow(null, ""),
-        certificate: joi.string().allow(null, ""),
-        text: joi.string().allow(null, ""),
-        review_hash: joi.string().allow(null, ""),
-        rating: joi.number().allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).allow(Constants.NULL, Constants.EMPTY_STRING),
+        source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).allow(Constants.NULL, Constants.EMPTY_STRING),
+        payable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
+        author_url: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        certificate: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        text: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        review_hash: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        rating: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         reviewer: joi.object().keys({
             reviewer_id: joi.string().uuid({
                 version: Constants.UUIDV4,
                 separator: Constants.SEPARATOR
-            }).allow(null, ""),
-            email: joi.string().email().allow(null, ""),
-            first_name: joi.string().allow(null, ""),
-            last_name: joi.string().allow(null, "")
-        }).allow(null),
+            }).allow(Constants.NULL, Constants.EMPTY_STRING),
+            email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
+            first_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            last_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
+        }).allow(Constants.NULL),
         location: joi.object().keys({
-            name: joi.string().allow(null, ""),
-            heroboard_name: joi.string().allow(null, ""),
-            is_heroboard_active: joi.boolean().allow(null)
-        }).allow(null),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+            name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            heroboard_name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+            is_heroboard_active: joi.boolean().allow(Constants.NULL)
+        }).allow(Constants.NULL),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**

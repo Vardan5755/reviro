@@ -11,7 +11,7 @@ export const MockLogin = {
 
 export const MockLocation = {
     startup_box: true,
-    image: "joi.string().allow(null).allow('')",
+    image: "joi.string().allow(Constants.NULL).allow('')",
     place_id: uuidv4(),
     address: faker.location.streetAddress(),
     name: "joi.string().max(Constants.MAX_STRING_LENGTH).required()",
@@ -154,7 +154,7 @@ export const MockReviewUpdate = {
 export const MockUser = {
     google_id: uuidv4(),
     first_name: faker.person.firstName(),
-    image: "joi.string().allow(null).allow('')",
+    image: "joi.string().allow(Constants.NULL).allow('')",
     last_name: faker.person.lastName(),
     phone_number: "+37478945612",
     landline_number: "+37478945612",

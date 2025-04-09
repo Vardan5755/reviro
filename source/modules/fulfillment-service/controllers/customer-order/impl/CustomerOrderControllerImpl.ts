@@ -227,7 +227,7 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            customerOrder = await this.service.fetchById(req.params, null, service_data);
+            customerOrder = await this.service.fetchById(req.params, {}, service_data);
         }
         catch (error)
         {
@@ -254,7 +254,7 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
         {
             const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
 
-            customerOrders = await this.service.fetchAll(req.query, null, service_data);
+            customerOrders = await this.service.fetchAll(req.query, {}, service_data);
         }
         catch (error)
         {

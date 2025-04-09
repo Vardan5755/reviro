@@ -29,19 +29,19 @@ export class PaymentDataValidator
         company_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         name: joi.string().required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        stripe_customer_id: joi.string().allow(null, ""),
+        stripe_customer_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         email: joi.string().email().required(),
-        billing: BillingDataValidator.outputSchema.allow(null)
+        billing: BillingDataValidator.outputSchema.allow(Constants.NULL)
     });
 
     /**
@@ -62,7 +62,7 @@ export class PaymentDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         name: joi.string().required(),
-        stripe_customer_id: joi.string().allow(null, ""),
+        stripe_customer_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         phone: joi.string().required(),
         first_name: joi.string().required(),
@@ -90,7 +90,7 @@ export class PaymentDataValidator
 
     public static createCheckoutSessionSchema: ObjectSchema = joi.object().keys({
         name: joi.string().required(),
-        stripe_customer_id: joi.string().allow(null, ""),
+        stripe_customer_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         monthly_price_id: joi.string(),
         annual_price_id: joi.string(),
         one_off_price_id: joi.string().required(),
@@ -128,9 +128,9 @@ export class PaymentDataValidator
      * Schema for validating the request query of getting invoices by stripe id.
      */
     private static getInvoicesByStripeIdRequestQuerySchema: ObjectSchema = joi.object().keys({
-        page: joi.number().allow(null).default(1),
-        limit: joi.number().allow(null).default(10),
-        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null, ""),
+        page: joi.number().allow(Constants.NULL).default(1),
+        limit: joi.number().allow(Constants.NULL).default(10),
+        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(Constants.NULL, Constants.EMPTY_STRING),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 
@@ -189,13 +189,13 @@ export class PaymentDataValidator
     private static invoiceRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required(),
         object: joi.string().required(),
-        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(null).required(),
+        status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(Constants.NULL).required(),
         amount_due: joi.number().required(),
         amount_paid: joi.number().required(),
         amount_remaining: joi.number().required(),
         amount_shipping: joi.number().required(),
         currency: joi.string().required(),
-        due_date: joi.number().allow(null).required(),
+        due_date: joi.number().allow(Constants.NULL).required(),
         default_payment_method: joi.custom((value: any, helpers: CustomHelpers): any =>
         {
             if (typeof value === "string")
@@ -209,13 +209,13 @@ export class PaymentDataValidator
             }
 
             return helpers.error("any.invalid", { value });
-        }).allow(null),
-        customer_email: joi.string().email().allow(null).required(),
-        customer_name: joi.string().allow(null).required(),
-        customer_phone: joi.string().allow(null).required(),
-        description: joi.string().allow(null).required(),
-        invoice_pdf: joi.string().allow(null),
-        "number": joi.string().allow(null),
+        }).allow(Constants.NULL),
+        customer_email: joi.string().email().allow(Constants.NULL).required(),
+        customer_name: joi.string().allow(Constants.NULL).required(),
+        customer_phone: joi.string().allow(Constants.NULL).required(),
+        description: joi.string().allow(Constants.NULL).required(),
+        invoice_pdf: joi.string().allow(Constants.NULL),
+        "number": joi.string().allow(Constants.NULL),
         paid: joi.boolean().required(),
         created: joi.number().required()
     });
@@ -261,7 +261,7 @@ export class PaymentDataValidator
         unit_amount: joi.when("billing_scheme", {
             is: "per_unit",
             then: joi.number().required(),
-            otherwise: joi.number().allow(null)
+            otherwise: joi.number().allow(Constants.NULL)
         }),
         internal_amount: joi.number(),
         recurring: joi.when("type", {
@@ -270,7 +270,7 @@ export class PaymentDataValidator
                 interval: joi.string().valid("day", "month", "week", "year").required(),
                 interval_count: joi.number().required()
             }),
-            otherwise: joi.string().allow(null, "")
+            otherwise: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
         })
     });
 
@@ -305,8 +305,8 @@ export class PaymentDataValidator
 
     public static subscriptionScheduleOutputSchema: ObjectSchema = joi.object({
         id: joi.string().required(),
-        object: joi.string().allow(null, ""),
-        subscription: joi.string().allow(null)
+        object: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        subscription: joi.string().allow(Constants.NULL)
     });
 
     /**

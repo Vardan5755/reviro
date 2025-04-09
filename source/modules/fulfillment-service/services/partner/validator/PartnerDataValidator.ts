@@ -41,10 +41,10 @@ export class PartnerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        name: joi.string().allow(null, ""),
-        region: joi.string().allow(null, ""),
-        status: joi.string().allow(null, ""),
-        type: joi.string().allow(null, "")
+        name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        region: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        status: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        type: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -71,9 +71,9 @@ export class PartnerDataValidator
      * Schema for validating the request body of updating a partner.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, "")
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -87,8 +87,8 @@ export class PartnerDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
-        region: RegionDataValidator.outputSchema.allow(null),
+        users: joi.array().items(UserDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        region: RegionDataValidator.outputSchema.allow(Constants.NULL),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -104,7 +104,7 @@ export class PartnerDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
-        users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
+        users: joi.array().items(UserDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -116,14 +116,14 @@ export class PartnerDataValidator
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(null, ""),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        region: RegionDataValidator.outputAttributesSchema.allow(null),
-        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(null, ""),
-        users: joi.array().items(UserDataValidator.outputSchema).allow(null, ""),
-        created_at: joi.number().allow(null, ""),
-        updated_at: joi.number().allow(null, "")
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        region: RegionDataValidator.outputAttributesSchema.allow(Constants.NULL),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        users: joi.array().items(UserDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
+        created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
