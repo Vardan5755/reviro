@@ -11,6 +11,8 @@ import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
 import Region from "@config/db/models/Region";
 import { PostgresManager } from "@config/db/PostgresManager";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
@@ -372,6 +374,46 @@ export class ItemServiceImpl implements ItemService
 
         return <IPaginatedResult<IItem>> this.validateOutput(items, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Increments the stock of items and broadcasts the update.
+     *
+     * @param itemIds - The IDs of the items to increment stock for.
+     * @param itemIdToThresholdQuantityMap - A map of item IDs to their threshold quantities.
+     * @param partnerId - The ID of the partner.
+     * @param options - The options to use when finding the items.
+     */
+    public async triggerStockUpdate(itemIds: string[], itemIdToThresholdQuantityMap: Map<string, number>, partnerId: string, options: FindOptions = {}): Promise<void>
+    {
+        try
+        {
+            const updatedPartnerItems: PartnerItems[] = await PartnerItems.findAll({
+                where: {
+                    partner_id: partnerId,
+                    item_id: itemIds
+                },
+                attributes: [
+                    "item_id",
+                    "current_stock"
+                ],
+                ...options
+            });
+
+            SocketManager.getInstance().broadcast(SocketEvents.INVENTORY_UPDATE, {
+                items: updatedPartnerItems.map((item: PartnerItems) => ({
+                    item_id: item.item_id,
+                    current_stock: Number(item.current_stock) || 0,
+                    is_out_of_stock: Number(item.current_stock) < Number(itemIdToThresholdQuantityMap.get(item.item_id) || 0)
+                }))
+            });
+        }
+        catch (error)
+        {
+            const errMessage: string = `Failed to increment stock with error: ${error.message}`;
+            logger.error(errMessage);
+            throw new ServerError(ServerError.INTERNAL, errMessage);
+        }
+    }
 
     /**
      * Checks if the URL of the item is unique.

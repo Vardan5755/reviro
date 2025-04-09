@@ -18,4 +18,6 @@ export interface ItemService extends Service
     fetchById(params: Partial<IItem>, options?: FindOptions, service_data?: IServiceData): Promise<IItem>;
 
     fetchAll(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<IPaginatedResult<IItem>>;
+
+    triggerStockUpdate(itemIds: string[], itemIdToThresholdQuantityMap: Map<string, number>, partnerId: string, options?: FindOptions): Promise<void>;
 }

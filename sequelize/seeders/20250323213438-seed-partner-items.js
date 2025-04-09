@@ -42,6 +42,6 @@ module.exports = {
 
     async down (queryInterface, Sequelize)
     {
-        // await queryInterface.bulkDelete("partner_items", {});
+        await queryInterface.bulkDelete("partner_items", {});
     }
 };

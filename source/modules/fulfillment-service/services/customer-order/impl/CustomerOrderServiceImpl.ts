@@ -16,12 +16,9 @@ import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
 import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
-import PartnerItems from "@config/db/models/PartnerItems";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
-import { SocketEvents } from "@config/messaging/socket/io/ISocket";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
@@ -42,6 +39,9 @@ import {
 import {
     CustomerOrderDataValidator
 } from "@modules/fulfillment-service/services/customer-order/validator/CustomerOrderDataValidator";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
@@ -610,11 +610,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(id, transaction);
 
-            const itemIdToThresholdQuantity: Map<string, number> = new Map<string, number>();
+            const itemIdToThresholdQuantityMap: Map<string, number> = new Map<string, number>();
 
             validatedCustomerOrderWithItems.items = validatedCustomerOrderWithItems.items.map((item: IItem): IItem =>
             {
-                itemIdToThresholdQuantity.set(item.item_id, item.threshold_quantity);
+                itemIdToThresholdQuantityMap.set(item.item_id, item.threshold_quantity);
 
                 return {
                     ...item,
@@ -624,24 +624,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             const itemIds: string[] = assignments.map((assignment: IAssignment): string => assignment.item_id);
 
-            const updatedPartnerItems: PartnerItems[] = await PartnerItems.findAll({
-                where: {
-                    partner_id: partnerId,
-                    item_id: itemIds
-                },
-                attributes: [
-                    "item_id",
-                    "current_stock"
-                ]
-            });
-
-            SocketManager.getInstance().broadcast(SocketEvents.INVENTORY_UPDATE, {
-                items: updatedPartnerItems.map((item: PartnerItems) => ({
-                    item_id: item.item_id,
-                    current_stock: Number(item.current_stock) || 0,
-                    is_out_of_stock: Number(item.current_stock) < Number(itemIdToThresholdQuantity.get(item.item_id) || 0)
-                }))
-            });
+            await ItemServiceImpl.getInstance().triggerStockUpdate(itemIds, itemIdToThresholdQuantityMap, partnerId, { transaction });
 
             await transaction.commit();
 

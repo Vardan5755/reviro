@@ -12,7 +12,13 @@ module.exports = {
             },
             order_item_id: {
                 type: Sequelize.STRING,
-                allowNull: false
+                allowNull: false,
+                references: {
+                    model: "order_items",
+                    key: "order_item_id"
+                },
+                onUpdate: "CASCADE",
+                onDelete: "CASCADE"
             },
             customer_order_id: {
                 type: Sequelize.STRING

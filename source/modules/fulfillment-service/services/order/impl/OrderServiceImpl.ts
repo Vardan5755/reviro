@@ -25,6 +25,9 @@ import { ValidationError } from "@errors/ValidationError";
 import {
     IServiceData
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    ItemServiceImpl
+} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     IGenerateBatchesForOrder,
@@ -242,6 +245,8 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
+        const partnerId: string = service_data?.verified_user?.partner_id;
+
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
@@ -250,6 +255,7 @@ export class OrderServiceImpl implements OrderService
 
             await this.removeOrderItems(id, itemsToRemove, transaction);
             await this.updateOrderItems(id, itemsToUpdate, transaction);
+            await this.handleOrderReceived(itemsToUpdate, partnerId, body.status, transaction);
             const newOrderItems: OrderItems[] = await this.addOrderItems(id, itemsToAdd, transaction);
 
             await this.generateBatchesForItems({
@@ -634,6 +640,59 @@ export class OrderServiceImpl implements OrderService
     }
 
     /**
+     * Handles the received status of an order.
+     * Updates the stock of items and increments the stock if the status is ORDER_RECEIVED.
+     *
+     * @param items - The items to update.
+     * @param partnerId - The ID of the partner.
+     * @param status - The status of the order.
+     * @param transaction - Sequelize transaction for consistency.
+     * @returns Promise<void>
+     */
+    private async handleOrderReceived(items: IItem[], partnerId: string, status: string, transaction: Transaction): Promise<void>
+    {
+        if (!status || status !== OrderStatus.ORDER_RECEIVED)
+        {
+            return;
+        }
+
+        const stockUpdateValues: string[] = [];
+        const stockUpdateReplacements: Record<string, string | number> = {};
+
+        items.forEach((item: IItem, index: number): void =>
+        {
+            const i: number = index + 1;
+            stockUpdateValues.push(`(:partner_id_${i}, :item_id_${i}, :increment_${i})`);
+            stockUpdateReplacements[`partner_id_${i}`] = partnerId;
+            stockUpdateReplacements[`item_id_${i}`] = item.item_id;
+            stockUpdateReplacements[`increment_${i}`] = item.received_quantity;
+        });
+
+        // language=SQL format=false
+        const stockUpdateQuery = `
+            UPDATE partner_items AS pi SET
+                current_stock = GREATEST(0, pi.current_stock + data.increment)
+            FROM (
+                VALUES ${stockUpdateValues.join(",\n")}
+            ) AS data(partner_id, item_id, increment)
+            WHERE pi.partner_id = data.partner_id AND pi.item_id = data.item_id;
+        `;
+
+        await PostgresManager.getInstance().sequelize.query(stockUpdateQuery, {
+            transaction,
+            replacements: stockUpdateReplacements
+        });
+
+        const itemIdToThresholdQuantityMap: Map<string, number> = new Map<string, number>();
+
+        items.map((item: IItem): Map<string, number> => itemIdToThresholdQuantityMap.set(item.item_id, item.threshold_quantity));
+
+        const itemIds: string[] = items.map((item: IItem): string => item.item_id);
+
+        await ItemServiceImpl.getInstance().triggerStockUpdate(itemIds, itemIdToThresholdQuantityMap, partnerId, { transaction });
+    }
+
+    /**
      * Bulk updates the order quantity and received quantity of existing items in an order.
      * Uses a raw SQL query for performance and avoids multiple sequential updates.
      *
@@ -664,16 +723,16 @@ export class OrderServiceImpl implements OrderService
 
         // language=SQL format=false
         const updateQuery = `
-        UPDATE order_items AS oi SET
-            order_quantity = data.order_quantity,
-            received_quantity = data.received_quantity
-        FROM (
-            VALUES ${values.join(", ")}
-        ) AS data(item_id, order_id, order_quantity, received_quantity)
-        WHERE
-            oi.item_id = data.item_id AND
-            oi.order_id = data.order_id;
-    `;
+            UPDATE order_items AS oi SET
+                order_quantity = data.order_quantity,
+                received_quantity = data.received_quantity
+            FROM (
+                VALUES ${values.join(", ")}
+            ) AS data(item_id, order_id, order_quantity, received_quantity)
+            WHERE
+                oi.item_id = data.item_id AND
+                oi.order_id = data.order_id;
+        `;
 
         await PostgresManager.getInstance().sequelize.query(updateQuery, {
             transaction,

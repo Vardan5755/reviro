@@ -45,6 +45,6 @@ module.exports = {
 
     async down (queryInterface, Sequelize)
     {
-        // await queryInterface.bulkDelete("order_items", null, {});
+        await queryInterface.bulkDelete("order_items", null, {});
     }
 };
