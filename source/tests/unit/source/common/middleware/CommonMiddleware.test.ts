@@ -1,18 +1,25 @@
-import { error404Handler, errorPageHandler, supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { HttpError } from "@errors/HttpError";
-import { CustomError } from "@errors/CustomError";
-import { NextFunction, Request, Response } from "express";
-import Config from "@config/system-config/Config";
-import { IAppConfig } from "@config/system-config/io/IAppConfig";
+import {
+    error404Handler,
+    errorPageHandler,
+    supportedHttpMethods
+} from '@common/middleware/CommonMiddleware';
+import Config from '@config/system-config/Config';
+import { IAppConfig } from '@config/system-config/io/IAppConfig';
+import { CustomError } from '@errors/CustomError';
+import { HttpError } from '@errors/HttpError';
+import { NextFunction, Request, Response } from 'express';
 
 class TestCustomError extends CustomError
 {
-    constructor(code: string, message?: string)
+    constructor(code: string, message: string, fields?: string[], info?: Record<string, any>, data?: Record<string, any>)
     {
-        super(code, { message: message });
+        super("TestCustomError");
         this.code = code;
         this.message = message || "Default error message";
         this.name = this.constructor.name;
+        this.fields = fields;
+        this.info = info;
+        this.data = data;
     }
 }
 
@@ -108,9 +115,6 @@ describe("Middleware Tests", (): void =>
             expect(res.status).toHaveBeenCalledWith(500);
 
             expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
-                data: expect.objectContaining({
-                    message: "Custom error message"
-                }),
                 errors: expect.arrayContaining([
                     expect.objectContaining({
                         code: "CUSTOM_ERROR",

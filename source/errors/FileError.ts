@@ -25,13 +25,19 @@ export class FileError extends CustomError
      * Constructs a new instance of the TemplateError class.
      * @param code - The error code.
      * @param message - The error message.
+     * @param fields - Optional array of fields related to the error.
+     * @param data - Optional additional data associated with the error.
+     * @param info - Optional additional information associated with the error.
      */
-    constructor(code: string, message: string = "")
+    constructor(code: string, message: string, fields?: string[], info?: Record<string, any>, data?: Record<string, any>)
     {
-        super("FileError");
+        super("TemplateError");
         this.code = code;
         this.message = message;
         this.status = this.getStatus();
+        this.fields = fields;
+        this.info = info;
+        this.data = data;
     }
 
     /**

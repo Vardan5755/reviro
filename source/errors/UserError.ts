@@ -8,7 +8,7 @@ const logger: pino.Logger = createLogger(module);
 export class UserError extends CustomError
 {
     /**
-     * Error code for user not found errors.
+     * Error code for user is not found errors.
      */
     public static USER_NOT_FOUND: string = "USER_NOT_FOUND";
 
@@ -18,7 +18,7 @@ export class UserError extends CustomError
     public static USER_NOT_BLOCKED: string = "USER_NOT_BLOCKED";
 
     /**
-     * Error code for user referral not found errors.
+     * Error code for user referral is not found errors.
      */
     public static USER_REFERRAL_NOT_FOUND: string = "USER_REFERRAL_NOT_FOUND";
 
@@ -26,13 +26,19 @@ export class UserError extends CustomError
      * Constructs a new instance of the UserError class.
      * @param code - The error code.
      * @param message - The error message.
+     * @param fields - Optional array of fields related to the error.
+     * @param data - Optional additional data associated with the error.
+     * @param info - Optional additional information associated with the error.
      */
-    constructor(code: string, message: string)
+    constructor(code: string, message: string, fields?: string[], info?: Record<string, any>, data?: Record<string, any>)
     {
         super("UserError");
         this.code = code;
         this.message = message;
         this.status = this.getStatus();
+        this.fields = fields;
+        this.info = info;
+        this.data = data;
     }
 
     /**
