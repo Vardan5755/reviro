@@ -1,8 +1,5 @@
-import Customer from "@config/db/models/Customer";
-import CustomerContracts from "@config/db/models/CustomerContracts";
 import { IContract } from "@modules/user-service/services/io/IContract";
 import {
-    BelongsToMany,
     Column,
     DataType,
     Default,
@@ -76,10 +73,4 @@ export default class Contract extends Model<IContract, ContractCreationAttribute
         defaultValue: () => Date.now()
     })
     declare updated_at: number;
-
-    @BelongsToMany(() => Customer, {
-        through: () => CustomerContracts,
-        constraints: false
-    })
-    declare customer: Customer;
 }
