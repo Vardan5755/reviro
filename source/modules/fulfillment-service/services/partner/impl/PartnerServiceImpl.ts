@@ -15,14 +15,29 @@ import {
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions } from "sequelize";
-import { IPartner, IPartnerFetchParams } from "../io/IPartner";
+import { FindOptions, Op } from "sequelize";
+import { Includeable } from "sequelize/types/model";
+import { IPartner, IPartnerFetchParams, PartnerType } from "../io/IPartner";
 
 /**
  * Service class for managing partners.
  */
 export class PartnerServiceImpl implements PartnerService
 {
+    /**
+     * Includeable for fetching partners
+     */
+    public static PARTNER_INCLUDEABLE: Includeable = {
+        model: Partner,
+        where: {
+            type: { [Op.ne]: PartnerType.ADMIN }
+        },
+        include: [Region]
+    };
+
+    /**
+     * Singleton instance of PartnerServiceImpl.
+     */
     private static instance: PartnerServiceImpl;
 
     /**
@@ -168,7 +183,11 @@ export class PartnerServiceImpl implements PartnerService
 
         try
         {
-            partner = await Partner.findByPk(id, {
+            partner = await Partner.findOne({
+                where: {
+                    partner_id: id,
+                    type: { [Op.ne]: PartnerType.ADMIN }
+                },
                 include: [
                     User,
                     Region
@@ -214,7 +233,11 @@ export class PartnerServiceImpl implements PartnerService
         try
         {
             partners = await PaginationUtils.paginate<Partner, IPartner>(Partner, paginationParams, {
-                where: filters, ...options,
+                ...options,
+                where: {
+                    ...filters,
+                    type: { [Op.ne]: PartnerType.ADMIN }
+                },
                 include: [
                     User,
                     {

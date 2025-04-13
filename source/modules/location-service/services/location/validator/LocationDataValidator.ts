@@ -238,7 +238,7 @@ export class LocationDataValidator
     });
 
     /**
-     * Schema for validating the output of all locations attributes.
+     * Schema for validating the output of all loc ations attributes.
      */
     private static outputLocationAttributesSchema: ObjectSchema = joi.object({
         data: joi.array().items(LocationDataValidator.outputAttributesSchema).required(),
@@ -306,12 +306,11 @@ export class LocationDataValidator
     }
 
     /**
-     * Validates the output  after updating a location.
+     * Validates the output after updating a location.
      *
      * @param data - The data to validate.
      * @returns The validation result.
      */
-
     public static validateUpdateRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, LocationDataValidator.updateRequestBodySchema);
@@ -373,7 +372,7 @@ export class LocationDataValidator
     }
 
     /**
-     * Validate bulk output of list of location.
+     * Validate bulk output of the list of location.
      *
      * @param data - The data to validate.
      * @returns The validation result.

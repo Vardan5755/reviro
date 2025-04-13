@@ -29,4 +29,5 @@ export enum ResourceTypes
     ROLE = "ROLE",
     PERMISSION = "PERMISSION",
     ITEM = "ITEM",
+    ORDER = "ORDER",
 }

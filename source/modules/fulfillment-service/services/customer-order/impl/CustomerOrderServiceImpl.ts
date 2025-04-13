@@ -15,7 +15,6 @@ import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
 import OrderItems from "@config/db/models/OrderItems";
-import Partner from "@config/db/models/Partner";
 import Shipping from "@config/db/models/Shipping";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
@@ -43,6 +42,9 @@ import {
     ItemServiceImpl
 } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -307,7 +309,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    Partner,
+                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
                     {
                         model: Item,
                         through: {
@@ -412,7 +414,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    Partner,
+                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
                     {
                         model: Item,
                         through: {
@@ -727,7 +729,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    Partner,
+                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
                     {
                         model: Item,
                         through: {
@@ -857,7 +859,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 Customer,
                 { model: Company, include: [Subscription] },
                 { model: Location, include: [Shipping] },
-                Partner,
+                PartnerServiceImpl.PARTNER_INCLUDEABLE,
                 {
                     model: Item,
                     through: {

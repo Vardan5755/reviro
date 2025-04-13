@@ -5,6 +5,14 @@ import { GuidVersions } from "joi";
  */
 export class Constants
 {
+    /**
+     * WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING:
+     * Do not change the INTERNAL_PARTNER_ID value as it is used in the database.
+     * It is used to identify the internal partner in the system.
+     * It is used in the database as a foreign key reference.
+     * WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING:
+     */
+    public static readonly INTERNAL_PARTNER_ID: string = "internal-admin-partner-id";
     public static readonly PRODUCTION: string = "production";
     public static readonly STAGING: string = "staging";
     public static readonly SIGINT: string = "SIGINT";
