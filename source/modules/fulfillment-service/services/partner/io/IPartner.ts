@@ -38,5 +38,6 @@ export enum PartnerStatus
 
 export enum PartnerType
 {
-    WAREHOUSE = "warehouse"
+    WAREHOUSE = "warehouse",
+    ADMIN = "admin"
 }

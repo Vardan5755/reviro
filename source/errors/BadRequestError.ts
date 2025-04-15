@@ -22,6 +22,11 @@ export class BadRequestError extends CustomError
     public static BAD_ACTION: string = "BAD_ACTION";
 
     /**
+     * Error code for invalid request errors.
+     */
+    public static INVALID_REQUEST: string = "INVALID_REQUEST";
+
+    /**
      * Constructs a new instance of the BadRequestError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,7 +53,8 @@ export class BadRequestError extends CustomError
     {
         const statusMap: Record<string, number> = {
             [BadRequestError.NOT_ALLOWED]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
-            [BadRequestError.BAD_ACTION]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
+            [BadRequestError.BAD_ACTION]: HttpStatuses.HTTP_STATUS_BAD_REQUEST,
+            [BadRequestError.INVALID_REQUEST]: HttpStatuses.HTTP_STATUS_BAD_REQUEST
         };
 
         const retStatus: number = statusMap[this.code];

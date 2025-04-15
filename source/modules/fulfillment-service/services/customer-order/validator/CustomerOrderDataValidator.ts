@@ -17,6 +17,7 @@ import {
 import {
     CustomerDataValidator
 } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
@@ -45,10 +46,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        partner_id: AuthUtils.partnerIdSchema.required(),
         status: joi.string().default(CustomerOrderStatus.NEW),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).min(1).required(),
         priority: joi.string().required()
@@ -78,10 +76,7 @@ export class CustomerOrderDataValidator
      * Schema for validating the request body of updating a customer-order.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
         order_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.assignItemByIdRequestBodySchema).allow(Constants.NULL),
@@ -132,10 +127,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        partner_id: AuthUtils.partnerIdSchema.required(),
         customer: CustomerDataValidator.outputSchema.allow(Constants.NULL),
         company: CompanyDataValidator.outputSchema.allow(Constants.NULL),
         location: LocationDataValidator.outputSchema.allow(Constants.NULL),
@@ -169,10 +161,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),

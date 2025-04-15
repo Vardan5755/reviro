@@ -20,6 +20,7 @@ import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import {
@@ -48,6 +49,7 @@ import {
 import {
     Actions
 } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { IFilePath } from "@utils/image/io/IFileUtils";
 import { QrUtils } from "@utils/image/QrUtils";
@@ -115,7 +117,7 @@ export class OrderServiceImpl implements OrderService
      */
     public async create(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
-        const partner_id: string = service_data.verified_user.partner_id || null;
+        const partner_id: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -245,7 +247,7 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
-        const partnerId: string = service_data?.verified_user?.partner_id;
+        const partnerId: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -654,6 +656,11 @@ export class OrderServiceImpl implements OrderService
         if (!status || status !== OrderStatus.ORDER_RECEIVED)
         {
             return;
+        }
+
+        if (!partnerId)
+        {
+            throw new ValidationError(ValidationError.INPUT, "Partner ID is required.", ["partner_id"], { resource: ResourceTypes.ORDER });
         }
 
         const stockUpdateValues: string[] = [];

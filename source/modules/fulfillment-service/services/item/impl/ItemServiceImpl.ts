@@ -1,3 +1,4 @@
+import { Constants } from "@common/io/Constants";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import {
@@ -30,6 +31,9 @@ import {
 import {
     ItemDataValidator
 } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import {
+    PartnerServiceImpl
+} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import {
     IPartner
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
@@ -114,7 +118,17 @@ export class ItemServiceImpl implements ItemService
                 item_id: item.item_id
             }));
 
-            await PartnerItems.bulkCreate(partnerItems, { transaction });
+            const internalPartner: Partner = await Partner.findOne({ where: { partner_id: Constants.INTERNAL_PARTNER_ID } });
+
+            if (!internalPartner)
+            {
+                throw new ServerError(ServerError.INTERNAL, "Internal partner not found.");
+            }
+
+            await PartnerItems.bulkCreate([
+                ...partnerItems,
+                { partner_id: internalPartner.partner_id, item_id: item.item_id }
+            ], { transaction });
 
             await transaction.commit();
         }
@@ -127,12 +141,7 @@ export class ItemServiceImpl implements ItemService
         try
         {
             const createdItem: Item = await Item.findByPk(item.item_id, {
-                include: [
-                    {
-                        model: Partner,
-                        include: [Region]
-                    }
-                ]
+                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
             });
 
             return <IItem> this.validateOutput(createdItem.toJSON<IItem>());
@@ -159,14 +168,7 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, {
-                include: [
-                    {
-                        model: Partner,
-                        include: [Region]
-                    }
-                ]
-            });
+            item = await Item.findByPk(id, { include: [PartnerServiceImpl.PARTNER_INCLUDEABLE] });
         }
         catch (error)
         {
@@ -218,12 +220,7 @@ export class ItemServiceImpl implements ItemService
         try
         {
             itemToUpdate = await Item.findByPk(id, {
-                include: [
-                    {
-                        model: Partner,
-                        include: [Region]
-                    }
-                ]
+                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
             });
         }
         catch (error)
@@ -315,7 +312,7 @@ export class ItemServiceImpl implements ItemService
         {
             item = await Item.findByPk(id, {
                 ...options,
-                include: [{ model: Partner, include: [Region] }]
+                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
             });
         }
         catch (error)

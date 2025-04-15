@@ -1,4 +1,6 @@
+import { Constants } from "@common/io/Constants";
 import { IRoleTypes } from "@config/init/auth/AuthData";
+import { BadRequestError } from "@errors/BadRequestError";
 import {
     IGroup
 } from "@modules/auth-service/authorization/authorize/io/IGroup";
@@ -6,12 +8,29 @@ import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import {
     IUserProfile
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import joi, { StringSchema } from "joi";
 
 /**
  * Utility class for authentication.
  */
 export class AuthUtils
 {
+    /**
+     * Partner ID schema for validating the partner ID of a user.
+     * @param user
+     */
+    public static partnerIdSchema: StringSchema = joi.string().custom((value, helpers) =>
+    {
+        if (Constants.MATCHERS.UUID_V4.test(value) || value === Constants.INTERNAL_PARTNER_ID)
+        {
+            return value;
+        }
+
+        return helpers.error("any.invalid", { value });
+    }).messages({
+        "any.invalid": "\"partner_id\" must be a valid UUID or admin-UUID format"
+    });
+
     /**
      *  Filters out items that the user does not have permission to edit.
      *
@@ -55,7 +74,26 @@ export class AuthUtils
 
         return (
             user.roles?.some((role: IRole): boolean => role.name === IRoleTypes.TechSuperAdmin) ||
-            user.groups?.some((group: IGroup): boolean => group.roles?.some(role => role.name === IRoleTypes.TechSuperAdmin))
+            user.groups?.some((group: IGroup): boolean => group.roles?.some((role: IRole): boolean => role.name === IRoleTypes.TechSuperAdmin))
         );
+    }
+
+    /**
+     * Gets the effective partner ID for a user.
+     * @param user
+     */
+    public static getEffectivePartnerId(user: IUserProfile): string
+    {
+        if (!user?.partner_id)
+        {
+            return Constants.INTERNAL_PARTNER_ID;
+        }
+
+        if (user?.partner_id)
+        {
+            return user.partner_id;
+        }
+
+        throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Cannot determine partner context for user.");
     }
 }

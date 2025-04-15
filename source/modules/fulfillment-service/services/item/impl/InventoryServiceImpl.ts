@@ -169,8 +169,7 @@ export class InventoryServiceImpl implements InventoryService
                             attributes: ["current_stock"]
                         },
                         include: [Region],
-                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user),
-                        required: true
+                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user)
                     }
                 ],
                 ...options

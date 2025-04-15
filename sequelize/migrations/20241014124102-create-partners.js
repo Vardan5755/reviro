@@ -16,7 +16,6 @@ module.exports = {
             },
             region_id: {
                 type: Sequelize.STRING,
-                allowNull: false,
                 references: {
                     model: "regions",
                     key: "region_id"

@@ -9,6 +9,7 @@ import {
 import {
     UserDataValidator
 } from "@modules/user-service/services/user/validator/UserDataValidator";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 import {
     PaginationValidator
 } from "@utils/pagination/app/validator/PaginationValidator";
@@ -37,10 +38,7 @@ export class PartnerDataValidator
      * Schema for validating the request body of creating a partner.
      */
     public static assignPartnerRequestBodySchema: ObjectSchema = joi.object().keys({
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        partner_id: AuthUtils.partnerIdSchema.required(),
         name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         region: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -77,13 +75,10 @@ export class PartnerDataValidator
     });
 
     /**
-     * Schema for validating the output of an partner.
+     * Schema for validating the output of a partner.
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        partner_id: AuthUtils.partnerIdSchema.required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -97,10 +92,7 @@ export class PartnerDataValidator
      * Schema for validating the output of a partner for order.
      */
     public static outputOrderSchema: ObjectSchema = joi.object().keys({
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).required(),
+        partner_id: AuthUtils.partnerIdSchema.required(),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         type: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -113,10 +105,7 @@ export class PartnerDataValidator
      * Schema for validating the output of a partner attributes.
      */
     public static outputAttributesSchema: ObjectSchema = joi.object().keys({
-        partner_id: joi.string().uuid({
-            version: Constants.UUIDV4,
-            separator: Constants.SEPARATOR
-        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         region: RegionDataValidator.outputAttributesSchema.allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
