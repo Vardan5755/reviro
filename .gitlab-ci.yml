@@ -157,7 +157,7 @@ deploy:
     # Debugging: Print Environment Variables
     - echo "Environment:$CI_ENVIRONMENT_NAME"
     - echo "SSH_USER:$SSH_USER"
-    - echo "STAGE_SERVER:$STAGE_SERVER"
+    - echo "SERVER_HOST:$SERVER_HOST"
     - echo "REMOTE_PATH:$REMOTE_PATH"
     - echo "APP_NAME:$APP_NAME"
 
@@ -167,7 +167,7 @@ deploy:
 
     # Deploy application
     - echo "Deploying application"
-    - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$STAGE_SERVER "
+    - sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$SERVER_HOST "
       cd $REMOTE_PATH &&
       pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
       "
