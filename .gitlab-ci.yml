@@ -146,68 +146,76 @@ build:
 #  allow_failure: true
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == "development"'
-
-# Clone of build job for Prod
+# Build job for Prod
 build_prod:
   stage: build
   environment:
     name: Prod
   before_script:
-    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    # Install dependencies: SSH, rsync, envsubst
+    - apt-get update -y && apt-get install -y openssh-client gettext rsync
+    # Start SSH agent
     - eval $(ssh-agent -s)
+    # Add SSH private key
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    # Prepare SSH directory
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
+    # Add server to known_hosts
     - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
   script:
-    - echo "Environment:$CI_ENVIRONMENT_NAME"
-    - echo "SSH_USER:$SSH_USER"
-    - echo "SERVER_HOST:$SERVER_HOST"
-    - echo "REMOTE_PATH:$REMOTE_PATH"
-    - echo "APP_NAME:$APP_NAME"
+    - echo "Environment: $CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER: $SSH_USER"
+    - echo "SERVER_HOST: $SERVER_HOST"
+    - echo "REMOTE_PATH: $REMOTE_PATH"
+    - echo "APP_NAME: $APP_NAME"
 
-    - echo "Generating .env image from env.example"
+    - echo "Generating .env file from .env.example"
     - envsubst < .env.example > .env
 
-    - echo "Generated .env image:"
+    - echo "Generated .env file:"
     - cat .env
 
-    - echo "Syncing files to server"
+    - echo "Syncing files to server..."
     - rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$SERVER_HOST:$REMOTE_PATH
 
-    - echo "Building application on server"
+    - echo "Building application on server..."
     - ssh $SSH_USER@$SERVER_HOST "
-      cd $REMOTE_PATH &&
-      pnpm install &&
-      pnpm run build:prod
+        cd $REMOTE_PATH &&
+        pnpm install &&
+        pnpm run build:prod
       "
   only:
     - prod
 
-# Clone of deploy job for Prod
+# Deploy job for Prod
 deploy_prod:
   stage: deploy
   environment:
     name: Prod
   before_script:
-    - 'which ssh-agent || ( apt-get update -y && apt-get install gettext openssh-client -y )'
+    # Install dependencies
+    - apt-get update -y && apt-get install -y openssh-client gettext
+    # Start SSH agent
     - eval $(ssh-agent -s)
+    # Add SSH private key
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    # Prepare SSH directory
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
+    # Add server to known_hosts
     - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
   script:
-    - echo "Environment:$CI_ENVIRONMENT_NAME"
-    - echo "SSH_USER:$SSH_USER"
-    - echo "SERVER_HOST:$SERVER_HOST"
-    - echo "REMOTE_PATH:$REMOTE_PATH"
-    - echo "APP_NAME:$APP_NAME"
+    - echo "Environment: $CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER: $SSH_USER"
+    - echo "SERVER_HOST: $SERVER_HOST"
+    - echo "REMOTE_PATH: $REMOTE_PATH"
+    - echo "APP_NAME: $APP_NAME"
 
-    - echo "Deploying application"
+    - echo "Deploying application..."
     - ssh $SSH_USER@$SERVER_HOST "
-      cd $REMOTE_PATH &&
-      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
+        cd $REMOTE_PATH &&
+        pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
       "
   only:
     - prod
-
