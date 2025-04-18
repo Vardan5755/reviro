@@ -147,47 +147,24 @@ build:
 #  rules:
 #    - if: '$CI_COMMIT_BRANCH == "development"'
 
-deploy:
-  stage: deploy
-  environment:
-    name: Stage
-  before_script:
-    - apt-get update && apt-get install -y sshpass gettext
-  script:
-    # Debugging: Print Environment Variables
-    - echo "Environment:$CI_ENVIRONMENT_NAME"
-    - echo "SSH_USER:$SSH_USER"
-    - echo "SERVER_HOST:$SERVER_HOST"
-    - echo "REMOTE_PATH:$REMOTE_PATH"
-    - echo "APP_NAME:$APP_NAME"
-
-    # Upload .env file to the server
-    #- echo "Uploading .env file"
-    #- sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
-
-    # Deploy application
-    - echo "Deploying application"
-    - sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$SERVER_HOST "
-      cd $REMOTE_PATH &&
-      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
-      "
-  only:
-    - stage
-    
 # Clone of build job for Prod
 build_prod:
   stage: build
   environment:
     name: Prod
   before_script:
-    - apt-get update && apt-get install -y sshpass rsync gettext
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
   script:
     - echo "Environment:$CI_ENVIRONMENT_NAME"
     - echo "SSH_USER:$SSH_USER"
     - echo "SERVER_HOST:$SERVER_HOST"
     - echo "REMOTE_PATH:$REMOTE_PATH"
     - echo "APP_NAME:$APP_NAME"
-    - echo "SERVER_PASSWORD:$SERVER_PASSWORD"
 
     - echo "Generating .env image from env.example"
     - envsubst < .env.example > .env
@@ -196,10 +173,10 @@ build_prod:
     - cat .env
 
     - echo "Syncing files to server"
-    - sshpass -p "$SERVER_PASSWORD" rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$SERVER_HOST:$REMOTE_PATH
+    - rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$SERVER_HOST:$REMOTE_PATH
 
     - echo "Building application on server"
-    - sshpass -p "$SERVER_PASSWORD" ssh $SSH_USER@$SERVER_HOST "
+    - ssh $SSH_USER@$SERVER_HOST "
       cd $REMOTE_PATH &&
       pnpm install &&
       pnpm run build:prod
@@ -213,7 +190,12 @@ deploy_prod:
   environment:
     name: Prod
   before_script:
-    - apt-get update && apt-get install -y sshpass gettext
+    - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
   script:
     - echo "Environment:$CI_ENVIRONMENT_NAME"
     - echo "SSH_USER:$SSH_USER"
@@ -222,9 +204,10 @@ deploy_prod:
     - echo "APP_NAME:$APP_NAME"
 
     - echo "Deploying application"
-    - sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$SERVER_HOST "
+    - ssh $SSH_USER@$SERVER_HOST "
       cd $REMOTE_PATH &&
       pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
       "
   only:
     - prod
+
