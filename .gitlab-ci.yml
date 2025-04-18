@@ -173,3 +173,58 @@ deploy:
       "
   only:
     - stage
+    
+# Clone of build job for Prod
+build_prod:
+  stage: build
+  environment:
+    name: Prod
+  before_script:
+    - apt-get update && apt-get install -y sshpass rsync gettext
+  script:
+    - echo "Environment:$CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER:$SSH_USER"
+    - echo "PROD_SERVER:$PROD_SERVER"
+    - echo "REMOTE_PATH:$REMOTE_PATH"
+    - echo "APP_NAME:$APP_NAME"
+    - echo "PROD_PASSWORD:$PROD_PASSWORD"
+
+    - echo "Generating .env image from env.example"
+    - envsubst < .env.example > .env
+
+    - echo "Generated .env image:"
+    - cat .env
+
+    - echo "Syncing files to server"
+    - sshpass -p "$PROD_PASSWORD" rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$PROD_SERVER:$REMOTE_PATH
+
+    - echo "Building application on server"
+    - sshpass -p "$PROD_PASSWORD" ssh $SSH_USER@$PROD_SERVER "
+      cd $REMOTE_PATH &&
+      pnpm install &&
+      pnpm run build:prod
+      "
+  only:
+    - prod
+
+# Clone of deploy job for Prod
+deploy_prod:
+  stage: deploy
+  environment:
+    name: Prod
+  before_script:
+    - apt-get update && apt-get install -y sshpass gettext
+  script:
+    - echo "Environment:$CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER:$SSH_USER"
+    - echo "PROD_SERVER:$PROD_SERVER"
+    - echo "REMOTE_PATH:$REMOTE_PATH"
+    - echo "APP_NAME:$APP_NAME"
+
+    - echo "Deploying application"
+    - sshpass -p "$PROD_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$PROD_SERVER "
+      cd $REMOTE_PATH &&
+      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
+      "
+  only:
+    - prod
