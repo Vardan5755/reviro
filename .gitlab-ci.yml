@@ -212,8 +212,11 @@ deploy_prod:
 
     - echo "Deploying application..."
     - ssh $SSH_USER@$SERVER_HOST "
-        cd $REMOTE_PATH &&
-        pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
+      export NVM_DIR=\$HOME/.nvm &&
+      source \$NVM_DIR/nvm.sh &&
+      cd $REMOTE_PATH &&
+      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
       "
+
   only:
     - prod
