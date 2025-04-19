@@ -21,7 +21,8 @@ import { Server as HttpsServer } from "node:https";
 import passport from "passport";
 import pino from "pino";
 import Config from "./config/system-config/Config";
-import path from "node:path";
+import { FileUtils } from "@utils/image/FileUtils";
+import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 
 dotenv.config();
 
@@ -198,9 +199,9 @@ export class App
      */
     private initializeStaticPaths(): void
     {
-        this.app.use("/uploads", express.static(path.join(__dirname, "../public/uploads"), { fallthrough: false }));
-        this.app.use("/templates", express.static(path.join(__dirname, "../public/templates"), { fallthrough: false }));
-        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates"), { fallthrough: false }));
-        this.app.use("/assets", express.static(path.join(__dirname, "../assets"), { fallthrough: false }));
+        this.app.use("/uploads", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/uploads"), { fallthrough: false }));
+        this.app.use("/templates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/templates"), { fallthrough: false }));
+        this.app.use("/certificates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/certificates"), { fallthrough: false }));
+        this.app.use("/assets", express.static(FileUtils.resolvePathFromProjectRoot("assets"), { fallthrough: false }));
     }
 }
