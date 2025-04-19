@@ -1,9 +1,11 @@
 stages:
   - lint
-  - build
+  - build_stage
+  - build_prod
   - unit test
   - api test
-  - deploy
+  - deploy_stage
+  - deploy_prod
 
 #eslint:
 #  stage: lint
@@ -17,7 +19,7 @@ stages:
 #    paths:
 #      - node_modules/
 
-build:
+build_stage:
   stage: build
   environment:
     name: Stage
@@ -52,7 +54,34 @@ build:
       pnpm run build:staging
       "
   only:
-#    - development
+    #    - development
+    - stage
+
+deploy_stage:
+  stage: deploy
+  environment:
+    name: Stage
+  before_script:
+    - apt-get update && apt-get install -y sshpass gettext
+  script:
+    # Debugging: Print Environment Variables
+    - echo "Environment:$CI_ENVIRONMENT_NAME"
+    - echo "SSH_USER:$SSH_USER"
+    - echo "STAGE_SERVER:$STAGE_SERVER"
+    - echo "REMOTE_PATH:$REMOTE_PATH"
+    - echo "APP_NAME:$APP_NAME"
+
+    # Upload .env file to the server
+    #- echo "Uploading .env file"
+    #- sshpass -p "$STAGE_PASSWORD" scp -o StrictHostKeyChecking=no .env $SSH_USER@$STAGE_SERVER:$REMOTE_PATH/.env
+
+    # Deploy application
+    - echo "Deploying application"
+    - sshpass -p "$STAGE_PASSWORD" ssh -o StrictHostKeyChecking=no $SSH_USER@$STAGE_SERVER "
+      cd $REMOTE_PATH &&
+      pm2 restart $APP_NAME || pm2 start ./build/source/main.js --name $APP_NAME
+      "
+  only:
     - stage
 
 #unit-tests:
@@ -150,12 +179,12 @@ build_prod:
   environment:
     name: Prod
   before_script:
-  - apt-get update -y && apt-get install -y openssh-client rsync gettext-base
-  - eval $(ssh-agent -s)
-  - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
-  - mkdir -p ~/.ssh
-  - chmod 700 ~/.ssh
-  - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
+    - apt-get update -y && apt-get install -y openssh-client rsync gettext-base
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan -H "$SERVER_HOST" >> ~/.ssh/known_hosts
   script:
     - echo "Environment:$CI_ENVIRONMENT_NAME"
     - echo "SSH_USER:$SSH_USER"
@@ -174,9 +203,9 @@ build_prod:
 
     - echo "Building application on server..."
     - ssh $SSH_USER@$SERVER_HOST "
-        cd $REMOTE_PATH &&
-        pnpm install &&
-        pnpm run build:staging
+      cd $REMOTE_PATH &&
+      pnpm install &&
+      pnpm run build:staging
       "
   only:
     - prod
