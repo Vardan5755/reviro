@@ -74,6 +74,8 @@ export class PostgresManager extends ServiceManager
             retry: { max_retry, match_options }
         } = Config.getInstance().postgresConfig;
 
+        const sslEnabled = process.env.POSTGRES_DB_SSL_MODE_ENABLED === "true";
+
         this._sequelize ??= new Sequelize({
             ssl: process.env.POSTGRES_DB_SSL_MODE_ENABLED === "true",
             host: process.env.POSTGRES_DB_HOST || host,
@@ -84,7 +86,14 @@ export class PostgresManager extends ServiceManager
             dialect: dialect,
             logging: logging,
             pool: { max, min, acquire, idle },
-            retry: { max: max_retry, match: match_options }
+            retry: { max: max_retry, match: match_options },
+            dialectOptions: sslEnabled
+                ? {
+                    ssl: {
+                        require: true,
+                        rejectUnauthorized: false
+                    }
+                } : {}
         });
 
         try
