@@ -22,10 +22,14 @@ import {
 } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
+import dotenv from "dotenv";
+import process from "node:process";
 import pino from "pino";
 import { Transaction } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
+
+dotenv.config();
 
 /**
  * InitAuthManager is a singleton class responsible for creating the predefined permissions and roles.
@@ -137,7 +141,10 @@ export class InitAuthManager extends ServiceManager
 
                 for (const permission of values)
                 {
-                    const permissionToCreate: Partial<IPermission> = { name: permission, tag };
+                    const permissionToCreate: Partial<IPermission> = {
+                        name: permission,
+                        tag
+                    };
 
                     if (NotEditablePermissions.includes(permission))
                     {
@@ -225,44 +232,6 @@ export class InitAuthManager extends ServiceManager
                 email: "levon.safaryan@reviro.co"
             }, { transaction });
 
-            // TODO: this are just a test users, remove them later
-            const testSuperAdmin: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
-                first_name: "Ernest",
-                last_name: "Chakhoyan",
-                is_active: true,
-                gender: "female",
-                title: "Ms",
-                email: "ernest.chakhoyan@reviro.co"
-            }, { transaction });
-
-            const testSuperAdmin2: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
-                first_name: "Test",
-                last_name: "User",
-                is_active: true,
-                gender: "male",
-                title: "Mr",
-                email: "test@reviro.co"
-            }, { transaction });
-
-            const partners: Partner[] = await Partner.findAll({ limit: 1 });
-            const warehouseAgent: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
-                first_name: "Warehouse",
-                last_name: "Agent",
-                is_active: true,
-                is_editable: true,
-                partner_id: partners[0].toJSON<IPartner>().partner_id,
-                gender: "male",
-                title: "Mr",
-                email: "warehouseagent@gmail.co"
-            }, { transaction });
-
-            const customer: Customer = await Customer.findOne({
-                where: { email: "ernest.chakhoyan@reviro.co" }
-            });
-
             const roleSuperAdmin: Role = await Role.findOne({
                 where: { name: IRoleTypes.SuperAdmin },
                 transaction
@@ -273,22 +242,64 @@ export class InitAuthManager extends ServiceManager
                 transaction
             });
 
-            const roleCustomer: Role = await Role.findOne({
-                where: { name: IRoleTypes.Customer },
-                transaction
-            });
+            if (process.env.NODE_ENV !== "production")
+            {
+                // TODO: this are just a test users, remove them later
+                const testSuperAdmin: User = await User.create({
+                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    first_name: "Ernest",
+                    last_name: "Chakhoyan",
+                    is_active: true,
+                    gender: "female",
+                    title: "Ms",
+                    email: "ernest.chakhoyan@reviro.co"
+                }, { transaction });
 
-            const roleWarehouseAgent: Role = await Role.findOne({
-                where: { name: IRoleTypes.WarehouseAgent },
-                transaction
-            });
+                const testSuperAdmin2: User = await User.create({
+                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    first_name: "Test",
+                    last_name: "User",
+                    is_active: true,
+                    gender: "male",
+                    title: "Mr",
+                    email: "test@reviro.co"
+                }, { transaction });
+
+                const partners: Partner[] = await Partner.findAll({ limit: 1 });
+                const warehouseAgent: User = await User.create({
+                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    first_name: "Warehouse",
+                    last_name: "Agent",
+                    is_active: true,
+                    is_editable: true,
+                    partner_id: partners[0].toJSON<IPartner>().partner_id,
+                    gender: "male",
+                    title: "Mr",
+                    email: "warehouseagent@gmail.co"
+                }, { transaction });
+
+                const customer: Customer = await Customer.findOne({
+                    where: { email: "ernest.chakhoyan@reviro.co" }
+                });
+
+                const roleCustomer: Role = await Role.findOne({
+                    where: { name: IRoleTypes.Customer },
+                    transaction
+                });
+
+                const roleWarehouseAgent: Role = await Role.findOne({
+                    where: { name: IRoleTypes.WarehouseAgent },
+                    transaction
+                });
+
+                await testSuperAdmin.$set("roles", [roleSuperAdmin], { transaction });
+                await testSuperAdmin2.$set("roles", [roleSuperAdmin], { transaction });
+                await customer.$set("roles", [roleCustomer], { transaction });
+                await warehouseAgent.$set("roles", [roleWarehouseAgent], { transaction });
+            }
 
             await techSuperAdmin.$set("roles", [roleTechSuperAdmin], { transaction });
             await superAdmin.$set("roles", [roleSuperAdmin], { transaction });
-            await testSuperAdmin.$set("roles", [roleSuperAdmin], { transaction });
-            await testSuperAdmin2.$set("roles", [roleSuperAdmin], { transaction });
-            await customer.$set("roles", [roleCustomer], { transaction });
-            await warehouseAgent.$set("roles", [roleWarehouseAgent], { transaction });
         }
         catch (error)
         {
