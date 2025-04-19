@@ -181,7 +181,7 @@ build_prod:
     - ssh $SSH_USER@$SERVER_HOST "
         cd $REMOTE_PATH &&
         pnpm install &&
-        pnpm run build:prod
+        pnpm run build:prodaction
       "
   only:
     - prod
