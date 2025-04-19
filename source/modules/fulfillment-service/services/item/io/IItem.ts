@@ -57,6 +57,12 @@ export interface IItemFetchParams extends IPaginationParams, ICommonFetchParams
     partner_id?: string;
 }
 
+export interface IItemIdPartnerId
+{
+    item_id: string;
+    partner_id?: string | null;
+}
+
 export enum ItemValidationTypes
 {
     INVENTORY = "INVENTORY",

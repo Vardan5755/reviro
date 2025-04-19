@@ -22,6 +22,7 @@ import {
     IFlattenedInventoryItem,
     IItem,
     IItemFetchParams,
+    IItemIdPartnerId,
     IPartnerItems,
     ItemValidation,
     ItemValidationTypes
@@ -144,14 +145,36 @@ export class InventoryServiceImpl implements InventoryService
      * @returns An array of all items.
      * @throws ServerError if item retrieval fails.
      */
-    public async fetchInventoryByIds(params: IItemFetchParams, options: FindOptions = {}, service_data: IServiceData): Promise<IFlattenedInventoryItem>
+    public async fetchInventoryByIds(
+        params: IItemFetchParams,
+        options: FindOptions = {},
+        service_data: IServiceData
+    ): Promise<IFlattenedInventoryItem>
     {
         const { ids } = params;
 
-        if (ids.length === 0)
+        if (!ids.length)
         {
             return {} as IFlattenedInventoryItem;
         }
+
+        const parsed: IItemIdPartnerId[] = ids.map((id: string): IItemIdPartnerId =>
+        {
+            const [
+                item_id,
+                partner_id
+            ] = id.split("::");
+
+            return {
+                item_id,
+                partner_id: partner_id === "null" ? null : partner_id || null
+            };
+        });
+
+        const itemIds: string[] = parsed.map((itemIdPartnerId: IItemIdPartnerId): string => itemIdPartnerId.item_id);
+        const partnerIdFilters: string[] = parsed
+            .filter((itemIdPartnerId: IItemIdPartnerId): boolean => itemIdPartnerId.partner_id !== null)
+            .map((itemIdPartnerId: IItemIdPartnerId): string => itemIdPartnerId.partner_id);
 
         let items: Item[];
 
@@ -159,7 +182,7 @@ export class InventoryServiceImpl implements InventoryService
         {
             items = await Item.findAll({
                 where: {
-                    item_id: { [Op.in]: ids }
+                    item_id: { [Op.in]: itemIds }
                 },
                 include: [
                     {
@@ -169,7 +192,13 @@ export class InventoryServiceImpl implements InventoryService
                             attributes: ["current_stock"]
                         },
                         include: [Region],
-                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user)
+                        where: partnerIdFilters.length > 0
+                            ? {
+                                partner_id: {
+                                    [Op.in]: partnerIdFilters
+                                }
+                            }
+                            : this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user)
                     }
                 ],
                 ...options
@@ -177,17 +206,20 @@ export class InventoryServiceImpl implements InventoryService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
+            throw new ServerError(
+                ServerError.INTERNAL,
+                `Failed to get all items with error: ${error.message}`
+            );
         }
 
-        let plainItems: IItem[] = [];
+        const plainItems: IItem[] = [];
 
         for (const item of items)
         {
             plainItems.push(item.toJSON<IItem>());
         }
 
-        plainItems = plainItems.flatMap((item: IItem): IFlattenedInventoryItem [] =>
+        const flattened: IFlattenedInventoryItem[] = plainItems.flatMap((item: IItem) =>
         {
             return item.partners.map((partner: IPartner): IFlattenedInventoryItem =>
             {
@@ -205,8 +237,8 @@ export class InventoryServiceImpl implements InventoryService
             });
         });
 
-        return <IFlattenedInventoryItem> this.validateOutput(plainItems, ItemValidationTypes.INVENTORIES_PLAIN);
-    };
+        return <IFlattenedInventoryItem> this.validateOutput(flattened, ItemValidationTypes.INVENTORIES_PLAIN);
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
