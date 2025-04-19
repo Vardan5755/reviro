@@ -1,8 +1,7 @@
 import { ServerError } from "@errors/ServerError";
-import {
-    IOrderFilesInfo
-} from "@modules/fulfillment-service/services/order/io/IOrder";
-import { IFilePath } from "@utils/image/io/IFileUtils";
+import { IOrderFilesInfo } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { FileUtils } from "@utils/image/FileUtils";
+import { IDirectoryTypes, IFilePath } from "@utils/image/io/IFileUtils";
 import archiver, { Archiver, ArchiverError } from "archiver";
 import fs, { WriteStream } from "fs";
 import fsp from "fs/promises";
@@ -18,7 +17,7 @@ export class QrUtils
      * File directory
      * @private
      */
-    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public");
+    private static readonly FILE_DIRECTORY: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public");
 
     /**
      * Generates a QR code for the given URL.

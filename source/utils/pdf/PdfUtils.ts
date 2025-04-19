@@ -1,7 +1,9 @@
 import { PuppeteerError } from "@errors/PuppeteerError";
+import { FileUtils } from "@utils/image/FileUtils";
 import fsExtra from "fs-extra";
 import path from "node:path";
 import puppeteer, { Browser, LaunchOptions, Page } from "puppeteer";
+import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 
 /**
  * Utility class for PDF generation.
@@ -12,7 +14,7 @@ export class PdfUtils
      * The directory to save the certificates to.
      * @private
      */
-    private static readonly CERTIFICATES_DIRECTORY: string = path.resolve(__dirname, "../../../public/certificates");
+    private static readonly CERTIFICATES_DIRECTORY: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/certificates");
 
     /**
      * Generates a PDF from the given HTML.

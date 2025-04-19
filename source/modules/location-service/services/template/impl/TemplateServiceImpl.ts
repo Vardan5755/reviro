@@ -1,5 +1,5 @@
-import { IById } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
+import { IById } from "@common/io/ICustomService";
 import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import { Template } from "@config/db/models/Template";
 import Config from "@config/system-config/Config";
@@ -16,30 +16,23 @@ import {
     TemplateValidation,
     TemplateValidationTypes
 } from "@modules/location-service/services/io/ITemplate";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    GeneratorContext
-} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import {
     IGenerateTemplateGroup,
     IWebTemplateGroup
 } from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateService
-} from "@modules/location-service/services/template/TemplateService";
-import {
-    TemplateDataValidator
-} from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import { TemplateService } from "@modules/location-service/services/template/TemplateService";
+import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
-import path from "node:path";
 import pino from "pino";
 import QRCode from "qrcode";
 import { FindOptions } from "sequelize";
+import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -54,7 +47,7 @@ export class TemplateServiceImpl implements TemplateService
      * Directory to save generated templates.
      * @private
      */
-    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../public");
+    private static readonly TEMPLATES_DIRECTORY: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public");
 
     /**
      * Singleton instance of TemplateServiceImpl.

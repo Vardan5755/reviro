@@ -4,3 +4,9 @@ export type IFilePath = {
     absolutePath: string;
     relativePath: string;
 };
+
+export enum IDirectoryTypes
+{
+    MOUNTED = "MOUNTED",
+    ASSETS = "ASSETS",
+}

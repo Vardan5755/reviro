@@ -1,39 +1,28 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { TemplateError } from "@errors/TemplateError";
-import {
-    RenderCase,
-    TemplateFormats
-} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateGenerator
-} from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { RenderCase, TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateGenerator } from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import fsExtra from "fs-extra";
-import path from "node:path";
 import pino from "pino";
-import sharp, {
-    AvailableFormatInfo,
-    FormatEnum,
-    Metadata,
-    OverlayOptions,
-    Sharp
-} from "sharp";
+import sharp, { AvailableFormatInfo, FormatEnum, Metadata, OverlayOptions, Sharp } from "sharp";
 
 const logger: pino.Logger = createLogger(module);
 
 export class ImageGeneratorImpl implements TemplateGenerator
 {
     /**
-     * Directory to get predefined templates.
-     * @private
-     */
-    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../../assets/");
-
-    /**
      * Singleton instance of PDFGenerator.
      * @private
      */
     private static instances: { [format: string]: ImageGeneratorImpl } = {};
+
+    /**
+     * The path to the mounted memory.
+     * @private
+     */
+    private readonly mountedMemoryPath: string ;
 
     /**
      * The format of the image.
@@ -54,6 +43,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
         }
 
         this.format = format;
+        this.mountedMemoryPath = FileUtils.resolvePathFromProjectRoot("assets");
     }
 
     /**
@@ -106,7 +96,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
         {
             await fsExtra.ensureFile(outputPath);
 
-            const image: Sharp = sharp(`${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/${templatePath}`);
+            const image: Sharp = sharp(`${this.mountedMemoryPath}/${templatePath}`);
 
             const composites: Array<OverlayOptions> = [];
 
@@ -194,7 +184,7 @@ export class ImageGeneratorImpl implements TemplateGenerator
 
             const fontSize: number = this.calculateFontSizeForImage(url, text_input_width);
 
-            const fontPath: string = path.resolve(__dirname, `${ImageGeneratorImpl.TEMPLATES_DIRECTORY}/fonts/template_url_font.ttf`);
+            const fontPath: string = `${this.mountedMemoryPath}/fonts/template_url_font.ttf`;
             const fontBase64: string = fsExtra.readFileSync(fontPath).toString("base64");
 
             const estimatedCharWidth: number = fontSize * 0.54;

@@ -22,6 +22,11 @@ export class FileError extends CustomError
     public static UNSUPPORTED_FILE_FORMAT: string = "UNSUPPORTED_FILE_FORMAT";
 
     /**
+     * Error code for failed resolve path.
+     */
+    public static FAILED_RESOLVE_PATH: string = "FAILED_RESOLVE_PATH";
+
+    /**
      * Constructs a new instance of the TemplateError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,7 +53,8 @@ export class FileError extends CustomError
     {
         const statusMap: Record<string, number> = {
             [FileError.FILE_UPLOAD_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            [FileError.UNSUPPORTED_FILE_FORMAT]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
+            [FileError.UNSUPPORTED_FILE_FORMAT]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [FileError.FAILED_RESOLVE_PATH]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
         };
 
         const status: number = statusMap[this.code];
