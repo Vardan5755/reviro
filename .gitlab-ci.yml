@@ -42,7 +42,7 @@ build_stage:
 
     # Sync files, including .env, to the server
     - echo "Syncing files to server"
-    - sshpass -p "$STAGE_PASSWORD" rsync -avz -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$STAGE_SERVER:$REMOTE_PATH
+    - sshpass -p "$STAGE_PASSWORD" rsync -az -e "ssh -o StrictHostKeyChecking=no" --delete ./ $SSH_USER@$STAGE_SERVER:$REMOTE_PATH
 
     # Build application on the server
     - echo "Building application on server"
