@@ -1,10 +1,6 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
@@ -12,12 +8,8 @@ import Region from "@config/db/models/Region";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    InventoryService
-} from "@modules/fulfillment-service/services/item/InventoryService";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { InventoryService } from "@modules/fulfillment-service/services/item/InventoryService";
 import {
     IFlattenedInventoryItem,
     IItem,
@@ -27,12 +19,8 @@ import {
     ItemValidation,
     ItemValidationTypes
 } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -219,7 +207,7 @@ export class InventoryServiceImpl implements InventoryService
             plainItems.push(item.toJSON<IItem>());
         }
 
-        const flattened: IFlattenedInventoryItem[] = plainItems.flatMap((item: IItem) =>
+        const flattened: IFlattenedInventoryItem[] = plainItems.flatMap((item: IItem): IFlattenedInventoryItem[] =>
         {
             return item.partners.map((partner: IPartner): IFlattenedInventoryItem =>
             {
@@ -237,7 +225,15 @@ export class InventoryServiceImpl implements InventoryService
             });
         });
 
-        return <IFlattenedInventoryItem> this.validateOutput(flattened, ItemValidationTypes.INVENTORIES_PLAIN);
+        const requestedComboSet = new Set(
+            parsed.map((itemIdPartnerId: IItemIdPartnerId): string => `${itemIdPartnerId.item_id}::${itemIdPartnerId.partner_id}`)
+        );
+
+        const finalFlattened: IFlattenedInventoryItem[] = flattened.filter((entry: IFlattenedInventoryItem): boolean =>
+            requestedComboSet.has(`${entry.item_id}::${entry.partner.partner_id}`)
+        );
+
+        return <IFlattenedInventoryItem> this.validateOutput(finalFlattened, ItemValidationTypes.INVENTORIES_PLAIN);
     }
 
     /**
