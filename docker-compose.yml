@@ -22,8 +22,8 @@ services:
       - SESSION_SECRET=secret
       - JWT_SECRET=jwt_secret
       - SOCKET_PATH=/socket
-      - DB_HOST=postgres
-      - DB_PORT=5432
+      - POSTGRES_DB_HOST=postgres
+      - POSTGRES_DB_PORT=5432
       - POSTGRES_DB=reviro
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=password

@@ -75,8 +75,9 @@ export class PostgresManager extends ServiceManager
         } = Config.getInstance().postgresConfig;
 
         this._sequelize ??= new Sequelize({
-            host: process.env.DB_HOST || host,
-            port: parseInt(process.env.DB_PORT) || port,
+            ssl: process.env.POSTGRES_DB_SSL_MODE_ENABLED === "true",
+            host: process.env.POSTGRES_DB_HOST || host,
+            port: parseInt(process.env.POSTGRES_DB_PORT) || port,
             database: process.env.POSTGRES_DB || database,
             username: process.env.POSTGRES_USER || username,
             password: process.env.POSTGRES_PASSWORD || password,
