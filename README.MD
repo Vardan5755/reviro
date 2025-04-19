@@ -49,7 +49,7 @@
 #### To undo sequelize migrations run the following command
 
 ``` bash
-    make undo-migrations
+    make undo-migrations /
 ```
 
 <br/>
