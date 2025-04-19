@@ -22,14 +22,14 @@ import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import express, { Express } from "express";
 import session from "express-session";
-import fs from "fs";
+// import fs from "fs";
 import * as http from "node:http";
 import {
     Server as HttpServer,
     IncomingMessage,
     ServerResponse
 } from "node:http";
-import * as https from "node:https";
+// import * as https from "node:https";
 import { Server as HttpsServer } from "node:https";
 import path from "node:path";
 import passport from "passport";
@@ -64,15 +64,15 @@ export class App
      */
     private serviceManagers: ServiceManager[];
 
-    /**
-     * Paths to the SSL certificates for different environments.
-     * @private
-     */
-    private readonly paths: Record<string, string> = {
-        development: path.join(__dirname, "..", "certificates/development"),
-        staging: path.join(__dirname, "..", "certificates/staging"),
-        production: path.join(__dirname, "..", "certificates/production")
-    };
+    // /**
+    //  * Paths to the SSL certificates for different environments.
+    //  * @private
+    //  */
+    // private readonly paths: Record<string, string> = {
+    //     development: path.join(__dirname, "..", "certificates/development"),
+    //     staging: path.join(__dirname, "..", "certificates/staging"),
+    //     production: path.join(__dirname, "..", "certificates/production")
+    // };
 
     /**
      * Creates an instance of `App`.
@@ -125,18 +125,18 @@ export class App
      */
     private createServer(): CustomServer
     {
-        const env: string = process.env.NODE_ENV || Constants.DEVELOPMENT;
-        const path: string = this.paths[env];
-
-        if (env === Constants.PRODUCTION)
-        {
-            const options: https.ServerOptions = {
-                key: fs.readFileSync(`${path}/private-key.pem`),
-                cert: fs.readFileSync(`${path}/certificate.pem`)
-            };
-
-            return https.createServer(options, this.app);
-        }
+        // const env: string = process.env.NODE_ENV || Constants.DEVELOPMENT;
+        // const path: string = this.paths[env];
+        //
+        // if (env === Constants.PRODUCTION)
+        // {
+        //     const options: https.ServerOptions = {
+        //         key: fs.readFileSync(`${path}/private-key.pem`),
+        //         cert: fs.readFileSync(`${path}/certificate.pem`)
+        //     };
+        //
+        //     return https.createServer(options, this.app);
+        // }
 
         return http.createServer(this.app);
     }
