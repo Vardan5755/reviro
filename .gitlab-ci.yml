@@ -1,11 +1,9 @@
 stages:
   - lint
-  - build_stage
-  - build_prod
+  - build
+  - deploy
   - unit test
   - api test
-  - deploy_stage
-  - deploy_prod
 
 #eslint:
 #  stage: lint
@@ -20,7 +18,7 @@ stages:
 #      - node_modules/
 
 build_stage:
-  stage: build_stage
+  stage: build
   environment:
     name: Stage
   before_script:
@@ -58,7 +56,7 @@ build_stage:
     - stage
 
 deploy_stage:
-  stage: deploy_stage
+  stage: deploy
   environment:
     name: Stage
   before_script:
