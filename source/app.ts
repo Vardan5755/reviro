@@ -1,18 +1,11 @@
 import { Constants } from "@common/io/Constants";
 import { CustomServer } from "@common/io/IServer";
-import {
-    error404Handler,
-    errorPageHandler
-} from "@common/middleware/CommonMiddleware";
-import {
-    setupPrometheusMonitoring
-} from "@common/middleware/PrometheusMiddleware";
+import { error404Handler, errorPageHandler } from "@common/middleware/CommonMiddleware";
+import { setupPrometheusMonitoring } from "@common/middleware/PrometheusMiddleware";
 import { ApiRouter } from "@common/routes/ApiRouter";
 import { PublicRouter } from "@common/routes/PublicRouter";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    SocketEventManager
-} from "@config/messaging/socket/SocketEventManager";
+import { SocketEventManager } from "@config/messaging/socket/SocketEventManager";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { ServiceManager } from "@config/ServiceManager";
 import { CorsUtils } from "@utils/cors/CorsUtils";
@@ -22,19 +15,14 @@ import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import express, { Express } from "express";
 import session from "express-session";
-// import fs from "fs";
 import * as http from "node:http";
-import {
-    Server as HttpServer,
-    IncomingMessage,
-    ServerResponse
-} from "node:http";
-// import * as https from "node:https";
+import { Server as HttpServer, IncomingMessage, ServerResponse } from "node:http";
 import { Server as HttpsServer } from "node:https";
-import path from "node:path";
 import passport from "passport";
 import pino from "pino";
 import Config from "./config/system-config/Config";
+import { FileUtils } from "@utils/image/FileUtils";
+import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 
 dotenv.config();
 
@@ -56,23 +44,13 @@ export class App
      * The HTTPS server instance.
      * @private
      */
-    private server: HttpsServer | HttpServer;
+    private readonly server: HttpsServer | HttpServer;
 
     /**
      * The service managers for the application.
      * @private
      */
     private serviceManagers: ServiceManager[];
-
-    // /**
-    //  * Paths to the SSL certificates for different environments.
-    //  * @private
-    //  */
-    // private readonly paths: Record<string, string> = {
-    //     development: path.join(__dirname, "..", "certificates/development"),
-    //     staging: path.join(__dirname, "..", "certificates/staging"),
-    //     production: path.join(__dirname, "..", "certificates/production")
-    // };
 
     /**
      * Creates an instance of `App`.
@@ -125,19 +103,6 @@ export class App
      */
     private createServer(): CustomServer
     {
-        // const env: string = process.env.NODE_ENV || Constants.DEVELOPMENT;
-        // const path: string = this.paths[env];
-        //
-        // if (env === Constants.PRODUCTION)
-        // {
-        //     const options: https.ServerOptions = {
-        //         key: fs.readFileSync(`${path}/private-key.pem`),
-        //         cert: fs.readFileSync(`${path}/certificate.pem`)
-        //     };
-        //
-        //     return https.createServer(options, this.app);
-        // }
-
         return http.createServer(this.app);
     }
 
@@ -234,9 +199,9 @@ export class App
      */
     private initializeStaticPaths(): void
     {
-        this.app.use("/uploads", express.static(path.join(__dirname, "../public/uploads"), { fallthrough: false }));
-        this.app.use("/templates", express.static(path.join(__dirname, "../public/templates"), { fallthrough: false }));
-        this.app.use("/certificates", express.static(path.join(__dirname, "../public/certificates"), { fallthrough: false }));
-        this.app.use("/assets", express.static(path.join(__dirname, "../assets"), { fallthrough: false }));
+        this.app.use("/uploads", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/uploads"), { fallthrough: false }));
+        this.app.use("/templates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/templates"), { fallthrough: false }));
+        this.app.use("/certificates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/certificates"), { fallthrough: false }));
+        this.app.use("/assets", express.static(FileUtils.resolvePathFromProjectRoot("assets"), { fallthrough: false }));
     }
 }

@@ -1,13 +1,9 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    RenderCase
-} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateGenerator
-} from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { RenderCase } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateGenerator } from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import fsExtra from "fs-extra";
-import path from "node:path";
 import { PDFDocument, PDFImage, PDFPage, rgb } from "pdf-lib";
 import pino from "pino";
 
@@ -22,7 +18,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * Directory to get predefined templates.
      * @private
      */
-    private static readonly TEMPLATES_DIRECTORY: string = path.resolve(__dirname, "../../../../../../../assets/");
+    private static readonly TEMPLATES_DIRECTORY: string = FileUtils.resolvePathFromProjectRoot("assets");
 
     /**
      * Singleton instance of PDFGenerator.

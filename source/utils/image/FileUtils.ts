@@ -1,11 +1,14 @@
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { ImageEntity } from "@utils/image/io/IFileUtils";
+import { IDirectoryTypes, ImageEntity } from "@utils/image/io/IFileUtils";
 import { Request } from "express";
 import fs from "fs";
 import multer, { FileFilterCallback, Multer, StorageEngine } from "multer";
+import process from "node:process";
 import path from "path";
 import sharp from "sharp";
+import { FileError } from "@errors/FileError";
+import { Constants } from "@common/io/Constants";
 
 /**
  * File helper class
@@ -13,10 +16,61 @@ import sharp from "sharp";
 export class FileUtils
 {
     /**
+     * Directory types
+     * @private
+     */
+    private static readonly directoryTypes: Record<string, string> = {
+        [IDirectoryTypes.MOUNTED]: process.env.MOUNTED_STORAGE_PATH_ROOT,
+        [IDirectoryTypes.ASSETS]: process.env.ASSETS_PATH_ROOT
+    };
+
+    /**
      * File directory
      * @private
      */
-    private static readonly FILE_DIRECTORY: string = path.resolve(__dirname, "../../../public/uploads");
+    private static readonly FILE_DIRECTORY: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/uploads");
+
+    /**
+     * Resolves a file path relative to the mounted shared storage.
+     *
+     * @param directoryType Type of directory to resolve
+     * @param relativePath Sub path inside the mounted directory
+     * @returns Absolute path to the file or directory
+     */
+    public static resolveExternalPath(directoryType: IDirectoryTypes = IDirectoryTypes.MOUNTED, relativePath: string = ""): string
+    {
+        try
+        {
+            const directoryPath: string =
+                process.env.NODE_ENV !== Constants.PRODUCTION
+                    ? FileUtils.resolvePathFromProjectRoot()
+                    : FileUtils.directoryTypes[directoryType];
+
+            return path.resolve(directoryPath, relativePath);
+        }
+        catch (error)
+        {
+            throw new FileError(FileError.UNSUPPORTED_FILE_FORMAT, `Error resolving external path: ${error.message}`);
+        }
+    }
+
+    /**
+     * Resolves a file path relative to the project root.
+     *
+     * @param relativePath Sub path inside the project root
+     * @returns Absolute path to the file or directory
+     */
+    public static resolvePathFromProjectRoot(relativePath: string = ""): string
+    {
+        try
+        {
+            return path.resolve(process.cwd(), relativePath);
+        }
+        catch (error)
+        {
+            throw new FileError(FileError.UNSUPPORTED_FILE_FORMAT, `Error resolving path from project root: ${error.message}`);
+        }
+    }
 
     /**
      * Save base64 file
