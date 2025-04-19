@@ -10,7 +10,7 @@
     "build-ci": "pnpm tsc -p ./tsconfig.json",
     "build": "tsc -p ./tsconfig.json && tsc-alias",
     "build:staging": "tsc -p ./tsconfig.json && tsc-alias && pnpm copy:assets",
-    "build:prodaction": "tsc -p ./tsconfig.json && tsc-alias && pnpm copy:assets",
+    "build:production": "tsc -p ./tsconfig.json && tsc-alias && pnpm copy:assets",
     "copy:assets": "copyfiles -u 1 \"assets/**/*\" build/assets",
     "dev": "nodemon --exec ts-node -r tsconfig-paths/register -P tsconfig.json source/main.ts",
     "watch": "tsc -p ./tsconfig.json -w --incremental",
