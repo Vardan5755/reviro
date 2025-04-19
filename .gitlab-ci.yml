@@ -20,7 +20,7 @@ stages:
 #      - node_modules/
 
 build_stage:
-  stage: build
+  stage: build_stage
   environment:
     name: Stage
   before_script:
@@ -58,7 +58,7 @@ build_stage:
     - stage
 
 deploy_stage:
-  stage: deploy
+  stage: deploy_stage
   environment:
     name: Stage
   before_script:
