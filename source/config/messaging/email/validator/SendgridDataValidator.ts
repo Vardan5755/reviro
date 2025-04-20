@@ -59,7 +59,7 @@ export class SendgridDataValidator
         review_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }),
+        }).required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         company_name: joi.string().required()

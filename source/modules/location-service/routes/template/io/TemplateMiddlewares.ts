@@ -1,16 +1,9 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    TemplatePermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    TemplateDataValidator
-} from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import { TemplatePermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
 
@@ -32,8 +25,7 @@ export const TemplateMiddlewares = {
                 TemplatePermissions.READ_TEMPLATE_SELF
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next),
-            (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next),
-            (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
+            (req: Request, res: Response, next: NextFunction): void => validate(TemplateDataValidator.validateFetchByLocationIdRequestQuery.bind(null, req.query), ValidationTargets.QUERY)(req, res, next)
         ]
     }
 };

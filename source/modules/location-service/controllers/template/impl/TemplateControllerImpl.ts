@@ -1,19 +1,9 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    TemplateController
-} from "@modules/location-service/controllers/template/TemplateController";
-import {
-    IGenerateTemplate
-} from "@modules/location-service/services/io/ITemplate";
-import {
-    IGenerateTemplateGroup
-} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateServiceImpl
-} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
-import {
-    TemplateService
-} from "@modules/location-service/services/template/TemplateService";
+import { TemplateController } from "@modules/location-service/controllers/template/TemplateController";
+import { IGenerateTemplate } from "@modules/location-service/services/io/ITemplate";
+import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { TemplateService } from "@modules/location-service/services/template/TemplateService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -82,7 +72,7 @@ export class TemplateControllerImpl implements TemplateController
 
         try
         {
-            templates = await this.service.fetchByLocationId({ ...req.params, ...req.query }, req.body);
+            templates = await this.service.fetchByLocationId({ ...req.params, ...req.query });
         }
         catch (error)
         {

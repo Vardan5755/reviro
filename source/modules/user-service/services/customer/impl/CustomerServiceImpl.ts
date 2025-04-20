@@ -990,17 +990,29 @@ export class CustomerServiceImpl implements CustomerService
             order_quantity: item.min_order_quantity
         }));
 
-        for (const location of plainLocations)
+        const placeIdToStartupBox: Map<string, boolean> = new Map();
+
+        for (const location of companyData.locations)
         {
-            await CustomerOrderServiceImpl.getInstance().create({
-                status: CustomerOrderStatus.NEW,
-                customer_id: customerId,
-                company_id: companyId,
-                location_id: location.location_id,
-                partner_id: partners.data[0]?.partner_id,
-                priority: DateUtils.calculatePriority(companyData.subscription.start_date),
-                items: itemIds
-            }, { transaction });
+            placeIdToStartupBox.set(location.place_id, location.startup_box);
+        }
+
+        for (const location of locations)
+        {
+            const startupBox: boolean = placeIdToStartupBox.get(location.place_id);
+
+            if (startupBox)
+            {
+                await CustomerOrderServiceImpl.getInstance().create({
+                    status: CustomerOrderStatus.NEW,
+                    customer_id: customerId,
+                    company_id: companyId,
+                    location_id: location.location_id,
+                    partner_id: partners.data[0]?.partner_id,
+                    priority: DateUtils.calculatePriority(companyData.subscription.start_date),
+                    items: itemIds
+                }, { transaction });
+            }
         }
 
         return plainLocations;

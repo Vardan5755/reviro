@@ -1,0 +1,125 @@
+@page {
+  size: 104mm 148mm;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 105mm;
+    height: 148mm;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+
+.a6-page {
+  position: relative;
+  width: 105mm;
+  height: 148mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A6/a6_1/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 310px;
+  height: 439px;
+
+  position: absolute;
+  top: 48px;
+  left: 43px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title {
+  color: white;
+  font-size: 24px;
+  line-height: 30px;
+  padding: 18px 30px;
+  text-align: center;
+}
+
+.qr-section {
+  width: calc(100% - 48px);
+  margin: 0 12px 10px 24px;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-wrapper {
+  height: 62px;
+  width: 62px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #18314a;
+  border-radius: 5px;
+}
+
+.qr-image {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.qr-text {
+  flex: 1;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: start;
+  margin-top: 10px;
+
+  word-break: break-word;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qr-text span,
+.title span {
+  color: #ffde59;
+  margin-left: 4px;
+  display: inline-flex;
+}
+
+footer {
+  position: absolute;
+  bottom: 30px;
+  left: 57px;
+  width: 261px;
+  padding: 0 12px;
+}
+
+.footer-text {
+  color: white;
+  font-size: 8px;
+  line-height: 14px;
+  text-align: center;
+  margin: 0;
+}
