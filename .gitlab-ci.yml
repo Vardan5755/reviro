@@ -203,7 +203,7 @@ build_prod:
     - ssh $SSH_USER@$SERVER_HOST "
       cd $REMOTE_PATH &&
       pnpm install &&
-      NODE_OPTIONS='--max_old_space_size=4096' pnpm run build:production
+      NODE_OPTIONS='--max_old_space_size=2096' pnpm run build:production
       "
   only:
     - prod
