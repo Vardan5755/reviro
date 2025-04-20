@@ -1,0 +1,89 @@
+@page {
+  size: A3;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 297mm;
+    height: 420mm;
+  }
+}
+
+.a3-page {
+  position: relative;
+  width: 297mm;
+  height: 420mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A3/a3_3/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 788px;
+  height: 850px;
+
+  position: absolute;
+  top: 250px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-weight: 600;
+  color: #fff;
+  font-size: 70px;
+  font-style: normal;
+  line-height: 90px;
+}
+
+.subtitle {
+  letter-spacing: 0;
+  color: #fff;
+  font-size: 28px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 36px;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 91px;
+}
+
+.qr-wrapper {
+  height: 317px;
+  width: 317px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #414a5499;
+  border-radius: 7px;
+}
+
+.qr-image {
+  width: 297px;
+  height: 297px;
+  object-fit: contain;
+}

@@ -1,0 +1,94 @@
+  @page {
+  size: 104mm 148mm;
+  margin: 0;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 105mm;
+    height: 148mm;
+  }
+}
+
+.a6-page {
+  position: relative;
+  width: 105mm;
+  height: 148mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A6/a6_5/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 300px;
+  height: 380px;
+
+  position: absolute;
+  top: 79px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title_part {
+  height: 230px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title {
+  color: #3e3e3e;
+  text-align: center;
+  font-size: 25px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: normal;
+  text-transform: uppercase;
+}
+
+.qr_text {
+  color: #8ac176;
+  text-align: center;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.qr_wrapper {
+  height: 79px;
+  width: 79px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  border-radius: 5px;
+}
+
+.qr_image {
+  width: 69px;
+  height: 69px;
+  object-fit: contain;
+}

@@ -38,6 +38,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            locale: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

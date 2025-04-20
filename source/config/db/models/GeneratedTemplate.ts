@@ -1,14 +1,5 @@
 import Location from "@config/db/models/Location";
-import {
-    BelongsTo,
-    Column,
-    DataType,
-    Default,
-    ForeignKey,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import { Template } from "./Template";
 
@@ -33,6 +24,9 @@ export class GeneratedTemplate extends Model
 
     @Column({ type: DataType.STRING, allowNull: false })
     declare generated_path: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare locale: string;
 
     @Column({
         type: DataType.BIGINT,

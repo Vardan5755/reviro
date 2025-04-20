@@ -107,7 +107,7 @@ export class ItemServiceImpl implements ItemService
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
 
-        await this.checkIfUrlIsUnique(body);
+        await this.checkIfUrlIsUnique(body.heroboard_url);
 
         try
         {
@@ -225,7 +225,7 @@ export class ItemServiceImpl implements ItemService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to update permission with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update item with error:  ${error.message}`);
         }
 
         if (!itemToUpdate)
@@ -415,16 +415,16 @@ export class ItemServiceImpl implements ItemService
     /**
      * Checks if the URL of the item is unique.
      *
-     * @param body - The request body containing item data.
+     * @param heroboard_url - The URL to check.
      * @throws ValidationError if the URL is not unique.
      */
-    private async checkIfUrlIsUnique(body: Partial<IItem>): Promise<void>
+    private async checkIfUrlIsUnique(heroboard_url: string): Promise<void>
     {
         let item: Item;
 
         try
         {
-            item = await Item.findOne({ where: { heroboard_url: body.heroboard_url } });
+            item = await Item.findOne({ where: { heroboard_url: heroboard_url } });
         }
         catch (error)
         {
@@ -433,7 +433,7 @@ export class ItemServiceImpl implements ItemService
 
         if (item)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${body.heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
         }
     }
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+          name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+  />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+  <link rel="stylesheet" href="http://localhost:3000/assets/templates/A4/a4_2/template.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+          href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
+          rel="stylesheet"
+  />
+  <title>Document</title>
+</head>
+<body>
+<div class="a4-page">
+  <div class="content">
+    <h1 class="title">{{title}} <span>{{title_label}}</span></h1>
+    <div class="qr-section">
+      <div class="qr-wrapper">
+        <img src="{{{qr_src}}}" alt="qr" class="qr-image" />
+      </div>
+      <div class="qr-text">
+        <div>
+          <span>{{step_1}} </span>{{step_1_label}}
+        </div>
+        <div>
+          <span>{{step_2}}</span> {{step_2_label}}
+        </div>
+        <div>
+          {{step_3_label}} <span>{{step_3}}</span> {{step_3_label_2}}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+@page {
+  size: A4;
+  margin: 0;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+  }
+}
+
+.a4-page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A4/a4_4/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 602px;
+  height: 1040px;
+
+  position: absolute;
+  top: 80px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.title {
+  color: #395318;
+  padding-bottom: 10px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 50px;
+  font-style: normal;
+  font-weight: bold;
+  line-height: 56px;
+}
+
+.subtitle {
+  margin: 0 auto;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.title span {
+  color: #6bbd20;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+  position: absolute;
+  top: 790px;
+  width: 100%;
+}
+
+.qr-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 218px;
+  height: 209px;
+}
+
+.qr-image {
+  width: 210px;
+  height: 210px;
+  object-fit: contain;
+}
+
+.qr-text {
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  word-break: break-word;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 320px;
+}
+
+.qr-text div:nth-child(1) {
+  word-break: break-word;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 28px;
+  color: #000;
+}
+
+.qr-text div:nth-child(2) {
+  background-color: #3e630f;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+}
+
+.qr-text div:nth-child(2) > a {
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 22px;
+  color: #fff;
+}

@@ -4,9 +4,10 @@ import { FileUtils } from "@utils/image/FileUtils";
 import { IDirectoryTypes, IFilePath } from "@utils/image/io/IFileUtils";
 import archiver, { Archiver, ArchiverError } from "archiver";
 import fs, { WriteStream } from "fs";
+import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
-import QRCode from "qrcode";
+import QRCode, { QRCodeToFileOptions } from "qrcode";
 
 /**
  * Utility class for QR code generation.
@@ -18,6 +19,28 @@ export class QrUtils
      * @private
      */
     private static readonly FILE_DIRECTORY: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public");
+
+    /**
+     * Generates a QR code and saves it to the specified path.
+     *
+     * @param outputDir - The directory to save the QR code image.
+     * @param fileName - The name of the QR code image file.
+     * @param qrContent - The content to encode in the QR code.
+     * @param options - Options for QR code generation (e.g., margin).
+     * @throws {ServerError} If an error occurs while generating the QR code.
+     */
+    public static async generateQRCode(outputDir: string, fileName: string, qrContent: string, options: QRCodeToFileOptions = { margin: 1 })
+    {
+        try
+        {
+            await fsExtra.ensureDir(outputDir);
+            await QRCode.toFile(`${outputDir}/${fileName}`, qrContent, options);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Error generating QR code: ${error.message}`);
+        }
+    }
 
     /**
      * Generates a QR code for the given URL.

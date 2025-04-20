@@ -201,6 +201,7 @@ export class App
     {
         this.app.use("/uploads", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/uploads"), { fallthrough: false }));
         this.app.use("/templates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/templates"), { fallthrough: false }));
+        this.app.use("/template-qrs", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/template-qrs"), { fallthrough: false }));
         this.app.use("/certificates", express.static(FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/certificates"), { fallthrough: false }));
         this.app.use("/assets", express.static(FileUtils.resolvePathFromProjectRoot("assets"), { fallthrough: false }));
     }

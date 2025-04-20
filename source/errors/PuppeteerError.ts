@@ -22,6 +22,10 @@ export class PuppeteerError extends CustomError
     public static SAVE_PDF_FAILED: string = "SAVE_PDF_FAILED";
 
     /**
+     * Error code for unsupported format.
+     */
+    public static UNSUPPORTED_FILE_FORMAT: string = "UNSUPPORTED_FILE_FORMAT";
+    /**
      * Constructs a new instance of the PuppeteerError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -48,7 +52,8 @@ export class PuppeteerError extends CustomError
     {
         const statusMap: Record<string, number> = {
             [PuppeteerError.PDF_GENERATION_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            [PuppeteerError.SAVE_PDF_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
+            [PuppeteerError.SAVE_PDF_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [PuppeteerError.UNSUPPORTED_FILE_FORMAT]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
         };
 
         const status: number = statusMap[this.code];
