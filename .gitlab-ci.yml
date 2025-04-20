@@ -49,7 +49,7 @@ build_stage:
     - sshpass -p "$STAGE_PASSWORD" ssh $SSH_USER@$STAGE_SERVER "
       cd $REMOTE_PATH &&
       pnpm install &&
-      NODE_OPTIONS='--max_old_space_size=2096' pnpm run build:staging
+      NODE_OPTIONS='--max_old_space_size=512' pnpm run build:staging
       "
   only:
     #    - development
