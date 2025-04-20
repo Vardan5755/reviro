@@ -29,7 +29,7 @@ p {
   background-position: center;
   background-repeat: no-repeat;
   background-size: auto 100%;
-  background-image: url("template.png");
+  background-image: url("http://localhost:3000/assets/templates/A3/a3_1/template.png");
 
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
