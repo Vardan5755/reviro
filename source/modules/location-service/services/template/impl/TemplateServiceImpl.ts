@@ -12,7 +12,6 @@ import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
     IGenerateTemplate,
     ITemplate,
-    ITemplateDefault,
     TemplateValidation,
     TemplateValidationTypes
 } from "@modules/location-service/services/io/ITemplate";
@@ -23,6 +22,7 @@ import {
     IWebTemplateGroup
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateService } from "@modules/location-service/services/template/TemplateService";
+import { QrUtils } from "@utils/image/QrUtils";
 import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
@@ -30,9 +30,9 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import QRCode from "qrcode";
 import { FindOptions } from "sequelize";
 import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
+import { SupportedLocale } from "@common/io/enum/Language";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -73,16 +73,15 @@ export class TemplateServiceImpl implements TemplateService
      * Fetches templates for a location by location ID.
      *
      * @param params - The parameters to use for fetching the templates.
-     * @param body - The body of the request.
      * @param options - The options to use for the operation.
      * @returns The fetched templates.
      * @throws ServerError if an error occurs.
      */
-    public async fetchByLocationId(params: Partial<IById>, body: Partial<ITemplate> = {}, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
+    public async fetchByLocationId(params: Partial<IById>, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
         try
         {
-            const { location_id, locale = null } = params;
+            const { location_id, locale = SupportedLocale.EN } = params;
 
             const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 ...options,
@@ -92,32 +91,23 @@ export class TemplateServiceImpl implements TemplateService
                 ]
             });
 
-            const findOptions: FindOptions = { ...options };
+            const templates: Template[] = await Template.findAll(options);
 
-            if (locale)
-            {
-                findOptions.where = {
-                    ...findOptions.where,
-                    locale
-                };
-            }
-
-            const templates: Template[] = await Template.findAll(findOptions);
-
-            const plainTemplates: ITemplateDefault[] = [];
+            const plainTemplates: ITemplate[] = [];
 
             for (const row of templates)
             {
-                plainTemplates.push(row.toJSON<ITemplateDefault>());
+                plainTemplates.push(row.toJSON<ITemplate>());
             }
 
             const generatedTemplates: IGenerateTemplate[] = await Promise.all(
-                plainTemplates.map(async (template: ITemplateDefault): Promise<IGenerateTemplate> =>
+                plainTemplates.map(async (template: ITemplate): Promise<IGenerateTemplate> =>
                 {
                     const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
                         where: {
                             location_id: location.location_id,
-                            template_id: template.template_id
+                            template_id: template.template_id,
+                            locale
                         }
                     });
 
@@ -129,7 +119,7 @@ export class TemplateServiceImpl implements TemplateService
                         };
                     }
 
-                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, template, body);
+                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
 
                     return { ...newGeneratedTemplate, template };
                 })
@@ -161,14 +151,14 @@ export class TemplateServiceImpl implements TemplateService
                 platform,
                 material_type,
                 name,
-                preview_path,
+                file_path,
                 export_format: format
             } = template.template;
 
             const groupKey = `${material_type}-${name}`;
             const entry = {
                 format,
-                preview_path,
+                preview_path: `/${file_path}/preview.png`,
                 generated_path: template.generated_path,
                 qr_code: template.qr_code
             };
@@ -211,51 +201,36 @@ export class TemplateServiceImpl implements TemplateService
      * Generate a template dynamically for a specific location.
      *
      * @param location - The location for which to generate the template.
-     * @param templateDefault - The default values for the template.
-     * @param overrides - Overrides for the template.
+     * @param template - The template to generate.
      * @private
      */
-    private async generateTemplateForLocation(location: ILocation, templateDefault: ITemplateDefault, overrides: Partial<ITemplate>): Promise<IGenerateTemplate>
+    private async generateTemplateForLocation(location: ILocation, template: ITemplate): Promise<IGenerateTemplate>
     {
         try
         {
             const config: IAuthConfig = Config.getInstance().authConfig;
 
-            const qrCodeContent = `${process.env.REVIRO_HOST || config.reviro_host}/heroboard/${location.slug || location.location_id}`;
-            const qrCodeBuffer: Buffer = await QRCode.toBuffer(qrCodeContent);
+            const qrCodeContent = `${process.env.FRONTEND_HOST || config.frontend_url}/heroboard/${location.slug || location.location_id}`;
 
-            const filePath: string = `/templates/${location.location_id}-template-${templateDefault.template_id}-${templateDefault.name}-${templateDefault.locale}.${templateDefault.export_format}`;
-            const outputPath = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/${filePath}`;
+            const qrDir: string = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
+            const qrFileName: string = `${location.slug || location.location_id}-${template.name}-${template.locale}.png`;
+            await QrUtils.generateQRCode(qrDir, qrFileName, qrCodeContent);
 
-            const x: number = overrides.x ?? templateDefault.default_x;
-            const y: number = overrides.y ?? templateDefault.default_y;
-            const text_x: number = overrides.text_x ?? templateDefault.default_text_x;
-            const text_y: number = overrides.text_y ?? templateDefault.default_text_y;
-            const text_input_width: number = overrides.text_input_width ?? templateDefault.text_input_width;
-            const width: number = overrides.width ?? templateDefault.default_width;
-            const height: number = overrides.height ?? templateDefault.default_height;
+            const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
 
             await GeneratorContext.getInstance().generateTemplate(
-                templateDefault.export_format,
-                templateDefault.file_path,
-                templateDefault.render_case,
-                outputPath,
-                qrCodeBuffer,
+                template,
+                fileName,
                 qrCodeContent,
-                x,
-                y,
-                text_x,
-                text_y,
-                width,
-                height,
-                text_input_width
+                qrFileName
             );
 
             const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.create({
                 location_id: location.location_id,
-                template_id: templateDefault.template_id,
+                template_id: template.template_id,
                 qr_code: qrCodeContent,
-                generated_path: filePath
+                locale: template.locale,
+                generated_path: `/templates/${fileName}`
             });
 
             return <IGenerateTemplate> this.validateOutput(generatedTemplate.toJSON<IGenerateTemplate>(), ValidationTypes.SINGLE);

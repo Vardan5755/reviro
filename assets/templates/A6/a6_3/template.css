@@ -1,0 +1,91 @@
+  @page {
+  size: 104mm 148mm;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Montserrat";
+}
+
+@media print {
+  html,
+  body {
+    width: 105mm;
+    height: 148mm;
+  }
+}
+
+.a6-page {
+  position: relative;
+  width: 105mm;
+  height: 148mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A6/a6_3/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 310px;
+  height: 260px;
+
+  position: absolute;
+  top: 105px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  color: white;
+  width: 220px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-family: "Montserrat";
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 129%;
+  letter-spacing: 0;
+  color: #fff;
+}
+
+.qr-section {
+  height: 143px;
+  width: 312px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.qr-wrapper {
+  height: 103px;
+  width: 103px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  background-color: #414a5499;
+  border-radius: 7px;
+}
+
+.qr-image {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+}

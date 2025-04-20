@@ -1,0 +1,142 @@
+@page {
+  size: A3;
+  margin: 0;
+}
+* {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 297mm;
+    height: 420mm;
+  }
+}
+
+.a3-page {
+  position: relative;
+  width: 297mm;
+  height: 420mm;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/A3/a3_4/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.content {
+  width: 830px;
+  height: 1486px;
+
+  position: absolute;
+  top: 100px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.content:first-child {
+}
+
+.title {
+  color: #395318;
+  padding-bottom: 20px;
+  margin: 0 auto;
+  text-align: center;
+  font-size: 50px;
+  font-style: normal;
+  font-weight: bold;
+  line-height: 56px;
+}
+
+.subtitle {
+  margin: 0 auto;
+  text-align: center;
+  color: #000;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 25px;
+}
+
+.title span {
+  color: #6bbd20;
+}
+
+.qr-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 10px;
+  position: absolute;
+  top: 1102px;
+  width: 100%;
+}
+
+.qr-wrapper {
+  height: 300px;
+  width: 300px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff69;
+  border-radius: 5px;
+}
+
+.qr-image {
+  width: 290px;
+  height: 290px;
+  object-fit: contain;
+}
+
+.qr-text {
+  width: 400px;
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  word-break: break-word;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.qr-text div:nth-child(1) {
+  word-break: break-word;
+  color: #000;
+  font-size: 30px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 38px;
+}
+
+.qr-text div:nth-child(2) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #3e630f;
+  padding: 8px;
+}
+
+.qr-text div:nth-child(2) > a {
+  font-weight: 500;
+  color: #fff;
+  font-size: 20px;
+  font-style: normal;
+  line-height: normal;
+}

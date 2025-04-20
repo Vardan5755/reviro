@@ -1,9 +1,9 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
-import { TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
-import { ImageGeneratorImpl } from "@modules/location-service/services/template/generator/impl/ImageGeneratorImpl";
-import { PDFGeneratorImpl } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
-import { TemplateError } from "@errors/TemplateError";
+import {InstantiationError} from "@errors/InstantiationError";
+import {GeneratorContext} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import {TemplateFormats} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {ImageGeneratorImpl} from "@modules/location-service/services/template/generator/impl/ImageGeneratorImpl";
+import {PDFGeneratorImpl} from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
+import {TemplateError} from "@errors/TemplateError";
 
 jest.mock("@modules/location-service/services/template/generator/impl/ImageGeneratorImpl", () => ({
     ImageGeneratorImpl: {
@@ -83,8 +83,8 @@ describe("GeneratorContext", (): void =>
 
     it("should set strategy to ImageGeneratorImpl when JPG format is passed", (): void =>
     {
-        generatorContext.setStrategy(TemplateFormats.JPG);
-        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateFormats.JPG);
+        generatorContext.setStrategy(TemplateFormats.JPEG);
+        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateFormats.JPEG);
     });
 
     it("should generate template using the appropriate strategy", async (): Promise<void> =>

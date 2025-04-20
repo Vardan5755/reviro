@@ -1,18 +1,9 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { TemplateError } from "@errors/TemplateError";
-import {
-    ImageGeneratorImpl
-} from "@modules/location-service/services/template/generator/impl/ImageGeneratorImpl";
-import {
-    PDFGeneratorImpl
-} from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
-import {
-    TemplateFormats
-} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {
-    TemplateGenerator
-} from "@modules/location-service/services/template/generator/TemplateGenerator";
-import { AvailableFormatInfo, FormatEnum } from "sharp";
+import { PDFGeneratorImpl } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
+import { TemplateGenerator } from "@modules/location-service/services/template/generator/TemplateGenerator";
+import { ITemplate } from "@modules/location-service/services/io/ITemplate";
+import { TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
 
 /**
  * Context class for generating templates.
@@ -61,61 +52,30 @@ export class GeneratorContext
      *
      * @param format
      */
-    public setStrategy(format: keyof FormatEnum | AvailableFormatInfo): void
+    public setStrategy(format: TemplateFormats): void
     {
-        switch (format)
-        {
-            case TemplateFormats.PDF:
-                this.strategy = PDFGeneratorImpl.getInstance();
-                break;
-            case TemplateFormats.PNG:
-                this.strategy = ImageGeneratorImpl.getInstance(TemplateFormats.PNG);
-                break;
-            case TemplateFormats.JPG:
-                this.strategy = ImageGeneratorImpl.getInstance(TemplateFormats.JPG);
-                break;
-            default:
-                throw new TemplateError(TemplateError.UNSUPPORTED_TEMPLATE_FORMAT, `Unsupported format: ${format}`);
-        }
+        this.strategy = PDFGeneratorImpl.getInstance(format);
     }
 
     /**
      * Generates a template with a QR code.
      *
-     * @param format The format of the template.
-     * @param templatePath Path to the template file.
-     * @param renderCase The render case of the template.
+     * @param template The template to be generated.
      * @param outputPath Path to save the generated template.
-     * @param qrCodeBuffer Buffer containing the QR code.
-     * @param qrCodeContent Content of the QR code.
-     * @param x X-coordinate to place the QR code.
-     * @param y Y-coordinate to place the QR code.
-     * @param text_x X-coordinate to place the text.
-     * @param text_y Y-coordinate to place the text.
-     * @param width Width of the QR code.
-     * @param height Height of the QR code.
-     * @param text_input_width Width of the text input.
+     * @param qrCodeContent Path to save the generated template.
+     * @param qrFileName The name of the QR code file.
      */
     public async generateTemplate(
-        format: TemplateFormats,
-        templatePath: string,
-        renderCase: string,
+        template: ITemplate,
         outputPath: string,
-        qrCodeBuffer: Buffer,
         qrCodeContent: string,
-        x: number,
-        y: number,
-        text_x: number,
-        text_y: number,
-        width: number,
-        height: number,
-        text_input_width: number
+        qrFileName: string
     ): Promise<void>
     {
         try
         {
-            this.setStrategy(format);
-            await this.strategy.generate(outputPath, qrCodeBuffer, qrCodeContent, renderCase, x, y, text_x, text_y, width, height, text_input_width, templatePath);
+            this.setStrategy(template.export_format);
+            await this.strategy.generate(template, outputPath, qrCodeContent, qrFileName);
         }
         catch (error)
         {

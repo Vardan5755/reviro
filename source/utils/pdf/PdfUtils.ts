@@ -2,8 +2,14 @@ import { PuppeteerError } from "@errors/PuppeteerError";
 import { FileUtils } from "@utils/image/FileUtils";
 import fsExtra from "fs-extra";
 import path from "node:path";
-import puppeteer, { Browser, LaunchOptions, Page } from "puppeteer";
+import puppeteer, { Browser, LaunchOptions, Page, PaperFormat } from "puppeteer";
 import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
+import { ImageTemplateType, TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
+import pino from "pino";
+import { createLogger } from "@utils/logger/Log";
+import { TemplateType } from "@common/io/enum/Templates";
+
+const logger: pino.Logger = createLogger(module);
 
 /**
  * Utility class for PDF generation.
@@ -21,8 +27,10 @@ export class PdfUtils
      *
      * @param html - The HTML to generate the PDF from.
      * @param outputPath - The path to save the PDF to.
+     * @param export_format - The format to export the PDF in.
+     * @param format - The format of the PDF.
      */
-    public static async generatePdf(html: string, outputPath: string): Promise<void>
+    public static async generatePdf(html: string, outputPath: string, export_format: string, format: string): Promise<void>
     {
         try
         {
@@ -45,10 +53,18 @@ export class PdfUtils
 
             await page.setContent(html, { waitUntil: "networkidle0" });
 
-            await page.pdf({
-                path: outputPath,
-                printBackground: true
-            });
+            switch (export_format)
+            {
+                case TemplateFormats.PDF:
+                    await page.pdf({ path: outputPath, preferCSSPageSize: true, format: format as PaperFormat });
+                    break;
+                case TemplateFormats.PNG:
+                case TemplateFormats.JPEG:
+                    await page.screenshot({ path: outputPath, type: export_format as ImageTemplateType, fullPage: true });
+                    break;
+                default:
+                    logger.warn(`Unsupported template format: ${export_format}`);
+            }
 
             await browser.close();
         }
@@ -64,9 +80,11 @@ export class PdfUtils
      * @param filename - The name of the file to save.
      * @param html - The HTML to generate the PDF from.
      * @param outputDir - The directory to save the PDF to.
+     * @param export_format - The format to export the PDF in.
+     * @param format - The format of the PDF.
      * @returns The path to the saved PDF.
      */
-    public static async savePdf(html: string, filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}.pdf`, outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY): Promise<{
+    public static async savePdf(html: string, outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY, filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}`, export_format: string = TemplateFormats.PDF, format: string = TemplateType.A4): Promise<{
         outputPath: string;
         staticPath: string;
     }>
@@ -74,10 +92,11 @@ export class PdfUtils
         try
         {
             await fsExtra.ensureDir(outputDir);
-            const outputPath: string = path.join(outputDir, filename);
-            await PdfUtils.generatePdf(html, outputPath);
+            const fileNameWithExtension = `${filename}.${export_format}`;
+            const outputPath: string = path.join(outputDir, fileNameWithExtension);
+            await PdfUtils.generatePdf(html, outputPath, export_format, format);
 
-            return { outputPath, staticPath: `/certificates/${filename}` };
+            return { outputPath, staticPath: `/certificates/${fileNameWithExtension}` };
         }
         catch (error)
         {

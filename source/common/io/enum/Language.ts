@@ -11,3 +11,10 @@ export enum SupportedLanguage
     DUTCH = "nl",
     PORTUGUESE = "pt"
 }
+
+export enum SupportedLocale
+{
+    EN = "en",
+    DE = "de",
+    DE_FORMAL = "de-formal",
+}

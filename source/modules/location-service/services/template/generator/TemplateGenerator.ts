@@ -1,17 +1,6 @@
+import { ITemplate } from "@modules/location-service/services/io/ITemplate";
+
 export interface TemplateGenerator
 {
-    generate(
-        outputPath: string,
-        qrCodeBuffer: Buffer,
-        qrCodeContent: string,
-        renderCase: string,
-        x: number,
-        y: number,
-        text_x: number,
-        text_y: number,
-        width: number,
-        height: number,
-        text_input_width: number,
-        templatePath?: string
-    ): Promise<void>;
+    generate(template: ITemplate, outputPath: string, qrCodeContent: string, qrFileName: string): Promise<void>;
 }

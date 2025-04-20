@@ -22,10 +22,6 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            preview_path: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             material_type: {
                 type: Sequelize.STRING,
                 allowNull: false
@@ -34,40 +30,8 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
-            locale: {
-                type: Sequelize.STRING,
-                allowNull: false
-            },
             render_case: {
                 type: Sequelize.STRING,
-                allowNull: false
-            },
-            default_x: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_y: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_width: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_height: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_text_x: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            default_text_y: {
-                type: Sequelize.FLOAT,
-                allowNull: false
-            },
-            text_input_width: {
-                type: Sequelize.FLOAT,
                 allowNull: false
             },
             created_at: {

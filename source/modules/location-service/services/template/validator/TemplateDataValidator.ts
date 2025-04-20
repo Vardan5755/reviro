@@ -30,11 +30,6 @@ export class TemplateDataValidator
         platform: joi.string().required(),
         material_type: joi.string().required(),
         file_path: joi.string().allow(Constants.NULL),
-        default_x: joi.number().required(),
-        default_y: joi.number().required(),
-        default_width: joi.number().required(),
-        default_height: joi.number().required(),
-        export_format: joi.string().required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -67,18 +62,8 @@ export class TemplateDataValidator
      * @private
      */
     private static fetchByLocationIdRequestQuerySchema: ObjectSchema = joi.object().keys({
+        // TODO: make required after implementing the feature
         locale: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
-    });
-
-    /**
-     * Schema for validating the request body of fetching a template by location id.
-     * @private
-     */
-    public static fetchByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
-        x: joi.number().allow(Constants.NULL),
-        y: joi.number().allow(Constants.NULL),
-        width: joi.number().allow(Constants.NULL),
-        height: joi.number().allow(Constants.NULL)
     });
 
     /**
@@ -123,16 +108,5 @@ export class TemplateDataValidator
     public static validateFetchByLocationIdRequestQuery(data: {}): ValidationResult
     {
         return setupValidator(data, TemplateDataValidator.fetchByLocationIdRequestQuerySchema);
-    }
-
-    /**
-     * Validates the request body for fetching a template by location id.
-     *
-     * @param data - The data to validate.
-     * @returns The validation result.
-     */
-    public static validateFetchByLocationIdRequestBody(data: {}): ValidationResult
-    {
-        return setupValidator(data, TemplateDataValidator.fetchByLocationIdRequestBodySchema);
     }
 }
