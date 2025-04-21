@@ -45,7 +45,7 @@ export class PdfUtils
         {
             const options: LaunchOptions = {
                 headless: true,
-                timeout:0,
+                timeout: 0,
                 ignoreDefaultArgs: ["--disable-extensions"],
                 args: [
                     "--no-sandbox",
@@ -95,8 +95,7 @@ export class PdfUtils
         {
             switch (export_format)
             {
-                case TemplateFormats.PDF:
-                {
+                case TemplateFormats.PDF: {
                     await new Promise<void>((resolve, reject) =>
                     {
                         const stream = wkhtmltopdf(html, {
@@ -121,8 +120,7 @@ export class PdfUtils
                 }
 
                 case TemplateFormats.PNG:
-                case TemplateFormats.JPEG:
-                {
+                case TemplateFormats.JPEG: {
                     const imageBuffer = await nodeHtmlToImage({
                         html,
                         type: "png",
@@ -166,10 +164,15 @@ export class PdfUtils
      * @param format - The format of the PDF.
      * @returns The path to the saved PDF.
      */
-    public static async savePdf(html: string, outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY, filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}`, export_format: string = TemplateFormats.PDF, format: string = TemplateType.A4): Promise<{
-        outputPath: string;
-        staticPath: string;
-    }>
+    public static async savePdf(
+        html: string,
+        outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY,
+        filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
+        export_format: string = TemplateFormats.PDF,
+        format: string = TemplateType.A4): Promise<{
+            outputPath: string;
+            staticPath: string;
+        }>
     {
         try
         {

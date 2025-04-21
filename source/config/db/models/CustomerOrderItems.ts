@@ -1,17 +1,7 @@
 import CustomerOrder from "@config/db/models/CustomerOrder";
 import Item from "@config/db/models/Item";
-import {
-    ICustomerOrderItem
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
-import {
-    Column,
-    DataType,
-    Default,
-    ForeignKey,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { ICustomerOrderItem } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import { Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
 interface OrderCreationAttributes extends Omit<ICustomerOrderItem, "customer_order_item_id" | "created_at" | "updated_at">
@@ -37,7 +27,7 @@ export default class CustomerOrderItems extends Model<ICustomerOrderItem, OrderC
     @Column({ type: DataType.NUMBER, allowNull: false })
     declare order_quantity: number;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
+    @Column({ type: DataType.NUMBER })
     declare batch_quantity: number;
 
     @Column({
