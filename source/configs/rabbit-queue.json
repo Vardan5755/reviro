@@ -2,5 +2,6 @@
   "notificationCommandQueue": "notification-command-queue",
   "paymentCommandQueue": "payment-command-queue",
   "metricsCommandQueue": "metrics-command-queue",
-  "outscraperWebhookCommandQueue": "outscraper-webhook-command-queue"
+  "outscraperWebhookCommandQueue": "outscraper-webhook-command-queue",
+  "fileGenerationCommandQueue": "file-generation-command-queue"
 }

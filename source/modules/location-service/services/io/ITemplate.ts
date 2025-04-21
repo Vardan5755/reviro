@@ -28,6 +28,15 @@ export interface IGenerateTemplate
     template?: ITemplate;
 }
 
+export interface IGenerateMarketingMaterialsData
+{
+    location_id: string;
+    template: ITemplate;
+    fileName: string;
+    qrCodeContent: string;
+    qrFileName: string;
+}
+
 export enum TemplateValidationTypes
 {
     TEMPLATE_DEFAULT = "TEMPLATE_DEFAULT",

@@ -1,19 +1,12 @@
-import {
-    MetricsCommandHandler
-} from "@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler";
+import { MetricsCommandHandler } from "@modules/notification-service/messaging/rabbit/handlers/MetricsCommandHandler";
 import {
     NotificationCommandHandler
 } from "@modules/notification-service/messaging/rabbit/handlers/NotificationCommandHandler";
-import {
-    PaymentCommandHandler
-} from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
-import {
-    ReviewsCommandHandler
-} from "@modules/notification-service/messaging/rabbit/handlers/ReviewsCommandHandler";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { PaymentCommandHandler } from "@modules/notification-service/messaging/rabbit/handlers/PaymentCommandHandler";
+import { ReviewsCommandHandler } from "@modules/notification-service/messaging/rabbit/handlers/ReviewsCommandHandler";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { ChannelWrapper } from "amqp-connection-manager";
+import { FileGenerationHandler } from "@modules/notification-service/messaging/rabbit/handlers/FileGenerationHandler";
 
 /**
  * The consumer registry.
@@ -43,7 +36,8 @@ export class ConsumerRegistry
             paymentCommand: PaymentCommandHandler.getInstance(channel),
             notificationCommand: NotificationCommandHandler.getInstance(channel),
             metricsCommand: MetricsCommandHandler.getInstance(channel),
-            outscraperWebhookCommand: ReviewsCommandHandler.getInstance(channel)
+            outscraperWebhookCommand: ReviewsCommandHandler.getInstance(channel),
+            fileGenerationCommand: FileGenerationHandler.getInstance(channel)
         };
     }
 

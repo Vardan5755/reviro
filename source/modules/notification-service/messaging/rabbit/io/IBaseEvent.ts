@@ -1,13 +1,8 @@
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import {
-    IPeriod,
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
+import { IPeriod, ISubscription } from "@modules/payment-service/services/io/ISubscription";
 
 export interface IBaseEvent<T>
 {

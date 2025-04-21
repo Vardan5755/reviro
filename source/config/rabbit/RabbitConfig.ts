@@ -33,6 +33,11 @@ export const RabbitConfig = {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.outscraperWebhookCommandQueue}`,
             bindingKey: config.rabbitExchangeConfig.outscraperWebhookChangesRoutingKey,
             exchange: config.rabbitExchangeConfig.systemChangesExchangeName
+        },
+        fileGenerationCommand: {
+            name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.fileGenerationCommandQueue}`,
+            bindingKey: config.rabbitExchangeConfig.fileGenerationChangesRoutingKey,
+            exchange: config.rabbitExchangeConfig.systemChangesExchangeName
         }
     }
 };

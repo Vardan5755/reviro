@@ -10,4 +10,6 @@ export enum Actions
     CREATE_STRIPE_CUSTOMER = "create-stripe-customer",
     ONBOARD_USER = "onboard-user",
     SEND_ORDER_FILES_EMAIL = "send-order-files-email",
+    GENERATE_FILE = "generate-file",
+    GENERATE_MARKETING_MATERIAL = "generate-marketing-material",
 }

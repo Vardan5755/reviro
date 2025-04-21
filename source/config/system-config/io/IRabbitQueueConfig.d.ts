@@ -7,4 +7,5 @@ export interface IRabbitQueueConfig
     paymentCommandQueue: string;
     metricsCommandQueue: string;
     outscraperWebhookCommandQueue: string;
+    fileGenerationCommandQueue: string;
 }

@@ -10,13 +10,13 @@ import { TemplateError } from "@errors/TemplateError";
 import { ValidationError } from "@errors/ValidationError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import {
+    IGenerateMarketingMaterialsData,
     IGenerateTemplate,
     ITemplate,
     TemplateValidation,
     TemplateValidationTypes
 } from "@modules/location-service/services/io/ITemplate";
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import {
     IGenerateTemplateGroup,
     IWebTemplateGroup
@@ -33,6 +33,10 @@ import pino from "pino";
 import { FindOptions } from "sequelize";
 import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 import { SupportedLocale } from "@common/io/enum/Language";
+import { RabbitManager } from "@config/rabbit/RabbitManager";
+import { RabbitConfig } from "@config/rabbit/RabbitConfig";
+import { IBaseEvent } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -100,31 +104,6 @@ export class TemplateServiceImpl implements TemplateService
                 plainTemplates.push(row.toJSON<ITemplate>());
             }
 
-            // const generatedTemplates: IGenerateTemplate[] = await Promise.all(
-            //     plainTemplates.map(async (template: ITemplate): Promise<IGenerateTemplate> =>
-            //     {
-            //         const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
-            //             where: {
-            //                 location_id: location.location_id,
-            //                 template_id: template.template_id,
-            //                 locale
-            //             }
-            //         });
-            //
-            //         if (generatedTemplate)
-            //         {
-            //             return {
-            //                 ...generatedTemplate.toJSON<IGenerateTemplate>(),
-            //                 template
-            //             };
-            //         }
-            //
-            //         const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
-            //
-            //         return { ...newGeneratedTemplate, template };
-            //     })
-            // );
-
             const generatedTemplates: IGenerateTemplate[] = [];
 
             for (const template of plainTemplates)
@@ -145,7 +124,10 @@ export class TemplateServiceImpl implements TemplateService
                     });
                 }
 
-                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
+                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
+                    ...template,
+                    locale
+                });
 
                 generatedTemplates.push({ ...newGeneratedTemplate, template });
             }
@@ -243,22 +225,28 @@ export class TemplateServiceImpl implements TemplateService
 
             const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
 
-            await GeneratorContext.getInstance().generateTemplate(
-                template,
-                fileName,
-                qrCodeContent,
-                qrFileName
-            );
+            const { queues } = RabbitConfig;
 
-            const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.create({
+            const event: IBaseEvent<IGenerateMarketingMaterialsData> = {
+                eventName: Actions.GENERATE_MARKETING_MATERIAL,
+                eventData: {
+                    location_id: location.location_id,
+                    template,
+                    fileName,
+                    qrCodeContent,
+                    qrFileName
+                }
+            };
+
+            await RabbitManager.getInstance().publish(event, queues.fileGenerationCommand.exchange, queues.fileGenerationCommand.bindingKey);
+
+            return <IGenerateTemplate> this.validateOutput({
                 location_id: location.location_id,
                 template_id: template.template_id,
                 qr_code: qrCodeContent,
                 locale: template.locale,
                 generated_path: `/templates/${fileName}`
-            });
-
-            return <IGenerateTemplate> this.validateOutput(generatedTemplate.toJSON<IGenerateTemplate>(), ValidationTypes.SINGLE);
+            }, ValidationTypes.SINGLE);
         }
         catch (error)
         {

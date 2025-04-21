@@ -1,23 +1,10 @@
 import { ValidationError } from "@errors/ValidationError";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
-import {
-    IBaseEvent,
-    IBaseEventData
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import {
-    MessageValidator
-} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {
-    PaymentDataValidator
-} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { IBaseEvent, IBaseEventData } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { PaymentDataValidator } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -91,16 +78,16 @@ export class PaymentCommandHandler implements Consumer
         switch (validation.value.eventName)
         {
             case Actions.CREATE_PAYMENT:
-                await this.createPayment(messageData, message);
+                await this.createPayment(validation.value, message);
                 break;
             case Actions.CREATE_STRIPE_CUSTOMER:
-                await this.handleCreateStripeCustomer(messageData, message);
+                await this.handleCreateStripeCustomer(validation.value, message);
                 break;
             case Actions.CREATE_LOCATION:
-                await this.incrementSubscriptionQuantity(messageData, message);
+                await this.incrementSubscriptionQuantity(validation.value, message);
                 break;
             default:
-                logger.warn(`Unknown action '${messageData.eventName}'. Acknowledging and discarding message.`);
+                logger.warn(`Unknown action '${validation.value.eventName}'. Acknowledging and discarding message.`);
                 this.channel.ack(message);
                 break;
         }

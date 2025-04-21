@@ -1,0 +1,131 @@
+import { ValidationError } from "@errors/ValidationError";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { StringFormatter } from "@utils/formatter/string/StringFormatter";
+import { createLogger } from "@utils/logger/Log";
+import { ChannelWrapper } from "amqp-connection-manager";
+import { Message } from "amqplib";
+import { ValidationResult } from "joi";
+import pino from "pino";
+import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { IBaseEvent } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { IGenerateMarketingMaterialsData } from "@modules/location-service/services/io/ITemplate";
+import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
+
+const logger: pino.Logger = createLogger(module);
+
+/**
+ * Handler for notification command messages.
+ */
+export class FileGenerationHandler implements Consumer
+{
+    /**
+     * Singleton instance of the FileGenerationHandler class.
+     * @private
+     */
+    private static instance: FileGenerationHandler;
+
+    /**
+     * Constructor for the FileGenerationHandler class.
+     * @param channel The channel wrapper.
+     * @private
+     */
+    private constructor(private channel: ChannelWrapper)
+    {
+    }
+
+    /**
+     * Returns the singleton instance of FileGenerationHandler.
+     *
+     * @param channel The channel wrapper.
+     */
+    public static getInstance(channel: ChannelWrapper): FileGenerationHandler
+    {
+        if (!FileGenerationHandler.instance)
+        {
+            FileGenerationHandler.instance = new FileGenerationHandler(channel);
+        }
+
+        return FileGenerationHandler.instance;
+    }
+
+    /**
+     * Handles a notification command message.
+     *
+     * @param message The message.
+     */
+    public async handle(message: Message): Promise<void>
+    {
+        const messageData: {} = StringFormatter.toJson(message?.content?.toString());
+
+        if (!messageData)
+        {
+            this.channel.ack(message);
+
+            return;
+        }
+
+        const validation: ValidationResult = MessageValidator.validateBaseEvent(messageData);
+
+        if (validation.error)
+        {
+            logger.error("FileGenerationHandler: Invalid message data:", validation.error.message);
+            this.channel.ack(message);
+
+            return;
+        }
+
+        switch (validation.value.eventName)
+        {
+            case Actions.GENERATE_MARKETING_MATERIAL:
+                await this.generateMarketingMaterials(validation.value, message);
+                break;
+            default:
+                logger.warn(`FileGenerationHandler: Not supported action: ${validation.value.eventName}`);
+                this.channel.ack(message);
+                break;
+        }
+    }
+
+    private async generateMarketingMaterials(messageData: IBaseEvent<IGenerateMarketingMaterialsData>, message: Message)
+    {
+        const eventDataValidation: ValidationResult = TemplateDataValidator.validateGenerateTemplateMessageBody(messageData.eventData);
+
+        const { template, location_id, fileName, qrCodeContent, qrFileName } = eventDataValidation.value;
+
+        try
+        {
+            await GeneratorContext.getInstance().generateTemplate(
+                template,
+                fileName,
+                qrCodeContent,
+                qrFileName
+            );
+
+            await GeneratedTemplate.create({
+                location_id: location_id,
+                template_id: template.template_id,
+                qr_code: qrCodeContent,
+                locale: template.locale,
+                generated_path: `/templates/${fileName}`
+            });
+
+            this.channel.ack(message);
+        }
+        catch (error)
+        {
+            logger.error(error.message);
+
+            if (error instanceof ValidationError)
+            {
+                this.channel.ack(message);
+
+                return;
+            }
+
+            this.channel.nack(message);
+        }
+    }
+}

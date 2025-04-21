@@ -6,5 +6,6 @@
   "paymentChangesRoutingKey": "payment",
   "notificationChangesRoutingKey": "notification",
   "metricsChangesRoutingKey": "metrics",
-  "outscraperWebhookChangesRoutingKey": "outscraper-webhook"
+  "outscraperWebhookChangesRoutingKey": "outscraper-webhook",
+  "fileGenerationChangesRoutingKey": "file-generation"
 }

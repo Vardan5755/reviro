@@ -11,4 +11,5 @@ export interface IRabbitExchangeConfig
     notificationChangesRoutingKey: string;
     metricsChangesRoutingKey: string;
     outscraperWebhookChangesRoutingKey: string;
+    fileGenerationChangesRoutingKey: string;
 }
