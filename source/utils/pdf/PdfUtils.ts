@@ -36,6 +36,7 @@ export class PdfUtils
         {
             const options: LaunchOptions = {
                 headless: true,
+                timeout:0,
                 ignoreDefaultArgs: ["--disable-extensions"],
                 args: [
                     "--no-sandbox",
