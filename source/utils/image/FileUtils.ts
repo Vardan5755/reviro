@@ -20,8 +20,8 @@ export class FileUtils
      * @private
      */
     private static readonly directoryTypes: Record<string, string> = {
-        [IDirectoryTypes.MOUNTED]: process.env.MOUNTED_STORAGE_PATH_ROOT,
-        [IDirectoryTypes.ASSETS]: process.env.ASSETS_PATH_ROOT
+        [IDirectoryTypes.MOUNTED]: process.env.MOUNTED_STORAGE_PATH_ROOT || "/",
+        [IDirectoryTypes.ASSETS]: process.env.ASSETS_PATH_ROOT || "/"
     };
 
     /**
@@ -42,7 +42,7 @@ export class FileUtils
         try
         {
             const directoryPath: string =
-                process.env.NODE_ENV !== Constants.PRODUCTION
+                process.env.NODE_ENV === Constants.DEVELOPMENT
                     ? FileUtils.resolvePathFromProjectRoot()
                     : FileUtils.directoryTypes[directoryType];
 
