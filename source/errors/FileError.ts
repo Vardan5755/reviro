@@ -27,6 +27,21 @@ export class FileError extends CustomError
     public static FAILED_RESOLVE_PATH: string = "FAILED_RESOLVE_PATH";
 
     /**
+     * Error code for PDF generation failed.
+     */
+    public static PDF_GENERATION_FAILED: string = "PDF_GENERATION_FAILED";
+
+    /**
+     * Error code for image generation failed.
+     */
+    public static IMAGE_GENERATION_FAILED: string = "IMAGE_GENERATION_FAILED";
+
+    /**
+     * Error code for template generation failed.
+     */
+    public static GENERATION_FAILED: string = "GENERATION_FAILED";
+
+    /**
      * Constructs a new instance of the TemplateError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -54,7 +69,9 @@ export class FileError extends CustomError
         const statusMap: Record<string, number> = {
             [FileError.FILE_UPLOAD_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
             [FileError.UNSUPPORTED_FILE_FORMAT]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
-            [FileError.FAILED_RESOLVE_PATH]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
+            [FileError.FAILED_RESOLVE_PATH]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [FileError.PDF_GENERATION_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
+            [FileError.IMAGE_GENERATION_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
         };
 
         const status: number = statusMap[this.code];

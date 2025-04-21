@@ -1,13 +1,22 @@
-import { PuppeteerError } from "@errors/PuppeteerError";
 import { FileUtils } from "@utils/image/FileUtils";
 import fsExtra from "fs-extra";
 import path from "node:path";
-import puppeteer, { Browser, LaunchOptions, Page, PaperFormat } from "puppeteer";
 import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
-import { ImageTemplateType, TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
 import pino from "pino";
 import { createLogger } from "@utils/logger/Log";
 import { TemplateType } from "@common/io/enum/Templates";
+import wkhtmltopdf from "wkhtmltopdf";
+import {
+    ImageTemplateType,
+    PdfFormatType,
+    TemplateFormats
+} from "@modules/location-service/services/template/generator/io/IGenerator";
+import { FileError } from "@errors/FileError";
+import fs from "fs";
+import nodeHtmlToImage from "node-html-to-image";
+import sharp from "sharp";
+import puppeteer, { Browser, LaunchOptions, Page, PaperFormat } from "puppeteer";
+import { PuppeteerError } from "@errors/PuppeteerError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -75,6 +84,78 @@ export class PdfUtils
         }
     }
 
+    public static async generate(
+        html: string,
+        outputPath: string,
+        export_format: string,
+        format: string
+    ): Promise<void>
+    {
+        try
+        {
+            switch (export_format)
+            {
+                case TemplateFormats.PDF:
+                {
+                    await new Promise<void>((resolve, reject) =>
+                    {
+                        const stream = wkhtmltopdf(html, {
+                            pageSize: format as PdfFormatType || "A4",
+                            output: outputPath,
+                            disableSmartShrinking: true,
+                            marginTop: "0",
+                            marginBottom: "0",
+                            marginLeft: "0",
+                            marginRight: "0"
+                        });
+
+                        stream.on("error", (err) =>
+                        {
+                            reject(new FileError(FileError.PDF_GENERATION_FAILED, `wkhtmltopdf error: ${err.message}`));
+                        });
+
+                        stream.on("finish", () => resolve());
+                    });
+
+                    break;
+                }
+
+                case TemplateFormats.PNG:
+                case TemplateFormats.JPEG:
+                {
+                    const imageBuffer = await nodeHtmlToImage({
+                        html,
+                        type: "png",
+                        quality: 100,
+                        encoding: "binary"
+                    }) as Buffer;
+
+                    if (export_format === TemplateFormats.JPEG)
+                    {
+                        const jpegBuffer = await sharp(imageBuffer)
+                            .jpeg({ quality: 90 })
+                            .toBuffer();
+
+                        fs.writeFileSync(outputPath, jpegBuffer);
+                    }
+                    else
+                    {
+                        fs.writeFileSync(outputPath, imageBuffer);
+                    }
+
+                    break;
+                }
+
+                default:
+                    logger.warn(`Unsupported template format: ${export_format}`);
+            }
+        }
+        catch (error: any)
+        {
+            throw new FileError(FileError.PDF_GENERATION_FAILED, `Error generating ${export_format}: ${error.message}`);
+        }
+    }
+
     /**
      * Saves the PDF to the given path.
      *
@@ -101,7 +182,7 @@ export class PdfUtils
         }
         catch (error)
         {
-            throw new PuppeteerError(PuppeteerError.PDF_GENERATION_FAILED, `Error generating PDF: ${error.message}`);
+            throw error;
         }
     };
 }

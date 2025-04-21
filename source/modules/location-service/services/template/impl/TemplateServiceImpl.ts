@@ -100,30 +100,55 @@ export class TemplateServiceImpl implements TemplateService
                 plainTemplates.push(row.toJSON<ITemplate>());
             }
 
-            const generatedTemplates: IGenerateTemplate[] = await Promise.all(
-                plainTemplates.map(async (template: ITemplate): Promise<IGenerateTemplate> =>
-                {
-                    const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
-                        where: {
-                            location_id: location.location_id,
-                            template_id: template.template_id,
-                            locale
-                        }
-                    });
+            // const generatedTemplates: IGenerateTemplate[] = await Promise.all(
+            //     plainTemplates.map(async (template: ITemplate): Promise<IGenerateTemplate> =>
+            //     {
+            //         const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
+            //             where: {
+            //                 location_id: location.location_id,
+            //                 template_id: template.template_id,
+            //                 locale
+            //             }
+            //         });
+            //
+            //         if (generatedTemplate)
+            //         {
+            //             return {
+            //                 ...generatedTemplate.toJSON<IGenerateTemplate>(),
+            //                 template
+            //             };
+            //         }
+            //
+            //         const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
+            //
+            //         return { ...newGeneratedTemplate, template };
+            //     })
+            // );
 
-                    if (generatedTemplate)
-                    {
-                        return {
-                            ...generatedTemplate.toJSON<IGenerateTemplate>(),
-                            template
-                        };
+            const generatedTemplates: IGenerateTemplate[] = [];
+
+            for (const template of plainTemplates)
+            {
+                const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
+                    where: {
+                        location_id: location.location_id,
+                        template_id: template.template_id,
+                        locale
                     }
+                });
 
-                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
+                if (generatedTemplate)
+                {
+                    generatedTemplates.push({
+                        ...generatedTemplate.toJSON<IGenerateTemplate>(),
+                        template
+                    });
+                }
 
-                    return { ...newGeneratedTemplate, template };
-                })
-            );
+                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, { ...template, locale });
+
+                generatedTemplates.push({ ...newGeneratedTemplate, template });
+            }
 
             const {
                 web,
