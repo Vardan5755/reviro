@@ -83,21 +83,30 @@ export class InventoryServiceImpl implements InventoryService
         const {
             paginationParams,
             filters
-        } =
-            PaginationUtils.prepareFetchOptions({
-                params,
-                defaultSortBy: "item_id",
-                searchFields: ["name"]
-            });
+        } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "item_id"
+        });
+
         let items: IPaginatedResult<IPartnerItems>;
 
         try
         {
+            const searchFields = ["name"];
+            const searchValue: string = params.search_value || "";
+
             items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
                 where: this.partnerAccessControlService.buildPartnerWhere<IPartnerItems>(service_data.verified_user, filters),
                 ...options,
                 include: [
-                    Item,
+                    {
+                        model: Item,
+                        where: (searchValue && searchFields.length > 0 ? {
+                            [Op.or]: searchFields.map((field) => ({
+                                [field]: { [Op.iLike]: `%${searchValue}%` }
+                            }))
+                        } : undefined)
+                    },
                     {
                         model: Partner,
                         include: [Region],

@@ -89,6 +89,12 @@ export class FileGenerationHandler implements Consumer
         }
     }
 
+    /**
+     * Generates marketing materials.
+     *
+     * @param messageData The message data.
+     * @param message The message.
+     */
     private async generateMarketingMaterials(messageData: IBaseEvent<IGenerateMarketingMaterialsData>, message: Message)
     {
         const eventDataValidation: ValidationResult = TemplateDataValidator.validateGenerateTemplateMessageBody(messageData.eventData);

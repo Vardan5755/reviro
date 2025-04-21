@@ -147,6 +147,13 @@ export class TemplateServiceImpl implements TemplateService
         }
     }
 
+    /**
+     * Groups templates by their material type and name.
+     *
+     * @param templates - The templates to group.
+     * @returns The grouped templates.
+     * @private
+     */
     private groupTemplates(templates: IGenerateTemplate[]): IGenerateTemplateGroup
     {
         const webTemplates: { [key: string]: IWebTemplateGroup } = {};

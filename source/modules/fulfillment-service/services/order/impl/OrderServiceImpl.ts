@@ -1,11 +1,7 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Batch, { IBatch } from "@config/db/models/Batch";
 import Item from "@config/db/models/Item";
 import Order from "@config/db/models/Order";
@@ -13,9 +9,7 @@ import OrderItems from "@config/db/models/OrderItems";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { BadRequestError } from "@errors/BadRequestError";
@@ -23,12 +17,8 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
     IGenerateBatchesForOrder,
@@ -37,18 +27,10 @@ import {
     IOrderItem,
     OrderStatus
 } from "@modules/fulfillment-service/services/order/io/IOrder";
-import {
-    OrderService
-} from "@modules/fulfillment-service/services/order/OrderService";
-import {
-    OrderDataValidator
-} from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
-import {
-    IPartnerItem
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { OrderService } from "@modules/fulfillment-service/services/order/OrderService";
+import { OrderDataValidator } from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
+import { IPartnerItem } from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { IFilePath } from "@utils/image/io/IFileUtils";
@@ -313,7 +295,8 @@ export class OrderServiceImpl implements OrderService
                                 "order_quantity",
                                 "received_quantity"
                             ]
-                        }
+                        },
+                        include: [Partner]
                     }
                 ]
             });
@@ -381,7 +364,8 @@ export class OrderServiceImpl implements OrderService
                                 "order_quantity",
                                 "received_quantity"
                             ]
-                        }
+                        },
+                        include: [Partner]
                     }
                 ]
             });
@@ -444,7 +428,8 @@ export class OrderServiceImpl implements OrderService
             }
         };
 
-        await RabbitManager.getInstance().publish(createUserData,
+        await RabbitManager.getInstance().publish(
+            createUserData,
             queues.notificationCommand.exchange,
             queues.notificationCommand.bindingKey
         );
@@ -797,7 +782,8 @@ export class OrderServiceImpl implements OrderService
                             "order_quantity",
                             "received_quantity"
                         ]
-                    }
+                    },
+                    include: [Partner]
                 }
             ]
         });
