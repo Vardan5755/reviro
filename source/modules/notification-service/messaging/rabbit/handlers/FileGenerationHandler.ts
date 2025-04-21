@@ -109,7 +109,7 @@ export class FileGenerationHandler implements Consumer
                 template_id: template.template_id,
                 qr_code: qrCodeContent,
                 locale: template.locale,
-                preview_path: `/assets/${template.file_path}/preview.png`
+                generated_path: `/templates/${fileName}`
             });
 
             this.channel.ack(message);
