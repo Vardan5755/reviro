@@ -10,7 +10,6 @@ import {
     TemplateContentMappings,
     TemplateFormats
 } from "@modules/location-service/services/template/generator/io/IGenerator";
-import process from "node:process";
 import { SupportedLocale } from "@common/io/enum/Language";
 
 /**
