@@ -1,19 +1,10 @@
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { MessageBrokerError } from "@errors/MessageBrokerError";
-import {
-    ConsumerRegistry
-} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { ConsumerRegistry } from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { createLogger } from "@utils/logger/Log";
-import AmqpConnectionBuilder, {
-    AmqpConnectionManager,
-    ChannelWrapper
-} from "amqp-connection-manager";
-import {
-    PublishOptions
-} from "amqp-connection-manager/dist/esm/ChannelWrapper";
+import AmqpConnectionBuilder, { AmqpConnectionManager, ChannelWrapper } from "amqp-connection-manager";
+import { PublishOptions } from "amqp-connection-manager/dist/esm/ChannelWrapper";
 import { Channel, ConsumeMessage } from "amqplib";
 import dotenv from "dotenv";
 import pino from "pino";
@@ -143,7 +134,7 @@ export class RabbitManager extends ServiceManager
     {
         const { exchanges, queues } = RabbitConfig;
 
-        await channel.prefetch(1);
+        await channel.prefetch(3);
         await channel.assertExchange(exchanges.systemChangesExchange.name, exchanges.systemChangesExchange.type, { durable: true });
         await channel.assertExchange(exchanges.metricsChangesExchange.name, exchanges.metricsChangesExchange.type, { durable: true });
 

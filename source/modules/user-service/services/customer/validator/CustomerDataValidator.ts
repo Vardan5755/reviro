@@ -1,17 +1,9 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
-import {
-    JwtValidator
-} from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
-import {
-    CompanyDataValidator
-} from "@modules/company-service/services/company/validator/CompanyDataValidator";
-import {
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { JwtValidator } from "@modules/auth-service/authorization/verify/jwt/validator/JwtValidator";
+import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -133,17 +125,17 @@ export class CustomerDataValidator
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         period_1: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_1: joi.number().max(Constants.MAX_STRING_LENGTH),
+        amount_1: joi.number(),
         period_2: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_2: joi.number().max(Constants.MAX_STRING_LENGTH),
+        amount_2: joi.number(),
         period_3: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_3: joi.number().max(Constants.MAX_STRING_LENGTH),
+        amount_3: joi.number(),
         period_4: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_4: joi.number().max(Constants.MAX_STRING_LENGTH),
+        amount_4: joi.number(),
         period_5: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_5: joi.number().max(Constants.MAX_STRING_LENGTH),
+        amount_5: joi.number(),
         period_6: joi.string().max(Constants.MAX_STRING_LENGTH),
-        amount_6: joi.number().max(Constants.MAX_STRING_LENGTH)
+        amount_6: joi.number()
     }).xor("monthly_price_id", "annual_price_id");
 
     /**

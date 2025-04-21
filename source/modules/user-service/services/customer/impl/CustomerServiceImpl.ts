@@ -8,9 +8,7 @@ import Role from "@config/db/models/Role";
 import Subscription from "@config/db/models/Subscription";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { IRoleTypes } from "@config/init/auth/AuthData";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
@@ -20,68 +18,34 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
-import {
-    CustomerOrderStatus
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
-import {
-    ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { CustomerOrderStatus } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    PartnerServiceImpl
-} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import {
     IBaseEvent,
     ICreatePayment,
     ICreatePaymentCompanyData
 } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {
-    StripeServiceSelfImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
-import {
-    ICheckoutSession,
-    IPrice
-} from "@modules/payment-service/services/stripe/io/IStripe";
-import {
-    ReviewServiceImpl
-} from "@modules/review-service/services/impl/ReviewServiceImpl";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
-import {
-    IAdversusPayload,
-    IAdversusResponse
-} from "@modules/user-service/services/io/IAdversus";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
+import { ICheckoutSession, IPrice } from "@modules/payment-service/services/stripe/io/IStripe";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
 import {
     ICompanyOnboarding,
     ICustomer,
@@ -997,7 +961,7 @@ export class CustomerServiceImpl implements CustomerService
             placeIdToStartupBox.set(location.place_id, location.startup_box);
         }
 
-        for (const location of locations)
+        for (const location of plainLocations)
         {
             const startupBox: boolean = placeIdToStartupBox.get(location.place_id);
 

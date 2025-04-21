@@ -1,12 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import { SupportedCurrency } from "@common/io/enum/Currency";
 import { SupportedLanguage } from "@common/io/enum/Language";
-import {
-    PartnerDataValidator
-} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -68,7 +64,7 @@ export class ItemDataValidator
         received_quantity: joi.number().default(0),
         threshold_quantity: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        price_per_batch: joi.number().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        price_per_batch: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         batch_size: joi.number().allow(Constants.NULL),
@@ -181,7 +177,7 @@ export class ItemDataValidator
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
         name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        price_per_batch: joi.number().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        price_per_batch: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         batch_size: joi.number().allow(Constants.NULL),
