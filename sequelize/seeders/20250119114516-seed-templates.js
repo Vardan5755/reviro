@@ -18,6 +18,7 @@ module.exports = {
                 material_type: "a_3",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -29,6 +30,7 @@ module.exports = {
                 material_type: "a_3",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -40,6 +42,7 @@ module.exports = {
                 material_type: "a_3",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -51,6 +54,7 @@ module.exports = {
                 material_type: "a_3",
                 export_format: "pdf",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -62,6 +66,7 @@ module.exports = {
                 material_type: "a_3",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -73,6 +78,7 @@ module.exports = {
                 material_type: "a_4",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -84,6 +90,7 @@ module.exports = {
                 material_type: "a_4",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -95,6 +102,7 @@ module.exports = {
                 material_type: "a_4",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -106,6 +114,7 @@ module.exports = {
                 material_type: "a_4",
                 export_format: "pdf",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -117,6 +126,7 @@ module.exports = {
                 material_type: "a_4",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -128,6 +138,7 @@ module.exports = {
                 material_type: "a_6",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -139,6 +150,7 @@ module.exports = {
                 material_type: "a_6",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -150,6 +162,7 @@ module.exports = {
                 material_type: "a_6",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -161,6 +174,7 @@ module.exports = {
                 material_type: "a_6",
                 export_format: "pdf",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -172,6 +186,7 @@ module.exports = {
                 material_type: "a_6",
                 export_format: "pdf",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -184,6 +199,7 @@ module.exports = {
                 export_format: "jpg",
                 render_case: "NONE",
                 created_at: Date.now(),
+                template_type: "DEFAULT",
                 updated_at: Date.now()
             },
             {
@@ -194,6 +210,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "jpg",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -205,6 +222,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "jpg",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -216,6 +234,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "jpg",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -227,6 +246,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "jpg",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -238,6 +258,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "png",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -249,6 +270,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "png",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -260,6 +282,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "png",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -271,6 +294,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "png",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -282,6 +306,7 @@ module.exports = {
                 material_type: "social_media_post",
                 export_format: "png",
                 render_case: "NONE",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -293,6 +318,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -304,6 +330,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -315,6 +342,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -326,6 +354,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -337,6 +366,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -348,6 +378,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -359,6 +390,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -370,6 +402,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -381,6 +414,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -392,6 +426,7 @@ module.exports = {
                 material_type: "website_graphics",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -403,6 +438,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -414,6 +450,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -425,6 +462,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -436,6 +474,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -447,6 +486,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -458,6 +498,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -469,6 +510,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -480,6 +522,7 @@ module.exports = {
                 material_type: "presentation_slide_16_9",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "CUSTOM",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -491,6 +534,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -502,6 +546,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -513,6 +558,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -524,6 +570,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "jpg",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -535,6 +582,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "jpg",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -546,6 +594,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -557,6 +606,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -568,6 +618,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -579,6 +630,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "png",
                 render_case: "QR_AND_URL",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
@@ -590,6 +642,7 @@ module.exports = {
                 material_type: "presentation_slide_9_16",
                 export_format: "png",
                 render_case: "QR_ONLY",
+                template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
             }

@@ -4,12 +4,12 @@ import path from "node:path";
 import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 import pino from "pino";
 import { createLogger } from "@utils/logger/Log";
-import { TemplateType } from "@common/io/enum/Templates";
+import { TemplateFormat } from "@common/io/enum/Templates";
 import wkhtmltopdf from "wkhtmltopdf";
 import {
     ImageTemplateType,
     PdfFormatType,
-    TemplateFormats
+    TemplateExtension
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { FileError } from "@errors/FileError";
 import fs from "fs";
@@ -65,11 +65,11 @@ export class PdfUtils
 
             switch (export_format)
             {
-                case TemplateFormats.PDF:
+                case TemplateExtension.PDF:
                     await page.pdf({ path: outputPath, preferCSSPageSize: true, format: format as PaperFormat });
                     break;
-                case TemplateFormats.PNG:
-                case TemplateFormats.JPEG:
+                case TemplateExtension.PNG:
+                case TemplateExtension.JPEG:
                     await page.screenshot({ path: outputPath, type: export_format as ImageTemplateType, fullPage: true });
                     break;
                 default:
@@ -95,7 +95,7 @@ export class PdfUtils
         {
             switch (export_format)
             {
-                case TemplateFormats.PDF: {
+                case TemplateExtension.PDF: {
                     await new Promise<void>((resolve, reject) =>
                     {
                         const stream = wkhtmltopdf(html, {
@@ -119,8 +119,8 @@ export class PdfUtils
                     break;
                 }
 
-                case TemplateFormats.PNG:
-                case TemplateFormats.JPEG: {
+                case TemplateExtension.PNG:
+                case TemplateExtension.JPEG: {
                     const imageBuffer = await nodeHtmlToImage({
                         html,
                         type: "png",
@@ -128,7 +128,7 @@ export class PdfUtils
                         encoding: "binary"
                     }) as Buffer;
 
-                    if (export_format === TemplateFormats.JPEG)
+                    if (export_format === TemplateExtension.JPEG)
                     {
                         const jpegBuffer = await sharp(imageBuffer)
                             .jpeg({ quality: 90 })
@@ -168,8 +168,8 @@ export class PdfUtils
         html: string,
         outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY,
         filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
-        export_format: string = TemplateFormats.PDF,
-        format: string = TemplateType.A4): Promise<{
+        export_format: string = TemplateExtension.PDF,
+        format: string = TemplateFormat.A4): Promise<{
             outputPath: string;
             staticPath: string;
         }>

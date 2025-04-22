@@ -27,6 +27,9 @@ export class Template extends Model
     @Column({ type: DataType.STRING, allowNull: false })
     declare render_case: string;
 
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare template_type: string;
+
     @Column({
         type: DataType.BIGINT,
         allowNull: false,

@@ -1,5 +1,5 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateExtension } from "@modules/location-service/services/template/generator/io/IGenerator";
 
 export interface ITemplate
 {
@@ -8,9 +8,10 @@ export interface ITemplate
     platform: string;
     file_path: string;
     material_type: string;
-    export_format: TemplateFormats;
+    export_format: TemplateExtension;
     locale?: string;
     render_case: string;
+    template_type: string;
     created_at: number;
     updated_at: number;
 }

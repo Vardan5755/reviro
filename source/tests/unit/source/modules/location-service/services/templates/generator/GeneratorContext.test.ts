@@ -1,6 +1,6 @@
 import {InstantiationError} from "@errors/InstantiationError";
 import {GeneratorContext} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
-import {TemplateFormats} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {TemplateExtension} from "@modules/location-service/services/template/generator/io/IGenerator";
 import {ImageGeneratorImpl} from "@modules/location-service/services/template/generator/impl/ImageGeneratorImpl";
 import {PDFGeneratorImpl} from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import {TemplateError} from "@errors/TemplateError";
@@ -22,7 +22,7 @@ jest.mock("@modules/location-service/services/template/generator/impl/PDFGenerat
 describe("GeneratorContext", (): void =>
 {
     let generatorContext: GeneratorContext;
-    const templateFormat = TemplateFormats.PDF;
+    const templateFormat = TemplateExtension.PDF;
     const templatePath = "template/path";
     const renderCase = "renderCase";
     const outputPath = "output/path";
@@ -71,20 +71,20 @@ describe("GeneratorContext", (): void =>
 
     it("should set strategy to PDFGeneratorImpl when PDF format is passed", (): void =>
     {
-        generatorContext.setStrategy(TemplateFormats.PDF);
+        generatorContext.setStrategy(TemplateExtension.PDF);
         expect(PDFGeneratorImpl.getInstance).toHaveBeenCalled();
     });
 
     it("should set strategy to ImageGeneratorImpl when PNG format is passed", (): void =>
     {
-        generatorContext.setStrategy(TemplateFormats.PNG);
-        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateFormats.PNG);
+        generatorContext.setStrategy(TemplateExtension.PNG);
+        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateExtension.PNG);
     });
 
     it("should set strategy to ImageGeneratorImpl when JPG format is passed", (): void =>
     {
-        generatorContext.setStrategy(TemplateFormats.JPEG);
-        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateFormats.JPEG);
+        generatorContext.setStrategy(TemplateExtension.JPEG);
+        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateExtension.JPEG);
     });
 
     it("should generate template using the appropriate strategy", async (): Promise<void> =>
@@ -112,7 +112,7 @@ describe("GeneratorContext", (): void =>
             textInputWidth,
         );
 
-        expect(generatorContext.setStrategy).toHaveBeenCalledWith(TemplateFormats.PDF);
+        expect(generatorContext.setStrategy).toHaveBeenCalledWith(TemplateExtension.PDF);
         expect(generateMock).toHaveBeenCalled();
     });
 

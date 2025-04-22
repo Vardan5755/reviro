@@ -3,7 +3,7 @@ import { TemplateError } from "@errors/TemplateError";
 import { PDFGeneratorImpl } from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import { TemplateGenerator } from "@modules/location-service/services/template/generator/TemplateGenerator";
 import { ITemplate } from "@modules/location-service/services/io/ITemplate";
-import { TemplateFormats } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateExtension } from "@modules/location-service/services/template/generator/io/IGenerator";
 
 /**
  * Context class for generating templates.
@@ -52,7 +52,7 @@ export class GeneratorContext
      *
      * @param format
      */
-    public setStrategy(format: TemplateFormats): void
+    public setStrategy(format: TemplateExtension): void
     {
         this.strategy = PDFGeneratorImpl.getInstance(format);
     }

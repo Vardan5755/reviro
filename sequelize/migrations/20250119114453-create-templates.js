@@ -34,6 +34,10 @@ module.exports = {
                 type: Sequelize.STRING,
                 allowNull: false
             },
+            template_type: {
+                type: Sequelize.STRING,
+                allowNull: false
+            },
             created_at: {
                 type: Sequelize.BIGINT,
                 allowNull: false,

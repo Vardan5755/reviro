@@ -8,7 +8,8 @@ import { ITemplate } from "@modules/location-service/services/io/ITemplate";
 import {
     RenderCase,
     TemplateContentMappings,
-    TemplateFormats
+    TemplateExtension,
+    TemplateType
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { SupportedLocale } from "@common/io/enum/Language";
 
@@ -54,7 +55,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * Returns the singleton instance of `PDFGeneratorImpl`.
      * If the instance does not exist, it creates one.
      */
-    public static getInstance(format: TemplateFormats): PDFGeneratorImpl
+    public static getInstance(format: TemplateExtension): PDFGeneratorImpl
     {
         if (!this.instances[format])
         {
@@ -79,7 +80,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
             const { render_case, name } = template;
 
             const templateContentDestination = `template_${name.split("_").at(-1)}`;
-            const data: Record<string, any> = TemplateContentMappings[template.locale || SupportedLocale.EN][templateContentDestination];
+            const data: Record<string, any> = TemplateContentMappings[template.locale || SupportedLocale.EN][template.template_type || TemplateType.DEFAULT][templateContentDestination];
 
             const isQrNeeded: boolean = [
                 RenderCase.QR_ONLY,

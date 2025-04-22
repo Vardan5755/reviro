@@ -1,23 +1,21 @@
-import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
-import { PostgresManager } from "@config/db/PostgresManager";
-import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import { Template } from "@config/db/models/Template";
-import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
-import { GeneratorContext } from "@modules/location-service/services/template/generator/impl/GeneratorContext";
-import { TemplateDataValidator } from "@modules/location-service/services/template/validator/TemplateDataValidator";
-import { ValidationError } from "@errors/ValidationError";
+import {TemplateServiceImpl} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import {PostgresManager} from "@config/db/PostgresManager";
+import {LocationServiceImpl} from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import {Template} from "@config/db/models/Template";
+import {GeneratedTemplate} from "@config/db/models/GeneratedTemplate";
+import {GeneratorContext} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
+import {TemplateDataValidator} from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import {ValidationError} from "@errors/ValidationError";
 import QRCode from "qrcode";
-import { Transaction } from "sequelize";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { IGenerateTemplate } from "@modules/location-service/services/io/ITemplate";
-import { InstantiationError } from "@errors/InstantiationError";
-import { TemplateService } from "@modules/location-service/services/template/TemplateService";
-import { TemplateError } from "@errors/TemplateError";
-import { createLogger } from "@utils/logger/Log";
+import {Transaction} from "sequelize";
+import {ValidationTypes} from "@common/io/enum/ResponseTypes";
+import {IGenerateTemplate} from "@modules/location-service/services/io/ITemplate";
+import {InstantiationError} from "@errors/InstantiationError";
+import {TemplateService} from "@modules/location-service/services/template/TemplateService";
+import {TemplateError} from "@errors/TemplateError";
+import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
-import {
-    TemplateFormats
-} from "@modules/location-service/services/template/generator/io/IGenerator";
+import {TemplateExtension} from "@modules/location-service/services/template/generator/io/IGenerator";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -163,7 +161,7 @@ describe("TemplateServiceImpl", (): void =>
                     material_type: "paper",
                     name: "business-card",
                     preview_path: "/preview/web-template.png",
-                    export_format: TemplateFormats.PNG,
+                    export_format: TemplateExtension.PNG,
                     template_id: "",
                     file_path: "",
                     locale: "",

@@ -18,7 +18,8 @@ export class TemplateDataValidator
         material_type: joi.string().required(),
         export_format: joi.string().required(),
         locale:joi. string().required(),
-        render_case: joi.string().required()
+        render_case: joi.string().required(),
+        template_type: joi.string().required()
     });
 
     /**
