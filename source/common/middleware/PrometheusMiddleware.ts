@@ -41,6 +41,7 @@ export function setupPrometheusMonitoring(app: Express): void
             "statusCode"
         ]
     });
+
     const endpoints: Endpoint[] = listEndpoints(app);
     app.use(metricsMiddleware(endpoints, requestCounter, responseHistogram));
 

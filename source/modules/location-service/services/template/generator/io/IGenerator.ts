@@ -27,7 +27,7 @@ export enum TemplateFormats
 
 export type ImageTemplateType = "png" | "jpeg";
 
-export type PdfFormatType=
+export type PdfFormatType =
     | "A0"
     | "A1"
     | "A2"
