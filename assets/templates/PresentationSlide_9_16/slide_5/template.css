@@ -1,0 +1,112 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1080px 1920px;
+  margin: 0;
+}
+
+body {
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1920px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/PresentationSlide_9_16/slide_5/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  padding: 122px 53px;
+}
+
+.container {
+  width: 960px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 132px;
+  margin-top: 226px;
+}
+
+.title {
+  color: #3e3e3e;
+  text-align: center;
+  font-size: 75px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: normal;
+}
+
+.subtitle {
+  color: #8ac176;
+  text-align: center;
+  font-size: 40px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.description {
+  color: #000;
+  /*font-family: "Plus Jakarta Sans";*/
+  font-size: 29px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 37.423px; /* 37.423px */
+  letter-spacing: 1.16px;
+}
+
+.qr-section {
+  display: flex;
+  gap: 50px;
+  border-radius: 12px;
+  word-break: break-word;
+  position: absolute;
+  bottom: 234px;
+}
+
+.qr-wrapper {
+  width: 460px;
+  height: 460px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-image {
+  width: 430px;
+  height: 430px;
+  object-fit: contain;
+}

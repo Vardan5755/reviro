@@ -1,0 +1,141 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1080px 1920px;
+  margin: 0;
+}
+
+body {
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1920px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/PresentationSlide_9_16/slide_4/template.jpg");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  padding: 122px 53px;
+}
+
+.container {
+  width: 960px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+.title {
+  color: #395318;
+  font-size: 80px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 84px;
+  letter-spacing: 3.84px;
+}
+
+.subtitle {
+  color: #000;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 41.294px;
+}
+
+.description {
+  color: #000;
+  /*font-family: "Plus Jakarta Sans";*/
+  font-size: 29px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 37.423px; /* 37.423px */
+  letter-spacing: 1.16px;
+}
+
+.qr-section {
+  display: flex;
+  gap: 50px;
+  border-radius: 12px;
+  word-break: break-word;
+  position: absolute;
+  bottom: 234px;
+}
+
+.qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qr-text .text {
+  font-style: normal;
+  font-weight: 500;
+  color: #000;
+  font-size: 32px;
+  line-height: 36px;
+}
+
+.qr-text a {
+  display: flex;
+  width: 415px;
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #3e630f;
+
+  color: #fff;
+  font-size: 25px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  text-decoration: none;
+}
+
+.qr-wrapper {
+  width: 315px;
+  height: 315px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.qr-image {
+  width: 295px;
+  height: 295px;
+  object-fit: contain;
+}

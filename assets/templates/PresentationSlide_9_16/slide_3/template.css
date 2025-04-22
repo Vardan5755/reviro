@@ -1,0 +1,95 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size:  1080px 1920px;
+  margin: 0;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1920px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/PresentationSlide_9_16/slide_3/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  padding: 325px 130px 100px 130px;
+}
+
+.container {
+  width: 878px;
+  height: 100%;
+  padding: 100px 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.title {
+  color: #FFF;
+  font-size: 80px;
+  font-style: normal;
+  font-weight: 600;
+  line-height:  84px;
+}
+
+.description {
+  color: #FFF;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 400;
+  line-height:  46.456px;
+}
+
+.qr-section {
+  width: 100%;
+  margin-top: 180px;
+}
+
+.qr-wrapper {
+  width: 468px;
+  height: 468px;
+  border-radius: 7px;
+  background: #ffffff21;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.qr-image {
+  width: 408px;
+  height: 408px;
+  object-fit: contain;
+}

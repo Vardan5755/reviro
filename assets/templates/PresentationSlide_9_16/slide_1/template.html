@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+    />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="stylesheet" href="http://localhost:3000/assets/templates/PresentationSlide_9_16/slide_1/template.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&display=swap"
+      rel="stylesheet"
+    />
+    <title>Document</title>
+  </head>
+  <body>
+    <div class="page">
+      <div class="container">
+        <h1 class="title">{{title}} <span> {{title_label}}</span></h1>
+
+        <div class="qr-section">
+          <div class="qr-wrapper">
+            <img src="{{qr_src}}" alt="qr" class="qr-image" />
+          </div>
+
+          <div class="qr-text">
+            <div>
+              <p>{{step_1}}</p>
+            </div>
+            <div>
+              <p>{{step_2}} <span>{{step_2_label}}</span></p>
+            </div>
+            <div>
+              <p>{{step_3}}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">
+        {{footer}}
+        </div>
+      </div>
+
+
+    </div>
+  </body>
+</html>
