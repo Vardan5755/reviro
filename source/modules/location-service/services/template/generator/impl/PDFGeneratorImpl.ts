@@ -78,7 +78,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
         {
             const { render_case, name } = template;
 
-            const templateContentDestination = `template_${name.split("_")[1]}`;
+            const templateContentDestination = `template_${name.split("_").at(-1)}`;
             const data: Record<string, any> = TemplateContentMappings[template.locale || SupportedLocale.EN][templateContentDestination];
 
             const isQrNeeded: boolean = [

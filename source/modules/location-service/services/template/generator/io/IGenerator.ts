@@ -68,25 +68,6 @@ export enum RenderCase
     INVALID = "INVALID"
 }
 
-export interface IFontSizeMapping
-{
-    maxLength: number;
-    fontSize: number;
-}
-
-export const FontSizeMappings: Array<IFontSizeMapping> = [
-    { maxLength: 5, fontSize: 20 },
-    { maxLength: 10, fontSize: 18 },
-    { maxLength: 15, fontSize: 16 },
-    { maxLength: 20, fontSize: 14 },
-    { maxLength: 25, fontSize: 12 },
-    { maxLength: 30, fontSize: 11 },
-    { maxLength: 35, fontSize: 10 },
-    { maxLength: 40, fontSize: 9 },
-    { maxLength: 45, fontSize: 8 },
-    { maxLength: 50, fontSize: 8 }
-];
-
 export const TemplateContentMappings: Record<SupportedLocale, Record<string, any>> = {
     [SupportedLocale.EN]: {
         template_1: {

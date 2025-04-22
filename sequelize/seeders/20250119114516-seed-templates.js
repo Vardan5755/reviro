@@ -395,13 +395,89 @@ module.exports = {
                 created_at: Date.now(),
                 updated_at: Date.now()
             },
-            /// /////////////////////////////////////
             {
                 template_id: uuidv4(),
-                name: "WebsiteGraphics_5",
+                name: "PresentationSlide_16_9_1",
                 platform: "web",
-                file_path: "templates/WebsiteGraphics/wb_5",
-                material_type: "website_graphics",
+                file_path: "templates/PresentationSlide_16_9/slide_1",
+                material_type: "presentation_lide_16_9",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_2",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_2",
+                material_type: "presentation_lide_16_9",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_3",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_3",
+                material_type: "presentation_lide_16_9",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_4",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_4",
+                material_type: "presentation_lide_16_9",
+                export_format: "jpg",
+                render_case: "QR_AND_URL",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_1",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_1",
+                material_type: "presentation_lide_16_9",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_2",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_2",
+                material_type: "presentation_lide_16_9",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_3",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_3",
+                material_type: "presentation_lide_16_9",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "PresentationSlide_16_9_4",
+                platform: "web",
+                file_path: "templates/PresentationSlide_16_9/slide_4",
+                material_type: "presentation_lide_16_9",
                 export_format: "png",
                 render_case: "QR_AND_URL",
                 created_at: Date.now(),

@@ -1,0 +1,146 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1920px 1080px;
+  margin: 0;
+}
+
+body {
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    height: 1080px;
+    width: 1920px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  height: 1080px;
+  width: 1920px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/PresentationSlide_16_9/slide_4/template.jpg");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  padding: 122px 53px;
+}
+
+.container {
+  width: 950px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  padding: 40px 0 60px 60px;
+}
+
+.texts {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.title {
+  color: #395318;
+  font-size: 82px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 105px;
+  letter-spacing: 3.28px;
+  word-break: break-word;
+}
+
+.subtitle {
+  color: #000;
+  /*font-family: "Plus Jakarta Sans";*/
+  font-size: 29px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 37.423px; /* 37.423px */
+  letter-spacing: 1.16px;
+}
+
+.description {
+  color: #000;
+  /*font-family: "Plus Jakarta Sans";*/
+  font-size: 29px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 37.423px; /* 37.423px */
+  letter-spacing: 1.16px;
+}
+
+.qr-section {
+  height: 206px;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  border-radius: 12px;
+  word-break: break-word;
+}
+
+
+.qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qr-text .text {
+  color: #000;
+  font-size: 30px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+}
+
+.qr-text a {
+  display: flex;
+  padding: 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #3E630F;
+
+  color: #FFF;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  text-decoration: none;
+  width: 100%;
+  max-width: 650px;
+}
+
+.qr-wrapper {
+  width: 202px;
+  height: 202px;
+  border-radius: 12px;
+  background: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+
+.qr-image {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+}
