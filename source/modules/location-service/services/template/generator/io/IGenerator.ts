@@ -132,8 +132,9 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_1_label: "QR-Code",
                 step_2: "Write a",
                 step_2_label: "review",
-                step_3: "A tree",
-                step_3_label: "gets planted"
+                step_3: "gets",
+                step_3_label: "A tree",
+                step_3_label_2: "planted"
             },
             template_3: {
                 title: "Leave a review & plant a tree!",
