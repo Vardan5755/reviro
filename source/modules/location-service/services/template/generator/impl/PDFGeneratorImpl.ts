@@ -81,7 +81,15 @@ export class PDFGeneratorImpl implements TemplateGenerator
             const templateContentDestination = `template_${name.split("_")[1]}`;
             const data: Record<string, any> = TemplateContentMappings[template.locale || SupportedLocale.EN][templateContentDestination];
 
-            data.qr_src = `${process.env.APP_HOST}/template-qrs/${qrFileName}`;
+            const isQrNeeded: boolean = [
+                RenderCase.QR_ONLY,
+                RenderCase.QR_AND_URL
+            ].some((renderCase: RenderCase): boolean => render_case === renderCase);
+
+            if (isQrNeeded)
+            {
+                data.qr_src = `${process.env.APP_HOST}/template-qrs/${qrFileName}`;
+            }
 
             const isUrlNeeded: boolean = [
                 RenderCase.URL_ONLY,

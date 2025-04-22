@@ -19,7 +19,8 @@ import {
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import {
     IGenerateTemplateGroup,
-    IWebTemplateGroup
+    IWebTemplateGroup,
+    RenderCase
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateService } from "@modules/location-service/services/template/TemplateService";
 import { QrUtils } from "@utils/image/QrUtils";
@@ -230,7 +231,16 @@ export class TemplateServiceImpl implements TemplateService
 
             const qrDir: string = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
             const qrFileName: string = `${location.slug || location.location_id}-${template.name}-${template.locale}.png`;
-            await QrUtils.generateQRCode(qrDir, qrFileName, qrCodeContent);
+
+            const isQrNeeded: boolean = [
+                RenderCase.QR_ONLY,
+                RenderCase.QR_AND_URL
+            ].some((renderCase: RenderCase): boolean => template.render_case === renderCase);
+
+            if (isQrNeeded)
+            {
+                await QrUtils.generateQRCode(qrDir, qrFileName, qrCodeContent);
+            }
 
             const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
 
