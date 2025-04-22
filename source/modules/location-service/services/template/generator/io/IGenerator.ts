@@ -109,7 +109,8 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             },
             template_5: {
                 title: "Become an ecological hero and contribute to a better future!",
-                step_1: "Scan the QR-Code"
+                step_1: "Scan the QR-Code",
+                description: "Scan the QR-Code"
             }
         },
         [TemplateType.CUSTOM]: {
