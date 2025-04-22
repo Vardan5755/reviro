@@ -65,7 +65,9 @@ import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction } from "sequelize";
+import process from "node:process";
+import { BadRequestError } from "@errors/BadRequestError";
 
 dotenv.config();
 
@@ -946,36 +948,53 @@ export class CustomerServiceImpl implements CustomerService
             company_id: companyId
         }, { transaction }, true);
 
-        const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
-        const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
-
-        const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
-            item_id: item.item_id,
-            order_quantity: item.min_order_quantity
-        }));
-
-        const placeIdToStartupBox: Map<string, boolean> = new Map();
-
-        for (const location of companyData.locations)
+        if (process.env.IS_FULFILLMENT_ENABLED === "true")
         {
-            placeIdToStartupBox.set(location.place_id, location.startup_box);
-        }
+            const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({
+                limit: 1,
+                where: { partner_id: { [Op.ne]: Constants.INTERNAL_PARTNER_ID } }
+            }, { transaction });
 
-        for (const location of plainLocations)
-        {
-            const startupBox: boolean = placeIdToStartupBox.get(location.place_id);
-
-            if (startupBox)
+            if (!partners.data || partners.data.length === 0)
             {
-                await CustomerOrderServiceImpl.getInstance().create({
-                    status: CustomerOrderStatus.NEW,
-                    customer_id: customerId,
-                    company_id: companyId,
-                    location_id: location.location_id,
-                    partner_id: partners.data[0]?.partner_id,
-                    priority: DateUtils.calculatePriority(companyData.subscription.start_date),
-                    items: itemIds
-                }, { transaction });
+                throw new BadRequestError(BadRequestError.INVALID_REQUEST, `No partner found for company ${companyId}`);
+            }
+
+            const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+
+            const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+                item_id: item.item_id,
+                order_quantity: item.min_order_quantity
+            }));
+
+            const placeIdToStartupBox: Map<string, boolean> = new Map();
+
+            for (const location of companyData.locations)
+            {
+                placeIdToStartupBox.set(location.place_id, location.startup_box);
+            }
+
+            for (const location of plainLocations)
+            {
+                const startupBox: boolean = placeIdToStartupBox.get(location.place_id);
+
+                if (startupBox)
+                {
+                    const payload = {
+                        status: CustomerOrderStatus.NEW,
+                        customer_id: customerId,
+                        company_id: companyId,
+                        location_id: location.location_id,
+                        partner_id: partners.data[0]?.partner_id,
+                        priority: DateUtils.calculatePriority(companyData.subscription.start_date),
+                        items: itemIds
+                    };
+
+                    logger.info(payload, "Creating customer order for startup box");
+                    logger.info(partners, "Partners data");
+
+                    await CustomerOrderServiceImpl.getInstance().create(payload, { transaction });
+                }
             }
         }
 
@@ -1004,7 +1023,10 @@ export class CustomerServiceImpl implements CustomerService
 
         if (existingCustomer)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Customer with email ${email} already exist`, ["email"], { resource: ResourceTypes.CUSTOMER, conflicts: [email] });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Customer with email ${email} already exist`, ["email"], {
+                resource: ResourceTypes.CUSTOMER,
+                conflicts: [email]
+            });
         }
     }
 
