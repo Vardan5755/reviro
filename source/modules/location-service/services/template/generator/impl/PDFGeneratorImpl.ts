@@ -12,6 +12,7 @@ import {
     TemplateType
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { SupportedLocale } from "@common/io/enum/Language";
+import { IDimensions } from "@utils/pdf/io/IPdf";
 
 /**
  * PDF template generator.
@@ -111,12 +112,57 @@ export class PDFGeneratorImpl implements TemplateGenerator
                 FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public/templates"),
                 outputPath,
                 this.format,
-                template.material_type
+                this.getEffectivePrintFormat(template.material_type),
+                this.getEffectiveDimensions(template.material_type)
             );
         }
         catch (error)
         {
             throw error;
+        }
+    }
+
+    /**
+     * Returns the effective print format based on the material type.
+     *
+     * @param material_type The material type.
+     * @returns The effective print format.
+     */
+    private getEffectivePrintFormat(material_type: string): string
+    {
+        switch (material_type)
+        {
+            case "a_3":
+                return "A3";
+            case "a_4":
+                return "A4";
+            case "a_6":
+                return "A6";
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Returns the effective dimensions based on the material type.
+     *
+     * @param material_type The material type.
+     * @returns The effective dimensions.
+     */
+    private getEffectiveDimensions(material_type: string): IDimensions
+    {
+        switch (material_type)
+        {
+            case "presentation_slide_9_16":
+                return { width: 1080, height: 1920 };
+            case "presentation_slide_16_9":
+                return { width: 1920, height: 1080 };
+            case "social_media_post":
+                return { width: 1080, height: 1350 };
+            case "website_graphics":
+                return { width: 1440, height: 450 };
+            default:
+                return null;
         }
     }
 }

@@ -226,5 +226,4 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             }
         }
     }
-}
-;
+};

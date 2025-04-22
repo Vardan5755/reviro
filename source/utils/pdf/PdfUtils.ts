@@ -17,6 +17,7 @@ import nodeHtmlToImage from "node-html-to-image";
 import sharp from "sharp";
 import puppeteer, { Browser, LaunchOptions, Page, PaperFormat } from "puppeteer";
 import { PuppeteerError } from "@errors/PuppeteerError";
+import { IDimensions } from "@utils/pdf/io/IPdf";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -38,8 +39,15 @@ export class PdfUtils
      * @param outputPath - The path to save the PDF to.
      * @param export_format - The format to export the PDF in.
      * @param format - The format of the PDF.
+     * @param dimensions - The dimensions of the PDF.
      */
-    public static async generatePdf(html: string, outputPath: string, export_format: string, format: string): Promise<void>
+    public static async generatePdf(
+        html: string,
+        outputPath: string,
+        export_format: string,
+        format: string,
+        dimensions: IDimensions
+    ): Promise<void>
     {
         try
         {
@@ -66,12 +74,21 @@ export class PdfUtils
             switch (export_format)
             {
                 case TemplateExtension.PDF:
+                {
                     await page.pdf({ path: outputPath, preferCSSPageSize: true, format: format as PaperFormat });
                     break;
+                }
                 case TemplateExtension.PNG:
                 case TemplateExtension.JPEG:
-                    await page.screenshot({ path: outputPath, type: export_format as ImageTemplateType, fullPage: true });
+                {
+                    const defaultSize = { width: 1280, height: 720 };
+                    const { width, height } = dimensions ?? defaultSize;
+                    await page.setViewport({ width, height });
+                    await page.screenshot({
+                        path: outputPath, type: export_format as ImageTemplateType
+                    });
                     break;
+                }
                 default:
                     logger.warn(`Unsupported template format: ${export_format}`);
             }
@@ -161,7 +178,8 @@ export class PdfUtils
      * @param html - The HTML to generate the PDF from.
      * @param outputDir - The directory to save the PDF to.
      * @param export_format - The format to export the PDF in.
-     * @param format - The format of the PDF.
+     * @param print_format - The print_format of the PDF.
+     * @param dimensions - The dimensions of the Image
      * @returns The path to the saved PDF.
      */
     public static async savePdf(
@@ -169,7 +187,9 @@ export class PdfUtils
         outputDir: string = PdfUtils.CERTIFICATES_DIRECTORY,
         filename: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}`,
         export_format: string = TemplateExtension.PDF,
-        format: string = TemplateFormat.A4): Promise<{
+        print_format: string = TemplateFormat.A4,
+        dimensions: IDimensions = null
+    ): Promise<{
             outputPath: string;
             staticPath: string;
         }>
@@ -179,7 +199,7 @@ export class PdfUtils
             await fsExtra.ensureDir(outputDir);
             const fileNameWithExtension = `${filename}.${export_format}`;
             const outputPath: string = path.join(outputDir, fileNameWithExtension);
-            await PdfUtils.generatePdf(html, outputPath, export_format, format);
+            await PdfUtils.generatePdf(html, outputPath, export_format, print_format, dimensions);
 
             return { outputPath, staticPath: `/certificates/${fileNameWithExtension}` };
         }
