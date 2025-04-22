@@ -1,0 +1,65 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1080px 1350px;
+  margin: 0;
+}
+
+body {
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1350px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/SocialMediaPost/social_2/template.jpg");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 935px;
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  top: 385px;
+}
+
+.title {
+  color: #fff;
+  font-style: normal;
+  word-break: break-word;
+  font-size: 100px;
+  font-weight: 700;
+  line-height: 129.043%;
+  text-align: center;
+}
+
+.green_label {
+  color: #8ac700;
+}

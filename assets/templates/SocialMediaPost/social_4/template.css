@@ -1,0 +1,73 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1080px 1350px;
+  margin: 0;
+}
+
+body {
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1350px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1350px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/SocialMediaPost/social_4/template.jpg");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 945px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  position: absolute;
+  top: 115px;
+}
+
+.title {
+  text-align: center;
+  font-style: normal;
+  word-break: break-word;
+  color: #395318;
+  font-size: 75px;
+  font-weight: bold;
+  line-height: 80px;
+  letter-spacing: 3.84px;
+}
+
+
+.subtitle {
+  font-style: normal;
+  color: #000;
+  font-size: 32px;
+  font-weight: 500;
+  line-height:  41.294px;
+}

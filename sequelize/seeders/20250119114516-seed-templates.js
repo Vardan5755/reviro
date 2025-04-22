@@ -174,6 +174,116 @@ module.exports = {
                 render_case: "QR_ONLY",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_1",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_1",
+                material_type: "SocialMediaPost",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_2",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_2",
+                material_type: "SocialMediaPost",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_3",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_3",
+                material_type: "SocialMediaPost",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_4",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_4",
+                material_type: "SocialMediaPost",
+                export_format: "jpg",
+                render_case: "QR_AND_URL",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_5",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_5",
+                material_type: "SocialMediaPost",
+                export_format: "jpg",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_1",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_1",
+                material_type: "SocialMediaPost",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_2",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_2",
+                material_type: "SocialMediaPost",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_3",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_3",
+                material_type: "SocialMediaPost",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_4",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_4",
+                material_type: "SocialMediaPost",
+                export_format: "png",
+                render_case: "QR_AND_URL",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "SocialMediaPost_5",
+                platform: "web",
+                file_path: "templates/SocialMediaPost/social_5",
+                material_type: "SocialMediaPost",
+                export_format: "png",
+                render_case: "QR_ONLY",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((template) => !existingTemplateNames.includes(template.file_path));
 
