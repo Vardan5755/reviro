@@ -39,7 +39,7 @@ module.exports = {
             }
         ].filter((customer) => !existingCustomerIds.includes(customer.customer_id));
 
-        if (companies.length > 0)
+        if (process.env.NODE_ENV !== "production" && companies.length > 0)
         {
             await queryInterface.bulkInsert("companies", companies);
         }

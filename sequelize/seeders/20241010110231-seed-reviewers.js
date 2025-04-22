@@ -41,7 +41,7 @@ module.exports = {
             }
         ].filter(entity => !existingEmails.includes(entity.email));
 
-        if (reviewers.length > 0)
+        if (process.env.NODE_ENV !== "production" && reviewers.length > 0)
         {
             await queryInterface.bulkInsert("reviewers", reviewers);
         }

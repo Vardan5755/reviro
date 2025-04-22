@@ -980,7 +980,7 @@ export class CustomerServiceImpl implements CustomerService
 
                 if (startupBox)
                 {
-                    const payload = {
+                    await CustomerOrderServiceImpl.getInstance().create({
                         status: CustomerOrderStatus.NEW,
                         customer_id: customerId,
                         company_id: companyId,
@@ -988,12 +988,7 @@ export class CustomerServiceImpl implements CustomerService
                         partner_id: partners.data[0]?.partner_id,
                         priority: DateUtils.calculatePriority(companyData.subscription.start_date),
                         items: itemIds
-                    };
-
-                    logger.info(payload, "Creating customer order for startup box");
-                    logger.info(partners, "Partners data");
-
-                    await CustomerOrderServiceImpl.getInstance().create(payload, { transaction });
+                    }, { transaction });
                 }
             }
         }

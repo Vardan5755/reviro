@@ -36,7 +36,7 @@ module.exports = {
             }
         ].filter(entity => !existingIds.includes(entity.reviewer_id));
 
-        if (ngos.length > 0)
+        if (process.env.NODE_ENV !== "production" && ngos.length > 0)
         {
             await queryInterface.bulkInsert("ngos", ngos);
         }

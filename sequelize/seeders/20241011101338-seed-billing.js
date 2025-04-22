@@ -41,7 +41,7 @@ module.exports = {
             }
         ].filter(entity => !existingIds.includes(entity.company_id));
 
-        if (billings.length > 0)
+        if (process.env.NODE_ENV !== "production" && billings.length > 0)
         {
             await queryInterface.bulkInsert("billings", billings);
         }

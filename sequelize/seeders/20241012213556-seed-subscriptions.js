@@ -48,7 +48,7 @@ module.exports = {
             }
         ].filter(entity => !existingIds.includes(entity.company_id));
 
-        if (subscriptions.length > 0)
+        if (process.env.NODE_ENV !== "production" && subscriptions.length > 0)
         {
             await queryInterface.bulkInsert("subscriptions", subscriptions);
         }

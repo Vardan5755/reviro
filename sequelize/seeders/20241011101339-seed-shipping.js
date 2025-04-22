@@ -57,7 +57,7 @@ module.exports = {
             }
         ].filter(entity => !existingIds.includes(entity.location_id));
 
-        if (shippings.length > 0)
+        if (process.env.NODE_ENV !== "production" && shippings.length > 0)
         {
             await queryInterface.bulkInsert("shippings", shippings);
         }

@@ -44,7 +44,7 @@ module.exports = {
             }
         ].filter((customer) => !existingEmails.includes(customer.email));
 
-        if (users.length > 0)
+        if (process.env.NODE_ENV !== "production" && users.length > 0)
         {
             await queryInterface.bulkInsert("users", users);
         }

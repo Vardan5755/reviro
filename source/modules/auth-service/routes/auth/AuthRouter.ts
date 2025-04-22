@@ -1,21 +1,10 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    AuthPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    AuthController
-} from "@modules/auth-service/controllers/auth/AuthController";
-import {
-    AuthControllerImpl
-} from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
-import {
-    PasswordRouter
-} from "@modules/auth-service/routes/auth/password/PasswordRouter";
+import { AuthPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
+import { AuthControllerImpl } from "@modules/auth-service/controllers/auth/impl/AuthControllerImpl";
+import { PasswordRouter } from "@modules/auth-service/routes/auth/password/PasswordRouter";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
@@ -78,7 +67,7 @@ export class AuthRouter extends CustomRouter
     {
         this.route("/protected")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
-            .get(AuthControllerImpl.getInstance().afterLoginHandler);
+            .get(this.controller.afterLoginHandler);
 
         this.route("/profile")
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
