@@ -44,12 +44,12 @@ export function setupPrometheusMonitoring(app: Express): void
     const endpoints: Endpoint[] = listEndpoints(app);
     app.use(metricsMiddleware(endpoints, requestCounter, responseHistogram));
 
-    app.use((req: Request, res: Response, next: NextFunction) =>
+    app.use(async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         if (req.path === "/metrics")
         {
             res.set("Content-Type", promClient.register.contentType);
-            res.send(promClient.register.metrics());
+            res.send(await promClient.register.metrics());
         }
         else
         {
