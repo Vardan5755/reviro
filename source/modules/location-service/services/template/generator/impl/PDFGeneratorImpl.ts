@@ -130,6 +130,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      */
     private getEffectivePrintFormat(material_type: string): string
     {
+        // TODO: convert to enum
         switch (material_type)
         {
             case "a_3":
@@ -151,6 +152,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
      */
     private getEffectiveDimensions(material_type: string): IDimensions
     {
+        // TODO: convert to enum
         switch (material_type)
         {
             case "presentation_slide_9_16":

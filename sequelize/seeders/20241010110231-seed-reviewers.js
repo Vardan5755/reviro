@@ -5,6 +5,11 @@ const { v4: uuidv4 } = require("uuid");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
+        if (process.env.NODE_ENV === "production")
+        {
+            return;
+        }
+
         const locations = await queryInterface.sequelize.query("SELECT location_id FROM locations;");
         const locationRows = locations[0];
 
@@ -41,7 +46,7 @@ module.exports = {
             }
         ].filter(entity => !existingEmails.includes(entity.email));
 
-        if (process.env.NODE_ENV !== "production" && reviewers.length > 0)
+        if (reviewers.length > 0)
         {
             await queryInterface.bulkInsert("reviewers", reviewers);
         }

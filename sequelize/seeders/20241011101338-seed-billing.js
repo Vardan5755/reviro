@@ -7,6 +7,11 @@ const { v4: uuidv4 } = require("uuid");
 module.exports = {
     async up(queryInterface, Sequelize)
     {
+        if (process.env.NODE_ENV === "production")
+        {
+            return;
+        }
+
         const companies = await queryInterface.sequelize.query("SELECT company_id FROM companies;");
         const customers = await queryInterface.sequelize.query("SELECT customer_id FROM customers;");
 
@@ -41,7 +46,7 @@ module.exports = {
             }
         ].filter(entity => !existingIds.includes(entity.company_id));
 
-        if (process.env.NODE_ENV !== "production" && billings.length > 0)
+        if (billings.length > 0)
         {
             await queryInterface.bulkInsert("billings", billings);
         }
