@@ -1,8 +1,6 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
@@ -11,46 +9,20 @@ import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IUserProfile,
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    IAuthJwtData
-} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import {
-    AuthController
-} from "@modules/auth-service/controllers/auth/AuthController";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
-import {
-    LoginDataValidator
-} from "@modules/auth-service/controllers/validator/LoginDataValidator";
-import {
-    PasswordValidator
-} from "@modules/auth-service/controllers/validator/PasswordValidator";
+import { IUserProfile, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { IAuthJwtData } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
+import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
+import { LoginDataValidator } from "@modules/auth-service/controllers/validator/LoginDataValidator";
+import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    ICustomer,
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -144,6 +116,7 @@ export class AuthControllerImpl implements AuthController
         try
         {
             const { login_type, access_token, heroboard_id } = validation.value;
+            let redirectTo: string = `${process.env.FRONTEND_HOST}/auth-google?access_token=${access_token}`;
 
             if (login_type === LoginTypes.REVIEWER_LOGIN)
             {
@@ -158,10 +131,10 @@ export class AuthControllerImpl implements AuthController
 
                 const baseUrl: string = process.env.GOOGLE_REVIEWS_URL || Config.getInstance().reviewsConfig.review_page_url;
 
-                res.redirect(`${baseUrl}?placeid=${location.place_id}`);
+                redirectTo = `${baseUrl}?placeid=${location.place_id}`;
             }
 
-            res.redirect(`${process.env.FRONTEND_HOST}/auth-google?access_token=${access_token}`);
+            res.redirect(redirectTo);
         }
         catch (error)
         {
