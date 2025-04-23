@@ -14,6 +14,8 @@ import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import express, { Express } from "express";
+import session from "express-session";
+import memoryStore from "memorystore";
 import * as http from "node:http";
 import { Server as HttpServer, IncomingMessage, ServerResponse } from "node:http";
 import { Server as HttpsServer } from "node:https";
@@ -134,6 +136,16 @@ export class App
         this.app.use(bodyParser.json({ limit: requestBodyLimit }));
         this.app.use(bodyParser.urlencoded({ extended: true, limit: requestBodyLimit }));
         this.app.use(cookieParser());
+        const MemoryStore = memoryStore(session);
+
+        this.app.use(session({
+            cookie: { maxAge: 86400000 },
+            store: new MemoryStore({
+                checkPeriod: 86400000
+            }),
+            resave: false,
+            secret: process.env.SESSION_SECRET || Config.getInstance().authConfig.sessionSecret
+        }));
         this.app.use(passport.initialize());
         this.app.use(passport.session());
         this.app.use(CorsUtils.setupCors());
