@@ -447,8 +447,7 @@ export class LocationServiceImpl implements LocationService
                 include: [
                     Review,
                     Shipping,
-                    LocationMetrics,
-                    Company
+                    LocationMetrics
                 ],
                 ...options
             });
@@ -498,7 +497,6 @@ export class LocationServiceImpl implements LocationService
                 where: filters,
                 ...options,
                 include: [
-                    Company,
                     Shipping,
                     LocationMetrics,
                     {
