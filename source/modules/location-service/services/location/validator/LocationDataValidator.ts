@@ -2,17 +2,13 @@ import { Constants } from "@common/io/Constants";
 import {
     LocationMetricsDataValidator
 } from "@modules/location-service/services/metrics/validator/LocationMetricsDataValidator";
-import {
-    ShippingDataValidator
-} from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
-import {
-    ReviewDataValidator
-} from "@modules/review-service/services/validator/ReviewDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { ShippingDataValidator } from "@modules/payment-service/services/shipping/validator/ShippingDataValidator";
+import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
+import { BillingDataValidator } from "@modules/payment-service/services/billing/validator/BillingDataValidator";
 
 /**
  * Class for validating location data using Joi schemas.
@@ -163,6 +159,34 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the output of a plain company.
+     */
+    public static plainCompanyOutputSchema: ObjectSchema = joi.object().keys({
+        company_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        customer_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        stripe_customer_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        stripe_subscription_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        payment_method_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        payment_method_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        billing: BillingDataValidator.outputSchema.allow(Constants.NULL),
+        created_at: joi.number().required(),
+        updated_at: joi.number().required()
+    });
+
+    /**
      * Schema for validating the output of a location.
      */
     public static outputSchema: ObjectSchema = joi.object().keys({
@@ -192,6 +216,7 @@ export class LocationDataValidator
         shipping: ShippingDataValidator.outputSchema.allow(Constants.NULL),
         reviews: joi.array().items(ReviewDataValidator.outputSchema).default([]),
         location_metrics: LocationMetricsDataValidator.outputSchema.allow(Constants.NULL),
+        company: LocationDataValidator.plainCompanyOutputSchema.required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
@@ -224,6 +249,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         is_heroboard_active: joi.boolean().allow(Constants.NULL),
         is_initial_fetch: joi.boolean().allow(Constants.NULL),
+        company: LocationDataValidator.plainCompanyOutputSchema.allow(Constants.NULL),
         access_token: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         updated_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING)
