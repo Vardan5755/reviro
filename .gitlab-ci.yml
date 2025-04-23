@@ -202,8 +202,7 @@ build_prod:
     - echo "Building application on server..."
     - ssh $SSH_USER@$SERVER_HOST "
       cd $REMOTE_PATH &&
-      pnpm install &&
-      NODE_OPTIONS='--max_old_space_size=8192' pnpm run build:production
+      pnpm install && pnpm run build:production
       "
   only:
     - prod
