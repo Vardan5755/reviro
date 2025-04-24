@@ -114,6 +114,36 @@ describe("CustomerOrderMiddlewares", (): void => {
         );
     });
 
+    it("should call assignBatchesMiddlewares after validateUpdateRequestBody", async (): Promise<void> => {
+        const mockValidateUpdateRequestBody = jest.fn();
+        const mockValidateUpdateRequestParams = jest.fn();
+
+        CustomerOrderDataValidator.validateAssignBatchesRequestBody = mockValidateUpdateRequestBody;
+        CustomerOrderDataValidator.validateAssignBatchesRequestParams = mockValidateUpdateRequestParams;
+
+        const [,
+            validationBodyMiddleware,
+            validationParamsMiddleware
+        ] = CustomerOrderMiddlewares.create.assignBatchesMiddlewares;
+
+        await validationBodyMiddleware(req, res, next);
+
+        await validationParamsMiddleware(req, res, next);
+
+        expect(authorize).toHaveBeenCalledWith(
+            CustomerOrderPermissions.ASSIGN_CUSTOMER_ORDER,
+        );
+
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.BODY
+        );
+        expect(validate).toHaveBeenCalledWith(
+            expect.any(Function),
+            ValidationTargets.PARAMS
+        );
+    });
+
     it("should call bulkUpdateMiddlewares after validateUpdateRequestBody", async (): Promise<void> => {
         const mockvalidateBulkUpdateStatusRequestBody = jest.fn();
 

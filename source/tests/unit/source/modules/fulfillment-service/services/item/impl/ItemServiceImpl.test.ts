@@ -14,6 +14,9 @@ import {FileUtils} from '@utils/image/FileUtils';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import PartnerItems from "@config/db/models/PartnerItems";
+import {SocketEvents} from "@config/messaging/socket/io/ISocket";
+import {SocketManager} from "@config/messaging/socket/SocketManager";
+import {ResourceTypes} from "@errors/io/ErrorInfo";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -214,26 +217,103 @@ describe("ItemServiceImpl", (): void => {
         spy.mockRestore();
     });
 
+    describe('checkIfUrlIsUnique', (): void => {
+
+        it('should throw ValidationError if the URL is not unique', async (): Promise<void> => {
+            const body = {heroboard_url: 'http://example.com/item1'};
+            const mockItem = {heroboard_url: body.heroboard_url};
+
+            Item.findOne = jest.fn().mockResolvedValue(mockItem);
+
+            await expect(itemService["checkIfUrlIsUnique"](body))
+                .rejects
+                .toThrow(new ValidationError(
+                    ValidationError.DUPLICATE_ENTRY,
+                    `Item with URL ${body.heroboard_url} already exists.`,
+                    ["heroboard_url"],
+                    {resource: ResourceTypes.ITEM}
+                ));
+        });
+
+        it('should throw ServerError if there is an error while checking URL uniqueness', async () => {
+            const body = {heroboard_url: 'http://example.com/item2'};
+            const errorMessage = 'Database error';
+
+            Item.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(itemService["checkIfUrlIsUnique"](body))
+                .rejects
+                .toThrowError(new ServerError(
+                    ServerError.INTERNAL,
+                    `Failed to check URL uniqueness with error: ${errorMessage}`
+                ));
+        });
+
+
+        it('should not throw any error if the URL is unique', async (): Promise<void> => {
+            const body = {heroboard_url: 'http://example.com/item3'};
+
+            Item.findOne = jest.fn().mockResolvedValue(null);
+
+            await expect(itemService["checkIfUrlIsUnique"](body)).resolves.not.toThrow();
+        });
+    });
+
     describe("create()", (): void => {
+
+        const validItemData: Partial<IItem> = {
+            item_id: "test-item-id",
+            heroboard_url: "unique-url",
+            name: "Test Item",
+            partners: []
+        };
 
         it("should create a item successfully", async (): Promise<void> => {
             jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
+            jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
+            jest.spyOn(Item, "create").mockResolvedValue(createdItem as any);
+            jest.spyOn(Item, "findByPk").mockResolvedValue({
+                toJSON: () => createdItem
+            } as any);
 
-            const result: IItem = await itemService.create({
-                ...itemService,
-                partners: []
-            });
+            const result: IItem = await itemService.create(validItemData);
 
             expect(Item.create).toHaveBeenCalled();
-
             expect(result).toEqual(createdItem);
         });
 
+
         it("should throw an error if Item creation fails", async (): Promise<void> => {
-            const ItemData: Partial<IItem> = {item_id: "Test Item"};
-            Item.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
+            const ItemData: Partial<IItem> = {
+                item_id: "Test Item",
+                heroboard_url: "unique-url",
+                partners: []
+            };
+
+            jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
+            jest.spyOn(Item, "create").mockRejectedValue(new Error("Creation failed"));
 
             await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
+        });
+
+        it("should throw a ServerError if Item.findByPk fails", async (): Promise<void> => {
+            const ItemData: Partial<IItem> = {
+                item_id: "Test Item",
+                heroboard_url: "unique-url",
+                partners: []
+            };
+
+            jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
+            jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
+            jest.spyOn(Item, "create").mockResolvedValue(createdItem as any);
+
+            const findByPkError = new Error("FindByPk failed");
+            jest.spyOn(Item, "findByPk").mockRejectedValue(findByPkError);
+
+            await expect(itemService.create(ItemData)).rejects.toThrow(new ServerError(
+                ServerError.INTERNAL,
+                `Create Item: Failed to get item: ${findByPkError.message}`
+            ));
         });
     });
 
@@ -330,6 +410,57 @@ describe("ItemServiceImpl", (): void => {
             await expect(itemService.delete(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete item with error:  ${errorMessage}`)
             );
+        });
+    });
+
+    describe('triggerStockUpdate', (): void => {
+
+        const partnerId = 'partner123';
+        const itemIds: string[] = ['item1', 'item2'];
+        const itemIdToThresholdQuantityMap = new Map<string, number>([
+            ['item1', 10],
+            ['item2', 5]
+        ]);
+
+        it('should trigger stock update and broadcast the updated inventory', async (): Promise<void> => {
+            const mockPartnerItems = [
+                {item_id: 'item1', current_stock: 5},
+                {item_id: 'item2', current_stock: 3}
+            ];
+
+            PartnerItems.findAll = jest.fn().mockResolvedValue(mockPartnerItems);
+
+            const broadcastSpy = jest.spyOn(SocketManager.getInstance(), 'broadcast').mockImplementation(() => {
+            });
+
+            await itemService.triggerStockUpdate(itemIds, itemIdToThresholdQuantityMap, partnerId, options);
+
+            expect(PartnerItems.findAll).toHaveBeenCalledWith({
+                where: {partner_id: partnerId, item_id: itemIds},
+                attributes: ['item_id', 'current_stock'],
+                ...options
+            });
+
+            expect(broadcastSpy).toHaveBeenCalledWith(SocketEvents.INVENTORY_UPDATE, {
+                items: [
+                    {item_id: 'item1', current_stock: 5, is_out_of_stock: true},
+                    {item_id: 'item2', current_stock: 3, is_out_of_stock: true}
+                ]
+            });
+
+            broadcastSpy.mockRestore();
+        });
+
+        it('should throw a ServerError if there is an error during the stock update', async (): Promise<void> => {
+            const errorMessage = 'Database error';
+            PartnerItems.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            try {
+                await itemService.triggerStockUpdate(itemIds, itemIdToThresholdQuantityMap, partnerId, options);
+            } catch (error) {
+                expect(error).toBeInstanceOf(ServerError);
+                expect(error.message).toContain('Failed to increment stock with error:');
+            }
         });
     });
 

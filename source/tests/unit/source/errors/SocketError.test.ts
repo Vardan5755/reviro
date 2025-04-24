@@ -1,7 +1,8 @@
-import { SocketError } from "@errors/SocketError";
-import { constants as HttpStatuses } from "http2";
-import { createLogger } from "@utils/logger/Log";
+import {SocketError} from "@errors/SocketError";
+import {constants as HttpStatuses} from "http2";
+import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
+
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
@@ -11,10 +12,8 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("SocketError", (): void =>
-{
-    it("should create an instance with correct properties", (): void =>
-    {
+describe("SocketError", (): void => {
+    it("should create an instance with correct properties", (): void => {
         const error = new SocketError(SocketError.BROADCAST_FAILED, "Broadcast failure");
 
         expect(error).toBeInstanceOf(SocketError);
@@ -23,18 +22,16 @@ describe("SocketError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
-    it("should return INTERNAL_SERVER_ERROR for known error codes", (): void =>
-    {
-        const error1 = new SocketError(SocketError.BROADCAST_FAILED);
-        const error2 = new SocketError(SocketError.SETUP_FAILED);
+    it("should return INTERNAL_SERVER_ERROR for known error codes", (): void => {
+        const error1 = new SocketError(SocketError.BROADCAST_FAILED, "Broadcast failure");
+        const error2 = new SocketError(SocketError.SETUP_FAILED, "Broadcast failure");
 
         expect(error1.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
         expect(error2.status).toBe(HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR);
     });
 
-    it("should log a warning and return BAD_REQUEST for unknown error codes", (): void =>
-    {
-        const error = new SocketError("UNKNOWN_CODE");
+    it("should log a warning and return BAD_REQUEST for unknown error codes", (): void => {
+        const error = new SocketError("UNKNOWN_CODE", "as");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
         expect(logger.warn).toHaveBeenCalledWith("Unknown error status code UNKNOWN_CODE");

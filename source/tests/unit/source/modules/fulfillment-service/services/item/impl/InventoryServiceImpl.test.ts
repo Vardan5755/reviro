@@ -12,6 +12,7 @@ import {ItemDataValidator} from '@modules/fulfillment-service/services/item/vali
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {InventoryService} from "@modules/fulfillment-service/services/item/InventoryService";
+import PartnerItems from "@config/db/models/PartnerItems";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -24,6 +25,7 @@ jest.mock("@config/db/models/Item", () => {
         language: SupportedLanguage.GERMAN,
         batch_size: 3,
         status: "true",
+        is_out_of_stock: false,
         template: "/image",
         preview: "/image",
         heroboard_url: "http://example.com",
@@ -212,6 +214,7 @@ describe("InventoryServiceImpl", (): void => {
                     status: 'active',
                     template: '/image',
                     preview: '/image',
+                    is_out_of_stock: false,
                     heroboard_url: '/url',
                     min_order_quantity: 1,
                     threshold_quantity: 1,
@@ -274,6 +277,7 @@ describe("InventoryServiceImpl", (): void => {
                     } as any,
                     current_stock: 10,
                     price_per_batch: 0,
+                    is_out_of_stock: false,
                     currency: 'usd',
                     language: 'eg',
                     batch_size: 0,
@@ -292,7 +296,7 @@ describe("InventoryServiceImpl", (): void => {
             expect(result).toEqual(expectedOutput);
         });
 
-        it("should return an empty object when no ids are provided", async () => {
+        it("should return an empty object when no ids are provided", async (): Promise<void> => {
             const params: IItemFetchParams = {ids: []};
             const serviceData: IServiceData = {
                 verified_user: {
@@ -312,7 +316,7 @@ describe("InventoryServiceImpl", (): void => {
             expect(result).toEqual({});
         });
 
-        it("should throw a ServerError if the database query fails", async () => {
+        it("should throw a ServerError if the database query fails", async (): Promise<void> => {
             const params: IItemFetchParams = {ids: ['123']};
             const serviceData: IServiceData = {
                 verified_user: {
@@ -341,16 +345,25 @@ describe("InventoryServiceImpl", (): void => {
         const mockPaginate = {
             data: [
                 {
-                    id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                    name: "John Doe",
-                    email: "john.doe@example.com",
-                    partners: [
-                        {
-                            partner_id: "123",
-                            partner_item: {current_stock: 10},
-                            region: {name: "Region A"}
-                        }
-                    ]
+                    item: {
+                        item_id: "123",
+                        name: "name",
+                        price_per_batch: 1,
+                        currency: SupportedCurrency.EUR,
+                        language: SupportedLanguage.GERMAN,
+                        batch_size: 3,
+                        status: "true",
+                        template: "/image",
+                        preview: "/image",
+                        heroboard_url: "http://example.com",
+                        min_order_quantity: 1,
+                        threshold_quantity: 5
+                    },
+                    current_stock: 3,
+                    partner: {
+                        partner_id: "123",
+                        region: {name: "Region A"}
+                    }
                 }
             ],
             count: 1,
@@ -362,19 +375,28 @@ describe("InventoryServiceImpl", (): void => {
 
         it("should fetch all Items successfully", async (): Promise<void> => {
             const options = {};
-            const mockUser = {
+            const mockItem = {
                 data: [
                     {
-                        id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
-                        name: "John Doe",
-                        email: "john.doe@example.com",
-                        partners: [
-                            {
-                                partner_id: "123",
-                                partner_item: {current_stock: 10},
-                                region: {name: "Region A"}
-                            }
-                        ]
+                        item: {
+                            item_id: "123",
+                            name: "name",
+                            price_per_batch: 1,
+                            currency: SupportedCurrency.EUR,
+                            language: SupportedLanguage.GERMAN,
+                            batch_size: 3,
+                            status: "true",
+                            template: "/image",
+                            preview: "/image",
+                            heroboard_url: "http://example.com",
+                            min_order_quantity: 1,
+                            threshold_quantity: 5
+                        },
+                        current_stock: 3,
+                        partner: {
+                            partner_id: "123",
+                            region: {name: "Region A"}
+                        }
                     }
                 ],
                 count: 1,
@@ -390,7 +412,7 @@ describe("InventoryServiceImpl", (): void => {
 
             const validateOutputMock = jest.spyOn(itemService, "validateOutput").mockReturnValue(createdItem);
 
-            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockUser);
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockItem);
 
             await itemService.fetchAll(params, options, serviceData);
 
@@ -415,9 +437,12 @@ describe("InventoryServiceImpl", (): void => {
             expect(validateOutputMock).toHaveBeenCalled();
 
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
-                Item,
+                PartnerItems,
                 expect.objectContaining({page: 1, size: 10}),
-                expect.objectContaining({where: {first_name: "Nonexistent"}})
+                expect.objectContaining({
+                    where: expect.anything(),
+                    include: expect.any(Array)
+                })
             );
         });
 

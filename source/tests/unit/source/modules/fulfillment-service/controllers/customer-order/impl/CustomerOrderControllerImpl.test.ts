@@ -20,7 +20,8 @@ const mockService = {
     update: jest.fn(),
     fetchById: jest.fn(),
     fetchAll: jest.fn(),
-    updateStatusesBatch: jest.fn()
+    updateStatusesBatch: jest.fn(),
+    assignBatchesToCustomerOrder: jest.fn(),
 };
 
 const mockReq = {body: {}, params: {}, query: {}} as unknown as Request;
@@ -153,6 +154,25 @@ describe("CustomerOrderControllerImpl", (): void => {
             const error = new Error("Fetch Error");
             mockService.fetchById.mockRejectedValue(error);
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
+
+            expect(mockNext).toHaveBeenCalledWith(error);
+        });
+    });
+
+    describe("assignBatchesToCustomerOrderHandler", (): void => {
+        it("should call service.fetchById and handle success", async (): Promise<void> => {
+            mockService.assignBatchesToCustomerOrder.mockResolvedValue({id: 1});
+            await controller.assignBatchesToCustomerOrderHandler(mockReq, mockRes, mockNext);
+
+            expect(mockService.assignBatchesToCustomerOrder).toHaveBeenCalled();
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
+            expect(mockServiceResponse.send).toHaveBeenCalled();
+        });
+
+        it("should handle errors and call next", async (): Promise<void> => {
+            const error = new Error("Assign Error");
+            mockService.assignBatchesToCustomerOrder.mockRejectedValue(error);
+            await controller.assignBatchesToCustomerOrderHandler(mockReq, mockRes, mockNext);
 
             expect(mockNext).toHaveBeenCalledWith(error);
         });

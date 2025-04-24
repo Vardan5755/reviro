@@ -381,6 +381,59 @@ describe("LocationServiceImpl", (): void => {
         });
     });
 
+    describe('checkSlugsUniqueness', (): void => {
+
+        it('should throw a ValidationError if duplicate slugs are found in the input', async (): Promise<void> => {
+            const locations: ILocation[] = [
+                {slug: 'slug123'},
+                {slug: 'slug123'},
+                {slug: 'slug456'}
+            ] as any;
+
+            Location.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(locationService["checkSlugsUniqueness"](locations))
+                .rejects
+                .toThrow(new ValidationError(
+                    ValidationError.DUPLICATE_ENTRY,
+                    'Duplicate slugs found in input: slug123',
+                    ['slug'],
+                    {resource: 'Location', conflicts: ['slug123']}
+                ));
+        });
+
+        it('should throw a ValidationError if slugs already exist in the database', async (): Promise<void> => {
+            const locations: ILocation[] = [
+                {slug: 'slug123'},
+                {slug: 'slug789'}
+            ] as any;
+
+            const mockLocations = [{slug: 'slug123'}];
+            Location.findAll = jest.fn().mockResolvedValue(mockLocations);
+
+            await expect(locationService["checkSlugsUniqueness"](locations))
+                .rejects
+                .toThrow(new ValidationError(
+                    ValidationError.DUPLICATE_ENTRY,
+                    'Slug(s) already exist: slug123',
+                    ['slug'],
+                    {resource: 'Location', conflicts: ['slug123']}
+                ));
+        });
+
+        it('should not throw any errors if all slugs are unique', async (): Promise<void> => {
+            const locations: ILocation[] = [
+                {slug: 'slug123'},
+                {slug: 'slug456'}
+            ] as any;
+
+            Location.findAll = jest.fn().mockResolvedValue([])
+
+            await expect(locationService["checkSlugsUniqueness"](locations)).resolves.not.toThrow();
+        });
+
+    });
+
     describe("create()", (): void => {
         it("should create a location successfully", async (): Promise<void> => {
             (Location.create as jest.Mock).mockResolvedValue({
@@ -415,6 +468,9 @@ describe("LocationServiceImpl", (): void => {
             });
 
             jest.spyOn(RabbitManager, "getInstance").mockImplementation(mockGetInstance);
+            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
+
+            Location.findAll = jest.fn().mockResolvedValue([createdLocation])
 
             const result: ILocation[] = await locationService.create({
                 customer_id: "test_customer_id",
@@ -461,6 +517,8 @@ describe("LocationServiceImpl", (): void => {
                 publish: mockPublish
             });
 
+            Location.findAll = jest.fn().mockResolvedValue([createdLocation])
+            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
             jest.spyOn(RabbitManager, "getInstance").mockImplementation(mockGetInstance);
 
             const mockInitiateFetchReviewsJob = jest.fn();
@@ -478,12 +536,25 @@ describe("LocationServiceImpl", (): void => {
         });
 
         it("should throw an error if location creation fails", async (): Promise<void> => {
-            const locationData: Partial<ILocation> = {slug: "Test Company"};
-            Location.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
+            const mockLocation = {
+                slug: "Test Company",
+                shipping: {}
+            };
+
+            const locationData = {
+                customer_id: "test_customer_id",
+                company_id: "test_company_id",
+                locations: [mockLocation]
+            } as unknown as ILocation;
+
+            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
+            jest.spyOn(Location, "bulkCreate").mockRejectedValue(new Error("Creation failed"));
 
             await expect(locationService.create(locationData)).rejects.toThrow(ServerError);
         });
+
     });
+
 
     describe("delete()", (): void => {
         const body = {id: "1"};
@@ -518,6 +589,36 @@ describe("LocationServiceImpl", (): void => {
 
             await expect(locationService.delete(body)).rejects.toThrow(ServerError);
             await expect(locationService.delete(body)).rejects.toThrow("Failed to delete customer images with error:  Delete image failed");
+        });
+    });
+
+    describe("publishCustomerOnboardedEvent", (): void => {
+        it("should throw a ServerError if publishing the customer onboarded event fails", async (): Promise<void> => {
+            const mockCustomer: ICustomer = {
+                customer_id: "test_customer_id",
+                email: "test@example.com",
+                first_name: "John",
+                last_name: "Doe",
+                gender: "male",
+                title: "reviro"
+            } as ICustomer;
+            const mockAccessToken = "mockAccessToken";
+
+            const mockPublish = jest.fn().mockRejectedValue(new Error("Rabbit publish error"));
+
+            jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
+                publish: mockPublish
+            } as any);
+
+            await expect(locationService["publishCustomerOnboardedEvent"](mockCustomer, mockAccessToken))
+                .rejects
+                .toThrow(ServerError);
+
+            await expect(locationService["publishCustomerOnboardedEvent"](mockCustomer, mockAccessToken))
+                .rejects
+                .toThrow("Failed to publish customer onboarded event: Rabbit publish error");
+
+            expect(mockPublish).toHaveBeenCalled();
         });
     });
 
@@ -714,6 +815,7 @@ describe("LocationServiceImpl", (): void => {
             await expect(locationService.createSelf(body)).rejects.toThrow("Failed to create location self with error:  Customer not found");
         });
 
+
         it("should throw a ServerError if location creation fails", async (): Promise<void> => {
             jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer);
             jest.spyOn(Location, "bulkCreate").mockRejectedValue(new Error("Failed to create location"));
@@ -761,36 +863,6 @@ describe("LocationServiceImpl", (): void => {
             const result: ILocation = await locationService.fetchById(body, {}, false);
 
             expect(result).toBeNull();
-        });
-    });
-
-    describe("publishCustomerOnboardedEvent", (): void => {
-        it("should throw a ServerError if publishing the customer onboarded event fails", async (): Promise<void> => {
-            const mockCustomer: ICustomer = {
-                customer_id: "test_customer_id",
-                email: "test@example.com",
-                first_name: "John",
-                last_name: "Doe",
-                gender: "male",
-                title: "reviro"
-            } as ICustomer;
-            const mockAccessToken = "mockAccessToken";
-
-            const mockPublish = jest.fn().mockRejectedValue(new Error("Rabbit publish error"));
-
-            jest.spyOn(RabbitManager, "getInstance").mockReturnValue({
-                publish: mockPublish
-            } as any);
-
-            await expect(locationService["publishCustomerOnboardedEvent"](mockCustomer, mockAccessToken))
-                .rejects
-                .toThrow(ServerError);
-
-            await expect(locationService["publishCustomerOnboardedEvent"](mockCustomer, mockAccessToken))
-                .rejects
-                .toThrow("Failed to publish customer onboarded event: Rabbit publish error");
-
-            expect(mockPublish).toHaveBeenCalled();
         });
     });
 

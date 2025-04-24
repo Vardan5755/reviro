@@ -251,7 +251,7 @@ describe("SendGridProvider", (): void => {
                 certificate: "path/to/static/certificate.pdf"
             });
             expect(emailBody.attachments).toHaveLength(1);
-            expect(emailBody.attachments[0].filename).toBe("rendering.pdf");
+            expect(emailBody.attachments[0].filename).toBe("certificate.pdf");
         });
 
         it("should throw an error if HTML rendering fails", async (): Promise<void> => {

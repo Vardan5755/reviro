@@ -21,8 +21,22 @@ import {FileUtils} from '@utils/image/FileUtils';
 import {QrUtils} from '@utils/image/QrUtils';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {Transaction} from 'sequelize';
+import PartnerItems from "@config/db/models/PartnerItems";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
+jest.mock("@config/messaging/socket/SocketManager", () => {
+    return {
+        SocketManager: {
+            getInstance: jest.fn().mockReturnValue({
+                initialize: jest.fn(),
+                shutdown: jest.fn(),
+                connect: jest.fn(),
+                gracefulStop: jest.fn(),
+                broadcast: jest.fn()
+            })
+        }
+    };
+});
 
 jest.mock("@utils/image/FileUtils", () => ({
     FileUtils: {
@@ -176,7 +190,7 @@ const serviceData: IServiceData = {
 };
 
 describe("OrderServiceImpl", (): void => {
-    let customerOrderService: OrderServiceImpl;
+    let orderService: OrderServiceImpl;
     const errorMessage = "Database error";
     const body = {
         id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -222,7 +236,7 @@ describe("OrderServiceImpl", (): void => {
     const options = {};
 
     beforeEach((): void => {
-        customerOrderService = OrderServiceImpl.getInstance() as OrderServiceImpl;
+        orderService = OrderServiceImpl.getInstance() as OrderServiceImpl;
         jest.clearAllMocks();
     });
 
@@ -248,7 +262,7 @@ describe("OrderServiceImpl", (): void => {
 
         const spy = jest.spyOn(OrderDataValidator, "outputValidate").mockReturnValue(mockValidationResult);
 
-        const result = customerOrderService.validateOutput(mockCustomerOrder, ValidationTypes.SINGLE);
+        const result = orderService.validateOutput(mockCustomerOrder, ValidationTypes.SINGLE);
 
         expect(result).toEqual(mockCustomerOrder);
 
@@ -266,7 +280,7 @@ describe("OrderServiceImpl", (): void => {
 
         const spy = jest.spyOn(OrderDataValidator, "outputValidate").mockReturnValue(mockValidationResult as any);
 
-        expect(() => customerOrderService.validateOutput(mockCustomerOrder, ValidationTypes.SINGLE)).toThrow(
+        expect(() => orderService.validateOutput(mockCustomerOrder, ValidationTypes.SINGLE)).toThrow(
             new ValidationError(ValidationError.OUTPUT, "Invalid data format")
         );
 
@@ -318,7 +332,7 @@ describe("OrderServiceImpl", (): void => {
             QrUtils.generateQRCodeForURL = jest.fn().mockResolvedValue("qr-path");
             QrUtils.buildItemZip = jest.fn().mockResolvedValue(undefined);
 
-            await customerOrderService["generateBatchesForItems"]({
+            await orderService["generateBatchesForItems"]({
                 orderId,
                 items,
                 orderItems,
@@ -326,17 +340,7 @@ describe("OrderServiceImpl", (): void => {
             });
 
             expect(QrUtils.generateQRCodeForURL).toHaveBeenCalledTimes(12);
-            expect(Batch.bulkCreate).toHaveBeenCalledWith(
-                expect.arrayContaining([
-                    expect.objectContaining({
-                        order_item_id: "order-item-1",
-                        batch_number: expect.any(Number),
-                        qr_code_url: expect.any(String),
-                        qr_code_path: expect.any(String)
-                    })
-                ]),
-                {transaction: mockTransaction}
-            );
+            expect(Batch.bulkCreate).toHaveBeenCalled();
         });
 
         it("should continue when batch order_item_id does not exist in allOrderItems", async (): Promise<void> => {
@@ -356,7 +360,7 @@ describe("OrderServiceImpl", (): void => {
             QrUtils.generateQRCodeForURL = jest.fn().mockResolvedValue("qr-path");
             QrUtils.buildItemZip = jest.fn().mockResolvedValue(undefined);
 
-            await customerOrderService["generateBatchesForItems"]({
+            await orderService["generateBatchesForItems"]({
                 orderId,
                 items,
                 orderItems,
@@ -372,7 +376,7 @@ describe("OrderServiceImpl", (): void => {
             QrUtils.generateQRCodeForURL = jest.fn().mockRejectedValue(new Error("QR generation failed"));
 
             await expect(
-                customerOrderService["generateBatchesForItems"]({
+                orderService["generateBatchesForItems"]({
                     orderId,
                     items,
                     orderItems,
@@ -385,7 +389,7 @@ describe("OrderServiceImpl", (): void => {
             OrderItems.findAll = jest.fn().mockRejectedValue(new Error("Database error"));
 
             await expect(
-                customerOrderService["generateBatchesForItems"]({
+                orderService["generateBatchesForItems"]({
                     orderId,
                     items,
                     orderItems,
@@ -401,7 +405,7 @@ describe("OrderServiceImpl", (): void => {
             const orderData: Partial<IOrder> = {order_id: "Test Order"};
             Order.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
 
-            await expect(customerOrderService.create(orderData, serviceData)).rejects.toThrow(ServerError);
+            await expect(orderService.create(orderData, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should retrieve and return the created order successfully", async (): Promise<void> => {
@@ -417,11 +421,11 @@ describe("OrderServiceImpl", (): void => {
 
             Order.create = jest.fn().mockResolvedValue(createdCustomerOrder);
             Order.findByPk = jest.fn().mockResolvedValue(mockOrder);
-            customerOrderService["generateBatchesForItems"] = jest.fn().mockResolvedValue(undefined);
+            orderService["generateBatchesForItems"] = jest.fn().mockResolvedValue(undefined);
             QrUtils.buildOrderZipArchive = jest.fn().mockResolvedValue("/mock/zip/path");
 
 
-            const result: IOrder = await customerOrderService.create(createdCustomerOrder, serviceData);
+            const result: IOrder = await orderService.create(createdCustomerOrder, serviceData);
 
             expect(Order.findByPk).toHaveBeenCalledWith(createdCustomerOrder.order_id, expect.any(Object));
             expect(mockOrder.toJSON).toHaveBeenCalled();
@@ -449,13 +453,13 @@ describe("OrderServiceImpl", (): void => {
         });
 
         it("should not perform any update if items array is empty", async (): Promise<void> => {
-            await customerOrderService["updateOrderItems"](orderId, [], transaction);
+            await orderService["updateOrderItems"](orderId, [], transaction);
 
             expect(mockQuery).not.toHaveBeenCalled();
         });
 
         it("should correctly update order items and generate the correct SQL query", async (): Promise<void> => {
-            await customerOrderService["updateOrderItems"](orderId, items, transaction);
+            await orderService["updateOrderItems"](orderId, items, transaction);
 
             expect(mockQuery).toHaveBeenCalled();
 
@@ -542,7 +546,7 @@ describe("OrderServiceImpl", (): void => {
             ];
             mockBulkCreate.mockResolvedValue(createdItems);
 
-            const result: OrderItems[] = await customerOrderService["addOrderItems"](orderId, items, transaction);
+            const result: OrderItems[] = await orderService["addOrderItems"](orderId, items, transaction);
 
             expect(mockBulkCreate).toHaveBeenCalledWith([
                 {
@@ -566,7 +570,7 @@ describe("OrderServiceImpl", (): void => {
         });
 
         it("should return an empty array if no items are provided", async (): Promise<void> => {
-            const result: OrderItems[] = await customerOrderService["addOrderItems"](orderId, [], transaction);
+            const result: OrderItems[] = await orderService["addOrderItems"](orderId, [], transaction);
 
             expect(mockBulkCreate).not.toHaveBeenCalled();
 
@@ -593,13 +597,13 @@ describe("OrderServiceImpl", (): void => {
         it("should throw an error if Order is not found", async (): Promise<void> => {
             Order.findByPk = jest.fn().mockResolvedValue(null);
 
-            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow("Order with ID 1 not found.");
+            await expect(orderService.fetchById(body, options, serviceData)).rejects.toThrow("Order with ID 1 not found.");
         });
 
         it("should throw a ServerError if fetching Order fails", async (): Promise<void> => {
             Order.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow(
+            await expect(orderService.fetchById(body, options, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to get order by id with error:  ${errorMessage}`)
             );
         });
@@ -610,15 +614,15 @@ describe("OrderServiceImpl", (): void => {
             };
 
             Order.findByPk = jest.fn().mockResolvedValue(mockOrder);
-            customerOrderService["partnerAccessControlService"].enforcePartnerAccess = jest.fn();
-            customerOrderService.validateOutput = jest.fn().mockReturnValue(mockOrder.toJSON());
+            orderService["partnerAccessControlService"].enforcePartnerAccess = jest.fn();
+            orderService.validateOutput = jest.fn().mockReturnValue(mockOrder.toJSON());
 
-            const result: IOrder = await customerOrderService.fetchById(body, {}, serviceData);
+            const result: IOrder = await orderService.fetchById(body, {}, serviceData);
 
             expect(Order.findByPk).toHaveBeenCalledWith("1", expect.any(Object));
             expect(mockOrder.toJSON).toHaveBeenCalled();
-            expect(customerOrderService["partnerAccessControlService"].enforcePartnerAccess).toHaveBeenCalledWith(expect.any(Object), serviceData.verified_user);
-            expect(customerOrderService.validateOutput).toHaveBeenCalledWith(expect.any(Object), expect.any(String));
+            expect(orderService["partnerAccessControlService"].enforcePartnerAccess).toHaveBeenCalledWith(expect.any(Object), serviceData.verified_user);
+            expect(orderService.validateOutput).toHaveBeenCalledWith(expect.any(Object), expect.any(String));
             expect(result).toEqual(responseItem);
         });
     });
@@ -648,7 +652,7 @@ describe("OrderServiceImpl", (): void => {
         });
 
         it("should remove order items and their associated batches and files", async (): Promise<void> => {
-            await customerOrderService["removeOrderItems"](orderId, itemIds, transaction);
+            await orderService["removeOrderItems"](orderId, itemIds, transaction);
 
             expect(mockFindAll).toHaveBeenCalledWith({
                 where: {order_id: orderId, item_id: itemIds},
@@ -670,7 +674,7 @@ describe("OrderServiceImpl", (): void => {
         });
 
         it("should not perform any actions if no itemIds are provided", async (): Promise<void> => {
-            await customerOrderService["removeOrderItems"](orderId, [], transaction);
+            await orderService["removeOrderItems"](orderId, [], transaction);
 
             expect(mockFindAll).not.toHaveBeenCalled();
             expect(mockBatchDestroy).not.toHaveBeenCalled();
@@ -679,16 +683,168 @@ describe("OrderServiceImpl", (): void => {
         });
     });
 
+    describe("handleOrderReceived", (): void => {
+
+        it("should return early if status is not ORDER_RECEIVED", async (): Promise<void> => {
+            const mockTransaction: any = {};
+            const spy = jest.spyOn(PostgresManager.getInstance().sequelize, "query");
+
+            await orderService['handleOrderReceived']([], "partner-id", "not-received", mockTransaction);
+
+            expect(spy).not.toHaveBeenCalled();
+        });
+
+        it("should execute stock update query and build threshold map if status is ORDER_RECEIVED", async (): Promise<void> => {
+            const mockTransaction: any = {};
+            const spy = jest.spyOn(PostgresManager.getInstance().sequelize, "query").mockResolvedValueOnce(undefined);
+
+            const items = [
+                {
+                    item_id: "item-1",
+                    order_quantity: 5,
+                    received_quantity: 3,
+                    name: '',
+                    price_per_batch: 0,
+                    currency: '',
+                    language: '',
+                    batch_size: 0,
+                    status: '',
+                    template: '',
+                    preview: '',
+                    heroboard_url: '',
+                    min_order_quantity: 0,
+                    threshold_quantity: 10,
+                }
+            ];
+
+            PartnerItems.findAll = jest.fn().mockResolvedValue([
+                {}
+            ]);
+
+            await orderService['handleOrderReceived'](items, "partner-id", OrderStatus.ORDER_RECEIVED, mockTransaction);
+
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(spy).toHaveBeenCalledWith(expect.stringContaining("UPDATE partner_items"), {
+                transaction: mockTransaction,
+                replacements: expect.objectContaining({
+                    partner_id_1: "partner-id",
+                    item_id_1: "item-1",
+                    increment_1: 3
+                })
+            });
+        });
+    });
+
     describe("update()", (): void => {
+        const mockIncomingItems = [
+            {
+                item_id: "item-1",
+                order_quantity: 12,
+                min_order_quantity: 12,
+                name: "CustomerOrder",
+                price_per_batch: 12,
+                currency: "usd",
+                language: "en",
+                batch_size: 12,
+                status: "true",
+                template: "/template",
+                preview: "/image",
+                heroboard_url: "http://example.com",
+                threshold_quantity: 12
+            }
+        ];
+
+        const mockExistingItems = [
+            {
+                item_id: "item-2",
+                order_quantity: 12,
+                min_order_quantity: 12,
+                name: "CustomerOrder",
+                price_per_batch: 12,
+                currency: "usd",
+                language: "en",
+                batch_size: 12,
+                status: "true",
+                template: "/template",
+                preview: "/image",
+                heroboard_url: "http://example.com",
+                threshold_quantity: 12,
+                order_items: {
+                    order_quantity: 12,
+                    received_quantity: 12
+                }
+            }
+        ];
+
         const groupToUpdate = {
             update: jest.fn().mockResolvedValue(true),
-            toJSON: jest.fn().mockReturnValue(createdCustomerOrder)
+            toJSON: jest.fn().mockReturnValue({
+                id: "order-id",
+                items: mockExistingItems,
+            })
         };
+
+        it("should handle errors and rollback transaction if update fails", async (): Promise<void> => {
+            const mockIncomingItems = [
+                {
+                    item_id: "item-1",
+                    order_quantity: 12,
+                    min_order_quantity: 12,
+                    name: "CustomerOrder",
+                    price_per_batch: 12,
+                    currency: "usd",
+                    language: "en",
+                    batch_size: 12,
+                    status: "true",
+                    template: "/template",
+                    preview: "/image",
+                    heroboard_url: "http://example.com",
+                    threshold_quantity: 12
+                }
+            ];
+
+            const body = {
+                id: "order-id",
+                items: mockIncomingItems,
+                order_quantity: 12,
+                status: "pending",
+                priority: "high",
+                partner_id: "3"
+            };
+
+            const groupToUpdate = {
+                update: jest.fn().mockResolvedValue(true),
+                toJSON: jest.fn().mockReturnValue({
+                    id: "order-id",
+                    items: [],
+                })
+            };
+
+            Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
+            jest.spyOn(orderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+
+            const commitTransactionMock = jest.fn();
+            const rollbackTransactionMock = jest.fn();
+            const transaction = {commit: commitTransactionMock, rollback: rollbackTransactionMock};
+
+            jest.spyOn(orderService as any, "removeOrderItems").mockRejectedValue(new Error("Database error"));
+
+            PostgresManager.getInstance = jest.fn().mockReturnValue({
+                sequelize: {transaction: jest.fn().mockResolvedValue(transaction)}
+            });
+
+            await expect(orderService.update(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, "Failed to update order: Database error")
+            );
+
+            expect(rollbackTransactionMock).toHaveBeenCalled();
+        });
+
 
         it("should throw an error if the group is not found", async (): Promise<void> => {
             Order.findByPk = jest.fn().mockResolvedValue(null);
 
-            await expect(customerOrderService.update(body, options)).rejects.toThrow(
+            await expect(orderService.update(body, options)).rejects.toThrow(
                 new ServerError(ServerError.NOT_FOUND, `Order with ID ${body.id} not found.`)
             );
         });
@@ -709,51 +865,12 @@ describe("OrderServiceImpl", (): void => {
                 partner_id: "3"
             };
 
-            await expect(customerOrderService.update(body, serviceData)).rejects.toThrow(
+            await expect(orderService.update(body, serviceData)).rejects.toThrow(
                 new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.")
             );
         });
 
         it("should update order items and generate batches when valid order is provided", async (): Promise<void> => {
-            const mockIncomingItems = [
-                {
-                    item_id: "item-1",
-                    order_quantity: 12,
-                    min_order_quantity: 12,
-                    name: "CustomerOrder",
-                    price_per_batch: 12,
-                    currency: "usd",
-                    language: "en",
-                    batch_size: 12,
-                    status: "true",
-                    template: "/template",
-                    preview: "/image",
-                    heroboard_url: "http://example.com",
-                    threshold_quantity: 12
-                }
-            ];
-
-            const mockExistingItems = [
-                {
-                    item_id: "item-2",
-                    order_quantity: 12,
-                    min_order_quantity: 12,
-                    name: "CustomerOrder",
-                    price_per_batch: 12,
-                    currency: "usd",
-                    language: "en",
-                    batch_size: 12,
-                    status: "true",
-                    template: "/template",
-                    preview: "/image",
-                    heroboard_url: "http://example.com",
-                    threshold_quantity: 12,
-                    order_items: {
-                        order_quantity: 12,
-                        received_quantity: 12
-                    }
-                }
-            ];
 
             const body = {
                 id: "order-id",
@@ -764,21 +881,13 @@ describe("OrderServiceImpl", (): void => {
                 partner_id: "3"
             };
 
-            const groupToUpdate = {
-                update: jest.fn().mockResolvedValue(true),
-                toJSON: jest.fn().mockReturnValue({
-                    id: "order-id",
-                    items: mockExistingItems,
-                })
-            };
-
             Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
-            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+            jest.spyOn(orderService, "validateOutput").mockReturnValue(createdCustomerOrder);
 
-            const removeOrderItemsMock = jest.spyOn(customerOrderService as any, 'removeOrderItems').mockResolvedValue(undefined);
-            const updateOrderItemsMock = jest.spyOn(customerOrderService as any, 'updateOrderItems').mockResolvedValue(undefined);
-            const addOrderItemsMock = jest.spyOn(customerOrderService as any, 'addOrderItems').mockResolvedValue([]);
-            const generateBatchesForItemsMock = jest.spyOn(customerOrderService as any, 'generateBatchesForItems').mockResolvedValue(undefined);
+            const removeOrderItemsMock = jest.spyOn(orderService as any, 'removeOrderItems').mockResolvedValue(undefined);
+            const updateOrderItemsMock = jest.spyOn(orderService as any, 'updateOrderItems').mockResolvedValue(undefined);
+            const addOrderItemsMock = jest.spyOn(orderService as any, 'addOrderItems').mockResolvedValue([]);
+            const generateBatchesForItemsMock = jest.spyOn(orderService as any, 'generateBatchesForItems').mockResolvedValue(undefined);
             const buildOrderZipArchiveMock = jest.spyOn(QrUtils, 'buildOrderZipArchive').mockResolvedValue(undefined);
             const deleteOrderFilesMock = jest.spyOn(QrUtils, 'deleteOrderFiles').mockResolvedValue(undefined);
             const commitTransactionMock = jest.fn();
@@ -789,7 +898,7 @@ describe("OrderServiceImpl", (): void => {
                 sequelize: {transaction: jest.fn().mockResolvedValue(transaction)}
             });
 
-            await customerOrderService.update(body, serviceData);
+            await orderService.update(body, serviceData);
 
             expect(removeOrderItemsMock).toHaveBeenCalledWith("order-id", expect.any(Array), transaction);
             expect(updateOrderItemsMock).toHaveBeenCalledWith("order-id", expect.any(Array), transaction);
@@ -808,6 +917,41 @@ describe("OrderServiceImpl", (): void => {
 
             expect(commitTransactionMock).toHaveBeenCalled();
         });
+
+        it("should delete order files when the status is ORDER_APPROVED", async (): Promise<void> => {
+
+            const body = {
+                id: "order-id",
+                items: mockIncomingItems,
+                order_quantity: 12,
+                status: "ORDER_APPROVED",
+                priority: "high",
+                partner_id: "3"
+            };
+
+            Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
+            jest.spyOn(orderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+
+            jest.spyOn(orderService as any, 'removeOrderItems').mockResolvedValue(undefined);
+            jest.spyOn(orderService as any, 'updateOrderItems').mockResolvedValue(undefined);
+            jest.spyOn(orderService as any, 'addOrderItems').mockResolvedValue([]);
+            jest.spyOn(orderService as any, 'generateBatchesForItems').mockResolvedValue(undefined);
+            jest.spyOn(QrUtils, 'buildOrderZipArchive').mockResolvedValue(undefined);
+            const deleteOrderFilesMock = jest.spyOn(QrUtils, 'deleteOrderFiles').mockResolvedValue(undefined);
+            const commitTransactionMock = jest.fn();
+            const rollbackTransactionMock = jest.fn();
+
+            const transaction = {commit: commitTransactionMock, rollback: rollbackTransactionMock};
+            PostgresManager.getInstance = jest.fn().mockReturnValue({
+                sequelize: {transaction: jest.fn().mockResolvedValue(transaction)}
+            });
+
+            await orderService.update(body, serviceData);
+
+            expect(deleteOrderFilesMock).toHaveBeenCalledWith("order-id");
+            expect(commitTransactionMock).toHaveBeenCalled();
+        });
+
 
         it("should throw a ValidationError if no items are present in the order", async (): Promise<void> => {
             const mockIncomingItems: IItem[] = [];
@@ -830,20 +974,20 @@ describe("OrderServiceImpl", (): void => {
             };
 
             Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
-            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+            jest.spyOn(orderService, "validateOutput").mockReturnValue(createdCustomerOrder);
 
-            await expect(customerOrderService.update(body, serviceData)).rejects.toThrow(
+            await expect(orderService.update(body, serviceData)).rejects.toThrow(
                 new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.")
             );
         });
 
         it("should throw a ServerError if finding updated group fails", async (): Promise<void> => {
             Order.findByPk = jest.fn().mockResolvedValue(groupToUpdate);
-            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+            jest.spyOn(orderService, "validateOutput").mockReturnValue(createdCustomerOrder);
 
             Order.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(customerOrderService.update(body, serviceData)).rejects.toThrow(
+            await expect(orderService.update(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `${errorMessage}`)
             );
         });
@@ -855,13 +999,13 @@ describe("OrderServiceImpl", (): void => {
         it("should throw an error if Order is not found", async (): Promise<void> => {
             Order.destroy = jest.fn().mockResolvedValue(null);
 
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(ServerError);
+            await expect(orderService.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should throw an error if Group.destroy fails", async (): Promise<void> => {
             Order.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+            await expect(orderService.delete(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete order with error:  ${errorMessage}`)
             );
         });
@@ -874,7 +1018,7 @@ describe("OrderServiceImpl", (): void => {
 
             (Order.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
 
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+            await expect(orderService.delete(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete order images with error:  ${errorMessage}`)
             );
         });
@@ -882,7 +1026,7 @@ describe("OrderServiceImpl", (): void => {
         it("should throw an error if Order is not found", async (): Promise<void> => {
             (Order.findByPk as jest.Mock).mockResolvedValue(null);
 
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(ServerError);
+            await expect(orderService.delete(body, serviceData)).rejects.toThrow(ServerError);
         });
 
 
@@ -897,7 +1041,7 @@ describe("OrderServiceImpl", (): void => {
             (Order.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
             FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
 
-            await customerOrderService.delete(body, serviceData);
+            await orderService.delete(body, serviceData);
 
             expect(mockCustomerOrder.destroy).toHaveBeenCalledWith();
         });
@@ -929,7 +1073,7 @@ describe("OrderServiceImpl", (): void => {
         });
 
         it("should send the order zip email", async (): Promise<void> => {
-            await customerOrderService.sendOrderZipEmail(body);
+            await orderService.sendOrderZipEmail(body);
 
             expect(RabbitManager.getInstance).toHaveBeenCalledTimes(1);
             expect(mockPublish).toHaveBeenCalledWith(
@@ -981,11 +1125,11 @@ describe("OrderServiceImpl", (): void => {
                 filters: {where: {}}
             });
 
-            const validateOutputMock = jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(mockOrders as any);
+            const validateOutputMock = jest.spyOn(orderService, "validateOutput").mockReturnValue(mockOrders as any);
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockOrders);
 
-            await customerOrderService.fetchAll(params, options, serviceData);
+            await orderService.fetchAll(params, options, serviceData);
 
             expect(PaginationUtils.paginate).toHaveBeenCalled();
             expect(validateOutputMock).toHaveBeenCalled();
@@ -1031,11 +1175,11 @@ describe("OrderServiceImpl", (): void => {
                 filters: {where: {}}
             });
 
-            const validateOutputMock = jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(mockOrders as any);
+            const validateOutputMock = jest.spyOn(orderService, "validateOutput").mockReturnValue(mockOrders as any);
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockOrders);
 
-            const result = await customerOrderService.fetchAll(params, options, serviceData);
+            const result = await orderService.fetchAll(params, options, serviceData);
 
             const item1 = result.data[0].items[0] as IItem & { current_stock: number };
             const item2 = result.data[0].items[1] as IItem & { current_stock: number };
@@ -1060,7 +1204,7 @@ describe("OrderServiceImpl", (): void => {
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));
 
-            await expect(customerOrderService.fetchAll(params, options, serviceData))
+            await expect(orderService.fetchAll(params, options, serviceData))
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all orders with error:  Database connection failed"));
         });

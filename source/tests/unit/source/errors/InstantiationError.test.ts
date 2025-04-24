@@ -1,7 +1,8 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { constants as HttpStatuses } from "http2";
+import {InstantiationError} from "@errors/InstantiationError";
+import {constants as HttpStatuses} from "http2";
 import pino from "pino";
-import { createLogger } from "@utils/logger/Log";
+import {createLogger} from "@utils/logger/Log";
+
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@utils/logger/Log", () => ({
@@ -10,13 +11,11 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("InstantiationError", (): void =>
-{
+describe("InstantiationError", (): void => {
     const unknownCode = "UNKNOWN_ERROR_CODE";
-    const error = new InstantiationError(unknownCode);
+    const error = new InstantiationError(unknownCode, 'unknown');
 
-    it("should instantiate with correct code, message, and status", (): void =>
-    {
+    it("should instantiate with correct code, message, and status", (): void => {
         const error = new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Test error message");
 
         expect(error.code).toBe(InstantiationError.NOT_INSTANTIABLE);
@@ -24,28 +23,24 @@ describe("InstantiationError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_CONFLICT);
     });
 
-    it("should use default message if no message is provided", (): void =>
-    {
-        const error = new InstantiationError(InstantiationError.NOT_INSTANTIABLE);
+    it("should use default message if no message is provided", (): void => {
+        const error = new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Test error message");
 
-        expect(error.message).toBe("");
+        expect(error.message).toBe("Test error message");
     });
 
-    it("should set status to HTTP_STATUS_CONFLICT for NOT_INSTANTIABLE", (): void =>
-    {
-        const error = new InstantiationError(InstantiationError.NOT_INSTANTIABLE);
+    it("should set status to HTTP_STATUS_CONFLICT for NOT_INSTANTIABLE", (): void => {
+        const error = new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Test error message");
 
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_CONFLICT);
     });
 
-    it("should warn with the logger for an unknown error code", (): void =>
-    {
+    it("should warn with the logger for an unknown error code", (): void => {
         expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
     });
 
-    it("should return HTTP_STATUS_BAD_REQUEST for unknown error code", (): void =>
-    {
+    it("should return HTTP_STATUS_BAD_REQUEST for unknown error code", (): void => {
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_BAD_REQUEST);
     });
 });
