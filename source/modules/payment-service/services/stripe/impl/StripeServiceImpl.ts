@@ -789,9 +789,9 @@ export class StripeServiceImpl implements StripeService
             customer: stripeCustomerId,
             items: [{ price: priceId, quantity }],
             metadata: {
-                total_amount: totalAmount.toFixed(2),
+                total_amount: NumberFormatter.roundToFixed(totalAmount, 2),
                 duration: durationInMonths.toString(),
-                unit_amount: (totalAmount / durationInMonths).toFixed(2)
+                unit_amount: NumberFormatter.roundToFixed(totalAmount / durationInMonths, 2)
             }
         };
 
@@ -903,7 +903,7 @@ export class StripeServiceImpl implements StripeService
             const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
 
             price.unit_amount = price.unit_amount / 100;
-            price["internal_amount"] = price.unit_amount / intervalCount;
+            price["internal_amount"] = NumberFormatter.roundToFixed(price.unit_amount / intervalCount, 2);
 
             return totalMonths === intervalCount;
         });

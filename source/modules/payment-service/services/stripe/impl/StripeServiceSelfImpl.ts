@@ -3,35 +3,24 @@ import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import {
-    IntervalCount
-} from "@modules/payment-service/services/io/ISubscription";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { ICreatePayment } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { IntervalCount } from "@modules/payment-service/services/io/ISubscription";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import {
     ICheckoutSession,
     IStripeEntity,
     StripeEntityValidationTypes
 } from "@modules/payment-service/services/stripe/io/IStripe";
-import {
-    StripeServiceSelf
-} from "@modules/payment-service/services/stripe/StripeServiceSelf";
-import {
-    PaymentDataValidator
-} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { StripeServiceSelf } from "@modules/payment-service/services/stripe/StripeServiceSelf";
+import { PaymentDataValidator } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import Stripe from "stripe";
+import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -143,9 +132,9 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
             const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
 
             const metadata = {
-                total_amount: totalAmount.toFixed(2),
+                total_amount: NumberFormatter.roundToFixed(totalAmount, 2),
                 duration: baseDuration.toString(),
-                unit_amount: (totalAmount / baseDuration).toFixed(2),
+                unit_amount: NumberFormatter.roundToFixed(totalAmount / baseDuration, 2),
                 create_payment: JSON.stringify({
                     email: payment.email,
                     periods: payment.periods,

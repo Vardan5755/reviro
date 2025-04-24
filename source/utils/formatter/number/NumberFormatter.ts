@@ -20,6 +20,18 @@ export class NumberFormatter
     }
 
     /**
+     * Formats a number to a fixed number of decimal places.
+     *
+     * @param value The number to format.
+     * @param fractionDigits The number of decimal places to format to.
+     * @returns The formatted number as a string.
+     */
+    public static roundToFixed(value: number, fractionDigits: number = 1): string
+    {
+        return value.toFixed(fractionDigits);
+    }
+
+    /**
      * Extracts the numeric value from a string.
      *
      * @param fee The string containing the numeric value.
