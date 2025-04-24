@@ -1,11 +1,7 @@
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    IUserProfile
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { Op, WhereOptions } from "sequelize";
 
 export class PartnerAccessControlServiceImpl implements PartnerAccessControlService
@@ -168,41 +164,20 @@ export class PartnerAccessControlServiceImpl implements PartnerAccessControlServ
         excludeUserKey?: keyof T
     ): WhereOptions<T>
     {
-        if (!user || !user.partner_id)
-        {
-            return baseWhere;
-        }
-
-        return {
+        const base = {
             ...baseWhere,
-            [partnerKey]: { [Op.eq]: user.partner_id },
             ...(excludeUserKey && {
                 [excludeUserKey]: { [Op.ne]: user.id }
             })
         };
-    }
 
-    /**
-     * Builds a WHERE clause for multi-partner access control.
-     *
-     * @param user - The user profile containing partner information
-     * @param baseWhere - The base WHERE clause
-     * @param partnerKey - The key in the entity that represents the partner ID
-     * @returns The modified WHERE clause
-     */
-    public buildMultiPartnerWhere<T extends Record<string, any>>(
-        user: IUserProfile,
-        baseWhere: WhereOptions<T> = {},
-        partnerKey: keyof T = "partner_id"
-    ): WhereOptions<T> | undefined
-    {
         if (!user || !user.partner_id)
         {
-            return baseWhere;
+            return base;
         }
 
         return {
-            ...baseWhere,
+            ...base,
             [partnerKey]: { [Op.eq]: user.partner_id }
         };
     }

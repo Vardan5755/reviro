@@ -1,12 +1,8 @@
 import { Constants } from "@common/io/Constants";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
@@ -18,25 +14,12 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    IItem,
-    IItemFetchParams
-} from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    ItemService
-} from "@modules/fulfillment-service/services/item/ItemService";
-import {
-    ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import {
-    PartnerServiceImpl
-} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IItem, IItemFetchParams } from "@modules/fulfillment-service/services/item/io/IItem";
+import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
+import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
@@ -358,7 +341,7 @@ export class ItemServiceImpl implements ItemService
                 include: [
                     {
                         model: Partner,
-                        where: this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user, params.partner_id ? { partner_id: params.partner_id } : undefined),
+                        where: this.partnerAccessControlService.buildPartnerWhere(service_data.verified_user, params.partner_id ? { partner_id: params.partner_id } : undefined),
                         include: [Region]
                     }
                 ]

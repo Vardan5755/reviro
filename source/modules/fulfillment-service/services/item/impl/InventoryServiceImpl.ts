@@ -195,7 +195,7 @@ export class InventoryServiceImpl implements InventoryService
                                     [Op.in]: partnerIdFilters
                                 }
                             }
-                            : this.partnerAccessControlService.buildMultiPartnerWhere(service_data.verified_user)
+                            : this.partnerAccessControlService.buildPartnerWhere(service_data.verified_user)
                     }
                 ],
                 ...options
