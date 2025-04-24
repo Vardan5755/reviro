@@ -1,22 +1,13 @@
 import { Constants } from "@common/io/Constants";
-import {
-    GroupDataValidator
-} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    ReviewDataValidator
-} from "@modules/review-service/services/validator/ReviewDataValidator";
+import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
 import { AuthUtils } from "@utils/auth/AuthUtils";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
 
 /**
  * Class for validating user data using Joi schemas.
@@ -36,7 +27,7 @@ export class UserDataValidator
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        password: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        password: PasswordValidator.strongPasswordValidationSchema,
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_active: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
         is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),

@@ -3,12 +3,8 @@ import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
@@ -16,36 +12,21 @@ import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
 import UserRole from "@config/db/models/UserRole";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IServiceData,
-    IUserProfile
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { UserService } from "@modules/user-service/services/user/UserService";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -55,6 +36,8 @@ import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions, ModelStatic, Transaction } from "sequelize";
+import { UserUtils } from "@utils/user/UserUtils";
+import { ResourceTypes } from "@errors/io/ErrorInfo";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -114,6 +97,8 @@ export class UserServiceImpl implements UserService
      */
     public async create(body: Partial<IUser>): Promise<IUser>
     {
+        await UserUtils.checkEmailExists<User>(User, body.email, ResourceTypes.USER);
+
         let user: User;
 
         body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
@@ -634,7 +619,7 @@ export class UserServiceImpl implements UserService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to update user associated entities with error:  ${error.message}`);
         }
-    };
+    }
 }
 
 /**

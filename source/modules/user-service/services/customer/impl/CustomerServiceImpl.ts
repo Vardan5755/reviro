@@ -68,6 +68,7 @@ import pino from "pino";
 import { FindOptions, Op, Transaction } from "sequelize";
 import process from "node:process";
 import { BadRequestError } from "@errors/BadRequestError";
+import { UserUtils } from "@utils/user/UserUtils";
 
 dotenv.config();
 
@@ -126,7 +127,7 @@ export class CustomerServiceImpl implements CustomerService
     {
         if (checkDuplicateEmail)
         {
-            await this.checkEmailExists(body.email);
+            await UserUtils.checkEmailExists<Customer>(Customer, body.email, ResourceTypes.CUSTOMER);
         }
 
         let transaction: Transaction = null;
@@ -181,7 +182,7 @@ export class CustomerServiceImpl implements CustomerService
      */
     public async onboard(customerOnboarding: ICustomerOnboarding): Promise<ICustomer>
     {
-        await this.checkEmailExists(customerOnboarding.customer.email);
+        await UserUtils.checkEmailExists<Customer>(Customer, customerOnboarding.customer.email, ResourceTypes.CUSTOMER);
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -253,7 +254,7 @@ export class CustomerServiceImpl implements CustomerService
      */
     public async selfOnboard(customerOnboarding: ICustomerOnboarding): Promise<Partial<ICustomer>>
     {
-        await this.checkEmailExists(customerOnboarding.customer.email);
+        await UserUtils.checkEmailExists<Customer>(Customer, customerOnboarding.customer.email, ResourceTypes.CUSTOMER);
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -994,35 +995,6 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         return plainLocations;
-    }
-
-    /**
-     * Validates the output model and returns the validated model or throws an error if validation fails.
-     *
-     * @returns The validated model.
-     * @throws ValidationError if output validation fails.
-     * @param email
-     */
-    private async checkEmailExists(email: string): Promise<void>
-    {
-        let existingCustomer: Customer;
-
-        try
-        {
-            existingCustomer = await Customer.findOne({ where: { email } });
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to find customer with email ${email}, error: ${error.message}`);
-        }
-
-        if (existingCustomer)
-        {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Customer with email ${email} already exist`, ["email"], {
-                resource: ResourceTypes.CUSTOMER,
-                conflicts: [email]
-            });
-        }
     }
 
     /**

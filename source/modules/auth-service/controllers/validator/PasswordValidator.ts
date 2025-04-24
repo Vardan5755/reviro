@@ -1,18 +1,34 @@
 import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/SetupValidator";
-import joi, { ObjectSchema, ValidationResult } from "joi";
+import joi, { ObjectSchema, StringSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating password-related data using Joi schemas.
  */
 export class PasswordValidator
 {
+    public static strongPasswordValidationSchema: StringSchema = joi.string()
+        .min(8)
+        .max(Constants.MAX_STRING_LENGTH)
+        .pattern(/[A-Z]/, { name: "uppercase letter" })
+        .pattern(/[a-z]/, { name: "lowercase letter" })
+        .pattern(/[0-9]/, { name: "digit" })
+        .pattern(/[!@#$%^&*(),.?":{}|<>]/, { name: "special character" })
+        .pattern(/^\S*$/)
+        .required()
+        .messages({
+            "string.pattern.name": "Password must contain at least one {#name}.",
+            "string.pattern.base": "Password must not contain spaces.",
+            "string.min": "Password must be at least {#limit} characters long.",
+            "any.required": "Password is required."
+        });
+
     /**
      * Schema for validating the request body of create password.
      * @private
      */
     private static createPasswordRequestBodySchema: ObjectSchema = joi.object().keys({
-        password: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+        password: PasswordValidator.strongPasswordValidationSchema
     });
 
     /**
