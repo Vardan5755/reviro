@@ -1,21 +1,12 @@
 import { Constants } from "@common/io/Constants";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
-import {
-    BillingDataValidator
-} from "@modules/payment-service/services/billing/validator/BillingDataValidator";
+import { BillingDataValidator } from "@modules/payment-service/services/billing/validator/BillingDataValidator";
 import {
     SubscriptionDataValidator
 } from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
-import joi, {
-    ArraySchema,
-    CustomHelpers,
-    ObjectSchema,
-    ValidationResult
-} from "joi";
+import joi, { ArraySchema, CustomHelpers, ObjectSchema, ValidationResult } from "joi";
 
 /**
  * Class for validating payment data using joi schemas.
@@ -146,6 +137,7 @@ export class PaymentDataValidator
      */
     private static getStripePricesRequestBodySchema: ObjectSchema = joi.object().keys({
         licence_billing_cycle: joi.string().required(),
+        product_id: joi.string().allow(Constants.NULL),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });
 

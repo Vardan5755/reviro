@@ -144,6 +144,7 @@ export class App
                 checkPeriod: 86400000
             }),
             resave: false,
+            saveUninitialized: false,
             secret: process.env.SESSION_SECRET || Config.getInstance().authConfig.sessionSecret
         }));
         this.app.use(passport.initialize());

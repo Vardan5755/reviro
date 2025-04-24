@@ -7,20 +7,12 @@ import { StripeManager } from "@config/stripe/StripeManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import {
-    IntervalCount
-} from "@modules/payment-service/services/io/ISubscription";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { ICreatePayment } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { IntervalCount } from "@modules/payment-service/services/io/ISubscription";
 import {
     ICreateSubscriptionParams,
     IPrice,
@@ -29,22 +21,13 @@ import {
     StripeEntityValidationTypes,
     TaxIdDatumType
 } from "@modules/payment-service/services/stripe/io/IStripe";
-import {
-    StripeService
-} from "@modules/payment-service/services/stripe/StripeService";
+import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 import { createLogger } from "@utils/logger/Log";
-import {
-    IPaginatedResult,
-    IPaginationParams
-} from "@utils/pagination/app/io/IPagination";
+import { IPaginatedResult, IPaginationParams } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import {
-    StripePaginationParams
-} from "@utils/pagination/stripe/io/IStripePagination";
-import {
-    StripePaginationUtils
-} from "@utils/pagination/stripe/StripePaginationUtils";
+import { StripePaginationParams } from "@utils/pagination/stripe/io/IStripePagination";
+import { StripePaginationUtils } from "@utils/pagination/stripe/StripePaginationUtils";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import cron from "node-cron";
@@ -414,7 +397,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            prices = await this.listAllPrices(validation.value.stripe_account);
+            prices = await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
         }
         catch (error)
         {
@@ -848,11 +831,12 @@ export class StripeServiceImpl implements StripeService
      *
      * @param stripe_account - The source of the client.
      *
+     * @param product_id - The product id.
      * @returns The list of all prices.
      * @throws ValidationError if validation fails.
      * @throws ServerError if the price list fails.
      */
-    private async listAllPrices(stripe_account: string): Promise<IPrice[]>
+    private async listAllPrices(stripe_account: string, product_id: string): Promise<IPrice[]>
     {
         let prices: Stripe.Price[] = [];
         let hasMore: boolean = true;
@@ -864,6 +848,11 @@ export class StripeServiceImpl implements StripeService
                 limit: 100,
                 expand: ["data.recurring"]
             };
+
+            if (product_id)
+            {
+                request_params.product = product_id;
+            }
 
             if (startingAfter)
             {
