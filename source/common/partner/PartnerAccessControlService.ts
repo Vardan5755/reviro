@@ -1,6 +1,4 @@
-import {
-    IUserProfile
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { WhereOptions } from "sequelize";
 
 export interface PartnerAccessControlService
@@ -37,10 +35,4 @@ export interface PartnerAccessControlService
         partnerKey?: keyof T,
         excludeUserKey?: keyof T
     ): WhereOptions<T>;
-
-    buildMultiPartnerWhere<T extends Record<string, any>>(
-        userProfile: IUserProfile,
-        baseWhere?: WhereOptions<T>,
-        partnerKey?: keyof T
-    ): WhereOptions<T> | undefined;
 }
