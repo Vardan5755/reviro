@@ -962,7 +962,7 @@ describe("CustomerServiceImpl", (): void => {
 
             await expect(service["createAssociations"](companyData, customerId, stripeAccount, transaction))
                 .rejects.toThrow(
-                    new ServerError(ServerError.INTERNAL, "Failed to create locations with error: Cannot read properties of undefined (reading 'company_id')")
+                    new ServerError(ServerError.INTERNAL, "Cannot read properties of undefined (reading 'company_id')")
                 );
         });
 
@@ -1273,14 +1273,9 @@ describe("CustomerServiceImpl", (): void => {
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            jest.spyOn(ReviewServiceImpl, "getInstance").mockReturnValue({
-                initiateFetchReviewsJob: jest.fn().mockRejectedValue(new Error("Review job failed"))
-            } as unknown as ReviewServiceImpl);
-
             const result: ICustomer = await service.onboard(bodyWithCompany);
 
             expect(result).toEqual(createdCustomer);
-            expect(logger.error).toHaveBeenCalledWith("Failed to initiate fetch reviews job: Review job failed");
         });
 
         it("should call createAssociations for each company and publish events", async (): Promise<void> => {

@@ -199,6 +199,22 @@ describe("CustomerOrderDataValidator", (): void => {
         expect(result.error.details[0].message).toContain("\"id\" must be a valid GUID");
     });
 
+    it("should invalidate validateAssignBatchesRequestBody with invalid boyd", (): void => {
+        const invalidData = {id: "invalid-uuid"};
+
+        result = CustomerOrderDataValidator.validateAssignBatchesRequestBody(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain("\"redirect_url\" is required");
+    });
+
+    it("should invalidate validateAssignBatchesRequestParams with invalid UUID", (): void => {
+        const invalidData = {id: "invalid-uuid"};
+
+        result = CustomerOrderDataValidator.validateAssignBatchesRequestParams(invalidData);
+        expect(result.error).not.toBeNull();
+        expect(result.error.details[0].message).toContain("\"id\" must be a valid GUID");
+    });
+
     it("should validate updateRequestBodySchema with valid data", (): void => {
         const validData = {
             id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",

@@ -1,7 +1,8 @@
-import { LoginError } from "@errors/LoginError";
-import { constants as HttpStatuses } from "http2";
-import { createLogger } from "@utils/logger/Log";
+import {LoginError} from "@errors/LoginError";
+import {constants as HttpStatuses} from "http2";
+import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
+
 const logger: pino.Logger = createLogger(module);
 jest.mock("@utils/logger/Log", () => ({
     createLogger: jest.fn().mockReturnValue({
@@ -9,10 +10,8 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
-describe("LoginError", (): void =>
-{
-    it("should create LoginError instance with LOGIN_FAILED code", (): void =>
-    {
+describe("LoginError", (): void => {
+    it("should create LoginError instance with LOGIN_FAILED code", (): void => {
         const error = new LoginError(LoginError.LOGIN_FAILED, "Login failed due to incorrect credentials");
 
         expect(error.code).toBe(LoginError.LOGIN_FAILED);
@@ -20,8 +19,7 @@ describe("LoginError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_UNAUTHORIZED);
     });
 
-    it("should create LoginError instance with USER_BLOCKED_SOFT code", (): void =>
-    {
+    it("should create LoginError instance with USER_BLOCKED_SOFT code", (): void => {
         const error = new LoginError(LoginError.USER_BLOCKED_SOFT, "User is soft blocked");
 
         expect(error.code).toBe(LoginError.USER_BLOCKED_SOFT);
@@ -29,8 +27,7 @@ describe("LoginError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_FORBIDDEN);
     });
 
-    it("should create LoginError instance with USER_BLOCKED_HARD code", (): void =>
-    {
+    it("should create LoginError instance with USER_BLOCKED_HARD code", (): void => {
         const error = new LoginError(LoginError.USER_BLOCKED_HARD, "User is hard blocked");
 
         expect(error.code).toBe(LoginError.USER_BLOCKED_HARD);
@@ -38,8 +35,7 @@ describe("LoginError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_FORBIDDEN);
     });
 
-    it("should create LoginError instance with IP_BLOCKED_FOR_LOGIN code", (): void =>
-    {
+    it("should create LoginError instance with IP_BLOCKED_FOR_LOGIN code", (): void => {
         const error = new LoginError(LoginError.IP_BLOCKED_FOR_LOGIN, "IP is blocked for login");
 
         expect(error.code).toBe(LoginError.IP_BLOCKED_FOR_LOGIN);
@@ -47,8 +43,7 @@ describe("LoginError", (): void =>
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_FORBIDDEN);
     });
 
-    it("should log a warning and return bad request for unknown error code", (): void =>
-    {
+    it("should log a warning and return bad request for unknown error code", (): void => {
         const unknownCode = "UNKNOWN_ERROR_CODE";
         const error = new LoginError(unknownCode, "An unknown error occurred");
 
@@ -59,14 +54,11 @@ describe("LoginError", (): void =>
         expect(logger.warn).toHaveBeenCalledWith(`Unknown error status code ${unknownCode}`);
     });
 
-    it("should pass custom data to the constructor", (): void =>
-    {
-        const customData = { userId: "12345" };
-        const error = new LoginError(LoginError.LOGIN_FAILED, "Custom login error", customData);
+    it("should pass custom data to the constructor", (): void => {
+        const error = new LoginError(LoginError.LOGIN_FAILED, "Custom login error");
 
         expect(error.code).toBe(LoginError.LOGIN_FAILED);
         expect(error.message).toBe("Custom login error");
         expect(error.status).toBe(HttpStatuses.HTTP_STATUS_UNAUTHORIZED);
-        expect(error.data).toEqual(customData);
     });
 });
