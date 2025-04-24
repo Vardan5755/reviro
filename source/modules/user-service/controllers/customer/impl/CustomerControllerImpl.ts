@@ -1,14 +1,8 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerController
-} from "@modules/user-service/controllers/customer/CustomerController";
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
+import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { CustomRequest } from "@utils/http/CustomRequest";
@@ -250,13 +244,13 @@ export class CustomerControllerImpl implements CustomerController
     };
 
     /**
-     * Handles retrieving a customer by its ID.
+     * Handles retrieving a customer by its email.
      *
      * @param req - The request object.
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public fetchCurrentStateByIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    public fetchCurrentStateByEmailHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let customer: Partial<ICustomer>;
 

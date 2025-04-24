@@ -1,13 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerController
-} from "@modules/user-service/controllers/customer/CustomerController";
-import {
-    CustomerControllerImpl
-} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
-import {
-    CustomerSelfMiddlewares
-} from "@modules/user-service/routes/customer/io/CustomerSelfMiddlewares";
+import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
+import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import { CustomerSelfMiddlewares } from "@modules/user-service/routes/customer/io/CustomerSelfMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
 /**
@@ -73,7 +67,7 @@ export class CustomerRouterSelf extends CustomRouter
 
         this.route("/:email")
             .all(...CustomerSelfMiddlewares.common.idRouteMiddlewares)
-            .get(...CustomerSelfMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchCurrentStateByIdHandler);
+            .get(...CustomerSelfMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchCurrentStateByEmailHandler);
     }
 }
 

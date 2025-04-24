@@ -7,17 +7,11 @@ import Subscription from "@config/db/models/Subscription";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    CompanyService
-} from "@modules/company-service/services/company/CompanyService";
-import {
-    CompanyDataValidator
-} from "@modules/company-service/services/company/validator/CompanyDataValidator";
+import { CompanyService } from "@modules/company-service/services/company/CompanyService";
+import { CompanyDataValidator } from "@modules/company-service/services/company/validator/CompanyDataValidator";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
 import { FileUtils } from "@utils/image/FileUtils";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
@@ -379,9 +373,9 @@ export class CompanyServiceImpl implements CompanyService
             companies = await PaginationUtils.paginate<Company, ICompany>(Company, paginationParams, {
                 where: filters, ...options,
                 include: [
-                    { model: Billing },
-                    { model: Subscription },
-                    { model: CompanyMetrics }
+                    Billing,
+                    Subscription,
+                    CompanyMetrics
                 ]
             });
         }
