@@ -248,11 +248,13 @@ export class StripeServiceImpl implements StripeService
     {
         const existingSubscription: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
             { id: companyId },
-            { attributes: [
-                "stripe_subscription_id",
-                "stripe_account",
-                "stripe_customer_id"
-            ] }
+            {
+                attributes: [
+                    "stripe_subscription_id",
+                    "stripe_account",
+                    "stripe_customer_id"
+                ]
+            }
         );
 
         const { stripe_subscription_id, stripe_account, stripe_customer_id } = existingSubscription;
@@ -517,6 +519,11 @@ export class StripeServiceImpl implements StripeService
                 paginationParams,
                 options
             );
+
+            if (params.should_filter)
+            {
+                paginatedResult.data = this.filterZeroDollarInvoices(paginatedResult.data);
+            }
 
             return <IPaginatedResult<IStripeEntity>> this.validate(paginatedResult, StripeEntityValidationTypes.ALL_INVOICES);
         }
@@ -783,7 +790,17 @@ export class StripeServiceImpl implements StripeService
      */
     private async createSubscription(params: ICreateSubscriptionParams): Promise<Stripe.Subscription>
     {
-        const { stripeCustomerId, priceId, totalAmount, durationInMonths, stripeAccount, quantity, trialDays, totalDiscount, baseTotalPrice } = params;
+        const {
+            stripeCustomerId,
+            priceId,
+            totalAmount,
+            durationInMonths,
+            stripeAccount,
+            quantity,
+            trialDays,
+            totalDiscount,
+            baseTotalPrice
+        } = params;
 
         const subscriptionParams: Stripe.SubscriptionCreateParams = {
             customer: stripeCustomerId,
@@ -909,6 +926,27 @@ export class StripeServiceImpl implements StripeService
         });
 
         return this.validate(filteredPrices, StripeEntityValidationTypes.PRICES) as IPrice[];
+    }
+
+    /**
+     * Filter zero-dollar invoices.
+     *
+     * @param invoices - The request body containing invoices.
+     * @returns The filtered invoices.
+     */
+    private filterZeroDollarInvoices(invoices: Stripe.Invoice[]): Stripe.Invoice[]
+    {
+        return invoices.filter((invoice: Stripe.Invoice): boolean =>
+        {
+            const {
+                amount_due,
+                amount_paid,
+                amount_remaining,
+                amount_shipping
+            } = invoice;
+
+            return !(amount_due === 0 && amount_paid === 0 && amount_remaining === 0 && amount_shipping === 0);
+        });
     }
 
     /**

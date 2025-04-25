@@ -122,7 +122,8 @@ export class PaymentDataValidator
         page: joi.number().allow(Constants.NULL).default(1),
         limit: joi.number().allow(Constants.NULL).default(10),
         status: joi.string().valid("draft", "open", "paid", "uncollectible", "void").allow(Constants.NULL, Constants.EMPTY_STRING),
-        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
+        should_filter: joi.boolean().default(true)
     });
 
     /**
