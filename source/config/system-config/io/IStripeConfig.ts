@@ -5,5 +5,6 @@ export interface IStripeConfig
 {
     secretKeyReviro: string;
     secretKeySocialWave: string;
+    startupBoxFee: number;
     webhookSecret: string;
 }

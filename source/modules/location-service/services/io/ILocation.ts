@@ -1,10 +1,6 @@
-import {
-    ILocationMetrics
-} from "@modules/company-service/services/io/IMetrics";
+import { ILocationMetrics } from "@modules/company-service/services/io/IMetrics";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
 import { IReview } from "@modules/review-service/services/io/IReview";
 
 export interface ILocation
@@ -25,6 +21,7 @@ export interface ILocation
     formal_language_enabled?: boolean;
     link?: string;
     is_heroboard_active: boolean;
+    startup_box?: boolean;
     is_initial_fetch: boolean;
     access_token?: string;
     reviews?: IReview[];

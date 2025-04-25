@@ -1,5 +1,6 @@
 {
   "secretKeyReviro": "sk_test_51OHVF0EnVgHngFo4EG0vM9ya0lAG40u5BgQR6fPmOQbCJdFZtcqGAnsrf93apcwKFyruwbcyWQz8iMkOEegWQsfb00QbfB5Gga",
   "secretKeySocialWave": "sk_test_51PduYTRscRTFDQp1DUt4ETUWVhVPYKUjPGKh1E8v8pvvYgX1NjedMnCiMN2aWAhM9Kds81KuXG9SYk49qYTYDf5g00emC4XLZV",
-  "webhookSecret": "whsec_FjHBodYJ4mXjqez3WieBGMwp6AsbuAku"
+  "webhookSecret": "whsec_FjHBodYJ4mXjqez3WieBGMwp6AsbuAku",
+  "startupBoxFee": 99.90
 }

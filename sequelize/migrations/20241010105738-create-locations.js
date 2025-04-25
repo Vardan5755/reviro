@@ -57,6 +57,10 @@ module.exports = {
                 type: Sequelize.BOOLEAN,
                 defaultValue: true
             },
+            startup_box: {
+                type: Sequelize.BOOLEAN,
+                defaultValue: true
+            },
             is_initial_fetch: {
                 type: Sequelize.BOOLEAN,
                 defaultValue: true

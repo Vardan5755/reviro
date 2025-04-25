@@ -17,7 +17,6 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -27,6 +26,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        startup_box: joi.boolean().default(false),
         is_initial_fetch: joi.boolean().default(true),
         shipping: ShippingDataValidator.createShippingWithConditionsRequestBodySchema.required()
     });
@@ -35,7 +35,6 @@ export class LocationDataValidator
      * Schema for validating the request body of creating a location self.
      */
     private static createSelfRequestBodySchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean().allow(Constants.NULL),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -45,6 +44,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         same_as_billing: joi.boolean().allow(Constants.NULL),
         is_heroboard_active: joi.boolean().default(true),
+        startup_box: joi.boolean().default(false),
         is_initial_fetch: joi.boolean().default(true)
     });
 
@@ -54,7 +54,6 @@ export class LocationDataValidator
      * @private
      */
     public static locationOnboardingSchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -64,17 +63,17 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        startup_box: joi.boolean().default(false),
         is_initial_fetch: joi.boolean().default(true),
         shipping: ShippingDataValidator.onboardShippingRequestBodySchema
     });
 
     /**
-     * Schema for validating the request body of locations when customer signs up.
+     * Schema for validating the request body of locations when a customer signs up.
      *
      * @private
      */
     public static locationSignupSchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -84,6 +83,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        startup_box: joi.boolean().default(false),
         is_initial_fetch: joi.boolean().default(true)
     });
 
@@ -93,7 +93,6 @@ export class LocationDataValidator
      * @private
      */
     public static locationSelfOnboardingSchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -103,6 +102,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         same_as_billing: joi.boolean(),
         is_heroboard_active: joi.boolean().default(true),
+        startup_box: joi.boolean().default(false),
         is_initial_fetch: joi.boolean().default(true),
         shipping: ShippingDataValidator.selfOnboardShippingRequestBodySchema.allow(Constants.NULL)
     });
@@ -141,7 +141,7 @@ export class LocationDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  location by id.
+     * Schema for validating the request body of get location by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
@@ -161,7 +161,6 @@ export class LocationDataValidator
      * Schema for validating the request body of updating a location.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
-        startup_box: joi.boolean(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -171,6 +170,7 @@ export class LocationDataValidator
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_heroboard_active: joi.boolean().allow(Constants.NULL),
+        startup_box: joi.boolean().allow(Constants.NULL),
         is_initial_fetch: joi.boolean().allow(Constants.NULL),
         shipping: ShippingDataValidator.updateShippingRequestBodySchema.allow(Constants.NULL)
     });
@@ -200,6 +200,7 @@ export class LocationDataValidator
         formal_language_enabled: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         is_heroboard_active: joi.boolean().allow(Constants.NULL),
+        startup_box: joi.boolean().allow(Constants.NULL),
         is_initial_fetch: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
         access_token: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         shipping: ShippingDataValidator.outputSchema.allow(Constants.NULL),
@@ -236,6 +237,7 @@ export class LocationDataValidator
         formal_language_enabled: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         is_heroboard_active: joi.boolean().allow(Constants.NULL),
+        startup_box: joi.boolean().allow(Constants.NULL),
         is_initial_fetch: joi.boolean().allow(Constants.NULL),
         access_token: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),

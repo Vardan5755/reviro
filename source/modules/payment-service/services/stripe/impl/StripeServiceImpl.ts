@@ -36,6 +36,9 @@ import { Op, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 import { Stripe } from "stripe";
 import { PaymentDataValidator } from "../validator/PaymentDataValidator";
+import { SupportedCurrency } from "@common/io/enum/Currency";
+import process from "node:process";
+import Config from "@config/system-config/Config";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -59,6 +62,12 @@ export class StripeServiceImpl implements StripeService
     private readonly stripeManager: StripeManager;
 
     /**
+     * Private instance of Config.
+     * @private
+     */
+    private readonly config: Config;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
@@ -72,6 +81,7 @@ export class StripeServiceImpl implements StripeService
         }
 
         this.stripeManager = StripeManager.getInstance();
+        this.config = Config.getInstance();
 
         cron.schedule("0 0 1 * *", async (): Promise<void> =>
         {
@@ -801,6 +811,35 @@ export class StripeServiceImpl implements StripeService
 
         totalDiscount = Math.round(totalDiscount * 100) / 100;
         const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
+
+        const startupBoxCount: number = paymentData.locations.filter(loc => loc.startup_box).length;
+
+        if (startupBoxCount > 0)
+        {
+            const startupBoxFee: number = Number(process.env.STARTUP_BOX_FEE) || Number(this.config.stripeConfig.startupBoxFee);
+
+            const totalStartupBoxFee: number = startupBoxFee * startupBoxCount;
+
+            try
+            {
+                await this.stripeManager.stripeClient(paymentData.stripe_account).invoiceItems.create({
+                    customer: stripeCustomer.id,
+                    amount: Math.round(totalStartupBoxFee * 100),
+                    currency: paymentData.subscription.currency || SupportedCurrency.EUR,
+                    description: `Startup Box Fee (${startupBoxCount} location${startupBoxCount > 1 ? "s" : ""})`
+                });
+
+                await this.stripeManager.stripeClient(paymentData.stripe_account).invoices.create({
+                    customer: stripeCustomer.id,
+                    collection_method: "charge_automatically",
+                    auto_advance: true
+                });
+            }
+            catch (error)
+            {
+                throw new ServerError(ServerError.INTERNAL, `Failed to create startup box charge: ${error.message}`);
+            }
+        }
 
         try
         {

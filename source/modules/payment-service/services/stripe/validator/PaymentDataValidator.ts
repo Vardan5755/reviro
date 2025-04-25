@@ -65,6 +65,11 @@ export class PaymentDataValidator
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             amount: joi.number().required()
         }).default([]),
+        locations: joi.array().items(
+            joi.object().keys({
+                startup_box: joi.boolean().required()
+            })
+        ).min(1).required(),
         subscription: SubscriptionDataValidator.outputSchema.required(),
         billing: BillingDataValidator.outputSchema.required()
     });

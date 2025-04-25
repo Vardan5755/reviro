@@ -1047,6 +1047,7 @@ export class CustomerServiceImpl implements CustomerService
                     subscription: data.company.subscription,
                     periods: data.company.subscription.periods,
                     billing: data.company.billing,
+                    locations: data.locations.map((location: ILocation): Partial<ILocation> => ({ startup_box: location.startup_box })),
                     locationsCount: data.locations.length
                 };
             });

@@ -136,8 +136,6 @@ export class LocationServiceImpl implements LocationService
             }
 
             locations = await Location.bulkCreate(locationData, options);
-
-            // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
         {
@@ -255,7 +253,6 @@ export class LocationServiceImpl implements LocationService
             {
                 await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locationData);
             }
-            // await Promise.all(locations.map(async (location: Location): Promise<IGenerateTemplateGroup> => TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })));
         }
         catch (error)
         {

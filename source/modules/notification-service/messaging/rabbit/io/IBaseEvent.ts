@@ -32,6 +32,7 @@ export interface ICreatePayment
     periods?: IPeriod[];
     subscription: ISubscription;
     billing: Partial<IBilling>;
+    locations?: Partial<ILocation>[];
     locationsCount: number;
 }
 
