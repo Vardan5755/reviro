@@ -9,6 +9,11 @@ import path from "path";
 import sharp from "sharp";
 import { FileError } from "@errors/FileError";
 import { Constants } from "@common/io/Constants";
+import { setTimeout } from "timers/promises";
+import pino from "pino";
+import { createLogger } from "@utils/logger/Log";
+
+const logger: pino.Logger = createLogger(module);
 
 /**
  * File helper class
@@ -265,5 +270,36 @@ export class FileUtils
                 cb(null, true);
             }
         });
+    }
+
+    /**
+     * Waits until a file exists at the given path.
+     * @param filePath - The path to the file
+     * @param timeoutMs - Maximum time to wait (default: 10_000 ms)
+     * @param intervalMs - Interval between checks (default: 1_000 ms)
+     */
+    public static async waitForFile(
+        filePath: string,
+        timeoutMs = 10_000,
+        intervalMs = 1_000
+    ): Promise<void>
+    {
+        const startTime: number = Date.now();
+
+        while (true)
+        {
+            if (fs.existsSync(filePath))
+            {
+                return;
+            }
+
+            if (Date.now() - startTime > timeoutMs)
+            {
+                throw new FileError(FileError.GENERATION_FAILED, `Timeout: File "${filePath}" did not appear within ${timeoutMs}ms`);
+            }
+
+            logger.info(`Waiting ${intervalMs / 1000} seconds for file "${filePath}" to appear...`);
+            await setTimeout(intervalMs);
+        }
     }
 }

@@ -26,6 +26,12 @@ export class PDFGeneratorImpl implements TemplateGenerator
     private static readonly TEMPLATES_DIRECTORY: string = FileUtils.resolvePathFromProjectRoot("assets");
 
     /**
+     * Mounted storage path.
+     * @private
+     */
+    private static readonly MOUNTED_STORAGE_PATH: string = FileUtils.resolveExternalPath(IDirectoryTypes.MOUNTED, "public");
+
+    /**
      * Singleton instance of PDFGenerator.
      * @private
      */
@@ -90,6 +96,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
 
             if (isQrNeeded)
             {
+                await FileUtils.waitForFile(`${PDFGeneratorImpl.MOUNTED_STORAGE_PATH}/template-qrs/${qrFileName}`, 5000, 500);
                 data.qr_src = `${process.env.APP_HOST}/template-qrs/${qrFileName}`;
             }
 
