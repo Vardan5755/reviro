@@ -52,6 +52,21 @@ export class CompanyDataValidator
     });
 
     /**
+     * Schema for validating the request body of companies when a customer is signing up.
+     *
+     * @private
+     */
+    public static companySignupSchema: ObjectSchema = joi.object().keys({
+        name: joi.string().max(Constants.MAX_STRING_LENGTH),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
+        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        locations: joi.array().items(LocationDataValidator.locationSignupSchema).min(1).required(),
+        subscription: SubscriptionDataValidator.subscriptionSignupSchema.required()
+    });
+
+    /**
      * Schema for validating the request body of companies when self onboarding a customer.
      *
      * @private

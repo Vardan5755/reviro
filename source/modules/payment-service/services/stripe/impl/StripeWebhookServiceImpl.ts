@@ -6,36 +6,24 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { StripeError } from "@errors/StripeError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
-import {
-    ICreatePayment
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import {
-    StripeEventTypes
-} from "@modules/payment-service/services/stripe/io/StripeEventTypes";
-import {
-    StripeWebhookService
-} from "@modules/payment-service/services/stripe/StripeWebhookService";
-import {
-    PaymentDataValidator
-} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
-import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    ICustomer,
-    OnboardingStatuses
-} from "@modules/user-service/services/io/ICustomer";
+import { ICreatePayment } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { StripeEventTypes } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
+import { StripeWebhookService } from "@modules/payment-service/services/stripe/StripeWebhookService";
+import { PaymentDataValidator } from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
+import { SubscriptionServiceImpl } from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ICustomer, OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
 import { createLogger } from "@utils/logger/Log";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { Stripe } from "stripe";
+import { PaymentFlowType } from "@modules/payment-service/services/io/PaymentConstants";
+import { Constants } from "@common/io/Constants";
+import { IBilling } from "@modules/payment-service/services/io/IBilling";
+import { BillingServiceImpl } from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
+import { CustomerSignupServiceImpl } from "@modules/user-service/services/customer/impl/CustomerSignupServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -300,7 +288,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         if (session.mode === "subscription" && session.subscription)
         {
-            const subscriptionId: string = session.subscription.toString();
+            const subscriptionId: string = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
 
             if (!session.metadata?.create_payment)
             {
@@ -312,32 +300,75 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             try
             {
                 const paymentDataRaw: string = session.metadata.create_payment;
+                const flow: PaymentFlowType = session.metadata.flow as PaymentFlowType;
                 const paymentData: Partial<ICreatePayment> = JSON.parse(paymentDataRaw);
 
                 const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentData.email }, true, { include: [Company] });
                 paymentData.customer_id = customer.customer_id;
                 paymentData.company_id = customer.companies[0].company_id;
 
+                const stripeCustomerId: string = typeof session.customer === "string" ? session.customer : session.customer.id;
+
+                const customerToUpdate: Partial<ICustomer> = {
+                    id: paymentData.customer_id,
+                    onboarding_status: OnboardingStatuses.PAYMENT_CREATED
+                };
+
+                const companyToUpdate: Partial<ICompany> = {
+                    id: paymentData.company_id,
+                    stripe_customer_id: stripeCustomerId,
+                    stripe_subscription_id: subscriptionId
+                };
+
+                let billing: Partial<IBilling> = null;
+
+                const isSignupFlow: boolean = flow === PaymentFlowType.SIGNUP;
+
+                if (isSignupFlow)
+                {
+                    const stripeCustomer: Stripe.Customer = await this.stripeManager.stripeClient(stripe_account).customers.retrieve(stripeCustomerId) as Stripe.Customer;
+
+                    const companyNameFromCustomField: string = session.custom_fields?.find(f => f.key === "company_name")?.text?.value;
+                    const billingName: string = stripeCustomer.name || "";
+                    const billingAddress: Stripe.Address = stripeCustomer.address;
+
+                    billing = {
+                        company_id: paymentData.company_id,
+                        customer_id: paymentData.customer_id,
+                        street: billingAddress.line1,
+                        city: billingAddress.city,
+                        country: billingAddress.country,
+                        postcode: billingAddress.postal_code
+                    };
+
+                    companyToUpdate.name = companyNameFromCustomField || Constants.DEFAULTS.COMPANY_NAME;
+
+                    customerToUpdate.first_name = billingName.split(" ")[0] || "";
+                    customerToUpdate.last_name = billingName.split(" ")[1] || "";
+                }
+
                 await Promise.all([
-                    await CustomerServiceImpl.getInstance().update({
-                        id: paymentData.customer_id,
-                        onboarding_status: OnboardingStatuses.PAYMENT_CREATED
-                    }),
+                    await CustomerServiceImpl.getInstance().update(customerToUpdate),
 
-                    await CompanyServiceImpl.getInstance().update({
-                        id: paymentData.company_id,
-                        stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer.id,
-                        stripe_subscription_id: typeof session.subscription === "string" ? session.subscription : session.subscription.id
-                    }),
+                    await CompanyServiceImpl.getInstance().update(companyToUpdate),
 
-                    await SubscriptionServiceImpl.getInstance().create({
+                    isSignupFlow ? Promise.resolve() : await SubscriptionServiceImpl.getInstance().create({
                         customer_id: paymentData.customer_id,
                         company_id: paymentData.company_id,
                         ...paymentData.subscription
-                    })
+                    }),
+
+                    billing ? await BillingServiceImpl.getInstance().create(billing) : Promise.resolve()
                 ]);
 
-                SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
+                if (isSignupFlow)
+                {
+                    await CustomerSignupServiceImpl.getInstance().publishCustomerSignedEvent(customer);
+                }
+
+                const eventName: SocketEvents = isSignupFlow ? SocketEvents.SIGNUP : SocketEvents.SELF_ONBOARDING;
+
+                SocketManager.getInstance().broadcast(eventName, {
                     onboarding_status: OnboardingStatuses.PAYMENT_CREATED
                 });
             }

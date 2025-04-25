@@ -1,15 +1,6 @@
 import Company from "@config/db/models/Company";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import {
-    BelongsTo,
-    Column,
-    DataType,
-    Default,
-    ForeignKey,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
 interface BillingCreationAttributes extends Omit<IBilling, "billing_id" | "created_at" | "updated_at">
@@ -34,16 +25,16 @@ export default class Billing extends Model<IBilling, BillingCreationAttributes>
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare street: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare city: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare country: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare postcode: string;
 
     @Column({ type: DataType.STRING })

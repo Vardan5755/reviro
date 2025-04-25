@@ -1,19 +1,11 @@
 import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
-import {
-    SendgridDataValidator
-} from "@config/messaging/email/validator/SendgridDataValidator";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import { SendgridDataValidator } from "@config/messaging/email/validator/SendgridDataValidator";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    ReviewServiceImpl
-} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import SendgridClient, { MailDataRequired } from "@sendgrid/mail";
 import { DateFormatter } from "@utils/date/DateFormatter";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
@@ -97,6 +89,7 @@ export class SendGridProvider implements IEmailProvider
         switch (data.action)
         {
             case Actions.ONBOARD_CUSTOMER:
+            case Actions.CUSTOMER_SIGN_UP:
             case Actions.FORGOT_PASSWORD:
             case Actions.ONBOARD_USER:
                 await this.handleCustomerPasswordFlow(data, emailBody);

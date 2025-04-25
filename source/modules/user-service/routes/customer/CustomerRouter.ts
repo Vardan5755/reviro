@@ -1,20 +1,11 @@
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerController
-} from "@modules/user-service/controllers/customer/CustomerController";
-import {
-    CustomerControllerImpl
-} from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
-import {
-    ContractRouter
-} from "@modules/user-service/routes/contract/ContractRouter";
-import {
-    CustomerRouterSelf
-} from "@modules/user-service/routes/customer/CustomerRouterSelf";
-import {
-    CustomerMiddlewares
-} from "@modules/user-service/routes/customer/io/CustomerMiddlewares";
+import { CustomerController } from "@modules/user-service/controllers/customer/CustomerController";
+import { CustomerControllerImpl } from "@modules/user-service/controllers/customer/impl/CustomerControllerImpl";
+import { ContractRouter } from "@modules/user-service/routes/contract/ContractRouter";
+import { CustomerRouterSelf } from "@modules/user-service/routes/customer/CustomerRouterSelf";
+import { CustomerMiddlewares } from "@modules/user-service/routes/customer/io/CustomerMiddlewares";
 import { CustomRouter } from "@utils/router/CustomRouter";
+import { CustomerSignupRouter } from "@modules/user-service/routes/customer/CustomerSignupRouter";
 
 /**
  * Class representing the router for customer-related endpoints.
@@ -79,6 +70,13 @@ export class CustomerRouter extends CustomRouter
          * @param router - The router instance to use.
          */
         this.use("/self", CustomerRouterSelf.getInstance());
+
+        /**
+         * Use the `CustomerSignupRouter` for handling `/signup` endpoint.
+         * @param path - The path for the route.
+         * @param router - The router instance to use.
+         */
+        this.use("/signup", CustomerSignupRouter.getInstance());
 
         /**
          * Use the `ContractRouter` for handling `/contract` endpoint.

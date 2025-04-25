@@ -1,6 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { BillingCycle } from "@modules/payment-service/services/io/ISubscription";
 
 /**
  * Class for validating contract data using joi schemas.
@@ -29,7 +30,7 @@ export class ContractDataValidator
         amount: joi.number().allow(Constants.NULL),
         period: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         duration: joi.number().allow(Constants.NULL),
-        licence_billing_cycle: joi.string().allow(Constants.NULL),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).allow(Constants.NULL),
         licence_fee: joi.number().allow(Constants.NULL),
         social_contribution_fee: joi.number().allow(Constants.NULL),
         location_count: joi.number().allow(Constants.NULL),

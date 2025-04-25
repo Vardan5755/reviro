@@ -16,3 +16,9 @@ type StartDate = number | "now";
  * The end behavior for a subscription schedule.
  */
 type EndBehavior = "cancel" | "none" | "release" | "renew";
+
+export enum PaymentFlowType
+{
+    SIGNUP = "SIGNUP",
+    SELF_ONBOARDING = "SELF_ONBOARDING",
+}

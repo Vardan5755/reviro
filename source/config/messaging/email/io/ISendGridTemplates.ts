@@ -1,9 +1,11 @@
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 
 export const SendGridTemplates: Partial<Record<Actions, Record<string, string>>> = {
     [Actions.ONBOARD_CUSTOMER]: {
+        subject: "Welcome to the platform",
+        templateId: "d-9d7a4aee21db4648b5f93e16a016118f"
+    },
+    [Actions.CUSTOMER_SIGN_UP]: {
         subject: "Welcome to the platform",
         templateId: "d-9d7a4aee21db4648b5f93e16a016118f"
     },

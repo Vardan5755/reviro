@@ -1,7 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -90,10 +88,10 @@ export class BillingDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        street: joi.string().required(),
-        city: joi.string().required(),
-        country: joi.string().required(),
-        postcode: joi.string().required(),
+        street: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        city: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        country: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        postcode: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         vat_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         created_at: joi.number().required(),
         updated_at: joi.number().required()

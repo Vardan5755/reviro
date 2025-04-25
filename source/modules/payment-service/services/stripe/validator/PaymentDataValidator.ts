@@ -7,6 +7,7 @@ import {
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, CustomHelpers, ObjectSchema, ValidationResult } from "joi";
+import { BillingCycle } from "@modules/payment-service/services/io/ISubscription";
 
 /**
  * Class for validating payment data using joi schemas.
@@ -137,7 +138,7 @@ export class PaymentDataValidator
      * Schema for validating the request body of getting prices.
      */
     private static getStripePricesRequestBodySchema: ObjectSchema = joi.object().keys({
-        licence_billing_cycle: joi.string().required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         product_id: joi.string().allow(Constants.NULL),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required()
     });

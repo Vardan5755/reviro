@@ -35,6 +35,18 @@ export interface ICreatePayment
     locationsCount: number;
 }
 
+export interface ICreateSignupPayment
+{
+    company_id: string;
+    customer_id: string;
+    phone: string;
+    email: string;
+    stripe_account: string;
+    price_id: string;
+    stripe_customer_id?: string;
+    subscription: ISubscription;
+}
+
 export interface ISubscriptionQuantityIncrement
 {
     company_id: string;

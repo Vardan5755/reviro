@@ -2,17 +2,7 @@ import CustomerGroup from "@config/db/models/CustomerGroup";
 import CustomerOrder from "@config/db/models/CustomerOrder";
 import CustomerRole from "@config/db/models/CustomerRole";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import {
-    BelongsToMany,
-    Column,
-    DataType,
-    Default,
-    HasMany,
-    Index,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { BelongsToMany, Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Company from "./Company";
 import Group from "./Group";
@@ -38,10 +28,10 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Column({ type: DataType.STRING, unique: true })
     declare google_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare first_name: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare last_name: string;
 
     @Column({ type: DataType.STRING })

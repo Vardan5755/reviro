@@ -1,17 +1,6 @@
 import Company from "@config/db/models/Company";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
-import {
-    BelongsTo,
-    Column,
-    DataType,
-    Default,
-    ForeignKey,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
+import { BelongsTo, Column, DataType, Default, ForeignKey, Model, PrimaryKey, Table } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 
 interface SubscriptionCreationAttributes extends Omit<ISubscription, "subscription_id" | "created_at" | "updated_at">
@@ -40,13 +29,13 @@ export default class Subscription extends Model<ISubscription, SubscriptionCreat
     @Column({ type: DataType.NUMBER })
     declare trial_duration: number;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
+    @Column({ type: DataType.NUMBER })
     declare duration: number;
 
-    @Column({ type: DataType.NUMBER, allowNull: false })
+    @Column({ type: DataType.NUMBER, defaultValue: () => Date.now() })
     declare start_date: number;
 
-    @Column({ type: DataType.FLOAT, allowNull: false })
+    @Column({ type: DataType.FLOAT })
     declare licence_fee: number;
 
     @Column({ type: DataType.STRING, allowNull: false })

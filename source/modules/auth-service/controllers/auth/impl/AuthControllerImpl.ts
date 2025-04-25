@@ -118,6 +118,7 @@ export class AuthControllerImpl implements AuthController
         try
         {
             const { login_type, access_token, heroboard_id } = validation.value;
+
             let redirectTo: string = `${process.env.FRONTEND_HOST}/auth-google?access_token=${access_token}`;
 
             if (login_type === LoginTypes.REVIEWER_LOGIN)

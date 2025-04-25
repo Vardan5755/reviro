@@ -1,6 +1,7 @@
 export enum Actions
 {
     ONBOARD_CUSTOMER = "onboard-customer",
+    CUSTOMER_SIGN_UP = "customer-sign-up",
     CREATE_PAYMENT = "create-payment",
     METRICS_UPDATE = "metrics-update",
     FORGOT_PASSWORD = "forgot-password",

@@ -21,6 +21,7 @@ import { ValidationResult } from "joi";
 import pino from "pino";
 import Stripe from "stripe";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
+import { PaymentFlowType } from "@modules/payment-service/services/io/PaymentConstants";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -132,6 +133,7 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
             const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
 
             const metadata = {
+                flow: PaymentFlowType.SELF_ONBOARDING,
                 total_amount: NumberFormatter.roundToFixed(totalAmount, 2),
                 duration: baseDuration.toString(),
                 unit_amount: NumberFormatter.roundToFixed(totalAmount / baseDuration, 2),

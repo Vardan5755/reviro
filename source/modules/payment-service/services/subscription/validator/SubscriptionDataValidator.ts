@@ -1,10 +1,9 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
-import { IntervalCount } from "../../io/ISubscription";
+import { BillingCycle } from "../../io/ISubscription";
+import { SupportedCurrency } from "@common/io/enum/Currency";
 
 /**
  * Class for validating subscription data using Joi schemas.
@@ -30,7 +29,7 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             price_id: joi.string().required()
@@ -50,11 +49,26 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             amount: joi.number().required()
         }).default([])
+    });
+
+    /**
+     * Schema for validating the request body of subscription when a customer signs up.
+     *
+     * @private
+     */
+    public static subscriptionSignupSchema: ObjectSchema = joi.object().keys({
+        start_date: joi.number().default(Date.now),
+        trial_duration: joi.number().allow(Constants.NULL),
+        licence_fee: joi.number().allow(Constants.NULL),
+        currency: joi.string().default(SupportedCurrency.EUR),
+        price_id: joi.string().required(),
+        social_contribution_fee: joi.string().default(Constants.DEFAULTS.SOCIAL_CONTRIBUTION_FEE),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required()
     });
 
     /**
@@ -70,7 +84,7 @@ export class SubscriptionDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         periods: joi.array().items({
             period: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
             price_id: joi.string().required()
@@ -102,7 +116,7 @@ export class SubscriptionDataValidator
         currency: joi.string(),
         price_id: joi.string(),
         social_contribution_fee: joi.string(),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH)
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle))
     });
 
     /**
@@ -141,14 +155,14 @@ export class SubscriptionDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        duration: joi.number().required(),
+        duration: joi.number().allow(Constants.NULL),
         start_date: joi.number().required(),
-        licence_fee: joi.number().required(),
+        licence_fee: joi.number().allow(Constants.NULL),
         currency: joi.string().required(),
         price_id: joi.string().required(),
         trial_duration: joi.number().allow(Constants.NULL),
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        licence_billing_cycle: joi.string().valid(...Object.keys(IntervalCount)).required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });

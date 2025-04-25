@@ -1,15 +1,12 @@
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
+import { IStripeCommon } from "@common/io/IStripe";
 
-export interface ICustomer extends Partial<ICustomerOnboardingSelf>
+export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<IStripeCommon>
 {
     id?: string;
     customer_id: string;

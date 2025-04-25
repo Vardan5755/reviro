@@ -29,16 +29,14 @@ module.exports = {
                 type: Sequelize.BIGINT
             },
             duration: {
-                type: Sequelize.BIGINT,
-                allowNull: false
+                type: Sequelize.BIGINT
             },
             start_date: {
                 type: Sequelize.BIGINT,
-                allowNull: false
+                defaultValue: Date.now()
             },
             licence_fee: {
-                type: Sequelize.FLOAT,
-                allowNull: false
+                type: Sequelize.FLOAT
             },
             price_id: {
                 type: Sequelize.STRING,

@@ -32,7 +32,7 @@ import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import cron from "node-cron";
 import pino from "pino";
-import { Op } from "sequelize";
+import { Op, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 import { Stripe } from "stripe";
 import { PaymentDataValidator } from "../validator/PaymentDataValidator";
@@ -199,6 +199,53 @@ export class StripeServiceImpl implements StripeService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create stripe customer:  ${error.message}`);
+        }
+
+        return <IStripeEntity> this.validate(customer);
+    }
+
+    /**
+     * Create a new plain stripeManager customer.
+     *
+     * @param body - The request body containing payment data.
+     * @param transaction - The transaction object for database operations (optional).
+     */
+    public async createPlainStripeCustomer(body: Partial<ICreatePayment>, transaction?: Transaction): Promise<IStripeEntity>
+    {
+        const { stripe_account, email, name, phone, company_id, stripe_customer_id } = body;
+
+        let customer: Stripe.Customer;
+
+        if (stripe_customer_id)
+        {
+            return { id: stripe_customer_id };
+        }
+
+        try
+        {
+            if (company_id)
+            {
+                const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, {
+                    attributes: ["stripe_customer_id"],
+                    transaction
+                });
+
+                if (existingRecord.stripe_customer_id)
+                {
+                    return { id: existingRecord.stripe_customer_id };
+                }
+            }
+
+            customer = await this.stripeManager.stripeClient(stripe_account).customers.create({
+                email: email,
+                name: name,
+                phone: phone,
+                metadata: { email }
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to create stripe plain customer:  ${error.message}`);
         }
 
         return <IStripeEntity> this.validate(customer);
@@ -686,7 +733,7 @@ export class StripeServiceImpl implements StripeService
 
                 for (const company of paginatedCompanies.data)
                 {
-                    const fee: number = NumberFormatter.extractNumericValue(company.subscription?.social_contribution_fee) || 0;
+                    const fee: number = NumberFormatter.extractNumericValue(company.subscription?.social_contribution_fee) || 2;
 
                     const totalCharge: number = company.locations.reduce((total: number, location: ILocation): number =>
                     {

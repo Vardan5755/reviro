@@ -13,11 +13,8 @@ export class Constants
      * WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING:
      */
     public static readonly INTERNAL_PARTNER_ID: string = "internal-admin-partner-id";
-    public static readonly PRODUCTION: string = "production";
-    public static readonly STAGING: string = "staging";
     public static readonly SIGINT: string = "SIGINT";
     public static readonly SIGTERM: string = "SIGTERM";
-    public static readonly DEVELOPMENT: string = "development";
     public static readonly UUIDV4: GuidVersions | GuidVersions[] = "uuidv4";
     public static readonly MAX_STRING_LENGTH: number = 255;
     public static readonly SEPARATOR: boolean | "-" | ":" = "-";
@@ -34,5 +31,14 @@ export class Constants
     public static readonly MIN_PAGE_SIZE: number = 1;
     public static readonly MATCHERS: Record<string, RegExp> = {
         UUID_V4: /^[0-9(a-f|A-F)]{8}-[0-9(a-f|A-F)]{4}-4[0-9(a-f|A-F)]{3}-[89ab][0-9(a-f|A-F)]{3}-[0-9(a-f|A-F)]{12}$/i
+    };
+    public static readonly ENVIRONMENTS: Record<string, string> = {
+        PRODUCTION: "production",
+        STAGING: "staging",
+        DEVELOPMENT: "development"
+    };
+    public static readonly DEFAULTS: Record<string, any> = {
+        COMPANY_NAME: "DEFAULT_COMPANY_NAME",
+        SOCIAL_CONTRIBUTION_FEE : "2.00"
     };
 }

@@ -69,6 +69,25 @@ export class LocationDataValidator
     });
 
     /**
+     * Schema for validating the request body of locations when customer signs up.
+     *
+     * @private
+     */
+    public static locationSignupSchema: ObjectSchema = joi.object().keys({
+        startup_box: joi.boolean(),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        address: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        slug: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        same_as_billing: joi.boolean(),
+        is_heroboard_active: joi.boolean().default(true),
+        is_initial_fetch: joi.boolean().default(true)
+    });
+
+    /**
      * Schema for validating the request body of locations when onboarding a customer.
      *
      * @private

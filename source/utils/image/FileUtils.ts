@@ -47,7 +47,7 @@ export class FileUtils
         try
         {
             const directoryPath: string =
-                process.env.NODE_ENV === Constants.DEVELOPMENT
+                process.env.NODE_ENV === Constants.ENVIRONMENTS.DEVELOPMENT
                     ? FileUtils.resolvePathFromProjectRoot()
                     : FileUtils.directoryTypes[directoryType];
 

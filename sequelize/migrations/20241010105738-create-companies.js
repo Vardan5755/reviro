@@ -35,8 +35,7 @@ module.exports = {
                 type: Sequelize.STRING
             },
             name: {
-                type: Sequelize.STRING,
-                allowNull: false
+                type: Sequelize.STRING
             },
             website: {
                 type: Sequelize.STRING

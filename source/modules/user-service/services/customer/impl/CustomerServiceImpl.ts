@@ -169,7 +169,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), body.is_self_onboarded ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**

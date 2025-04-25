@@ -3,6 +3,6 @@
  */
 export enum SupportedCurrency
 {
-    EUR = "EUR",
-    USD = "USD"
+    EUR = "eur",
+    USD = "usd"
 }

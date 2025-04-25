@@ -6,6 +6,7 @@ import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer"
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { BillingCycle } from "@modules/payment-service/services/io/ISubscription";
 
 /**
  * Class for validating customer data using joi schemas.
@@ -56,6 +57,28 @@ export class CustomerDataValidator
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
+    });
+
+    /**
+     * Schema for validating the request body of onboarding a customer.
+     *
+     * @private
+     */
+    private static customerSignupSchema: ObjectSchema = joi.object().keys({
+        gender: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        title: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_call_date: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        phone_number: joi.string().required(),
+        landline_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        email: joi.string().email().required(),
+        source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).default(StripeAccounts.REVIRO),
+        responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH)).allow(Constants.NULL, Constants.EMPTY_STRING),
+        lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -123,7 +146,7 @@ export class CustomerDataValidator
         currency: joi.string().required(),
         price_id: joi.string().required(),
         social_contribution_fee: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        licence_billing_cycle: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
+        licence_billing_cycle: joi.string().valid(...Object.values(BillingCycle)).required(),
         period_1: joi.string().max(Constants.MAX_STRING_LENGTH),
         amount_1: joi.number(),
         period_2: joi.string().max(Constants.MAX_STRING_LENGTH),
@@ -142,8 +165,16 @@ export class CustomerDataValidator
      * Schema for validating the request body of onboarding a customer.
      */
     private static onboardCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
-        customer: CustomerDataValidator.customerOnboardingSchema,
+        customer: CustomerDataValidator.customerOnboardingSchema.required(),
         companies: joi.array().items(CompanyDataValidator.companyOnboardingSchema).min(1).required()
+    });
+
+    /**
+     * Schema for validating the request body of customer signup.
+     */
+    private static signupCustomerRequestBodySchema: ObjectSchema = joi.object().keys({
+        customer: CustomerDataValidator.customerSignupSchema.required(),
+        companies: joi.array().items(CompanyDataValidator.companySignupSchema).min(1).required()
     });
 
     /**
@@ -328,6 +359,17 @@ export class CustomerDataValidator
     public static validateOnboardCustomerRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, CustomerDataValidator.onboardCustomerRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for customer signup.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateSignupCustomerRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, CustomerDataValidator.signupCustomerRequestBodySchema);
     }
 
     /**

@@ -46,7 +46,7 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     @Column({ type: DataType.STRING })
     declare payment_method_id: string;
 
-    @Column({ type: DataType.STRING, allowNull: false })
+    @Column({ type: DataType.STRING })
     declare name: string;
 
     @Column({ type: DataType.STRING })
