@@ -16,6 +16,7 @@ export interface IGenerateTemplateGroup
 {
     web: IWebTemplateGroup[];
     physical: IWebTemplateGroup[];
+    is_generated?: boolean;
 }
 
 export enum TemplateExtension

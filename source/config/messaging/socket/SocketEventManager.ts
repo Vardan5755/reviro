@@ -1,15 +1,9 @@
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { ServiceManager } from "@config/ServiceManager";
-import {
-    SocketEventHandlerImpl
-} from "@modules/notification-service/messaging/socket/impl/SocketEventHandlerImpl";
-import {
-    ISelfOnboardingFirstVisitEvent
-} from "@modules/notification-service/messaging/socket/io/IEvents";
-import {
-    SocketEventHandler
-} from "@modules/notification-service/messaging/socket/SocketEventHandler";
+import { SocketEventHandlerImpl } from "@modules/notification-service/messaging/socket/impl/SocketEventHandlerImpl";
+import { ISelfOnboardingFirstVisitEvent } from "@modules/notification-service/messaging/socket/io/IEvents";
+import { SocketEventHandler } from "@modules/notification-service/messaging/socket/SocketEventHandler";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { Socket } from "socket.io";
@@ -40,6 +34,11 @@ export class SocketEventManager extends ServiceManager
      */
     private eventHandler: SocketEventHandler;
 
+    /**
+     * Constructs a new SocketEventManager instance.
+     * Initializes the SocketEventManager with the provided SocketManager.
+     * @param enforce - A function to enforce the Singleton pattern.
+     */
     private constructor(enforce: () => void)
     {
         super();

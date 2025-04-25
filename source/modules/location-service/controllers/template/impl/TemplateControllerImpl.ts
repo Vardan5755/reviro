@@ -81,7 +81,7 @@ export class TemplateControllerImpl implements TemplateController
             return;
         }
 
-        this.handleSuccessResponse(res, templates);
+        this.handleSuccessResponse(res, templates, false, templates.is_generated ? HttpStatuses.HTTP_STATUS_CREATED : undefined);
     };
 
     /**

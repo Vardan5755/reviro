@@ -86,6 +86,8 @@ export class TemplateServiceImpl implements TemplateService
     {
         try
         {
+            let is_generated: boolean = false;
+
             const { location_id, locale = SupportedLocale.EN } = params;
 
             const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
@@ -126,6 +128,8 @@ export class TemplateServiceImpl implements TemplateService
                 }
                 else
                 {
+                    is_generated = true;
+
                     const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
                         ...template,
                         locale
@@ -140,7 +144,7 @@ export class TemplateServiceImpl implements TemplateService
                 physical
             } = this.groupTemplates(generatedTemplates);
 
-            return { web, physical };
+            return { web, physical, is_generated };
         }
         catch (error)
         {

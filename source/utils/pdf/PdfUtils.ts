@@ -105,7 +105,8 @@ export class PdfUtils
         html: string,
         outputPath: string,
         export_format: string,
-        format: string
+        format: string,
+        dimensions: IDimensions
     ): Promise<void>
     {
         try
@@ -145,10 +146,14 @@ export class PdfUtils
                         encoding: "binary"
                     }) as Buffer;
 
+                    const defaultSize = { width: 1280, height: 720 };
+                    const { width, height } = dimensions ?? defaultSize;
+
                     if (export_format === TemplateExtension.JPEG)
                     {
                         const jpegBuffer = await sharp(imageBuffer)
                             .jpeg({ quality: 90 })
+                            .resize(width, height)
                             .toBuffer();
 
                         fs.writeFileSync(outputPath, jpegBuffer);

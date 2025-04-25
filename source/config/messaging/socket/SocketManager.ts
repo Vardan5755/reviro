@@ -3,9 +3,7 @@ import Config from "@config/system-config/Config";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { SocketError } from "@errors/SocketError";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { CorsUtils } from "@utils/cors/CorsUtils";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
@@ -83,10 +81,7 @@ export class SocketManager extends ServiceManager
         {
             if (this._io)
             {
-                throw new ServerError(
-                    ServerError.INTERNAL,
-                    "Socket.IO server is already connected."
-                );
+                throw new ServerError(ServerError.INTERNAL, "Socket.IO server is already connected.");
             }
 
             this._io = new SocketIOServer(server, {
