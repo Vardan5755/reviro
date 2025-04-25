@@ -92,6 +92,8 @@ export class AuthControllerImpl implements AuthController
             logger.error(errMessage);
 
             next(new HttpError(HttpError.NOT_FOUND, errMessage));
+
+            return;
         }
 
         this.handleSuccessResponse(res, req.service_data.verified_user);
@@ -186,6 +188,8 @@ export class AuthControllerImpl implements AuthController
         if (validation.error)
         {
             next(new ValidationError(ValidationError.INPUT, validation.error.message));
+
+            return;
         }
 
         try
@@ -233,6 +237,8 @@ export class AuthControllerImpl implements AuthController
         if (validation.error)
         {
             next(new ValidationError(ValidationError.INPUT, validation.error.message));
+
+            return;
         }
 
         // TODO: Optimize and clean up this code
