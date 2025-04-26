@@ -891,6 +891,7 @@ export class StripeServiceImpl implements StripeService
         const subscriptionParams: Stripe.SubscriptionCreateParams = {
             customer: stripeCustomerId,
             items: [{ price: priceId, quantity }],
+            payment_behavior: "default_incomplete",
             metadata: {
                 total_amount: NumberFormatter.roundToFixed(totalAmount, 2),
                 duration: durationInMonths.toString(),
