@@ -1,27 +1,12 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    PaymentPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    StripeControllerImpl
-} from "@modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
-import {
-    StripeController
-} from "@modules/payment-service/controllers/stripe/StripeController";
-import {
-    StripeMiddlewares
-} from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
-import {
-    StripeSelfRouter
-} from "@modules/payment-service/routes/stripe/StripeSelfRouter";
-import {
-    StripeWebhookRouter
-} from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
+import { PaymentPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { StripeControllerImpl } from "@modules/payment-service/controllers/stripe/impl/StripeControllerImpl";
+import { StripeController } from "@modules/payment-service/controllers/stripe/StripeController";
+import { StripeMiddlewares } from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
+import { StripeSelfRouter } from "@modules/payment-service/routes/stripe/StripeSelfRouter";
+import { StripeWebhookRouter } from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
 
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
@@ -89,7 +74,7 @@ export class StripeRouter extends CustomRouter
             .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscriptionHandler);
 
         this.route("/prices")
-            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .all(supportedHttpMethods(HttpMethods.GET))
             .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
 
         this.route("/invoice/:stripe_customer_id")
