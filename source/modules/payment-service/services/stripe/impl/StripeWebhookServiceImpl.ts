@@ -273,7 +273,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             {
                 if (result.status === "rejected")
                 {
-                    logger.error("Stripe Webhook: PaymentMethodAttached: Error in parallel task:", result.reason);
+                    logger.error(`Stripe Webhook: PaymentMethodAttached: Error in parallel task: ${result.reason}`);
                 }
             }
         }
