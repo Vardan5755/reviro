@@ -13,6 +13,7 @@ export interface IPrice extends IStripeEntity
     type: "one_time" | "recurring";
     billing_scheme: "per_unit" | "tiered";
     currency: string;
+    internal_amount?: string;
     recurring: IRecurring;
 }
 

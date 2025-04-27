@@ -32,6 +32,24 @@ export class NumberFormatter
     }
 
     /**
+     * Divides a number by a divisor and rounds the result to a fixed number of decimal places.
+     *
+     * @param value The number to divide.
+     * @param divisor The divisor.
+     * @param fractionDigits The number of decimal places to round to.
+     * @returns The result of the division rounded to the specified number of decimal places.
+     */
+    public static divideAndRoundToFixed(value: number, divisor: number, fractionDigits: number = 1): string
+    {
+        if (divisor === 0)
+        {
+            return "";
+        }
+
+        return (value / divisor).toFixed(fractionDigits);
+    }
+
+    /**
      * Extracts the numeric value from a string.
      *
      * @param fee The string containing the numeric value.

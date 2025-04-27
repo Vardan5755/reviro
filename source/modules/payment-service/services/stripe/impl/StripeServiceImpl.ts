@@ -497,14 +497,34 @@ export class StripeServiceImpl implements StripeService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        let prices: IPrice[];
+
         try
         {
-            return await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
+            prices = await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get stripe prices:  ${error.message}`);
         }
+
+        return prices.map((price: IPrice): IPrice =>
+        {
+            const { recurring } = price;
+
+            if (!recurring)
+            {
+                return;
+            }
+
+            const { interval, interval_count = 1 } = recurring;
+            const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
+
+            price.unit_amount = price.unit_amount / 100;
+            price.internal_amount = NumberFormatter.divideAndRoundToFixed(price.unit_amount, totalMonths, 2);
+
+            return price;
+        });
     }
 
     /**
@@ -1064,7 +1084,7 @@ export class StripeServiceImpl implements StripeService
             const totalMonths: number = interval === "year" ? interval_count * 12 : interval_count;
 
             price.unit_amount = price.unit_amount / 100;
-            price["internal_amount"] = NumberFormatter.roundToFixed(price.unit_amount / intervalCount, 2);
+            price.internal_amount = NumberFormatter.roundToFixed(price.unit_amount / intervalCount, 2);
 
             return totalMonths === intervalCount;
         });
