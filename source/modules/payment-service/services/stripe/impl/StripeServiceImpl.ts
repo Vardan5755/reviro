@@ -1111,8 +1111,7 @@ export class StripeServiceImpl implements StripeService
             const request_params: Stripe.InvoiceListParams = {
                 customer: customerId,
                 status: "open",
-                limit: 100,
-                expand: ["id"]
+                limit: 100
             };
 
             if (startingAfter)
