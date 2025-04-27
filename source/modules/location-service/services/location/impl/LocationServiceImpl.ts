@@ -142,16 +142,16 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        if (!isOnboardingFlow)
-        {
-            await this.adjustLocationsMidSubscription(company_id, locations.length);
-        }
-
         const plainLocations: ILocation[] = [];
 
         for (const location of locations)
         {
             plainLocations.push(location.toJSON<ILocation>());
+        }
+
+        if (!isOnboardingFlow)
+        {
+            await this.adjustLocationsMidSubscription(company_id, plainLocations);
         }
 
         const disableCron: boolean = process.env.DISABLE_CRON === "true";
@@ -382,7 +382,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.adjustLocationsMidSubscription(location.company_id, -1);
+        await this.adjustLocationsMidSubscription(location.company_id, [], -1);
 
         return { id };
     };
@@ -565,15 +565,16 @@ export class LocationServiceImpl implements LocationService
      * Adjusts the number of locations mid-subscription.
      *
      * @param company_id - The ID of the company.
-     * @param locationsCount - The number of locations to adjust.
+     * @param locationsDelta - The number of locations to adjust.
+     * @param locations - The locations to adjust.
      * @throws ServerError if adjustment fails
      * @private
      */
-    private async adjustLocationsMidSubscription(company_id: string, locationsCount: number): Promise<void>
+    private async adjustLocationsMidSubscription(company_id: string, locations: ILocation[], locationsDelta: number = locations.length): Promise<void>
     {
         try
         {
-            await StripeServiceImpl.getInstance().adjustLocationsMidSubscription(company_id, locationsCount);
+            await StripeServiceImpl.getInstance().adjustLocationsMidSubscription(company_id, locationsDelta, locations);
         }
         catch (error)
         {

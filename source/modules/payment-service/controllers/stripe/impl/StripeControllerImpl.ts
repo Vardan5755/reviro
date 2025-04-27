@@ -81,7 +81,7 @@ export class StripeControllerImpl implements StripeController
 
         try
         {
-            customer = await this.service.createStripeCustomer(req.body, false);
+            customer = await this.service.createStripeCustomer(req.body, undefined, false);
         }
         catch (error)
         {

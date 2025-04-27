@@ -104,7 +104,7 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
 
         try
         {
-            const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment, true);
+            const stripeCustomer: IStripeEntity = await StripeServiceImpl.getInstance().createStripeCustomer(payment, undefined, true);
             const stripeClient = this.stripeManager.stripeClient(payment.stripe_account);
 
             const billingIntervalPriceId: string = payment.annual_price_id ? payment.annual_price_id : payment.monthly_price_id;
