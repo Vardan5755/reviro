@@ -44,7 +44,7 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import process from "node:process";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction } from "sequelize";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
@@ -122,7 +122,7 @@ export class LocationServiceImpl implements LocationService
             customer_id
         }));
 
-        await this.checkSlugsUniqueness(locationData);
+        await this.checkLocationsUniqueness(locationData);
 
         try
         {
@@ -647,40 +647,45 @@ export class LocationServiceImpl implements LocationService
      * @throws ValidationError if duplicate slugs are found.
      * @private
      */
-    private async checkSlugsUniqueness(locations: ILocation[]): Promise<void>
+    private async checkLocationsUniqueness(locations: ILocation[]): Promise<void>
     {
-        const inputSlugs: string[] = locations.map((location: ILocation): string => location.slug);
+        const inputSlugs: string[] = locations.map((location) => location.slug);
+        const inputPlaceIds: string[] = locations.map((location) => location.place_id);
 
-        const seen = new Set<string>();
-        const inBatchDuplicates = new Set<string>();
+        const duplicateSlugsInBatch: string[] = this.findDuplicatesInArray(inputSlugs);
+        const duplicatePlaceIdsInBatch: string[] = this.findDuplicatesInArray(inputPlaceIds);
 
-        for (const slug of inputSlugs)
-        {
-            if (seen.has(slug))
-            {
-                inBatchDuplicates.add(slug);
-            }
-            else
-            {
-                seen.add(slug);
-            }
-        }
-
-        if (inBatchDuplicates.size > 0)
+        if (duplicateSlugsInBatch.length > 0)
         {
             throw new ValidationError(
                 ValidationError.DUPLICATE_ENTRY,
-                `Duplicate slugs found in input: ${[...inBatchDuplicates].join(", ")}`,
+                `Duplicate slugs found in input: ${duplicateSlugsInBatch.join(", ")}`,
                 ["slug"],
-                { resource: ResourceTypes.LOCATION, conflicts: [...inBatchDuplicates] }
+                { resource: ResourceTypes.LOCATION, conflicts: duplicateSlugsInBatch }
+            );
+        }
+
+        if (duplicatePlaceIdsInBatch.length > 0)
+        {
+            throw new ValidationError(
+                ValidationError.DUPLICATE_ENTRY,
+                `Duplicate place_ids found in input: ${duplicatePlaceIdsInBatch.join(", ")}`,
+                ["place_id"],
+                { resource: ResourceTypes.LOCATION, conflicts: duplicatePlaceIdsInBatch }
             );
         }
 
         const existingLocations: Location[] = await Location.findAll({
-            where: { slug: inputSlugs }
+            where: {
+                [Op.or]: [
+                    { slug: inputSlugs },
+                    { place_id: inputPlaceIds }
+                ]
+            }
         });
 
         const existingSlugs: string[] = existingLocations.map((location: Location): string => location.slug);
+        const existingPlaceIds: string[] = existingLocations.map((location: Location): string => location.place_id);
 
         if (existingSlugs.length > 0)
         {
@@ -691,6 +696,44 @@ export class LocationServiceImpl implements LocationService
                 { resource: ResourceTypes.LOCATION, conflicts: existingSlugs }
             );
         }
+
+        if (existingPlaceIds.length > 0)
+        {
+            throw new ValidationError(
+                ValidationError.DUPLICATE_ENTRY,
+                `Place ID(s) already exist: ${existingPlaceIds.join(", ")}`,
+                ["place_id"],
+                { resource: ResourceTypes.LOCATION, conflicts: existingPlaceIds }
+            );
+        }
+    }
+
+    /**
+     * Helper to find duplicates in an array.
+     */
+    private findDuplicatesInArray(values: (string | null | undefined)[]): string[]
+    {
+        const seen = new Set<string>();
+        const duplicates = new Set<string>();
+
+        for (const value of values)
+        {
+            if (!value)
+            {
+                continue;
+            }
+
+            if (seen.has(value))
+            {
+                duplicates.add(value);
+            }
+            else
+            {
+                seen.add(value);
+            }
+        }
+
+        return [...duplicates];
     }
 }
 
