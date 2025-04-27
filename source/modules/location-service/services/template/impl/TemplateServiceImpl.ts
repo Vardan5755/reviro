@@ -38,6 +38,7 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { IBaseEvent } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -61,17 +62,26 @@ export class TemplateServiceImpl implements TemplateService
     private static instance: TemplateService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private redisUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param redisUtils - Redis cache utility instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, redisUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocationBaseRouter.getInstance() instead of new.");
         }
+
+        this.redisUtils = redisUtils;
     }
 
     /**
@@ -84,12 +94,12 @@ export class TemplateServiceImpl implements TemplateService
      */
     public async fetchByLocationId(params: Partial<IById>, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
+        let is_generated: boolean = false;
+
+        const { location_id, locale = SupportedLocale.EN } = params;
+
         try
         {
-            let is_generated: boolean = false;
-
-            const { location_id, locale = SupportedLocale.EN } = params;
-
             const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 ...options,
                 attributes: [
@@ -109,34 +119,52 @@ export class TemplateServiceImpl implements TemplateService
 
             const generatedTemplates: IGenerateTemplate[] = [];
 
+            const existingGeneratedTemplates: GeneratedTemplate[] = await GeneratedTemplate.findAll({
+                where: {
+                    location_id: location.location_id,
+                    locale
+                }
+            });
+
+            const generatedTemplateMap: Map<string, GeneratedTemplate> = new Map();
+
+            for (const genTemplate of existingGeneratedTemplates)
+            {
+                generatedTemplateMap.set(genTemplate.template_id, genTemplate);
+            }
+
             for (const template of plainTemplates)
             {
-                const generatedTemplate: GeneratedTemplate = await GeneratedTemplate.findOne({
-                    where: {
-                        location_id: location.location_id,
-                        template_id: template.template_id,
-                        locale
-                    }
-                });
+                const existing: GeneratedTemplate = generatedTemplateMap.get(template.template_id);
 
-                if (generatedTemplate)
+                if (existing)
                 {
                     generatedTemplates.push({
-                        ...generatedTemplate.toJSON<IGenerateTemplate>(),
+                        ...existing.toJSON<IGenerateTemplate>(),
                         template
                     });
+                    continue;
                 }
-                else
+
+                const redisKey = `template_generation:location:${location.location_id}:template:${template.template_id}:locale:${locale}`;
+
+                const isAlreadyGenerating: boolean = await this.redisUtils.exists(redisKey);
+
+                if (isAlreadyGenerating)
                 {
-                    is_generated = true;
-
-                    const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
-                        ...template,
-                        locale
-                    });
-
-                    generatedTemplates.push({ ...newGeneratedTemplate, template });
+                    continue;
                 }
+
+                await this.redisUtils.put(redisKey, "generating", 2 * 60);
+
+                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
+                    ...template,
+                    locale
+                });
+
+                is_generated = true;
+
+                generatedTemplates.push({ ...newGeneratedTemplate, template });
             }
 
             const {
@@ -150,6 +178,9 @@ export class TemplateServiceImpl implements TemplateService
         {
             const errMessage: string = `Error fetching templates for location: ${error.message}`;
             logger.error(errMessage);
+
+            await RedisCacheUtils.getInstance().deleteByPrefix(`template_generation:location:${location_id}:template:`);
+
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
     }
@@ -288,7 +319,7 @@ export class TemplateServiceImpl implements TemplateService
     {
         if (!TemplateServiceImpl.instance)
         {
-            TemplateServiceImpl.instance = new TemplateServiceImpl(Enforce);
+            TemplateServiceImpl.instance = new TemplateServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return TemplateServiceImpl.instance;
