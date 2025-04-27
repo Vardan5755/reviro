@@ -467,6 +467,33 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
+     * Get Prices from Stripe for a specific product
+     *
+     * @param body - The request body containing license billing cycle.
+     * @returns The get prices.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if get prices fails.
+     */
+    public async getProductPrices(body: {}): Promise<IStripeEntity[]>
+    {
+        const validation: ValidationResult = PaymentDataValidator.validateGetProductPricesRequestBody(body);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        try
+        {
+            return await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe prices:  ${error.message}`);
+        }
+    }
+
+    /**
      * Get a Price from Stripe.
      *
      * @param body - The request body containing price id.

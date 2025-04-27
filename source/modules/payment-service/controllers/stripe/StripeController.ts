@@ -15,6 +15,8 @@ export interface StripeController
 
     getPricesHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
+    getProductPricesHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
+
     addPaymentMethodHandler(req: Request, res: Response, next: NextFunction): Promise<void>;
 
     fetchInvoicesHandler(req: Request, res: Response, next: NextFunction): Promise<void>;

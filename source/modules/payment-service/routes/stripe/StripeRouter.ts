@@ -1,4 +1,4 @@
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import { authenticateApiKey, authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { PaymentPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
@@ -10,6 +10,7 @@ import { StripeWebhookRouter } from "@modules/payment-service/routes/stripe/Stri
 
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
+import { ApiKeyHeader } from "@common/io/enum/IApiKeys";
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -74,8 +75,12 @@ export class StripeRouter extends CustomRouter
             .post(authorize(PaymentPermissions.CANCEL_STRIPE_SUBSCRIPTION), this.controller.cancelStripeSubscriptionHandler);
 
         this.route("/prices")
-            .all(supportedHttpMethods(HttpMethods.GET))
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
+
+        this.route("/product/:product_id/prices")
+            .all(supportedHttpMethods(HttpMethods.GET), authenticateApiKey(process.env.STRIPE_API_KEY, ApiKeyHeader.X_API_KEY))
+            .get(this.controller.getProductPricesHandler);
 
         this.route("/invoice/:stripe_customer_id")
             .all(...StripeMiddlewares.common.fetchInvoicesByStripeId)
