@@ -2,17 +2,14 @@ import { ApiKeyHeader } from "@common/io/enum/IApiKeys";
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
 import {
     authenticateApiKey,
+    authenticatePublicApiKey,
     authorize,
     verifyJwtToken
 } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    CustomerPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    CustomerDataValidator
-} from "@modules/user-service/services/customer/validator/CustomerDataValidator";
+import { CustomerPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { CustomerDataValidator } from "@modules/user-service/services/customer/validator/CustomerDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import dotenv from "dotenv";
 import { NextFunction, Request, Response } from "express";
@@ -37,6 +34,10 @@ export const CustomerMiddlewares = {
             supportedHttpMethods(HttpMethods.POST),
             verifyJwtToken()
         ],
+        resentEmailMiddlewares: [
+            supportedHttpMethods(HttpMethods.POST),
+            authenticatePublicApiKey(process.env.PUBLIC_API_KEY, ApiKeyHeader.X_API_KEY)
+        ],
         buildSelfOnboardingURLMiddlewares: [
             supportedHttpMethods(HttpMethods.POST),
             authenticateApiKey(process.env.ADVERSUS_API_KEY, ApiKeyHeader.X_API_KEY)
@@ -51,10 +52,7 @@ export const CustomerMiddlewares = {
             authorize(CustomerPermissions.ONBOARD_CUSTOMER),
             (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateOnboardCustomerRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ],
-        emailMiddlewares: [
-            authorize(CustomerPermissions.RESEND_CUSTOMER_ONBOARDING_EMAIL),
-            (req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
-        ],
+        emailMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateFetchByIdRequestBody.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)],
         buildSelfOnboardingURLMiddlewares: [(req: Request, res: Response, next: NextFunction): void => validate(CustomerDataValidator.validateBuildSelfOnboardingURLRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)]
     },
     fetch: {
