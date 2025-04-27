@@ -32,7 +32,7 @@ const transport = pino.transport<LokiOptions>({
  */
 function logFactory(loggerName: string): pino.Logger
 {
-    const isProduction: boolean = process.env.NODE_ENV === Constants.ENVIRONMENTS.PRODUCTION;
+    const isProduction: boolean = false && process.env.NODE_ENV === Constants.ENVIRONMENTS.PRODUCTION;
 
     return pino({
         name: loggerName,
