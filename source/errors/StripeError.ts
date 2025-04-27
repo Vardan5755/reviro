@@ -38,6 +38,11 @@ export class StripeError extends CustomError
     public static readonly CUSTOMER_NOT_FOUND: string = "CUSTOMER_NOT_FOUND";
 
     /**
+     * Error code for open invoices payment failed.
+     */
+    public static readonly OPEN_INVOICES_PAYMENT_FAILED: string = "OPEN_INVOICES_PAYMENT_FAILED";
+
+    /**
      * Constructs a new instance of the StripeError class.
      * @param code - The error code.
      * @param message - The error message.
@@ -68,7 +73,8 @@ export class StripeError extends CustomError
             [StripeError.NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
             [StripeError.FETCH_ERROR]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR,
             [StripeError.METADATA_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
-            [StripeError.CUSTOMER_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND
+            [StripeError.CUSTOMER_NOT_FOUND]: HttpStatuses.HTTP_STATUS_NOT_FOUND,
+            [StripeError.OPEN_INVOICES_PAYMENT_FAILED]: HttpStatuses.HTTP_STATUS_INTERNAL_SERVER_ERROR
         };
 
         const retStatus: number = statusMap[this.code];

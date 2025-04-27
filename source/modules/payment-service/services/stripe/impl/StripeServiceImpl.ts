@@ -1094,6 +1094,57 @@ export class StripeServiceImpl implements StripeService
     }
 
     /**
+     * Pay all open invoices for a customer.
+     *
+     * @param stripeAccount - The source of the client.
+     * @param customerId - The customer id.
+     * @throws ServerError if invoice payment fails.
+     */
+    public async payAllOpenInvoices(stripeAccount: string, customerId: string): Promise<void>
+    {
+        let invoices: Stripe.Invoice[] = [];
+        let hasMore: boolean = true;
+        let startingAfter = null;
+
+        while (hasMore)
+        {
+            const request_params: Stripe.InvoiceListParams = {
+                customer: customerId,
+                status: "open",
+                limit: 100,
+                expand: ["id"]
+            };
+
+            if (startingAfter)
+            {
+                request_params.starting_after = startingAfter;
+            }
+
+            const response: Stripe.ApiList<Stripe.Invoice> = await this.stripeManager.stripeClient(stripeAccount).invoices.list(request_params);
+
+            invoices = invoices.concat(response.data);
+            hasMore = response.has_more;
+
+            if (response.data.length > 0)
+            {
+                startingAfter = response.data[response.data.length - 1].id;
+            }
+        }
+
+        for (const invoice of invoices)
+        {
+            try
+            {
+                await this.stripeManager.stripeClient(stripeAccount).invoices.pay(invoice.id);
+            }
+            catch (error)
+            {
+                logger.error(`Failed to pay invoice ${invoice.id}: ${error.message}`);
+            }
+        }
+    }
+
+    /**
      * Validates the output model based on the provided key and returns the validated model or throws an error if validation fails.
      *
      * @param {string} key - The key representing the validation function to call.

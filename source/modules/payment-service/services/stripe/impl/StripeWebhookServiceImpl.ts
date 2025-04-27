@@ -24,6 +24,7 @@ import { Constants } from "@common/io/Constants";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import { BillingServiceImpl } from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
 import { CustomerSignupServiceImpl } from "@modules/user-service/services/customer/impl/CustomerSignupServiceImpl";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -203,7 +204,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         logger.info(event, "Handling payment method attached event");
 
         const paymentMethod = event.data.object as Stripe.PaymentMethod;
-        const customerId = paymentMethod.customer as string;
+        const customerId: string = typeof paymentMethod.customer === "string" ? paymentMethod.customer : paymentMethod.customer.id;
 
         const company: Partial<ICompany> = {
             stripe_customer_id: customerId,
@@ -263,7 +264,18 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             company.customer_id = customer_id;
             company.company_id = company_id;
 
-            await CompanyServiceImpl.getInstance().addPaymentMethod(company);
+            const results = await Promise.allSettled([
+                CompanyServiceImpl.getInstance().addPaymentMethod(company),
+                StripeServiceImpl.getInstance().payAllOpenInvoices(stripe_account, customerId)
+            ]);
+
+            for (const result of results)
+            {
+                if (result.status === "rejected")
+                {
+                    logger.error("Stripe Webhook: PaymentMethodAttached: Error in parallel task:", result.reason);
+                }
+            }
         }
         catch (error)
         {
@@ -348,17 +360,17 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 }
 
                 await Promise.all([
-                    await CustomerServiceImpl.getInstance().update(customerToUpdate),
+                    CustomerServiceImpl.getInstance().update(customerToUpdate),
 
-                    await CompanyServiceImpl.getInstance().update(companyToUpdate),
+                    CompanyServiceImpl.getInstance().update(companyToUpdate),
 
-                    isSignupFlow ? Promise.resolve() : await SubscriptionServiceImpl.getInstance().create({
+                    isSignupFlow ? Promise.resolve() : SubscriptionServiceImpl.getInstance().create({
                         customer_id: paymentData.customer_id,
                         company_id: paymentData.company_id,
                         ...paymentData.subscription
                     }),
 
-                    billing ? await BillingServiceImpl.getInstance().create(billing) : Promise.resolve()
+                    billing ? BillingServiceImpl.getInstance().create(billing) : Promise.resolve()
                 ]);
 
                 if (isSignupFlow)
