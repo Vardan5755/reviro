@@ -2,12 +2,8 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    OutscraperWebhookService
-} from "@modules/review-service/services/OutscraperWebhookService";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { OutscraperWebhookService } from "@modules/review-service/services/OutscraperWebhookService";
 import {
     OutscraperWebhookDataValidator
 } from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
@@ -26,10 +22,10 @@ export class OutscraperWebhookServiceImpl implements OutscraperWebhookService
     private static instance: OutscraperWebhookService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Private constructor to enforce a Singleton pattern.
      *
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
      * @throws Error if instantiation is attempted directly.
      */
     constructor(enforce: () => void)

@@ -32,7 +32,6 @@ import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-s
 import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { IBaseEvent, ISubscriptionQuantityIncrement } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 // import {
 //     IGenerateTemplateGroup
 // } from "@modules/location-service/services/template/generator/io/IGenerator";
@@ -52,6 +51,7 @@ import { ValidationResult } from "joi";
 import process from "node:process";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -144,19 +144,7 @@ export class LocationServiceImpl implements LocationService
 
         if (!isOnboardingFlow)
         {
-            const { queues } = RabbitConfig;
-
-            const event: IBaseEvent<ISubscriptionQuantityIncrement> = {
-                eventName: Actions.CREATE_LOCATION,
-                eventData: {
-                    company_id,
-                    increment_by: locations.length
-                }
-            };
-
-            logger.info(event, "Create location payment data");
-
-            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+            await this.adjustLocationsMidSubscription(company_id, locations.length);
         }
 
         const plainLocations: ILocation[] = [];
@@ -394,19 +382,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        const { queues } = RabbitConfig;
-
-        const event: IBaseEvent<ISubscriptionQuantityIncrement> = {
-            eventName: Actions.CREATE_LOCATION,
-            eventData: {
-                company_id: location.company_id,
-                increment_by: -1
-            }
-        };
-
-        logger.info(event, "Delete location payment data");
-
-        await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+        await this.adjustLocationsMidSubscription(location.company_id, -1);
 
         return { id };
     };
@@ -582,6 +558,26 @@ export class LocationServiceImpl implements LocationService
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to publish customer onboarded event: ${error.message}`);
+        }
+    }
+
+    /**
+     * Adjusts the number of locations mid-subscription.
+     *
+     * @param company_id - The ID of the company.
+     * @param locationsCount - The number of locations to adjust.
+     * @throws ServerError if adjustment fails
+     * @private
+     */
+    private async adjustLocationsMidSubscription(company_id: string, locationsCount: number): Promise<void>
+    {
+        try
+        {
+            await StripeServiceImpl.getInstance().adjustLocationsMidSubscription(company_id, locationsCount);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to adjust locations mid subscription with error:  ${error.message}`);
         }
     }
 
