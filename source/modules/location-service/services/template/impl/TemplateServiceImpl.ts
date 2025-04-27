@@ -94,6 +94,15 @@ export class TemplateServiceImpl implements TemplateService
      */
     public async fetchByLocationId(params: Partial<IById>, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
+        if (process.env.IS_GENERATION_ENABLED === "false")
+        {
+            return {
+                web: [],
+                physical: [],
+                is_generated: false
+            };
+        }
+
         let is_generating: boolean = false;
 
         const { location_id, locale = SupportedLocale.EN } = params;
