@@ -33,11 +33,7 @@ import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPart
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    IBaseEvent,
-    ICreatePayment,
-    ICreatePaymentCompanyData
-} from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
+import { ICreatePayment, ICreatePaymentCompanyData } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IPeriod } from "@modules/payment-service/services/io/ISubscription";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { StripeServiceSelfImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSelfImpl";
@@ -69,6 +65,7 @@ import { FindOptions, Op, Transaction } from "sequelize";
 import process from "node:process";
 import { BadRequestError } from "@errors/BadRequestError";
 import { UserUtils } from "@utils/user/UserUtils";
+import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
 
 dotenv.config();
 
@@ -84,18 +81,23 @@ export class CustomerServiceImpl implements CustomerService
      */
     private static instance: CustomerService;
 
+    private stripeService: StripeService;
+
     /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param stripeService - The Stripe service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, stripeService: StripeService)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerRouter.getInstance() instead of new.");
         }
+
+        this.stripeService = stripeService;
     }
 
     /**
@@ -107,7 +109,7 @@ export class CustomerServiceImpl implements CustomerService
     {
         if (!CustomerServiceImpl.instance)
         {
-            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce);
+            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce, StripeServiceImpl.getInstance());
         }
 
         return CustomerServiceImpl.instance;
@@ -227,10 +229,13 @@ export class CustomerServiceImpl implements CustomerService
                         this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
                 );
 
-            await this.publishEvents(customer, createPaymentCompanyData);
+            await this.publishEvents(customer);
+
+            await this.createSubscription(customer, createPaymentCompanyData);
 
             await transaction.commit();
 
+            // TODO: Handle this using queue
             const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
             await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
         }
@@ -998,38 +1003,15 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Publishes events for the customer and its locations.
+     * Creates a subscription for the customer.
      *
      * @param customer - The customer.
-     * @param createPaymentCompanyData - The company data.
-     * @throws ServerError if publishing fails
+     * @param createPaymentCompanyData - The payment company data.
+     * @throws ServerError if subscription creation fails
      * @private
      */
-    private async publishEvents(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
+    private async createSubscription(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
     {
-        try
-        {
-            await this.publishCustomerOnboardedEvent(customer);
-            await this.publishCreatePaymentEvent(customer, createPaymentCompanyData);
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Failed to publish events: ${error.message}`);
-        }
-    }
-
-    /**
-     * Publishes events for create payment.
-     *
-     * @param customer - The customer.
-     * @param createPaymentCompanyData - The company data.
-     * @throws ServerError if publishing fails
-     * @private
-     */
-    private async publishCreatePaymentEvent(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
-    {
-        const { queues } = RabbitConfig;
-
         try
         {
             const data: ICreatePayment[] = createPaymentCompanyData.map((data: ICreatePaymentCompanyData): ICreatePayment =>
@@ -1052,17 +1034,30 @@ export class CustomerServiceImpl implements CustomerService
                 };
             });
 
-            const event: IBaseEvent<ICreatePayment[]> = {
-                eventName: Actions.CREATE_PAYMENT,
-                eventData: data
-            };
-
-            logger.info(event, "Create payment data");
-            await RabbitManager.getInstance().publish(event, queues.paymentCommand.exchange, queues.paymentCommand.bindingKey);
+            await this.stripeService.createOrUpdateCompanySubscription(data);
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to publish create payment event: ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create subscription with error: ${error.message}`);
+        }
+    }
+
+    /**
+     * Publishes events for the customer and its locations.
+     *
+     * @param customer - The customer.
+     * @throws ServerError if publishing fails
+     * @private
+     */
+    private async publishEvents(customer: ICustomer): Promise<void>
+    {
+        try
+        {
+            await this.publishCustomerOnboardedEvent(customer);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to publish events: ${error.message}`);
         }
     }
 
