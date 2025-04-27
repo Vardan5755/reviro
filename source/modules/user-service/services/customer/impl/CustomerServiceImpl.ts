@@ -66,6 +66,8 @@ import process from "node:process";
 import { BadRequestError } from "@errors/BadRequestError";
 import { UserUtils } from "@utils/user/UserUtils";
 import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
+import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 
 dotenv.config();
 
@@ -235,8 +237,16 @@ export class CustomerServiceImpl implements CustomerService
 
             await transaction.commit();
 
+            const locations: ILocation[] = createPaymentCompanyData.map(
+                (companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations
+            ).flat();
+
+            await Promise.all(locations.map(
+                async (location: ILocation): Promise<IGenerateTemplateGroup> =>
+                    TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })
+            ));
+
             // TODO: Handle this using queue
-            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
             await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
         }
         catch (err)

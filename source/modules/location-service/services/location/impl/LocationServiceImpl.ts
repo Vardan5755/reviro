@@ -32,12 +32,6 @@ import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-s
 import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-// import {
-//     IGenerateTemplateGroup
-// } from "@modules/location-service/services/template/generator/io/IGenerator";
-// import {
-//     TemplateServiceImpl
-// } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { IShipping } from "@modules/payment-service/services/io/IShipping";
 import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
@@ -52,6 +46,8 @@ import process from "node:process";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -159,6 +155,14 @@ export class LocationServiceImpl implements LocationService
         if (!disableCron && !isOnboardingFlow)
         {
             await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(plainLocations);
+        }
+
+        if (!options.transaction)
+        {
+            await Promise.all(locations.map(
+                async (location: Location): Promise<IGenerateTemplateGroup> =>
+                    TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })
+            ));
         }
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
