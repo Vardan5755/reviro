@@ -1,4 +1,4 @@
-import { authenticateApiKey, authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
+import { authenticatePublicApiKey, authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
 import { PaymentPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
@@ -7,10 +7,12 @@ import { StripeController } from "@modules/payment-service/controllers/stripe/St
 import { StripeMiddlewares } from "@modules/payment-service/routes/stripe/io/StripeMiddlewares";
 import { StripeSelfRouter } from "@modules/payment-service/routes/stripe/StripeSelfRouter";
 import { StripeWebhookRouter } from "@modules/payment-service/routes/stripe/StripeWebhookRouter";
-
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 import { ApiKeyHeader } from "@common/io/enum/IApiKeys";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 /**
  * Class representing the router for payment-related endpoints.
@@ -79,7 +81,7 @@ export class StripeRouter extends CustomRouter
             .get(authorize(PaymentPermissions.READ_STRIPE_PRICE, PaymentPermissions.READ_STRIPE_PRICE_SELF), this.controller.getPricesHandler);
 
         this.route("/product/:product_id/prices")
-            .all(supportedHttpMethods(HttpMethods.GET), authenticateApiKey(process.env.STRIPE_API_KEY, ApiKeyHeader.X_API_KEY))
+            .all(supportedHttpMethods(HttpMethods.GET), authenticatePublicApiKey(process.env.PUBLIC_API_KEY, ApiKeyHeader.X_API_KEY))
             .get(this.controller.getProductPricesHandler);
 
         this.route("/invoice/:stripe_customer_id")
