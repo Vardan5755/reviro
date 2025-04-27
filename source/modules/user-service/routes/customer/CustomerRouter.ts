@@ -98,7 +98,7 @@ export class CustomerRouter extends CustomRouter
             .post(...CustomerMiddlewares.create.onboardMiddlewares, this.controller.onboardHandler);
 
         this.route("/resend-email/:id")
-            .all(...CustomerMiddlewares.common.onboardMiddlewares)
+            .all(...CustomerMiddlewares.common.resentEmailMiddlewares)
             .post(...CustomerMiddlewares.create.emailMiddlewares, this.controller.resendOnboardingEmailHandler);
 
         this.route("/adversus/self-onboarding-url")
