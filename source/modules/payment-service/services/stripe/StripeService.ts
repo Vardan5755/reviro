@@ -3,20 +3,21 @@ import { ICreatePayment } from "@modules/notification-service/messaging/rabbit/i
 import { IStripeEntity } from "@modules/payment-service/services/stripe/io/IStripe";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { Transaction } from "sequelize";
+import { ILocation } from "@modules/location-service/services/io/ILocation";
 
 export interface StripeService
 {
-    createStripeCustomer(body: {}, is_self_onboarding?: boolean): Promise<IStripeEntity>;
+    createStripeCustomer(body: {}, transaction?: Transaction, is_self_onboarding?: boolean): Promise<IStripeEntity>;
 
     createPlainStripeCustomer(body: {}, transaction?: Transaction): Promise<IStripeEntity>;
 
     createStripeCustomers(body: {}, is_self_onboarding?: boolean): Promise<void>;
 
-    createOrUpdateCompanySubscription(body: {}): Promise<void>;
+    createOrUpdateCompanySubscription(body: {}, transaction?: Transaction): Promise<void>;
 
     createCompanySubscription(paymentData: ICreatePayment): Promise<IStripeEntity>;
 
-    adjustLocationsMidSubscription(companyId: string, incrementBy?: number): Promise<void>;
+    adjustLocationsMidSubscription(companyId: string, incrementBy?: number, locations?: ILocation[]): Promise<void>;
 
     cancelStripeSubscription(body: {}): Promise<IStripeEntity>;
 

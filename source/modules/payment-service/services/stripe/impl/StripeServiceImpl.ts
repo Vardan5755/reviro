@@ -133,12 +133,13 @@ export class StripeServiceImpl implements StripeService
      * Creates a new stripeManager customer.
      *
      * @param body - The request body containing payment data.
+     * @param transaction - The transaction object for database operations (optional).
      * @param is_checkout_request - A flag to indicate if the request is a checkout request.
      * @returns The created stripeManager customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if payment creation fails.
      */
-    public async createStripeCustomer(body: ICreatePayment, is_checkout_request: boolean = false): Promise<IStripeEntity>
+    public async createStripeCustomer(body: ICreatePayment, transaction?: Transaction, is_checkout_request: boolean = false): Promise<IStripeEntity>
     {
         const {
             company_id,
@@ -163,7 +164,10 @@ export class StripeServiceImpl implements StripeService
         {
             if (company_id)
             {
-                const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, { attributes: ["stripe_customer_id"] });
+                const existingRecord: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById({ id: company_id }, {
+                    attributes: ["stripe_customer_id"],
+                    transaction
+                });
 
                 if (existingRecord.stripe_customer_id)
                 {
@@ -203,7 +207,7 @@ export class StripeServiceImpl implements StripeService
                 await CompanyServiceImpl.getInstance().update({
                     id: company_id,
                     stripe_customer_id: customer.id
-                });
+                }, { transaction });
             }
         }
         catch (error)
@@ -265,7 +269,7 @@ export class StripeServiceImpl implements StripeService
      * Creates or updates a subscription for a company, setting the quantity to the total number of locations.
      * Reuses your multiphase logic, but the subscription is now at company level.
      */
-    public async createOrUpdateCompanySubscription(paymentData: ICreatePayment[]): Promise<void>
+    public async createOrUpdateCompanySubscription(paymentData: ICreatePayment[], transaction?: Transaction): Promise<void>
     {
         for (const payment of paymentData)
         {
@@ -273,7 +277,7 @@ export class StripeServiceImpl implements StripeService
             {
                 const existingSubscriptionId: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
                     { id: payment.company_id },
-                    { attributes: ["stripe_subscription_id"] }
+                    { attributes: ["stripe_subscription_id"], transaction },
                 );
 
                 if (existingSubscriptionId.stripe_subscription_id)
@@ -283,7 +287,7 @@ export class StripeServiceImpl implements StripeService
                     return;
                 }
 
-                await this.createCompanySubscription(payment);
+                await this.createCompanySubscription(payment, transaction);
             }
             catch (error)
             {
@@ -297,11 +301,12 @@ export class StripeServiceImpl implements StripeService
      *
      * @param companyId - The company id.
      * @param locationDelta - The number of locations to increment the subscription quantity by.
+     * @param locations - The locations to be added.
      * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails.
      */
-    public async adjustLocationsMidSubscription(companyId: string, locationDelta: number = 1): Promise<void>
+    public async adjustLocationsMidSubscription(companyId: string, locationDelta: number = 1, locations?: ILocation[]): Promise<void>
     {
         const existingSubscription: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
             { id: companyId },
@@ -361,6 +366,15 @@ export class StripeServiceImpl implements StripeService
                 auto_advance: true,
                 collection_method: "charge_automatically"
             });
+
+            if (locationDelta > 0)
+            {
+                await this.chargeForStartupBox({
+                    subscription: existingSubscription.subscription,
+                    locations,
+                    stripe_account
+                }, stripe_customer_id);
+            }
 
             logger.info(`Invoice created for additional locations on subscription ${stripe_subscription_id}.`);
         }
@@ -806,13 +820,14 @@ export class StripeServiceImpl implements StripeService
      * Create subscription schedule.
      *
      * @param paymentData - The request body containing payment data.
+     * @param transaction - The transaction object for database operations (optional).
      * @returns The created subscription schedule.
      * @throws ValidationError if validation fails.
      * @throws ServerError if subscription schedule creation fails
      */
-    public async createCompanySubscription(paymentData: ICreatePayment): Promise<IStripeEntity>
+    public async createCompanySubscription(paymentData: ICreatePayment, transaction?: Transaction): Promise<IStripeEntity>
     {
-        const stripeCustomer: IStripeEntity = await this.createStripeCustomer(paymentData);
+        const stripeCustomer: IStripeEntity = await this.createStripeCustomer(paymentData, transaction);
 
         const basePriceId: string = paymentData.subscription.price_id;
         const baseTotalPrice: number = paymentData.subscription.licence_fee;
@@ -836,37 +851,10 @@ export class StripeServiceImpl implements StripeService
             }
         }
 
+        await this.chargeForStartupBox(paymentData, stripeCustomer.id);
+
         totalDiscount = Math.round(totalDiscount * 100) / 100;
         const totalAmount: number = Math.round((baseTotalPrice - totalDiscount) * 100) / 100;
-
-        const startupBoxCount: number = paymentData.locations.filter(loc => loc.startup_box).length;
-
-        if (startupBoxCount > 0)
-        {
-            const startupBoxFee: number = Number(process.env.STARTUP_BOX_FEE) || Number(this.config.stripeConfig.startupBoxFee);
-
-            const totalStartupBoxFee: number = startupBoxFee * startupBoxCount;
-
-            try
-            {
-                await this.stripeManager.stripeClient(paymentData.stripe_account).invoiceItems.create({
-                    customer: stripeCustomer.id,
-                    amount: Math.round(totalStartupBoxFee * 100),
-                    currency: paymentData.subscription.currency || SupportedCurrency.EUR,
-                    description: `Startup Box Fee (${startupBoxCount} location${startupBoxCount > 1 ? "s" : ""})`
-                });
-
-                await this.stripeManager.stripeClient(paymentData.stripe_account).invoices.create({
-                    customer: stripeCustomer.id,
-                    collection_method: "charge_automatically",
-                    auto_advance: true
-                });
-            }
-            catch (error)
-            {
-                throw new ServerError(ServerError.INTERNAL, `Failed to create startup box charge: ${error.message}`);
-            }
-        }
 
         try
         {
@@ -885,7 +873,7 @@ export class StripeServiceImpl implements StripeService
             await CompanyServiceImpl.getInstance().update({
                 id: paymentData.company_id,
                 stripe_subscription_id: subscription.id
-            });
+            }, { transaction });
 
             return <IStripeEntity> this.validate(subscription, StripeEntityValidationTypes.SUBSCRIPTION);
         }
@@ -919,6 +907,7 @@ export class StripeServiceImpl implements StripeService
             customer: stripeCustomerId,
             items: [{ price: priceId, quantity }],
             payment_behavior: "default_incomplete",
+            collection_method: "charge_automatically",
             metadata: {
                 total_amount: NumberFormatter.roundToFixed(totalAmount, 2),
                 duration: durationInMonths.toString(),
@@ -940,6 +929,47 @@ export class StripeServiceImpl implements StripeService
         }
 
         return await this.stripeManager.stripeClient(stripeAccount).subscriptions.create(subscriptionParams);
+    }
+
+    /**
+     * Charges for the startup box.
+     *
+     * @param paymentData - The request body containing payment data.
+     * @param stripe_customer_id - The stripe customer id.
+     * @throws ServerError if charge creation fails.
+     */
+    private async chargeForStartupBox(paymentData: Partial<ICreatePayment>, stripe_customer_id: string): Promise<void>
+    {
+        const { stripe_account, subscription, locations } = paymentData;
+
+        const startupBoxCount: number = locations.filter(loc => loc.startup_box).length;
+
+        if (startupBoxCount > 0)
+        {
+            const startupBoxFee: number = Number(process.env.STARTUP_BOX_FEE) || Number(this.config.stripeConfig.startupBoxFee);
+
+            const totalStartupBoxFee: number = startupBoxFee * startupBoxCount;
+
+            try
+            {
+                await this.stripeManager.stripeClient(stripe_account).invoiceItems.create({
+                    customer: stripe_customer_id,
+                    amount: Math.round(totalStartupBoxFee * 100),
+                    currency: subscription.currency || SupportedCurrency.EUR,
+                    description: `Startup Box Fee (${startupBoxCount} location${startupBoxCount > 1 ? "s" : ""})`
+                });
+
+                await this.stripeManager.stripeClient(stripe_account).invoices.create({
+                    customer: stripe_customer_id,
+                    collection_method: "charge_automatically",
+                    auto_advance: true
+                });
+            }
+            catch (error)
+            {
+                throw new ServerError(ServerError.INTERNAL, `Failed to create startup box charge: ${error.message}`);
+            }
+        }
     }
 
     /**

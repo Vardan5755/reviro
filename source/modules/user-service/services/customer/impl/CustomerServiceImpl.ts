@@ -229,9 +229,9 @@ export class CustomerServiceImpl implements CustomerService
                         this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
                 );
 
-            await this.publishEvents(customer);
+            await this.createSubscription(customer, createPaymentCompanyData, transaction);
 
-            await this.createSubscription(customer, createPaymentCompanyData);
+            await this.publishEvents(customer);
 
             await transaction.commit();
 
@@ -1007,10 +1007,11 @@ export class CustomerServiceImpl implements CustomerService
      *
      * @param customer - The customer.
      * @param createPaymentCompanyData - The payment company data.
+     * @param transaction - The transaction to use.
      * @throws ServerError if subscription creation fails
      * @private
      */
-    private async createSubscription(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[]): Promise<void>
+    private async createSubscription(customer: ICustomer, createPaymentCompanyData: ICreatePaymentCompanyData[], transaction: Transaction): Promise<void>
     {
         try
         {
@@ -1034,7 +1035,7 @@ export class CustomerServiceImpl implements CustomerService
                 };
             });
 
-            await this.stripeService.createOrUpdateCompanySubscription(data);
+            await this.stripeService.createOrUpdateCompanySubscription(data, transaction);
         }
         catch (error)
         {
