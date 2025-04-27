@@ -149,6 +149,14 @@ export class PaymentDataValidator
     });
 
     /**
+     * Schema for validating the request body of getting product prices.
+     */
+    private static getStripeProductPricesRequestBodySchema: ObjectSchema = joi.object().keys({
+        product_id: joi.string().required(),
+        stripe_account: joi.string().valid(...Object.values(StripeAccounts)).default(StripeAccounts.REVIRO)
+    });
+
+    /**
      * Schema for validating the request body of getting prices.
      */
     private static getStripePriceRequestBodySchema: ObjectSchema = joi.object().keys({
@@ -379,6 +387,17 @@ export class PaymentDataValidator
     public static validateGetPricesRequestBody(data: {}): ValidationResult
     {
         return setupValidator(data, PaymentDataValidator.getStripePricesRequestBodySchema);
+    }
+
+    /**
+     * Validates the request body for getting stripe product prices.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
+    public static validateGetProductPricesRequestBody(data: {}): ValidationResult
+    {
+        return setupValidator(data, PaymentDataValidator.getStripeProductPricesRequestBodySchema);
     }
 
     /**

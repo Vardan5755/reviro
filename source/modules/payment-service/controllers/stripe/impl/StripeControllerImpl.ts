@@ -1,18 +1,10 @@
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
-import {
-    StripeController
-} from "@modules/payment-service/controllers/stripe/StripeController";
-import {
-    StripeServiceImpl
-} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
-import {
-    IStripeEntity
-} from "@modules/payment-service/services/stripe/io/IStripe";
-import {
-    StripeService
-} from "@modules/payment-service/services/stripe/StripeService";
+import { StripeController } from "@modules/payment-service/controllers/stripe/StripeController";
+import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import { IStripeEntity } from "@modules/payment-service/services/stripe/io/IStripe";
+import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -254,6 +246,32 @@ export class StripeControllerImpl implements StripeController
         try
         {
             prices = await this.service.getPrices(req.query);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to get stripe prices with error: ${error.message}`);
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, prices, false, HttpStatuses.HTTP_STATUS_CREATED);
+    };
+
+    /**
+     * Get Stripe prices for a specific product.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+    public getProductPricesHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let prices: IStripeEntity[];
+
+        try
+        {
+            prices = await this.service.getProductPrices({ ...req.params, ...req.query });
         }
         catch (error)
         {
