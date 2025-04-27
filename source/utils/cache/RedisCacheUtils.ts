@@ -2,11 +2,18 @@ import { RedisManager } from "@config/redis/RedisManager";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
+import { ChainableCommander, Redis } from "ioredis";
 
 const logger: pino.Logger = createLogger(module);
 
 export class RedisCacheUtils
 {
+    /**
+     * The batch size for deleting keys in Redis.
+     * @private
+     */
+    private static readonly BATCH_SIZE: number = 500;
+
     /**
      * The singleton instance of the RedisCacheUtils class.
      * @private
@@ -143,6 +150,48 @@ export class RedisCacheUtils
         catch (error)
         {
             logger.error(`Error clearing Redis database: ${error.message}`);
+
+            return false;
+        }
+    }
+
+    /**
+     * Deletes all keys in Redis that start with the specified prefix.
+     *
+     * @param prefix The prefix to match keys against.
+     * @returns A promise resolving to true if operation is successful.
+     */
+    public async deleteByPrefix(prefix: string): Promise<boolean>
+    {
+        try
+        {
+            const redisClient: Redis = RedisManager.getInstance().getRedisClient;
+            const pattern: string = `${prefix}*`;
+            const keys: string[] = await redisClient.keys(pattern);
+
+            if (keys.length === 0)
+            {
+                return true;
+            }
+
+            for (let i = 0; i < keys.length; i += RedisCacheUtils.BATCH_SIZE)
+            {
+                const batch: string[] = keys.slice(i, i + RedisCacheUtils.BATCH_SIZE);
+                const pipeline: ChainableCommander = redisClient.multi();
+
+                for (const key of batch)
+                {
+                    pipeline.del(key);
+                }
+
+                await pipeline.exec();
+            }
+
+            return true;
+        }
+        catch (error)
+        {
+            logger.error(`Error deleting keys with prefix "${prefix}" from Redis: ${error.message}`);
 
             return false;
         }

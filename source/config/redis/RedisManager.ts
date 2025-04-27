@@ -1,7 +1,7 @@
 import { InstantiationError } from "@errors/InstantiationError";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
-import { Redis, Redis as RedisClientType } from "ioredis";
+import { Redis } from "ioredis";
 import pino from "pino";
 import { ServiceManager } from "../ServiceManager";
 import Config from "../system-config/Config";
@@ -27,7 +27,7 @@ export class RedisManager extends ServiceManager
      *
      * @private
      */
-    private redisClient: RedisClientType;
+    private redisClient: Redis;
 
     /**
      * Constructor for the RedisManager class.
@@ -68,7 +68,6 @@ export class RedisManager extends ServiceManager
         const {
             host,
             port,
-            password,
             timeout,
             isLazyConnect
         } = Config.getInstance().redisConfig;
@@ -80,10 +79,9 @@ export class RedisManager extends ServiceManager
                 connectTimeout: timeout,
                 host: process.env.REDIS_HOST || host,
                 port: process.env.REDIS_PORT ? parseInt(process.env.REDIS_PORT) : port,
-                password: process.env.REDIS_PASSWORD || password,
                 family: 6,
-                retryStrategy: (times: number) => Math.min(times * 30, 1000),
-                reconnectOnError(error: Error)
+                retryStrategy: (times: number): number => Math.min(times * 30, 1000),
+                reconnectOnError(error: Error): boolean
                 {
                     const targetErrors: RegExp[] = [
                         /READONLY/,
@@ -91,7 +89,7 @@ export class RedisManager extends ServiceManager
                     ];
                     logger.warn(`Redis connection error: ${error.message}`, error);
 
-                    return targetErrors.some((targetError: RegExp) => targetError.test(error.message));
+                    return targetErrors.some((targetError: RegExp): boolean => targetError.test(error.message));
                 }
             });
         }
@@ -119,7 +117,7 @@ export class RedisManager extends ServiceManager
      * @returns The Redis client instance.
      * @throws Will throw an error if the Redis client is not initialized.
      */
-    public get getRedisClient(): RedisClientType
+    public get getRedisClient(): Redis
     {
         if (!this.redisClient)
         {
