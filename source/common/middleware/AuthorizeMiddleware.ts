@@ -1,27 +1,17 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
 import { HttpError } from "@errors/HttpError";
 import { ServerError } from "@errors/ServerError";
-import {
-    AuthorizationService
-} from "@modules/auth-service/authorization/authorize/AuthorizationService";
-import {
-    IUserProfile,
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    AuthenticationService
-} from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
-import {
-    IAuthJwtData
-} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
+import { AuthorizationService } from "@modules/auth-service/authorization/authorize/AuthorizationService";
+import { IUserProfile, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
+import { IAuthJwtData } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
 import { createLogger } from "@utils/logger/Log";
 import { NextFunction, Request, Response } from "express";
 import pino from "pino";
+import { HashUtils } from "@utils/hash/HashUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -194,6 +184,38 @@ export function authenticateApiKey(apiKey: string, header: string): (req: Reques
         const receivedApiKey: string = req.headers[header] as string;
 
         if (!apiKey || apiKey !== receivedApiKey)
+        {
+            next(new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized"));
+
+            return;
+        }
+
+        next();
+    };
+}
+
+/**
+ * Middleware to authenticate public API key
+ *
+ * @param apiKey - The API key to authenticate
+ * @param header - The header to check for the API key
+ */
+export function authenticatePublicApiKey(apiKey: string, header: string): (req: Request, res: Response, next: NextFunction) => void
+{
+    return async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    {
+        const receivedApiKey: string = req.headers[header] as string;
+
+        if (!apiKey || !receivedApiKey)
+        {
+            next(new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized"));
+
+            return;
+        }
+
+        const generateHash: string = HashUtils.generateHash(apiKey);
+
+        if (generateHash !== receivedApiKey)
         {
             next(new HttpError(HttpError.NOT_AUTHORIZED, "Not authorized"));
 
