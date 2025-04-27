@@ -234,7 +234,7 @@ export class TemplateServiceImpl implements TemplateService
             const qrCodeContent = `${process.env.FRONTEND_HOST || config.frontend_url}/heroboard/${location.slug || location.location_id}`;
 
             const qrDir: string = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
-            const qrFileName: string = `${location.slug || location.location_id}-${template.name}-${template.locale}.png`;
+            const qrFileName: string = `${location.location_id}-${template.name}-${template.locale}.png`;
 
             const isQrNeeded: boolean = [
                 RenderCase.QR_ONLY,
