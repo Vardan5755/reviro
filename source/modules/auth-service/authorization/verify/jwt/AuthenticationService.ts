@@ -6,32 +6,17 @@ import Config from "@config/system-config/Config";
 import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IAuthJwtData,
-    JWT_ERRORS,
-    JWTError
-} from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import {
-    JwtConstants
-} from "@modules/auth-service/authorization/verify/jwt/io/JwtConstants";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import {
-    ReviewerServiceImpl
-} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { IAuthJwtData, JWT_ERRORS, JWTError } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
+import { JwtConstants } from "@modules/auth-service/authorization/verify/jwt/io/JwtConstants";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import jwt, { JwtPayload, SignOptions, VerifyErrors } from "jsonwebtoken";
 import pino from "pino";
-import {
-    IUserProfile,
-    LoggedInUser
-} from "../../authorize/io/IVerifiedRequest";
+import { IUserProfile, LoggedInUser } from "../../authorize/io/IVerifiedRequest";
 import { IServiceConfig } from "./io/IConfig";
 import { JwtValidator } from "./validator/JwtValidator";
 
@@ -189,7 +174,7 @@ export class AuthenticationService
     {
         try
         {
-            return jwt.sign(payload, (secret || Config.getInstance().authConfig.jwt_secret), { ...signOptions });
+            return jwt.sign(payload, (secret || Config.getInstance().authConfig.jwt_secret), signOptions);
         }
         catch (error)
         {
