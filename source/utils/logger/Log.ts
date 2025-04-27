@@ -1,5 +1,48 @@
 import path from "node:path";
 import pino from "pino";
+import { Constants } from "@common/io/Constants";
+import type { LokiOptions } from "pino-loki";
+import dotenv from "dotenv";
+import process from "node:process";
+
+dotenv.config();
+
+const transport = pino.transport<LokiOptions>({
+    target: "pino-loki",
+    options: {
+        batching: true,
+        interval: 5,
+        labels: {
+            app: process.env.APP_NAME,
+            env: process.env.NODE_ENV || Constants.ENVIRONMENTS.DEVELOPMENT
+        },
+        host: process.env.LOKI_HOST,
+        basicAuth: {
+            username: process.env.LOKI_USERNAME,
+            password: process.env.LOKI_PASSWORD
+        }
+    }
+});
+
+/**
+ * Factory function to create a pino logger with a specified name.
+ *
+ * @param loggerName - The name of the logger.
+ * @returns A pino.Logger instance.
+ */
+function logFactory(loggerName: string): pino.Logger
+{
+    const isProduction: boolean = process.env.NODE_ENV === Constants.ENVIRONMENTS.PRODUCTION;
+
+    return pino({
+        name: loggerName,
+        formatters: {
+            level: (level) => ({ level })
+        },
+        base: undefined,
+        timestamp: pino.stdTimeFunctions.isoTime
+    }, isProduction ? transport : undefined);
+}
 
 /**
  * Creates a logger instance with a specified name.
@@ -27,27 +70,6 @@ export function createLogger(name?: string | NodeModule): pino.Logger
 }
 
 const logger: pino.Logger = logFactory("unhandled");
-
-/**
- * Factory function to create a pino logger with a specified name.
- *
- * @param loggerName - The name of the logger.
- * @returns A pino.Logger instance.
- */
-function logFactory(loggerName: string): pino.Logger
-{
-    return pino({
-        name: loggerName,
-        formatters: {
-            level: (level: string, levelNum: number) =>
-            {
-                return { level };
-            }
-        },
-        base: undefined,
-        timestamp: false
-    });
-}
 
 /**
  * Handles uncaught exceptions by logging the error.
