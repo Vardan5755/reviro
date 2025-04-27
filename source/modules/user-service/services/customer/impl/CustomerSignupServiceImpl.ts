@@ -33,12 +33,14 @@ import dotenv from "dotenv";
 import pino from "pino";
 import { Transaction } from "sequelize";
 import process from "node:process";
-import { UserUtils } from "@utils/user/UserUtils";
 import { CustomerService } from "@modules/user-service/services/customer/CustomerService";
 import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ICheckoutSession } from "@modules/payment-service/services/stripe/io/IStripe";
 import { StripeServiceSignupImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceSignupImpl";
 import { TransactionUtils } from "@utils/db/TransactionUtils";
+import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
+import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { ValidationError } from "@errors/ValidationError";
 
 dotenv.config();
 
@@ -101,7 +103,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
      */
     public async signup(customerOnboarding: ICustomerOnboarding): Promise<ICustomer>
     {
-        await UserUtils.checkEmailExists<Customer>(Customer, customerOnboarding.customer.email, ResourceTypes.CUSTOMER);
+        await this.cleanupIncompleteCustomer(customerOnboarding.customer.email);
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -138,8 +140,6 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
             throw error;
         }
 
-        let checkoutSession: ICheckoutSession;
-
         try
         {
             const createPaymentCompanyData: ICreatePaymentCompanyData[] =
@@ -150,7 +150,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
 
             const data: ICreatePaymentCompanyData = createPaymentCompanyData[0];
 
-            checkoutSession = await StripeServiceSignupImpl.getInstance().createSignupCheckoutSession({
+            const checkoutSession: ICheckoutSession = await StripeServiceSignupImpl.getInstance().createSignupCheckoutSession({
                 company_id: data.company.company_id,
                 customer_id: customer.customer_id,
                 stripe_customer_id: data.company.stripe_customer_id,
@@ -164,20 +164,56 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
             await transaction.commit();
 
             const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
+
+            await Promise.all(locations.map(
+                async (location: ILocation): Promise<IGenerateTemplateGroup> =>
+                    TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })
+            ));
+
             await ReviewServiceImpl.getInstance().initiateFetchReviewsJob(locations);
+
+            return { ...customer, stripe_key: checkoutSession.client_secret };
         }
         catch (err)
+        {
+            logger.error(`Failed to create company or its associations: ${err.message}`);
+            throw err;
+        }
+        finally
         {
             if (!TransactionUtils.isTransactionCommited(transaction))
             {
                 await transaction.rollback();
             }
+        }
+    }
 
-            logger.error(`Failed to create company or its associations: ${err.message}`);
-            throw err;
+    /**
+     * Cleans up incomplete customer data.
+     *
+     * @param email - The email of the customer to clean up.
+     * @throws ValidationError if the customer already exists with a different status.
+     */
+    private async cleanupIncompleteCustomer(email: string): Promise<void>
+    {
+        const existingCustomer: Customer = await Customer.findOne({ where: { email } });
+
+        if (!existingCustomer)
+        {
+            return;
         }
 
-        return { ...customer, stripe_key: checkoutSession.client_secret };
+        if (existingCustomer.onboarding_status !== OnboardingStatuses.INCOMPLETE)
+        {
+            throw new ValidationError(
+                ValidationError.DUPLICATE_ENTRY,
+                `Customer with email ${email} already exists.`,
+                ["email"],
+                { resource: ResourceTypes.CUSTOMER, conflicts: [email] }
+            );
+        }
+
+        await this.customerService.delete({ id: existingCustomer.customer_id });
     }
 
     /**

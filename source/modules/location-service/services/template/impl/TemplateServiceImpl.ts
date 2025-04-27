@@ -94,7 +94,7 @@ export class TemplateServiceImpl implements TemplateService
      */
     public async fetchByLocationId(params: Partial<IById>, options: FindOptions = {}): Promise<IGenerateTemplateGroup>
     {
-        let is_generated: boolean = false;
+        let is_generating: boolean = false;
 
         const { location_id, locale = SupportedLocale.EN } = params;
 
@@ -123,7 +123,8 @@ export class TemplateServiceImpl implements TemplateService
                 where: {
                     location_id: location.location_id,
                     locale
-                }
+                },
+                ...options
             });
 
             const generatedTemplateMap: Map<string, GeneratedTemplate> = new Map();
@@ -152,6 +153,8 @@ export class TemplateServiceImpl implements TemplateService
 
                 if (isAlreadyGenerating)
                 {
+                    is_generating = true;
+
                     continue;
                 }
 
@@ -162,7 +165,7 @@ export class TemplateServiceImpl implements TemplateService
                     locale
                 });
 
-                is_generated = true;
+                is_generating = true;
 
                 generatedTemplates.push({ ...newGeneratedTemplate, template });
             }
@@ -172,7 +175,7 @@ export class TemplateServiceImpl implements TemplateService
                 physical
             } = this.groupTemplates(generatedTemplates);
 
-            return { web, physical, is_generated };
+            return { web, physical, is_generated: is_generating };
         }
         catch (error)
         {

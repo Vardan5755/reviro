@@ -16,19 +16,21 @@ export class UserUtils
      * @param model - The model to check against.
      * @param email - The email to check for.
      * @param resource - The resource type (e.g., USER, CUSTOMER).
+     * @param filters - Additional filters to apply when checking for existing emails.
      * @throws ValidationError if the email already exists.
      */
     public static async checkEmailExists<T extends Model>(
         model: ModelStatic<T>,
         email: string,
-        resource: ResourceTypes
+        resource: ResourceTypes,
+        filters: {} = {}
     ): Promise<void>
     {
         let existing: T;
 
         try
         {
-            const where = { where: { email } } as unknown as NonNullFindOptions<Attributes<T>>;
+            const where = { where: { email, ...filters } } as unknown as NonNullFindOptions<Attributes<T>>;
             existing = await model.findOne(where);
         }
         catch (error)
