@@ -1027,6 +1027,7 @@ export class StripeServiceImpl implements StripeService
         {
             const request_params: Stripe.PriceListParams = {
                 limit: 100,
+                active: true,
                 expand: ["data.recurring"]
             };
 
