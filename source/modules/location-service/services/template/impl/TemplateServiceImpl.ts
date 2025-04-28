@@ -3,7 +3,6 @@ import { IById } from "@common/io/ICustomService";
 import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
 import { Template } from "@config/db/models/Template";
 import Config from "@config/system-config/Config";
-import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { TemplateError } from "@errors/TemplateError";
@@ -39,6 +38,7 @@ import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { IBaseEvent } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { IAuthConfig } from "@config/system-config/io/IAuthConfig";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -103,13 +103,12 @@ export class TemplateServiceImpl implements TemplateService
             };
         }
 
-        let is_generating: boolean = false;
-
+        let is_generating = false;
         const { location_id, locale = SupportedLocale.EN } = params;
 
         try
         {
-            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
+            const location = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 ...options,
                 attributes: [
                     "location_id",
@@ -129,19 +128,18 @@ export class TemplateServiceImpl implements TemplateService
             const generatedTemplates: IGenerateTemplate[] = [];
 
             const existingGeneratedTemplates: GeneratedTemplate[] = await GeneratedTemplate.findAll({
-                where: {
-                    location_id: location.location_id,
-                    locale
-                },
+                where: { location_id: location.location_id, locale },
                 ...options
             });
 
-            const generatedTemplateMap: Map<string, GeneratedTemplate> = new Map();
+            const generatedTemplateMap = new Map<string, GeneratedTemplate>();
 
             for (const genTemplate of existingGeneratedTemplates)
             {
                 generatedTemplateMap.set(genTemplate.template_id, genTemplate);
             }
+
+            const templatesToGenerate: ITemplate[] = [];
 
             for (const template of plainTemplates)
             {
@@ -157,38 +155,33 @@ export class TemplateServiceImpl implements TemplateService
                 }
 
                 const redisKey = `template_generation:location:${location.location_id}:template:${template.template_id}:locale:${locale}`;
-
-                const isAlreadyGenerating: boolean = await this.redisUtils.exists(redisKey);
+                const isAlreadyGenerating = await this.redisUtils.exists(redisKey);
 
                 if (isAlreadyGenerating)
                 {
                     is_generating = true;
-
                     continue;
                 }
 
                 await this.redisUtils.put(redisKey, "generating", 2 * 60);
 
-                const newGeneratedTemplate: IGenerateTemplate = await this.generateTemplateForLocation(location, {
-                    ...template,
-                    locale
-                });
+                templatesToGenerate.push({ ...template, locale });
 
                 is_generating = true;
-
-                generatedTemplates.push({ ...newGeneratedTemplate, template });
             }
 
-            const {
-                web,
-                physical
-            } = this.groupTemplates(generatedTemplates);
+            if (templatesToGenerate.length > 0)
+            {
+                await this.generateTemplatesForLocation(location, templatesToGenerate);
+            }
+
+            const { web, physical } = this.groupTemplates(generatedTemplates);
 
             return { web, physical, is_generated: is_generating };
         }
         catch (error)
         {
-            const errMessage: string = `Error fetching templates for location: ${error.message}`;
+            const errMessage = `Error fetching templates for location: ${error.message}`;
             logger.error(errMessage);
 
             await RedisCacheUtils.getInstance().deleteByPrefix(`template_generation:location:${location_id}:template:`);
@@ -262,61 +255,60 @@ export class TemplateServiceImpl implements TemplateService
     }
 
     /**
-     * Generate a template dynamically for a specific location.
+     * Generate multiple templates dynamically for a specific location.
      *
-     * @param location - The location for which to generate the template.
-     * @param template - The template to generate.
+     * @param location - The location for which to generate the templates.
+     * @param templates - The templates to generate.
      * @private
      */
-    private async generateTemplateForLocation(location: ILocation, template: ITemplate): Promise<IGenerateTemplate>
+    private async generateTemplatesForLocation(location: ILocation, templates: ITemplate[]): Promise<void>
     {
         try
         {
             const config: IAuthConfig = Config.getInstance().authConfig;
 
-            const qrCodeContent = `${process.env.FRONTEND_HOST || config.frontend_url}/heroboard/${location.slug || location.location_id}`;
+            const qrDir = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
 
-            const qrDir: string = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
-            const qrFileName: string = `${location.location_id}-${template.name}-${template.locale}.png`;
+            const templatesData: IGenerateMarketingMaterialsData[] = [];
 
-            const isQrNeeded: boolean = [
-                RenderCase.QR_ONLY,
-                RenderCase.QR_AND_URL
-            ].some((renderCase: RenderCase): boolean => template.render_case === renderCase);
-
-            if (isQrNeeded)
+            for (const template of templates)
             {
-                await QrUtils.generateQRCode(qrDir, qrFileName, qrCodeContent);
-            }
+                const qrCodeContent: string = `${process.env.FRONTEND_HOST || config.frontend_url}/heroboard/${location.slug || location.location_id}`;
+                const qrFileName: string = `${location.location_id}-${template.name}-${template.locale}.png`;
 
-            const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
+                const isQrNeeded: boolean = [
+                    RenderCase.QR_ONLY,
+                    RenderCase.QR_AND_URL
+                ].some((renderCase: RenderCase): boolean => template.render_case === renderCase);
 
-            const { queues } = RabbitConfig;
+                if (isQrNeeded)
+                {
+                    await QrUtils.generateQRCode(qrDir, qrFileName, qrCodeContent);
+                }
 
-            const event: IBaseEvent<IGenerateMarketingMaterialsData> = {
-                eventName: Actions.GENERATE_MARKETING_MATERIAL,
-                eventData: {
+                const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
+
+                templatesData.push({
                     location_id: location.location_id,
                     template,
                     fileName,
                     qrCodeContent,
                     qrFileName
-                }
+                });
+            }
+
+            const { queues } = RabbitConfig;
+
+            const event: IBaseEvent<IGenerateMarketingMaterialsData[]> = {
+                eventName: Actions.GENERATE_MARKETING_MATERIAL,
+                eventData: templatesData
             };
 
             await RabbitManager.getInstance().publish(event, queues.fileGenerationCommand.exchange, queues.fileGenerationCommand.bindingKey);
-
-            return <IGenerateTemplate> this.validateOutput({
-                location_id: location.location_id,
-                template_id: template.template_id,
-                qr_code: qrCodeContent,
-                locale: template.locale,
-                generated_path: `/templates/${fileName}.${template.export_format}`
-            }, ValidationTypes.SINGLE);
         }
         catch (error)
         {
-            const errMessage: string = `Error generating template for location: ${error.message}`;
+            const errMessage = `Error generating templates for location: ${error.message}`;
             logger.error(errMessage);
             throw new TemplateError(TemplateError.TEMPLATE_GENERATION_FAILED, errMessage);
         }

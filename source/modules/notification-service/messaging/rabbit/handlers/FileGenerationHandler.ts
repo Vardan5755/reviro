@@ -13,6 +13,10 @@ import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actio
 import { IBaseEvent } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
 import { IGenerateMarketingMaterialsData } from "@modules/location-service/services/io/ITemplate";
 import { GeneratedTemplate } from "@config/db/models/GeneratedTemplate";
+import { Browser } from "puppeteer";
+import { PdfUtils } from "@utils/pdf/PdfUtils";
+import { SocketManager } from "@config/messaging/socket/SocketManager";
+import { SocketEvents } from "@config/messaging/socket/io/ISocket";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -95,43 +99,72 @@ export class FileGenerationHandler implements Consumer
      * @param messageData The message data.
      * @param message The message.
      */
-    private async generateMarketingMaterials(messageData: IBaseEvent<IGenerateMarketingMaterialsData>, message: Message)
+    private async generateMarketingMaterials(messageData: IBaseEvent<IGenerateMarketingMaterialsData[]>, message: Message)
     {
         const eventDataValidation: ValidationResult = TemplateDataValidator.validateGenerateTemplateMessageBody(messageData.eventData);
 
-        const { template, location_id, fileName, qrCodeContent, qrFileName } = eventDataValidation.value;
+        let browser: Browser | undefined;
+        const generatedTemplatesToInsert: Partial<GeneratedTemplate>[] = [];
 
         try
         {
-            await GeneratorContext.getInstance().generateTemplate(
-                template,
-                fileName,
-                qrCodeContent,
-                qrFileName
-            );
+            browser = await PdfUtils.launchBrowser();
 
-            await GeneratedTemplate.create({
-                location_id: location_id,
-                template_id: template.template_id,
-                qr_code: qrCodeContent,
-                locale: template.locale,
-                generated_path: `/templates/${fileName}.${template.export_format}`
-            });
+            for (const templateData of eventDataValidation.value)
+            {
+                const { template, location_id, fileName, qrCodeContent, qrFileName } = templateData;
+
+                try
+                {
+                    await GeneratorContext.getInstance().generateTemplate(
+                        template,
+                        fileName,
+                        qrCodeContent,
+                        qrFileName,
+                        browser
+                    );
+
+                    generatedTemplatesToInsert.push({
+                        location_id,
+                        template_id: template.template_id,
+                        qr_code: qrCodeContent,
+                        locale: template.locale,
+                        generated_path: `/templates/${fileName}.${template.export_format}`
+                    });
+                }
+                catch (error)
+                {
+                    logger.error(`Error generating template for location ${location_id} and template ${template.template_id}: ${error.message}`);
+
+                    if (!(error instanceof ValidationError))
+                    {
+                        throw error;
+                    }
+                }
+            }
+
+            if (generatedTemplatesToInsert.length > 0)
+            {
+                await GeneratedTemplate.bulkCreate(generatedTemplatesToInsert);
+            }
 
             this.channel.ack(message);
+
+            SocketManager.getInstance().broadcast(SocketEvents.TEMPLATE_GENERATION, {
+                is_generation_finished: true
+            });
         }
         catch (error)
         {
-            logger.error(error.message);
-
-            if (error instanceof ValidationError)
-            {
-                this.channel.ack(message);
-
-                return;
-            }
-
+            logger.error(`Error processing marketing materials batch: ${error.message}`);
             this.channel.nack(message);
+        }
+        finally
+        {
+            if (browser)
+            {
+                await browser.close();
+            }
         }
     }
 }

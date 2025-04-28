@@ -74,7 +74,7 @@ export class TemplateDataValidator
      * Schema for validating the request body of a message to generate template.
      * @private
      */
-    private static templateMessageValidater: ObjectSchema = joi.object().keys({
+    private static templateMessageValidater: ArraySchema = joi.array().items(joi.object().keys({
         template: TemplateDataValidator.templateSchema,
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
@@ -83,7 +83,7 @@ export class TemplateDataValidator
         fileName: joi.string().required(),
         qrCodeContent: joi.string().required(),
         qrFileName: joi.string().required()
-    });
+    }));
 
     /**
      * Schema for validating the request body of fetching a template by location id.
@@ -155,7 +155,7 @@ export class TemplateDataValidator
      * @param data - The data to validate.
      * @returns The validation result.
      */
-    public static validateGenerateTemplateMessageBody(data: {}): ValidationResult
+    public static validateGenerateTemplateMessageBody(data: {}[]): ValidationResult
     {
         return setupValidator(data, TemplateDataValidator.templateMessageValidater);
     }

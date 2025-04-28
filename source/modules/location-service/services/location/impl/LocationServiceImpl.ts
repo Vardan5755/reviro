@@ -145,9 +145,34 @@ export class LocationServiceImpl implements LocationService
             plainLocations.push(location.toJSON<ILocation>());
         }
 
-        if (!isOnboardingFlow)
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
         {
-            await this.adjustLocationsMidSubscription(company_id, plainLocations);
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
+        }
+
+        try
+        {
+            if (!isOnboardingFlow)
+            {
+                await this.adjustLocationsMidSubscription(company_id, plainLocations);
+            }
+
+            if (transaction)
+            {
+                await transaction.commit();
+            }
+        }
+        catch (error)
+        {
+            if (transaction)
+            {
+                await transaction.rollback();
+            }
+
+            throw new ServerError(ServerError.INTERNAL, `Failed to create location with error:  ${error.message}`);
         }
 
         const disableCron: boolean = process.env.DISABLE_CRON === "true";
@@ -266,25 +291,28 @@ export class LocationServiceImpl implements LocationService
                 onboarding_status: OnboardingStatuses.LOCATION_CREATED
             }, { transaction });
 
-            const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
-            const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
-
-            const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
-                item_id: item.item_id,
-                order_quantity: item.min_order_quantity
-            }));
-
-            for (const location of plainLocations)
+            if (process.env.IS_FULFILLMENT_ENABLED === "true")
             {
-                await CustomerOrderServiceImpl.getInstance().create({
-                    status: OrderStatus.ORDER_CREATED,
-                    customer_id,
-                    company_id,
-                    location_id: location.location_id,
-                    partner_id: partners.data[0]?.partner_id,
-                    priority: DateUtils.calculatePriority(customer.companies[0]?.subscription?.start_date),
-                    items: itemIds
-                }, { transaction });
+                const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
+                const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+
+                const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+                    item_id: item.item_id,
+                    order_quantity: item.min_order_quantity
+                }));
+
+                for (const location of plainLocations)
+                {
+                    await CustomerOrderServiceImpl.getInstance().create({
+                        status: OrderStatus.ORDER_CREATED,
+                        customer_id,
+                        company_id,
+                        location_id: location.location_id,
+                        partner_id: partners.data[0]?.partner_id,
+                        priority: DateUtils.calculatePriority(customer.companies[0]?.subscription?.start_date),
+                        items: itemIds
+                    }, { transaction });
+                }
             }
 
             SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, {
