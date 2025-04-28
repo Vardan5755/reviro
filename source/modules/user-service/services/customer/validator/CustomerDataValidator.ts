@@ -7,6 +7,7 @@ import { PaginationValidator } from "@utils/pagination/app/validator/PaginationV
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 import { BillingCycle } from "@modules/payment-service/services/io/ISubscription";
+import { PasswordValidator } from "@modules/auth-service/controllers/validator/PasswordValidator";
 
 /**
  * Class for validating customer data using joi schemas.
@@ -244,7 +245,7 @@ export class CustomerDataValidator
         customer_call_date: joi.number().allow(Constants.NULL),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         image: joi.string(),
-        password: joi.string().max(Constants.MAX_STRING_LENGTH),
+        password: PasswordValidator.strongPasswordValidationSchema,
         is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
     });
