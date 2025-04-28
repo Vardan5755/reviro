@@ -649,6 +649,8 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
 
+        logger.info(customers, "Fetched all customers");
+
         return <IPaginatedResult<ICustomer>> this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 

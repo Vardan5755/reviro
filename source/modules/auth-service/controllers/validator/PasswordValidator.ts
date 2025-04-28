@@ -15,7 +15,6 @@ export class PasswordValidator
         .pattern(/[0-9]/, { name: "digit" })
         .pattern(/[!@#$%^&*(),.?":{}|<>]/, { name: "special character" })
         .pattern(/^\S*$/)
-        .required()
         .messages({
             "string.pattern.name": "Password must contain at least one {#name}.",
             "string.pattern.base": "Password must not contain spaces.",
@@ -28,7 +27,7 @@ export class PasswordValidator
      * @private
      */
     private static createPasswordRequestBodySchema: ObjectSchema = joi.object().keys({
-        password: PasswordValidator.strongPasswordValidationSchema
+        password: PasswordValidator.strongPasswordValidationSchema.required()
     });
 
     /**
