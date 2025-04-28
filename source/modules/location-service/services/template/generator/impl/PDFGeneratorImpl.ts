@@ -13,6 +13,7 @@ import {
 } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { SupportedLocale } from "@common/io/enum/Language";
 import { IDimensions } from "@utils/pdf/io/IPdf";
+import { Browser } from "puppeteer";
 
 /**
  * PDF template generator.
@@ -79,8 +80,9 @@ export class PDFGeneratorImpl implements TemplateGenerator
      * @param outputPath Path to save the generated template.
      * @param qrCodeContent Path to save the generated template.
      * @param qrFileName Name of the QR code file.
+     * @param browser The browser instance to use (optional).
      */
-    public async generate(template: ITemplate, outputPath: string, qrCodeContent: string, qrFileName: string): Promise<void>
+    public async generate(template: ITemplate, outputPath: string, qrCodeContent: string, qrFileName: string, browser?: Browser): Promise<void>
     {
         try
         {
@@ -120,7 +122,8 @@ export class PDFGeneratorImpl implements TemplateGenerator
                 outputPath,
                 this.format,
                 this.getEffectivePrintFormat(template.material_type),
-                this.getEffectiveDimensions(template.material_type)
+                this.getEffectiveDimensions(template.material_type),
+                browser
             );
         }
         catch (error)
