@@ -41,7 +41,7 @@ export class ReviewerDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  reviewer by id.
+     * Schema for validating the request body of get reviewer by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
