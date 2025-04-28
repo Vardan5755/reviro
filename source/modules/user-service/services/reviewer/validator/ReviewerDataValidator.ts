@@ -1,13 +1,7 @@
 import { Constants } from "@common/io/Constants";
-import {
-    LocationDataValidator
-} from "@modules/location-service/services/location/validator/LocationDataValidator";
-import {
-    ReviewDataValidator
-} from "@modules/review-service/services/validator/ReviewDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
+import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -25,6 +19,7 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -61,6 +56,7 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)
@@ -86,6 +82,7 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -140,6 +137,7 @@ export class ReviewerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         email: joi.string().email().allow(Constants.NULL, Constants.EMPTY_STRING),
