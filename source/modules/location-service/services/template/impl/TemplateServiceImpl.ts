@@ -99,16 +99,16 @@ export class TemplateServiceImpl implements TemplateService
             return {
                 web: [],
                 physical: [],
-                is_generated: false
+                is_generating: false
             };
         }
 
-        let is_generating = false;
+        let is_generating: boolean = false;
         const { location_id, locale = SupportedLocale.EN } = params;
 
         try
         {
-            const location = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
+            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, {
                 ...options,
                 attributes: [
                     "location_id",
@@ -154,8 +154,8 @@ export class TemplateServiceImpl implements TemplateService
                     continue;
                 }
 
-                const redisKey = `template_generation:location:${location.location_id}:template:${template.template_id}:locale:${locale}`;
-                const isAlreadyGenerating = await this.redisUtils.exists(redisKey);
+                const redisKey: string = `template_generation:location:${location.location_id}:template:${template.template_id}:locale:${locale}`;
+                const isAlreadyGenerating: boolean = await this.redisUtils.exists(redisKey);
 
                 if (isAlreadyGenerating)
                 {
@@ -177,7 +177,7 @@ export class TemplateServiceImpl implements TemplateService
 
             const { web, physical } = this.groupTemplates(generatedTemplates);
 
-            return { web, physical, is_generated: is_generating };
+            return { web, physical, is_generating };
         }
         catch (error)
         {
