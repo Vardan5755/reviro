@@ -359,19 +359,31 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                     customerToUpdate.last_name = billingName.split(" ")[1] || "";
                 }
 
-                await Promise.all([
+                const promises: Promise<any>[] = [
                     CustomerServiceImpl.getInstance().update(customerToUpdate),
+                    CompanyServiceImpl.getInstance().update(companyToUpdate)
+                ];
 
-                    CompanyServiceImpl.getInstance().update(companyToUpdate),
-
-                    isSignupFlow ? Promise.resolve() : SubscriptionServiceImpl.getInstance().create({
+                if (!isSignupFlow)
+                {
+                    promises.push(SubscriptionServiceImpl.getInstance().create({
                         customer_id: paymentData.customer_id,
                         company_id: paymentData.company_id,
                         ...paymentData.subscription
-                    }),
+                    }));
+                }
 
-                    billing ? BillingServiceImpl.getInstance().create(billing) : Promise.resolve()
-                ]);
+                if (billing)
+                {
+                    promises.push(BillingServiceImpl.getInstance().create(billing));
+                }
+
+                await Promise.all(promises).catch(error =>
+                {
+                    const errMessage: string = `CheckoutSession: Error updating customer or company: ${error.message}`;
+                    logger.error(errMessage);
+                    throw new ServerError(ServerError.INTERNAL, errMessage);
+                });
 
                 if (isSignupFlow)
                 {
