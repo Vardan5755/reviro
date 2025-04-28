@@ -255,7 +255,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, prices, false, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, prices);
     };
 
     /**
@@ -281,7 +281,7 @@ export class StripeControllerImpl implements StripeController
             return;
         }
 
-        this.handleSuccessResponse(res, prices, false, HttpStatuses.HTTP_STATUS_CREATED);
+        this.handleSuccessResponse(res, prices);
     };
 
     /**
