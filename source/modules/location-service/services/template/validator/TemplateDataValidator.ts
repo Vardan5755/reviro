@@ -75,7 +75,7 @@ export class TemplateDataValidator
      * @private
      */
     private static templateMessageValidater: ArraySchema = joi.array().items(joi.object().keys({
-        template: TemplateDataValidator.templateSchema,
+        template: TemplateDataValidator.templateSchema.required(),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

@@ -191,6 +191,56 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 title: "Werde ein ökologischer Held und gestalte eine bessere Zukunft!",
                 step_1: "Scanne den QR-Code"
             }
+        },
+        [TemplateType.CUSTOM]: {
+            template_1: {
+                title: "Pflanze einen Baum & wachse in die Zukunft mit",
+                title_label: "deiner Bewertung",
+                step_1: "Scanne den QR-Code",
+                step_2: "Hinterlasse",
+                step_2_label: "dein Feedback",
+                step_3: "Wir pflanzen einen Baum"
+            },
+            template_2: {
+                title: "Hinterlasse eine Bewertung & pflanze einen",
+                title_label: "Baum!",
+                description: "Jedes Feedback, das du hinterlässt, hilft dabei, einen echten Baum in Regionen zu pflanzen,\n" +
+                    "die ihn am dringendsten brauchen – dank unserer Partnerschaft mit\n" +
+                    "Reviro. Du wirst Teil einer weltweiten Aufforstungsbewegung.\n" +
+                    "Deine Bewertung unterstützt wichtige Projekte, die Lebensräume wiederherstellen, Wildtiere schützen und lokale Gemeinschaften stärken. Zusammen wachsen wir einer grüneren Zukunft entgegen.\n",
+                step_1: "Scanne den",
+                step_1_label: "QR-Code",
+                step_2: "Schreibe eine",
+                step_2_label: "Bewertung",
+                step_3: "Es wird",
+                step_3_label: "ein Baum",
+                step_3_label_2: "gepflanzt"
+            },
+            template_3: {
+                title: "Hinterlasse eine Bewertung & pflanze einen Baum!",
+                description: "Mit deiner Bewertung hilfst du, Wälder in dringend benötigten Regionen wiederherzustellen.\n" +
+                    "Dank unserer Partnerschaft mit Reviro finanziert jedes Feedback direkt das Pflanzen neuer Bäume –\n" +
+                    "für mehr Biodiversität, stabile Ökosysteme und neue Chancen für lokale Gemeinschaften.\n" +
+                    "Ein einfacher Schritt mit globaler Wirkung: Scanne einfach den QR-Code, teile deine Gedanken und sieh zu, wie deine Stimme grüne Lebensräume auf der ganzen Welt entstehen lässt.\n" +
+                    "Ob Lob für großartigen Service oder Verbesserungsvorschläge – deine Worte tragen dazu bei, neue Lebensräume zu schaffen, die Luftqualität zu verbessern und eine gesündere Umwelt für kommende Generationen zu fördern.\n" +
+                    "Mach mit und gestalte Nachhaltigkeit – eine Bewertung nach der anderen.",
+                step_1: "Scanne den QR-Code",
+                step_2: "Hinterlasse",
+                step_2_label: "dein Feedback",
+                step_3: "Wir pflanzen einen Baum"
+            },
+            template_4: {
+                title: "Ein Baum Gepflanzt",
+                subtitle: "Für jede Bewertung, die wir erhalten!",
+                description: "Wiederaufforstung unseres Planeten, eine Bewertung nach der anderen.\n" +
+                    "Jedes Feedback, das du gibst, hilft dabei, einen echten Baum in dringend benötigten Regionen zu pflanzen –\n" +
+                    "dank unserer Partnerschaft mit Reviro. Durch einfaches Scannen des QR-Codes und Teilen deiner Erfahrung\n" +
+                    "wirst du Teil einer globalen Aufforstungsbewegung.\n" +
+                    "Deine Bewertung unterstützt wichtige Projekte, die Lebensräume wiederherstellen, Wildtiere schützen und lokale Gemeinschaften stärken.\n" +
+                    "Gemeinsam gestalten wir eine grünere Zukunft – eine Bewertung, ein Baum, eine Zukunft.\n" +
+                    "Scanne jetzt und sei dabei!",
+                scan_qr: "Scanne den QR-Code und sei Teil unserer Bewegung!"
+            }
         }
     },
     [SupportedLocale.DE_FORMAL]: {
@@ -227,6 +277,56 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_5: {
                 title: "Werden Sie ein ökologischer Held und gestalten Sie eine bessere Zukunft!",
                 step_1: "Scannen Sie den QR-Code"
+            }
+        },
+        [TemplateType.CUSTOM]: {
+            template_1: {
+                title: "Pflanzen Sie einen Baum & gestalten Sie die Zukunft mit",
+                title_label: "Ihrer Bewertung",
+                step_1: "Scannen Sie den QR-Code",
+                step_2: "Hinterlassen Sie",
+                step_2_label: "Ihr Feedback",
+                step_3: "Wir pflanzen einen Baum"
+            },
+            template_2: {
+                title: "Hinterlassen Sie eine Bewertung & pflanzen Sie einen",
+                title_label: "Baum!",
+                description: "Jedes Feedback, das Sie hinterlassen, hilft dabei, einen echten Baum in Regionen zu pflanzen,\n" +
+                    "die ihn am dringendsten benötigen – dank unserer Partnerschaft mit\n" +
+                    "Reviro. Sie werden Teil einer weltweiten Aufforstungsbewegung.\n" +
+                    "Ihre Bewertung unterstützt wichtige Projekte, die Lebensräume wiederherstellen, Wildtiere schützen und lokale Gemeinschaften stärken. Gemeinsam gestalten wir eine grünere Zukunft.\n",
+                step_1: "Scannen Sie den",
+                step_1_label: "QR-Code",
+                step_2: "Schreiben Sie eine",
+                step_2_label: "Bewertung",
+                step_3: "Es wird",
+                step_3_label: "ein Baum",
+                step_3_label_2: "gepflanzt"
+            },
+            template_3: {
+                title: "Hinterlassen Sie eine Bewertung & pflanzen Sie einen Baum!",
+                description: "Mit Ihrer Bewertung helfen Sie, Wälder in dringend benötigten Regionen wiederherzustellen.\n" +
+                    "Dank unserer Partnerschaft mit Reviro finanziert jedes Feedback direkt das Pflanzen neuer Bäume –\n" +
+                    "für mehr Biodiversität, stabilere Ökosysteme und neue Chancen für lokale Gemeinschaften.\n" +
+                    "Ein einfacher Schritt mit globaler Wirkung: Scannen Sie einfach den QR-Code, teilen Sie Ihre Gedanken und sehen Sie zu, wie Ihre Stimme grüne Lebensräume auf der ganzen Welt entstehen lässt.\n" +
+                    "Ob Lob für großartigen Service oder Verbesserungsvorschläge – Ihre Worte tragen dazu bei, neue Lebensräume zu schaffen, die Luftqualität zu verbessern und eine gesündere Umwelt für kommende Generationen zu fördern.\n" +
+                    "Schließen Sie sich uns an und gestalten Sie Nachhaltigkeit – eine Bewertung nach der anderen.",
+                step_1: "Scannen Sie den QR-Code",
+                step_2: "Hinterlassen Sie",
+                step_2_label: "Ihr Feedback",
+                step_3: "Wir pflanzen einen Baum"
+            },
+            template_4: {
+                title: "Ein Baum Gepflanzt",
+                subtitle: "Für jede Bewertung, die wir erhalten!",
+                description: "Wiederaufforstung unseres Planeten – eine Bewertung nach der anderen.\n" +
+                    "Jedes Feedback, das Sie geben, hilft dabei, einen echten Baum in dringend benötigten Regionen zu pflanzen –\n" +
+                    "dank unserer Partnerschaft mit Reviro. Durch einfaches Scannen des QR-Codes und Teilen Ihrer Erfahrung\n" +
+                    "werden Sie Teil einer globalen Aufforstungsbewegung.\n" +
+                    "Ihre Bewertung unterstützt wichtige Projekte, die Lebensräume wiederherstellen, Wildtiere schützen und lokale Gemeinschaften stärken.\n" +
+                    "Gemeinsam gestalten wir eine grünere Zukunft – eine Bewertung, ein Baum, eine Zukunft.\n" +
+                    "Scannen Sie jetzt und machen Sie mit!",
+                scan_qr: "Scannen Sie den QR-Code und schließen Sie sich unserer Bewegung an!"
             }
         }
     }
