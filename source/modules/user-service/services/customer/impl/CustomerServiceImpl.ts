@@ -643,7 +643,6 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             customers = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where: filters, ...options });
-            logger.info(customers, "Fetched all customers");
         }
         catch (error)
         {
