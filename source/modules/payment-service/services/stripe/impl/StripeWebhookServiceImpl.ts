@@ -25,6 +25,7 @@ import { IBilling } from "@modules/payment-service/services/io/IBilling";
 import { BillingServiceImpl } from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
 import { CustomerSignupServiceImpl } from "@modules/user-service/services/customer/impl/CustomerSignupServiceImpl";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import Billing from "@config/db/models/Billing";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -315,7 +316,14 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                 const flow: PaymentFlowType = session.metadata.flow as PaymentFlowType;
                 const paymentData: Partial<ICreatePayment> = JSON.parse(paymentDataRaw);
 
-                const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentData.email }, true, { include: [Company] });
+                const customer: ICustomer = await CustomerServiceImpl.getInstance().fetchByEmail({ email: paymentData.email }, true, {
+                    include: [
+                        {
+                            model: Company,
+                            include: [Billing]
+                        }
+                    ]
+                });
                 paymentData.customer_id = customer.customer_id;
                 paymentData.company_id = customer.companies[0].company_id;
 
@@ -345,6 +353,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
                     const billingAddress: Stripe.Address = stripeCustomer.address;
 
                     billing = {
+                        id: customer.companies[0].billing?.billing_id,
                         company_id: paymentData.company_id,
                         customer_id: paymentData.customer_id,
                         street: billingAddress.line1,
@@ -375,7 +384,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
                 if (billing)
                 {
-                    promises.push(BillingServiceImpl.getInstance().create(billing));
+                    promises.push(BillingServiceImpl.getInstance().update(billing));
                 }
 
                 await Promise.all(promises).catch(error =>
@@ -387,7 +396,11 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
                 if (isSignupFlow)
                 {
-                    await CustomerSignupServiceImpl.getInstance().publishCustomerSignedEvent(customer);
+                    await CustomerSignupServiceImpl.getInstance().publishCustomerSignedEvent({
+                        ...customer,
+                        first_name: customerToUpdate.first_name,
+                        last_name: customerToUpdate.last_name
+                    });
                 }
 
                 const eventName: SocketEvents = isSignupFlow ? SocketEvents.SIGNUP : SocketEvents.SELF_ONBOARDING;
