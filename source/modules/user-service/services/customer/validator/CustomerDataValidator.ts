@@ -262,7 +262,7 @@ export class CustomerDataValidator
             separator: Constants.SEPARATOR
         }),
         phone_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        customer_call_date: joi.number().allow(Constants.NULL),
+        customer_call_date: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
         is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -295,7 +295,7 @@ export class CustomerDataValidator
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
         phone_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        customer_call_date: joi.number().allow(Constants.NULL),
+        customer_call_date: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).allow(Constants.NULL, Constants.EMPTY_STRING),
         is_self_onboarded: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
