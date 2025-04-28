@@ -643,13 +643,12 @@ export class CustomerServiceImpl implements CustomerService
         try
         {
             customers = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where: filters, ...options });
+            logger.info(customers, "Fetched all customers");
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
         }
-
-        logger.info(customers, "Fetched all customers");
 
         return <IPaginatedResult<ICustomer>> this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
