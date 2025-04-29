@@ -39,6 +39,6 @@ export class Constants
     };
     public static readonly DEFAULTS: Record<string, any> = {
         COMPANY_NAME: "DEFAULT_COMPANY_NAME",
-        SOCIAL_CONTRIBUTION_FEE : "2.00"
+        SOCIAL_CONTRIBUTION_FEE : "1.00"
     };
 }
