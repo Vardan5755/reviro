@@ -106,7 +106,8 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_4: {
                 title: "One Tree Planted",
                 description: "For every review we receive!",
-                step_1: "Scan the QR-Code to join our movement!"
+                step_1: "Scan the QR-Code to join our movement!",
+                scan_qr: "Scan the QR-Code to join our movement!"
             },
             template_5: {
                 title: "Become an ecological hero and contribute to a better future!",
