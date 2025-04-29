@@ -277,7 +277,7 @@ export class UserServiceImpl implements UserService
                 await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
             }
 
-            if (updatedValues.image)
+            if (Object.keys(updatedValues).includes("image"))
             {
                 await FileUtils.deleteImage(userToUpdate.image);
             }

@@ -162,11 +162,9 @@ export class LocationDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        address: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         slug: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         formal_language_enabled: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING),
         heroboard_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        place_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         link: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_heroboard_active: joi.boolean().allow(Constants.NULL),

@@ -36,4 +36,15 @@ export class DateFormatter
             throw new DateFormatterError(DateFormatterError.FORMATTING_ERROR, `Error formatting date: ${error.message}`);
         }
     }
+
+    /**
+     * Converts seconds to milliseconds.
+     *
+     * @param seconds - The number of seconds to convert.
+     * @returns The number of milliseconds.
+     */
+    public static convertSecondsToMilliseconds(seconds: number): number
+    {
+        return seconds * 1000;
+    }
 }

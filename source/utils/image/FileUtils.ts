@@ -1,6 +1,6 @@
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IDirectoryTypes, ImageEntity } from "@utils/image/io/IFileUtils";
+import { IDirectoryTypes } from "@utils/image/io/IFileUtils";
 import { Request } from "express";
 import fs from "fs";
 import multer, { FileFilterCallback, Multer, StorageEngine } from "multer";
@@ -78,99 +78,9 @@ export class FileUtils
     }
 
     /**
-     * Save base64 file
-     *
-     * @param base64String Base64 file string
-     * @param folder Folder to save the file
-     * @returns File path
-     */
-    public static async saveBase64Image(base64String: string, folder: string = FileUtils.FILE_DIRECTORY): Promise<string>
-    {
-        const matches: RegExpMatchArray = base64String.match(/^data:(.+);base64,(.+)$/);
-
-        if (!matches || matches.length !== 3)
-        {
-            throw new ValidationError(ValidationError.INPUT, "Invalid Base64 file format");
-        }
-
-        try
-        {
-            const imageBuffer: Buffer = Buffer.from(matches[2], "base64");
-            const mimeType: string = matches[1].split("/")[1];
-            const fileName: string = `${Date.now()}-${Math.round(Math.random() * 1e9)}.${mimeType}`;
-            const filePath: string = path.join(folder, fileName);
-
-            fs.mkdirSync(folder, { recursive: true });
-
-            await fs.promises.writeFile(filePath, imageBuffer);
-
-            return `/uploads/${fileName}`;
-        }
-        catch (error)
-        {
-            throw new ServerError(ServerError.INTERNAL, `Error saving file ${error.message}`);
-        }
-    }
-
-    /**
-     * Save entity images
-     *
-     * @param entity Entity to save images
-     * @param imageFolder Folder to save the images
-     */
-    public static async saveEntityImages(entity: ImageEntity | ImageEntity[], imageFolder: string = FileUtils.FILE_DIRECTORY): Promise<void>
-    {
-        const processEntity: (entity: ImageEntity) => Promise<void> = async (entity: ImageEntity): Promise<void> =>
-        {
-            if (entity.file && typeof entity.file === "string")
-            {
-                entity.file = await FileUtils.saveBase64Image(entity.file);
-            }
-
-            await Promise.all(
-                Object.values(entity)
-                    .filter((value: any): value is ImageEntity | ImageEntity[] => typeof value === "object")
-                    .map((value: ImageEntity | ImageEntity[]): Promise<void> => FileUtils.saveEntityImages(value, imageFolder))
-            );
-        };
-
-        if (Array.isArray(entity))
-        {
-            await Promise.all(entity.map((item: ImageEntity): Promise<void> => processEntity(item)));
-        }
-        else
-        {
-            await processEntity(entity);
-        }
-    }
-
-    /**
-     * Update file
-     *
-     * @param oldImagePath Old file path
-     * @param newBase64Image New base64 file
-     * @param folder Folder to save the file
-     * @returns New file path
-     */
-    public static async updateImage(oldImagePath: string | undefined, newBase64Image: string | undefined, folder: string = FileUtils.FILE_DIRECTORY): Promise<string | undefined>
-    {
-        if (oldImagePath)
-        {
-            await FileUtils.deleteImage(oldImagePath);
-        }
-
-        if (newBase64Image)
-        {
-            return FileUtils.saveBase64Image(newBase64Image, folder);
-        }
-
-        return undefined;
-    }
-
-    /**
      * Delete file
      *
-     * @param imagePath File path to delete
+     * @param imagePath The file path to delete
      * @param folder Folder to delete the file
      */
     public static async deleteImage(imagePath: string, folder: string = FileUtils.FILE_DIRECTORY): Promise<void>

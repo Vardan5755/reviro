@@ -101,7 +101,7 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             },
             template_3: {
                 title: "Leave a review & plant a tree!",
-                description: "In internship with Reviro, we planet a tree for every review-helping to grow a greener planet"
+                description: "In partnership with Reviro, we planet a tree for every review-helping to grow a greener planet"
             },
             template_4: {
                 title: "One Tree Planted",
