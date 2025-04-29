@@ -244,7 +244,7 @@ export class CustomerDataValidator
         phone_number: joi.string(),
         customer_call_date: joi.number().allow(Constants.NULL),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)),
-        image: joi.string(),
+        image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         password: PasswordValidator.strongPasswordValidationSchema,
         is_self_onboarded: joi.boolean(),
         profile_picture: joi.string().max(Constants.MAX_STRING_LENGTH)

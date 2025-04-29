@@ -39,6 +39,8 @@ import { PaymentDataValidator } from "../validator/PaymentDataValidator";
 import { SupportedCurrency } from "@common/io/enum/Currency";
 import process from "node:process";
 import Config from "@config/system-config/Config";
+import { DateFormatter } from "@utils/date/DateFormatter";
+import { IInvoice } from "@modules/payment-service/services/io/IInvoice";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -643,7 +645,21 @@ export class StripeServiceImpl implements StripeService
                 paginatedResult.data = this.filterZeroDollarInvoices(paginatedResult.data);
             }
 
-            return <IPaginatedResult<IStripeEntity>> this.validate(paginatedResult, StripeEntityValidationTypes.ALL_INVOICES);
+            const finalInvoices: IInvoice[] = paginatedResult.data.map((invoice: Stripe.Invoice): IInvoice=>
+            {
+                const { amount_paid, amount_shipping, amount_remaining, amount_due, created } = invoice;
+
+                return {
+                    ...invoice,
+                    created: DateFormatter.convertSecondsToMilliseconds(created),
+                    amount_paid: NumberFormatter.divideAndRoundToFixed(amount_paid, 100, 2),
+                    amount_shipping: NumberFormatter.divideAndRoundToFixed(amount_shipping, 100, 2),
+                    amount_remaining: NumberFormatter.divideAndRoundToFixed(amount_remaining, 100, 2),
+                    amount_due: NumberFormatter.divideAndRoundToFixed(amount_due, 100, 2)
+                } as unknown as IInvoice;
+            });
+
+            return <IPaginatedResult<IStripeEntity>> this.validate({ data: finalInvoices, pages: paginatedResult.pages }, StripeEntityValidationTypes.ALL_INVOICES);
         }
         catch (error)
         {

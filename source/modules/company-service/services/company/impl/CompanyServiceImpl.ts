@@ -485,7 +485,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to update company associated entities with error:  ${error.message}`);
         }
 
-        if (updatedValues.image)
+        if (Object.keys(updatedValues).includes("image"))
         {
             await FileUtils.deleteImage(companyToUpdate.image);
         }

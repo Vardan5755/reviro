@@ -436,7 +436,7 @@ export class CustomerServiceImpl implements CustomerService
 
             await customerToUpdate.update(updatedValues, { transaction: options.transaction });
 
-            if (updatedValues.image)
+            if (Object.keys(updatedValues).includes("image"))
             {
                 await FileUtils.deleteImage(customerToUpdate.image);
             }

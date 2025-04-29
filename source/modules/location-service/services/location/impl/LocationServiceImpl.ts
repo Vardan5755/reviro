@@ -662,7 +662,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.INTERNAL, `Failed to update location associated entities with error:  ${error.message}`);
         }
 
-        if (updatedValues.image)
+        if (Object.keys(updatedValues).includes("image"))
         {
             await FileUtils.deleteImage(locationToUpdate.image);
         }
