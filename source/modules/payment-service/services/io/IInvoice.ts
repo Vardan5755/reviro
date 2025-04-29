@@ -3,10 +3,10 @@ export interface IInvoice
     id: string;
     object: string;
     status: string;
-    amount_due: number;
-    amount_paid: number;
-    amount_remaining: number;
-    amount_shipping: number;
+    amount_due: string;
+    amount_paid: string;
+    amount_remaining: string;
+    amount_shipping: string;
     currency: string;
     due_date: number;
     default_payment_method: string;
