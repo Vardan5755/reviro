@@ -18,6 +18,7 @@ export interface IReview extends Partial<IReviewer>
     location?: ILocation;
     sentiment: ReviewSentiment;
     payable: boolean;
+    locale?: string;
     source: ReviewSource;
     reviewer?: Partial<IReviewer>;
     created_at?: number;

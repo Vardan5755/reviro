@@ -91,7 +91,7 @@ export class CompanyDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  company by id.
+     * Schema for validating the request body of get company by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
