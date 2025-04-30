@@ -503,7 +503,14 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            prices = await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
+            const setStripeDefaults: boolean = process.env.SET_STRIPE_DEFAULTS === "true";
+
+            const productId: string =
+                setStripeDefaults ?
+                    (validation.value.product_id || this.config.stripeConfig.product_id) :
+                    validation.value.product_id;
+
+            prices = await this.listAllPrices(validation.value.stripe_account, productId);
         }
         catch (error)
         {
@@ -645,7 +652,7 @@ export class StripeServiceImpl implements StripeService
                 paginatedResult.data = this.filterZeroDollarInvoices(paginatedResult.data);
             }
 
-            const finalInvoices: IInvoice[] = paginatedResult.data.map((invoice: Stripe.Invoice): IInvoice=>
+            const finalInvoices: IInvoice[] = paginatedResult.data.map((invoice: Stripe.Invoice): IInvoice =>
             {
                 const { amount_paid, amount_shipping, amount_remaining, amount_due, created } = invoice;
 
@@ -659,7 +666,10 @@ export class StripeServiceImpl implements StripeService
                 } as unknown as IInvoice;
             });
 
-            return <IPaginatedResult<IStripeEntity>> this.validate({ data: finalInvoices, pages: paginatedResult.pages }, StripeEntityValidationTypes.ALL_INVOICES);
+            return <IPaginatedResult<IStripeEntity>> this.validate({
+                data: finalInvoices,
+                pages: paginatedResult.pages
+            }, StripeEntityValidationTypes.ALL_INVOICES);
         }
         catch (error)
         {
