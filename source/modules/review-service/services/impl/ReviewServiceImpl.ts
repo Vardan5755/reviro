@@ -680,6 +680,7 @@ export class ReviewServiceImpl implements ReviewService
         {
             await ReviewTask.create(reviewTask);
 
+            // TODO: move this to review command handler
             if (uniquePlace.is_initial_fetch)
             {
                 await LocationServiceImpl.getInstance().update({

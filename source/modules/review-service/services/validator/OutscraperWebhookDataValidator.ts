@@ -49,7 +49,7 @@ export class OutscraperWebhookDataValidator
                         owner_answer: joi.string().allow(Constants.NULL),
                         owner_answer_timestamp: joi.number().allow(Constants.NULL),
                         owner_answer_timestamp_datetime_utc: joi.string().allow(Constants.NULL),
-                        review_rating: joi.number().min(1).max(5).allow(Constants.NULL),
+                        review_rating: joi.number().allow(Constants.NULL),
                         review_timestamp: joi.number().required(),
                         review_datetime_utc: joi.string().required(),
                         review_likes: joi.number().min(0).allow(Constants.NULL),
