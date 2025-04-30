@@ -472,7 +472,14 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            prices = await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
+            const setStripeDefaults: boolean = process.env.SET_STRIPE_DEFAULTS === "true";
+
+            const productId: string =
+                setStripeDefaults ?
+                    (validation.value.product_id || this.config.stripeConfig.product_id) :
+                    validation.value.product_id;
+
+            prices = await this.listAllPrices(validation.value.stripe_account, productId);
         }
         catch (error)
         {
@@ -503,14 +510,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            const setStripeDefaults: boolean = process.env.SET_STRIPE_DEFAULTS === "true";
-
-            const productId: string =
-                setStripeDefaults ?
-                    (validation.value.product_id || this.config.stripeConfig.product_id) :
-                    validation.value.product_id;
-
-            prices = await this.listAllPrices(validation.value.stripe_account, productId);
+            prices = await this.listAllPrices(validation.value.stripe_account, validation.value.product_id);
         }
         catch (error)
         {
