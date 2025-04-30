@@ -27,8 +27,11 @@ import { CustomerSignupServiceImpl } from "@modules/user-service/services/custom
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import Billing from "@config/db/models/Billing";
 import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
+import dotenv from "dotenv";
 
 const logger: pino.Logger = createLogger(module);
+
+dotenv.config();
 
 export class StripeWebhookServiceImpl implements StripeWebhookService
 {
