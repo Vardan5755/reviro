@@ -6,40 +6,25 @@ import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import Location from "@config/db/models/Location";
 import Reviewer from "@config/db/models/Reviewer";
 import ReviewTask from "@config/db/models/ReviewTask";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { ReviewService } from "@modules/review-service/services/ReviewService";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import {
-    ReviewerConstants
-} from "@modules/user-service/services/io/ReviewerConstants";
-import {
-    ReviewerServiceImpl
-} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { ReviewerConstants } from "@modules/user-service/services/io/ReviewerConstants";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { HashUtils } from "@utils/hash/HashUtils";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
-import {
-    IPaginatedResult,
-    IPaginationParams
-} from "@utils/pagination/app/io/IPagination";
+import { IPaginatedResult, IPaginationParams } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { AxiosRequestConfig, AxiosResponse } from "axios";
 import { ValidationResult } from "joi";
@@ -131,7 +116,8 @@ export class ReviewServiceImpl implements ReviewService
             source,
             sentiment,
             text,
-            time
+            time,
+            locale
         } = body;
 
         try
@@ -186,7 +172,8 @@ export class ReviewServiceImpl implements ReviewService
                     last_name: last_name,
                     email: email,
                     company_name: company.name,
-                    review_id: review.review_id
+                    review_id: review.review_id,
+                    locale: locale
                 }
             },
             queues.notificationCommand.exchange,

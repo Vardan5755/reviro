@@ -1,10 +1,6 @@
 import { Constants } from "@common/io/Constants";
-import {
-    ReviewConstants
-} from "@modules/review-service/services/io/ReviewConstants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -28,6 +24,7 @@ export class ReviewDataValidator
         sentiment: joi.string().valid(ReviewConstants.GOOD, ReviewConstants.BAD).default(ReviewConstants.BAD),
         source: joi.string().valid(ReviewConstants.GOOGLE, ReviewConstants.REVIRO).default(ReviewConstants.REVIRO),
         rating: joi.number().required(),
+        locale: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         email: joi.string().email().required(),

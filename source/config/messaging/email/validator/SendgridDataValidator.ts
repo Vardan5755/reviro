@@ -1,9 +1,8 @@
 import { Constants } from "@common/io/Constants";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
+import { SupportedLocale } from "@common/io/enum/Language";
 
 export class SendgridDataValidator
 {
@@ -62,6 +61,7 @@ export class SendgridDataValidator
         }).required(),
         first_name: joi.string().required(),
         last_name: joi.string().required(),
+        locale: joi.string().default(SupportedLocale.EN),
         company_name: joi.string().required()
     });
 

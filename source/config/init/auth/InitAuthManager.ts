@@ -4,22 +4,13 @@ import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
 import { PostgresManager } from "@config/db/PostgresManager";
-import {
-    IRoleTypes,
-    NotEditablePermissions,
-    PermissionDefinitions,
-    RoleDefinitions
-} from "@config/init/auth/AuthData";
+import { IRoleTypes, NotEditablePermissions, PermissionDefinitions, RoleDefinitions } from "@config/init/auth/AuthData";
 import { ServiceManager } from "@config/ServiceManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { createLogger } from "@utils/logger/Log";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
@@ -211,25 +202,15 @@ export class InitAuthManager extends ServiceManager
     {
         try
         {
-            const superAdmin: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
-                first_name: "Super",
-                last_name: "Admin",
-                is_active: true,
-                gender: "male",
-                title: "Mr",
-                email: "superadmin@gmail.com"
-            }, { transaction });
-
             const techSuperAdmin: User = await User.create({
-                password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                password: (await PasswordUtils.generatePassword(process.env.TECH_SUPER_ADMIN_PASS || "Pass123!")).hashedPassword,
                 first_name: "Tech Super",
                 last_name: "Admin",
                 is_active: true,
                 is_editable: false,
                 gender: "male",
                 title: "Mr",
-                email: "levon.safaryan@reviro.co"
+                email: process.env.TECH_SUPER_ADMIN_USERNAME || "levon.safaryan@reviro.co"
             }, { transaction });
 
             const roleSuperAdmin: Role = await Role.findOne({
@@ -299,7 +280,6 @@ export class InitAuthManager extends ServiceManager
             }
 
             await techSuperAdmin.$set("roles", [roleTechSuperAdmin], { transaction });
-            await superAdmin.$set("roles", [roleSuperAdmin], { transaction });
         }
         catch (error)
         {

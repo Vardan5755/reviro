@@ -1,5 +1,5 @@
 import { IEmailProvider } from "@config/messaging/email/io/IEmailProvider";
-import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
+import { CertificateContentMappings, SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { SendgridDataValidator } from "@config/messaging/email/validator/SendgridDataValidator";
 import { EmailProviderError } from "@errors/EmailProviderError";
 import { InstantiationError } from "@errors/InstantiationError";
@@ -16,6 +16,7 @@ import dotenv from "dotenv";
 import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
 import pino from "pino";
+import { SupportedLocale } from "@common/io/enum/Language";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -163,7 +164,8 @@ export class SendGridProvider implements IEmailProvider
             first_name,
             last_name,
             company_name,
-            review_id
+            review_id,
+            locale
         } = validation.value;
 
         emailBody.dynamicTemplateData = {
@@ -171,10 +173,7 @@ export class SendGridProvider implements IEmailProvider
         };
 
         const certificateData = {
-            charity_link_url: "https://onetreeplanted.org",
-            charity_chunk_1: "Hiermit bestätigen wir dir, dass für deine Bewertung am Sep. 9, 2024 zusammen mit Reviro und",
-            charity_chunk_2: "ein Baum gepflanzt wird.",
-            charity_link_text: "Onetreeplanted",
+            ...CertificateContentMappings[locale || SupportedLocale.EN],
             userName: `${first_name} ${last_name}`,
             createdAt: DateFormatter.formatDate(new Date()),
             companyName: company_name,
