@@ -108,7 +108,7 @@ export class ReviewsCommandHandler implements Consumer
 
         if (validation.error)
         {
-            logger.error("ReviewsCommandHandler: Invalid message data:", validation.error.message);
+            logger.error(`ReviewsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.ack(message);
 
             return;

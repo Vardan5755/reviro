@@ -1,11 +1,7 @@
 import { EmailManager } from "@config/messaging/email/EmailManager";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    EmailDataValidator
-} from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { EmailDataValidator } from "@modules/notification-service/messaging/email/validator/EmailDataValidator";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import { ChannelWrapper } from "amqp-connection-manager";
@@ -70,7 +66,7 @@ export class NotificationCommandHandler implements Consumer
 
         if (validation.error)
         {
-            logger.error("NotificationCommandHandler: Invalid message data:", validation.error.message);
+            logger.error(`NotificationCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.ack(message);
 
             return;
