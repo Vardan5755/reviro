@@ -2,26 +2,16 @@ import { Constants } from "@common/io/Constants";
 import { AxiosManager } from "@config/axios/AxiosManager";
 import { IAxiosResponse } from "@config/axios/io/IAxiosResponse";
 import ReviewTask from "@config/db/models/ReviewTask";
-import {
-    SendGridTemplates
-} from "@config/messaging/email/io/ISendGridTemplates";
+import { SendGridTemplates } from "@config/messaging/email/io/ISendGridTemplates";
 import { RabbitConfig } from "@config/rabbit/RabbitConfig";
 import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
-import {
-    LocationServiceImpl
-} from "@modules/location-service/services/location/impl/LocationServiceImpl";
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
-import {
-    ReviewServiceImpl
-} from "@modules/review-service/services/impl/ReviewServiceImpl";
+import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
+import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { ReviewServiceImpl } from "@modules/review-service/services/impl/ReviewServiceImpl";
 import {
     IGoogleIdToReviewMap,
     IPlaceResponse,
@@ -34,27 +24,18 @@ import {
     ReviewSentiment,
     ReviewSource
 } from "@modules/review-service/services/io/IReview";
-import {
-    ReviewConstants
-} from "@modules/review-service/services/io/ReviewConstants";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
 import {
     OutscraperWebhookDataValidator
 } from "@modules/review-service/services/validator/OutscraperWebhookDataValidator";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import {
-    ReviewerConstants
-} from "@modules/user-service/services/io/ReviewerConstants";
-import {
-    ReviewerServiceImpl
-} from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
+import { ReviewerConstants } from "@modules/user-service/services/io/ReviewerConstants";
+import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { HashUtils } from "@utils/hash/HashUtils";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { createLogger } from "@utils/logger/Log";
-import {
-    IPaginatedResult,
-    IPaginationParams
-} from "@utils/pagination/app/io/IPagination";
+import { IPaginatedResult, IPaginationParams } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ChannelWrapper } from "amqp-connection-manager";
 import { Message } from "amqplib";
@@ -350,6 +331,11 @@ export class ReviewsCommandHandler implements Consumer
                     review_text,
                     review_rating
                 } = review;
+
+                if (author_link && !author_link.includes(Constants.GOOGLE_URL))
+                {
+                    return;
+                }
 
                 let payable: boolean = true;
                 let email: string = null;

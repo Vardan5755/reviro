@@ -13,6 +13,7 @@ export class Constants
      * WARNING WARNING WARNING WARNING WARNING WARNING WARNING WARNING:
      */
     public static readonly INTERNAL_PARTNER_ID: string = "internal-admin-partner-id";
+    public static readonly GOOGLE_URL: string = "www.google.com";
     public static readonly SIGINT: string = "SIGINT";
     public static readonly SIGTERM: string = "SIGTERM";
     public static readonly UUIDV4: GuidVersions | GuidVersions[] = "uuidv4";
