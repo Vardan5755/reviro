@@ -90,6 +90,7 @@ const stripeConfigSchema: ObjectSchema = joi.object().keys({
     secretKeyReviro: joi.string().required(),
     secretKeySocialWave: joi.string().required(),
     startupBoxFee: joi.number().required(),
+    product_id: joi.string().required(),
     webhookSecret: joi.string().required()
 });
 
