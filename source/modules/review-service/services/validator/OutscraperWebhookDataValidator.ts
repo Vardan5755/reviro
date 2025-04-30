@@ -42,7 +42,7 @@ export class OutscraperWebhookDataValidator
                         google_id: joi.string().required(),
                         author_link: joi.string().uri().required(),
                         author_title: joi.string().required(),
-                        author_id: joi.string().required(),
+                        author_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                         author_image: joi.string().uri().required(),
                         review_text: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
                         review_link: joi.string().uri().allow(Constants.NULL),
