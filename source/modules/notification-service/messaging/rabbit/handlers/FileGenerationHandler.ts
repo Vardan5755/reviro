@@ -75,7 +75,7 @@ export class FileGenerationHandler implements Consumer
 
         if (validation.error)
         {
-            logger.error("FileGenerationHandler: Invalid message data:", validation.error.message);
+            logger.error(`FileGenerationHandler: Invalid message data: ${validation.error.message}`);
             this.channel.ack(message);
 
             return;
