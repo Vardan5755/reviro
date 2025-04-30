@@ -105,7 +105,6 @@ export class CompanyDataValidator
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
         nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.updateBillingRequestBodySchema.allow(Constants.NULL),
