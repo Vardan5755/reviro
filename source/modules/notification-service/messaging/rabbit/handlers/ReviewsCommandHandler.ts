@@ -396,7 +396,7 @@ export class ReviewsCommandHandler implements Consumer
                     payable,
                     text: review_text
                 };
-            });
+            }).filter((review: IReview): boolean => review !== undefined);
 
             const placeResponse: IPlaceResponse = {
                 rating: placeResult.rating,
