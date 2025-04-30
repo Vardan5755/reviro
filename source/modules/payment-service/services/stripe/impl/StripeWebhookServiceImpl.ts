@@ -26,6 +26,7 @@ import { BillingServiceImpl } from "@modules/payment-service/services/billing/im
 import { CustomerSignupServiceImpl } from "@modules/user-service/services/customer/impl/CustomerSignupServiceImpl";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import Billing from "@config/db/models/Billing";
+import { StripeAccounts } from "@config/stripe/io/StripeAccounts";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -94,9 +95,16 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
 
         let event: Stripe.Event;
 
+        const stripeAccount: StripeAccounts = validation.value.stripe_account;
+
+        const webhookSecret: string =
+            stripeAccount === StripeAccounts.REVIRO ?
+                process.env.STRIPE_WEBHOOK_SECRET_REVIRO :
+                process.env.STRIPE_WEBHOOK_SECRET_SOCIAL_WAVE;
+
         try
         {
-            event = await this.stripeManager.stripeClient(validation.value.stripe_account).webhooks.constructEventAsync(validation.value.body, validation.value.signature, process.env.STRIPE_WEBHOOK_SECRET);
+            event = await this.stripeManager.stripeClient(stripeAccount).webhooks.constructEventAsync(validation.value.body, validation.value.signature, webhookSecret);
         }
         catch (error)
         {
@@ -106,13 +114,13 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         switch (event.type)
         {
             case StripeEventTypes.SUBSCRIPTION_UPDATED:
-                await this.handleSubscriptionUpdated(event, validation.value.stripe_account);
+                await this.handleSubscriptionUpdated(event, stripeAccount);
                 break;
             case StripeEventTypes.PAYMENT_METHOD_ATTACHED:
-                await this.handlePaymentMethodAttached(event, validation.value.stripe_account);
+                await this.handlePaymentMethodAttached(event, stripeAccount);
                 break;
             case StripeEventTypes.CHECKOUT_SESSION_COMPLETED:
-                await this.handleCheckoutSessionCompleted(event, validation.value.stripe_account);
+                await this.handleCheckoutSessionCompleted(event, stripeAccount);
                 break;
             default:
                 logger.warn(`Unhandled event type ${event.type}`);
