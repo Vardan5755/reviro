@@ -293,7 +293,7 @@ export class ReviewsCommandHandler implements Consumer
      * Transforms Outscraper results to PlaceResponse.
      *
      * @param outscraperResults - The Outscraper results to transform.
-     * @param uniquePlaces - The unique places to match with the Outscraper results.
+     * @param uniquePlaces - The unique place to match with the Outscraper results.
      * @param reviewersMap - The reviewers map to map Google ID to reviewer ID.
      * @returns The transformed PlaceResponse.
      * @private
