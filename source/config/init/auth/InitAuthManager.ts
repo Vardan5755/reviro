@@ -94,8 +94,6 @@ export class InitAuthManager extends ServiceManager
                 .then(async (): Promise<void> =>
                 {
                     logger.info("Successfully synced permissions and roles");
-                    // TODO: Add the html body for the email later
-                    // await EmailManager.getInstance().emailService.sendEmail({});
                 })
                 .catch(async (error): Promise<void> =>
                 {
