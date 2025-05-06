@@ -41,6 +41,7 @@ import process from "node:process";
 import Config from "@config/system-config/Config";
 import { DateFormatter } from "@utils/date/DateFormatter";
 import { IInvoice } from "@modules/payment-service/services/io/IInvoice";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -721,7 +722,7 @@ export class StripeServiceImpl implements StripeService
      */
     private async processChunk(company: ICompany, totalCharge: number): Promise<void>
     {
-        if (totalCharge > 0)
+        if (totalCharge <= 0)
         {
             logger.info(`No charge for ${company.name}, skipping.`);
 
@@ -790,6 +791,7 @@ export class StripeServiceImpl implements StripeService
                                         attributes: [],
                                         where: {
                                             payable: true,
+                                            source: ReviewConstants.REVIRO,
                                             created_at: {
                                                 [Op.gte]: startOfMonth,
                                                 [Op.lt]: now
