@@ -282,7 +282,7 @@ export class UserServiceImpl implements UserService
             if (groups && groups.length)
             {
                 const groupIds: string[] = groups.map((group: IGroup): string => group.group_id);
-                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({}, {
+                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({ limit: groupIds.length }, {
                     where: {
                         group_id: { [Op.in]: groupIds }
                     }
