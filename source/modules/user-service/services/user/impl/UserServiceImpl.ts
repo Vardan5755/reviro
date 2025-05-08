@@ -267,14 +267,27 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            if (roles && roles.length)
+            if ((roles && roles.length) || (groups && groups.length))
             {
-                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, roles, options);
-            }
+                const combinedRoles: IRole[] = [
+                    ...(roles || []),
+                    ...(groups?.flatMap((group: IGroup): IRole[] => group.roles) || [])
+                ];
 
-            if (groups && groups.length)
-            {
-                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
+                const uniqueRoles: IRole[] = Array.from(new Map(combinedRoles.map((role: IRole): [string, IRole] => [
+                    role.role_id,
+                    role
+                ])).values());
+
+                if (uniqueRoles.length)
+                {
+                    await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, uniqueRoles, options);
+                }
+
+                if (groups && groups.length)
+                {
+                    await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
+                }
             }
 
             if (Object.keys(updatedValues).includes("image"))
