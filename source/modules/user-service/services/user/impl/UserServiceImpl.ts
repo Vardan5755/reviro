@@ -3,7 +3,6 @@ import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import Permission from "@config/db/models/Permission";
@@ -35,9 +34,12 @@ import { IPasswordPayload } from "@utils/password/io/IPasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, ModelStatic, Transaction } from "sequelize";
+import { FindOptions, ModelStatic, Op, Transaction } from "sequelize";
 import { UserUtils } from "@utils/user/UserUtils";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
+import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -57,19 +59,27 @@ export class UserServiceImpl implements UserService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * The group service instance.
+     */
+    private readonly groupService: GroupService;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param groupService - The group service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, groupService: GroupService)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.groupService = groupService;
     }
 
     /**
@@ -81,7 +91,7 @@ export class UserServiceImpl implements UserService
     {
         if (!UserServiceImpl.instance)
         {
-            UserServiceImpl.instance = new UserServiceImpl(Enforce);
+            UserServiceImpl.instance = new UserServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), GroupServiceImpl.getInstance());
         }
 
         return UserServiceImpl.instance;
@@ -267,27 +277,32 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            if ((roles && roles.length) || (groups && groups.length))
-            {
-                const combinedRoles: IRole[] = [
-                    ...(roles || []),
-                    ...(groups?.flatMap((group: IGroup): IRole[] => group.roles) || [])
-                ];
+            let combinedRoles: IRole[] = roles || [];
 
+            if (groups && groups.length)
+            {
+                const groupIds: string[] = groups.map((group: IGroup): string => group.group_id);
+                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({}, {
+                    where: {
+                        group_id: { [Op.in]: groupIds }
+                    }
+                }, service_data);
+
+                const rolesFromGroups: IRole[] = groupsWithRoles.data.flatMap((group: IGroup): IRole[] => group.roles) || [];
+
+                combinedRoles = combinedRoles.concat(rolesFromGroups);
+
+                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
+            }
+
+            if (combinedRoles.length)
+            {
                 const uniqueRoles: IRole[] = Array.from(new Map(combinedRoles.map((role: IRole): [string, IRole] => [
                     role.role_id,
                     role
                 ])).values());
 
-                if (uniqueRoles.length)
-                {
-                    await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, uniqueRoles, options);
-                }
-
-                if (groups && groups.length)
-                {
-                    await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
-                }
+                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, uniqueRoles, options);
             }
 
             if (Object.keys(updatedValues).includes("image"))

@@ -1,17 +1,9 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    InventoryPermissions,
-    ItemPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import { InventoryPermissions, ItemPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
 
@@ -95,7 +87,6 @@ export const ItemMiddlewares = {
                 InventoryPermissions.READ_INVENTORY_STRICT
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateFetchByIdsRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
-
         ]
     }
 };
