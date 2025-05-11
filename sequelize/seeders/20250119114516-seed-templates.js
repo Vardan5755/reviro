@@ -705,6 +705,54 @@ module.exports = {
                 template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "BusinessCard_1",
+                platform: "physical",
+                file_path: "templates/BusinessCard/card_1",
+                material_type: "business_card",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "CUSTOM",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "BusinessCard_2",
+                platform: "physical",
+                file_path: "templates/BusinessCard/card_2",
+                material_type: "business_card",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "CUSTOM",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "BusinessCard_3",
+                platform: "physical",
+                file_path: "templates/BusinessCard/card_3",
+                material_type: "business_card",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "CUSTOM",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "BusinessCard_4",
+                platform: "physical",
+                file_path: "templates/BusinessCard/card_4",
+                material_type: "business_card",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "CUSTOM",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((template) => !existingTemplateNames.includes(template.file_path));
 

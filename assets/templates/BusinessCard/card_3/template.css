@@ -1,0 +1,107 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 85mm 55mm;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Montserrat", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 85mm;
+    height: 55mm;
+  }
+}
+
+/* Front Side Styles */
+.front-card {
+  width: 85mm;
+  height: 55mm;
+  background: url("http://localhost:3000/assets/templates/BusinessCard/card_3/template_1.png") no-repeat center;
+  background-size: auto 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  display: flex;
+}
+
+.front-title {
+  width: 190px;
+  color: #fff;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  word-break: break-word;
+}
+
+.front-card-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Back Side Styles */
+.back-card {
+  width: 85mm;
+  height: 55mm;
+  background: url("http://localhost:3000/assets/templates/BusinessCard/card_3/template_2.png") no-repeat center;
+  background-size: auto 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.back-card-container {
+  width: 240px;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.back-qr-text {
+  width: 155px;
+  color: #FFF;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+  font-size: 13px;
+}
+
+.back-qr-text div {
+  word-break: break-word;
+}
+
+.back-qr-wrapper {
+  width: 69px;
+  height: 69px;
+  background: #FFFFFF33;
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.back-qr-img {
+  width: 63px;
+  height: 63px;
+  object-fit: contain;
+}
