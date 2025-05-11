@@ -161,7 +161,7 @@ export class RedisCacheUtils
      * @param prefix The prefix to match keys against.
      * @returns A promise resolving to true if operation is successful.
      */
-    public async deleteByPrefix(prefix: string): Promise<boolean>
+    public async invalidateCacheByPrefix(prefix: string): Promise<boolean>
     {
         try
         {

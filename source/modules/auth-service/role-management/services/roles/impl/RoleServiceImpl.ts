@@ -1,11 +1,7 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import RolePermission from "@config/db/models/RolePermission";
@@ -14,26 +10,17 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
-import {
-    IRole,
-    IRoleRequest
-} from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    RoleService
-} from "@modules/auth-service/role-management/services/roles/RoleService";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IRole, IRoleRequest } from "@modules/auth-service/authorization/authorize/io/IRole";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing roles.
@@ -51,12 +38,19 @@ export class RoleServiceImpl implements RoleService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -64,6 +58,7 @@ export class RoleServiceImpl implements RoleService
         }
 
         this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -75,7 +70,7 @@ export class RoleServiceImpl implements RoleService
     {
         if (!RoleServiceImpl.instance)
         {
-            RoleServiceImpl.instance = new RoleServiceImpl(Enforce);
+            RoleServiceImpl.instance = new RoleServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return RoleServiceImpl.instance;
@@ -122,6 +117,8 @@ export class RoleServiceImpl implements RoleService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create role: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
 
         try
         {
@@ -175,6 +172,8 @@ export class RoleServiceImpl implements RoleService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
 
         return { id };
     };
@@ -259,6 +258,8 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to update role: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
+
         try
         {
             const updatedRole: Role = await Role.findByPk(id, {
@@ -286,6 +287,16 @@ export class RoleServiceImpl implements RoleService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IRole>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.ROLE}:${id}`;
+
+        const cachedRole: IRole = await this.cacheUtils.get<IRole>(cacheKey);
+
+        if (cachedRole)
+        {
+            return cachedRole;
+        }
+
         let role: Role;
 
         try
@@ -305,6 +316,8 @@ export class RoleServiceImpl implements RoleService
         const plainRole: IRole = role.toJSON<IRole>();
 
         this.partnerAccessControlService.enforcePartnerAccess<IRole>(plainRole, service_data.verified_user);
+
+        await this.cacheUtils.put(cacheKey, plainRole);
 
         return <IRole> this.validateOutput(plainRole, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };

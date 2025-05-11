@@ -3,9 +3,7 @@ import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    BillingService
-} from "@modules/payment-service/services/billing/BillingService";
+import { BillingService } from "@modules/payment-service/services/billing/BillingService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -13,6 +11,8 @@ import { FindOptions } from "sequelize";
 import Billing from "../../../../../config/db/models/Billing";
 import { IBilling } from "../../io/IBilling";
 import { BillingDataValidator } from "../validator/BillingDataValidator";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing billings.
@@ -26,17 +26,26 @@ export class BillingServiceImpl implements BillingService
     private static instance: BillingService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use BillingService.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -48,7 +57,7 @@ export class BillingServiceImpl implements BillingService
     {
         if (!BillingServiceImpl.instance)
         {
-            BillingServiceImpl.instance = new BillingServiceImpl(Enforce);
+            BillingServiceImpl.instance = new BillingServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return BillingServiceImpl.instance;
@@ -75,6 +84,8 @@ export class BillingServiceImpl implements BillingService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed create billing with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
 
         return <IBilling> this.validateOutput(billing.toJSON<IBilling>());
     };
@@ -117,6 +128,8 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
+
         return <IBilling> this.validateOutput(updatedData.toJSON<IBilling>());
     };
 
@@ -148,6 +161,8 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
+
         return { id, deleteCount };
     };
 
@@ -163,6 +178,16 @@ export class BillingServiceImpl implements BillingService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IBilling>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.BILLING}:${id}:options=${JSON.stringify(options)}`;
+
+        const cachedBilling: IBilling = await this.cacheUtils.get<IBilling>(cacheKey);
+
+        if (cachedBilling)
+        {
+            return cachedBilling;
+        }
+
         let billing: Billing;
 
         try
@@ -179,7 +204,11 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
-        return <IBilling> this.validateOutput(billing.toJSON<IBilling>());
+        const plainBilling: IBilling = billing.toJSON<IBilling>();
+
+        await this.cacheUtils.put(cacheKey, plainBilling);
+
+        return <IBilling> this.validateOutput(plainBilling);
     };
 
     /**
@@ -226,6 +255,15 @@ export class BillingServiceImpl implements BillingService
      */
     public async fetchByLocationId(body: Partial<IById>, options: FindOptions = {}): Promise<IBilling>
     {
+        const cacheKey: string = `${CacheKeys.BILLING}:location_${body.location_id}:options=${JSON.stringify(options)}`;
+
+        const cachedBilling: IBilling = await this.cacheUtils.get<IBilling>(cacheKey);
+
+        if (cachedBilling)
+        {
+            return cachedBilling;
+        }
+
         let billing: Billing;
 
         try
@@ -242,7 +280,11 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with location ID ${body.location_id} not found.`);
         }
 
-        return <IBilling> this.validateOutput(billing.toJSON<IBilling>());
+        const plainBilling: IBilling = billing.toJSON<IBilling>();
+
+        await this.cacheUtils.put(cacheKey, plainBilling);
+
+        return <IBilling> this.validateOutput(plainBilling);
     };
 
     /**

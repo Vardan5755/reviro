@@ -68,6 +68,8 @@ import { UserUtils } from "@utils/user/UserUtils";
 import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
 import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 dotenv.config();
 
@@ -79,20 +81,32 @@ const logger: pino.Logger = createLogger(module);
 export class CustomerServiceImpl implements CustomerService
 {
     /**
-     * Singleton instance of CustomerRouter.
+     * Singleton instance of CustomerService.
      */
     private static instance: CustomerService;
 
+    /**
+     * Stripe service instance.
+     * @private
+     */
+
     private stripeService: StripeService;
+
+    /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
 
     /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
      * @param stripeService - The Stripe service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, stripeService: StripeService)
+    constructor(enforce: () => void, stripeService: StripeService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -100,6 +114,7 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         this.stripeService = stripeService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -111,7 +126,7 @@ export class CustomerServiceImpl implements CustomerService
     {
         if (!CustomerServiceImpl.instance)
         {
-            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce, StripeServiceImpl.getInstance());
+            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce, StripeServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return CustomerServiceImpl.instance;
@@ -172,6 +187,8 @@ export class CustomerServiceImpl implements CustomerService
 
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
 
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), body.is_self_onboarded ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
@@ -256,6 +273,8 @@ export class CustomerServiceImpl implements CustomerService
             throw err;
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+
         return customer;
     }
 
@@ -323,6 +342,8 @@ export class CustomerServiceImpl implements CustomerService
 
         SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+
         return {
             ...customer,
             access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`
@@ -368,6 +389,8 @@ export class CustomerServiceImpl implements CustomerService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
 
         return { id };
     }
@@ -446,6 +469,8 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.commit();
             }
 
+            await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+
             return <ICustomer> this.validateOutput(customerToUpdate.toJSON<ICustomer>());
         }
         catch (error)
@@ -470,6 +495,14 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ICustomer>
     {
         const { id } = body;
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${id}:options=${JSON.stringify(options)}`;
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
+        }
 
         let customer: Customer;
 
@@ -487,7 +520,11 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+
+        await this.cacheUtils.put(cacheKey, plainCustomer);
+
+        return <ICustomer> this.validateOutput(plainCustomer, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -502,6 +539,15 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchCurrentStateByEmail(body: Partial<IById>, shouldThrow: boolean = false): Promise<Partial<ICustomer>>
     {
         const { email } = body;
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${email}`;
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
+        }
+
         let customer: Customer;
 
         try
@@ -528,7 +574,14 @@ export class CustomerServiceImpl implements CustomerService
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
 
-        return <ICustomer> this.validateOutput({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...customer.toJSON<ICustomer>() }, ValidationTypes.SINGLE_ATTRIBUTES);
+        const authCustomerPayload = {
+            access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`,
+            ...customer.toJSON<ICustomer>()
+        };
+
+        await this.cacheUtils.put(cacheKey, authCustomerPayload);
+
+        return <ICustomer> this.validateOutput(authCustomerPayload, ValidationTypes.SINGLE_ATTRIBUTES);
     }
 
     /**
@@ -548,6 +601,15 @@ export class CustomerServiceImpl implements CustomerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.email}:options=${JSON.stringify(options)}`;
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
         }
 
         let customer: Customer;
@@ -571,7 +633,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+
+        await this.cacheUtils.put(cacheKey, plainCustomer);
+
+        return <ICustomer> this.validateOutput(plainCustomer, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**
@@ -590,6 +656,15 @@ export class CustomerServiceImpl implements CustomerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.google_id}`;
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
         }
 
         let customer: Customer;
@@ -613,7 +688,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+
+        await this.cacheUtils.put(cacheKey, plainCustomer);
+
+        return <ICustomer> this.validateOutput(plainCustomer);
     };
 
     /**
@@ -653,7 +732,7 @@ export class CustomerServiceImpl implements CustomerService
     }
 
     /**
-     * Resend onboarding email to customer.
+     * Resend onboarding email to the customer.
      *
      * @param body - The request body containing customer ID.
      * @param options - The query options.

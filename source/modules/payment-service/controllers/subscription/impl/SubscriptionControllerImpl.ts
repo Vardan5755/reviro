@@ -1,14 +1,8 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    SubscriptionController
-} from "@modules/payment-service/controllers/subscription/SubscriptionController";
-import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
-import {
-    SubscriptionService
-} from "@modules/payment-service/services/subscription/SubscriptionService";
+import { SubscriptionController } from "@modules/payment-service/controllers/subscription/SubscriptionController";
+import { SubscriptionServiceImpl } from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+import { SubscriptionService } from "@modules/payment-service/services/subscription/SubscriptionService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -172,7 +166,7 @@ export class SubscriptionControllerImpl implements SubscriptionController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
+    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let subscriptions: IPaginatedResult<ISubscription>;
 
@@ -188,7 +182,7 @@ export class SubscriptionControllerImpl implements SubscriptionController
         }
 
         this.handleSuccessResponse(res, subscriptions);
-    }
+    };
 
     /**
      * Handles retrieving a subscription by location ID.

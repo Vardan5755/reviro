@@ -1,7 +1,5 @@
 import { Constants } from "@common/io/Constants";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { AlternativesSchema, ObjectSchema, ValidationResult } from "joi";
 
@@ -11,7 +9,7 @@ import joi, { AlternativesSchema, ObjectSchema, ValidationResult } from "joi";
 export class ShippingDataValidator
 {
     /**
-     * Schema for validating the request body of create shipping.
+     * Schema for validating the request body of creation shipping.
      */
     public static createShippingRequestBodySchema: ObjectSchema = joi.object({
         location_id: joi.string().uuid({
@@ -89,7 +87,7 @@ export class ShippingDataValidator
     });
 
     /**
-     * Schema for validating the request body of shipping when self onboarding a customer.
+     * Schema for validating the request body of shipping when self-onboarding a customer.
      */
     public static selfOnboardShippingRequestBodySchema: AlternativesSchema = joi.when("same_as_billing", {
         is: true,
@@ -137,7 +135,7 @@ export class ShippingDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  shipping by id.
+     * Schema for validating the request body of get shipping by id.
      */
     private static getShippingByLocationIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({

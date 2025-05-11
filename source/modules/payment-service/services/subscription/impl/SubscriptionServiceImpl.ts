@@ -3,18 +3,16 @@ import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    SubscriptionService
-} from "@modules/payment-service/services/subscription/SubscriptionService";
+import { SubscriptionService } from "@modules/payment-service/services/subscription/SubscriptionService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
 import Subscription from "../../../../../config/db/models/Subscription";
 import { ISubscription } from "../../io/ISubscription";
-import {
-    SubscriptionDataValidator
-} from "../validator/SubscriptionDataValidator";
+import { SubscriptionDataValidator } from "../validator/SubscriptionDataValidator";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing subscriptions.
@@ -28,17 +26,26 @@ export class SubscriptionServiceImpl implements SubscriptionService
     private static instance: SubscriptionService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use SubscriptionService.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -50,7 +57,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
     {
         if (!SubscriptionServiceImpl.instance)
         {
-            SubscriptionServiceImpl.instance = new SubscriptionServiceImpl(Enforce);
+            SubscriptionServiceImpl.instance = new SubscriptionServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return SubscriptionServiceImpl.instance;
@@ -77,6 +84,8 @@ export class SubscriptionServiceImpl implements SubscriptionService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed create subscription with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
 
         return <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
     };
@@ -117,6 +126,8 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
+
         return <ISubscription> this.validateOutput(updatedSubscription.toJSON<ISubscription>());
     };
 
@@ -147,6 +158,8 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
+
         return { id, deleteCount };
     };
 
@@ -161,6 +174,15 @@ export class SubscriptionServiceImpl implements SubscriptionService
     public async fetchById(body: Partial<IById>): Promise<ISubscription>
     {
         const { id } = body;
+        const cacheKey: string = `${CacheKeys.SUBSCRIPTION}:${id}`;
+
+        const cachedSubscription: ISubscription = await this.cacheUtils.get<ISubscription>(cacheKey);
+
+        if (cachedSubscription)
+        {
+            return cachedSubscription;
+        }
+
         let subscription: Subscription;
 
         try
@@ -177,7 +199,11 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
-        return <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
+        const plainSubscription: ISubscription = subscription.toJSON<ISubscription>();
+
+        await this.cacheUtils.put(cacheKey, plainSubscription);
+
+        return <ISubscription> this.validateOutput(plainSubscription);
     };
 
     /**
@@ -221,6 +247,16 @@ export class SubscriptionServiceImpl implements SubscriptionService
     public async fetchByCompanyId(body: Partial<IById>): Promise<ISubscription>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.SUBSCRIPTION}:company_${id}`;
+
+        const cachedSubscription: ISubscription = await this.cacheUtils.get<ISubscription>(cacheKey);
+
+        if (cachedSubscription)
+        {
+            return cachedSubscription;
+        }
+
         let subscription: Subscription;
 
         try
@@ -237,7 +273,11 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with location ID ${id} not found.`);
         }
 
-        return <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
+        const plainSubscription: ISubscription = subscription.toJSON<ISubscription>();
+
+        await this.cacheUtils.put(cacheKey, plainSubscription);
+
+        return <ISubscription> this.validateOutput(plainSubscription);
     };
 
     /**

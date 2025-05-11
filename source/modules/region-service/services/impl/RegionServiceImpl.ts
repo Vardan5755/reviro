@@ -6,13 +6,13 @@ import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { IRegion } from "@modules/region-service/services/io/IRegion";
 import { RegionService } from "@modules/region-service/services/RegionService";
-import {
-    RegionDataValidator
-} from "@modules/region-service/services/validator/RegionDataValidator";
+import { RegionDataValidator } from "@modules/region-service/services/validator/RegionDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing regions.
@@ -22,17 +22,26 @@ export class RegionServiceImpl implements RegionService
     private static instance: RegionServiceImpl;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use RegionServiceImpl.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -44,7 +53,7 @@ export class RegionServiceImpl implements RegionService
     {
         if (!RegionServiceImpl.instance)
         {
-            RegionServiceImpl.instance = new RegionServiceImpl(Enforce);
+            RegionServiceImpl.instance = new RegionServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return RegionServiceImpl.instance;
@@ -70,6 +79,8 @@ export class RegionServiceImpl implements RegionService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create region with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
 
         return <IRegion> this.validateOutput(region.toJSON<IRegion>());
     };
@@ -100,6 +111,8 @@ export class RegionServiceImpl implements RegionService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
 
         return { id, deleteCount };
     };
@@ -140,6 +153,8 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
+
         return <IRegion> this.validateOutput(updatedRegion.toJSON<IRegion>());
     }
 
@@ -154,6 +169,16 @@ export class RegionServiceImpl implements RegionService
     public async fetchById(body: Partial<IById>): Promise<IRegion>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.REGION}:${id}`;
+
+        const cachedRegion: IRegion = await this.cacheUtils.get<IRegion>(cacheKey);
+
+        if (cachedRegion)
+        {
+            return cachedRegion;
+        }
+
         let region: Region;
 
         try
@@ -170,7 +195,11 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} does not exist`);
         }
 
-        return <IRegion> this.validateOutput(region.toJSON<IRegion>());
+        const plainRegion: IRegion = region.toJSON<IRegion>();
+
+        await this.cacheUtils.put(cacheKey, plainRegion);
+
+        return <IRegion> this.validateOutput(plainRegion);
     }
 
     /**

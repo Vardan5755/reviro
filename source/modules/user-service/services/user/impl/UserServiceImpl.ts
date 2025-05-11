@@ -39,6 +39,8 @@ import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -63,14 +65,21 @@ export class UserServiceImpl implements UserService
     private readonly groupService: GroupService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @param partnerAccessControlService - The partner access control service instance.
      * @param groupService - The group service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, groupService: GroupService)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, groupService: GroupService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -79,6 +88,7 @@ export class UserServiceImpl implements UserService
 
         this.partnerAccessControlService = partnerAccessControlService;
         this.groupService = groupService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -90,7 +100,7 @@ export class UserServiceImpl implements UserService
     {
         if (!UserServiceImpl.instance)
         {
-            UserServiceImpl.instance = new UserServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), GroupServiceImpl.getInstance());
+            UserServiceImpl.instance = new UserServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), GroupServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return UserServiceImpl.instance;
@@ -169,6 +179,8 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+
         try
         {
             const createdUser: User = await User.findByPk(user.user_id, {
@@ -227,6 +239,8 @@ export class UserServiceImpl implements UserService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
 
         return { id };
     };
@@ -350,6 +364,8 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Update Associations: Failed to update user with error: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+
         try
         {
             const updatedUser: User = await User.findByPk(id, {
@@ -380,6 +396,15 @@ export class UserServiceImpl implements UserService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data?: IServiceData): Promise<IUser>
     {
         const { id } = body;
+        const cacheKey: string = `${CacheKeys.USER}:${id}:options=${JSON.stringify(options)}`;
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
+        }
+
         let user: User;
 
         try
@@ -411,6 +436,8 @@ export class UserServiceImpl implements UserService
             this.partnerAccessControlService.enforcePartnerAccess<IUser>(plainUser, service_data.verified_user);
         }
 
+        await this.cacheUtils.put(cacheKey, plainUser);
+
         return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
@@ -431,6 +458,15 @@ export class UserServiceImpl implements UserService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = `${CacheKeys.USER}:${validation.value.email}:options=${JSON.stringify(options)}`;
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
         }
 
         let user: User;
@@ -454,7 +490,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainUser: IUser = user.toJSON<IUser>();
+
+        await this.cacheUtils.put(cacheKey, plainUser);
+
+        return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -473,6 +513,15 @@ export class UserServiceImpl implements UserService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = `${CacheKeys.USER}:${validation.value.google_id}`;
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
         }
 
         let user: User;
@@ -496,7 +545,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>());
+        const plainUser: IUser = user.toJSON<IUser>();
+
+        await this.cacheUtils.put(cacheKey, plainUser);
+
+        return <IUser> this.validateOutput(plainUser);
     };
 
     /**
@@ -540,7 +593,7 @@ export class UserServiceImpl implements UserService
     };
 
     /**
-     * Resend onboarding email to user.
+     * Resend onboarding email to the user.
      *
      * @param body - The request body containing user ID.
      * @param options - The query options.
