@@ -269,7 +269,7 @@ export class TemplateServiceImpl implements TemplateService
 
             const qrDir = `${TemplateServiceImpl.TEMPLATES_DIRECTORY}/template-qrs`;
 
-            const templatesData: IGenerateMarketingMaterialsData[] = [];
+            const templatesData: IGenerateMarketingMaterialsData = { location_id: location.location_id, templates:[] };
 
             for (const template of templates)
             {
@@ -288,8 +288,7 @@ export class TemplateServiceImpl implements TemplateService
 
                 const fileName: string = `${location.location_id}-template-${template.template_id}-${template.name}-${template.locale}`;
 
-                templatesData.push({
-                    location_id: location.location_id,
+                templatesData.templates.push({
                     template,
                     fileName,
                     qrCodeContent,
@@ -299,7 +298,7 @@ export class TemplateServiceImpl implements TemplateService
 
             const { queues } = RabbitConfig;
 
-            const event: IBaseEvent<IGenerateMarketingMaterialsData[]> = {
+            const event: IBaseEvent<IGenerateMarketingMaterialsData> = {
                 eventName: Actions.GENERATE_MARKETING_MATERIAL,
                 eventData: templatesData
             };

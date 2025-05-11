@@ -1,0 +1,89 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 1080px 1920px;
+  margin: 0;
+}
+
+body {
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+@media print {
+  html,
+  body {
+    width: 1080px;
+    height: 1920px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.page {
+  position: relative;
+  width: 1080px;
+  height: 1920px;
+
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-image: url("http://localhost:3000/assets/templates/SocialMediaStory/social_4/template.png");
+
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.container {
+  width: 945px;
+  display: flex;
+  flex-direction: column;
+  margin-top: 270px;
+}
+
+.title {
+  font-style: normal;
+  word-break: break-word;
+
+  color: #395318;
+  letter-spacing: 2.8px;
+  text-align: center;
+  font-size: 50px;
+  font-weight: bold;
+  line-height: 56px;
+}
+
+.steps {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 872px;
+  padding: 0 80px;
+
+  color: #3e3e3e;
+  font-size: 32px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 33px;
+}
+
+.step-number {
+  width: 50px;
+  text-align: center;
+}

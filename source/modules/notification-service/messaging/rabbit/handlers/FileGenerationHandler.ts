@@ -17,6 +17,7 @@ import { Browser } from "puppeteer";
 import { PdfUtils } from "@utils/pdf/PdfUtils";
 import { SocketManager } from "@config/messaging/socket/SocketManager";
 import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -103,6 +104,15 @@ export class FileGenerationHandler implements Consumer
     {
         const eventDataValidation: ValidationResult = TemplateDataValidator.validateGenerateTemplateMessageBody(messageData.eventData);
 
+        if (eventDataValidation.error)
+        {
+            logger.error(`FileGenerationHandler: Invalid event data: ${eventDataValidation.error.message}`);
+            this.channel.ack(message);
+
+            return;
+        }
+        const { location_id, templates } = eventDataValidation.value as IGenerateMarketingMaterialsData;
+
         let browser: Browser | undefined;
         const generatedTemplatesToInsert: Partial<GeneratedTemplate>[] = [];
 
@@ -110,9 +120,9 @@ export class FileGenerationHandler implements Consumer
         {
             browser = await PdfUtils.launchBrowser();
 
-            for (const templateData of eventDataValidation.value)
+            for (const templateData of templates)
             {
-                const { template, location_id, fileName, qrCodeContent, qrFileName } = templateData;
+                const { template, fileName, qrCodeContent, qrFileName } = templateData;
 
                 try
                 {
@@ -153,6 +163,8 @@ export class FileGenerationHandler implements Consumer
             SocketManager.getInstance().broadcast(SocketEvents.TEMPLATE_GENERATION, {
                 is_generation_finished: true
             });
+
+            await RedisCacheUtils.getInstance().deleteByPrefix(`template_generation:location:${location_id}:template:`);
         }
         catch (error)
         {

@@ -150,7 +150,7 @@ export class PDFGeneratorImpl implements TemplateGenerator
             case "a_6":
                 return "A6";
             default:
-                return null;
+                return undefined;
         }
     }
 
@@ -173,8 +173,10 @@ export class PDFGeneratorImpl implements TemplateGenerator
                 return { width: 1080, height: 1350 };
             case "website_graphics":
                 return { width: 1440, height: 450 };
+            case "social_media_story":
+                return { width: 1080, height: 1920 };
             default:
-                return null;
+                return undefined;
         }
     }
 }
