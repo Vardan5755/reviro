@@ -18,7 +18,6 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
@@ -101,52 +100,73 @@ export class UserServiceImpl implements UserService
      * Creates a new user.
      *
      * @param body - The request body containing user data.
+     * @param options - The options for the query.
+     * @param service_data - The service data containing the verified user.
      * @returns The created user.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user creation fails.
      */
-    public async create(body: Partial<IUser>): Promise<IUser>
+    public async create(body: Partial<IUser>, options: FindOptions = {}, service_data: IServiceData): Promise<IUser>
     {
         await UserUtils.checkEmailExists<User>(User, body.email, ResourceTypes.USER);
 
         let user: User;
-
-        body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
-
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
         {
+            body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
+
             user = await User.create(body, { transaction });
 
             const promises = [];
+            let combinedRoles: IRole[] = body.roles || [];
 
-            if (body.roles)
+            if (body.groups && body.groups.length)
             {
-                const userRoles = body.roles.map((role: IPermission) => ({
+                const userGroups = body.groups.map((group: IGroup) => ({
+                    user_id: user.user_id,
+                    group_id: group.group_id
+                }));
+
+                promises.push(UserGroup.bulkCreate(userGroups, { transaction }));
+
+                const groupIds: string[] = body.groups.map((group: IGroup): string => group.group_id);
+
+                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({ limit: groupIds.length }, {
+                    where: {
+                        group_id: { [Op.in]: groupIds }
+                    }
+                }, service_data);
+
+                const rolesFromGroups: IRole[] = groupsWithRoles.data.flatMap((group: IGroup): IRole[] => group.roles) || [];
+
+                combinedRoles = combinedRoles.concat(rolesFromGroups);
+            }
+
+            const uniqueRoles = Array.from(
+                new Map(combinedRoles.map(role => [
+                    role.role_id,
+                    role
+                ])).values()
+            );
+
+            if (uniqueRoles.length)
+            {
+                const userRoles = uniqueRoles.map(role => ({
                     user_id: user.user_id,
                     role_id: role.role_id
                 }));
                 promises.push(UserRole.bulkCreate(userRoles, { transaction }));
             }
 
-            if (body.groups)
-            {
-                const userGroups = body.groups.map((group: IPermission) => ({
-                    user_id: user.user_id,
-                    group_id: group.group_id
-                }));
-                promises.push(UserGroup.bulkCreate(userGroups, { transaction }));
-            }
-
             await Promise.all(promises);
-
             await transaction.commit();
         }
         catch (error)
         {
             await transaction.rollback();
-            throw new ServerError(ServerError.INTERNAL, `Failed to create user with error:  ${JSON.stringify(error.errors) || error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
 
         try
@@ -164,7 +184,7 @@ export class UserServiceImpl implements UserService
         {
             throw new ServerError(ServerError.INTERNAL, `Create user: Failed to get user: ${error.message}`);
         }
-    };
+    }
 
     /**
      * Deletes a user by ID.

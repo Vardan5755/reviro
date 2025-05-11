@@ -1,6 +1,4 @@
-import {
-    ReviewConstants
-} from "@modules/review-service/services/io/ReviewConstants";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
 import crypto, { BinaryToTextEncoding } from "crypto";
 
 /**
