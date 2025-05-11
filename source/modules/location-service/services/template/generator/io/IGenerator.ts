@@ -101,6 +101,8 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             },
             template_2: {
                 title: "Leave a review & plant a",
+                title_custom_social_media_story: "YOUR REVIEW PLANTS A",
+                title_label_custom_social_media_story: "TREE !",
                 here_is_the_link: "Here is the link:",
                 title_label: "tree!",
                 step_1: "Scan the",
@@ -240,6 +242,8 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_2: {
                 title: "Hinterlasse eine Bewertung & pflanze einen",
                 title_label: "Baum!",
+                title_custom_social_media_story: "DEINE BEWERTUNG PFLANZT EINEN",
+                title_label_custom_social_media_story: "BAUM!",
                 step_1: "Scanne den",
                 step_1_label: "QR-Code",
                 step_2: "Schreibe eine",
@@ -387,6 +391,8 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_2: {
                 title: "Hinterlassen Sie eine Bewertung & pflanzen Sie einen",
                 title_label: "Baum!",
+                title_custom_social_media_story: "IHRE BEWERTUNG PFLANZT EINEN",
+                title_label_custom_social_media_story: "BAUM!",
                 step_1: "Scannen Sie den",
                 step_1_label: "QR-Code",
                 step_2: "Schreiben Sie eine",

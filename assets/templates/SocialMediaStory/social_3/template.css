@@ -53,8 +53,8 @@ p {
 .title {
   color: #fff;
   margin: 0 auto;
-  text-align: center;
-  font-size: 50px;
+  text-align: start;
+  font-size: 95px;
   font-style: normal;
   font-weight: 600;
   line-height: 129.043%;
@@ -92,7 +92,7 @@ p {
 
 .step-text {
   color: #fff;
-  font-size: 32px;
+  font-size: 40px;
   font-style: normal;
   font-weight: 500;
   line-height: normal;
