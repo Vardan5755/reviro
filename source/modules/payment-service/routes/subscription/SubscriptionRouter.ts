@@ -1,18 +1,11 @@
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    SubscriptionsPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { SubscriptionsPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 import {
     SubscriptionControllerImpl
 } from "@modules/payment-service/controllers/subscription/impl/SubscriptionControllerImpl";
-import {
-    SubscriptionController
-} from "@modules/payment-service/controllers/subscription/SubscriptionController";
+import { SubscriptionController } from "@modules/payment-service/controllers/subscription/SubscriptionController";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { CustomRouter } from "@utils/router/CustomRouter";
 
@@ -74,8 +67,8 @@ export class SubscriptionRouter extends CustomRouter
     private initializeRoutes(): void
     {
         this.route("/")
-            .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())
-            .post(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF), this.controller.fetchAllHandler);
+            .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
+            .get(authorize(SubscriptionsPermissions.READ_SUBSCRIPTION, SubscriptionsPermissions.READ_SUBSCRIPTION_STRICT, SubscriptionsPermissions.READ_SUBSCRIPTION_SELF), this.controller.fetchAllHandler);
 
         this.route("/create")
             .all(supportedHttpMethods(HttpMethods.POST), verifyJwtToken())

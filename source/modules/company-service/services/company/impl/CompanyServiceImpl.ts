@@ -19,6 +19,8 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -34,17 +36,26 @@ export class CompanyServiceImpl implements CompanyService
     private static instance: CompanyService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CompanyBaseRouter.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -56,7 +67,7 @@ export class CompanyServiceImpl implements CompanyService
     {
         if (!CompanyServiceImpl.instance)
         {
-            CompanyServiceImpl.instance = new CompanyServiceImpl(Enforce);
+            CompanyServiceImpl.instance = new CompanyServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return CompanyServiceImpl.instance;
@@ -100,6 +111,8 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
 
@@ -124,6 +137,8 @@ export class CompanyServiceImpl implements CompanyService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to self create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
@@ -166,6 +181,8 @@ export class CompanyServiceImpl implements CompanyService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
 
         return { id };
     };
@@ -213,6 +230,8 @@ export class CompanyServiceImpl implements CompanyService
             transaction: options.transaction
         });
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+
         return <ICompany> this.validateOutput(companyToUpdate.toJSON<ICompany>());
     }
 
@@ -257,6 +276,8 @@ export class CompanyServiceImpl implements CompanyService
             transaction: options.transaction
         });
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+
         return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }
 
@@ -272,6 +293,15 @@ export class CompanyServiceImpl implements CompanyService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ICompany>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.COMPANY}:${id}:options=${JSON.stringify(options)}`;
+
+        const cachedCompany: ICompany = await this.cacheUtils.get<ICompany>(cacheKey);
+
+        if (cachedCompany)
+        {
+            return cachedCompany;
+        }
 
         let company: Company;
 
@@ -296,7 +326,11 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${id} `);
         }
 
-        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainCompany: ICompany = company.toJSON<ICompany>();
+
+        await this.cacheUtils.put(cacheKey, plainCompany);
+
+        return <ICompany> this.validateOutput(plainCompany, (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**
@@ -319,6 +353,15 @@ export class CompanyServiceImpl implements CompanyService
         }
 
         const { stripe_customer_id } = validation.value;
+
+        const cacheKey: string = `${CacheKeys.COMPANY}:${stripe_customer_id}:options=${JSON.stringify(options)}`;
+
+        const cachedCompany: ICompany = await this.cacheUtils.get<ICompany>(cacheKey);
+
+        if (cachedCompany)
+        {
+            return cachedCompany;
+        }
 
         let company: Company;
 
@@ -344,7 +387,11 @@ export class CompanyServiceImpl implements CompanyService
             return null;
         }
 
-        return <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainCompany: ICompany = company.toJSON<ICompany>();
+
+        await this.cacheUtils.put(cacheKey, plainCompany);
+
+        return <ICompany> this.validateOutput(plainCompany, (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     }
 
     /**

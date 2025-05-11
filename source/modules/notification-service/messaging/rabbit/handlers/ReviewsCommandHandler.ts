@@ -44,6 +44,8 @@ import { ValidationResult } from "joi";
 import pino from "pino";
 import { Transaction } from "sequelize";
 import { v4 as uuidv4 } from "uuid";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -280,6 +282,7 @@ export class ReviewsCommandHandler implements Consumer
                 }
 
                 await this.butchPublishReviews(newReviews);
+                await RedisCacheUtils.getInstance().invalidateCacheByPrefix(CacheKeys.REVIEW);
             }
         }
         catch (error)

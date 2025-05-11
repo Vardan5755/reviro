@@ -1,14 +1,8 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    ShippingController
-} from "@modules/payment-service/controllers/shipping/ShippingController";
-import {
-    ShippingServiceImpl
-} from "@modules/payment-service/services/shipping/impl/ShippingServiceImpl";
-import {
-    ShippingService
-} from "@modules/payment-service/services/shipping/ShippingService";
+import { ShippingController } from "@modules/payment-service/controllers/shipping/ShippingController";
+import { ShippingServiceImpl } from "@modules/payment-service/services/shipping/impl/ShippingServiceImpl";
+import { ShippingService } from "@modules/payment-service/services/shipping/ShippingService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -66,7 +60,7 @@ export class ShippingControllerImpl implements ShippingController
     }
 
     /**
-     * Handles creating a shipping.
+     * Handles creating shipping.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -141,7 +135,7 @@ export class ShippingControllerImpl implements ShippingController
     };
 
     /**
-     * Handles retrieving a shipping by location ID.
+     * Handles retrieving shipping by location ID.
      *
      * @param req - The request object.
      * @param res - The response object.
@@ -172,7 +166,7 @@ export class ShippingControllerImpl implements ShippingController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
+    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let shippings: IPaginatedResult<IShipping>;
 
@@ -188,10 +182,10 @@ export class ShippingControllerImpl implements ShippingController
         }
 
         this.handleSuccessResponse(res, shippings);
-    }
+    };
 
     /**
-     * Handles retrieving a shipping by location ID.
+     * Handles retrieving shipping by location ID.
      *
      * @param req - The request object.
      * @param res - The response object.

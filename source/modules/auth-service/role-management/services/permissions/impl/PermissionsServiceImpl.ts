@@ -5,13 +5,8 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IPermission,
-    IPermissionRequest
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
-import {
-    PermissionService
-} from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import { IPermission, IPermissionRequest } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
@@ -19,6 +14,8 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing permission.
@@ -33,17 +30,26 @@ export class PermissionServiceImpl implements PermissionService
     private static instance: PermissionService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PermissionServiceImpl.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -55,7 +61,7 @@ export class PermissionServiceImpl implements PermissionService
     {
         if (!PermissionServiceImpl.instance)
         {
-            PermissionServiceImpl.instance = new PermissionServiceImpl(Enforce);
+            PermissionServiceImpl.instance = new PermissionServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return PermissionServiceImpl.instance;
@@ -90,13 +96,15 @@ export class PermissionServiceImpl implements PermissionService
                 label,
                 tag
             });
-
-            return <IPermission> this.validateOutput(permission.toJSON<IPermission>());
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create permission: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PERMISSION);
+
+        return <IPermission> this.validateOutput(permission.toJSON<IPermission>());
     };
 
     /**
@@ -125,6 +133,8 @@ export class PermissionServiceImpl implements PermissionService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PERMISSION);
 
         return { id, deleteCount };
     };
@@ -166,6 +176,8 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.INTERNAL, `Failed to update permission: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PERMISSION);
+
         return <IPermission> this.validateOutput(permissionToUpdate.toJSON<IPermission>());
     }
 
@@ -181,6 +193,16 @@ export class PermissionServiceImpl implements PermissionService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IPermission>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.PERMISSION}:${id}`;
+
+        const cachedPermission: IPermission = await this.cacheUtils.get<IPermission>(cacheKey);
+
+        if (cachedPermission)
+        {
+            return cachedPermission;
+        }
+
         let permission: Permission;
 
         try
@@ -197,7 +219,11 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
         }
 
-        return <IPermission> this.validateOutput(permission.toJSON<IPermission>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const plainPermission: IPermission = permission.toJSON<IPermission>();
+
+        await this.cacheUtils.put(cacheKey, plainPermission);
+
+        return <IPermission> this.validateOutput(plainPermission, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
     /**

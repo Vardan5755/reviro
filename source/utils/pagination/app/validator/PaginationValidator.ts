@@ -14,7 +14,7 @@ export class PaginationValidator
         page: joi.number().allow(Constants.NULL).default(1),
         limit: joi.number().allow(Constants.NULL).default(10),
         sortBy: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        fromCache: joi.boolean().allow(Constants.NULL).default(false),
+        fromCache: joi.boolean().allow(Constants.NULL).default(true),
         filters: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         sortOrder: joi.string().allow("").valid("ASC", "DESC").default("ASC"),
         search_value: joi.string().max(Constants.MAX_STRING_LENGTH)

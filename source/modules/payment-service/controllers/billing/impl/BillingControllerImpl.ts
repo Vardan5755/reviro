@@ -1,14 +1,8 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    BillingController
-} from "@modules/payment-service/controllers/billing/BillingController";
-import {
-    BillingService
-} from "@modules/payment-service/services/billing/BillingService";
-import {
-    BillingServiceImpl
-} from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
+import { BillingController } from "@modules/payment-service/controllers/billing/BillingController";
+import { BillingService } from "@modules/payment-service/services/billing/BillingService";
+import { BillingServiceImpl } from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
@@ -172,7 +166,7 @@ export class BillingControllerImpl implements BillingController
      * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public async fetchAllHandler(req: Request, res: Response, next: NextFunction): Promise<void>
+    public fetchAllHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         let billings: IPaginatedResult<IBilling>;
 
@@ -188,7 +182,7 @@ export class BillingControllerImpl implements BillingController
         }
 
         this.handleSuccessResponse(res, billings);
-    }
+    };
 
     /**
      * Handles retrieving a billing by location ID.

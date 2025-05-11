@@ -1,11 +1,7 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import GroupRole from "@config/db/models/GroupRole";
 import Permission from "@config/db/models/Permission";
@@ -15,24 +11,17 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup,
-    IGroupRequest
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup, IGroupRequest } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    GroupService
-} from "@modules/auth-service/role-management/services/groups/GroupService";
-import {
-    GroupDataValidator
-} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing groups.
@@ -50,12 +39,19 @@ export class GroupServiceImpl implements GroupService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -63,6 +59,7 @@ export class GroupServiceImpl implements GroupService
         }
 
         this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -74,7 +71,7 @@ export class GroupServiceImpl implements GroupService
     {
         if (!GroupServiceImpl.instance)
         {
-            GroupServiceImpl.instance = new GroupServiceImpl(Enforce);
+            GroupServiceImpl.instance = new GroupServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return GroupServiceImpl.instance;
@@ -121,6 +118,8 @@ export class GroupServiceImpl implements GroupService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create group: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
 
         try
         {
@@ -174,6 +173,8 @@ export class GroupServiceImpl implements GroupService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
 
         return { id };
     };
@@ -257,6 +258,8 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to update group: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
+
         try
         {
             const updatedGroup: Group = await Group.findByPk(id, {
@@ -284,6 +287,16 @@ export class GroupServiceImpl implements GroupService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.GROUP}:${id}`;
+
+        const cachedGroup: IGroup = await this.cacheUtils.get<IGroup>(cacheKey);
+
+        if (cachedGroup)
+        {
+            return cachedGroup;
+        }
+
         let group: Group;
 
         try
@@ -303,6 +316,8 @@ export class GroupServiceImpl implements GroupService
         const plainGroup: IGroup = group.toJSON<IGroup>();
 
         this.partnerAccessControlService.enforcePartnerAccess<IGroup>(plainGroup, service_data.verified_user);
+
+        await this.cacheUtils.put(cacheKey, plainGroup);
 
         return <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };

@@ -184,7 +184,7 @@ export class TemplateServiceImpl implements TemplateService
             const errMessage = `Error fetching templates for location: ${error.message}`;
             logger.error(errMessage);
 
-            await RedisCacheUtils.getInstance().deleteByPrefix(`template_generation:location:${location_id}:template:`);
+            await RedisCacheUtils.getInstance().invalidateCacheByPrefix(`template_generation:location:${location_id}:template:`);
 
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
