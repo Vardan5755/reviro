@@ -85,7 +85,9 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2: "Leave",
                 step_2_label: "your Feedback",
                 step_3: "We plant a tree",
-                footer: "For every received review, we automatically donate the corresponding amount needed to plant a tree"
+                footer: "For every received review, we automatically donate the corresponding amount needed to plant a tree",
+                letter_text: "Every review helps plant a",
+                letter_text_label: "tree"
             },
             template_2: {
                 title: "Leave a review & plant a",
@@ -97,22 +99,30 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2_label: "review",
                 step_3_label: "A tree",
                 step_3: "gets",
-                step_3_label_2: "planted"
+                step_3_label_2: "planted",
+                letter_text: "Every review helps plant a",
+                letter_text_label: "tree"
             },
             template_3: {
                 title: "Leave a review & plant a tree!",
-                description: "In partnership with Reviro, we planet a tree for every review-helping to grow a greener planet"
+                description: "In partnership with Reviro, we planet a tree for every review-helping to grow a greener planet",
+                letter_text: "Every review helps plant a",
+                letter_text_label: "tree"
             },
             template_4: {
                 title: "One Tree Planted",
                 description: "For every review we receive!",
                 step_1: "Scan the QR-Code to join our movement!",
-                scan_qr: "Scan the QR-Code to join our movement!"
+                scan_qr: "Scan the QR-Code to join our movement!",
+                letter_text: "Every review helps plant a",
+                letter_text_label: "tree"
             },
             template_5: {
                 title: "Become an ecological hero and contribute to a better future!",
                 step_1: "Scan the QR-Code",
-                description: "Scan the QR-Code"
+                description: "Scan the QR-Code",
+                letter_text: "Every review helps plant a",
+                letter_text_label: "tree"
             }
         },
         [TemplateType.CUSTOM]: {
@@ -166,7 +176,9 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2: "Hinterlasse",
                 step_2_label: "dein Feedback",
                 step_3: "Wir pflanzen einen Baum",
-                footer: "Für jede erhaltene Bewertung spenden wir automatisch den Betrag, der benötigt wird, um einen Baum zu pflanzen"
+                footer: "Für jede erhaltene Bewertung spenden wir automatisch den Betrag, der benötigt wird, um einen Baum zu pflanzen",
+                letter_text: "Jede Bewertung hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_2: {
                 title: "Hinterlasse eine Bewertung & pflanze einen",
@@ -177,20 +189,28 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2_label: "Bewertung",
                 step_3_label: "Ein Baum",
                 step_3: "wird",
-                step_3_label_2: "gepflanzt"
+                step_3_label_2: "gepflanzt",
+                letter_text: "Jede Bewertung hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_3: {
                 title: "Hinterlasse eine Bewertung & pflanze einen Baum!",
-                description: "In Zusammenarbeit mit Reviro pflanzen wir für jede Bewertung einen Baum – für eine grünere Zukunft"
+                description: "In Zusammenarbeit mit Reviro pflanzen wir für jede Bewertung einen Baum – für eine grünere Zukunft",
+                letter_text: "Jede Bewertung hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_4: {
                 title: "Ein Baum gepflanzt",
                 description: "Für jede erhaltene Bewertung!",
-                step_1: "Scanne den QR-Code und sei Teil unserer Bewegung!"
+                step_1: "Scanne den QR-Code und sei Teil unserer Bewegung!",
+                letter_text: "Jede Bewertung hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_5: {
                 title: "Werde ein ökologischer Held und gestalte eine bessere Zukunft!",
-                step_1: "Scanne den QR-Code"
+                step_1: "Scanne den QR-Code",
+                letter_text: "Jede Bewertung hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             }
         },
         [TemplateType.CUSTOM]: {
@@ -253,7 +273,9 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2: "Hinterlassen Sie",
                 step_2_label: "Ihr Feedback",
                 step_3: "Wir pflanzen einen Baum",
-                footer: "Für jede erhaltene Bewertung spenden wir automatisch den Betrag, der benötigt wird, um einen Baum zu pflanzen"
+                footer: "Für jede erhaltene Bewertung spenden wir automatisch den Betrag, der benötigt wird, um einen Baum zu pflanzen",
+                letter_text: "Jede Ihrer Bewertungen hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_2: {
                 title: "Hinterlassen Sie eine Bewertung & pflanzen Sie einen",
@@ -264,20 +286,28 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 step_2_label: "Bewertung",
                 step_3_label: "Ein Baum",
                 step_3: "wird",
-                step_3_label_2: "gepflanzt"
+                step_3_label_2: "gepflanzt",
+                letter_text: "Jede Ihrer Bewertungen hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_3: {
                 title: "Hinterlassen Sie eine Bewertung & pflanzen Sie einen Baum!",
-                description: "In Zusammenarbeit mit Reviro pflanzen wir für jede Bewertung einen Baum – für eine grünere Zukunft"
+                description: "In Zusammenarbeit mit Reviro pflanzen wir für jede Bewertung einen Baum – für eine grünere Zukunft",
+                letter_text: "Jede Ihrer Bewertungen hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_4: {
                 title: "Ein Baum gepflanzt",
                 description: "Für jede erhaltene Bewertung!",
-                step_1: "Scannen Sie den QR-Code und werden Sie Teil unserer Bewegung!"
+                step_1: "Scannen Sie den QR-Code und werden Sie Teil unserer Bewegung!",
+                letter_text: "Jede Ihrer Bewertungen hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             },
             template_5: {
                 title: "Werden Sie ein ökologischer Held und gestalten Sie eine bessere Zukunft!",
-                step_1: "Scannen Sie den QR-Code"
+                step_1: "Scannen Sie den QR-Code",
+                letter_text: "Jede Ihrer Bewertungen hilft, einen",
+                letter_text_label: "Baum zu pflanzen"
             }
         },
         [TemplateType.CUSTOM]: {

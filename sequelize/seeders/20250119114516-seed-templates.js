@@ -645,6 +645,66 @@ module.exports = {
                 template_type: "DEFAULT",
                 created_at: Date.now(),
                 updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "Letterhead_1",
+                platform: "physical",
+                file_path: "templates/Letterhead/letterhead_1",
+                material_type: "letterhead",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "DEFAULT",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "Letterhead_2",
+                platform: "physical",
+                file_path: "templates/Letterhead/letterhead_2",
+                material_type: "letterhead",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "DEFAULT",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "Letterhead_3",
+                platform: "physical",
+                file_path: "templates/Letterhead/letterhead_3",
+                material_type: "letterhead",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "DEFAULT",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "Letterhead_4",
+                platform: "physical",
+                file_path: "templates/Letterhead/letterhead_4",
+                material_type: "letterhead",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "DEFAULT",
+                created_at: Date.now(),
+                updated_at: Date.now()
+            },
+            {
+                template_id: uuidv4(),
+                name: "Letterhead_5",
+                platform: "physical",
+                file_path: "templates/Letterhead/letterhead_5",
+                material_type: "letterhead",
+                export_format: "pdf",
+                render_case: "QR_ONLY",
+                template_type: "DEFAULT",
+                created_at: Date.now(),
+                updated_at: Date.now()
             }
         ].filter((template) => !existingTemplateNames.includes(template.file_path));
 
