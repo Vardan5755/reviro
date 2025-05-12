@@ -3,6 +3,7 @@ import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { ChainableCommander, Redis } from "ioredis";
+import { FindOptions } from "sequelize";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -195,5 +196,27 @@ export class RedisCacheUtils
 
             return false;
         }
+    }
+
+    /**
+     * Serializes the options for caching.
+     *
+     * @param options The options to serialize.
+     * @returns A string representing the serialized options.
+     */
+    public serializeCacheKeyOptions(options: FindOptions): string
+    {
+        const keyParts = {
+            include: Array.isArray(options.include)
+                ? options.include.map((inc: any) =>
+                    typeof inc === "function" ? inc.name :
+                        inc?.model?.name || inc?.as || "unknown"
+                )
+                : undefined,
+            attributes: options.attributes,
+            where: options.where
+        };
+
+        return JSON.stringify(keyParts);
     }
 }

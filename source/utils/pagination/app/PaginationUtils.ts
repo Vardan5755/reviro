@@ -192,7 +192,7 @@ export class PaginationUtils
 
     private static generateCacheKey(model: string, page: number, limit: number, sortBy: string, sortOrder: string, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">): string
     {
-        return `${model.toLowerCase()}_cache:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${JSON.stringify(options)}`;
+        return `${model.toLowerCase()}_cache:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
     }
 }
 

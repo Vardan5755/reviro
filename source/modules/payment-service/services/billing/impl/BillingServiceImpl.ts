@@ -179,7 +179,7 @@ export class BillingServiceImpl implements BillingService
     {
         const { id } = body;
 
-        const cacheKey: string = `${CacheKeys.BILLING}:${id}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.BILLING}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedBilling: IBilling = await this.cacheUtils.get<IBilling>(cacheKey);
 
@@ -255,7 +255,7 @@ export class BillingServiceImpl implements BillingService
      */
     public async fetchByLocationId(body: Partial<IById>, options: FindOptions = {}): Promise<IBilling>
     {
-        const cacheKey: string = `${CacheKeys.BILLING}:location_${body.location_id}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.BILLING}:location_${body.location_id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedBilling: IBilling = await this.cacheUtils.get<IBilling>(cacheKey);
 

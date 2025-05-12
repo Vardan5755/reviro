@@ -495,7 +495,7 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ICustomer>
     {
         const { id } = body;
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${id}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 
@@ -603,7 +603,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.email}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 

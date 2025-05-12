@@ -294,7 +294,7 @@ export class CompanyServiceImpl implements CompanyService
     {
         const { id } = body;
 
-        const cacheKey: string = `${CacheKeys.COMPANY}:${id}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.COMPANY}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedCompany: ICompany = await this.cacheUtils.get<ICompany>(cacheKey);
 
@@ -354,7 +354,7 @@ export class CompanyServiceImpl implements CompanyService
 
         const { stripe_customer_id } = validation.value;
 
-        const cacheKey: string = `${CacheKeys.COMPANY}:${stripe_customer_id}:options=${JSON.stringify(options)}`;
+        const cacheKey: string = `${CacheKeys.COMPANY}:${stripe_customer_id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
         const cachedCompany: ICompany = await this.cacheUtils.get<ICompany>(cacheKey);
 
