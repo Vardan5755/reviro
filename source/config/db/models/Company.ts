@@ -53,9 +53,6 @@ export default class Company extends Model<ICompany, CompanyCreationAttributes>
     declare website: string;
 
     @Column({ type: DataType.STRING })
-    declare nature_of_business: string;
-
-    @Column({ type: DataType.STRING })
     declare size: string;
 
     @Column({ type: DataType.STRING, allowNull: false })

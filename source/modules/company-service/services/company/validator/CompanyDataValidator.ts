@@ -30,7 +30,6 @@ export class CompanyDataValidator
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         stripe_subscription_id: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.createBillingRequestBodySchema.required()
     });
@@ -44,7 +43,6 @@ export class CompanyDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.onboardBillingSchema.required(),
         locations: joi.array().items(LocationDataValidator.locationOnboardingSchema).min(1).required(),
@@ -60,7 +58,6 @@ export class CompanyDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         locations: joi.array().items(LocationDataValidator.locationSignupSchema).min(1).required(),
         subscription: SubscriptionDataValidator.subscriptionSignupSchema.required()
@@ -75,7 +72,6 @@ export class CompanyDataValidator
         name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.selfOnboardBillingSchema.allow(Constants.NULL)
     });
@@ -106,7 +102,6 @@ export class CompanyDataValidator
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().uri().allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.updateBillingRequestBodySchema.allow(Constants.NULL),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
@@ -153,7 +148,6 @@ export class CompanyDataValidator
         payment_method_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.outputSchema.allow(Constants.NULL),
         subscription: SubscriptionDataValidator.outputSchema.allow(Constants.NULL),
@@ -183,7 +177,6 @@ export class CompanyDataValidator
         payment_method_last_4: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        nature_of_business: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         billing: BillingDataValidator.outputSchema.allow(Constants.NULL),
         subscription: SubscriptionDataValidator.outputSchema.allow(Constants.NULL),

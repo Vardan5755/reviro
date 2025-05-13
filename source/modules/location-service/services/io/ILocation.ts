@@ -18,6 +18,7 @@ export interface ILocation
     name: string;
     slug: string;
     heroboard_name: string;
+    nature_of_business?: string;
     formal_language_enabled?: boolean;
     link?: string;
     is_heroboard_active: boolean;

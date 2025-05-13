@@ -57,7 +57,6 @@ export interface ICompanyOnboarding
     name: string;
     image: string;
     website: string;
-    nature_of_business: string;
     size: string;
     billing: IBilling;
     locations: ISpot[];
@@ -75,6 +74,7 @@ export interface ISpot
     slug: string;
     heroboard_name: string;
     link?: string;
+    nature_of_business?: string;
     same_as_billing: boolean;
     is_heroboard_active: boolean;
     is_initial_fetch: boolean;
