@@ -61,7 +61,7 @@ import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Op, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction, WhereOptions } from "sequelize";
 import process from "node:process";
 import { BadRequestError } from "@errors/BadRequestError";
 import { UserUtils } from "@utils/user/UserUtils";
@@ -717,18 +717,30 @@ export class CustomerServiceImpl implements CustomerService
             ]
         });
 
-        let customers: IPaginatedResult<ICustomer>;
+        const where: WhereOptions<ICustomer > = { ...filters };
+
+        if (filters["onboarding_status"] === "PENDING")
+        {
+            delete where["onboarding_status"];
+
+            where["onboarding_status"] = {
+                [Op.notIn]: [
+                    OnboardingStatuses.SUCCESS,
+                    OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+                ]
+            };
+        }
 
         try
         {
-            customers = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where: filters, ...options });
+            const customers: IPaginatedResult<ICustomer> = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where, ...options });
+
+            return this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL) as IPaginatedResult<ICustomer>;
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error: ${error.message}`);
         }
-
-        return <IPaginatedResult<ICustomer>> this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**

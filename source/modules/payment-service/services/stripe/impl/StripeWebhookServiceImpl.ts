@@ -277,6 +277,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             company.company_id = company_id;
 
             const results = await Promise.allSettled([
+                CustomerServiceImpl.getInstance().update({
+                    id: customer_id,
+                    onboarding_status: OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+                }),
                 CompanyServiceImpl.getInstance().addPaymentMethod(company),
                 StripeServiceImpl.getInstance().payAllOpenInvoices(stripe_account, customerId)
             ]);

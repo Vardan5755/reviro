@@ -24,7 +24,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
     profile_picture?: string;
     gender: string;
     title: string;
-    landline_number: string;
+    landline_number?: string;
     source_of_client: string;
     stripe_account: string;
     responsible_sales_agent: string;
@@ -92,4 +92,5 @@ export enum OnboardingStatuses
     INACTIVE = "INACTIVE",
     CONTRACT_SIGNED = "CONTRACT_SIGNED",
     LOCATION_CREATED = "LOCATION_CREATED",
+    SUCCESS = "SUCCESS"
 }

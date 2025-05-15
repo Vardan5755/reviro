@@ -50,15 +50,15 @@ export class CustomerDataValidator
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         customer_call_date: joi.number().allow(Constants.NULL),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        phone_number: joi.string().required(),
-        landline_number: joi.string().required(),
+        phone_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        landline_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         email: joi.string().email().required(),
         source_of_client: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
         responsible_sales_agent: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         business_goals: joi.array().items(joi.string().max(Constants.MAX_STRING_LENGTH).required()),
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).required()
-    });
+    }).or("phone_number", "landline_number");
 
     /**
      * Schema for validating the request body of onboarding a customer.
