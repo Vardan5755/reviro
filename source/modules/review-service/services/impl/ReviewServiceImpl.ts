@@ -328,7 +328,7 @@ export class ReviewServiceImpl implements ReviewService
     {
         const { id } = body;
 
-        const cacheKey: string = `${CacheKeys.REVIEWER}:${id}`;
+        const cacheKey: string = `${CacheKeys.REVIEW}:${id}`;
 
         const cachedReview: IReview = await this.cacheUtils.get<IReview>(cacheKey);
 
