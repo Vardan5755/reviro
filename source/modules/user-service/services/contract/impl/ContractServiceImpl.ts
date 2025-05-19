@@ -7,15 +7,9 @@ import Contract from "@config/db/models/Contract";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    ContractService
-} from "@modules/user-service/services/contract/ContractService";
-import {
-    ContractDataValidator
-} from "@modules/user-service/services/contract/validator/ContractDataValidator";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { ContractService } from "@modules/user-service/services/contract/ContractService";
+import { ContractDataValidator } from "@modules/user-service/services/contract/validator/ContractDataValidator";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import {
     IContract,
     IContractResponse,
@@ -472,7 +466,7 @@ export class ContractServiceImpl implements ContractService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all contracts with error:  ${error.message}`);
         }
 
         return <IPaginatedResult<IContract>> this.validateOutput(contracts, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
