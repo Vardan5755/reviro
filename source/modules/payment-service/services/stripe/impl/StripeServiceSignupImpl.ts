@@ -156,8 +156,7 @@ export class StripeServiceSignupImpl implements StripeServiceSignup
                         type: "text"
                     }
                 ],
-                ...sessionCreateParams,
-                metadata
+                ...sessionCreateParams
             });
 
             return <ICheckoutSession> this.validate(checkoutSession, StripeEntityValidationTypes.CHECKOUT_SESSION);

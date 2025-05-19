@@ -343,9 +343,7 @@ export class ReviewServiceImpl implements ReviewService
         {
             review = await Review.findByPk(id, {
                 include: [
-                    {
-                        model: Location
-                    },
+                    Location,
                     {
                         model: Reviewer,
                         attributes: [

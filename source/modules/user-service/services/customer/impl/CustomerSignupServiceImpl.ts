@@ -163,7 +163,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
 
             await transaction.commit();
 
-            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
+            const locations: ILocation[] = createPaymentCompanyData.flatMap((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations);
 
             await Promise.all(locations.map(
                 async (location: ILocation): Promise<IGenerateTemplateGroup> =>

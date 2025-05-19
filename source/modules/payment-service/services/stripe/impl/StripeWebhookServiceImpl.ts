@@ -111,7 +111,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe webhook: ${error.type || ""}  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to handle stripe webhook: ${error.type || ""}  ${error.message}`);
         }
 
         switch (event.type)
