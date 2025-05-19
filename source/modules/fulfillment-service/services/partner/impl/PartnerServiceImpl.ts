@@ -149,7 +149,7 @@ export class PartnerServiceImpl implements PartnerService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to create partner with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to update partner with error:  ${error.message}`);
         }
 
         if (updatedCount === 0 && !updatedPartner)
