@@ -6,12 +6,8 @@ import User from "@config/db/models/User";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    PartnerService
-} from "@modules/fulfillment-service/services/partner/PartnerService";
-import {
-    PartnerDataValidator
-} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
+import { PartnerService } from "@modules/fulfillment-service/services/partner/PartnerService";
+import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -150,10 +146,6 @@ export class PartnerServiceImpl implements PartnerService
                 returning: true,
                 individualHooks: true
             });
-
-            await updatedPartner.reload({
-                include: [Region]
-            });
         }
         catch (error)
         {
@@ -164,6 +156,8 @@ export class PartnerServiceImpl implements PartnerService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Partner with ID ${id} not found.`);
         }
+
+        await updatedPartner.reload({ include: [Region] });
 
         return <IPartner> this.validateOutput(updatedPartner.toJSON<IPartner>());
     }

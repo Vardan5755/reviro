@@ -24,7 +24,7 @@ module.exports = {
                 customer_call_date: 1740588249000,
                 onboarding_status: "PAYMENT_METHOD_ATTACHED",
                 email: "ernest.chakhoyan@reviro.co",
-                password: await bcrypt.hash("12345678", 10),
+                password: await bcrypt.hash("Pass123!", 10),
                 must_change_password: false,
                 is_self_onboarded: true,
                 profile_picture: null,
