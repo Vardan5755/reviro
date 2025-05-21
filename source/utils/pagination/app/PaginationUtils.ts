@@ -5,7 +5,6 @@ import { PaginationValidator } from "@utils/pagination/app/validator/PaginationV
 import { ValidationResult } from "joi";
 import { FindAndCountOptions, ModelStatic, Op, WhereOptions } from "sequelize";
 import { Model } from "sequelize-typescript";
-import { HashUtils } from "@utils/hash/HashUtils";
 
 /**
  * Utility class for handling pagination.
@@ -193,9 +192,7 @@ export class PaginationUtils
 
     private static generateCacheKey(model: string, page: number, limit: number, sortBy: string, sortOrder: string, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">): string
     {
-        const key: string = `${model.toLowerCase()}_cache:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
-
-        return HashUtils.generateHash(key);
+        return `${model.toLowerCase()}_cache:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
     }
 }
 
