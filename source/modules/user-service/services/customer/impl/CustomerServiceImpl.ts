@@ -717,17 +717,28 @@ export class CustomerServiceImpl implements CustomerService
             ]
         });
 
-        const where: WhereOptions<ICustomer > = { ...filters };
+        const successStatuses: OnboardingStatuses[] = [
+            OnboardingStatuses.SUCCESS,
+            OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+        ];
 
-        if (filters["onboarding_status"] === "PENDING")
+        const where: WhereOptions<ICustomer> = { ...filters };
+
+        const onboardingStatus: string = filters["onboarding_status"];
+
+        if (onboardingStatus === OnboardingStatuses.PENDING)
         {
             delete where["onboarding_status"];
 
             where["onboarding_status"] = {
-                [Op.notIn]: [
-                    OnboardingStatuses.SUCCESS,
-                    OnboardingStatuses.PAYMENT_METHOD_ATTACHED
-                ]
+                [Op.notIn]: successStatuses
+            };
+        }
+
+        if (!onboardingStatus)
+        {
+            where["onboarding_status"] = {
+                [Op.in]: successStatuses
             };
         }
 
