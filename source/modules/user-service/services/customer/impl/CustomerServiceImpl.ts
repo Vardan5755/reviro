@@ -719,7 +719,8 @@ export class CustomerServiceImpl implements CustomerService
 
         const successStatuses: OnboardingStatuses[] = [
             OnboardingStatuses.SUCCESS,
-            OnboardingStatuses.PAYMENT_CREATED
+            OnboardingStatuses.PAYMENT_CREATED,
+            OnboardingStatuses.PAYMENT_METHOD_ATTACHED
         ];
 
         const where: WhereOptions<ICustomer> = { ...filters };

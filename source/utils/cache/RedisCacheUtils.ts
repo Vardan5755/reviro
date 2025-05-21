@@ -206,17 +206,42 @@ export class RedisCacheUtils
      */
     public serializeCacheKeyOptions(options: FindOptions): string
     {
-        const keyParts = {
-            include: Array.isArray(options.include)
-                ? options.include.map((inc: any) =>
-                    typeof inc === "function" ? inc.name :
-                        inc?.model?.name || inc?.as || "unknown"
-                )
-                : undefined,
-            attributes: options.attributes,
-            where: options.where
-        };
+        const normalizedOptions = this.normalizeSequelizeValue(options);
 
-        return JSON.stringify(keyParts);
+        return JSON.stringify(normalizedOptions);
+    }
+
+    /**
+     * Recursively normalizes Sequelize values to be JSON-serializable.
+     * Replaces Symbol operators like Op.gt with "$gt", etc.
+     */
+    private normalizeSequelizeValue(value: any): any
+    {
+        if (Array.isArray(value))
+        {
+            return value.map((val) =>this.normalizeSequelizeValue(val));
+        }
+
+        if (value && typeof value === "object")
+        {
+            const normalized: Record<string, any> = {};
+
+            for (const key of Object.keys(value).sort())
+            {
+                normalized[key] = this.normalizeSequelizeValue(value[key]);
+            }
+
+            const symbolKeys: symbol[] = Object.getOwnPropertySymbols(value);
+
+            for (const sym of symbolKeys)
+            {
+                const opKey = `$${sym.description ?? sym.toString()}`;
+                normalized[opKey] = this.normalizeSequelizeValue(value[sym]);
+            }
+
+            return normalized;
+        }
+
+        return value;
     }
 }
