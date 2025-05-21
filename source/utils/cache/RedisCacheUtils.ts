@@ -4,6 +4,11 @@ import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { ChainableCommander, Redis } from "ioredis";
 import { FindOptions } from "sequelize";
+import { gunzip, gzip } from "zlib";
+import { promisify } from "util";
+
+const compress = promisify(gzip);
+const decompress = promisify(gunzip);
 
 const logger: pino.Logger = createLogger(module);
 
@@ -54,10 +59,10 @@ export class RedisCacheUtils
      */
     public async put(key: string, value: unknown, ttl: number = 3600): Promise<boolean>
     {
-        const serializedValue: string = typeof value === "string" ? value : JSON.stringify(value);
-
         try
         {
+            const serializedValue: string = typeof value === "string" ? value : await this.compress(value);
+
             await RedisManager.getInstance().getRedisClient.set(key, serializedValue, "EX", ttl);
 
             return true;
@@ -82,7 +87,7 @@ export class RedisCacheUtils
         {
             const value: string = await RedisManager.getInstance().getRedisClient.get(key);
 
-            return value ? (StringFormatter.toJson(value) as T) : null;
+            return value ? (await this.decompress(value) as T) : null;
         }
         catch (error)
         {
@@ -199,6 +204,30 @@ export class RedisCacheUtils
     }
 
     /**
+     * Compresses a JSON object to a base64 string.
+     *
+     * @param data The JSON object to compress.
+     * @returns A promise resolving to the compressed base64 string.
+     */
+    private async compress(data: any): Promise<string>
+    {
+        return StringFormatter.toBase64(await compress(StringFormatter.stringify(data)));
+    }
+
+    /**
+     * Decompresses a base64 string to a JSON object.
+     *
+     * @param data The base64 string to decompress.
+     * @returns A promise resolving to the decompressed JSON object.
+     */
+    private async decompress(data: string): Promise<any>
+    {
+        const json: string = StringFormatter.toUtf8(await decompress(Buffer.from(data, "base64")));
+
+        return StringFormatter.toJson(json);
+    }
+
+    /**
      * Serializes the options for caching.
      *
      * @param options The options to serialize.
@@ -214,6 +243,9 @@ export class RedisCacheUtils
     /**
      * Recursively normalizes Sequelize values to be JSON-serializable.
      * Replaces Symbol operators like Op.gt with "$gt", etc.
+     *
+     * @param value The value to normalize.
+     * @private
      */
     private normalizeSequelizeValue(value: any): any
     {

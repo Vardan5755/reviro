@@ -131,7 +131,8 @@
     "stripe": "17.3.1",
     "tsc-alias": "^1.8.10",
     "uuid": "11.0.2",
-    "wkhtmltopdf": "^0.4.0"
+    "wkhtmltopdf": "^0.4.0",
+    "zlib": "^1.0.5"
   },
   "keywords": [],
   "author": "",

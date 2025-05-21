@@ -25,6 +25,20 @@ export class StringFormatter
         }
     }
 
+    public static stringify(data: {}): string
+    {
+        try
+        {
+            return JSON.stringify(data);
+        }
+        catch (err)
+        {
+            logger.error(`Failed to stringify data: '${data}'`);
+
+            return null;
+        }
+    }
+
     /**
      * Parses a raw message string to base64.
      *
@@ -40,6 +54,20 @@ export class StringFormatter
         catch (err)
         {
             logger.error(`Failed to parse message as base64: '${data}'`);
+
+            return null;
+        }
+    }
+
+    public static toUtf8(data: Buffer): string
+    {
+        try
+        {
+            return data.toString("utf8");
+        }
+        catch (err)
+        {
+            logger.error(`Failed to parse message as utf8: '${data}'`);
 
             return null;
         }
