@@ -11,6 +11,7 @@ import {GroupServiceImpl} from '@modules/auth-service/role-management/services/g
 import {GroupDataValidator} from '@modules/auth-service/role-management/services/groups/validator/GroupDataValidator';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
+import {CacheKeys} from "@common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -173,7 +174,7 @@ describe("GroupServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): GroupServiceImpl => new GroupServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -391,6 +392,20 @@ describe("GroupServiceImpl", (): void => {
             await expect(groupService.fetchById(body, options, serviceData as IServiceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to get group by id with error:  ${errorMessage}`)
             );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: IGroup = createdGroup;
+            const cacheKey = `${CacheKeys.GROUP}:${body.id}`;
+
+            jest.spyOn(groupService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: IGroup = await groupService.fetchById(body, options, serviceData,);
+
+            expect(result).toEqual(cachedUser);
+            expect(groupService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 

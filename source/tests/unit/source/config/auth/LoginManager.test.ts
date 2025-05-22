@@ -1,10 +1,8 @@
-import { LoginTypes } from "@common/io/enum/LoginTypes";
-import { LoginManager } from "@config/auth/LoginManager";
-import { InstantiationError } from "@errors/InstantiationError";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
-import { UserService } from "@modules/user-service/services/user/UserService";
+import {LoginTypes} from "@common/io/enum/LoginTypes";
+import {LoginManager} from "@config/auth/LoginManager";
+import {InstantiationError} from "@errors/InstantiationError";
+import {UserServiceImpl} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import {UserService} from "@modules/user-service/services/user/UserService";
 import passport from "passport";
 
 jest.mock("passport", () => ({
@@ -14,43 +12,42 @@ jest.mock("passport", () => ({
     unuse: jest.fn()
 }));
 
-describe("LoginManager", (): void =>
-{
+jest.mock("node-cron", () => ({
+    schedule: jest.fn().mockReturnValue({
+        start: jest.fn(),
+        stop: jest.fn()
+    })
+}));
+
+describe("LoginManager", (): void => {
     let loginManager: LoginManager;
-    const userPayload = { id: "123", login_type: LoginTypes.USER_LOGIN };
+    const userPayload = {id: "123", login_type: LoginTypes.USER_LOGIN};
     const doneMock = jest.fn();
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         loginManager = LoginManager.getInstance();
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.clearAllMocks();
     });
 
-    it("should throw error if instantiated directly", (): void =>
-    {
-        expect((): LoginManager => new LoginManager((): void =>
-        {
+    it("should throw error if instantiated directly", (): void => {
+        expect((): LoginManager => new LoginManager((): void => {
         })).toThrow(InstantiationError);
     });
 
-    it("should return the same instance when getInstance() is called multiple times", (): void =>
-    {
+    it("should return the same instance when getInstance() is called multiple times", (): void => {
         const instance1: LoginManager = LoginManager.getInstance();
         const instance2: LoginManager = LoginManager.getInstance();
         expect(instance1).toBe(instance2);
     });
 
-    it("should initialize auth strategies and services on instantiation", (): void =>
-    {
+    it("should initialize auth strategies and services on instantiation", (): void => {
         expect((loginManager as any).authStrategies).toHaveLength(5);
         expect((loginManager as any).services.size).toBe(3);
     });
 
-    it("should connect by configuring Passport strategies and serialization/deserialization", async (): Promise<void> =>
-    {
+    it("should connect by configuring Passport strategies and serialization/deserialization", async (): Promise<void> => {
         await loginManager.connect();
 
         expect(passport.use).toHaveBeenCalledTimes(5);
@@ -58,28 +55,25 @@ describe("LoginManager", (): void =>
         expect(passport.deserializeUser).toHaveBeenCalled();
     });
 
-    it("should disconnect by removing Passport strategies", async (): Promise<void> =>
-    {
+    it("should disconnect by removing Passport strategies", async (): Promise<void> => {
         await loginManager.gracefulStop();
 
         expect(passport.unuse).toHaveBeenCalledTimes(5);
     });
 
-    it("should deserialize user session correctly", async (): Promise<void> =>
-    {
-        const mockedEntity = { id: "123", name: "Test User" };
+    it("should deserialize user session correctly", async (): Promise<void> => {
+        const mockedEntity = {id: "123", name: "Test User"};
         const fetchByIdMock = jest.fn().mockResolvedValue(mockedEntity);
 
         (UserServiceImpl.getInstance().fetchById as jest.Mock) = fetchByIdMock;
 
         await (loginManager as any).deserializeUser(userPayload, doneMock);
 
-        expect(fetchByIdMock).toHaveBeenCalledWith({ id: "123" });
+        expect(fetchByIdMock).toHaveBeenCalledWith({id: "123"});
         expect(doneMock).toHaveBeenCalledWith(null, mockedEntity);
     });
 
-    it("should handle errors during deserialization", async (): Promise<void> =>
-    {
+    it("should handle errors during deserialization", async (): Promise<void> => {
         const error = new Error("Deserialization error");
 
         const instance: UserService = UserServiceImpl.getInstance();

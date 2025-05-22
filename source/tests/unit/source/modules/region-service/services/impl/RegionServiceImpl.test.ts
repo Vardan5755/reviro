@@ -10,6 +10,7 @@ import {ValidationTypes} from "@common/io/enum/ResponseTypes";
 import Region from "@config/db/models/Region";
 import {RegionDataValidator} from "@modules/region-service/services/validator/RegionDataValidator";
 import {ValidationError} from "@errors/ValidationError";
+import {CacheKeys} from "../../../../../../../common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -91,7 +92,7 @@ describe("RegionServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): RegionServiceImpl => new RegionServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -138,40 +139,6 @@ describe("RegionServiceImpl", (): void => {
         expect(spy).toHaveBeenCalledWith(mockRegion);
 
         spy.mockRestore();
-    });
-
-    describe("fetchById()", (): void => {
-
-        it("should fetch a region by ID successfully", async (): Promise<void> => {
-            const mockLocation = {
-                toJSON: jest.fn().mockReturnValue({
-                    id: 1,
-                    slug: "Test Company"
-                })
-            };
-            jest.spyOn(regionService, "validateOutput").mockReturnValue(createdRegion);
-            Region.findByPk = jest.fn().mockResolvedValue(mockLocation);
-
-            await regionService.fetchById(body);
-
-            expect(Region.findByPk).toHaveBeenCalled();
-        });
-
-        it("should throw a ServerError if fetching region fails", async (): Promise<void> => {
-            Region.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(regionService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to get region by id with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should throw a ServerError if region with the given ID does not exist", async (): Promise<void> => {
-            Region.findByPk = jest.fn().mockResolvedValue(null);
-
-            await expect(regionService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Region with ID 1 does not exist")
-            );
-        });
     });
 
     describe("create()", (): void => {
@@ -344,6 +311,54 @@ describe("RegionServiceImpl", (): void => {
             await expect(regionService.fetchAll(params, options))
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all regions with error:  Database connection failed"));
+        });
+    });
+
+    describe("fetchById()", (): void => {
+
+        it("should fetch a region by ID successfully", async (): Promise<void> => {
+            const mockLocation = {
+                toJSON: jest.fn().mockReturnValue({
+                    id: 1,
+                    slug: "Test Company"
+                })
+            };
+            jest.spyOn(regionService, "validateOutput").mockReturnValue(createdRegion);
+            Region.findByPk = jest.fn().mockResolvedValue(mockLocation);
+
+            await regionService.fetchById(body);
+
+            expect(Region.findByPk).toHaveBeenCalled();
+        });
+
+        it("should throw a ServerError if fetching region fails", async (): Promise<void> => {
+            Region.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(regionService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get region by id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if region with the given ID does not exist", async (): Promise<void> => {
+            Region.findByPk = jest.fn().mockResolvedValue(null);
+
+            await expect(regionService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Region with ID 1 does not exist")
+            );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: IRegion = createdRegion;
+            const cacheKey = `${CacheKeys.REGION}:${body.id}`;
+
+            jest.spyOn(regionService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: IRegion = await regionService.fetchById(body);
+
+            expect(result).toEqual(cachedUser);
+            expect(regionService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 });

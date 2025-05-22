@@ -12,6 +12,7 @@ import {HandlebarsUtils} from "@utils/rendering/HandlebarsUtils";
 import dotenv from "dotenv";
 import fsExtra from "fs-extra";
 import pino from "pino";
+import {StringFormatter} from "@utils/formatter/string/StringFormatter";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -51,6 +52,90 @@ describe("SendGridProvider", (): void => {
             const instance1: SendGridProvider = SendGridProvider.getInstance();
             const instance2: SendGridProvider = SendGridProvider.getInstance();
             expect(instance1).toBe(instance2);
+        });
+    });
+
+    describe("handleSendOrderFilesEmail coverage", (): void => {
+        const provider: SendGridProvider = SendGridProvider.getInstance();
+
+        beforeEach((): void => {
+            jest.spyOn(SendgridDataValidator, "validateSendOrderFilesEmailBody").mockReturnValue({
+                error: null,
+                value: {
+                    files_path: "/tmp/test.zip",
+                    file_name: "test.zip"
+                }
+            });
+
+            jest.spyOn(fsExtra as any, "readFile").mockResolvedValue(Buffer.from("zipcontent"));
+
+            jest.spyOn(StringFormatter, "toBase64").mockReturnValue("base64encodedstring");
+
+            jest.spyOn(SendgridClient, "send").mockResolvedValue([
+                {
+                    statusCode: 202,
+                    body: {message: "Success"},
+                    headers: {"Content-Type": "application/json"}
+                },
+                {}
+            ]);
+        });
+
+        it("should attach a base64 encoded file to emailBody when sending order files email", async (): Promise<void> => {
+            const emailData = {
+                from: "test@example.com",
+                to: "recipient@example.com",
+                subject: "Order Files",
+                data: {
+                    action: Actions.SEND_ORDER_FILES_EMAIL,
+                    order_id: "order123",
+                    recipient_name: "Jane Doe"
+                }
+            };
+
+            await provider.sendEmail(emailData);
+
+            expect(SendgridClient.send).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    attachments: [
+                        {
+                            content: "base64encodedstring",
+                            filename: "test.zip",
+                            type: "application/zip",
+                            disposition: "attachment"
+                        }
+                    ]
+                })
+            );
+        });
+
+        it("should throw ValidationError if validation fails in handleSendOrderFilesEmail", async (): Promise<void> => {
+            jest.spyOn(SendgridDataValidator, "validateSendOrderFilesEmailBody").mockReturnValue({
+                error: {
+                    message: "Invalid data", name: "ValidationError",
+                    isJoi: false,
+                    details: [],
+                    annotate: function (): string {
+                        throw new Error("Function not implemented.");
+                    },
+                    _original: undefined
+                },
+                value: undefined
+            });
+
+            const emailData = {
+                from: "test@example.com",
+                to: "recipient@example.com",
+                subject: "Order Files",
+                data: {
+                    action: Actions.SEND_ORDER_FILES_EMAIL,
+                    order_id: "order123",
+                    recipient_name: "Jane Doe"
+                }
+            };
+
+            await expect(provider.sendEmail(emailData))
+                .rejects.toThrow(new ValidationError(ValidationError.INPUT, "Invalid data"));
         });
     });
 
@@ -124,6 +209,44 @@ describe("SendGridProvider", (): void => {
 
             expect(logger.error).toHaveBeenCalledWith(
                 "Failed to send email with error: Invalid API key"
+            );
+        });
+
+        it("should handle Actions.SEND_ORDER_FILES_EMAIL and call handleSendOrderFilesEmail", async (): Promise<void> => {
+            jest.spyOn(SendgridClient, "send").mockResolvedValueOnce([
+                {
+                    statusCode: 202,
+                    body: {message: "Success"},
+                    headers: {"Content-Type": "application/json"}
+                },
+                {}
+            ]);
+
+            const handleSendOrderFilesEmailMock = jest
+                .spyOn(SendGridProvider.prototype as any, "handleSendOrderFilesEmail")
+                .mockResolvedValueOnce(undefined);
+
+            const emailData = {
+                from: "test@example.com",
+                to: "recipient@example.com",
+                subject: "Order Files",
+                data: {
+                    action: Actions.SEND_ORDER_FILES_EMAIL,
+                    order_id: "order123",
+                    recipient_name: "Jane Doe"
+                }
+            };
+
+            const provider = SendGridProvider.getInstance();
+            await provider.sendEmail(emailData);
+
+            expect(handleSendOrderFilesEmailMock).toHaveBeenCalledWith(
+                emailData.data,
+                expect.objectContaining({
+                    from: emailData.from,
+                    to: emailData.to,
+                    templateId: expect.any(String)
+                })
             );
         });
 
@@ -203,6 +326,7 @@ describe("SendGridProvider", (): void => {
                     new ValidationError(ValidationError.INPUT, "Invalid data for onboarding email")
                 );
         });
+
     });
 
     describe("handleSendCertificate", (): void => {

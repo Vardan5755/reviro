@@ -16,6 +16,7 @@ import {FileUtils} from '@utils/image/FileUtils';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {ValidationResult} from 'joi';
+import {CacheKeys} from "../../../../../../../../common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -150,7 +151,7 @@ describe("CompanyServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): CompanyServiceImpl => new CompanyServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -246,7 +247,6 @@ describe("CompanyServiceImpl", (): void => {
 
             jest.spyOn(companyService, "validateOutput").mockReturnValue(createdCompany);
             (Company.findByPk as jest.Mock).mockResolvedValue(mockCompany);
-            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
 
             await companyService.update(body);
 
@@ -304,93 +304,6 @@ describe("CompanyServiceImpl", (): void => {
                     "Failed to self create company with error:  Failed to self-create company"
                 )
             );
-        });
-    });
-
-    describe("fetchByStripeId()", (): void => {
-        const body: Partial<IById> = {stripe_customer_id: "stripe123"};
-
-        it("should fetch a company by stripe_id successfully", async (): Promise<void> => {
-            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
-                error: null,
-                value: {stripe_customer_id: "stripe123"}
-            });
-
-            const sequelizeCompanyMock = {
-                ...createdCompany,
-                toJSON: jest.fn().mockReturnValue(createdCompany)
-            };
-
-            (Company.findOne as jest.Mock).mockResolvedValue(sequelizeCompanyMock);
-
-            jest.spyOn(companyService, "validateOutput").mockReturnValue(createdCompany);
-
-            result = await companyService.fetchByStripeId(body);
-
-            expect(Company.findOne).toHaveBeenCalledWith({
-                where: {stripe_customer_id: "stripe123"}
-            });
-            expect(result).toEqual(createdCompany);
-        });
-
-        it("should throw a ValidationError if validation fails", async (): Promise<void> => {
-            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
-                error: {
-                    message: "Invalid stripe_id",
-                    name: "ValidationError",
-                    isJoi: false,
-                    details: [],
-                    annotate: function (): string {
-                        throw new Error("Function not implemented.");
-                    },
-                    _original: undefined
-                },
-                value: undefined
-            });
-
-            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
-                new ValidationError(ValidationError.INPUT, "Invalid stripe_id")
-            );
-        });
-
-        it("should throw a ServerError if company is not found", async (): Promise<void> => {
-            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
-                error: null,
-                value: {stripe_customer_id: "stripe999"}
-            });
-
-            (Company.findOne as jest.Mock).mockResolvedValue(null);
-
-            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Company with stripe ID stripe999 not found.")
-            );
-        });
-
-        it("should throw a ServerError if database query fails", async (): Promise<void> => {
-            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
-                error: null,
-                value: {stripe_customer_id: "stripe123"}
-            });
-
-            const errorMessage = "Database query failed";
-            (Company.findOne as jest.Mock).mockRejectedValue(new Error(errorMessage));
-
-            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should return null if company is not found and shouldThrow is false", async (): Promise<void> => {
-            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
-                error: null,
-                value: {stripe_customer_id: "stripe999"}
-            });
-
-            (Company.findOne as jest.Mock).mockResolvedValue(null);
-
-            const result: ICompany = await companyService.fetchByStripeId({stripe_customer_id: "stripe999"}, {}, false);
-
-            expect(result).toBeNull();
         });
     });
 
@@ -573,12 +486,116 @@ describe("CompanyServiceImpl", (): void => {
             const mockUpdatedImage = "new-image-url";
             mockUpdatedValues.image = "new-image-url";
 
-            jest.spyOn(FileUtils, "updateImage").mockResolvedValue(mockUpdatedImage);
 
             await companyService["updateAssociatedEntities"](mockUpdatedCompany, mockBilling, mockSubscription, mockUpdatedValues, mockOptions);
 
             expect(FileUtils.deleteImage).toHaveBeenCalled();
             expect(mockUpdatedValues.image).toBe(mockUpdatedImage);
+        });
+    });
+
+    describe("fetchByStripeId()", (): void => {
+        const body: Partial<IById> = {stripe_customer_id: "stripe123"};
+
+        it("should fetch a company by stripe_id successfully", async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: null,
+                value: {stripe_customer_id: "stripe123"}
+            });
+
+            const sequelizeCompanyMock = {
+                ...createdCompany,
+                toJSON: jest.fn().mockReturnValue(createdCompany)
+            };
+
+            (Company.findOne as jest.Mock).mockResolvedValue(sequelizeCompanyMock);
+
+            jest.spyOn(companyService, "validateOutput").mockReturnValue(createdCompany);
+
+            result = await companyService.fetchByStripeId(body);
+
+            expect(Company.findOne).toHaveBeenCalledWith({
+                where: {stripe_customer_id: "stripe123"}
+            });
+            expect(result).toEqual(createdCompany);
+        });
+
+        it("should throw a ValidationError if validation fails", async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: {
+                    message: "Invalid stripe_id",
+                    name: "ValidationError",
+                    isJoi: false,
+                    details: [],
+                    annotate: function (): string {
+                        throw new Error("Function not implemented.");
+                    },
+                    _original: undefined
+                },
+                value: undefined
+            });
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ValidationError(ValidationError.INPUT, "Invalid stripe_id")
+            );
+        });
+
+        it("should throw a ServerError if company is not found", async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: null,
+                value: {stripe_customer_id: "stripe999"}
+            });
+
+            (Company.findOne as jest.Mock).mockResolvedValue(null);
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Company with stripe ID stripe999 not found.")
+            );
+        });
+
+        it("should throw a ServerError if database query fails", async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: null,
+                value: {stripe_customer_id: "stripe123"}
+            });
+
+            const errorMessage = "Database query failed";
+            (Company.findOne as jest.Mock).mockRejectedValue(new Error(errorMessage));
+
+            await expect(companyService.fetchByStripeId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to add payment method with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should return null if company is not found and shouldThrow is false", async (): Promise<void> => {
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: null,
+                value: {stripe_customer_id: "stripe999"}
+            });
+
+            (Company.findOne as jest.Mock).mockResolvedValue(null);
+
+            const result: ICompany = await companyService.fetchByStripeId({stripe_customer_id: "stripe999"}, {}, false);
+
+            expect(result).toBeNull();
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: ICompany = createdCompany;
+            const cacheKey = `${CacheKeys.COMPANY}:${body.stripe_customer_id}:options=${companyService["cacheUtils"].serializeCacheKeyOptions({})}`;
+            jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
+                error: null,
+                value: {stripe_customer_id: "stripe123"}
+            });
+
+            jest.spyOn(companyService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: ICompany = await companyService.fetchByStripeId(body);
+
+            expect(result).toEqual(cachedUser);
+            expect(companyService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 
@@ -612,6 +629,20 @@ describe("CompanyServiceImpl", (): void => {
             Company.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(companyService.fetchById(body)).rejects.toThrow(ServerError);
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: ICompany = createdCompany;
+            const cacheKey = `${CacheKeys.COMPANY}:${body.id}:options=${companyService["cacheUtils"].serializeCacheKeyOptions({})}`;
+
+            jest.spyOn(companyService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: ICompany = await companyService.fetchById(body);
+
+            expect(result).toEqual(cachedUser);
+            expect(companyService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 

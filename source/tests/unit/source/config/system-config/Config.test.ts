@@ -30,7 +30,7 @@ jest.mock("@config/system-config/ConfigValidator", () => {
     };
 });
 
-describe("Config File Reading", (): void => {
+describe("Config", (): void => {
     beforeEach((): void => {
         jest.clearAllMocks();
         jest.spyOn(fs, "existsSync").mockReturnValue(true);
@@ -73,6 +73,13 @@ describe("Config File Reading", (): void => {
         (Config.getInstance() as any)._postgresConfig = mockPostgresConfig;
 
         expect((Config.getInstance() as any).postgresConfig).toEqual(mockPostgresConfig);
+    });
+
+    it("should return socketConfig correctly", (): void => {
+        const mockSocketConfig = {url: "ws://localhost", timeout: 5000};
+        (Config.getInstance() as any)._socketConfig = mockSocketConfig;
+
+        expect(Config.getInstance().socketConfig).toEqual(mockSocketConfig);
     });
 
     it("should return commonConfig correctly", (): void => {

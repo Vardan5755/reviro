@@ -78,6 +78,39 @@ describe("PartnerAccessControlServiceImpl", (): void => {
             ]);
         });
 
+        it("should return all data if userProfile.partner_id is missing in filterBasedOnPartner", (): void => {
+            const data = [
+                {partner_id: "1", user_id: "1", name: "Entity 1"},
+                {partner_id: "2", user_id: "2", name: "Entity 2"}
+            ];
+
+            const userProfileWithoutPartnerId: IUserProfile = {
+                id: "2",
+                partner_id: undefined
+            } as IUserProfile;
+
+            const result = service.filterBasedOnPartner(data, userProfileWithoutPartnerId, "partner_id");
+            expect(result).toEqual(data);
+        });
+
+        it("should exclude data items where excludeUserKey equals userProfile.id", (): void => {
+            const data = [
+                {partners: [{partner_id: "1"}], id: "1", name: "Entity 1", user_id: "2"},
+                {partners: [{partner_id: "1"}], id: "2", name: "Entity 2", user_id: "3"}
+            ];
+
+            const userProfile: IUserProfile = {
+                id: "2",
+                partner_id: "1"
+            } as IUserProfile;
+
+            const result = service.filterBasedOnPartners(data, userProfile, "partners", "user_id");
+
+            expect(result).toEqual([
+                {partners: [{partner_id: "1"}], id: "2", name: "Entity 2", user_id: "3"}
+            ]);
+        });
+
 
         it("should return all data if user is not external", (): void => {
             const data = [{partners: [{partner_id: "1"}], id: 1, name: "Entity 1"}];
@@ -193,58 +226,4 @@ describe("PartnerAccessControlServiceImpl", (): void => {
             });
         });
     });
-
-    describe("buildMultiPartnerWhere", (): void => {
-        it("should return baseWhere if user has no partner_id", (): void => {
-            const baseWhere = {status: "active"};
-            const userProfile: IUserProfile = {
-                id: "1",
-                partner_id: undefined
-            } as IUserProfile;
-
-            const result = service.buildMultiPartnerWhere(userProfile, baseWhere);
-            expect(result).toEqual(baseWhere);
-        });
-
-        it("should add partner_id condition if user has a partner_id", (): void => {
-            const baseWhere = {status: "active"};
-            const userProfile: IUserProfile = {
-                id: "1",
-                partner_id: "2"
-            } as IUserProfile;
-
-            const result = service.buildMultiPartnerWhere(userProfile, baseWhere);
-            expect(result).toEqual({
-                ...baseWhere,
-                partner_id: {[Op.eq]: "2"}
-            });
-        });
-
-        it("should work with a custom partner key", (): void => {
-            const baseWhere = {status: "active"};
-            const userProfile: IUserProfile = {
-                id: "1",
-                partner_id: "2"
-            } as IUserProfile;
-
-            const result = service.buildMultiPartnerWhere(userProfile, baseWhere, "custom_partner_id");
-            expect(result).toEqual({
-                ...baseWhere,
-                custom_partner_id: {[Op.eq]: "2"}
-            });
-        });
-
-        it("should return undefined if baseWhere is empty and user has partner_id", (): void => {
-            const userProfile: IUserProfile = {
-                id: "1",
-                partner_id: "2"
-            } as IUserProfile;
-
-            const result = service.buildMultiPartnerWhere(userProfile);
-            expect(result).toEqual({
-                partner_id: {[Op.eq]: "2"}
-            });
-        });
-    });
-
 });

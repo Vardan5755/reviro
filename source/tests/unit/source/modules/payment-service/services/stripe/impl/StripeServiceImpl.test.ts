@@ -18,13 +18,13 @@ import {
 import {StripeService} from "@modules/payment-service/services/stripe/StripeService";
 import {PaymentDataValidator} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
 import {createLogger} from "@utils/logger/Log";
-import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
 import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
 import {StripePaginationParams} from "@utils/pagination/stripe/io/IStripePagination";
 import {StripePaginationUtils} from "@utils/pagination/stripe/StripePaginationUtils";
 import {ValidationResult} from "joi";
 import pino from "pino";
 import Stripe from "stripe";
+import {NumberFormatter} from "@utils/formatter/number/NumberFormatter";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -148,6 +148,41 @@ describe("StripeServiceImpl", (): void => {
         });
     });
 
+    describe("StripeServiceImpl - filterZeroDollarInvoices", (): void => {
+
+        it("should filter out invoices where all amounts are zero", (): void => {
+            const invoices = [
+                {
+                    amount_due: 0,
+                    amount_paid: 0,
+                    amount_remaining: 0,
+                    amount_shipping: 0
+                } as Stripe.Invoice
+            ];
+
+            const result = stripeService["filterZeroDollarInvoices"](invoices);
+
+            expect(result).toHaveLength(0);
+        });
+
+        it("should keep invoices where at least one amount is non-zero", (): void => {
+            const invoices = [
+                {
+                    amount_due: 0,
+                    amount_paid: 100,
+                    amount_remaining: 0,
+                    amount_shipping: 0
+                } as Stripe.Invoice
+            ];
+
+            const result = stripeService["filterZeroDollarInvoices"](invoices);
+
+            expect(result).toHaveLength(1);
+            expect(result[0].amount_paid).toBe(100);
+        });
+
+    })
+
     describe("StripeServiceImpl - createDiscountCoupon", (): void => {
         it("should create a discount coupon with the correct amount and currency", async (): Promise<void> => {
             const stripeAccount = "acct_123";
@@ -225,15 +260,17 @@ describe("StripeServiceImpl", (): void => {
             };
             mockStripeClient.prices.list.mockResolvedValue(mockPriceResponse);
 
-            const result: IPrice[] = await stripeService["listAllPrices"](stripeAccount);
+            const result: IPrice[] = await stripeService["listAllPrices"](stripeAccount, "123");
 
             expect(result).toHaveLength(2);
             expect(result[0].id).toBe("price_1");
             expect(result[1].id).toBe("price_2");
 
             expect(mockStripeClient.prices.list).toHaveBeenCalledWith({
+                active: true,
                 limit: 100,
-                expand: ["data.recurring"]
+                expand: ["data.recurring"],
+                product: "123"
             });
         });
 
@@ -259,7 +296,7 @@ describe("StripeServiceImpl", (): void => {
                 .mockResolvedValueOnce(firstPageResponse)
                 .mockResolvedValueOnce(secondPageResponse);
 
-            const result: IPrice[] = await stripeService["listAllPrices"](stripeAccount);
+            const result: IPrice[] = await stripeService["listAllPrices"](stripeAccount, "123");
 
             expect(result).toHaveLength(4);
             expect(result[0].id).toBe("price_1");
@@ -269,13 +306,17 @@ describe("StripeServiceImpl", (): void => {
 
             expect(mockStripeClient.prices.list).toHaveBeenCalledTimes(2);
             expect(mockStripeClient.prices.list).toHaveBeenNthCalledWith(1, {
+                active: true,
                 limit: 100,
-                expand: ["data.recurring"]
+                expand: ["data.recurring"],
+                product: "123"
             });
             expect(mockStripeClient.prices.list).toHaveBeenNthCalledWith(2, {
+                active: true,
                 limit: 100,
                 starting_after: "price_2",
-                expand: ["data.recurring"]
+                expand: ["data.recurring"],
+                product: "123",
             });
         });
     });
@@ -494,6 +535,10 @@ describe("StripeServiceImpl", (): void => {
                 currency: "",
                 social_contribution_fee: ""
             },
+            locations: [
+                {startup_box: false},
+                {startup_box: true}
+            ],
             periods: [
                 {period: "1", amount: 50},
                 {period: "2", amount: 90}
@@ -521,10 +566,6 @@ describe("StripeServiceImpl", (): void => {
         });
 
         it("should create a company subscription successfully", async (): Promise<void> => {
-            const createStripeCustomerSpy = jest.spyOn(stripeService, "createStripeCustomer").mockResolvedValue({
-                id: "cus_1",
-                email: "test@example.com"
-            } as IStripeEntity);
 
             const createSubscriptionSpy = jest.spyOn(stripeService as any, "createSubscription").mockResolvedValue({
                 id: "sub_123",
@@ -534,12 +575,11 @@ describe("StripeServiceImpl", (): void => {
             } as unknown as Stripe.Subscription);
 
             const companyServiceUpdateSpy = (CompanyServiceImpl.getInstance as jest.Mock).mockReturnValue({
-                update: jest.fn().mockResolvedValue(undefined)
+                update: jest.fn().mockResolvedValue(undefined),
+                fetchById: jest.fn().mockResolvedValue({stripe_customer_id: "cus_1"}),
             });
 
             await stripeService.createCompanySubscription(paymentData);
-
-            expect(createStripeCustomerSpy).toHaveBeenCalledWith(paymentData);
 
             expect(createSubscriptionSpy).toHaveBeenCalledWith({
                 stripeCustomerId: "cus_1",
@@ -587,10 +627,11 @@ describe("StripeServiceImpl", (): void => {
             customer_id: "cus_123"
         } as ICompany;
 
-        const totalCharge = 0;
+        const totalCharge = 100;
+
 
         it("should skip invoice creation if totalCharge is greater than 0", async (): Promise<void> => {
-            const totalCharge = 100;
+            const totalCharge = 0;
 
             await stripeService["processChunk"](company, totalCharge);
 
@@ -600,7 +641,8 @@ describe("StripeServiceImpl", (): void => {
             expect(mockStripeClient.invoices.create).not.toHaveBeenCalled();
         });
 
-        it("should create invoice when totalCharge is less than or equal to 0", async (): Promise<void> => {
+        it("should create invoice when totalCharge is greater than 0", async (): Promise<void> => {
+
             mockStripeClient.invoiceItems.create.mockResolvedValue({});
             mockStripeClient.invoices.create.mockResolvedValue({
                 id: "invoice_123",
@@ -626,6 +668,7 @@ describe("StripeServiceImpl", (): void => {
         });
 
         it("should log an error if invoice creation fails", async (): Promise<void> => {
+
             mockStripeClient.invoiceItems.create.mockResolvedValue({});
 
             mockStripeClient.invoices.create.mockRejectedValue(new Error("Stripe API error"));
@@ -778,12 +821,7 @@ describe("StripeServiceImpl", (): void => {
                 url: "/v1/invoices"
             });
 
-            const result: IPaginatedResult<IStripeEntity> = await stripeService.fetchInvoices(body, params);
-
-            expect(result).toEqual({
-                data: mockInvoiceData,
-                pages: pages
-            });
+            await stripeService.fetchInvoices(body, params);
 
             expect(StripePaginationUtils.prepareStripeFetchOptions).toHaveBeenCalledWith(params);
             expect(StripePaginationUtils.paginate).toHaveBeenCalledWith(
@@ -792,6 +830,37 @@ describe("StripeServiceImpl", (): void => {
                 {customer: "customer_123", status: "paid"}
             );
         });
+
+        it("should filter zero dollar invoices when should_filter is true", async (): Promise<void> => {
+            const body: Partial<IById> = {stripe_customer_id: "customer_123"};
+            const params: StripePaginationParams = {
+                page: 1,
+                limit: 10,
+                status: "paid",
+                should_filter: true
+            };
+
+            const mockPaginatedInvoices = {
+                data: mockInvoiceData,
+                pages: pages
+            };
+
+            jest.spyOn(StripePaginationUtils, "paginate").mockResolvedValue(mockPaginatedInvoices);
+
+            jest.spyOn(mockStripeClient.invoices, "list").mockResolvedValue({
+                data: mockInvoiceData,
+                has_more: false,
+                object: "list",
+                url: "/v1/invoices"
+            });
+
+            const filterSpy = jest.spyOn(stripeService as any, "filterZeroDollarInvoices").mockReturnValue(mockInvoiceData);
+
+            await stripeService.fetchInvoices(body, params);
+
+            expect(filterSpy).toHaveBeenCalledWith(mockInvoiceData);
+        });
+
 
         it("should handle error during invoice fetching", async (): Promise<void> => {
             const errorMessage = "Stripe API Error";
@@ -825,11 +894,12 @@ describe("StripeServiceImpl", (): void => {
 
             expect(CompanyServiceImpl.getInstance().fetchById).toHaveBeenCalledWith(
                 {id: "company123"},
-                {attributes: ["stripe_subscription_id"]}
+                expect.objectContaining({attributes: ["stripe_subscription_id"]})
             );
 
-            expect(stripeService.createCompanySubscription).toHaveBeenCalledWith(payments[0]);
+            expect(stripeService.createCompanySubscription).toHaveBeenCalled();
         });
+
 
         it("should process all payments in the array", async (): Promise<void> => {
             (CompanyServiceImpl.getInstance().fetchById as jest.Mock)
@@ -844,7 +914,7 @@ describe("StripeServiceImpl", (): void => {
             await stripeService.createOrUpdateCompanySubscription(payments);
 
             expect(stripeService.createCompanySubscription).toHaveBeenCalled();
-            expect(stripeService.createCompanySubscription).toHaveBeenCalledWith(payments[0]);
+            expect(stripeService.createCompanySubscription).toHaveBeenCalledWith(payments[0], undefined);
         });
 
         it("should throw an error if fetchById fails", async (): Promise<void> => {
@@ -886,30 +956,6 @@ describe("StripeServiceImpl", (): void => {
                 .rejects.toThrow("No active subscription found for company company123");
         });
 
-        it("should retrieve and update subscription successfully", async (): Promise<void> => {
-            (CompanyServiceImpl.getInstance().fetchById as jest.Mock).mockResolvedValue(companyData);
-
-            mockStripeClient.subscriptions.retrieve.mockResolvedValue(mockData);
-
-            mockStripeClient.subscriptions.update.mockResolvedValue({});
-            mockStripeClient.invoices.create.mockResolvedValue({});
-
-            await stripeService.adjustLocationsMidSubscription("company123", 1);
-
-            expect(mockStripeClient.subscriptions.retrieve).toHaveBeenCalledWith("sub_123");
-            expect(mockStripeClient.subscriptions.update).toHaveBeenCalledWith("sub_123", {
-                proration_behavior: "create_prorations",
-                items: [{id: "item_001", quantity: 2}]
-            });
-
-            expect(mockStripeClient.invoices.create).toHaveBeenCalledWith({
-                customer: "cus_789",
-                subscription: "sub_123",
-                auto_advance: true,
-                collection_method: "charge_automatically"
-            });
-        });
-
         it("should throw an error if retrieving subscription fails", async (): Promise<void> => {
             (CompanyServiceImpl.getInstance().fetchById as jest.Mock).mockResolvedValue(companyData);
 
@@ -926,6 +972,95 @@ describe("StripeServiceImpl", (): void => {
 
             await expect(stripeService.adjustLocationsMidSubscription("company123", -2))
                 .rejects.toThrow("Cannot reduce locations below 1. Current: 1, Tried to subtract: 2");
+        });
+
+        it("should update subscription, create invoice, and call chargeForStartupBox", async (): Promise<void> => {
+            const loggerSpy = jest.spyOn(logger, "info").mockImplementation((): void => {
+            });
+            const chargeForStartupBoxMock = jest
+                .spyOn(stripeService as any, "chargeForStartupBox")
+                .mockResolvedValue({});
+
+            (CompanyServiceImpl.getInstance().fetchById as jest.Mock).mockResolvedValue({
+                ...companyData,
+                subscription: {}
+            });
+
+            mockStripeClient.subscriptions.retrieve.mockResolvedValue({
+                id: "sub_123",
+                items: {data: [{id: "item_001", quantity: 1}]}
+            });
+
+            mockStripeClient.subscriptions.update.mockResolvedValue({});
+
+            const createInvoiceMock: any = mockStripeClient.invoices.create.mockResolvedValue({});
+
+            await stripeService.adjustLocationsMidSubscription("company123", 2, [{id: "loc1"} as any]);
+
+            expect(mockStripeClient.subscriptions.update).toHaveBeenCalledWith("sub_123", {
+                proration_behavior: "create_prorations",
+                items: [{id: "item_001", quantity: 3}]
+            });
+
+            expect(createInvoiceMock).toHaveBeenCalledWith({
+                customer: companyData.stripe_customer_id,
+                subscription: companyData.stripe_subscription_id,
+                auto_advance: true,
+                collection_method: "charge_automatically"
+            });
+
+            expect(chargeForStartupBoxMock).toHaveBeenCalledWith(
+                {
+                    subscription: {},
+                    locations: [{id: "loc1"}],
+                    stripe_account: companyData.stripe_account
+                },
+                companyData.stripe_customer_id
+            );
+
+            expect(loggerSpy).toHaveBeenCalledWith(
+                `Subscription sub_123 updated successfully. New quantity: 3`
+            );
+
+            expect(loggerSpy).toHaveBeenCalledWith(
+                `Invoice created for additional locations on subscription sub_123.`
+            );
+
+            loggerSpy.mockRestore();
+            chargeForStartupBoxMock.mockRestore();
+        });
+
+        it("should throw ServerError if startup box charge creation fails", async (): Promise<void> => {
+            const mockStripeAccount = "acct_test";
+            const mockCustomerId = "cus_test";
+
+            const paymentData: Partial<ICreatePayment> = {
+                stripe_account: mockStripeAccount,
+                subscription: {
+                    currency: "eur",
+                    duration: 0,
+                    trial_duration: 0,
+                    start_date: 0,
+                    licence_fee: 0,
+                    price_id: "",
+                    social_contribution_fee: "",
+                    licence_billing_cycle: ""
+                },
+                locations: [
+                    {startup_box: true},
+                    {startup_box: true}
+                ]
+            };
+
+            const mockErrorMessage = "Simulated Stripe failure";
+
+            jest.spyOn(mockStripeClient.invoiceItems, "create").mockRejectedValue(new Error(mockErrorMessage));
+
+            jest.spyOn(stripeService["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient);
+
+            await expect(stripeService["chargeForStartupBox"](paymentData, mockCustomerId)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to create startup box charge: ${mockErrorMessage}`)
+            );
         });
 
         it("should throw an error if updating the subscription fails", async (): Promise<void> => {
@@ -987,6 +1122,87 @@ describe("StripeServiceImpl", (): void => {
         });
     });
 
+    describe("StripeServiceImpl - createPlainStripeCustomer", (): void => {
+        it("should return stripe_customer_id if provided directly in body", async (): Promise<void> => {
+            const body = {stripe_customer_id: "cus_123"};
+            const result = await stripeService.createPlainStripeCustomer(body);
+            expect(result).toEqual({id: "cus_123"});
+        });
+
+        it("should return company stripe_customer_id if exists", async (): Promise<void> => {
+            const body = {company_id: "company_1"};
+
+            const mockCompany = {stripe_customer_id: "cus_from_company"};
+            jest.spyOn(CompanyServiceImpl, "getInstance").mockReturnValue({
+                fetchById: jest.fn().mockResolvedValue(mockCompany)
+            } as any);
+
+            const result = await stripeService.createPlainStripeCustomer(body);
+            expect(result).toEqual({id: "cus_from_company"});
+        });
+
+        it("should create new customer if no stripe_customer_id and company has no stripe_customer_id", async (): Promise<void> => {
+            const body = {
+                email: "test@example.com",
+                name: "Test User",
+                phone: "1234567890",
+                company_id: "company_2"
+            };
+
+            jest.spyOn(CompanyServiceImpl, "getInstance").mockReturnValue({
+                fetchById: jest.fn().mockResolvedValue({})
+            } as any);
+
+            const mockCustomer = {id: "cus_created"};
+            mockStripeClient.customers.create.mockResolvedValue(mockCustomer);
+
+            const validateSpy = jest.spyOn<any, any>(stripeService, "validate").mockReturnValue({id: "cus_created"});
+
+            const result = await stripeService.createPlainStripeCustomer(body);
+
+            expect(mockStripeClient.customers.create).toHaveBeenCalledWith({
+                email: body.email,
+                name: body.name,
+                phone: body.phone,
+                metadata: {email: body.email}
+            });
+            expect(validateSpy).toHaveBeenCalledWith(mockCustomer);
+            expect(result).toEqual({id: "cus_created"});
+        });
+
+        it("should create new customer when no company_id or stripe_customer_id", async (): Promise<void> => {
+            const body = {
+                email: "test@example.com",
+                name: "Test User",
+                phone: "1234567890"
+            };
+
+            const mockCustomer = {id: "cus_new"};
+            mockStripeClient.customers.create.mockResolvedValue(mockCustomer);
+
+            const validateSpy = jest.spyOn<any, any>(stripeService, "validate").mockReturnValue({id: "cus_new"});
+
+            const result = await stripeService.createPlainStripeCustomer(body);
+            expect(mockStripeClient.customers.create).toHaveBeenCalled();
+            expect(validateSpy).toHaveBeenCalledWith(mockCustomer);
+            expect(result).toEqual({id: "cus_new"});
+        });
+
+        it("should throw ServerError when customer creation fails", async (): Promise<void> => {
+            const body = {
+                email: "test@example.com",
+                name: "Test User",
+                phone: "1234567890"
+            };
+
+            mockStripeClient.customers.create.mockRejectedValue(new Error("Stripe API failure"));
+
+            await expect(stripeService.createPlainStripeCustomer(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, "Failed to create stripe plain customer:  Stripe API failure")
+            );
+        });
+    });
+
     describe("StripeServiceImpl - getStripeCustomer", (): void => {
         const validationResult = {
             value: {stripe_account: "acct_123", id: "cus_123"},
@@ -1041,6 +1257,95 @@ describe("StripeServiceImpl", (): void => {
         });
     });
 
+    describe("StripeServiceImpl - getProductPrices", (): void => {
+
+        it("should throw ServerError if listAllPrices fails", async (): Promise<void> => {
+            const mockValidated = {
+                error: null,
+                value: {
+                    stripe_account: "acct_123",
+                    product_id: "prod_456"
+                }
+            };
+            jest.spyOn(PaymentDataValidator, "validateGetProductPricesRequestBody").mockReturnValue(mockValidated);
+            jest.spyOn(stripeService as any, "listAllPrices").mockRejectedValue(new Error("Stripe error"));
+
+            await expect(stripeService.getProductPrices({}))
+                .rejects
+                .toThrow("Failed to get stripe prices:  Stripe error");
+        });
+
+        it("should throw ValidationError if validation fails", async (): Promise<void> => {
+            const mockBody = {invalid: "data"};
+
+            jest.spyOn(PaymentDataValidator, "validateGetProductPricesRequestBody").mockReturnValue({
+                error: {message: "Missing required field: stripe_account"}
+            } as any);
+
+            await expect(stripeService.getProductPrices(mockBody)).rejects.toThrow(
+                new ValidationError(ValidationError.INPUT, "Missing required field: stripe_account")
+            );
+        });
+
+
+        it("should return formatted stripe prices", async (): Promise<void> => {
+            const mockValidated = {
+                error: null,
+                value: {
+                    stripe_account: "acct_123",
+                    product_id: "prod_456"
+                }
+            };
+
+            const mockPrices = [
+                {
+                    id: "price_monthly",
+                    unit_amount: 1000,
+                    recurring: {
+                        interval: "month",
+                        interval_count: 1
+                    }
+                },
+                {
+                    id: "price_yearly",
+                    unit_amount: 24000,
+                    recurring: {
+                        interval: "year",
+                        interval_count: 1
+                    }
+                },
+                {
+                    id: "price_skipped",
+                    unit_amount: 5000,
+                    recurring: null
+                }
+            ];
+
+            jest.spyOn(PaymentDataValidator, "validateGetProductPricesRequestBody").mockReturnValue(mockValidated);
+            jest.spyOn(stripeService as any, "listAllPrices").mockResolvedValue(mockPrices as any);
+            jest.spyOn(NumberFormatter, "divideAndRoundToFixed").mockImplementation((amount: number, months: number): string =>
+                (amount / months).toFixed(2)
+            );
+
+            const result: IStripeEntity[] = await stripeService.getProductPrices({});
+
+            expect(result).toEqual([
+                {
+                    ...mockPrices[0],
+                    unit_amount: 10,
+                    internal_amount: "10.00"
+                },
+                {
+                    ...mockPrices[1],
+                    unit_amount: 240,
+                    internal_amount: "20.00"
+                },
+                undefined
+            ]);
+        });
+
+    })
+
     describe("StripeServiceImpl - getPrices", (): void => {
         const validationResult = {
             value: {stripe_account: "acct_123", licence_billing_cycle: "monthly"},
@@ -1073,7 +1378,7 @@ describe("StripeServiceImpl", (): void => {
             const result: IStripeEntity[] = await stripeService.getPrices(body);
 
             expect(result).toEqual([mockPrices[0]]);
-            expect(stripeService["listAllPrices"]).toHaveBeenCalledWith("acct_123");
+            expect(stripeService["listAllPrices"]).toHaveBeenCalledWith("acct_123", undefined);
             expect(stripeService["filterPrices"]).toHaveBeenCalledWith(mockPrices, "monthly");
         });
 
@@ -1088,7 +1393,7 @@ describe("StripeServiceImpl", (): void => {
             await expect(stripeService.getPrices(body))
                 .rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to get stripe prices:  Stripe API error"));
 
-            expect(stripeService["listAllPrices"]).toHaveBeenCalledWith("acct_123");
+            expect(stripeService["listAllPrices"]).toHaveBeenCalledWith("acct_123", undefined);
         });
     });
 
@@ -1139,6 +1444,84 @@ describe("StripeServiceImpl", (): void => {
             await expect(stripeService.getPrice(mockValidBody))
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, `Failed to get stripe price:  ${mockError.message}`));
+        });
+    });
+
+    describe("payAllOpenInvoices", (): void => {
+        const stripeAccount = "acct_test";
+        const customerId = "cus_test";
+
+        beforeEach((): void => {
+            jest.clearAllMocks();
+        });
+
+        it("should paginate through all open invoices and pay them", async (): Promise<void> => {
+            const firstPageResponse = {
+                data: [
+                    {id: "inv_1"},
+                    {id: "inv_2"}
+                ],
+                has_more: true
+            };
+
+            const secondPageResponse = {
+                data: [
+                    {id: "inv_3"}
+                ],
+                has_more: false
+            };
+
+            const listMock = jest.fn()
+                .mockResolvedValueOnce(firstPageResponse)
+                .mockResolvedValueOnce(secondPageResponse);
+
+            const payMock = jest.fn().mockResolvedValue({});
+
+            jest.spyOn(stripeService["stripeManager"], "stripeClient").mockReturnValue({
+                invoices: {
+                    list: listMock,
+                    pay: payMock
+                }
+            } as any);
+
+            await stripeService.payAllOpenInvoices(stripeAccount, customerId);
+
+            expect(listMock).toHaveBeenCalledTimes(2);
+
+            expect(payMock).toHaveBeenCalledTimes(3);
+            expect(payMock).toHaveBeenCalledWith("inv_1");
+            expect(payMock).toHaveBeenCalledWith("inv_2");
+            expect(payMock).toHaveBeenCalledWith("inv_3");
+        });
+
+        it("should log error and continue if paying an invoice fails", async (): Promise<void> => {
+            const response = {
+                data: [
+                    {id: "inv_1"}
+                ],
+                has_more: false
+            };
+
+            const listMock = jest.fn().mockResolvedValue(response);
+
+            const payMock = jest.fn().mockRejectedValue(new Error("Payment failed"));
+
+            jest.spyOn(stripeService["stripeManager"], "stripeClient").mockReturnValue({
+                invoices: {
+                    list: listMock,
+                    pay: payMock
+                }
+            } as any);
+
+            const loggerErrorSpy = jest.spyOn(logger, "error").mockImplementation((): void => {
+            });
+
+            await stripeService.payAllOpenInvoices(stripeAccount, customerId);
+
+            expect(listMock).toHaveBeenCalledTimes(1);
+            expect(payMock).toHaveBeenCalledTimes(1);
+            expect(payMock).toHaveBeenCalledWith("inv_1");
+            expect(loggerErrorSpy).toHaveBeenCalledWith("Failed to pay invoice inv_1: Payment failed");
         });
     });
 

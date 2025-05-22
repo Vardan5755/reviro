@@ -11,6 +11,7 @@ import {RoleService} from '@modules/auth-service/role-management/services/roles/
 import {RoleDataValidator} from '@modules/auth-service/role-management/services/roles/validator/RoleDataValidator';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
+import {CacheKeys} from "../../../../../../../../../common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/auth-service/role-management/services/roles/validator/RoleDataValidator");
@@ -166,7 +167,7 @@ describe("RoleServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): RoleServiceImpl => new RoleServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -464,6 +465,20 @@ describe("RoleServiceImpl", (): void => {
             await expect(roleService.delete(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${errorMessage}`)
             );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: IRole = createdRole;
+            const cacheKey = `${CacheKeys.ROLE}:${body.id}`;
+
+            jest.spyOn(roleService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: IRole = await roleService.fetchById(body, options, serviceData);
+
+            expect(result).toEqual(cachedUser);
+            expect(roleService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 

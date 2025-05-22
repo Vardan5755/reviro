@@ -11,6 +11,7 @@ import {NgoDataValidator} from "@modules/ngo-service/services/validator/NgoDataV
 import {ValidationTypes} from "@common/io/enum/ResponseTypes";
 import {ValidationError} from "@errors/ValidationError";
 import {ValidationResult} from "joi";
+import {CacheKeys} from "@common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -99,7 +100,7 @@ describe("NgoServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): NgoServiceImpl => new NgoServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -139,112 +140,6 @@ describe("NgoServiceImpl", (): void => {
         );
 
         spy.mockRestore();
-    });
-
-    describe("fetchById()", (): void => {
-
-        it("should fetch a ngo by ID successfully", async (): Promise<void> => {
-            const mockLocation = {
-                toJSON: jest.fn().mockReturnValue({
-                    id: 1,
-                    slug: "Test Company"
-                })
-            };
-            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
-            Ngo.findByPk = jest.fn().mockResolvedValue(mockLocation);
-
-            await ngoService.fetchById(body);
-
-            expect(Ngo.findByPk).toHaveBeenCalled();
-        });
-
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            Ngo.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(ngoService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to get ngo by id with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
-            Ngo.findByPk = jest.fn().mockResolvedValue(null);
-
-            await expect(ngoService.fetchById(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Ngo with ID 1 does not exist")
-            );
-        });
-    });
-
-    describe("fetchByCompanyId()", (): void => {
-        it("should throw an error if ngo is not found", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockResolvedValue(null);
-
-            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Cannot read properties of null (reading 'length')")
-            );
-        });
-
-        it("should fetch a ngo by Company ID successfully", async (): Promise<void> => {
-            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
-
-            Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
-
-            await ngoService.fetchByCompanyId(body);
-
-            expect(Ngo.findAll).toHaveBeenCalledWith({where: {company_id: body.id}});
-        });
-
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to get ngo by company id with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockResolvedValue([]);
-
-            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Ngo with company id 1 does not exist")
-            );
-        });
-    });
-
-    describe("fetchByLocationId()", (): void => {
-        it("should throw an error if ngo is not found", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockResolvedValue(null);
-
-            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Cannot read properties of null (reading 'length')")
-            );
-        });
-
-        it("should fetch a ngo by Location ID successfully", async (): Promise<void> => {
-            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
-
-            Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
-
-            await ngoService.fetchByLocationId(body);
-
-            expect(Ngo.findAll).toHaveBeenCalledWith({where: {location_id: body.id}});
-        });
-
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to get ngo by location id with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
-            Ngo.findAll = jest.fn().mockResolvedValue([]);
-
-            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, "Ngo with location id 1 does not exist")
-            );
-        });
     });
 
     describe("create()", (): void => {
@@ -338,6 +233,154 @@ describe("NgoServiceImpl", (): void => {
 
             await expect(ngoService.update(body)).rejects.toThrow(ServerError);
             await expect(ngoService.update(body)).rejects.toThrow("Ngo with ID 1 not found.");
+        });
+    });
+
+    describe("fetchByCompanyId()", (): void => {
+        it("should throw an error if ngo is not found", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockResolvedValue(null);
+
+            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Cannot read properties of null (reading 'length')")
+            );
+        });
+
+        it("should fetch a ngo by Company ID successfully", async (): Promise<void> => {
+            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
+
+            Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
+
+            await ngoService.fetchByCompanyId(body);
+
+            expect(Ngo.findAll).toHaveBeenCalledWith({where: {company_id: body.id}});
+        });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by company id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(ngoService.fetchByCompanyId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Ngo with company id 1 does not exist")
+            );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedNgo: INgo = createdNgo;
+            const cacheKey = `${CacheKeys.NGO}:company_${body.id}`;
+
+            jest.spyOn(ngoService["cacheUtils"], "get").mockResolvedValue(cachedNgo);
+
+            const result: INgo[] = await ngoService.fetchByCompanyId(body);
+
+            expect(result).toEqual(cachedNgo);
+            expect(ngoService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
+        });
+    });
+
+    describe("fetchByLocationId()", (): void => {
+        it("should throw an error if ngo is not found", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockResolvedValue(null);
+
+            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Cannot read properties of null (reading 'length')")
+            );
+        });
+
+        it("should fetch a ngo by Location ID successfully", async (): Promise<void> => {
+            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
+
+            Ngo.findAll = jest.fn().mockResolvedValue(mockLocation);
+
+            await ngoService.fetchByLocationId(body);
+
+            expect(Ngo.findAll).toHaveBeenCalledWith({where: {location_id: body.id}});
+        });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by location id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given company id does not exist", async (): Promise<void> => {
+            Ngo.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(ngoService.fetchByLocationId(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Ngo with location id 1 does not exist")
+            );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedNgo: INgo = createdNgo;
+            const cacheKey = `${CacheKeys.NGO}:location_${body.id}`;
+
+            jest.spyOn(ngoService["cacheUtils"], "get").mockResolvedValue(cachedNgo);
+
+            const result: INgo[] = await ngoService.fetchByLocationId(body);
+
+            expect(result).toEqual(cachedNgo);
+            expect(ngoService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
+        });
+    });
+
+    describe("fetchById()", (): void => {
+
+        it("should fetch a ngo by ID successfully", async (): Promise<void> => {
+            const mockLocation = {
+                toJSON: jest.fn().mockReturnValue({
+                    id: 1,
+                    slug: "Test Company"
+                })
+            };
+            jest.spyOn(ngoService, "validateOutput").mockReturnValue(createdNgo);
+            Ngo.findByPk = jest.fn().mockResolvedValue(mockLocation);
+
+            await ngoService.fetchById(body);
+
+            expect(Ngo.findByPk).toHaveBeenCalled();
+        });
+
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
+            Ngo.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(ngoService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get ngo by id with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
+            Ngo.findByPk = jest.fn().mockResolvedValue(null);
+
+            await expect(ngoService.fetchById(body)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, "Ngo with ID 1 does not exist")
+            );
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedNgo: INgo = createdNgo;
+            const cacheKey = `${CacheKeys.NGO}:${body.id}`;
+
+            jest.spyOn(ngoService["cacheUtils"], "get").mockResolvedValue(cachedNgo);
+
+            const result: INgo = await ngoService.fetchById(body);
+
+            expect(result).toEqual(cachedNgo);
+            expect(ngoService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 

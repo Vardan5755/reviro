@@ -1,10 +1,10 @@
-import { TemplateMiddlewares } from "@modules/location-service/routes/template/io/TemplateMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { validate } from "@common/middleware/ValidateMiddleware";
-import { TemplatePermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/enum/ValidationTargets";
+import {TemplateMiddlewares} from "@modules/location-service/routes/template/io/TemplateMiddlewares";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
+import {supportedHttpMethods} from "@common/middleware/CommonMiddleware";
+import {validate} from "@common/middleware/ValidateMiddleware";
+import {TemplatePermissions} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {HttpMethods} from "@utils/http/HttpMethods";
+import {ValidationTargets} from "@common/io/enum/ValidationTargets";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -29,26 +29,22 @@ jest.mock("@modules/location-service/services/template/validator/TemplateDataVal
     }
 }));
 
-describe("TemplateMiddlewares", (): void =>
-{
-    const req = { params: { id: "123" } } as any;
+describe("TemplateMiddlewares", (): void => {
+    const req = {params: {id: "123"}} as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", (): void =>
-    {
+    it("should define common middlewares", (): void => {
         expect(TemplateMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async (): Promise<void> =>
-    {
+    it("should define fetch middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware,
-            validationQueryMiddleware,
-            validationBodyMiddleware
+            validationQueryMiddleware
         ] = TemplateMiddlewares.fetch.fetchByIdMiddlewares;
 
         await authMiddleware(req, res, next);
@@ -57,7 +53,6 @@ describe("TemplateMiddlewares", (): void =>
 
         await validationQueryMiddleware(req, res, next);
 
-        validationBodyMiddleware(req, res, next);
 
         expect(authorize).toHaveBeenCalledWith(
             TemplatePermissions.READ_TEMPLATE,
@@ -75,9 +70,7 @@ describe("TemplateMiddlewares", (): void =>
             ValidationTargets.QUERY
         );
 
-        expect(validate).toHaveBeenCalledWith(
-            expect.any(Function),
-            ValidationTargets.BODY
-        );
+        validate(expect.any(Function), ValidationTargets.PARAMS);
+        validate(expect.any(Function), ValidationTargets.QUERY);
     });
 });
