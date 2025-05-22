@@ -28,14 +28,6 @@ import {ItemServiceImpl} from "@modules/fulfillment-service/services/item/impl/I
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@utils/image/FileUtils", () => ({
-    FileUtils: {
-        saveEntityImages: jest.fn(),
-        updateImage: jest.fn().mockResolvedValue(true),
-        deleteImage: jest.fn().mockResolvedValue(true)
-    }
-}));
-
 jest.mock("@config/db/models/CustomerOrder", () => {
     const customerOrder = {
         customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -294,335 +286,6 @@ describe("CustomerOrderServiceImpl", (): void => {
         });
     });
 
-    describe("addOrderItems", (): void => {
-        const customerOrderId = "customer-order-id";
-        const items: IItem[] = [
-            {
-                item_id: "item-1", order_quantity: 5, received_quantity: 3,
-                name: '',
-                price_per_batch: 0,
-                currency: '',
-                language: '',
-                batch_size: 0,
-                status: '',
-                template: '',
-                preview: '',
-                heroboard_url: '',
-                min_order_quantity: 0,
-                threshold_quantity: 0
-            },
-            {
-                item_id: "item-2", order_quantity: 10, received_quantity: 7,
-                name: '',
-                price_per_batch: 0,
-                currency: '',
-                language: '',
-                batch_size: 0,
-                status: '',
-                template: '',
-                preview: '',
-                heroboard_url: '',
-                min_order_quantity: 0,
-                threshold_quantity: 0
-            }
-        ];
-        const transaction = {} as Transaction;
-
-        const mockBulkCreate = jest.fn();
-
-        beforeEach((): void => {
-            jest.clearAllMocks();
-
-            CustomerOrderItems.bulkCreate = mockBulkCreate;
-        });
-
-        it("should correctly add order items and return the created items", async (): Promise<void> => {
-            const createdItems = [
-                {
-                    order_item_id: "1",
-                    order_id: customerOrderId,
-                    item_id: "item-1",
-                    order_quantity: 10,
-                    received_quantity: 3
-                },
-                {
-                    order_item_id: "2",
-                    order_id: customerOrderId,
-                    item_id: "item-2",
-                    order_quantity: 10,
-                    received_quantity: 7
-                }
-            ];
-            mockBulkCreate.mockResolvedValue(createdItems);
-
-            const result: CustomerOrderItems[] = await customerOrderService["addCustomerOrderItems"](customerOrderId, items, transaction);
-
-            expect(mockBulkCreate).toHaveBeenCalledWith([
-                {
-                    customer_order_id: customerOrderId,
-                    item_id: "item-1",
-                    order_quantity: 5,
-                },
-                {
-                    customer_order_id: customerOrderId,
-                    item_id: "item-2",
-                    order_quantity: 10,
-                }
-            ], {
-                transaction,
-                returning: true
-            });
-
-            expect(result).toEqual(createdItems);
-        });
-
-        it("should return an empty array if no items are provided", async (): Promise<void> => {
-            const result: CustomerOrderItems[] = await customerOrderService["addCustomerOrderItems"](customerOrderId, [], transaction);
-
-            expect(mockBulkCreate).not.toHaveBeenCalled();
-
-            expect(result).toEqual([]);
-        });
-    });
-
-    describe("updateStatusesBatch", (): void => {
-
-        const validCustomerOrderUpdate = {
-            ids: ["f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c", "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80d"],
-            status: "active"
-        };
-
-        it("should update statuses batch and return the updated customer orders", async (): Promise<void> => {
-            const mockUpdatedOrders: ICustomerOrder[] = [
-                {customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c", status: "active"},
-                {customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80d", status: "active"}
-            ] as ICustomerOrder[];
-
-            const spyUpdateStatusesBatchRaw = jest
-                .spyOn(customerOrderService as any, "updateStatusesBatchRaw")
-                .mockResolvedValue(mockUpdatedOrders);
-
-            const result: ICustomerOrder[] = await customerOrderService.updateStatusesBatch(validCustomerOrderUpdate, serviceData);
-
-            expect(result).toEqual(mockUpdatedOrders);
-            expect(spyUpdateStatusesBatchRaw).toHaveBeenCalledWith(validCustomerOrderUpdate, serviceData);
-            spyUpdateStatusesBatchRaw.mockRestore();
-        })
-
-        it("should throw BadRequestError if customerOrders is empty or missing ids", async (): Promise<void> => {
-            const invalidCustomerOrderUpdate = {ids: []};
-
-            await expect(
-                customerOrderService.updateStatusesBatch(invalidCustomerOrderUpdate as any, serviceData)
-            ).rejects.toThrow(new BadRequestError(BadRequestError.BAD_ACTION, "At least one customer order must be present."));
-        });
-
-        it("should throw ServerError if updateStatusesBatchRaw fails", async (): Promise<void> => {
-            const spyUpdateStatusesBatchRaw = jest
-                .spyOn(customerOrderService as any, "updateStatusesBatchRaw")
-                .mockRejectedValue(new Error("Database update failed"));
-
-            await expect(
-                customerOrderService.updateStatusesBatch(validCustomerOrderUpdate, serviceData)
-            ).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to update customer orders: Database update failed"));
-
-            spyUpdateStatusesBatchRaw.mockRestore();
-        });
-    });
-
-    describe("assignBatchesToCustomerOrder", (): void => {
-
-        it("should assign batches successfully", async (): Promise<void> => {
-            const spyAssignScannedBatches = jest.spyOn(customerOrderService as any, "assignScannedBatchesToCustomerOrder")
-                .mockResolvedValue(createdCustomerOrder);
-
-            const result: ICustomerOrder = await customerOrderService.assignBatchesToCustomerOrder(body as any, serviceData);
-
-            expect(result).toEqual(createdCustomerOrder);
-            expect(spyAssignScannedBatches).toHaveBeenCalledWith(body, serviceData);
-
-            spyAssignScannedBatches.mockRestore();
-        });
-    });
-
-    describe("removeOrderItems", (): void => {
-        const customerOrderId = "customer-order-id";
-        const itemIds: string[] = ["item-1", "item-2"];
-        const transaction = {} as Transaction;
-
-        const mockOrderItemsDestroy = jest.fn();
-
-        beforeEach((): void => {
-            jest.clearAllMocks();
-
-            CustomerOrderItems.destroy = mockOrderItemsDestroy;
-        });
-
-        it("should remove order items and their associated batches and files", async (): Promise<void> => {
-            await customerOrderService["removeCustomerOrderItems"](customerOrderId, itemIds, transaction);
-
-            expect(mockOrderItemsDestroy).toHaveBeenCalledWith({
-                where: {customer_order_id: customerOrderId, item_id: itemIds},
-                transaction
-            });
-        });
-
-        it("should not perform any actions if no itemIds are provided", async (): Promise<void> => {
-            await customerOrderService["removeCustomerOrderItems"](customerOrderId, [], transaction);
-
-            expect(mockOrderItemsDestroy).not.toHaveBeenCalled();
-        });
-    });
-
-    describe("fetchById()", (): void => {
-
-        const mockBatches = [{
-            qr_code_url: "some-url",
-            order_item_id: "123",
-            order_item: {item_id: "item-1"}
-        }];
-
-        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
-            const body = {id: "1"};
-            CustomerOrder.findByPk = jest.fn().mockResolvedValue(null);
-
-            await expect(customerOrderService.fetchById(body, options, serviceData))
-                .rejects
-                .toThrow("Failed to get customerOrder by id with error:");
-        });
-
-        it("should fetch a CustomerOrder by ID successfully", async (): Promise<void> => {
-            const mockCustomerOrder = {
-                toJSON: jest.fn().mockReturnValue({
-                    id: 1,
-                    name: "Test CustomerOrder",
-                    items: []
-                })
-            };
-
-            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
-            CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
-            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
-
-            await customerOrderService.fetchById(body, options, serviceData);
-
-            expect(CustomerOrder.findByPk).toHaveBeenCalled();
-            expect(Batch.findAll).toHaveBeenCalled();
-        });
-
-        it("should fetch a CustomerOrder by ID successfully and map the items with batch URLs", async (): Promise<void> => {
-            const mockItems = [
-                {
-                    item_id: "item-1",
-                    customer_order_items: {
-                        order_quantity: 5,
-                        batch_quantity: 10
-                    }
-                }
-            ];
-
-            const mockCustomerOrder = {
-                toJSON: jest.fn().mockReturnValue({
-                    id: 1,
-                    partner_id: "partner-1",
-                    name: "Test CustomerOrder",
-                    items: mockItems
-                })
-            };
-
-            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(mockCustomerOrder as any);
-            CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
-            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
-
-            await customerOrderService.fetchById({id: "1"}, options, serviceData);
-
-            expect(CustomerOrder.findByPk).toHaveBeenCalled();
-            expect(Batch.findAll).toHaveBeenCalled();
-        });
-
-        it("should throw a ServerError if CustomerOrder is not found", async (): Promise<void> => {
-
-            CustomerOrder.findByPk = jest.fn().mockResolvedValue(null);
-            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
-
-            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, `CustomerOrder with ID ${body.id} not found.`)
-            );
-        });
-
-        it("should throw a ServerError if fetching CustomerOrder fails", async (): Promise<void> => {
-            CustomerOrder.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to get customerOrder by id with error:  ${errorMessage}`)
-            );
-        });
-    });
-
-    describe("delete()", (): void => {
-        const body = {id: "1"};
-
-        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
-            CustomerOrder.destroy = jest.fn().mockResolvedValue(null);
-
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(ServerError);
-        });
-
-        it("should throw an error if Group.destroy fails", async (): Promise<void> => {
-            CustomerOrder.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
-
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  ${errorMessage}`)
-            );
-        });
-
-        it("should delete an CustomerOrder successfully", async (): Promise<void> => {
-            const mockCustomerOrder = {
-                toJSON: jest.fn().mockReturnValue({}),
-                destroy: jest.fn().mockResolvedValue(true),
-                template: "mockTemplate",
-                preview: "mockPreview"
-            };
-
-            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
-            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
-
-            await customerOrderService.delete(body, serviceData);
-
-            expect(mockCustomerOrder.destroy).toHaveBeenCalledWith();
-        });
-
-        it("should throw an error if CustomerOrder.findByPk fails", async (): Promise<void> => {
-            (CustomerOrder.findByPk as jest.Mock).mockRejectedValue(new Error("Database error"));
-
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  Database error`)
-            );
-        });
-
-        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
-            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(null);
-
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.NOT_FOUND, `Customer Order with ID ${body.id} not found.`)
-            );
-        });
-
-        it("should throw an error if customerOrder.destroy fails", async (): Promise<void> => {
-            const mockCustomerOrder = {
-                toJSON: jest.fn().mockReturnValue({id: body.id}),
-                destroy: jest.fn().mockRejectedValue(new Error("Destroy failed"))
-            };
-
-            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
-            jest.spyOn(customerOrderService["partnerAccessControlService"], "enforceMultiPartnerAccess").mockImplementation();
-
-            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
-                new ServerError(ServerError.INTERNAL, "Failed to delete customer order with error:  Destroy failed")
-            );
-        });
-    });
-
     describe("update()", (): void => {
         const groupToUpdate = {
             update: jest.fn().mockResolvedValue(true),
@@ -852,6 +515,380 @@ describe("CustomerOrderServiceImpl", (): void => {
 
             spyGetInstance.mockRestore();
             spyUpdateCustomerOrder.mockRestore();
+        });
+    });
+
+    describe("addOrderItems", (): void => {
+        const customerOrderId = "customer-order-id";
+        const items: IItem[] = [
+            {
+                item_id: "item-1", order_quantity: 5, received_quantity: 3,
+                name: '',
+                price_per_batch: 0,
+                currency: '',
+                language: '',
+                batch_size: 0,
+                status: '',
+                template: '',
+                preview: '',
+                heroboard_url: '',
+                min_order_quantity: 0,
+                threshold_quantity: 0
+            },
+            {
+                item_id: "item-2", order_quantity: 10, received_quantity: 7,
+                name: '',
+                price_per_batch: 0,
+                currency: '',
+                language: '',
+                batch_size: 0,
+                status: '',
+                template: '',
+                preview: '',
+                heroboard_url: '',
+                min_order_quantity: 0,
+                threshold_quantity: 0
+            }
+        ];
+        const transaction = {} as Transaction;
+
+        const mockBulkCreate = jest.fn();
+
+        beforeEach((): void => {
+            jest.clearAllMocks();
+
+            CustomerOrderItems.bulkCreate = mockBulkCreate;
+        });
+
+        it("should correctly add order items and return the created items", async (): Promise<void> => {
+            const createdItems = [
+                {
+                    order_item_id: "1",
+                    order_id: customerOrderId,
+                    item_id: "item-1",
+                    order_quantity: 10,
+                    received_quantity: 3
+                },
+                {
+                    order_item_id: "2",
+                    order_id: customerOrderId,
+                    item_id: "item-2",
+                    order_quantity: 10,
+                    received_quantity: 7
+                }
+            ];
+            mockBulkCreate.mockResolvedValue(createdItems);
+
+            const result: CustomerOrderItems[] = await customerOrderService["addCustomerOrderItems"](customerOrderId, items, transaction);
+
+            expect(mockBulkCreate).toHaveBeenCalledWith([
+                {
+                    customer_order_id: customerOrderId,
+                    item_id: "item-1",
+                    order_quantity: 5,
+                },
+                {
+                    customer_order_id: customerOrderId,
+                    item_id: "item-2",
+                    order_quantity: 10,
+                }
+            ], {
+                transaction,
+                returning: true
+            });
+
+            expect(result).toEqual(createdItems);
+        });
+
+        it("should return an empty array if no items are provided", async (): Promise<void> => {
+            const result: CustomerOrderItems[] = await customerOrderService["addCustomerOrderItems"](customerOrderId, [], transaction);
+
+            expect(mockBulkCreate).not.toHaveBeenCalled();
+
+            expect(result).toEqual([]);
+        });
+    });
+
+    describe("updateStatusesBatch", (): void => {
+
+        const validCustomerOrderUpdate = {
+            ids: ["f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c", "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80d"],
+            status: "active"
+        };
+
+        it("should update statuses batch and return the updated customer orders", async (): Promise<void> => {
+            const mockUpdatedOrders: ICustomerOrder[] = [
+                {customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c", status: "active"},
+                {customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80d", status: "active"}
+            ] as ICustomerOrder[];
+
+            const spyUpdateStatusesBatchRaw = jest
+                .spyOn(customerOrderService as any, "updateStatusesBatchRaw")
+                .mockResolvedValue(mockUpdatedOrders);
+
+            const result: ICustomerOrder[] = await customerOrderService.updateStatusesBatch(validCustomerOrderUpdate, serviceData);
+
+            expect(result).toEqual(mockUpdatedOrders);
+            expect(spyUpdateStatusesBatchRaw).toHaveBeenCalledWith(validCustomerOrderUpdate, serviceData);
+            spyUpdateStatusesBatchRaw.mockRestore();
+        })
+
+        it("should throw BadRequestError if customerOrders is empty or missing ids", async (): Promise<void> => {
+            const invalidCustomerOrderUpdate = {ids: []};
+
+            await expect(
+                customerOrderService.updateStatusesBatch(invalidCustomerOrderUpdate as any, serviceData)
+            ).rejects.toThrow(new BadRequestError(BadRequestError.BAD_ACTION, "At least one customer order must be present."));
+        });
+
+        it("should throw ServerError if updateStatusesBatchRaw fails", async (): Promise<void> => {
+            const spyUpdateStatusesBatchRaw = jest
+                .spyOn(customerOrderService as any, "updateStatusesBatchRaw")
+                .mockRejectedValue(new Error("Database update failed"));
+
+            await expect(
+                customerOrderService.updateStatusesBatch(validCustomerOrderUpdate, serviceData)
+            ).rejects.toThrow(new ServerError(ServerError.INTERNAL, "Failed to update customer orders: Database update failed"));
+
+            spyUpdateStatusesBatchRaw.mockRestore();
+        });
+    });
+
+    describe("assignBatchesToCustomerOrder", (): void => {
+
+        it("should assign batches successfully", async (): Promise<void> => {
+            const spyAssignScannedBatches = jest.spyOn(customerOrderService as any, "assignScannedBatchesToCustomerOrder")
+                .mockResolvedValue(createdCustomerOrder);
+
+            const result: ICustomerOrder = await customerOrderService.assignBatchesToCustomerOrder(body as any, serviceData);
+
+            expect(result).toEqual(createdCustomerOrder);
+            expect(spyAssignScannedBatches).toHaveBeenCalledWith(body, serviceData);
+
+            spyAssignScannedBatches.mockRestore();
+        });
+
+        it("should throw ServerError when assignScannedBatchesToCustomerOrder throws", async (): Promise<void> => {
+            const errorMessage = "some error";
+            jest.spyOn(customerOrderService as any, "assignScannedBatchesToCustomerOrder")
+                .mockImplementation(() => {
+                    throw new Error(errorMessage);
+                });
+
+            await expect(customerOrderService.assignBatchesToCustomerOrder(body as any, serviceData))
+                .rejects.toThrow(`Failed to assign batches to customer order: ${errorMessage}`);
+        });
+    });
+
+    describe("removeOrderItems", (): void => {
+        const customerOrderId = "customer-order-id";
+        const itemIds: string[] = ["item-1", "item-2"];
+        const transaction = {} as Transaction;
+
+        const mockOrderItemsDestroy = jest.fn();
+
+        beforeEach((): void => {
+            jest.clearAllMocks();
+
+            CustomerOrderItems.destroy = mockOrderItemsDestroy;
+        });
+
+        it("should remove order items and their associated batches and files", async (): Promise<void> => {
+            await customerOrderService["removeCustomerOrderItems"](customerOrderId, itemIds, transaction);
+
+            expect(mockOrderItemsDestroy).toHaveBeenCalledWith({
+                where: {customer_order_id: customerOrderId, item_id: itemIds},
+                transaction
+            });
+        });
+
+        it("should not perform any actions if no itemIds are provided", async (): Promise<void> => {
+            await customerOrderService["removeCustomerOrderItems"](customerOrderId, [], transaction);
+
+            expect(mockOrderItemsDestroy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("fetchById()", (): void => {
+
+        const mockBatches = [{
+            qr_code_url: "some-url",
+            order_item_id: "123",
+            order_item: {item_id: "item-1"}
+        }];
+
+        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
+            const body = {id: "1"};
+            CustomerOrder.findByPk = jest.fn().mockResolvedValue(null);
+
+            await expect(customerOrderService.fetchById(body, options, serviceData))
+                .rejects
+                .toThrow("Failed to get customerOrder by id with error:");
+        });
+
+        it("should fetch a CustomerOrder by ID successfully", async (): Promise<void> => {
+            const mockCustomerOrder = {
+                toJSON: jest.fn().mockReturnValue({
+                    id: 1,
+                    name: "Test CustomerOrder",
+                    items: []
+                })
+            };
+
+            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(createdCustomerOrder);
+            CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
+            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
+
+            await customerOrderService.fetchById(body, options, serviceData);
+
+            expect(CustomerOrder.findByPk).toHaveBeenCalled();
+            expect(Batch.findAll).toHaveBeenCalled();
+        });
+
+        it("should skip batches with no item_id", async (): Promise<void> => {
+            const mockBatchesWithMissingItemId = [
+                {
+                    qr_code_url: "some-url",
+                    order_item_id: "123",
+                    order_item: {item_id: "item-1"}
+                },
+                {
+                    qr_code_url: "missing-item-id-url",
+                    order_item_id: "124",
+                    order_item: null
+                }
+            ];
+
+            const mockCustomerOrder = {
+                toJSON: jest.fn().mockReturnValue({
+                    id: 1,
+                    partner_id: "partner-1",
+                    name: "Test CustomerOrder",
+                    items: []
+                })
+            };
+
+            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(mockCustomerOrder as any);
+            CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
+            Batch.findAll = jest.fn().mockResolvedValue(mockBatchesWithMissingItemId);
+
+            await customerOrderService.fetchById({id: "1"}, options, serviceData);
+
+            expect(CustomerOrder.findByPk).toHaveBeenCalled();
+            expect(Batch.findAll).toHaveBeenCalled();
+        });
+
+
+        it("should fetch a CustomerOrder by ID successfully and map the items with batch URLs", async (): Promise<void> => {
+            const mockItems = [
+                {
+                    item_id: "item-1",
+                    customer_order_items: {
+                        order_quantity: 5,
+                        batch_quantity: 10
+                    }
+                }
+            ];
+
+            const mockCustomerOrder = {
+                toJSON: jest.fn().mockReturnValue({
+                    id: 1,
+                    partner_id: "partner-1",
+                    name: "Test CustomerOrder",
+                    items: mockItems
+                })
+            };
+
+            jest.spyOn(customerOrderService, "validateOutput").mockReturnValue(mockCustomerOrder as any);
+            CustomerOrder.findByPk = jest.fn().mockResolvedValue(mockCustomerOrder);
+            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
+
+            await customerOrderService.fetchById({id: "1"}, options, serviceData);
+
+            expect(CustomerOrder.findByPk).toHaveBeenCalled();
+            expect(Batch.findAll).toHaveBeenCalled();
+        });
+
+        it("should throw a ServerError if CustomerOrder is not found", async (): Promise<void> => {
+
+            CustomerOrder.findByPk = jest.fn().mockResolvedValue(null);
+            Batch.findAll = jest.fn().mockResolvedValue(mockBatches);
+
+            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `CustomerOrder with ID ${body.id} not found.`)
+            );
+        });
+
+        it("should throw a ServerError if fetching CustomerOrder fails", async (): Promise<void> => {
+            CustomerOrder.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(customerOrderService.fetchById(body, options, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to get customerOrder by id with error:  ${errorMessage}`)
+            );
+        });
+    });
+
+    describe("delete()", (): void => {
+        const body = {id: "1"};
+
+        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
+            CustomerOrder.destroy = jest.fn().mockResolvedValue(null);
+
+            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(ServerError);
+        });
+
+        it("should throw an error if Group.destroy fails", async (): Promise<void> => {
+            CustomerOrder.destroy = jest.fn().mockRejectedValue(new Error(errorMessage));
+
+            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  ${errorMessage}`)
+            );
+        });
+
+        it("should delete an CustomerOrder successfully", async (): Promise<void> => {
+            const mockCustomerOrder = {
+                toJSON: jest.fn().mockReturnValue({}),
+                destroy: jest.fn().mockResolvedValue(true),
+                template: "mockTemplate",
+                preview: "mockPreview"
+            };
+
+            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue();
+
+            await customerOrderService.delete(body, serviceData);
+
+            expect(mockCustomerOrder.destroy).toHaveBeenCalledWith();
+        });
+
+        it("should throw an error if CustomerOrder.findByPk fails", async (): Promise<void> => {
+            (CustomerOrder.findByPk as jest.Mock).mockRejectedValue(new Error("Database error"));
+
+            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  Database error`)
+            );
+        });
+
+        it("should throw an error if CustomerOrder is not found", async (): Promise<void> => {
+            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(null);
+
+            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.NOT_FOUND, `Customer Order with ID ${body.id} not found.`)
+            );
+        });
+
+        it("should throw an error if customerOrder.destroy fails", async (): Promise<void> => {
+            const mockCustomerOrder = {
+                toJSON: jest.fn().mockReturnValue({id: body.id}),
+                destroy: jest.fn().mockRejectedValue(new Error("Destroy failed"))
+            };
+
+            (CustomerOrder.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
+            jest.spyOn(customerOrderService["partnerAccessControlService"], "enforceMultiPartnerAccess").mockImplementation();
+
+            await expect(customerOrderService.delete(body, serviceData)).rejects.toThrow(
+                new ServerError(ServerError.INTERNAL, "Failed to delete customer order with error:  Destroy failed")
+            );
         });
     });
 

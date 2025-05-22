@@ -21,7 +21,7 @@ import {PasswordUtils} from '@utils/password/PasswordUtils';
 import {ValidationResult} from 'joi';
 import {constants as HttpStatuses} from 'node:http2';
 import pino from 'pino';
-import {ServiceResponse} from "../../../../../../../../utils/response/ServiceResponse";
+import {ServiceResponse} from "@utils/response/ServiceResponse";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -35,6 +35,17 @@ jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator", () =
         validateAfterLoginRequestBody: jest.fn()
     }
 }));
+jest.mock("@utils/cache/RedisCacheUtils", () => {
+    return {
+        RedisCacheUtils: {
+            getInstance: jest.fn().mockReturnValue({
+                get: jest.fn(),
+                put: jest.fn(),
+                serializeCacheKeyOptions: jest.fn()
+            })
+        }
+    };
+});
 
 jest.mock("@config/rabbit/RabbitManager", () => ({
     RabbitManager: {
@@ -51,13 +62,6 @@ jest.mock("@modules/auth-service/authorization/verify/jwt/AuthenticationService"
     }
 }));
 
-jest.mock("@modules/auth-service/controllers/validator/PasswordValidator", () => ({
-    PasswordValidator: {
-        validateCreatePasswordRequestBody: jest.fn(),
-        validateForgotPasswordRequestBody: jest.fn()
-    }
-}));
-
 jest.mock("@utils/password/PasswordUtils", () => ({
     PasswordUtils: {
         generatePassword: jest.fn()
@@ -71,14 +75,6 @@ jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", ()
             fetchByEmail: jest.fn()
         })
     }
-}));
-
-jest.mock("@utils/response/ServiceResponse", () => ({
-    ServiceResponse: jest.fn().mockImplementation(() => ({
-        setStatus: jest.fn().mockReturnThis(),
-        setOutcome: jest.fn().mockReturnThis(),
-        send: jest.fn()
-    }))
 }));
 
 jest.mock("@modules/auth-service/controllers/io/AuthConfig");
@@ -267,7 +263,8 @@ describe("AuthControllerImpl", (): void => {
                 value: {email: "asd@gmail.com"}
             };
 
-            (PasswordValidator.validateForgotPasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
+            jest.spyOn(PasswordValidator, "validateForgotPasswordRequestBody")
+                .mockReturnValue(mockValidation as unknown as ValidationResult);
 
             await controller.forgotHandler(req as any, res as any, next);
 
@@ -344,18 +341,22 @@ describe("AuthControllerImpl", (): void => {
                 value: {password: ""}
             };
 
-            (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidationError);
+            jest.spyOn(PasswordValidator, "validateForgotPasswordRequestBody")
+                .mockReturnValue(mockValidationError as unknown as ValidationResult);
 
             await controller.createHandler(req as any, res as any, next);
 
-            expect(next).toHaveBeenCalledWith(new ValidationError(ValidationError.INPUT, "Invalid password"));
+            expect(next).toHaveBeenCalledWith(new ValidationError(ValidationError.INPUT, "Password must contain at least one uppercase letter."));
         });
 
         it("should call next with an error if password generation or customer update fails", async (): Promise<void> => {
-            const mockValidation = {error: null, value: {password: "password123"}};
+            const mockValidation = {error: null, value: {password: "Password123!"}};
             const mockError = new Error("Password generation failed");
 
-            (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
+
+            jest.spyOn(PasswordValidator, "validateCreatePasswordRequestBody")
+                .mockReturnValue(mockValidation as unknown as ValidationResult);
+
             (PasswordUtils.generatePassword as jest.Mock).mockRejectedValue(mockError);
             (CustomerServiceImpl.getInstance().update as jest.Mock).mockRejectedValue(mockError);
 
@@ -367,10 +368,11 @@ describe("AuthControllerImpl", (): void => {
         });
 
         it("should return a success response if password creation and customer update are successful", async (): Promise<void> => {
-            const mockValidation = {error: null, value: {password: "password123"}};
-            const mockHashedPassword = "hashedPassword123";
+            const mockValidation = {error: null, value: {password: "Password123!"}};
+            const mockHashedPassword = "hashedPassword123!";
 
-            (PasswordValidator.validateCreatePasswordRequestBody as jest.Mock).mockReturnValue(mockValidation);
+            jest.spyOn(PasswordValidator, "validateCreatePasswordRequestBody")
+                .mockReturnValue(mockValidation as unknown as ValidationResult);
             (PasswordUtils.generatePassword as jest.Mock).mockResolvedValue({hashedPassword: mockHashedPassword});
             (CustomerServiceImpl.getInstance().update as jest.Mock).mockResolvedValue(true);
             (AuthenticationService.verifyJwt as jest.Mock).mockResolvedValue({

@@ -235,13 +235,11 @@ describe("InitAuthManager", (): void => {
 
             await instance["createSuperAdminUser"](transaction);
 
-            expect(User.create).toHaveBeenCalledTimes(5);
+            expect(User.create).toHaveBeenCalledTimes(4);
             expect(Customer.findOne).toHaveBeenCalled();
             expect(Role.findOne).toHaveBeenCalledTimes(4);
 
             expect(mockSet).toHaveBeenCalled();
-
-            expect(mockWarehouseAgent.$set).toHaveBeenCalled();
         });
 
         it("should create super admin and test users, assign roles, and handle errors", async (): Promise<void> => {

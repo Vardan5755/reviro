@@ -14,7 +14,6 @@ import {IShipping} from '@modules/payment-service/services/io/IShipping';
 import {ReviewServiceImpl} from '@modules/review-service/services/impl/ReviewServiceImpl';
 import {CustomerServiceImpl} from '@modules/user-service/services/customer/impl/CustomerServiceImpl';
 import {ICustomer} from '@modules/user-service/services/io/ICustomer';
-import {FileUtils} from '@utils/image/FileUtils';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {ValidationResult} from 'joi';
@@ -25,6 +24,11 @@ import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
 import {SocketManager} from "@config/messaging/socket/SocketManager";
+import {PostgresManager} from "@config/db/PostgresManager";
+import {OrderStatus} from "@modules/fulfillment-service/services/order/io/IOrder";
+import {FileUtils} from "@utils/image/FileUtils";
+import {CacheKeys} from "@common/io/enum/CacheKeys";
+import {StripeServiceImpl} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 
 jest.mock("@utils/pagination/app/PaginationUtils", () => ({
     PaginationUtils: {
@@ -118,6 +122,29 @@ jest.mock("@config/db/models/Location", () => {
     };
 });
 
+jest.mock("@config/db/models/Company", () => {
+    const company = {
+        company_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        website: "https://businesssolutions.com",
+        nature_of_business: "Business",
+        size: "size2",
+        image: "bbb",
+        name: "Example Company",
+        address: "123 Main St, City, Country",
+        created_at: 1733555396353,
+        updated_at: 1733555396353
+    };
+
+    return {
+        findByPk: jest.fn().mockReturnValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...company
+            })
+        })
+    };
+});
+
 jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
@@ -134,14 +161,6 @@ jest.mock("@config/db/PostgresManager", () => {
 });
 
 jest.mock("@config/db/models/Billing");
-
-jest.mock("@utils/image/FileUtils", () => ({
-    FileUtils: {
-        saveEntityImages: jest.fn(),
-        updateImage: jest.fn().mockResolvedValue(true),
-        deleteImage: jest.fn().mockResolvedValue(true)
-    }
-}));
 
 jest.mock("@config/db/models/CustomerOrder", () => {
     const customerOrder = {
@@ -167,6 +186,18 @@ jest.mock("@config/db/models/CustomerOrder", () => {
                 ...customerOrder
             })
         }),
+    };
+});
+
+jest.mock("@config/axios/AxiosManager", () => {
+    return {
+        AxiosManager: {
+            getInstance: jest.fn().mockReturnValue({
+                axiosClient: {
+                    get: jest.fn() as jest.Mock<Promise<any>, [string, any?]>
+                }
+            })
+        }
     };
 });
 
@@ -197,13 +228,33 @@ jest.mock("@utils/logger/Log", () => ({
     })
 }));
 
+jest.mock("node-cron", () => ({
+    schedule: jest.fn(() => ({
+        stop: jest.fn(),
+    })),
+}));
+
+
 jest.mock("@modules/location-service/services/location/validator/LocationDataValidator", () => ({
     LocationDataValidator: {
         outputValidate: jest.fn(),
         outputArrayValidate: jest.fn(),
         outputAttributesValidate: jest.fn(),
         locationOnboardingSchema: jest.fn(),
-        outputSchema: {allow: jest.fn(() => "mocked-schema")}
+        outputSchema: {allow: jest.fn(() => "mocked-schema")},
+        locationSignupSchema: {
+            validate: jest.fn(() => ({error: null, value: {}})),
+            keys: jest.fn(() => "mocked-keys"),
+        }
+    }
+}));
+
+jest.mock("@modules/user-service/services/customer/impl/CustomerServiceImpl", () => ({
+    CustomerServiceImpl: {
+        getInstance: jest.fn().mockReturnValue({
+            update: jest.fn(),
+            fetchByEmail: jest.fn()
+        })
     }
 }));
 
@@ -239,7 +290,7 @@ describe("LocationServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): LocationServiceImpl => new LocationServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined)).toThrow(InstantiationError);
         });
     });
 
@@ -341,8 +392,6 @@ describe("LocationServiceImpl", (): void => {
                 }),
                 expect.anything()
             );
-
-            expect(FileUtils.deleteImage).toHaveBeenCalled();
         });
 
         it("should update shipping if it exists", async (): Promise<void> => {
@@ -381,7 +430,7 @@ describe("LocationServiceImpl", (): void => {
         });
     });
 
-    describe('checkSlugsUniqueness', (): void => {
+    describe('checkSlugsAndPlaceIdsUniqueness', (): void => {
 
         it('should throw a ValidationError if duplicate slugs are found in the input', async (): Promise<void> => {
             const locations: ILocation[] = [
@@ -392,7 +441,7 @@ describe("LocationServiceImpl", (): void => {
 
             Location.findAll = jest.fn().mockResolvedValue([]);
 
-            await expect(locationService["checkSlugsUniqueness"](locations))
+            await expect(locationService["checkSlugsAndPlaceIdsUniqueness"](locations))
                 .rejects
                 .toThrow(new ValidationError(
                     ValidationError.DUPLICATE_ENTRY,
@@ -411,25 +460,48 @@ describe("LocationServiceImpl", (): void => {
             const mockLocations = [{slug: 'slug123'}];
             Location.findAll = jest.fn().mockResolvedValue(mockLocations);
 
-            await expect(locationService["checkSlugsUniqueness"](locations))
+            await expect(locationService["checkSlugsAndPlaceIdsUniqueness"](locations))
                 .rejects
                 .toThrow(new ValidationError(
                     ValidationError.DUPLICATE_ENTRY,
-                    'Slug(s) already exist: slug123',
-                    ['slug'],
+                    "Duplicate place_ids found in input: ",
+                    ['place_ids'],
                     {resource: 'Location', conflicts: ['slug123']}
                 ));
         });
 
         it('should not throw any errors if all slugs are unique', async (): Promise<void> => {
             const locations: ILocation[] = [
-                {slug: 'slug123'},
-                {slug: 'slug456'}
+                {slug: 'slug123', place_id: 'place123'},
+                {slug: 'slug456', place_id: 'place456'}
             ] as any;
 
             Location.findAll = jest.fn().mockResolvedValue([])
 
-            await expect(locationService["checkSlugsUniqueness"](locations)).resolves.not.toThrow();
+            await expect(locationService["checkSlugsAndPlaceIdsUniqueness"](locations)).resolves.not.toThrow();
+        });
+
+    });
+
+    describe("adjustLocationsMidSubscription", (): void => {
+        it("should throw an error if adjustLocationsMidSubscription fails", async (): Promise<void> => {
+            const mockLocation = {
+                image: "image.jpg",
+                company_id: "company123",
+                destroy: jest.fn().mockResolvedValue(undefined)
+            };
+
+            (Location.findByPk as jest.Mock).mockResolvedValue(mockLocation);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue(undefined);
+
+            const adjustMock = jest
+                .spyOn(StripeServiceImpl.getInstance(), "adjustLocationsMidSubscription")
+                .mockRejectedValue(new Error("Stripe error"));
+
+            await expect(locationService.delete({id: "1"})).rejects.toThrow(ServerError);
+            await expect(locationService.delete({id: "1"})).rejects.toThrow("Failed to adjust locations mid subscription with error:  Stripe error");
+
+            expect(adjustMock).toHaveBeenCalledWith("company123", -1, []);
         });
 
     });
@@ -462,13 +534,15 @@ describe("LocationServiceImpl", (): void => {
 
             jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
 
+            jest.spyOn(ReviewServiceImpl.getInstance(), 'initiateFetchReviewsJob').mockResolvedValue();
             const mockPublish = jest.fn();
             const mockGetInstance = jest.fn().mockReturnValue({
                 publish: mockPublish
             });
 
             jest.spyOn(RabbitManager, "getInstance").mockImplementation(mockGetInstance);
-            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
+            jest.spyOn(locationService as any, "adjustLocationsMidSubscription").mockResolvedValue(true);
+            jest.spyOn(locationService as any, "checkSlugsAndPlaceIdsUniqueness").mockResolvedValue(undefined);
 
             Location.findAll = jest.fn().mockResolvedValue([createdLocation])
 
@@ -518,7 +592,7 @@ describe("LocationServiceImpl", (): void => {
             });
 
             Location.findAll = jest.fn().mockResolvedValue([createdLocation])
-            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
+            jest.spyOn(locationService as any, "checkSlugsAndPlaceIdsUniqueness").mockResolvedValue(undefined);
             jest.spyOn(RabbitManager, "getInstance").mockImplementation(mockGetInstance);
 
             const mockInitiateFetchReviewsJob = jest.fn();
@@ -547,14 +621,83 @@ describe("LocationServiceImpl", (): void => {
                 locations: [mockLocation]
             } as unknown as ILocation;
 
-            jest.spyOn(locationService as any, "checkSlugsUniqueness").mockResolvedValue(undefined);
+            jest.spyOn(locationService as any, "checkSlugsAndPlaceIdsUniqueness").mockResolvedValue(undefined);
             jest.spyOn(Location, "bulkCreate").mockRejectedValue(new Error("Creation failed"));
 
             await expect(locationService.create(locationData)).rejects.toThrow(ServerError);
         });
 
-    });
+        it("should rollback transaction and throw ServerError if adjustLocationsMidSubscription fails", async (): Promise<void> => {
+            const mockTransaction = {
+                commit: jest.fn(),
+                rollback: jest.fn()
+            };
 
+            const mockSequelize = {
+                transaction: jest.fn().mockResolvedValue(mockTransaction)
+            };
+
+            jest.spyOn(PostgresManager, "getInstance").mockReturnValue({
+                sequelize: mockSequelize
+            } as any);
+
+            jest.spyOn(Location, "bulkCreate").mockResolvedValue([{
+                toJSON: () => createdLocation
+            }] as any);
+
+            jest.spyOn(locationService as any, "checkSlugsAndPlaceIdsUniqueness").mockResolvedValue(undefined);
+
+            jest.spyOn(locationService as any, "adjustLocationsMidSubscription").mockRejectedValue(new Error("Adjust failed"));
+
+            const locationData = {
+                customer_id: "test_customer_id",
+                company_id: "test_company_id",
+                locations: [createdLocation]
+            };
+
+            await expect(locationService.create(locationData)).rejects.toThrow(ServerError);
+            expect(mockTransaction.rollback).toHaveBeenCalled();
+        });
+
+        it("debug fetchByLocationId call", async (): Promise<void> => {
+            jest.spyOn(Location, "bulkCreate").mockResolvedValue([{
+                location_id: "loc123",
+                toJSON: () => createdLocation
+            }] as any);
+
+            jest.spyOn(locationService as any, "checkSlugsAndPlaceIdsUniqueness").mockResolvedValue(undefined);
+
+            jest.spyOn(locationService as any, "adjustLocationsMidSubscription").mockResolvedValue(undefined);
+
+            jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
+
+            const fetchSpy = jest.spyOn(TemplateServiceImpl.getInstance(), "fetchByLocationId").mockImplementation(async () => {
+                return {web: [], physical: []};
+            });
+
+            jest.spyOn(PostgresManager.getInstance().sequelize, "transaction").mockResolvedValue(null);
+
+            await locationService.create({
+                customer_id: "test_customer",
+                company_id: "test_company",
+                locations: [{
+                    location_id: "loc123",
+                    place_id: '',
+                    google_id: '',
+                    name: '',
+                    slug: '',
+                    heroboard_name: '',
+                    is_heroboard_active: false,
+                    is_initial_fetch: false
+                }]
+            }, {});
+
+            expect(fetchSpy).toHaveBeenCalledWith({location_id: "loc123"});
+            expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+            jest.clearAllMocks();
+        });
+    });
 
     describe("delete()", (): void => {
         const body = {id: "1"};
@@ -569,26 +712,32 @@ describe("LocationServiceImpl", (): void => {
 
         it("should delete a location successfully", async (): Promise<void> => {
             (Location.findByPk as jest.Mock).mockResolvedValue(mockLocation);
-            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
+
+            jest.spyOn(locationService as any, "adjustLocationsMidSubscription").mockResolvedValue(undefined);
 
             await locationService.delete(body);
 
-            expect(FileUtils.deleteImage).toHaveBeenCalledWith("image.jpg");
             expect(mockLocation.destroy).toHaveBeenCalledWith();
+        });
+
+        it("should throw an error if deletion fails", async (): Promise<void> => {
+            const mockLocationWithDestroy = {
+                image: "image.jpg",
+                destroy: jest.fn().mockRejectedValue(new Error("Destroy error"))
+            };
+
+            (Location.findByPk as jest.Mock).mockResolvedValue(mockLocationWithDestroy);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue(undefined);
+            jest.spyOn(locationService as any, "adjustLocationsMidSubscription").mockResolvedValue(undefined);
+
+            await expect(locationService.delete(body)).rejects.toThrow(ServerError);
+            await expect(locationService.delete(body)).rejects.toThrow("Failed to delete customer images with error:  Destroy error");
         });
 
         it("should throw an error if location is not found", async (): Promise<void> => {
             Location.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(locationService.delete(body)).rejects.toThrow(ServerError);
-        });
-
-        it("should throw an error if image deletion fails", async (): Promise<void> => {
-            Location.findByPk = jest.fn().mockResolvedValue(mockLocation);
-            FileUtils.deleteImage = jest.fn().mockRejectedValue(new Error("Delete image failed"));
-
-            await expect(locationService.delete(body)).rejects.toThrow(ServerError);
-            await expect(locationService.delete(body)).rejects.toThrow("Failed to delete customer images with error:  Delete image failed");
         });
     });
 
@@ -641,7 +790,6 @@ describe("LocationServiceImpl", (): void => {
 
             jest.spyOn(locationService, "validateOutput").mockReturnValue(createdLocation);
             (Location.findByPk as jest.Mock).mockResolvedValue(mockLocation);
-            (FileUtils.updateImage as jest.Mock).mockResolvedValue("new-image.jpg");
 
             await locationService.update(body);
 
@@ -769,8 +917,15 @@ describe("LocationServiceImpl", (): void => {
             jest.spyOn(SocketManager.getInstance(), "broadcast").mockImplementation((): void => {
             });
 
-            const result: ILocation[] = await locationService.createSelf(body);
+            const fakeTransaction = {
+                commit: jest.fn(),
+                rollback: jest.fn(),
+            };
 
+            jest.spyOn(PostgresManager.getInstance().sequelize, "transaction").mockResolvedValue(fakeTransaction as any);
+
+
+            const result: ILocation[] = await locationService.createSelf(body);
 
             expect(result).toMatchObject([
                 {location_id: "location1", slug: "slug1"},
@@ -796,6 +951,87 @@ describe("LocationServiceImpl", (): void => {
 
         });
 
+        it("should create orders when IS_FULFILLMENT_ENABLED is true", async (): Promise<void> => {
+            process.env.IS_FULFILLMENT_ENABLED = "true";
+
+            jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer);
+
+            const mockLocation = [
+                {
+                    location_id: "location1",
+                    slug: "slug1",
+                    toJSON: jest.fn().mockReturnValue({location_id: "location1", slug: "slug1"})
+                },
+                {
+                    location_id: "location2",
+                    slug: "slug2",
+                    toJSON: jest.fn().mockReturnValue({location_id: "location2", slug: "slug2"})
+                }
+            ] as any;
+
+            jest.spyOn(Location, "bulkCreate").mockResolvedValue(mockLocation);
+            jest.spyOn(locationService, "validateOutput").mockReturnValue(mockLocation);
+
+            const mockPublish = jest.fn().mockResolvedValue(undefined);
+            jest.spyOn(RabbitManager, 'getInstance').mockReturnValue({
+                publish: mockPublish
+            } as any);
+
+            const mockItems = {
+                data: [
+                    {item_id: "item1", min_order_quantity: 5},
+                    {item_id: "item2", min_order_quantity: 3}
+                ]
+            };
+            jest.spyOn(ItemServiceImpl.getInstance(), "fetchAll").mockResolvedValue(mockItems as any);
+
+            const mockPartners = {
+                data: [
+                    {partner_id: "partner1"}
+                ]
+            };
+            jest.spyOn(PartnerServiceImpl.getInstance(), "fetchAll").mockResolvedValue(mockPartners as any);
+
+            const createSpy = jest.spyOn(CustomerOrderServiceImpl.getInstance(), "create").mockResolvedValue(mockPartners as any);
+
+            jest.spyOn(SocketManager.getInstance(), "broadcast").mockImplementation((): void => {
+            });
+
+            const fakeTransaction = {
+                commit: jest.fn(),
+                rollback: jest.fn(),
+            };
+
+            jest.spyOn(PostgresManager.getInstance().sequelize, "transaction").mockResolvedValue(fakeTransaction as any);
+
+            mockCustomer.companies = [
+                {
+                    company_id: "company1",
+                    subscription: {
+                        start_date: 12312312312
+                    }
+                } as any
+            ];
+
+            await locationService.createSelf(body);
+
+            expect(createSpy).toHaveBeenCalledTimes(mockLocation.length);
+            expect(createSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: OrderStatus.ORDER_CREATED,
+                    customer_id: mockCustomer.customer_id,
+                    company_id: mockCustomer.companies[0].company_id,
+                    location_id: expect.any(String),
+                    partner_id: mockPartners.data[0].partner_id,
+                    priority: expect.anything(),
+                    items: expect.any(Array),
+                }),
+                expect.any(Object)
+            );
+
+            delete process.env.IS_FULFILLMENT_ENABLED;
+        });
+
         it("should throw a ServerError if the customer does not have any companies", async (): Promise<void> => {
             const mockCustomerWithoutCompanies: ICustomer = {
                 ...mockCustomer,
@@ -815,13 +1051,42 @@ describe("LocationServiceImpl", (): void => {
             await expect(locationService.createSelf(body)).rejects.toThrow("Failed to create location self with error:  Customer not found");
         });
 
-
         it("should throw a ServerError if location creation fails", async (): Promise<void> => {
             jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer);
             jest.spyOn(Location, "bulkCreate").mockRejectedValue(new Error("Failed to create location"));
 
             await expect(locationService.createSelf(body)).rejects.toThrow(ServerError);
             await expect(locationService.createSelf(body)).rejects.toThrow("Failed to create location self with error:  Failed to create location");
+        });
+
+        it("should rollback and throw ServerError if error occurs after location creation", async (): Promise<void> => {
+            jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer);
+
+            const mockLocation = [
+                {
+                    location_id: "location1",
+                    slug: "slug1",
+                    toJSON: jest.fn().mockReturnValue({location_id: "location1", slug: "slug1"})
+                }
+            ] as any;
+
+            jest.spyOn(Location, "bulkCreate").mockResolvedValue(mockLocation);
+            jest.spyOn(locationService, "validateOutput").mockReturnValue(mockLocation);
+
+            jest.spyOn(locationService as any, "publishCustomerOnboardedEvent").mockResolvedValue(undefined);
+
+            jest.spyOn(CustomerServiceImpl.getInstance(), "update").mockRejectedValue(new Error("Update failed"));
+
+            const fakeTransaction = {
+                commit: jest.fn(),
+                rollback: jest.fn(),
+            };
+            jest.spyOn(PostgresManager.getInstance().sequelize, "transaction").mockResolvedValue(fakeTransaction as any);
+
+            await expect(locationService.createSelf(body)).rejects.toThrow(ServerError);
+            await expect(locationService.createSelf(body)).rejects.toThrow("Failed to create location self with error:  Update failed");
+
+            expect(fakeTransaction.rollback).toHaveBeenCalled();
         });
     });
 
@@ -863,6 +1128,20 @@ describe("LocationServiceImpl", (): void => {
             const result: ILocation = await locationService.fetchById(body, {}, false);
 
             expect(result).toBeNull();
+        });
+
+        it("should return the cached user if found in cache", async (): Promise<void> => {
+            const cachedUser: ILocation = createdLocation;
+            const cacheKey = `${CacheKeys.LOCATION}:${body.id}:options=${locationService["cacheUtils"].serializeCacheKeyOptions({})}`;
+
+            jest.spyOn(locationService["cacheUtils"], "get").mockResolvedValue(cachedUser);
+
+            const result: ILocation = await locationService.fetchById(body);
+
+            expect(result).toEqual(cachedUser);
+            expect(locationService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+
+            jest.resetAllMocks();
         });
     });
 

@@ -201,7 +201,9 @@ describe("InventoryServiceImpl", (): void => {
 
     describe("fetchInventoryByIds", (): void => {
         it("should return flattened inventory items for valid ids", async (): Promise<void> => {
-            const params: IItemFetchParams = {ids: ['123', '456']};
+            const params: IItemFetchParams = {
+                ids: ['380efe7c-5fb3-4b62-a955-7d3f96b983cd::380efe7c-5fb3-4b62-a955-7d3f96b983cd']
+            };
 
             const mockItems = [
                 {

@@ -1,7 +1,7 @@
-import { setupPrometheusMonitoring } from "@common/middleware/PrometheusMiddleware";
-import { Express, NextFunction, Request, Response } from "express";
+import {setupPrometheusMonitoring} from "@common/middleware/PrometheusMiddleware";
+import {Express, NextFunction, Request, Response} from "express";
 import promClient from "prom-client";
-import listEndpoints, { Endpoint } from "express-list-endpoints";
+import listEndpoints, {Endpoint} from "express-list-endpoints";
 
 jest.mock("prom-client", () => ({
     collectDefaultMetrics: jest.fn(),
@@ -19,8 +19,7 @@ jest.mock("prom-client", () => ({
 
 jest.mock("express-list-endpoints");
 
-describe("setupPrometheusMonitoring", (): void =>
-{
+describe("setupPrometheusMonitoring", (): void => {
     let app: Express;
     let mockEndpoints: Endpoint[];
     const next = jest.fn();
@@ -29,8 +28,7 @@ describe("setupPrometheusMonitoring", (): void =>
         send: jest.fn()
     } as unknown as Response;
 
-    beforeEach((): void=>
-    {
+    beforeEach((): void => {
         app = {
             use: jest.fn()
         } as unknown as Express;
@@ -49,8 +47,7 @@ describe("setupPrometheusMonitoring", (): void =>
         (listEndpoints as jest.Mock).mockReturnValue(mockEndpoints);
     });
 
-    it("should initialize Prometheus metrics and middleware", (): void =>
-    {
+    it("should initialize Prometheus metrics and middleware", (): void => {
         setupPrometheusMonitoring(app);
 
         expect(promClient.collectDefaultMetrics).toHaveBeenCalledTimes(1);
@@ -61,59 +58,56 @@ describe("setupPrometheusMonitoring", (): void =>
         expect((app.use as jest.Mock)).toHaveBeenCalledWith(expect.any(Function));
     });
 
-    it("should handle /metrics route", (): void =>
-    {
-        let metricsHandler: (req: Request, res: Response, next: NextFunction) => void;
+    it("should handle /metrics route", async (): Promise<void> => {
+        const useMock = jest.fn();
+        const appMock = {use: useMock} as unknown as Express;
 
-        (app.use as jest.Mock).mockImplementation((fn: any): void=>
-        {
-            if (typeof fn === "function")
-            {
-                metricsHandler = fn;
-            }
-        });
+        setupPrometheusMonitoring(appMock);
 
-        setupPrometheusMonitoring(app as Express);
+        const metricsHandler = useMock.mock.calls[1][0];
 
-        const req = { path: "/metrics" } as Request;
+        const res = {
+            set: jest.fn(),
+            send: jest.fn()
+        } as unknown as Response;
 
-        metricsHandler(req, res, next);
+        const next = jest.fn();
+        const req = {
+            path: "/metrics"
+        } as Request;
+
+        await metricsHandler(req, res, next);
 
         expect(res.set).toHaveBeenCalledWith("Content-Type", promClient.register.contentType);
         expect(res.send).toHaveBeenCalled();
         expect(next).not.toHaveBeenCalled();
     });
 
-    it("should call next for non-/metrics routes", (): void =>
-    {
+
+    it("should call next for non-/metrics routes", (): void => {
         let metricsHandler: (req: Request, res: Response, next: NextFunction) => void;
 
-        (app.use as jest.Mock).mockImplementation((fn: any): void =>
-        {
-            if (typeof fn === "function")
-            {
+        (app.use as jest.Mock).mockImplementation((fn: any): void => {
+            if (typeof fn === "function") {
                 metricsHandler = fn;
             }
         });
 
         setupPrometheusMonitoring(app as Express);
 
-        const req = { path: "/non-metrics" } as Request;
+        const req = {path: "/non-metrics"} as Request;
 
         metricsHandler(req, res, next);
 
         expect(next).toHaveBeenCalled();
     });
 
-    it("should normalize path with unknown route correctly", (): void =>
-    {
-        const req = { method: "GET", path: "/unknown" } as Request;
+    it("should normalize path with unknown route correctly", (): void => {
+        const req = {method: "GET", path: "/unknown"} as Request;
 
         let middleware: (req: Request, res: Response, next: NextFunction) => void;
-        (app.use as jest.Mock).mockImplementation((fn: any): void =>
-        {
-            if (typeof fn === "function")
-            {
+        (app.use as jest.Mock).mockImplementation((fn: any): void => {
+            if (typeof fn === "function") {
                 middleware = fn;
             }
         });
@@ -127,15 +121,12 @@ describe("setupPrometheusMonitoring", (): void =>
         expect(promClient.Counter).toHaveBeenCalled();
     });
 
-    it("should capture response duration correctly", (): void =>
-    {
-        const req = { method: "GET", path: "/test/123" } as Request;
+    it("should capture response duration correctly", (): void => {
+        const req = {method: "GET", path: "/test/123"} as Request;
 
         let middleware: (req: Request, res: Response, next: NextFunction) => void;
-        (app.use as jest.Mock).mockImplementation((fn: any): void =>
-        {
-            if (typeof fn === "function")
-            {
+        (app.use as jest.Mock).mockImplementation((fn: any): void => {
+            if (typeof fn === "function") {
                 middleware = fn;
             }
         });

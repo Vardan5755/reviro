@@ -244,9 +244,9 @@ describe("App", (): void => {
 
             app = new App({} as any, {} as any);
             app["initializeManagers"] = jest.fn().mockResolvedValue(void 0);
-            app["server"] = {
-                listen: jest.fn((port: any, callback: any): any => callback())
-            } as any;
+            (app as any)["server"] = {
+                listen: jest.fn((port: any, callback: any): any => callback()),
+            };
             app["shutdown"] = jest.fn();
         });
 
@@ -263,11 +263,12 @@ describe("App", (): void => {
             expect(logger.info).toHaveBeenCalledWith("Database & tables created!");
         });
 
-        it.skip("should log an error when database sync fails", async (): Promise<void> => {
+        it("should log an error when database sync fails", async (): Promise<void> => {
             const syncError = new Error("Database sync failed");
             jest.spyOn(PostgresManager.getInstance().sequelize, "sync").mockRejectedValue(syncError);
 
             await app.listen();
+            await new Promise(process.nextTick);
 
             expect(logger.error).toHaveBeenCalled();
         });

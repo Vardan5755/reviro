@@ -38,14 +38,6 @@ jest.mock("@config/messaging/socket/SocketManager", () => {
     };
 });
 
-jest.mock("@utils/image/FileUtils", () => ({
-    FileUtils: {
-        saveEntityImages: jest.fn(),
-        updateImage: jest.fn().mockResolvedValue(true),
-        deleteImage: jest.fn().mockResolvedValue(true)
-    }
-}));
-
 jest.mock("@config/db/models/Order", () => {
     const order = {
         order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -384,6 +376,44 @@ describe("OrderServiceImpl", (): void => {
                 })
             ).rejects.toThrow(ServerError);
         });
+
+        it("should throw BadRequestError when order quantity is less than minimum order quantity", async (): Promise<void> => {
+            const invalidItems = [
+                {
+                    item_id: "item-1",
+                    order_quantity: 3,
+                    min_order_quantity: 5,
+                    heroboard_url: "http://example.com",
+                    template: "/template"
+                }
+            ] as any;
+
+            const invalidOrderItems = [
+                {
+                    order_item_id: "order-item-1",
+                    item_id: "item-1",
+                    order_quantity: 3,
+                    min_order_quantity: 5,
+                    created_at: Date.now(),
+                    updated_at: Date.now()
+                }
+            ] as any;
+
+            OrderItems.findAll = jest.fn().mockResolvedValue([
+                {order_item_id: "order-item-1", item_id: "item-1"}
+            ]);
+            Batch.findAll = jest.fn().mockResolvedValue([]);
+
+            await expect(
+                orderService["generateBatchesForItems"]({
+                    orderId,
+                    items: invalidItems,
+                    orderItems: invalidOrderItems,
+                    transaction: mockTransaction
+                })
+            ).rejects.toThrow(ServerError);
+        });
+
 
         it("should throw a ServerError when there is a database error", async (): Promise<void> => {
             OrderItems.findAll = jest.fn().mockRejectedValue(new Error("Database error"));
@@ -733,6 +763,27 @@ describe("OrderServiceImpl", (): void => {
                 })
             });
         });
+
+        it("should throw ValidationError if partnerId is missing", async (): Promise<void> => {
+            const mockTransaction: any = {};
+            const items = [
+                {
+                    item_id: "item-1",
+                    order_quantity: 5,
+                    received_quantity: 3,
+                    threshold_quantity: 10,
+                }
+            ];
+
+            await expect(
+                orderService['handleOrderReceived'](items as unknown as IItem[], "", OrderStatus.ORDER_RECEIVED, mockTransaction)
+            ).rejects.toThrow(ValidationError);
+
+            await expect(
+                orderService['handleOrderReceived'](items as unknown as IItem[], "", OrderStatus.ORDER_RECEIVED, mockTransaction)
+            ).rejects.toThrow("Partner ID is required.");
+        });
+
     });
 
     describe("update()", (): void => {
@@ -1039,7 +1090,7 @@ describe("OrderServiceImpl", (): void => {
             };
 
             (Order.findByPk as jest.Mock).mockResolvedValue(mockCustomerOrder);
-            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue();
 
             await orderService.delete(body, serviceData);
 

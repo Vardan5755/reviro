@@ -1,17 +1,13 @@
-import { RabbitManager } from "@config/rabbit/RabbitManager";
+import {RabbitManager} from "@config/rabbit/RabbitManager";
 import Config from "@config/system-config/Config";
-import {
-    ConsumerRegistry
-} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
-import AmqpConnectionBuilder, {
-    AmqpConnectionManager,
-    ChannelWrapper
-} from "amqp-connection-manager";
+import {ConsumerRegistry} from "@modules/notification-service/messaging/rabbit/ConsumerRegistry";
+import AmqpConnectionBuilder, {AmqpConnectionManager, ChannelWrapper} from "amqp-connection-manager";
 import dotenv from "dotenv";
-import { Channel } from "amqplib";
-import { MessageBrokerError } from "@errors/MessageBrokerError";
-import { createLogger } from "@utils/logger/Log";
+import {Channel} from "amqplib";
+import {MessageBrokerError} from "@errors/MessageBrokerError";
+import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
+
 const logger: pino.Logger = createLogger(module);
 
 jest.mock("@modules/notification-service/messaging/rabbit/ConsumerRegistry");
@@ -69,15 +65,13 @@ jest.mock("@config/system-config/Config", () => ({
 
 dotenv.config();
 
-describe("RabbitManager", (): void =>
-{
+describe("RabbitManager", (): void => {
     let rabbitManager: RabbitManager;
     let mockAmqpConnectionManager: jest.Mocked<AmqpConnectionManager>;
     let mockChannelWrapper: jest.Mocked<ChannelWrapper>;
     let mockConsumerRegistry: jest.Mocked<ConsumerRegistry>;
-    const data = { some: "data" };
-    beforeEach((): void =>
-    {
+    const data = {some: "data"};
+    beforeEach((): void => {
         mockAmqpConnectionManager = {
             createChannel: jest.fn().mockReturnValue(mockChannelWrapper),
             on: jest.fn(),
@@ -102,35 +96,30 @@ describe("RabbitManager", (): void =>
         (rabbitManager as any).config = configInstance;
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.clearAllMocks();
     });
 
-    describe("onAMQPDisconnectHandler", (): void =>
-    {
-        it("should log error on disconnection if not shutdown", (): void =>
-        {
+    describe("onAMQPDisconnectHandler", (): void => {
+        it("should log error on disconnection if not shutdown", (): void => {
             const error = new Error("Connection lost");
 
-            rabbitManager["onAMQPDisconnectHandler"]({ err: error });
+            rabbitManager["onAMQPDisconnectHandler"]({err: error});
 
             expect(logger.error).toHaveBeenCalledWith(`Disconnected from RabbitMQ: ${error.message}`);
         });
 
-        it("should not log error if shutdown", (): void =>
-        {
+        it("should not log error if shutdown", (): void => {
             (rabbitManager as any)._isShutdown = true;
             const error = new Error("Connection lost");
 
-            rabbitManager["onAMQPDisconnectHandler"]({ err: error });
+            rabbitManager["onAMQPDisconnectHandler"]({err: error});
 
             expect(logger.error).not.toHaveBeenCalled();
         });
     });
 
-    it("should log and throw a MessageBrokerError when publishing fails", async (): Promise<void> =>
-    {
+    it("should log and throw a MessageBrokerError when publishing fails", async (): Promise<void> => {
         const mockGetChannel = jest.fn().mockReturnValue({
             publish: jest.fn().mockRejectedValue(new Error("Publishing error"))
         });
@@ -148,8 +137,7 @@ describe("RabbitManager", (): void =>
         expect(logger.error).toHaveBeenCalledWith("Failed to publish message to exchange: Publishing error");
     });
 
-    it("should log and throw a MessageBrokerError when sending to the queue fails", async (): Promise<void> =>
-    {
+    it("should log and throw a MessageBrokerError when sending to the queue fails", async (): Promise<void> => {
         const mockConfig = {
             rabbitConnectionConfig: {
                 options: {
@@ -190,14 +178,13 @@ describe("RabbitManager", (): void =>
         expect(mockSendToQueue).toHaveBeenCalledWith(expectedQueue, data, expect.any(Object));
     });
 
-    describe("setupQueuesAndHandlers", (): void =>
-    {
+    describe("setupQueuesAndHandlers", (): void => {
         let rabbitManager: RabbitManager;
         let mockChannel: jest.Mocked<Channel>;
 
-        beforeEach((): void =>
-        {
+        beforeEach((): void => {
             mockChannel = {
+                prefetch: jest.fn().mockResolvedValue(undefined),
                 assertExchange: jest.fn().mockResolvedValue(undefined),
                 assertQueue: jest.fn().mockResolvedValue(undefined),
                 bindQueue: jest.fn().mockResolvedValue(undefined),
@@ -207,12 +194,11 @@ describe("RabbitManager", (): void =>
             rabbitManager = RabbitManager.getInstance();
         });
 
-        it("should set up exchanges, queues, and handlers correctly", async (): Promise<void> =>
-        {
+        it("should set up exchanges, queues, and handlers correctly", async (): Promise<void> => {
             await rabbitManager["setupQueuesAndHandlers"](mockChannel);
 
-            expect(mockChannel.assertExchange).toHaveBeenCalledWith("systemChangesExchange", "topic", { durable: true });
-            expect(mockChannel.assertExchange).toHaveBeenCalledWith("metricsChangesExchangeName", "topic", { durable: true });
+            expect(mockChannel.assertExchange).toHaveBeenCalledWith("systemChangesExchange", "topic", {durable: true});
+            expect(mockChannel.assertExchange).toHaveBeenCalledWith("metricsChangesExchangeName", "topic", {durable: true});
 
             ConsumerRegistry.getInstance = jest.fn().mockReturnValue({
                 getHandler: jest.fn(),
@@ -227,10 +213,8 @@ describe("RabbitManager", (): void =>
         });
     });
 
-    describe("connect", (): void =>
-    {
-        it("should initialize the AMQP connection manager and channel and call setupQueuesAndHandlers", async (): Promise<void> =>
-        {
+    describe("connect", (): void => {
+        it("should initialize the AMQP connection manager and channel and call setupQueuesAndHandlers", async (): Promise<void> => {
             const mockOn = jest.fn();
             const mockCreateChannel = jest.fn().mockReturnValue({
                 assertExchange: jest.fn(),
@@ -288,47 +272,40 @@ describe("RabbitManager", (): void =>
         });
     });
 
-    describe("gracefulStop", (): void =>
-    {
-        it("should close the channel and connection", async (): Promise<void> =>
-        {
+    describe("gracefulStop", (): void => {
+        it("should close the channel and connection", async (): Promise<void> => {
             await rabbitManager.gracefulStop();
 
             expect(mockChannelWrapper.close).toHaveBeenCalled();
             expect(mockAmqpConnectionManager.close).toHaveBeenCalled();
         });
 
-        it("should set _isShutdown flag to true", async (): Promise<void> =>
-        {
+        it("should set _isShutdown flag to true", async (): Promise<void> => {
             await rabbitManager.gracefulStop();
 
             expect((rabbitManager as any)._isShutdown).toBe(true);
         });
     });
 
-    describe("publish", (): void =>
-    {
-        it("should publish message to the given exchange and routing key", async (): Promise<void> =>
-        {
-            const data = { message: "test" };
+    describe("publish", (): void => {
+        it("should publish message to the given exchange and routing key", async (): Promise<void> => {
+            const data = {message: "test"};
             await rabbitManager.publish(data);
 
             expect(mockChannelWrapper.publish).toHaveBeenCalledWith(
                 "systemChangesExchange",
                 "paymentChangesRoutingKey",
                 data,
-                { persistent: true, headers: { "x-delay": 5000 } }
+                {persistent: true, headers: {"x-delay": 5000}}
             );
         });
     });
 
-    describe("onAMQPConnectFailedHandler", (): void =>
-    {
-        it("should log error on connection failure", (): void =>
-        {
+    describe("onAMQPConnectFailedHandler", (): void => {
+        it("should log error on connection failure", (): void => {
             const error = new Error("Failed to connect");
 
-            rabbitManager["onAMQPConnectFailedHandler"]({ err: error });
+            rabbitManager["onAMQPConnectFailedHandler"]({err: error});
 
             expect(logger.error).toHaveBeenCalled();
         });

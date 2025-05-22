@@ -1,22 +1,13 @@
-import {
-    Actions
-} from "@modules/notification-service/messaging/rabbit/io/Actions";
-import {
-    MessageValidator
-} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
-import {
-    ReviewConstants
-} from "@modules/review-service/services/io/ReviewConstants";
-import { ValidationResult } from "joi";
+import {Actions} from "@modules/notification-service/messaging/rabbit/io/Actions";
+import {MessageValidator} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import {ReviewConstants} from "@modules/review-service/services/io/ReviewConstants";
+import {ValidationResult} from "joi";
 
-describe("MessageValidator", (): void =>
-{
+describe("MessageValidator", (): void => {
     let result: ValidationResult;
 
-    describe("validateUpdateMetrics", (): void =>
-    {
-        it("should validate successfully with correct data", (): void =>
-        {
+    describe("validateUpdateMetrics", (): void => {
+        it("should validate successfully with correct data", (): void => {
             const validData = [
                 {
                     review_id: "b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba",
@@ -45,8 +36,7 @@ describe("MessageValidator", (): void =>
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error with missing required fields", (): void =>
-        {
+        it("should return an error with missing required fields", (): void => {
             const invalidData: Record<string, string>[] = [
                 {
                     review_id: "b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba",
@@ -60,15 +50,13 @@ describe("MessageValidator", (): void =>
         });
     });
 
-    describe("validateCreatePayment", (): void =>
-    {
-        it("should validate successfully with correct data", (): void =>
-        {
+    describe("validateCreatePayment", (): void => {
+        it("should validate successfully with correct data", (): void => {
             const validData = [
                 {
                     company_id: "f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0",
                     customer_id: "b9a47d9d-90a7-4e77-bb4e-b0d86be5d0ba",
-                    locationsCount:123,
+                    locationsCount: 123,
                     stripe_account: "reviro",
                     name: "John Doe",
                     stripe_customer_id: "stripe_123",
@@ -76,6 +64,9 @@ describe("MessageValidator", (): void =>
                     first_name: "John",
                     last_name: "Doe",
                     email: "johndoe@example.com",
+                    locations: [{
+                        startup_box: true
+                    }],
                     billing: {
                         billing_id: "87c207ae-6dad-4c8e-9921-e36ccc9ab12c",
                         company_id: "f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0",
@@ -91,7 +82,7 @@ describe("MessageValidator", (): void =>
                     periods: [
                         {
                             period: "monthly",
-                            amount:123
+                            amount: 123
                         }
                     ],
                     subscription: {
@@ -115,8 +106,7 @@ describe("MessageValidator", (): void =>
             expect(result.value).toMatchObject(validData);
         });
 
-        it("should return an error with missing required fields", (): void =>
-        {
+        it("should return an error with missing required fields", (): void => {
             const invalidData: Record<string, string>[] = [
                 {
                     action: Actions.CREATE_PAYMENT,
@@ -130,10 +120,8 @@ describe("MessageValidator", (): void =>
         });
     });
 
-    describe("validateIncrementSubscriptionQuantity", (): void =>
-    {
-        it("should validate successfully with correct data", (): void =>
-        {
+    describe("validateIncrementSubscriptionQuantity", (): void => {
+        it("should validate successfully with correct data", (): void => {
             const validData = {
                 company_id: "f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0",
                 increment_by: 5
@@ -143,8 +131,7 @@ describe("MessageValidator", (): void =>
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error when company_id is missing", (): void =>
-        {
+        it("should return an error when company_id is missing", (): void => {
             const invalidData = {
                 increment_by: 5
             };
@@ -154,8 +141,7 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"company_id\" is required");
         });
 
-        it("should return an error when increment_by is missing", (): void =>
-        {
+        it("should return an error when increment_by is missing", (): void => {
             const invalidData = {
                 company_id: "f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0"
             };
@@ -165,8 +151,7 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"increment_by\" is required");
         });
 
-        it("should return an error when company_id is not a valid UUID", (): void =>
-        {
+        it("should return an error when company_id is not a valid UUID", (): void => {
             const invalidData = {
                 company_id: "invalid-uuid",
                 increment_by: 5
@@ -177,8 +162,7 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"company_id\" must be a valid GUID");
         });
 
-        it("should return an error when increment_by is not a number", (): void =>
-        {
+        it("should return an error when increment_by is not a number", (): void => {
             const invalidData = {
                 company_id: "f53f7d2b-47d9-4f34-b2e2-e6fa350aa9b0",
                 increment_by: "five"
@@ -190,23 +174,20 @@ describe("MessageValidator", (): void =>
         });
     });
 
-    describe("validateBaseEvent", (): void =>
-    {
-        it("should validate successfully with correct data", (): void =>
-        {
+    describe("validateBaseEvent", (): void => {
+        it("should validate successfully with correct data", (): void => {
             const validData = {
                 eventName: Actions.CREATE_PAYMENT,
-                eventData: { key: "value" }
+                eventData: {key: "value"}
             };
 
             result = MessageValidator.validateBaseEvent(validData);
             expect(result.error).toBeUndefined();
         });
 
-        it("should return an error when eventName is missing", (): void =>
-        {
+        it("should return an error when eventName is missing", (): void => {
             const invalidData = {
-                eventData: { key: "value" }
+                eventData: {key: "value"}
             };
 
             result = MessageValidator.validateBaseEvent(invalidData);
@@ -214,8 +195,7 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"eventName\" is required");
         });
 
-        it("should return an error when eventData is missing", (): void =>
-        {
+        it("should return an error when eventData is missing", (): void => {
             const invalidData = {
                 eventName: Actions.CREATE_PAYMENT
             };
@@ -225,11 +205,10 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"eventData\" is required");
         });
 
-        it("should return an error when eventName is not a valid action", (): void =>
-        {
+        it("should return an error when eventName is not a valid action", (): void => {
             const invalidData = {
                 eventName: "INVALID_ACTION",
-                eventData: { key: "value" }
+                eventData: {key: "value"}
             };
 
             result = MessageValidator.validateBaseEvent(invalidData);
@@ -237,22 +216,22 @@ describe("MessageValidator", (): void =>
             expect(result.error?.details[0].message).toContain("\"eventName\" must be one of");
         });
 
-        it("should allow any type of eventData", (): void =>
-        {
+        it("should allow any type of eventData", (): void => {
             const validData = [
-                { eventName: Actions.CREATE_PAYMENT, eventData: null },
-                { eventName: Actions.CREATE_PAYMENT, eventData: "string" },
-                { eventName: Actions.CREATE_PAYMENT, eventData: 123 },
-                { eventName: Actions.CREATE_PAYMENT, eventData: { key: "value" } },
-                { eventName: Actions.CREATE_PAYMENT, eventData: [
-                    1,
-                    2,
-                    3
-                ] }
+                {eventName: Actions.CREATE_PAYMENT, eventData: null},
+                {eventName: Actions.CREATE_PAYMENT, eventData: "string"},
+                {eventName: Actions.CREATE_PAYMENT, eventData: 123},
+                {eventName: Actions.CREATE_PAYMENT, eventData: {key: "value"}},
+                {
+                    eventName: Actions.CREATE_PAYMENT, eventData: [
+                        1,
+                        2,
+                        3
+                    ]
+                }
             ];
 
-            validData.forEach(data =>
-            {
+            validData.forEach(data => {
                 result = MessageValidator.validateBaseEvent(data);
                 expect(result.error).toBeUndefined();
             });
