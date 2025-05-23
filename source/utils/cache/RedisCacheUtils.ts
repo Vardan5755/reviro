@@ -235,32 +235,67 @@ export class RedisCacheUtils
      */
     public serializeCacheKeyOptions(options: FindOptions): string
     {
-        const normalizedOptions = this.normalizeSequelizeValue(options);
+        const keyParts = {
+            include: Array.isArray(options.include)
+                ? options.include.map((inc: any) =>
+                    typeof inc === "function" ? inc.name :
+                        inc?.model?.name || inc?.as || "unknown"
+                )
+                : undefined,
+            attributes: options.attributes,
+            where: this.normalizeSequelizeValue(options.where)
+        };
 
-        return JSON.stringify(normalizedOptions);
+        return JSON.stringify(keyParts);
     }
 
     /**
-     * Recursively normalizes Sequelize values to be JSON-serializable.
-     * Replaces Symbol operators like Op.gt with "$gt", etc.
+     * Recursively normalizes Sequelize values into JSON-serializable objects.
+     * - Handles arrays, objects, and Sequelize operator Symbols (e.g., Symbol(Op.gt) becomes "$gt").
+     * - Avoids circular references by tracking seen objects and replacing cycles with "[Circular]".
+     * - Skips the "Transaction" key commonly found in Sequelize instances.
      *
-     * @param value The value to normalize.
+     * @param value - The input value to normalize (object, array, primitive, etc.).
+     * @param depth - Maximum recursion depth to avoid stack overflows (default is 30).
+     * @param seen - A WeakSet used internally to track visited objects and detect cycles.
+     * @returns A JSON-safe version of the input value.
      * @private
      */
-    private normalizeSequelizeValue(value: any): any
+    private normalizeSequelizeValue(
+        value: any,
+        depth: number = 30,
+        seen: WeakSet<object> = new WeakSet()
+    ): any
     {
+        if (depth <= 0)
+        {
+            return value;
+        }
+
         if (Array.isArray(value))
         {
-            return value.map((val) =>this.normalizeSequelizeValue(val));
+            return value.map((val) => this.normalizeSequelizeValue(val, depth - 1, seen));
         }
 
         if (value && typeof value === "object")
         {
+            if (seen.has(value))
+            {
+                return "[Circular]";
+            }
+
+            seen.add(value);
+
             const normalized: Record<string, any> = {};
 
             for (const key of Object.keys(value).sort())
             {
-                normalized[key] = this.normalizeSequelizeValue(value[key]);
+                if (key === "Transaction")
+                {
+                    continue;
+                }
+
+                normalized[key] = this.normalizeSequelizeValue(value[key], depth - 1, seen);
             }
 
             const symbolKeys: symbol[] = Object.getOwnPropertySymbols(value);
@@ -268,7 +303,7 @@ export class RedisCacheUtils
             for (const sym of symbolKeys)
             {
                 const opKey = `$${sym.description ?? sym.toString()}`;
-                normalized[opKey] = this.normalizeSequelizeValue(value[sym]);
+                normalized[opKey] = this.normalizeSequelizeValue(value[sym], depth - 1, seen);
             }
 
             return normalized;
