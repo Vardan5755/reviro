@@ -42,11 +42,11 @@ export class PaginationUtils
                 fromCache = true
             } = params;
 
-            const cacheKey: string = this.generateCacheKey(model.name, page, limit, sortBy, sortOrder, options);
+            const hashedCacheKey: string = this.cacheUtils.hashCacheKey(this.generateCacheKey(page, limit, sortBy, sortOrder, options), `${model.name.toLowerCase()}_cache`);
 
             if (fromCache)
             {
-                const cachedData: IPaginatedResult<R> = await this.cacheUtils.get<IPaginatedResult<R>>(cacheKey);
+                const cachedData: IPaginatedResult<R> = await this.cacheUtils.get<IPaginatedResult<R>>(hashedCacheKey);
 
                 if (cachedData)
                 {
@@ -95,7 +95,7 @@ export class PaginationUtils
                 }
             };
 
-            await this.cacheUtils.put(cacheKey, paginateResult);
+            await this.cacheUtils.put(hashedCacheKey, paginateResult);
 
             return paginateResult;
         };
@@ -181,7 +181,6 @@ export class PaginationUtils
     /**
      * Generates a unique cache key for a paginated and sorted data request.
      *
-     * @param model - The name of the model.
      * @param page - The current page number.
      * @param limit - The number of items per page.
      * @param sortBy - The field used for sorting.
@@ -190,9 +189,9 @@ export class PaginationUtils
      * @returns A string representing the generated cache key.
      */
 
-    private static generateCacheKey(model: string, page: number, limit: number, sortBy: string, sortOrder: string, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">): string
+    private static generateCacheKey(page: number, limit: number, sortBy: string, sortOrder: string, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">): string
     {
-        return `${model.toLowerCase()}_cache:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        return `items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
     }
 }
 

@@ -452,7 +452,7 @@ export class LocationServiceImpl implements LocationService
     {
         const { id } = body;
 
-        const cacheKey: string = `${CacheKeys.LOCATION}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.LOCATION);
 
         const cachedLocation: ILocation = await this.cacheUtils.get<ILocation>(cacheKey);
 

@@ -172,7 +172,8 @@ export class ReviewerServiceImpl implements ReviewerService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IReviewer>
     {
         const { id } = body;
-        const cacheKey: string = `${CacheKeys.REVIEWER}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
 
         const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
 
@@ -223,7 +224,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.REVIEWER}:${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
 
         const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
 
@@ -279,7 +280,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.REVIEWER}:${validation.value.google_id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.google_id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
 
         const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
 

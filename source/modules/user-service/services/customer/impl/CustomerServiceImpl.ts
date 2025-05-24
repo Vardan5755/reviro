@@ -495,8 +495,8 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<ICustomer>
     {
         const { id } = body;
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
 
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER);
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 
         if (cachedCustomer)
@@ -539,7 +539,7 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchCurrentStateByEmail(body: Partial<IById>, shouldThrow: boolean = false): Promise<Partial<ICustomer>>
     {
         const { email } = body;
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${email}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(email, CacheKeys.CUSTOMER);
 
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 
@@ -603,7 +603,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER);
 
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 
@@ -658,7 +658,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.CUSTOMER}:${validation.value.google_id}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(validation.value.google_id, CacheKeys.CUSTOMER);
 
         const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
 

@@ -396,7 +396,7 @@ export class UserServiceImpl implements UserService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data?: IServiceData): Promise<IUser>
     {
         const { id } = body;
-        const cacheKey: string = `${CacheKeys.USER}:${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.USER);
 
         const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
 
@@ -460,7 +460,7 @@ export class UserServiceImpl implements UserService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.USER}:${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.USER);
 
         const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
 
@@ -515,7 +515,7 @@ export class UserServiceImpl implements UserService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const cacheKey: string = `${CacheKeys.USER}:${validation.value.google_id}`;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(validation.value.google_id, CacheKeys.USER);
 
         const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
 

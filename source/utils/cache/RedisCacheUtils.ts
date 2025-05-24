@@ -6,6 +6,7 @@ import { ChainableCommander, Redis } from "ioredis";
 import { FindOptions } from "sequelize";
 import { gunzip, gzip } from "zlib";
 import { promisify } from "util";
+import { HashUtils } from "@utils/hash/HashUtils";
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
@@ -311,4 +312,24 @@ export class RedisCacheUtils
 
         return value;
     }
+
+    /**
+     * Generates a hashed cache key with a specified prefix.
+     * - Uses a consistent hash function to obfuscate the original key.
+     * - Ensures uniqueness and prevents collisions by combining prefix and hash.
+     * - Useful for caching systems (e.g., Redis) where consistent key structure is required.
+     *
+     * @param key - The original string key to hash.
+     * @param prefix - A namespace or category prefix to prepend to the hashed key.
+     * @returns A string in the format "<prefix>:<hashedKey>" suitable for use as a cache key.
+     * @public
+     */
+
+    public hashCacheKey(
+        key: string,
+        prefix: string
+    ): string
+    {
+        return `${prefix}:${HashUtils.generateHash(key)}`;
+    };
 }
