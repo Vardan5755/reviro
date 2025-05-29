@@ -140,7 +140,7 @@ export class ItemServiceImpl implements ItemService
                 include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
             });
 
-            return <IItem> this.validateOutput(createdItem.toJSON<IItem>());
+            return <IItem> this.validateOutput(createdItem?.toJSON<IItem>());
         }
         catch (error)
         {

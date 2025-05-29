@@ -15,15 +15,15 @@ export class ItemDataValidator
      * Schema for validating the request body of creating an item.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        name: joi.string().required(),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         price_per_batch: joi.number().required(),
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedCurrency.EUR),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedLanguage.GERMAN),
         batch_size: joi.number().required(),
-        status: joi.string().required(),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().required(),
         preview: joi.string().required(),
-        description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),
         threshold_quantity: joi.number().required(),
@@ -278,6 +278,12 @@ export class ItemDataValidator
         return setupValidator(data, ItemDataValidator.updateRequestBodySchema);
     }
 
+    /**
+     * Validates the request body of updating an item by id.
+     *
+     * @param data - The data to validate.
+     * @returns The validation result.
+     */
     public static validateUpdateRequestParams(data: {}): ValidationResult
     {
         return setupValidator(data, ItemDataValidator.fetchByIdRequestBodySchema);

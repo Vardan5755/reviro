@@ -27,6 +27,7 @@ export class PartnerServiceImpl implements PartnerService
      */
     public static PARTNER_INCLUDEABLE: Includeable = {
         model: Partner,
+        as: "partners",
         where: {
             type: { [Op.ne]: PartnerType.ADMIN }
         },
