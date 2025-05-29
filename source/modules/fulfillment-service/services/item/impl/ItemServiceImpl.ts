@@ -27,9 +27,10 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions, Includeable, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -91,11 +92,12 @@ export class ItemServiceImpl implements ItemService
      * Creates a new item.
      *
      * @param body - The request body containing item data.
+     * @param service_data - The service data containing user information.
      * @returns The created item.
      * @throws ValidationError if validation fails.
      * @throws ServerError if item creation fails.
      */
-    public async create(body: Partial<IItem>): Promise<IItem>
+    public async create(body: Partial<IItem>, service_data: IServiceData): Promise<IItem>
     {
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
@@ -136,9 +138,10 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const createdItem: Item = await Item.findByPk(item.item_id, {
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
-            });
+            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
+            const includeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
+
+            const createdItem: Item = await Item.findByPk(item.item_id, { include: [includeable] });
 
             return <IItem> this.validateOutput(createdItem?.toJSON<IItem>());
         }
@@ -164,7 +167,10 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, { include: [PartnerServiceImpl.PARTNER_INCLUDEABLE] });
+            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
+            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
+
+            item = await Item.findByPk(id, { include: [partnerIncludeable] });
         }
         catch (error)
         {
@@ -218,8 +224,11 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
+            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
+            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
+
             itemToUpdate = await Item.findByPk(id, {
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
+                include: [partnerIncludeable]
             });
         }
         catch (error)
@@ -322,9 +331,12 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
+            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
+            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
+
             item = await Item.findByPk(id, {
                 ...options,
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
+                include: [partnerIncludeable]
             });
         }
         catch (error)

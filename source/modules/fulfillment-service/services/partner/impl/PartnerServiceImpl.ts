@@ -16,6 +16,7 @@ import { Includeable } from "sequelize/types/model";
 import { IPartner, IPartnerFetchParams, PartnerType } from "../io/IPartner";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { DbModelAliases } from "@common/io/enum/DbModelAliases";
 
 /**
  * Service class for managing partners.
@@ -23,15 +24,29 @@ import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 export class PartnerServiceImpl implements PartnerService
 {
     /**
-     * Includeable for fetching partners
+     * Includeable for fetching partners with a region.
+     *
+     * @param isInternalAdmin - Flag to determine if the user is an internal admin.
+     * @param alias - The alias for the includeable, either "partner" or "partners".
+     * @returns The includeable object for fetching partners.
      */
-    public static PARTNER_INCLUDEABLE: Includeable = {
-        model: Partner,
-        where: {
-            type: { [Op.ne]: PartnerType.ADMIN }
-        },
-        include: [Region]
-    };
+    public static getPartnerIncludeable(isInternalAdmin: boolean, alias: DbModelAliases = DbModelAliases.PARTNERS): Includeable
+    {
+        const baseInclude: Includeable = {
+            model: Partner,
+            as: alias,
+            include: [Region]
+        };
+
+        if (!isInternalAdmin)
+        {
+            baseInclude.where = {
+                type: { [Op.ne]: PartnerType.ADMIN }
+            };
+        }
+
+        return baseInclude;
+    }
 
     /**
      * Singleton instance of PartnerServiceImpl.

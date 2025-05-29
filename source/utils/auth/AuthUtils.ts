@@ -1,13 +1,9 @@
 import { Constants } from "@common/io/Constants";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import { BadRequestError } from "@errors/BadRequestError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IUserProfile
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import joi, { StringSchema } from "joi";
 
 /**
@@ -79,12 +75,28 @@ export class AuthUtils
     }
 
     /**
+     * Checks if the user is an internal admin.
+     * @param user
+     * @returns True if the user is an internal admin, false otherwise.
+     * @throws BadRequestError if the user profile is not provided.
+     */
+    public static isNotInternalAdmin(user: IUserProfile): boolean
+    {
+        if (!user)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "User profile is required to check admin status.");
+        }
+
+        return !!user.partner_id;
+    }
+
+    /**
      * Gets the effective partner ID for a user.
      * @param user
      */
     public static getEffectivePartnerId(user: IUserProfile): string
     {
-        if (!user?.partner_id)
+        if (!AuthUtils.isNotInternalAdmin(user))
         {
             return Constants.INTERNAL_PARTNER_ID;
         }
