@@ -236,15 +236,37 @@ export class RedisCacheUtils
      */
     public serializeCacheKeyOptions(options: FindOptions): string
     {
+        const serializeInclude: (include: any) => any = (include: any): any =>
+        {
+            if (typeof include === "function")
+            {
+                return { model: include.name };
+            }
+
+            if (Array.isArray(include))
+            {
+                return include.map(serializeInclude);
+            }
+
+            if (include && typeof include === "object")
+            {
+                return {
+                    model: typeof include.model === "function" ? include.model.name : include.model?.name || "unknown",
+                    as: include.as,
+                    where: this.normalizeSequelizeValue(include.where),
+                    attributes: include.attributes,
+                    required: include.required,
+                    include: serializeInclude(include.include)
+                };
+            }
+
+            return include;
+        };
+
         const keyParts = {
-            include: Array.isArray(options.include)
-                ? options.include.map((inc: any) =>
-                    typeof inc === "function" ? inc.name :
-                        inc?.model?.name || inc?.as || "unknown"
-                )
-                : undefined,
             attributes: options.attributes,
-            where: this.normalizeSequelizeValue(options.where)
+            where: this.normalizeSequelizeValue(options.where),
+            include: serializeInclude(options.include)
         };
 
         return JSON.stringify(keyParts);
