@@ -40,6 +40,8 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Op, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing orders.
@@ -53,6 +55,12 @@ export class OrderServiceImpl implements OrderService
     private static instance: OrderServiceImpl;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * The partner access control service instance.
      */
     private readonly partnerAccessControlService: PartnerAccessControlService;
@@ -61,9 +69,10 @@ export class OrderServiceImpl implements OrderService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -71,6 +80,7 @@ export class OrderServiceImpl implements OrderService
         }
 
         this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -82,7 +92,7 @@ export class OrderServiceImpl implements OrderService
     {
         if (!OrderServiceImpl.instance)
         {
-            OrderServiceImpl.instance = new OrderServiceImpl(Enforce);
+            OrderServiceImpl.instance = new OrderServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return OrderServiceImpl.instance;
@@ -146,6 +156,8 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create order: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
+
         return await this.getValidatedOrderWithItems(order.order_id);
     }
 
@@ -189,6 +201,8 @@ export class OrderServiceImpl implements OrderService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete order images with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
 
         return { id };
     };
@@ -264,6 +278,8 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
+
         return await this.getValidatedOrderWithItems(id);
     }
 
@@ -280,6 +296,16 @@ export class OrderServiceImpl implements OrderService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IOrder>
     {
         const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.ORDER);
+
+        const cachedOrder: IOrder = await this.cacheUtils.get<IOrder>(cacheKey);
+
+        if (cachedOrder)
+        {
+            return cachedOrder;
+        }
+
         let order: Order;
 
         try
@@ -323,6 +349,8 @@ export class OrderServiceImpl implements OrderService
                 received_quantity: Number(item.order_items.received_quantity)
             }))
         };
+
+        await this.cacheUtils.put(cacheKey, plainOrder);
 
         return <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };

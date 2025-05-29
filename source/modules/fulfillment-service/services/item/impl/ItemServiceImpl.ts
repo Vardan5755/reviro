@@ -28,6 +28,8 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -47,12 +49,19 @@ export class ItemServiceImpl implements ItemService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -60,6 +69,7 @@ export class ItemServiceImpl implements ItemService
         }
 
         this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -71,7 +81,7 @@ export class ItemServiceImpl implements ItemService
     {
         if (!ItemServiceImpl.instance)
         {
-            ItemServiceImpl.instance = new ItemServiceImpl(Enforce);
+            ItemServiceImpl.instance = new ItemServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return ItemServiceImpl.instance;
@@ -120,6 +130,9 @@ export class ItemServiceImpl implements ItemService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create item with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ITEM);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER_ITEMS);
 
         try
         {
@@ -179,6 +192,9 @@ export class ItemServiceImpl implements ItemService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ITEM);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER_ITEMS);
 
         return { id };
     };
@@ -264,6 +280,9 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to update item: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ITEM);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER_ITEMS);
+
         try
         {
             const updatedItem: Item = await Item.findByPk(id, { include: [Partner] });
@@ -289,6 +308,16 @@ export class ItemServiceImpl implements ItemService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IItem>
     {
         const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.ITEM);
+
+        const cachedItem: IItem = await this.cacheUtils.get<IItem>(cacheKey);
+
+        if (cachedItem)
+        {
+            return cachedItem;
+        }
+
         let item: Item;
 
         try
@@ -311,6 +340,8 @@ export class ItemServiceImpl implements ItemService
         const plainItem: IItem = item.toJSON<IItem>();
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<IItem>>(plainItem, service_data.verified_user);
+
+        await this.cacheUtils.put(cacheKey, plainItem);
 
         return <IItem> this.validateOutput(plainItem, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };

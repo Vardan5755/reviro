@@ -14,4 +14,9 @@ export enum CacheKeys
     GROUP = "group_cache",
     ROLE = "role_cache",
     PERMISSION = "permission_cache",
+    PARTNER = "partner_cache",
+    ORDER = "order_cache",
+    ITEM = "item_cache",
+    PARTNER_ITEMS = "partneritems_cache",
+    CUSTOMER_ORDER = "customerorder_cache"
 }

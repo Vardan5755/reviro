@@ -14,6 +14,8 @@ import { ValidationResult } from "joi";
 import { FindOptions, Op } from "sequelize";
 import { Includeable } from "sequelize/types/model";
 import { IPartner, IPartnerFetchParams, PartnerType } from "../io/IPartner";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 
 /**
  * Service class for managing partners.
@@ -37,17 +39,26 @@ export class PartnerServiceImpl implements PartnerService
     private static instance: PartnerServiceImpl;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use PartnerService.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -59,7 +70,7 @@ export class PartnerServiceImpl implements PartnerService
     {
         if (!PartnerServiceImpl.instance)
         {
-            PartnerServiceImpl.instance = new PartnerServiceImpl(Enforce);
+            PartnerServiceImpl.instance = new PartnerServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return PartnerServiceImpl.instance;
@@ -87,6 +98,8 @@ export class PartnerServiceImpl implements PartnerService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create partner with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
 
         return <IPartner> this.validateOutput(partner.toJSON<IPartner>());
     };
@@ -117,6 +130,8 @@ export class PartnerServiceImpl implements PartnerService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Partner with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
 
         return { id, deleteCount };
     };
@@ -159,6 +174,8 @@ export class PartnerServiceImpl implements PartnerService
 
         await updatedPartner.reload({ include: [Region] });
 
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
+
         return <IPartner> this.validateOutput(updatedPartner.toJSON<IPartner>());
     }
 
@@ -173,6 +190,15 @@ export class PartnerServiceImpl implements PartnerService
     public async fetchById(body: Partial<IById>): Promise<IPartner>
     {
         const { id } = body;
+        const cacheKey: string = `${CacheKeys.PARTNER}:${id}`;
+
+        const cachedPartner: IPartner = await this.cacheUtils.get<IPartner>(cacheKey);
+
+        if (cachedPartner)
+        {
+            return cachedPartner;
+        }
+
         let partner: Partner;
 
         try
@@ -197,6 +223,10 @@ export class PartnerServiceImpl implements PartnerService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Partner with ID ${id} does not exist`);
         }
+
+        const plainPartner: IPartner = partner.toJSON<IPartner>();
+
+        await this.cacheUtils.put(cacheKey, plainPartner);
 
         return <IPartner> this.validateOutput(partner.toJSON<IPartner>());
     }
