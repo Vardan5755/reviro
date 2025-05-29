@@ -27,7 +27,7 @@ export class ItemDataValidator
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         min_order_quantity: joi.number().required(),
         threshold_quantity: joi.number().required(),
-        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).required()
+        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).min(1).required()
     });
 
     /**
