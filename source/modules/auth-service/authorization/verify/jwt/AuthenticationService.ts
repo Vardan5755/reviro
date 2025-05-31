@@ -85,7 +85,7 @@ export class AuthenticationService
                     payload.sub
                 );
 
-                await cacheUtils.put(cacheKey, user);
+                await cacheUtils.put(cacheKey, user, 22 * 60 * 60);
             }
 
             return this.constructUserProfile(user, payload, token);
