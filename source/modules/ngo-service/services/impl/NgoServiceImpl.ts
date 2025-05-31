@@ -199,11 +199,10 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} does not exist`);
         }
 
-        const plainNgo: INgo = ngo.toJSON<INgo>();
+        const validatedOutput = <INgo> this.validateOutput(ngo.toJSON<INgo>());
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        await this.cacheUtils.put(cacheKey, plainNgo);
-
-        return <INgo> this.validateOutput(plainNgo);
+        return validatedOutput;
     }
 
     /**
