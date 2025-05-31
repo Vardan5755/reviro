@@ -1,6 +1,4 @@
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { IReview } from "@modules/review-service/services/io/IReview";
@@ -20,6 +18,7 @@ export interface IReviewer
     roles?: IRole[];
     locations?: ILocation[];
     reviews?: IReview[];
+    permissions?: string[];
     created_at: number;
     updated_at: number;
 }

@@ -1,6 +1,4 @@
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
@@ -49,6 +47,7 @@ export interface IUserProfile
     email: string;
     groups?: IGroup[];
     roles?: IRole[];
+    permissions?: string[];
     created_at: number;
     updated_at: number;
 }

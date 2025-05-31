@@ -34,6 +34,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
     companies?: Partial<ICompany>[];
     groups?: IGroup[];
     roles?: IRole[];
+    permissions?: string[];
     created_at?: number;
     updated_at?: number;
 }

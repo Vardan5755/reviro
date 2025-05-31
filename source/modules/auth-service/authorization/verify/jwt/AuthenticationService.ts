@@ -1,13 +1,9 @@
 import { LoginTypes } from "@common/io/enum/LoginTypes";
-import Group from "@config/db/models/Group";
-import Permission from "@config/db/models/Permission";
-import Role from "@config/db/models/Role";
 import Config from "@config/system-config/Config";
 import { HttpError } from "@errors/HttpError";
 import { TokenError } from "@errors/TokenError";
 import { ValidationError } from "@errors/ValidationError";
 import { IAuthJwtData, JWT_ERRORS, JWTError } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
-import { JwtConstants } from "@modules/auth-service/authorization/verify/jwt/io/JwtConstants";
 import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import { ReviewerServiceImpl } from "@modules/user-service/services/reviewer/impl/ReviewerServiceImpl";
 import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
@@ -19,6 +15,8 @@ import pino from "pino";
 import { IUserProfile, LoggedInUser } from "../../authorize/io/IVerifiedRequest";
 import { IServiceConfig } from "./io/IConfig";
 import { JwtValidator } from "./validator/JwtValidator";
+import { ActorUtils } from "@common/actor/ActorUtils";
+import { FindOptions } from "sequelize";
 
 dotenv.config();
 
@@ -72,35 +70,10 @@ export class AuthenticationService
         {
             const payload: JwtPayload = this.verify(token, ignoreExpire);
 
-            const user: LoggedInUser = await this.lazyServices[payload.login_type].instance.fetchById({ id: payload.sub }, {
-                include: [
-                    {
-                        model: Role,
-                        include: [
-                            {
-                                model: Permission,
-                                attributes: [JwtConstants.ATTRIBUTES.NAME],
-                                through: { attributes: [] }
-                            }
-                        ]
-                    },
-                    {
-                        model: Group,
-                        include: [
-                            {
-                                model: Role,
-                                include: [
-                                    {
-                                        model: Permission,
-                                        attributes: [JwtConstants.ATTRIBUTES.NAME],
-                                        through: { attributes: [] }
-                                    }
-                                ]
-                            }
-                        ]
-                    }
-                ]
-            });
+            const user: LoggedInUser = await ActorUtils.fetchActorWithPermissions<LoggedInUser>(
+                (id: string, options: FindOptions): Promise<LoggedInUser> => this.lazyServices[payload.login_type].instance.fetchById({ id }, options),
+                payload.sub
+            );
 
             return this.constructUserProfile(user, payload, token);
         }
@@ -232,6 +205,7 @@ export class AuthenticationService
             email: user.email,
             groups: user.groups,
             roles: user.roles,
+            permissions: user.permissions,
             created_at: user.created_at,
             updated_at: user.updated_at
         };

@@ -3,9 +3,7 @@ import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
 import { AuthUtils } from "@utils/auth/AuthUtils";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -82,7 +80,7 @@ export class RoleDataValidator
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         is_editable: joi.boolean().required(),
-        permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).required(),
+        permissions: joi.array().items(PermissionDataValidator.outputSchema).min(1).allow(Constants.NULL),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
