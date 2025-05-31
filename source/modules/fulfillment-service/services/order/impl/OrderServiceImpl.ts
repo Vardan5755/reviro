@@ -156,7 +156,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create order: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
 
         return await this.getValidatedOrderWithItems(order.order_id);
     }
@@ -202,7 +202,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete order images with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
 
         return { id };
     };
@@ -278,7 +278,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
 
         return await this.getValidatedOrderWithItems(id);
     }

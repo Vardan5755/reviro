@@ -201,7 +201,7 @@ export class LocationServiceImpl implements LocationService
             ));
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.LOCATION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     };
@@ -334,7 +334,7 @@ export class LocationServiceImpl implements LocationService
 
             await transaction.commit();
 
-            await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.LOCATION);
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
 
             return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
         }
@@ -387,7 +387,7 @@ export class LocationServiceImpl implements LocationService
             returning: true
         });
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.LOCATION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
 
         return <ILocation>locationToUpdate.toJSON<ILocation>();
     }
@@ -433,7 +433,7 @@ export class LocationServiceImpl implements LocationService
 
         await this.adjustLocationsMidSubscription(location.company_id, [], -1);
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.LOCATION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
 
         return { id };
     };

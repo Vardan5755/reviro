@@ -85,7 +85,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.INTERNAL, `Failed create subscription with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SUBSCRIPTION);
 
         return <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
     };
@@ -126,7 +126,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SUBSCRIPTION);
 
         return <ISubscription> this.validateOutput(updatedSubscription.toJSON<ISubscription>());
     };
@@ -158,7 +158,7 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SUBSCRIPTION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SUBSCRIPTION);
 
         return { id, deleteCount };
     };

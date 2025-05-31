@@ -80,7 +80,7 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.INTERNAL, `Failed to create region with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REGION);
 
         return <IRegion> this.validateOutput(region.toJSON<IRegion>());
     };
@@ -112,7 +112,7 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REGION);
 
         return { id, deleteCount };
     };
@@ -153,7 +153,7 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REGION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REGION);
 
         return <IRegion> this.validateOutput(updatedRegion.toJSON<IRegion>());
     }

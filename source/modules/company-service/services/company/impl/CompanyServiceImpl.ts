@@ -111,7 +111,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.COMPANY);
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
@@ -138,7 +138,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, `Failed to self create company with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.COMPANY);
 
         return <ICompany> this.validateOutput(company.toJSON<ICompany>());
     };
@@ -182,7 +182,7 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.COMPANY);
 
         return { id };
     };
@@ -230,7 +230,7 @@ export class CompanyServiceImpl implements CompanyService
             transaction: options.transaction
         });
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.COMPANY);
 
         return <ICompany> this.validateOutput(companyToUpdate.toJSON<ICompany>());
     }
@@ -276,7 +276,7 @@ export class CompanyServiceImpl implements CompanyService
             transaction: options.transaction
         });
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.COMPANY);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.COMPANY);
 
         return <ICompany> this.validateOutput(updatedCompany.toJSON<ICompany>());
     }

@@ -114,7 +114,7 @@ export class PartnerServiceImpl implements PartnerService
             throw new ServerError(ServerError.INTERNAL, `Failed to create partner with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER);
 
         return <IPartner> this.validateOutput(partner.toJSON<IPartner>());
     };
@@ -146,7 +146,7 @@ export class PartnerServiceImpl implements PartnerService
             throw new ServerError(ServerError.NOT_FOUND, `Partner with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER);
 
         return { id, deleteCount };
     };
@@ -189,7 +189,7 @@ export class PartnerServiceImpl implements PartnerService
 
         await updatedPartner.reload({ include: [Region] });
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.PARTNER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER);
 
         return <IPartner> this.validateOutput(updatedPartner.toJSON<IPartner>());
     }

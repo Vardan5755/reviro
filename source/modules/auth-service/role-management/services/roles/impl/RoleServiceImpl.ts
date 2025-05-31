@@ -118,7 +118,7 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to create role: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ROLE);
 
         try
         {
@@ -173,8 +173,7 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ROLE, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         return { id };
     };
@@ -259,8 +258,7 @@ export class RoleServiceImpl implements RoleService
             throw new ServerError(ServerError.INTERNAL, `Failed to update role: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ROLE, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         try
         {

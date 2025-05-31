@@ -189,7 +189,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), body.is_self_onboarded ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
@@ -276,7 +276,7 @@ export class CustomerServiceImpl implements CustomerService
             throw err;
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return customer;
     }
@@ -345,7 +345,7 @@ export class CustomerServiceImpl implements CustomerService
 
         SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return {
             ...customer,
@@ -393,7 +393,7 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return { id };
     }
@@ -472,7 +472,7 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.commit();
             }
 
-            await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER);
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
             return <ICustomer> this.validateOutput(customerToUpdate.toJSON<ICustomer>());
         }

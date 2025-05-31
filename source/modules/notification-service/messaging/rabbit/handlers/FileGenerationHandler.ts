@@ -164,7 +164,7 @@ export class FileGenerationHandler implements Consumer
                 is_generation_finished: true
             });
 
-            await RedisCacheUtils.getInstance().invalidateCacheByPrefix(`template_generation:location:${location_id}:template:`);
+            await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(`template_generation:location:${location_id}:template:`);
         }
         catch (error)
         {

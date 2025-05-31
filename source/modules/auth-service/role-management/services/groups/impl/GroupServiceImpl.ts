@@ -125,7 +125,7 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to create group: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP);
 
         try
         {
@@ -180,8 +180,7 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         return { id };
     };
@@ -259,8 +258,7 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to update group: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         try
         {

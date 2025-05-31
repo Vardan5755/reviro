@@ -184,7 +184,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.USER);
 
         try
         {
@@ -240,7 +240,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.USER);
 
         return { id };
     };
@@ -364,8 +364,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Update Associations: Failed to update user with error: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ACTOR, CacheKeys.USER);
 
         try
         {

@@ -282,7 +282,7 @@ export class ReviewsCommandHandler implements Consumer
                 }
 
                 await this.butchPublishReviews(newReviews);
-                await RedisCacheUtils.getInstance().invalidateCacheByPrefix(CacheKeys.REVIEW);
+                await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW);
             }
         }
         catch (error)

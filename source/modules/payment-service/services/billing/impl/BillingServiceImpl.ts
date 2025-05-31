@@ -85,7 +85,7 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.INTERNAL, `Failed create billing with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.BILLING);
 
         return <IBilling> this.validateOutput(billing.toJSON<IBilling>());
     };
@@ -128,7 +128,7 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.BILLING);
 
         return <IBilling> this.validateOutput(updatedData.toJSON<IBilling>());
     };
@@ -161,7 +161,7 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.BILLING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.BILLING);
 
         return { id, deleteCount };
     };

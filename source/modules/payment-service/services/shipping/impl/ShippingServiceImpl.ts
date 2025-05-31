@@ -85,7 +85,7 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.INTERNAL, `Failed create shipping with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SHIPPING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
 
         return <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
     };
@@ -126,7 +126,7 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SHIPPING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
 
         return <IShipping> this.validateOutput(updatedShipping.toJSON<IShipping>());
     };
@@ -158,7 +158,7 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.SHIPPING);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
 
         return { id, deleteCount };
     };

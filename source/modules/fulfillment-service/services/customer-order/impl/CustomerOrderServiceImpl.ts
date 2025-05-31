@@ -140,7 +140,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customerOrder with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER_ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
         return await this.getValidatedCustomerOrder(service_data, customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
     };
@@ -187,7 +187,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER_ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
         return { id };
     };
@@ -239,7 +239,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update customer order: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER_ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
         return await this.getValidatedCustomerOrder(service_data, id);
     }
@@ -784,7 +784,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 });
             }
 
-            await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.CUSTOMER_ORDER);
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
             return plainCustomerOrders;
         }

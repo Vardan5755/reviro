@@ -81,7 +81,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.INTERNAL, `Failed to create reviewer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEWER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
 
         return <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
     };
@@ -114,7 +114,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEWER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
 
         return { id, deleteCount };
     };
@@ -155,7 +155,7 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEWER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
 
         return <IReviewer> this.validateOutput(updatedReviewer.toJSON<IReviewer>());
     }

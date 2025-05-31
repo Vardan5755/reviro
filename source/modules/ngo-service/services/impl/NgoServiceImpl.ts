@@ -84,7 +84,7 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.INTERNAL, `Failed to create ngo with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.NGO);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
 
         return <INgo> this.validateOutput(ngo.toJSON<INgo>());
     };
@@ -116,7 +116,7 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.NGO);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
 
         return { id, deleteCount };
     };
@@ -157,7 +157,7 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.NGO);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
 
         return <INgo> this.validateOutput(updatedNgo.toJSON<INgo>());
     }

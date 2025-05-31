@@ -196,7 +196,7 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.INTERNAL, `Failed to create review with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEW);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
 
         return <IReview> this.validateOutput(plainReview);
     };
@@ -237,7 +237,7 @@ export class ReviewServiceImpl implements ReviewService
             plainReviews.push(review.toJSON<IReview>());
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEW);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
 
         return <IReview[]> this.validateOutput(plainReviews, ValidationTypes.BULK);
     };
@@ -270,7 +270,7 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEW);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
 
         return { id, deleteCount };
     };
@@ -311,7 +311,7 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.REVIEW);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
 
         return <IReview> this.validateOutput(updatedReview.toJSON<IReview>());
     }

@@ -7,6 +7,7 @@ import { FindOptions } from "sequelize";
 import { gunzip, gzip } from "zlib";
 import { promisify } from "util";
 import { HashUtils } from "@utils/hash/HashUtils";
+import pLimit, { LimitFunction } from "p-limit";
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
@@ -165,40 +166,58 @@ export class RedisCacheUtils
     /**
      * Deletes all keys in Redis that start with the specified prefix.
      *
-     * @param prefix The prefix to match keys against.
+     * @param prefixes The prefixes to match keys against.
      * @returns A promise resolving to true if operation is successful.
      */
-    public async invalidateCacheByPrefix(prefix: string): Promise<boolean>
+    public async invalidateCacheByPrefixes(...prefixes: string[]): Promise<boolean>
     {
         try
         {
             const redisClient: Redis = RedisManager.getInstance().getRedisClient;
-            const pattern: string = `${prefix}*`;
-            const keys: string[] = await redisClient.keys(pattern);
+            const allKeys = new Set<string>();
 
-            if (keys.length === 0)
+            await Promise.all(
+                prefixes.map(async (prefix: string): Promise<void> =>
+                {
+                    const pattern = `${prefix}*`;
+                    const keys: string[] = await redisClient.keys(pattern);
+                    keys.forEach((key: string): Set<string> => allKeys.add(key));
+                })
+            );
+
+            if (allKeys.size === 0)
             {
                 return true;
             }
 
-            for (let i = 0; i < keys.length; i += RedisCacheUtils.BATCH_SIZE)
+            const keysArray: string[] = Array.from(allKeys);
+            const BATCH_SIZE: number = RedisCacheUtils.BATCH_SIZE || 500;
+            const CONCURRENCY_LIMIT = 5;
+
+            const limit: LimitFunction = pLimit(CONCURRENCY_LIMIT);
+            const deleteTasks: Promise<any>[] = [];
+
+            for (let i = 0; i < keysArray.length; i += BATCH_SIZE)
             {
-                const batch: string[] = keys.slice(i, i + RedisCacheUtils.BATCH_SIZE);
-                const pipeline: ChainableCommander = redisClient.multi();
+                const batch: string[] = keysArray.slice(i, i + BATCH_SIZE);
 
-                for (const key of batch)
-                {
-                    pipeline.del(key);
-                }
-
-                await pipeline.exec();
+                deleteTasks.push(
+                    limit(async (): Promise<void> =>
+                    {
+                        const pipeline: ChainableCommander = redisClient.multi();
+                        batch.forEach((key: string): ChainableCommander => pipeline.del(key));
+                        await pipeline.exec();
+                    })
+                );
             }
+
+            await Promise.all(deleteTasks);
 
             return true;
         }
         catch (error)
         {
-            logger.error(`Error deleting keys with prefix "${prefix}" from Redis: ${error.message}`);
+            logger.error(`Error deleting keys with prefixes [${prefixes.join(", ")}] from Redis: ${error.message}`);
 
             return false;
         }
