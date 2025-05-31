@@ -17,6 +17,8 @@ import { IServiceConfig } from "./io/IConfig";
 import { JwtValidator } from "./validator/JwtValidator";
 import { ActorUtils } from "@common/actor/ActorUtils";
 import { FindOptions } from "sequelize";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 
 dotenv.config();
 
@@ -68,12 +70,23 @@ export class AuthenticationService
     {
         try
         {
+            const cacheUtils: RedisCacheUtils = RedisCacheUtils.getInstance();
             const payload: JwtPayload = this.verify(token, ignoreExpire);
 
-            const user: LoggedInUser = await ActorUtils.fetchActorWithPermissions<LoggedInUser>(
-                (id: string, options: FindOptions): Promise<LoggedInUser> => this.lazyServices[payload.login_type].instance.fetchById({ id }, options),
-                payload.sub
-            );
+            let user: LoggedInUser;
+
+            const cacheKey: string = cacheUtils.hashCacheKey(payload.sub, CacheKeys.LOGIN);
+            user = await cacheUtils.get<LoggedInUser>(cacheKey);
+
+            if (!user)
+            {
+                user = await ActorUtils.fetchActorWithPermissions<LoggedInUser>(
+                    (id: string, options: FindOptions): Promise<LoggedInUser> => this.lazyServices[payload.login_type].instance.fetchById({ id }, options),
+                    payload.sub
+                );
+
+                await cacheUtils.put(cacheKey, user);
+            }
 
             return this.constructUserProfile(user, payload, token);
         }
