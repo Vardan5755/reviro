@@ -7,7 +7,6 @@ import { FindOptions } from "sequelize";
 import { gunzip, gzip } from "zlib";
 import { promisify } from "util";
 import { HashUtils } from "@utils/hash/HashUtils";
-import pLimit from "p-limit";
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
@@ -176,14 +175,14 @@ export class RedisCacheUtils
             const redisClient: Redis = RedisManager.getInstance().getRedisClient;
             const allKeys = new Set<string>();
 
-            await Promise.all(
-                prefixes.map(async (prefix: string): Promise<void> =>
-                {
-                    const pattern = `${prefix}*`;
-                    const keys: string[] = await redisClient.keys(pattern);
-                    keys.forEach((key: string): Set<string> => allKeys.add(key));
-                })
-            );
+            const keyFetchPromises = prefixes.map(async (prefix) =>
+            {
+                const pattern = `${prefix}*`;
+                const keys = await redisClient.keys(pattern);
+                keys.forEach((key) => allKeys.add(key));
+            });
+
+            await Promise.all(keyFetchPromises);
 
             if (allKeys.size === 0)
             {
@@ -191,27 +190,17 @@ export class RedisCacheUtils
             }
 
             const keysArray: string[] = Array.from(allKeys);
-            const BATCH_SIZE: number = RedisCacheUtils.BATCH_SIZE || 500;
-            const CONCURRENCY_LIMIT = 5;
+            const deletePipelines = [];
 
-            const limit = pLimit(CONCURRENCY_LIMIT);
-            const deleteTasks: Promise<any>[] = [];
-
-            for (let i = 0; i < keysArray.length; i += BATCH_SIZE)
+            for (let i = 0; i < keysArray.length; i += RedisCacheUtils.BATCH_SIZE)
             {
-                const batch: string[] = keysArray.slice(i, i + BATCH_SIZE);
-
-                deleteTasks.push(
-                    limit(async (): Promise<void> =>
-                    {
-                        const pipeline: ChainableCommander = redisClient.multi();
-                        batch.forEach((key: string): ChainableCommander => pipeline.del(key));
-                        await pipeline.exec();
-                    })
-                );
+                const batch: string[] = keysArray.slice(i, i + RedisCacheUtils.BATCH_SIZE);
+                const pipeline: ChainableCommander = redisClient.multi();
+                batch.forEach((key: string): ChainableCommander => pipeline.del(key));
+                deletePipelines.push(pipeline.exec());
             }
 
-            await Promise.all(deleteTasks);
+            await Promise.all(deletePipelines);
 
             return true;
         }
