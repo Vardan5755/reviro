@@ -111,7 +111,7 @@
     "nodemailer": "6.9.16",
     "nodemailer-mailgun-transport": "2.1.5",
     "outscraper": "^2.0.4",
-    "p-limit": "^6.2.0",
+    "p-limit": "3.1.0",
     "passport": "0.7.0",
     "passport-google-oauth20": "2.0.0",
     "passport-local": "1.0.0",
