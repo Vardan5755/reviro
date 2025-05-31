@@ -184,7 +184,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+        // await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
 
         try
         {
