@@ -7,7 +7,7 @@ import { FindOptions } from "sequelize";
 import { gunzip, gzip } from "zlib";
 import { promisify } from "util";
 import { HashUtils } from "@utils/hash/HashUtils";
-import pLimit, { LimitFunction } from "p-limit";
+import pLimit from "p-limit";
 
 const compress = promisify(gzip);
 const decompress = promisify(gunzip);
@@ -194,7 +194,7 @@ export class RedisCacheUtils
             const BATCH_SIZE: number = RedisCacheUtils.BATCH_SIZE || 500;
             const CONCURRENCY_LIMIT = 5;
 
-            const limit: LimitFunction = pLimit(CONCURRENCY_LIMIT);
+            const limit = pLimit(CONCURRENCY_LIMIT);
             const deleteTasks: Promise<any>[] = [];
 
             for (let i = 0; i < keysArray.length; i += BATCH_SIZE)
