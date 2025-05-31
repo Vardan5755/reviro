@@ -365,6 +365,7 @@ export class UserServiceImpl implements UserService
         }
 
         await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
 
         try
         {

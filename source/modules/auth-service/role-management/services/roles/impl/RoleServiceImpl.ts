@@ -174,6 +174,7 @@ export class RoleServiceImpl implements RoleService
         }
 
         await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
 
         return { id };
     };
@@ -259,6 +260,7 @@ export class RoleServiceImpl implements RoleService
         }
 
         await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ROLE);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
 
         try
         {

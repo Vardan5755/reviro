@@ -19,5 +19,5 @@ export enum CacheKeys
     ITEM = "item_cache",
     PARTNER_ITEMS = "partneritems_cache",
     CUSTOMER_ORDER = "customerorder_cache",
-    LOGIN = "login_cache",
+    ACTOR = "actor_cache",
 }

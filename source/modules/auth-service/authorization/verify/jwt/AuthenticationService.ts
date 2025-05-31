@@ -75,7 +75,7 @@ export class AuthenticationService
 
             let user: LoggedInUser;
 
-            const cacheKey: string = cacheUtils.hashCacheKey(payload.sub, CacheKeys.LOGIN);
+            const cacheKey: string = cacheUtils.hashCacheKey(payload.sub, CacheKeys.ACTOR);
             user = await cacheUtils.get<LoggedInUser>(cacheKey);
 
             if (!user)

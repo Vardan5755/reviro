@@ -181,6 +181,7 @@ export class GroupServiceImpl implements GroupService
         }
 
         await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
 
         return { id };
     };
@@ -259,6 +260,7 @@ export class GroupServiceImpl implements GroupService
         }
 
         await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.GROUP);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.ACTOR);
 
         try
         {
