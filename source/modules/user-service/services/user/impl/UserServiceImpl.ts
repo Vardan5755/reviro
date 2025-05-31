@@ -184,16 +184,11 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        // await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
+        await this.cacheUtils.invalidateCacheByPrefix(CacheKeys.USER);
 
         try
         {
-            const createdUser: User = await User.findByPk(user.user_id, {
-                include: [
-                    { model: Group, include: [{ model: Role, include: [Permission] }] },
-                    { model: Role, include: [Permission] }
-                ]
-            });
+            const createdUser: User = await User.findByPk(user.user_id);
 
             return <IUser> this.validateOutput(createdUser.toJSON<IUser>());
         }
