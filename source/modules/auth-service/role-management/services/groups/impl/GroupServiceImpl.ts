@@ -22,6 +22,12 @@ import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import UserGroup from "@config/db/models/UserGroup";
+import UserRole from "@config/db/models/UserRole";
+import CustomerGroup from "@config/db/models/CustomerGroup";
+import CustomerRole from "@config/db/models/CustomerRole";
+import ReviewerGroup from "@config/db/models/ReviewerGroup";
+import ReviewerRole from "@config/db/models/ReviewerRole";
 
 /**
  * Service class for managing groups.
@@ -183,13 +189,13 @@ export class GroupServiceImpl implements GroupService
      * Updates a group.
      *
      * @param body - The request body containing group data.
-     * @param options - The options to use when updating the group.
+     * @param _options - The options to use when updating the group.
      * @param service_data - The service data containing the verified user.
      * @returns The updated group.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group update fails.
      */
-    public async update(body: Partial<IGroupRequest>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
+    public async update(body: Partial<IGroupRequest>, _options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id, ...updatedValues } = body;
         const { name, description, label, roles: incomingRoles } = updatedValues;
@@ -222,22 +228,16 @@ export class GroupServiceImpl implements GroupService
             {
                 const incomingRoleIds: string[] = incomingRoles.map((role: IRole): string => role.role_id);
                 const existingRoleIds: string[] = groupToUpdate.toJSON<IGroup>().roles.map((role: IRole): string => role.role_id);
-                const roleToRemove: string[] = existingRoleIds.filter(
+                const rolesToRemove: string[] = existingRoleIds.filter(
                     (roleId: string): boolean => !incomingRoleIds.includes(roleId)
                 );
                 const rolesToAdd: IRole[] = incomingRoles.filter(
                     (role: IRole): boolean => !existingRoleIds.includes(role.role_id)
                 );
 
-                if (roleToRemove.length > 0)
+                if (rolesToRemove.length > 0)
                 {
-                    await GroupRole.destroy({
-                        where: {
-                            group_id: id,
-                            role_id: roleToRemove
-                        },
-                        transaction
-                    });
+                    await this.removeRoleFromGroup(id, rolesToRemove, transaction);
                 }
 
                 if (rolesToAdd.length > 0)
@@ -386,6 +386,71 @@ export class GroupServiceImpl implements GroupService
 
         return outputValidation.value;
     };
+
+    private async removeRoleFromGroup(groupId: string, rolesToRemove: string[], transaction: Transaction): Promise<void>
+    {
+        await GroupRole.destroy({
+            where: {
+                group_id: groupId,
+                role_id: rolesToRemove
+            },
+            transaction
+        });
+
+        const userGroupEntries: UserGroup[] = await UserGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const userIds: string[] = userGroupEntries.map((userGroup: UserGroup): string => userGroup.user_id);
+
+        if (userIds)
+        {
+            await UserRole.destroy({
+                where: {
+                    user_id: userIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+
+        const customerGroups: CustomerGroup[] = await CustomerGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const customerIds: string[] = customerGroups.map((customerGroup: CustomerGroup): string => customerGroup.customer_id);
+
+        if (customerIds)
+        {
+            await CustomerRole.destroy({
+                where: {
+                    customer_id: customerIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+
+        const reviewerGroups: ReviewerGroup[] = await ReviewerGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const reviewerIds: string[] = reviewerGroups.map((reviewerGroup: ReviewerGroup): string => reviewerGroup.reviewer_id);
+
+        if (reviewerIds)
+        {
+            await ReviewerRole.destroy({
+                where: {
+                    reviewer_id: reviewerIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+    }
 }
 
 /**
