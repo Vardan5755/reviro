@@ -176,7 +176,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
         }
         catch (err)
         {
-            logger.error(`Failed to create company or its associations: ${err.message}`);
+            logger.error(`Signup: Failed to create company or its associations: ${err.message}`);
             throw err;
         }
         finally

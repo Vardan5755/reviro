@@ -556,6 +556,7 @@ export class OrderServiceImpl implements OrderService
 
             for (const item of items)
             {
+                // TODO: add https if it doesnt exists
                 const baseUrl: string = item.heroboard_url;
                 const orderItem: OrderItems = itemIdToOrderItemMap.get(item.item_id);
                 const startBatch: number = itemMaxBatchMap[item.item_id] || 0;

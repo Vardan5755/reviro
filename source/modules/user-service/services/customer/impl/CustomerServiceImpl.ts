@@ -70,6 +70,7 @@ import { IGenerateTemplateGroup } from "@modules/location-service/services/templ
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 dotenv.config();
 
@@ -197,11 +198,13 @@ export class CustomerServiceImpl implements CustomerService
      * Onboard a new customer.
      *
      * @param customerOnboarding - The request body containing customer data.
+     * @param _options - The query options.
+     * @param service_data - The service data containing user information.
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async onboard(customerOnboarding: ICustomerOnboarding): Promise<ICustomer>
+    public async onboard(customerOnboarding: ICustomerOnboarding, _options: FindOptions = {}, service_data: IServiceData): Promise<ICustomer>
     {
         await UserUtils.checkEmailExists<Customer>(Customer, customerOnboarding.customer.email, ResourceTypes.CUSTOMER);
 
@@ -245,7 +248,7 @@ export class CustomerServiceImpl implements CustomerService
             const createPaymentCompanyData: ICreatePaymentCompanyData[] =
                 await Promise.all(
                     customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
-                        this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
+                        this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction, service_data))
                 );
 
             await this.createSubscription(customer, createPaymentCompanyData, transaction);
@@ -966,8 +969,9 @@ export class CustomerServiceImpl implements CustomerService
      * @param customerId - The customer ID.
      * @param stripeAccount - The stripe account.
      * @param transaction - The transaction to use.
+     * @param service_data - The service data.
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ICreatePaymentCompanyData>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction, service_data: IServiceData): Promise<ICreatePaymentCompanyData>
     {
         let company: ICompany;
 
@@ -998,7 +1002,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            locations = await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction);
+            locations = await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction, service_data);
         }
         catch (err)
         {
@@ -1042,9 +1046,10 @@ export class CustomerServiceImpl implements CustomerService
      * @param companyId - The company ID.
      * @param customerId - The customer ID.
      * @param transaction - The transaction.
+     * @param service_data - The service data.
      * @private
      */
-    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction): Promise<ILocation[]>
+    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction, service_data: IServiceData): Promise<ILocation[]>
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
@@ -1107,7 +1112,7 @@ export class CustomerServiceImpl implements CustomerService
                         partner_id: partners.data[0]?.partner_id,
                         priority: DateUtils.calculatePriority(companyData.subscription.start_date),
                         items: itemIds
-                    }, { transaction });
+                    }, { transaction }, service_data);
                 }
             }
         }
