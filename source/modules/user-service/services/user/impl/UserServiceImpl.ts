@@ -154,8 +154,8 @@ export class UserServiceImpl implements UserService
                 combinedRoles = combinedRoles.concat(rolesFromGroups);
             }
 
-            const uniqueRoles = Array.from(
-                new Map(combinedRoles.map(role => [
+            const uniqueRoles: IRole[] = Array.from(
+                new Map(combinedRoles.map((role: IRole): [string, IRole] => [
                     role.role_id,
                     role
                 ])).values()
@@ -170,7 +170,12 @@ export class UserServiceImpl implements UserService
                 promises.push(UserRole.bulkCreate(userRoles, { transaction }));
             }
 
-            await Promise.all(promises);
+            await Promise.all(promises).catch(error =>
+            {
+                const errMessage = `Failed to create user associations with error: ${error.message}`;
+                logger.error(errMessage);
+                throw new ServerError(ServerError.INTERNAL, errMessage);
+            });
             await transaction.commit();
         }
         catch (error)
