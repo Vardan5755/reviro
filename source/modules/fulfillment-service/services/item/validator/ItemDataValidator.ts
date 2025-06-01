@@ -104,8 +104,8 @@ export class ItemDataValidator
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
-        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
-        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         min_order_quantity: joi.number().allow(Constants.NULL),
         threshold_quantity: joi.number().allow(Constants.NULL),
         partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL)
