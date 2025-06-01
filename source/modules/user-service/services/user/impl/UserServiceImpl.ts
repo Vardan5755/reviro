@@ -404,13 +404,19 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            user = await User.findByPk(id, {
-                ...options,
+            let findOptions: FindOptions = {
                 include: [
                     { model: Group, include: [{ model: Role }] },
                     { model: Role }
                 ]
-            });
+            };
+
+            if (options && Object.keys(options).length)
+            {
+                findOptions = options;
+            }
+
+            user = await User.findByPk(id, findOptions);
         }
         catch (error)
         {
