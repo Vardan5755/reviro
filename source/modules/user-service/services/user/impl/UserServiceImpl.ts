@@ -404,7 +404,13 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            user = await User.findByPk(id, options);
+            user = await User.findByPk(id, {
+                ...options,
+                include: [
+                    { model: Group, include: [{ model: Role }] },
+                    { model: Role }
+                ]
+            });
         }
         catch (error)
         {
