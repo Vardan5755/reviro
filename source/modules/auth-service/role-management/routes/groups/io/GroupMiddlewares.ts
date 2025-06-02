@@ -1,15 +1,10 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
-import {
-    GroupDataValidator
-} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 import { GroupPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
 
 export const GroupMiddlewares = {
@@ -29,7 +24,7 @@ export const GroupMiddlewares = {
     },
     create: {
         createMiddlewares: [
-            authorize(GroupPermissions.CREATE_GROUP),
+            authorize(GroupPermissions.CREATE_GROUP, GroupPermissions.CREATE_GROUP_STRICT),
             (req: Request, res: Response, next: NextFunction): void => validate(GroupDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },

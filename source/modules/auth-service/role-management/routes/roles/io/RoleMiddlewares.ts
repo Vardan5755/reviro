@@ -1,16 +1,9 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    RolePermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { RolePermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
 
@@ -31,7 +24,7 @@ export const RoleMiddlewares = {
     },
     create: {
         createMiddlewares: [
-            authorize(RolePermissions.CREATE_ROLE),
+            authorize(RolePermissions.CREATE_ROLE, RolePermissions.CREATE_ROLE_STRICT),
             (req: Request, res: Response, next: NextFunction): void => validate(RoleDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ]
     },

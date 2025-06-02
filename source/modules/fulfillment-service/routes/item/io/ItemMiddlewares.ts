@@ -52,11 +52,7 @@ export const ItemMiddlewares = {
     },
     update: {
         updateByIdMiddlewares: [
-            authorize(
-                ItemPermissions.UPDATE_ITEM,
-                ItemPermissions.UPDATE_ITEM_SELF,
-                ItemPermissions.UPDATE_ITEM_STRICT
-            ),
+            authorize(ItemPermissions.UPDATE_ITEM),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(ItemDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)
         ]
