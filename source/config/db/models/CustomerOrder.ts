@@ -4,15 +4,13 @@ import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
 import Partner from "@config/db/models/Partner";
+import { ICustomerOrder } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import {
-    ICustomerOrder
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
-import {
+    BeforeCreate,
     BelongsTo,
     BelongsToMany,
     Column,
     DataType,
-    Default,
     ForeignKey,
     HasMany,
     Model,
@@ -21,6 +19,8 @@ import {
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 interface CustomerOrderCreationAttributes extends Omit<ICustomerOrder, "customer_order_id" | "created_at" | "updated_at">
 {
@@ -33,9 +33,11 @@ interface CustomerOrderCreationAttributes extends Omit<ICustomerOrder, "customer
 export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCreationAttributes>
 {
     @PrimaryKey
-    @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_order_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare customer_order_short_id: string;
 
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })
@@ -99,4 +101,22 @@ export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCr
         constraints: false
     })
     declare items: Item[];
+
+    /**
+     * Lifecycle hook to set order_id and order_short_id if not set manually
+     */
+    @BeforeCreate
+    static setDefaults(customerOrder: CustomerOrder): void
+    {
+        if (!customerOrder.customer_order_id)
+        {
+            customerOrder.customer_order_id = uuidv4();
+        }
+
+        if (!customerOrder.customer_order_short_id)
+        {
+            customerOrder.customer_order_short_id =
+                HashUtils.generateHashAndSlice(customerOrder.customer_order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+        }
+    }
 }

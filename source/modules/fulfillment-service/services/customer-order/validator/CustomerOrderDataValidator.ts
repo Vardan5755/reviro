@@ -106,6 +106,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        customer_order_short_id: joi.string().length(3).alphanum().required(),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -143,6 +144,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_order_short_id: joi.string().length(3).alphanum().allow(Constants.NULL, Constants.EMPTY_STRING),
         customer_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

@@ -2,6 +2,7 @@
 
 const { v4: uuidv4 } = require("uuid");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 /** @type {import("sequelize-cli").Migration} */
 module.exports = {
@@ -15,9 +16,11 @@ module.exports = {
         const existingCustomers = await queryInterface.sequelize.query("SELECT email FROM customers;");
         const existingCustomerEmails = existingCustomers[0].map((row) => row.email);
 
+        const customer_id = uuidv4();
         const newCustomers = [
             {
-                customer_id: uuidv4(),
+                customer_id: customer_id,
+                customer_short_id: crypto.createHash("sha1").update(customer_id).digest("hex").substring(0, 3),
                 first_name: "Ernest",
                 last_name: "Chakhoyan",
                 phone_number: "1234567834",
