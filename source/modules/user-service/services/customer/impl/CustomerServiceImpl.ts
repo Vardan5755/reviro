@@ -1077,8 +1077,7 @@ export class CustomerServiceImpl implements CustomerService
         if (process.env.IS_FULFILLMENT_ENABLED === "true")
         {
             const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({
-                limit: 1,
-                where: { partner_id: { [Op.ne]: Constants.INTERNAL_PARTNER_ID } }
+                limit: 1
             }, { transaction });
 
             if (!partners.data || partners.data.length === 0)

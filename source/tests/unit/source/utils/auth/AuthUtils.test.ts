@@ -76,36 +76,6 @@ describe("AuthUtils", (): void => {
         });
     });
 
-    describe('partnerIdSchema', (): void => {
-        it('should return error if partner_id is not a valid UUID or INTERNAL_PARTNER_ID', (): void => {
-            const invalidPartnerId = 'invalid-partner-id';
-
-            const {error, value} = AuthUtils.partnerIdSchema.validate(invalidPartnerId);
-
-            expect(error).toBeDefined();
-            expect(error?.details[0].message).toBe('"partner_id" must be a valid UUID or admin-UUID format');
-            expect(value).toBe(invalidPartnerId);
-        });
-
-        it('should validate if partner_id is a valid UUID', (): void => {
-            const validUuid = '550e8400-e29b-41d4-a716-446655440000';
-
-            const {error, value} = AuthUtils.partnerIdSchema.validate(validUuid);
-
-            expect(error).toBeUndefined();
-            expect(value).toBe(validUuid);
-        });
-
-        it('should validate if partner_id equals INTERNAL_PARTNER_ID', (): void => {
-            const internalId: string = Constants.INTERNAL_PARTNER_ID;
-
-            const {error, value} = AuthUtils.partnerIdSchema.validate(internalId);
-
-            expect(error).toBeUndefined();
-            expect(value).toBe(internalId);
-        });
-    });
-
     describe("getEffectivePartnerId", (): void => {
 
         it("should return INTERNAL_PARTNER_ID if user is undefined", (): void => {

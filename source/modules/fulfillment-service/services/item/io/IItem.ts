@@ -1,14 +1,8 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { ICommonFetchParams } from "@common/io/ICustomService";
-import {
-    ICustomerOrderItem
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
-import {
-    IOrderItem
-} from "@modules/fulfillment-service/services/order/io/IOrder";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { ICustomerOrderItem } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import { IOrderItem } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { IRegion } from "@modules/region-service/services/io/IRegion";
 import { IPaginationParams } from "@utils/pagination/app/io/IPagination";
 
@@ -31,6 +25,7 @@ export interface IItem
     min_order_quantity: number;
     threshold_quantity: number;
     partners?: IPartner[];
+    partner?: IPartner;
     order_items?: IOrderItem;
     customer_order_items?: ICustomerOrderItem;
     batch_urls?: string[];

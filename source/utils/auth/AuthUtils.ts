@@ -4,29 +4,12 @@ import { BadRequestError } from "@errors/BadRequestError";
 import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import joi, { StringSchema } from "joi";
 
 /**
  * Utility class for authentication.
  */
 export class AuthUtils
 {
-    /**
-     * Partner ID schema for validating the partner ID of a user.
-     * @param user
-     */
-    public static partnerIdSchema: StringSchema = joi.string().custom((value, helpers) =>
-    {
-        if (Constants.MATCHERS.UUID_V4.test(value) || value === Constants.INTERNAL_PARTNER_ID)
-        {
-            return value;
-        }
-
-        return helpers.error("any.invalid", { value });
-    }).messages({
-        "any.invalid": "\"partner_id\" must be a valid UUID or admin-UUID format"
-    });
-
     /**
      *  Filters out items that the user does not have permission to edit.
      *
@@ -94,6 +77,7 @@ export class AuthUtils
      * Gets the effective partner ID for a user.
      * @param user
      */
+    // TODO: Remove this method after testing the new flow, this is no more needed.
     public static getEffectivePartnerId(user: IUserProfile): string
     {
         if (!AuthUtils.isNotInternalAdmin(user))

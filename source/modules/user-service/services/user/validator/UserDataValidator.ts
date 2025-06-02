@@ -3,7 +3,6 @@ import { GroupDataValidator } from "@modules/auth-service/role-management/servic
 import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
@@ -22,7 +21,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -105,7 +107,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -143,7 +148,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,

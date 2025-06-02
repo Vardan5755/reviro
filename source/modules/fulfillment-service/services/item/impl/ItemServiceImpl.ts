@@ -1,4 +1,3 @@
-import { Constants } from "@common/io/Constants";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -113,17 +112,7 @@ export class ItemServiceImpl implements ItemService
                 item_id: item.item_id
             }));
 
-            const internalPartner: Partner = await Partner.findOne({ where: { partner_id: Constants.INTERNAL_PARTNER_ID } });
-
-            if (!internalPartner)
-            {
-                throw new ServerError(ServerError.INTERNAL, "Internal partner not found.");
-            }
-
-            await PartnerItems.bulkCreate([
-                ...partnerItems,
-                { partner_id: internalPartner.partner_id, item_id: item.item_id }
-            ], { transaction });
+            await PartnerItems.bulkCreate(partnerItems, { transaction });
 
             await transaction.commit();
         }

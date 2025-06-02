@@ -72,7 +72,8 @@ export class ItemDataValidator
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
-        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner: PartnerDataValidator.assignPartnerRequestBodySchema.required()
     });
 
     /**
@@ -108,7 +109,8 @@ export class ItemDataValidator
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         min_order_quantity: joi.number().allow(Constants.NULL),
         threshold_quantity: joi.number().allow(Constants.NULL),
-        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL)
+        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL),
+        partner: PartnerDataValidator.assignPartnerRequestBodySchema.required()
     });
 
     /**

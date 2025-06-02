@@ -135,6 +135,14 @@ export class LocationServiceImpl implements LocationService
 
         await this.checkSlugsAndPlaceIdsUniqueness(locationData);
 
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
+        {
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
+        }
+
         try
         {
             if (!options.include || !Object.keys(options.include).length)
@@ -154,14 +162,6 @@ export class LocationServiceImpl implements LocationService
         for (const location of locations)
         {
             plainLocations.push(location.toJSON<ILocation>());
-        }
-
-        let transaction: Transaction = null;
-
-        if (!options.transaction)
-        {
-            transaction = await PostgresManager.getInstance().sequelize.transaction();
-            options.transaction = transaction;
         }
 
         try

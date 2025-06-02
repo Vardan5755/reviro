@@ -2,7 +2,6 @@ import { Constants } from "@common/io/Constants";
 import {
     PermissionDataValidator
 } from "@modules/auth-service/role-management/services/permissions/validator/PermissionDataValidator";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
@@ -16,7 +15,10 @@ export class RoleDataValidator
      * Schema for validating the request body of creating a role.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         name: joi.string().required(),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -75,7 +77,10 @@ export class RoleDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         name: joi.string().required(),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -93,7 +98,10 @@ export class RoleDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),

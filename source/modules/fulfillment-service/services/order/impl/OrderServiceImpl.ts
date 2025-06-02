@@ -17,7 +17,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
@@ -31,7 +31,6 @@ import { OrderService } from "@modules/fulfillment-service/services/order/OrderS
 import { OrderDataValidator } from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
 import { IPartnerItem } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { IFilePath } from "@utils/image/io/IFileUtils";
 import { QrUtils } from "@utils/image/QrUtils";
@@ -109,7 +108,7 @@ export class OrderServiceImpl implements OrderService
      */
     public async create(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
-        const partner_id: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
+        const user: IUserProfile = service_data.verified_user;
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -118,10 +117,16 @@ export class OrderServiceImpl implements OrderService
 
         try
         {
-            order = await Order.create({
-                ...body,
-                partner_id
-            }, { transaction });
+            const uniquePartnerIds: Set<string> = new Set(body.items.map((item: IItem): string => item.partner.partner_id));
+
+            if (uniquePartnerIds.size > 1)
+            {
+                throw new BadRequestError(BadRequestError.BAD_ACTION, "All items in an order must belong to the same partner.");
+            }
+
+            const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
+
+            const order: Order = await Order.create({ ...body, partner_id: partnerId }, { transaction });
 
             const orderItems: OrderItems[] = await OrderItems.bulkCreate(
                 body.items.map((item: IItem): IOrderItem => ({
@@ -218,6 +223,7 @@ export class OrderServiceImpl implements OrderService
      */
     public async update(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
+        const user: IUserProfile = service_data.verified_user;
         const { id, items: incomingItems = [], ...updatedValues } = body;
 
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
@@ -243,7 +249,14 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
-        const partnerId: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
+        const uniquePartnerIds: Set<string> = new Set(body.items.map((item: IItem): string => item.partner.partner_id));
+
+        if (uniquePartnerIds.size > 1)
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "All items in an order must belong to the same partner.");
+        }
+
+        const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -311,7 +324,8 @@ export class OrderServiceImpl implements OrderService
         try
         {
             order = await Order.findByPk(id, {
-                ...options, include: [
+                ...options,
+                include: [
                     Partner,
                     {
                         model: Item,
