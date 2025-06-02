@@ -462,7 +462,10 @@ export class ItemServiceImpl implements ItemService
 
         if (item)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${heroboard_url} already exists.`, ["heroboard_url"], {
+                resource: ResourceTypes.ITEM,
+                conflicts: [heroboard_url]
+            });
         }
     }
 

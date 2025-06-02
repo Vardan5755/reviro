@@ -85,7 +85,10 @@ export class PermissionServiceImpl implements PermissionService
 
         if (existingPermission > 0)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Permission with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.PERMISSION });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Permission with name '${name}' already exists.`, ["name"], {
+                resource: ResourceTypes.PERMISSION,
+                conflicts: [name]
+            });
         }
 
         let permission: Permission;

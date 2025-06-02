@@ -95,7 +95,10 @@ export class RoleServiceImpl implements RoleService
 
         if (existingRole > 0)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Role with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.ROLE });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Role with name '${name}' already exists.`, ["name"], {
+                resource: ResourceTypes.ROLE,
+                conflicts: [name]
+            });
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();

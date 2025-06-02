@@ -102,7 +102,10 @@ export class GroupServiceImpl implements GroupService
 
         if (existingGroup > 0)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Group with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.GROUP });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Group with name '${name}' already exists.`, ["name"], {
+                resource: ResourceTypes.GROUP,
+                conflicts: [name]
+            });
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
