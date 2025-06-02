@@ -41,6 +41,7 @@ import { GroupServiceImpl } from "@modules/auth-service/role-management/services
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { ActorUtils } from "@common/actor/ActorUtils";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -120,12 +121,20 @@ export class UserServiceImpl implements UserService
     {
         await UserUtils.checkEmailExists<User>(User, body.email, ResourceTypes.USER);
 
+        const verifiedUser: IUserProfile = service_data?.verified_user;
+
         let user: User;
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
         {
             body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
+
+            if (AuthUtils.isNotInternalAdmin(verifiedUser))
+            {
+                body.partner_id = verifiedUser.partner_id;
+                body.parent_id = verifiedUser.id;
+            }
 
             user = await User.create(body, { transaction });
 
