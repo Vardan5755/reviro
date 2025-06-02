@@ -258,6 +258,7 @@ export class CustomerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        customer_short_id: joi.string().length(3).alphanum().required(),
         id: joi.string().max(Constants.MAX_STRING_LENGTH).uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -295,6 +296,7 @@ export class CustomerDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        customer_short_id: joi.string().length(3).alphanum().allow(Constants.NULL, Constants.EMPTY_STRING),
         phone_number: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         customer_call_date: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         onboarding_status: joi.string().valid(...Object.values(OnboardingStatuses)).allow(Constants.NULL, Constants.EMPTY_STRING),

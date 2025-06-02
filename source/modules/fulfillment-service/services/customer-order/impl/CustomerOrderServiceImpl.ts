@@ -439,7 +439,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     { model: Location, include: [Shipping] },
                     {
                         model: Partner,
-                        as: "partners",
+                        as: "partner",
                         include: [Region]
                     },
                     {

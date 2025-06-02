@@ -1,8 +1,4 @@
-import {
-    ReviewSentiment,
-    ReviewSource
-} from "@modules/review-service/services/io/IReview";
-import { BinaryToTextEncoding } from "crypto";
+import { ReviewSentiment, ReviewSource } from "@modules/review-service/services/io/IReview";
 
 export class ReviewConstants
 {
@@ -12,8 +8,6 @@ export class ReviewConstants
     public static readonly CUSTOMER_ID: string = "customer_id";
     public static readonly REVIEWS: string = "reviews";
     public static readonly SEPARATOR: string = " ";
-    public static readonly SHA_256: string = "sha256";
-    public static readonly HEX: BinaryToTextEncoding = "hex";
     public static readonly REVIEW_HASH: string = "review_hash";
     public static readonly REVIEW_ID: string = "review_id";
     public static readonly RATING: string = "rating";

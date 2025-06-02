@@ -55,6 +55,7 @@ export class OrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        order_short_id: joi.string().length(3).alphanum().required(),
         status: joi.string().required(),
         files_path: joi.string().required(),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL),
@@ -71,6 +72,7 @@ export class OrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        order_short_id: joi.string().length(3).alphanum().allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         partner: PartnerDataValidator.outputSchema.allow(Constants.NULL),
