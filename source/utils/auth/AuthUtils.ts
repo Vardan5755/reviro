@@ -1,4 +1,3 @@
-import { Constants } from "@common/io/Constants";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import { BadRequestError } from "@errors/BadRequestError";
 import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
@@ -71,25 +70,5 @@ export class AuthUtils
         }
 
         return !!user.partner_id;
-    }
-
-    /**
-     * Gets the effective partner ID for a user.
-     * @param user
-     */
-    // TODO: Remove this method after testing the new flow, this is no more needed.
-    public static getEffectivePartnerId(user: IUserProfile): string
-    {
-        if (!AuthUtils.isNotInternalAdmin(user))
-        {
-            return Constants.INTERNAL_PARTNER_ID;
-        }
-
-        if (user?.partner_id)
-        {
-            return user.partner_id;
-        }
-
-        throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Cannot determine partner context for user.");
     }
 }
