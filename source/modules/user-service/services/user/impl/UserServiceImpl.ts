@@ -298,7 +298,7 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
         }
 
-        if (userToUpdate.partner_id && body.partner_id)
+        if (userToUpdate.partner_id && body.partner_id && (body.partner_id === userToUpdate.partner_id))
         {
             throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Cannot change partner of a user that already belongs to a partner.");
         }
