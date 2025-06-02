@@ -81,13 +81,15 @@ export class RoleServiceImpl implements RoleService
      * Creates a new role.
      *
      * @param body - The request body containing role data.
+     * @param _options - The options to use when creating the role.
+     * @param service_data - The service data containing user information.
      * @returns The created role.
      * @throws ValidationError if validation fails.
      * @throws ServerError if role creation fails.
      */
-    public async create(body: Partial<IRoleRequest>): Promise<IRole>
+    public async create(body: Partial<IRoleRequest>, _options: FindOptions = {}, service_data?: IServiceData): Promise<IRole>
     {
-        const { name, description, label, partner_id = null, permissions } = body;
+        const { name, description, label, partner_id = service_data?.verified_user?.partner_id, permissions } = body;
 
         const existingRole: number = await Role.count({ where: { name } });
 

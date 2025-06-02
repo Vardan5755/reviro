@@ -1,22 +1,14 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import {
     IServiceData,
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    GroupController
-} from "@modules/auth-service/role-management/controllers/groups/GroupController";
-import {
-    GroupService
-} from "@modules/auth-service/role-management/services/groups/GroupService";
-import {
-    GroupServiceImpl
-} from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import { GroupController } from "@modules/auth-service/role-management/controllers/groups/GroupController";
+import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
@@ -91,7 +83,9 @@ export class GroupControllerImpl implements GroupController
 
         try
         {
-            group = await this.service.create(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            group = await this.service.create(req.body, {}, service_data);
         }
         catch (error)
         {

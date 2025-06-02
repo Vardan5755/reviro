@@ -6,15 +6,9 @@ import {
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    RoleController
-} from "@modules/auth-service/role-management/controllers/roles/RoleController";
-import {
-    RoleServiceImpl
-} from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
-import {
-    RoleService
-} from "@modules/auth-service/role-management/services/roles/RoleService";
+import { RoleController } from "@modules/auth-service/role-management/controllers/roles/RoleController";
+import { RoleServiceImpl } from "@modules/auth-service/role-management/services/roles/impl/RoleServiceImpl";
+import { RoleService } from "@modules/auth-service/role-management/services/roles/RoleService";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
@@ -89,7 +83,9 @@ export class RoleControllerImpl implements RoleController
 
         try
         {
-            role = await this.service.create(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            role = await this.service.create(req.body, {}, service_data);
         }
         catch (error)
         {

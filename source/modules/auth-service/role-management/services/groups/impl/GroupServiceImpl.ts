@@ -88,13 +88,15 @@ export class GroupServiceImpl implements GroupService
      * Creates a new group.
      *
      * @param body - The request body containing group data.
+     * @param _options - The options to use when creating the group.
+     * @param service_data - The service data containing the verified user.
      * @returns The created group.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group creation fails.
      */
-    public async create(body: Partial<IGroupRequest>): Promise<IGroup>
+    public async create(body: Partial<IGroupRequest>, _options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
-        const { name, description, label, partner_id = null, roles } = body;
+        const { name, description, label, partner_id = service_data?.verified_user?.partner_id, roles } = body;
 
         const existingGroup: number = await Group.count({ where: { name } });
 
