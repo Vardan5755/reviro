@@ -1,21 +1,12 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    IPermission
-} from "@modules/auth-service/authorization/authorize/io/IPermission";
-import {
-    IUserProfile,
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    PermissionController
-} from "@modules/auth-service/role-management/controllers/permissions/PermissionController";
+import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
+import { IServiceData, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { PermissionController } from "@modules/auth-service/role-management/controllers/permissions/PermissionController";
 import {
     PermissionServiceImpl
 } from "@modules/auth-service/role-management/services/permissions/impl/PermissionsServiceImpl";
-import {
-    PermissionService
-} from "@modules/auth-service/role-management/services/permissions/PermissionService";
+import { PermissionService } from "@modules/auth-service/role-management/services/permissions/PermissionService";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
 import { createLogger } from "@utils/logger/Log";
@@ -192,11 +183,12 @@ export class PermissionControllerImpl implements PermissionController
 
         try
         {
-            permissions = <IPaginatedResult<IPermission>> await this.service.fetchAll(req.query);
-            const user: IUserProfile = (<IVerifiedRequest>req).service_data.verified_user;
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            permissions = <IPaginatedResult<IPermission>> await this.service.fetchAll(req.query, {}, service_data);
             permissions.data = AuthUtils.filterRestrictedData<IPermission>(
                 permissions.data,
-                user,
+                service_data.verified_user,
                 (): IPermission[] => permissions.data.filter((item: IPermission): boolean => item.is_editable !== false)
             );
         }

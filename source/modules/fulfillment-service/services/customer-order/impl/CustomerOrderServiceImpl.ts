@@ -1,7 +1,6 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { TransactionEnvType } from "@common/io/enum/Transaction";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Batch from "@config/db/models/Batch";
 import Company from "@config/db/models/Company";
@@ -41,6 +40,7 @@ import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { DbModelAliases } from "@common/io/enum/DbModelAliases";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 
 /**
  * Service class for managing customer-orders.
@@ -67,17 +67,18 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
      * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerOrderServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
         this.cacheUtils = cacheUtils;
     }
 
@@ -90,7 +91,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     {
         if (!CustomerOrderServiceImpl.instance)
         {
-            CustomerOrderServiceImpl.instance = new CustomerOrderServiceImpl(Enforce, RedisCacheUtils.getInstance());
+            CustomerOrderServiceImpl.instance = new CustomerOrderServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return CustomerOrderServiceImpl.instance;

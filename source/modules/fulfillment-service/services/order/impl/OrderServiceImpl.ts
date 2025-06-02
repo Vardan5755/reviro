@@ -68,17 +68,18 @@ export class OrderServiceImpl implements OrderService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
      * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use OrderService.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService ;
         this.cacheUtils = cacheUtils;
     }
 
@@ -91,7 +92,7 @@ export class OrderServiceImpl implements OrderService
     {
         if (!OrderServiceImpl.instance)
         {
-            OrderServiceImpl.instance = new OrderServiceImpl(Enforce, RedisCacheUtils.getInstance());
+            OrderServiceImpl.instance = new OrderServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return OrderServiceImpl.instance;

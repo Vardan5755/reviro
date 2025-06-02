@@ -1,6 +1,5 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
@@ -21,6 +20,7 @@ import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 
 /**
  * Service class for managing roles.
@@ -47,17 +47,18 @@ export class RoleServiceImpl implements RoleService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
      * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use RoleServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
         this.cacheUtils = cacheUtils;
     }
 
@@ -70,7 +71,7 @@ export class RoleServiceImpl implements RoleService
     {
         if (!RoleServiceImpl.instance)
         {
-            RoleServiceImpl.instance = new RoleServiceImpl(Enforce, RedisCacheUtils.getInstance());
+            RoleServiceImpl.instance = new RoleServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return RoleServiceImpl.instance;

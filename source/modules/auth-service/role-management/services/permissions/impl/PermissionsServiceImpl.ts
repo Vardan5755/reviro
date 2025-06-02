@@ -13,9 +13,11 @@ import {
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions } from "sequelize";
+import { FindOptions, WhereOptions } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { AuthUtils } from "@utils/auth/AuthUtils";
 
 /**
  * Service class for managing permission.
@@ -232,7 +234,11 @@ export class PermissionServiceImpl implements PermissionService
      * @returns An array of all permissions.
      * @throws ServerError if permission retrieval fails.
      */
-    public async fetchAll(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IPermission>>
+    public async fetchAll(
+        params: {},
+        options: FindOptions = {},
+        service_data?: IServiceData
+    ): Promise<IPaginatedResult<IPermission>>
     {
         const {
             paginationParams,
@@ -243,21 +249,39 @@ export class PermissionServiceImpl implements PermissionService
             searchFields: ["name"]
         });
 
-        let permissions: IPaginatedResult<IPermission>;
+        const verifiedUser: IUserProfile = service_data?.verified_user;
+
+        let whereClause: WhereOptions<IPermission> = { ...filters };
 
         try
         {
-            permissions = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, {
-                where: filters, ...options
+            const isNotInternalAdmin: boolean = AuthUtils.isNotInternalAdmin(verifiedUser);
+
+            if (isNotInternalAdmin)
+            {
+                const effectivePermissions: string[] = verifiedUser.permissions ?? [];
+
+                whereClause = {
+                    ...whereClause,
+                    name: effectivePermissions.length > 0 ? effectivePermissions : "__none__"
+                };
+            }
+
+            const permissions: IPaginatedResult<IPermission> = await PaginationUtils.paginate<Permission, IPermission>(Permission, paginationParams, {
+                where: whereClause,
+                ...options
             });
+
+            return this.validateOutput(
+                permissions,
+                options && Object.keys(options).length ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL
+            ) as IPaginatedResult<IPermission>;
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all permissions with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all permissions with error: ${error.message}`);
         }
-
-        return <IPaginatedResult<IPermission>> this.validateOutput(permissions, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
-    };
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

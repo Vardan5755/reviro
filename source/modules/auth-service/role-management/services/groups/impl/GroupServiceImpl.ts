@@ -54,17 +54,18 @@ export class GroupServiceImpl implements GroupService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
      * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GroupServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
         this.cacheUtils = cacheUtils;
     }
 
@@ -77,7 +78,7 @@ export class GroupServiceImpl implements GroupService
     {
         if (!GroupServiceImpl.instance)
         {
-            GroupServiceImpl.instance = new GroupServiceImpl(Enforce, RedisCacheUtils.getInstance());
+            GroupServiceImpl.instance = new GroupServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return GroupServiceImpl.instance;

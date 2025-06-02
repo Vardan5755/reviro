@@ -3,6 +3,7 @@ import { BadRequestError } from "@errors/BadRequestError";
 import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUser } from "@modules/user-service/services/io/IUser";
 
 /**
  * Utility class for authentication.
@@ -70,5 +71,21 @@ export class AuthUtils
         }
 
         return !!user.partner_id;
+    }
+
+    /**
+     * Checks if the user is a child account.
+     * @param user - The user to check.
+     * @returns True if the user is a child account, false otherwise.
+     * @throws BadRequestError if the user account info is not provided.
+     */
+    public static isChildAccount(user: IUser): boolean
+    {
+        if (!user)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "User account info is required to check child account status.");
+        }
+
+        return !!user.parent_id;
     }
 }

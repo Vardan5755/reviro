@@ -1,5 +1,4 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
@@ -27,6 +26,7 @@ import { ValidationResult } from "joi";
 import { FindOptions, Op } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 
 /**
  * Service class for managing items.
@@ -53,17 +53,18 @@ export class InventoryServiceImpl implements InventoryService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
      * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use InventoryServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
         this.cacheUtils = cacheUtils;
     }
 
@@ -76,7 +77,7 @@ export class InventoryServiceImpl implements InventoryService
     {
         if (!InventoryServiceImpl.instance)
         {
-            InventoryServiceImpl.instance = new InventoryServiceImpl(Enforce, RedisCacheUtils.getInstance());
+            InventoryServiceImpl.instance = new InventoryServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return InventoryServiceImpl.instance;
