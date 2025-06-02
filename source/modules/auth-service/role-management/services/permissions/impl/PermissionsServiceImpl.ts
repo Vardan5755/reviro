@@ -255,7 +255,7 @@ export class PermissionServiceImpl implements PermissionService
 
         try
         {
-            const isNotInternalAdmin: boolean = AuthUtils.isNotInternalAdmin(verifiedUser);
+            const isNotInternalAdmin: boolean = verifiedUser ? AuthUtils.isNotInternalAdmin(verifiedUser) : false;
 
             if (isNotInternalAdmin)
             {
