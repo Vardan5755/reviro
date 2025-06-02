@@ -273,7 +273,7 @@ export class UserServiceImpl implements UserService
 
         if (userProfile)
         {
-            this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, service_data.verified_user);
+            this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, userProfile);
         }
 
         let userToUpdate: User;
@@ -301,6 +301,11 @@ export class UserServiceImpl implements UserService
         if (userToUpdate.partner_id && body.partner_id && (body.partner_id !== userToUpdate.partner_id))
         {
             throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Cannot change partner of a user that already belongs to a partner.");
+        }
+
+        if (!AuthUtils.canUpdateUser(userProfile, userToUpdate.toJSON<IUser>()))
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Child user cannot update parent user.");
         }
 
         if (updatedValues.password)
@@ -590,10 +595,18 @@ export class UserServiceImpl implements UserService
             ]
         });
 
+        const verifiedUser: IUserProfile = service_data.verified_user;
         let users: IPaginatedResult<IUser>;
 
         try
         {
+            const isPartnerAndIsChild: boolean = AuthUtils.isNotInternalAdmin(verifiedUser) && AuthUtils.isChildAccount(verifiedUser);
+
+            if (isPartnerAndIsChild)
+            {
+                filters["parent_id"] = { [Op.not]: null };
+            }
+
             users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, {
                 where: this.partnerAccessControlService.buildPartnerWhere<IUser>(service_data.verified_user, filters, "partner_id", "user_id"),
                 ...options,

@@ -36,6 +36,7 @@ export interface IUserProfile
     login_type: string;
     google_id?: string;
     partner_id?: string;
+    parent_id?: string;
     first_name: string;
     last_name: string;
     gender?: string;

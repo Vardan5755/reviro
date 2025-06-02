@@ -46,7 +46,8 @@ export const UserMiddlewares = {
         updateByIdMiddlewares: [
             authorize(
                 UserPermissions.UPDATE_USER,
-                UserPermissions.UPDATE_USER_SELF
+                UserPermissions.UPDATE_USER_SELF,
+                UserPermissions.UPDATE_USER_STRICT,
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)

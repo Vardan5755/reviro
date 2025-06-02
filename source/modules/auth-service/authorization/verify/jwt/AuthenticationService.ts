@@ -208,6 +208,7 @@ export class AuthenticationService
             password: user["password"] || "",
             google_id: user.google_id,
             partner_id: user["partner_id"],
+            parent_id: user["parent_id"],
             first_name: user.first_name,
             last_name: user.last_name,
             gender: user["gender"] || "",

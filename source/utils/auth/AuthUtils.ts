@@ -79,7 +79,7 @@ export class AuthUtils
      * @returns True if the user is a child account, false otherwise.
      * @throws BadRequestError if the user account info is not provided.
      */
-    public static isChildAccount(user: IUser): boolean
+    public static isChildAccount(user: IUser | IUserProfile): boolean
     {
         if (!user)
         {
@@ -87,5 +87,37 @@ export class AuthUtils
         }
 
         return !!user.parent_id;
+    }
+
+    /**
+     * Checks if the user can update another user.
+     *
+     * @param verifiedUser - The user who is trying to update.
+     * @param targetUser - The user to be updated.
+     * @returns True if the user can update the target user, false otherwise.
+     */
+    public static canUpdateUser(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        const isSelf: boolean = verifiedUser.id === targetUser.user_id;
+        const isAdmin: boolean = !AuthUtils.isNotInternalAdmin(verifiedUser);
+        const isDirectChild: boolean = verifiedUser.parent_id === targetUser.user_id;
+        const isDirectParent: boolean = targetUser.parent_id === verifiedUser.id;
+
+        if (isSelf)
+        {
+            return true;
+        }
+
+        if (isAdmin)
+        {
+            return true;
+        }
+
+        if (isDirectChild)
+        {
+            return false;
+        }
+
+        return isDirectParent;
     }
 }
