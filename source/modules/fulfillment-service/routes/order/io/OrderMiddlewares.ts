@@ -1,16 +1,9 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    OrderPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    OrderDataValidator
-} from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
+import { OrderPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { OrderDataValidator } from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
 
@@ -35,7 +28,7 @@ export const OrderMiddlewares = {
     },
     create: {
         createMiddlewares: [
-            authorize(OrderPermissions.CREATE_ORDER),
+            authorize(OrderPermissions.CREATE_ORDER, OrderPermissions.CREATE_ORDER_STRICT),
             (req: Request, res: Response, next: NextFunction): void => validate(OrderDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ],
         emailMiddlewares: [

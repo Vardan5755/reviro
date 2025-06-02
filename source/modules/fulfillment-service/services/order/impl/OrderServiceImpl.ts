@@ -234,7 +234,7 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
         }
 
-        this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, user);
 
         const existingItems: IItem[] = orderToUpdate.items ?? [];
         const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
@@ -249,14 +249,7 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
-        const uniquePartnerIds: Set<string> = new Set(body.items.map((item: IItem): string => item.partner.partner_id));
-
-        if (uniquePartnerIds.size > 1)
-        {
-            throw new BadRequestError(BadRequestError.BAD_ACTION, "All items in an order must belong to the same partner.");
-        }
-
-        const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
+        const partnerId: string = user?.partner_id ? user.partner_id : body.partner?.partner_id;
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 

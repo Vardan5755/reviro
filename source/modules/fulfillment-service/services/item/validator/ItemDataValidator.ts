@@ -52,9 +52,9 @@ export class ItemDataValidator
     });
 
     /**
-     * Schema to assign item to order.
+     * Schema to assign item to order when creating an order.
      */
-    public static assignItemRequestBodySchema: ObjectSchema = joi.object().keys({
+    public static createOrderAssignItemRequestBodySchema: ObjectSchema = joi.object().keys({
         item_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -74,6 +74,30 @@ export class ItemDataValidator
         description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         partner: PartnerDataValidator.assignPartnerRequestBodySchema.required()
+    });
+
+    /**
+     * Schema to assign item to order when updating an order.
+     */
+    public static updateOrderAssignItemRequestBodySchema: ObjectSchema = joi.object().keys({
+        item_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).required(),
+        order_quantity: joi.number().required(),
+        min_order_quantity: joi.number().required(),
+        received_quantity: joi.number().default(0),
+        threshold_quantity: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        price_per_batch: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
+        currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        batch_size: joi.number().allow(Constants.NULL),
+        status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        description: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING)
     });
 
     /**
@@ -109,8 +133,7 @@ export class ItemDataValidator
         heroboard_url: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         min_order_quantity: joi.number().allow(Constants.NULL),
         threshold_quantity: joi.number().allow(Constants.NULL),
-        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL),
-        partner: PartnerDataValidator.assignPartnerRequestBodySchema.required()
+        partners: joi.array().items(PartnerDataValidator.assignPartnerRequestBodySchema).allow(Constants.NULL)
     });
 
     /**
