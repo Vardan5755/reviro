@@ -31,16 +31,15 @@ import {
 } from "@modules/fulfillment-service/services/customer-order/validator/CustomerOrderDataValidator";
 import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions, Includeable, Transaction } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
-import { AuthUtils } from "@utils/auth/AuthUtils";
-import { DbModelAliases } from "@common/io/enum/DbModelAliases";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import Partner from "@config/db/models/Partner";
+import Region from "@config/db/models/Region";
 
 /**
  * Service class for managing customer-orders.
@@ -319,16 +318,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin, DbModelAliases.PARTNER);
-
             customerOrder = await CustomerOrder.findByPk(id, {
                 ...options,
                 include: [
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    partnerIncludeable,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
@@ -431,16 +431,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin, DbModelAliases.PARTNER);
-
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
                 where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
                 include: [
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    partnerIncludeable,
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
@@ -749,16 +750,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 replacements
             });
 
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin, DbModelAliases.PARTNER);
-
             const updatedOrders: CustomerOrder[] = await CustomerOrder.findAll({
                 where: { customer_order_id: ids },
                 include: [
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    partnerIncludeable,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
@@ -886,15 +888,16 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      */
     private async getValidatedCustomerOrder(service_data: IServiceData, id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
     {
-        const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-        const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin, DbModelAliases.PARTNER);
-
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
                 Customer,
                 { model: Company, include: [Subscription] },
                 { model: Location, include: [Shipping] },
-                partnerIncludeable,
+                {
+                    model: Partner,
+                    as: "partner",
+                    include: [Region]
+                },
                 {
                     model: Item,
                     through: {

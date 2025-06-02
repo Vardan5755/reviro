@@ -17,7 +17,6 @@ import { IServiceData } from "@modules/auth-service/authorization/authorize/io/I
 import { IItem, IItemFetchParams } from "@modules/fulfillment-service/services/item/io/IItem";
 import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
 import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { FileUtils } from "@utils/image/FileUtils";
@@ -26,10 +25,9 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Includeable, Transaction } from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -127,10 +125,15 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const includeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
-
-            const createdItem: Item = await Item.findByPk(item.item_id, { include: [includeable] });
+            const createdItem: Item = await Item.findByPk(item.item_id, {
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
+            });
 
             return <IItem> this.validateOutput(createdItem?.toJSON<IItem>());
         }
@@ -156,10 +159,15 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
-
-            item = await Item.findByPk(id, { include: [partnerIncludeable] });
+            item = await Item.findByPk(id, {
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
+            });
         }
         catch (error)
         {
@@ -212,11 +220,14 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
-
             itemToUpdate = await Item.findByPk(id, {
-                include: [partnerIncludeable]
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
             });
         }
         catch (error)
@@ -318,12 +329,15 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            const isInternalAdmin: boolean = !AuthUtils.isNotInternalAdmin(service_data.verified_user);
-            const partnerIncludeable: Includeable = PartnerServiceImpl.getPartnerIncludeable(isInternalAdmin);
-
             item = await Item.findByPk(id, {
                 ...options,
-                include: [partnerIncludeable]
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
             });
         }
         catch (error)

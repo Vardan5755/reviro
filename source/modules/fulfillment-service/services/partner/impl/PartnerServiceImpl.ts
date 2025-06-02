@@ -11,43 +11,16 @@ import { PartnerDataValidator } from "@modules/fulfillment-service/services/part
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions, Op } from "sequelize";
-import { Includeable } from "sequelize/types/model";
-import { IPartner, IPartnerFetchParams, PartnerType } from "../io/IPartner";
+import { FindOptions } from "sequelize";
+import { IPartner, IPartnerFetchParams } from "../io/IPartner";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
-import { DbModelAliases } from "@common/io/enum/DbModelAliases";
 
 /**
  * Service class for managing partners.
  */
 export class PartnerServiceImpl implements PartnerService
 {
-    /**
-     * Includeable for fetching partners with a region.
-     *
-     * @param isInternalAdmin - Flag to determine if the user is an internal admin.
-     * @param alias - The alias for the includeable, either "partner" or "partners".
-     * @returns The includeable object for fetching partners.
-     */
-    public static getPartnerIncludeable(isInternalAdmin: boolean, alias: DbModelAliases = DbModelAliases.PARTNERS): Includeable
-    {
-        const baseInclude: Includeable = {
-            model: Partner,
-            as: alias,
-            include: [Region]
-        };
-
-        if (!isInternalAdmin)
-        {
-            baseInclude.where = {
-                type: { [Op.ne]: PartnerType.ADMIN }
-            };
-        }
-
-        return baseInclude;
-    }
-
     /**
      * Singleton instance of PartnerServiceImpl.
      */
@@ -219,10 +192,7 @@ export class PartnerServiceImpl implements PartnerService
         try
         {
             partner = await Partner.findOne({
-                where: {
-                    partner_id: id,
-                    type: { [Op.ne]: PartnerType.ADMIN }
-                },
+                where: { partner_id: id },
                 include: [
                     User,
                     Region
@@ -273,10 +243,7 @@ export class PartnerServiceImpl implements PartnerService
         {
             partners = await PaginationUtils.paginate<Partner, IPartner>(Partner, paginationParams, {
                 ...options,
-                where: {
-                    ...filters,
-                    type: { [Op.ne]: PartnerType.ADMIN }
-                },
+                where: filters,
                 include: [
                     User,
                     {
