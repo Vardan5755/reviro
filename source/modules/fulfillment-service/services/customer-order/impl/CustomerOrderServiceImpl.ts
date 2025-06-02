@@ -398,9 +398,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             })
         };
 
-        await this.cacheUtils.put(cacheKey, result);
+        const validatedOutput = <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        return <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

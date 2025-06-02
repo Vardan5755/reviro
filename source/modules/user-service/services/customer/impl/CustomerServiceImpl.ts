@@ -523,11 +523,11 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${id} does not exist`);
         }
 
-        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainCustomer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ICustomer> this.validateOutput(plainCustomer, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     }
 
     /**
@@ -582,9 +582,11 @@ export class CustomerServiceImpl implements CustomerService
             ...customer.toJSON<ICustomer>()
         };
 
-        await this.cacheUtils.put(cacheKey, authCustomerPayload);
+        const validatedOutput = <ICustomer> this.validateOutput(authCustomerPayload, ValidationTypes.SINGLE_ATTRIBUTES);
 
-        return <ICustomer> this.validateOutput(authCustomerPayload, ValidationTypes.SINGLE_ATTRIBUTES);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
@@ -636,11 +638,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainCustomer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ICustomer> this.validateOutput(plainCustomer, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     }
 
     /**
@@ -691,11 +693,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        const plainCustomer: ICustomer = customer.toJSON<ICustomer>();
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
 
-        await this.cacheUtils.put(cacheKey, plainCustomer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ICustomer> this.validateOutput(plainCustomer);
+        return validatedOutput;
     };
 
     /**

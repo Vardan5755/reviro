@@ -319,9 +319,11 @@ export class RoleServiceImpl implements RoleService
 
         this.partnerAccessControlService.enforcePartnerAccess<IRole>(plainRole, service_data.verified_user);
 
-        await this.cacheUtils.put(cacheKey, plainRole);
+        const validatedOutput = <IRole> this.validateOutput(plainRole, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        return <IRole> this.validateOutput(plainRole, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

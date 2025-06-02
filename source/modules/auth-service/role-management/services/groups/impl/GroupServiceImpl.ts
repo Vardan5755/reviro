@@ -319,9 +319,11 @@ export class GroupServiceImpl implements GroupService
 
         this.partnerAccessControlService.enforcePartnerAccess<IGroup>(plainGroup, service_data.verified_user);
 
-        await this.cacheUtils.put(cacheKey, plainGroup);
+        const validatedOutput = <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        return <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

@@ -426,11 +426,11 @@ export class UserServiceImpl implements UserService
             this.partnerAccessControlService.enforcePartnerAccess<IUser>(plainUser, service_data.verified_user);
         }
 
-        const validatedUser: IUser = <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput: IUser = <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, validatedUser);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return validatedUser;
+        return validatedOutput;
     };
 
     /**
@@ -482,11 +482,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        const plainUser: IUser = user.toJSON<IUser>();
+        const validatedOutput = <IUser> this.validateOutput(user.toJSON<IUser>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainUser);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     };
 
     /**
@@ -537,11 +537,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        const plainUser: IUser = user.toJSON<IUser>();
+        const validatedOutput = <IUser> this.validateOutput(user.toJSON<IUser>());
 
-        await this.cacheUtils.put(cacheKey, plainUser);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IUser> this.validateOutput(plainUser);
+        return validatedOutput;
     };
 
     /**

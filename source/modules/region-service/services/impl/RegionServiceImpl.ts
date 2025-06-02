@@ -195,11 +195,11 @@ export class RegionServiceImpl implements RegionService
             throw new ServerError(ServerError.NOT_FOUND, `Region with ID ${id} does not exist`);
         }
 
-        const plainRegion: IRegion = region.toJSON<IRegion>();
+        const validatedOutput = <IRegion> this.validateOutput(region.toJSON<IRegion>());
 
-        await this.cacheUtils.put(cacheKey, plainRegion);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IRegion> this.validateOutput(plainRegion);
+        return validatedOutput;
     }
 
     /**

@@ -219,11 +219,11 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
         }
 
-        const plainPermission: IPermission = permission.toJSON<IPermission>();
+        const validatedOutput = <IPermission> this.validateOutput(permission.toJSON<IPermission>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainPermission);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IPermission> this.validateOutput(plainPermission, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     };
 
     /**

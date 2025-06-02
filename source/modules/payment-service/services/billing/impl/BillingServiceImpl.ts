@@ -204,11 +204,11 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with ID ${id} not found.`);
         }
 
-        const plainBilling: IBilling = billing.toJSON<IBilling>();
+        const validatedOutput = <IBilling> this.validateOutput(billing.toJSON<IBilling>());
 
-        await this.cacheUtils.put(cacheKey, plainBilling);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IBilling> this.validateOutput(plainBilling);
+        return validatedOutput;
     };
 
     /**
@@ -280,11 +280,11 @@ export class BillingServiceImpl implements BillingService
             throw new ServerError(ServerError.NOT_FOUND, `Billing with location ID ${body.location_id} not found.`);
         }
 
-        const plainBilling: IBilling = billing.toJSON<IBilling>();
+        const validatedOutput = <IBilling> this.validateOutput(billing.toJSON<IBilling>());
 
-        await this.cacheUtils.put(cacheKey, plainBilling);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IBilling> this.validateOutput(plainBilling);
+        return validatedOutput;
     };
 
     /**

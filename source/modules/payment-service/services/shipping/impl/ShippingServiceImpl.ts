@@ -200,11 +200,11 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
-        const plainShipping: IShipping = shipping.toJSON<IShipping>();
+        const validatedOutput = <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
 
-        await this.cacheUtils.put(cacheKey, plainShipping);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IShipping> this.validateOutput(plainShipping);
+        return validatedOutput;
     };
 
     /**
@@ -274,11 +274,11 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with location ID ${id} not found.`);
         }
 
-        const plainShipping: IShipping = shipping.toJSON<IShipping>();
+        const validatedOutput = <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
 
-        await this.cacheUtils.put(cacheKey, plainShipping);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IShipping> this.validateOutput(plainShipping);
+        return validatedOutput;
     };
 
     /**

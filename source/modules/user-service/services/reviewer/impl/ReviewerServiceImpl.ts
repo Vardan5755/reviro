@@ -198,11 +198,11 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
 
-        const plainReviewer: IReviewer = reviewer.toJSON<IReviewer>();
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
 
-        await this.cacheUtils.put(cacheKey, plainReviewer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IReviewer> this.validateOutput(plainReviewer);
+        return validatedOutput;
     };
 
     /**
@@ -254,11 +254,11 @@ export class ReviewerServiceImpl implements ReviewerService
             return null;
         }
 
-        const plainReviewer: IReviewer = reviewer.toJSON<IReviewer>();
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
 
-        await this.cacheUtils.put(cacheKey, plainReviewer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IReviewer> this.validateOutput(plainReviewer);
+        return validatedOutput;
     };
 
     /**
@@ -310,11 +310,11 @@ export class ReviewerServiceImpl implements ReviewerService
             return null;
         }
 
-        const plainReviewer: IReviewer = reviewer.toJSON<IReviewer>();
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
 
-        await this.cacheUtils.put(cacheKey, plainReviewer);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IReviewer> this.validateOutput(plainReviewer);
+        return validatedOutput;
     };
 
     /**

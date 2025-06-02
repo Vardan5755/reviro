@@ -353,9 +353,11 @@ export class ItemServiceImpl implements ItemService
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<IItem>>(plainItem, service_data.verified_user);
 
-        await this.cacheUtils.put(cacheKey, plainItem);
+        const validatedOutput = <IItem> this.validateOutput(plainItem, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        return <IItem> this.validateOutput(plainItem, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

@@ -350,9 +350,11 @@ export class OrderServiceImpl implements OrderService
             }))
         };
 
-        await this.cacheUtils.put(cacheKey, plainOrder);
+        const validatedOutput = <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        return <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
