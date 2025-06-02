@@ -40,6 +40,9 @@ import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import Partner from "@config/db/models/Partner";
 import Region from "@config/db/models/Region";
+import { v4 as uuidv4 } from "uuid";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 /**
  * Service class for managing customer-orders.
@@ -120,7 +123,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            customerOrder = await CustomerOrder.create(body, { transaction: options.transaction });
+            const customer_order_id: string = uuidv4();
+            const customer_order_short_id: string =
+                HashUtils.generateHashAndSlice(customer_order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            customerOrder = await CustomerOrder.create({ customer_order_id, customer_order_short_id, ...body }, { transaction: options.transaction });
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,

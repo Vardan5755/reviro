@@ -10,6 +10,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
 {
     id?: string;
     customer_id: string;
+    customer_short_id: string;
     google_id?: string;
     first_name: string;
     last_name: string;

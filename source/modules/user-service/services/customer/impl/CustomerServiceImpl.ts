@@ -71,6 +71,9 @@ import { TemplateServiceImpl } from "@modules/location-service/services/template
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { v4 as uuidv4 } from "uuid";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 dotenv.config();
 
@@ -162,7 +165,11 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            customer = await Customer.create(body, options);
+            const customer_id: string = uuidv4();
+            const customer_short_id: string =
+                HashUtils.generateHashAndSlice(customer_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            customer = await Customer.create({ customer_id, customer_short_id, ...body }, options);
 
             if (!body.is_self_onboarded)
             {

@@ -41,6 +41,9 @@ import { FindOptions, Op, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { v4 as uuidv4 } from "uuid";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 /**
  * Service class for managing orders.
@@ -127,7 +130,11 @@ export class OrderServiceImpl implements OrderService
 
             const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
 
-            order = await Order.create({ ...body, partner_id: partnerId }, { transaction });
+            const order_id: string = uuidv4();
+            const order_short_id: string =
+                HashUtils.generateHashAndSlice(order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            order = await Order.create({ order_id, order_short_id, ...body, partner_id: partnerId }, { transaction });
 
             const orderItems: OrderItems[] = await OrderItems.bulkCreate(
                 body.items.map((item: IItem): IOrderItem => ({

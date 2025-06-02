@@ -2,23 +2,11 @@ import CustomerGroup from "@config/db/models/CustomerGroup";
 import CustomerOrder from "@config/db/models/CustomerOrder";
 import CustomerRole from "@config/db/models/CustomerRole";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import {
-    BeforeCreate,
-    BelongsToMany,
-    Column,
-    DataType,
-    HasMany,
-    Index,
-    Model,
-    PrimaryKey,
-    Table
-} from "sequelize-typescript";
+import { BelongsToMany, Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
 import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
 import { v4 as uuidv4 } from "uuid";
-import { HashUtils } from "@utils/hash/HashUtils";
-import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 interface CustomerCreationAttributes extends Omit<ICustomer, "customer_id" | "created_at" | "updated_at">
 {
@@ -32,6 +20,7 @@ interface CustomerCreationAttributes extends Omit<ICustomer, "customer_id" | "cr
 export default class Customer extends Model<ICustomer, CustomerCreationAttributes>
 {
     @PrimaryKey
+    @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
 
@@ -131,22 +120,4 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
         constraints: false
     })
     declare roles: Role[];
-
-    /**
-     * Lifecycle hook to set customer_id and customer_short_id if not set manually
-     */
-    @BeforeCreate
-    static setDefaults(customer: Customer): void
-    {
-        if (!customer.customer_id)
-        {
-            customer.customer_id = uuidv4();
-        }
-
-        if (!customer.customer_short_id)
-        {
-            customer.customer_short_id =
-                HashUtils.generateHashAndSlice(customer.customer_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
-        }
-    }
 }
