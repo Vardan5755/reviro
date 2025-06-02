@@ -60,7 +60,7 @@ export class UserDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  user by id.
+     * Schema for validating the request body of get user by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
@@ -73,6 +73,10 @@ export class UserDataValidator
      * Schema for validating the request body of updating a user.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),

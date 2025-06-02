@@ -42,6 +42,7 @@ import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { ActorUtils } from "@common/actor/ActorUtils";
 import { AuthUtils } from "@utils/auth/AuthUtils";
+import { BadRequestError } from "@errors/BadRequestError";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -295,6 +296,11 @@ export class UserServiceImpl implements UserService
         if (!userToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
+        }
+
+        if (userToUpdate.partner_id && body.partner_id)
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Cannot change partner of a user that already belongs to a partner.");
         }
 
         if (updatedValues.password)
