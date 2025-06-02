@@ -501,11 +501,11 @@ export class LocationServiceImpl implements LocationService
             return null;
         }
 
-        const plainLocation: ILocation = location.toJSON<ILocation>();
+        const validatedOutput = <ILocation> this.validateOutput(location.toJSON<ILocation>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainLocation);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ILocation> this.validateOutput(plainLocation, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     };
 
     /**

@@ -365,11 +365,11 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
 
-        const plainReview: IReview = review.toJSON<IReview>();
+        const validatedOutput = <IReview> this.validateOutput(review.toJSON<IReview>());
 
-        await this.cacheUtils.put(cacheKey, plainReview);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IReview> this.validateOutput(plainReview);
+        return validatedOutput;
     };
 
     /**

@@ -200,6 +200,7 @@ export class NgoServiceImpl implements NgoService
         }
 
         const validatedOutput = <INgo> this.validateOutput(ngo.toJSON<INgo>());
+
         await this.cacheUtils.put(cacheKey, validatedOutput);
 
         return validatedOutput;
@@ -249,9 +250,11 @@ export class NgoServiceImpl implements NgoService
             plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        await this.cacheUtils.put(cacheKey, plainNgos);
+        const validatedOutput = <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
 
-        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -298,9 +301,11 @@ export class NgoServiceImpl implements NgoService
             plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        await this.cacheUtils.put(cacheKey, plainNgos);
+        const validatedOutput = <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
 
-        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

@@ -326,11 +326,11 @@ export class CompanyServiceImpl implements CompanyService
             throw new ServerError(ServerError.NOT_FOUND, `Failed to find company with ${id} `);
         }
 
-        const plainCompany: ICompany = company.toJSON<ICompany>();
+        const validatedOutput = <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainCompany);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ICompany> this.validateOutput(plainCompany, (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     };
 
     /**
@@ -387,11 +387,11 @@ export class CompanyServiceImpl implements CompanyService
             return null;
         }
 
-        const plainCompany: ICompany = company.toJSON<ICompany>();
+        const validatedOutput = <ICompany> this.validateOutput(company.toJSON<ICompany>(), (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
-        await this.cacheUtils.put(cacheKey, plainCompany);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ICompany> this.validateOutput(plainCompany, (options && (options && Object.keys(options).length)) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        return validatedOutput;
     }
 
     /**

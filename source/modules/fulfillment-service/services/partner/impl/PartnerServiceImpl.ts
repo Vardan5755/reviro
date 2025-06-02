@@ -239,11 +239,11 @@ export class PartnerServiceImpl implements PartnerService
             throw new ServerError(ServerError.NOT_FOUND, `Partner with ID ${id} does not exist`);
         }
 
-        const plainPartner: IPartner = partner.toJSON<IPartner>();
+        const validatedOutput = <IPartner> this.validateOutput(partner.toJSON<IPartner>());
 
-        await this.cacheUtils.put(cacheKey, plainPartner);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <IPartner> this.validateOutput(partner.toJSON<IPartner>());
+        return validatedOutput;
     }
 
     /**

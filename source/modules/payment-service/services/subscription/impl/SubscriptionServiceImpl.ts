@@ -199,11 +199,11 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with ID ${id} not found.`);
         }
 
-        const plainSubscription: ISubscription = subscription.toJSON<ISubscription>();
+        const validatedOutput = <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
 
-        await this.cacheUtils.put(cacheKey, plainSubscription);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ISubscription> this.validateOutput(plainSubscription);
+        return validatedOutput;
     };
 
     /**
@@ -273,11 +273,11 @@ export class SubscriptionServiceImpl implements SubscriptionService
             throw new ServerError(ServerError.NOT_FOUND, `Subscription with location ID ${id} not found.`);
         }
 
-        const plainSubscription: ISubscription = subscription.toJSON<ISubscription>();
+        const validatedOutput = <ISubscription> this.validateOutput(subscription.toJSON<ISubscription>());
 
-        await this.cacheUtils.put(cacheKey, plainSubscription);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
 
-        return <ISubscription> this.validateOutput(plainSubscription);
+        return validatedOutput;
     };
 
     /**

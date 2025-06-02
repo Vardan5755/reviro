@@ -261,9 +261,11 @@ export class InventoryServiceImpl implements InventoryService
             requestedComboSet.has(`${entry.item_id}::${entry.partner.partner_id}`)
         );
 
-        await this.cacheUtils.put(cacheKey, finalFlattened);
+        const validatedOutput = <IFlattenedInventoryItem> this.validateOutput(finalFlattened, ItemValidationTypes.INVENTORIES_PLAIN);
 
-        return <IFlattenedInventoryItem> this.validateOutput(finalFlattened, ItemValidationTypes.INVENTORIES_PLAIN);
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
