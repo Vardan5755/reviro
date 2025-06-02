@@ -320,7 +320,10 @@ export class OrderServiceImpl implements OrderService
             order = await Order.findByPk(id, {
                 ...options,
                 include: [
-                    Partner,
+                    {
+                        model: Partner,
+                        include: [PartnerItems]
+                    },
                     {
                         model: Item,
                         through: {
@@ -349,10 +352,20 @@ export class OrderServiceImpl implements OrderService
 
         this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(plainOrder, service_data.verified_user);
 
+        const itemIdCurrentStockMap: Record<string, number> = {};
+
+        order?.partner?.partner_items?.map((item: IPartnerItem): void =>
+        {
+            const itemId: string = item.item_id;
+            const currentStock: number = item.current_stock;
+            itemIdCurrentStockMap[itemId] = Number(currentStock);
+        });
+
         const result: IOrder = {
             ...plainOrder,
             items: plainOrder.items.map((item: IItem) => ({
                 ...item,
+                current_stock: itemIdCurrentStockMap[item.item_id],
                 order_quantity: Number(item.order_items.order_quantity),
                 received_quantity: Number(item.order_items.received_quantity)
             }))
@@ -417,7 +430,7 @@ export class OrderServiceImpl implements OrderService
 
         orders.data.map((order: IOrder): void =>
         {
-            order?.partner?.partner_items?.map((item: IPartnerItem) =>
+            order?.partner?.partner_items?.map((item: IPartnerItem): void =>
             {
                 const itemId: string = item.item_id;
                 const currentStock: number = item.current_stock;
