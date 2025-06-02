@@ -183,7 +183,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const plainCustomerOrder: ICustomerOrder = customerOrder.toJSON<ICustomerOrder>();
 
-        this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
         try
         {
@@ -373,7 +373,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const plainCustomerOrder: ICustomerOrder = customerOrder.toJSON<ICustomerOrder>();
 
-        this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
         const batchMap = new Map<string, string[]>();
 
