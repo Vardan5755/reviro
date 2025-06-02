@@ -133,8 +133,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to create item with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM);
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER_ITEMS);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
 
         try
         {
@@ -199,8 +198,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM);
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER_ITEMS);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
 
         return { id };
     };
@@ -289,8 +287,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to update item: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM);
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PARTNER_ITEMS);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
 
         try
         {
