@@ -126,7 +126,7 @@ export class OrderServiceImpl implements OrderService
 
             const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
 
-            const order: Order = await Order.create({ ...body, partner_id: partnerId }, { transaction });
+            order = await Order.create({ ...body, partner_id: partnerId }, { transaction });
 
             const orderItems: OrderItems[] = await OrderItems.bulkCreate(
                 body.items.map((item: IItem): IOrderItem => ({
