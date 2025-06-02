@@ -20,11 +20,11 @@ export class UserDataValidator
         parent_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(Constants.NULL),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(Constants.NULL),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
