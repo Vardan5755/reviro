@@ -90,6 +90,42 @@ export class AuthUtils
     }
 
     /**
+     * Checks if the verified user is a direct child account of the target user.
+     *
+     * @param verifiedUser - The verified user profile.
+     * @param targetUser - The target user to check against.
+     * @returns True if the verified user is a direct child account of the target user, false otherwise.
+     * @throws BadRequestError if either verifiedUser or targetUser is not provided.
+     */
+    public static isDirectChildAccount(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        if (!verifiedUser || !targetUser)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Both verified user and target user are required to check direct child account status.");
+        }
+
+        return verifiedUser.parent_id === targetUser.user_id;
+    }
+
+    /**
+     * Checks if the verified user is a direct parent account of the target user.
+     *
+     * @param verifiedUser - The verified user profile.
+     * @param targetUser - The target user to check against.
+     * @returns True if the verified user is a direct parent account of the target user, false otherwise.
+     * @throws BadRequestError if either verifiedUser or targetUser is not provided.
+     */
+    public static isDirectParentAccount(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        if (!verifiedUser || !targetUser)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Both verified user and target user are required to check direct parent account status.");
+        }
+
+        return targetUser.parent_id === verifiedUser.id;
+    }
+
+    /**
      * Checks if the user can update another user.
      *
      * @param verifiedUser - The user who is trying to update.
@@ -100,8 +136,8 @@ export class AuthUtils
     {
         const isSelf: boolean = verifiedUser.id === targetUser.user_id;
         const isAdmin: boolean = !AuthUtils.isNotInternalAdmin(verifiedUser);
-        const isDirectChild: boolean = verifiedUser.parent_id === targetUser.user_id;
-        const isDirectParent: boolean = targetUser.parent_id === verifiedUser.id;
+        const isDirectChild: boolean = AuthUtils.isDirectChildAccount(verifiedUser, targetUser);
+        const isDirectParent: boolean = AuthUtils.isDirectParentAccount(verifiedUser, targetUser);
 
         if (isSelf)
         {
