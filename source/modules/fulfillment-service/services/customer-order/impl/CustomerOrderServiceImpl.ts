@@ -510,7 +510,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     };
                 })
             };
-        });
+        }).sort((a, b) => b.created_at - a.created_at);
 
         return <IPaginatedResult<ICustomerOrder>> this.validateOutput(customerOrders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
