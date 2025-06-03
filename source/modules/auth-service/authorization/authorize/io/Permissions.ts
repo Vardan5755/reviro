@@ -335,6 +335,7 @@ export enum RegionPermissions
 export enum CustomerOrderPermissions
 {
     CREATE_CUSTOMER_ORDER = "create:customer:order",
+    CREATE_CUSTOMER_ORDER_STRICT = "create:customer:order:strict",
     READ_CUSTOMER_ORDER = "read:customer:order",
     UPDATE_CUSTOMER_ORDER = "update:customer:order",
     DELETE_CUSTOMER_ORDER = "delete:customer:order",
