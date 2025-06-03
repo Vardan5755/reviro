@@ -138,7 +138,7 @@ export class UserServiceImpl implements UserService
                 body.parent_id = verifiedUser.id;
             }
 
-            const validBody: Partial<IUser> = FilterUtils.filterValidObjectValues<IUser>(body);
+            const validBody: Partial<IUser> = FilterUtils.filterValidObjectValues<IUser>(body, true);
 
             user = await User.create(validBody, { transaction });
 

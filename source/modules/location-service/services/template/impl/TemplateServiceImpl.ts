@@ -215,7 +215,7 @@ export class TemplateServiceImpl implements TemplateService
             const groupKey = `${material_type}-${name}`;
             const entry = {
                 format,
-                preview_path: `/assets/${file_path}/preview.png`,
+                preview_path: `/assets/${file_path}/preview_${template.locale}.png`,
                 generated_path: template.generated_path,
                 qr_code: template.qr_code
             };
