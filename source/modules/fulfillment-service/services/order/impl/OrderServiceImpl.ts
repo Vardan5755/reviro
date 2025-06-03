@@ -472,7 +472,7 @@ export class OrderServiceImpl implements OrderService
                     threshold_quantity: Number(item.order_items.threshold_quantity)
                 }))
             };
-        });
+        }).sort((a, b) => b.created_at - a.created_at);
 
         return <IPaginatedResult<IOrder>> this.validateOutput(orders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
