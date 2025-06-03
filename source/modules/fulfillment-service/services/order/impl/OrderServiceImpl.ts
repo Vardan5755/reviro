@@ -340,7 +340,10 @@ export class OrderServiceImpl implements OrderService
                             as: "order_items",
                             attributes: [
                                 "order_quantity",
-                                "received_quantity"
+                                "received_quantity",
+                                "batch_size",
+                                "min_order_quantity",
+                                "threshold_quantity"
                             ]
                         },
                         include: [Partner]
@@ -377,7 +380,10 @@ export class OrderServiceImpl implements OrderService
                 ...item,
                 current_stock: itemIdCurrentStockMap[item.item_id],
                 order_quantity: Number(item.order_items.order_quantity),
-                received_quantity: Number(item.order_items.received_quantity)
+                received_quantity: Number(item.order_items.received_quantity),
+                batch_size: Number(item.order_items.batch_size),
+                min_order_quantity: Number(item.order_items.min_order_quantity),
+                threshold_quantity: Number(item.order_items.threshold_quantity)
             }))
         };
 
