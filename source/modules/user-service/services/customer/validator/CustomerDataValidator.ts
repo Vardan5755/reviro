@@ -285,7 +285,7 @@ export class CustomerDataValidator
         lead_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         roles: JwtValidator.outputRolesSchema,
         groups: JwtValidator.outputGroupsSchema,
-        companies: joi.array().items(CompanyDataValidator.outputAttributesSchema).required(),
+        companies: joi.array().items(CompanyDataValidator.outputAttributesSchema).allow(Constants.NULL),
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
