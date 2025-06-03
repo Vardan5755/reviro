@@ -74,6 +74,7 @@ import { IServiceData } from "@modules/auth-service/authorization/authorize/io/I
 import { v4 as uuidv4 } from "uuid";
 import { HashUtils } from "@utils/hash/HashUtils";
 import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
+import Company from "@config/db/models/Company";
 
 dotenv.config();
 
@@ -757,7 +758,11 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            const customers: IPaginatedResult<ICustomer> = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where, ...options });
+            const customers: IPaginatedResult<ICustomer> = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, {
+                where,
+                include: { model: Company, attributes: ["name"] },
+                ...options
+            });
 
             return this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL) as IPaginatedResult<ICustomer>;
         }
