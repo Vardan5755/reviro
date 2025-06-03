@@ -48,7 +48,8 @@ export class ItemDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        order_quantity: joi.number().required()
+        order_quantity: joi.number().required(),
+        batch_size: joi.number().required()
     });
 
     /**

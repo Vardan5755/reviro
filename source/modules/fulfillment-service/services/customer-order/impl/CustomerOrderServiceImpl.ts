@@ -131,7 +131,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,
-                order_quantity: item.order_quantity,
+                order_quantity: item.order_quantity * item.batch_size,
                 customer_order_id: customerOrder.customer_order_id
             }));
 
