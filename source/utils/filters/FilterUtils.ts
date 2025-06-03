@@ -18,7 +18,7 @@ export class FilterUtils
                 ([
                     _,
                     value
-                ]): boolean => value !== null && value !== undefined
+                ]): boolean => value !== null && value !== undefined && value !== ""
             )
         ) as Partial<T>;
     }

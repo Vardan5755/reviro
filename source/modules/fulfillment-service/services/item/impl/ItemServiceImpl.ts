@@ -90,12 +90,12 @@ export class ItemServiceImpl implements ItemService
      * Creates a new item.
      *
      * @param body - The request body containing item data.
-     * @param service_data - The service data containing user information.
+     * @param _service_data - The service data containing user information.
      * @returns The created item.
      * @throws ValidationError if validation fails.
      * @throws ServerError if item creation fails.
      */
-    public async create(body: Partial<IItem>, service_data: IServiceData): Promise<IItem>
+    public async create(body: Partial<IItem>, _service_data: IServiceData): Promise<IItem>
     {
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
@@ -288,7 +288,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to update item: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS, CacheKeys.ORDER, CacheKeys.CUSTOMER_ORDER);
 
         try
         {

@@ -31,6 +31,7 @@ export interface IItem
     batch_urls?: string[];
     created_at?: number;
     updated_at?: number;
+    deleted_at?: number;
 }
 
 export interface IPartnerItems extends IItem

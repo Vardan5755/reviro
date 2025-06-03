@@ -43,6 +43,7 @@ import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { ActorUtils } from "@common/actor/ActorUtils";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { BadRequestError } from "@errors/BadRequestError";
+import { FilterUtils } from "@utils/filters/FilterUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -137,7 +138,9 @@ export class UserServiceImpl implements UserService
                 body.parent_id = verifiedUser.id;
             }
 
-            user = await User.create(body, { transaction });
+            const validBody: Partial<IUser> = FilterUtils.filterValidObjectValues<IUser>(body);
+
+            user = await User.create(validBody, { transaction });
 
             const promises = [];
             let combinedRoles: IRole[] = body.roles || [];

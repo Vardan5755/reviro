@@ -24,6 +24,9 @@ export interface IOrderItem
     item_id: string;
     order_quantity: number;
     received_quantity: number;
+    batch_size: number;
+    min_order_quantity: number;
+    threshold_quantity: number;
 }
 
 export interface IGenerateBatchesForOrder

@@ -9,16 +9,10 @@ import {
     ICustomerMetrics,
     ILocationMetrics
 } from "@modules/company-service/services/io/IMetrics";
-import {
-    Consumer
-} from "@modules/notification-service/messaging/rabbit/io/Consumer";
-import {
-    MessageValidator
-} from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
+import { Consumer } from "@modules/notification-service/messaging/rabbit/io/Consumer";
+import { MessageValidator } from "@modules/notification-service/messaging/rabbit/validator/MessageValidator";
 import { IReview } from "@modules/review-service/services/io/IReview";
-import {
-    ReviewConstants
-} from "@modules/review-service/services/io/ReviewConstants";
+import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
 import { NumberFormatter } from "@utils/formatter/number/NumberFormatter";
 import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
@@ -193,6 +187,7 @@ export class MetricsCommandHandler implements Consumer
             let total_bad: number = Number(newMetrics.total_bad);
             let rating_sum: number = Number(newMetrics.rating_sum);
             let chart_data: IChartData[] = newMetrics.chart_data || [];
+            let total_trees: number = Number(newMetrics.total_trees) || 0;
 
             if (existing)
             {
@@ -200,6 +195,7 @@ export class MetricsCommandHandler implements Consumer
                 total_good += Number(existing.total_good);
                 total_bad += Number(existing.total_bad);
                 rating_sum += Number(existing.rating) * Number(existing.total_reviews);
+                total_trees += Number(existing.total_trees) || 0;
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
@@ -211,7 +207,8 @@ export class MetricsCommandHandler implements Consumer
                 total_good,
                 total_bad,
                 rating,
-                chart_data
+                chart_data,
+                total_trees
             });
         }
 
@@ -221,7 +218,8 @@ export class MetricsCommandHandler implements Consumer
                 "total_good",
                 "total_bad",
                 "rating",
-                "chart_data"
+                "chart_data",
+                "total_trees"
             ],
             transaction
         });
@@ -250,7 +248,8 @@ export class MetricsCommandHandler implements Consumer
                     total_good: 0,
                     total_bad: 0,
                     rating_sum: 0,
-                    chart_data: []
+                    chart_data: [],
+                    total_trees: 0
                 });
             }
 
@@ -259,6 +258,11 @@ export class MetricsCommandHandler implements Consumer
             metrics.total_good += sentiment === ReviewConstants.GOOD ? 1 : 0;
             metrics.total_bad += sentiment === ReviewConstants.BAD ? 1 : 0;
             metrics.rating_sum += rating;
+
+            if (review.source === ReviewConstants.REVIRO)
+            {
+                metrics.total_trees += 1;
+            }
 
             const dayTimestamp: number = this.getDayStartTimestamp(time);
 
@@ -310,7 +314,8 @@ export class MetricsCommandHandler implements Consumer
                     total_good: 0,
                     total_bad: 0,
                     rating_sum: 0,
-                    chart_data: []
+                    chart_data: [],
+                    total_trees: 0
                 });
             }
 
@@ -321,6 +326,7 @@ export class MetricsCommandHandler implements Consumer
             customerMetrics.total_good += companyMetrics.total_good;
             customerMetrics.total_bad += companyMetrics.total_bad;
             customerMetrics.rating_sum += companyMetrics.rating_sum;
+            customerMetrics.total_trees += companyMetrics.total_trees || 0;
 
             customerMetrics.chart_data = this.mergeChartData(
                 customerMetrics.chart_data || [],

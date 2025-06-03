@@ -141,7 +141,10 @@ export class OrderServiceImpl implements OrderService
                     order_id: order.order_id,
                     item_id: item.item_id,
                     order_quantity: item.order_quantity,
-                    received_quantity: item.received_quantity || 0
+                    received_quantity: item.received_quantity || 0,
+                    batch_size: item.batch_size,
+                    min_order_quantity: item.min_order_quantity,
+                    threshold_quantity: item.threshold_quantity
                 })),
                 { transaction, returning: true }
             );
@@ -292,7 +295,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER, CacheKeys.ITEM);
 
         return await this.getValidatedOrderWithItems(id);
     }
@@ -420,9 +423,13 @@ export class OrderServiceImpl implements OrderService
                             as: "order_items",
                             attributes: [
                                 "order_quantity",
-                                "received_quantity"
+                                "received_quantity",
+                                "batch_size",
+                                "min_order_quantity",
+                                "threshold_quantity"
                             ]
                         },
+                        paranoid: false,
                         include: [Partner]
                     }
                 ]
@@ -453,7 +460,10 @@ export class OrderServiceImpl implements OrderService
                     ...item,
                     current_stock: itemIdCurrentStockMap[item.item_id],
                     order_quantity: Number(item.order_items.order_quantity),
-                    received_quantity: Number(item.order_items.received_quantity)
+                    received_quantity: Number(item.order_items.received_quantity),
+                    batch_size: Number(item.order_items.batch_size),
+                    min_order_quantity: Number(item.order_items.min_order_quantity),
+                    threshold_quantity: Number(item.order_items.threshold_quantity)
                 }))
             };
         });
@@ -810,7 +820,10 @@ export class OrderServiceImpl implements OrderService
             order_id: orderId,
             item_id: item.item_id,
             order_quantity: item.order_quantity,
-            received_quantity: item.received_quantity || 0
+            received_quantity: item.received_quantity || 0,
+            batch_size: item.batch_size,
+            min_order_quantity: item.min_order_quantity,
+            threshold_quantity: item.threshold_quantity
         }));
 
         return await OrderItems.bulkCreate(newOrderItems, {
@@ -839,7 +852,10 @@ export class OrderServiceImpl implements OrderService
                         as: "order_items",
                         attributes: [
                             "order_quantity",
-                            "received_quantity"
+                            "received_quantity",
+                            "batch_size",
+                            "min_order_quantity",
+                            "threshold_quantity"
                         ]
                     },
                     include: [Partner]
@@ -851,10 +867,13 @@ export class OrderServiceImpl implements OrderService
 
         return <IOrder> this.validateOutput({
             ...plain,
-            items: plain.items.map(item => ({
+            items: plain.items.map((item: IItem): IItem => ({
                 ...item,
                 order_quantity: Number(item.order_items.order_quantity),
-                received_quantity: Number(item.order_items.received_quantity)
+                received_quantity: Number(item.order_items.received_quantity),
+                batch_size: Number(item.order_items.batch_size),
+                min_order_quantity: Number(item.order_items.min_order_quantity),
+                threshold_quantity: Number(item.order_items.threshold_quantity)
             }))
         });
     }

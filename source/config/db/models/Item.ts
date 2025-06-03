@@ -6,6 +6,7 @@ import Partner from "@config/db/models/Partner";
 import PartnerItems from "@config/db/models/PartnerItems";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
+    BeforeDestroy,
     BelongsToMany,
     Column,
     DataType,
@@ -25,7 +26,14 @@ interface ItemCreationAttributes extends Omit<IItem, "item_id" | "created_at" | 
 /**
  * Model representing an Items.
  */
-@Table({ tableName: "items", timestamps: false })
+@Table({
+    tableName: "items",
+    timestamps: true,
+    paranoid: true,
+    createdAt: "created_at",
+    updatedAt: "updated_at",
+    deletedAt: "deleted_at"
+})
 export default class Item extends Model<IItem, ItemCreationAttributes>
 {
     @PrimaryKey
@@ -61,7 +69,7 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     declare description: string;
 
     @Index
-    @Column({ type: DataType.STRING, unique:true, allowNull: false })
+    @Column({ type: DataType.STRING, unique: true, allowNull: false })
     declare heroboard_url: string;
 
     @Column({ type: DataType.NUMBER, allowNull: false })
@@ -84,6 +92,11 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     })
     declare updated_at: number;
 
+    @Column({
+        type: DataType.BIGINT
+    })
+    declare deleted_at: number;
+
     @BelongsToMany(() => Partner, {
         through: () => PartnerItems,
         constraints: false
@@ -104,4 +117,11 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
 
     @HasMany(() => PartnerItems)
     declare partner_items: PartnerItems[];
+
+    @BeforeDestroy
+    static softDeleteAsNumber(instance: Item): void
+    {
+        instance.setDataValue("deleted_at", Date.now());
+    }
 }
+
