@@ -289,6 +289,7 @@ export class CustomerDataValidator
         created_at: joi.number().required(),
         updated_at: joi.number().required()
     });
+
     /**
      * Schema for validating the output of a customer.
      */

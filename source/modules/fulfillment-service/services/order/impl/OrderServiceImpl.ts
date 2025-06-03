@@ -240,9 +240,9 @@ export class OrderServiceImpl implements OrderService
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
         const orderToUpdate: Order = await this.fetchOrderOrFail(id);
 
-        if (orderToUpdate.status === OrderStatus.ORDER_APPROVED)
+        if (orderToUpdate.status === OrderStatus.ORDER_RECEIVED)
         {
-            throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
+            throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been received.");
         }
 
         this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, user);
