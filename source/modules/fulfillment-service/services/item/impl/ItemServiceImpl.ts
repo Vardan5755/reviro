@@ -196,7 +196,7 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS, CacheKeys.ORDER, CacheKeys.CUSTOMER_ORDER);
 
         return { id };
     };
