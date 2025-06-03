@@ -86,7 +86,7 @@ export class CustomerOrderDataValidator
      * Schema for validating the request body of assigning batches to customer-orders.
      */
     private static assignBatchesRequestBodySchema: ObjectSchema = joi.object().keys({
-        redirect_url: joi.string().max(Constants.MAX_STRING_LENGTH).uri().required(),
+        redirect_url: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
