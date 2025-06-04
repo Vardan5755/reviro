@@ -1,9 +1,9 @@
-import { Credentials } from "@tests/config/api-tests/variables.config";
-import { createLogger } from "@utils/logger/Log";
+import {Credentials} from "@tests/config/api-tests/variables.config";
+import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
 import request from "supertest";
-import { LoginTypes } from "@tests/utils/auth/LoginTypes";
-import { MockLogin } from "@tests/utils/mock-data/testData";
+import {LoginTypes} from "@tests/utils/auth/LoginTypes";
+import {MockLogin} from "@tests/utils/mock-data/testData";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -37,7 +37,7 @@ describe("Login API", () =>
 
     test("case 2: should return 400 for missing required fields", async () =>
     {
-        const incompleteData = { email: "superadmin@gmail.com", password: "12345678" };
+        const incompleteData = { email: "superadmin@gmail.com", password: "Pass123!" };
         const response = await login(incompleteData);
         logger.info("Test case 2: Missing Fields Response:", response.body, "Status: ", response.statusCode);
 
@@ -81,7 +81,7 @@ describe("Login API", () =>
 
     test("case 6: should return 400 for missing required fields", async () =>
     {
-        const invalidTypeData = { login_type: LoginTypes.USER_LOGIN, password: "12345678" };
+        const invalidTypeData = { login_type: LoginTypes.USER_LOGIN, password: "Pass123!" };
         const response = await login(invalidTypeData);
         logger.info("Test case 6: Missing required field Response:", response.body, "Status: ", response.statusCode);
 
@@ -136,7 +136,7 @@ describe("Login API", () =>
 
     test("case 11: should return 404 for non compatible value", async () =>
     {
-        const invalidValueData = { email: "superadmin@gmail.com", login_type: LoginTypes.CUSTOMER_LOGIN, password: "12345678" };
+        const invalidValueData = { email: "superadmin@gmail.com", login_type: LoginTypes.CUSTOMER_LOGIN, password: "Pass123!" };
         const response = await login(invalidValueData);
         logger.info("Test case 11: Non compatible Response:", response.body, "Status: ", response.statusCode);
 

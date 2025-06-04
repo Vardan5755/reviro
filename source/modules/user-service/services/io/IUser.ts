@@ -1,6 +1,4 @@
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 
 export interface IUser
@@ -25,6 +23,7 @@ export interface IUser
     email: string;
     groups?: IGroup[];
     roles?: IRole[];
+    permissions?: string[];
     created_at: number;
     updated_at: number;
 }

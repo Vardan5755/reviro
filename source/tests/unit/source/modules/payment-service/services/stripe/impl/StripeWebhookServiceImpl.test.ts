@@ -1,58 +1,58 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { StripeWebhookServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeWebhookServiceImpl";
-import { StripeWebhookService } from "@modules/payment-service/services/stripe/StripeWebhookService";
-import { StripeEventTypes } from "@modules/payment-service/services/stripe/io/StripeEventTypes";
-import {
-    PaymentDataValidator
-} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
-import { ValidationError } from "@errors/ValidationError";
-import { ServerError } from "@errors/ServerError";
-import { StripeError } from "@errors/StripeError";
-import {
-    CompanyServiceImpl
-} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {InstantiationError} from "@errors/InstantiationError";
+import {StripeWebhookServiceImpl} from "@modules/payment-service/services/stripe/impl/StripeWebhookServiceImpl";
+import {StripeWebhookService} from "@modules/payment-service/services/stripe/StripeWebhookService";
+import {StripeEventTypes} from "@modules/payment-service/services/stripe/io/StripeEventTypes";
+import {PaymentDataValidator} from "@modules/payment-service/services/stripe/validator/PaymentDataValidator";
+import {ValidationError} from "@errors/ValidationError";
+import {ServerError} from "@errors/ServerError";
+import {StripeError} from "@errors/StripeError";
+import {CompanyServiceImpl} from "@modules/company-service/services/company/impl/CompanyServiceImpl";
+import {CustomerServiceImpl} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 import Company from "@config/db/models/Company";
-import {
-    SubscriptionServiceImpl
-} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
-import { SocketManager } from "@config/messaging/socket/SocketManager";
-import { OnboardingStatuses } from "@modules/user-service/services/io/ICustomer";
-import { SocketEvents } from "@config/messaging/socket/io/ISocket";
+import {SubscriptionServiceImpl} from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
+import {SocketManager} from "@config/messaging/socket/SocketManager";
+import {OnboardingStatuses} from "@modules/user-service/services/io/ICustomer";
+import {SocketEvents} from "@config/messaging/socket/io/ISocket";
+import {StripeServiceImpl} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
+import {createLogger} from "@utils/logger/Log";
+import pino from "pino";
+import {CustomerSignupServiceImpl} from "@modules/user-service/services/customer/impl/CustomerSignupServiceImpl";
+import {BillingServiceImpl} from "@modules/payment-service/services/billing/impl/BillingServiceImpl";
+import {PaymentFlowType} from "@modules/payment-service/services/io/PaymentConstants";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/payment-service/services/stripe/impl/StripeServiceImpl");
+jest.mock("@utils/logger/Log", () => ({
+    createLogger: jest.fn().mockReturnValue({
+        warn: jest.fn(),
+        error: jest.fn(),
+        info: jest.fn(),
+    })
+}));
 
-describe("StripeWebhookServiceImpl", (): void =>
-{
+const logger: pino.Logger = createLogger(module);
+
+describe("StripeWebhookServiceImpl", (): void => {
     let service: StripeWebhookServiceImpl;
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         service = StripeWebhookServiceImpl.getInstance() as StripeWebhookServiceImpl;
     });
 
-    describe("getInstance", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("getInstance", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: StripeWebhookService = StripeWebhookServiceImpl.getInstance();
             const instance2: StripeWebhookService = StripeWebhookServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): StripeWebhookServiceImpl => new StripeWebhookServiceImpl((): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): StripeWebhookServiceImpl => new StripeWebhookServiceImpl((): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    describe("handleCheckoutSessionCompleted", (): void =>
-    {
+    describe("handleCheckoutSessionCompleted", (): void => {
         const mockEvent = {
             type: "checkout.session.completed",
             data: {
@@ -61,7 +61,10 @@ describe("StripeWebhookServiceImpl", (): void =>
                     subscription: "sub_123",
                     customer: "cus_123",
                     metadata: {
-                        create_payment: JSON.stringify({ email: "customer_email@example.com", subscription: { plan_id: "plan_123" } })
+                        create_payment: JSON.stringify({
+                            email: "customer_email@example.com",
+                            subscription: {plan_id: "plan_123"}
+                        })
                     }
                 }
             }
@@ -84,8 +87,7 @@ describe("StripeWebhookServiceImpl", (): void =>
             broadcast: jest.fn()
         };
 
-        beforeEach((): void =>
-        {
+        beforeEach((): void => {
             jest.clearAllMocks();
             jest.spyOn(CustomerServiceImpl, "getInstance").mockReturnValue(mockCustomerService as any);
             jest.spyOn(CompanyServiceImpl, "getInstance").mockReturnValue(mockCompanyService as any);
@@ -93,11 +95,10 @@ describe("StripeWebhookServiceImpl", (): void =>
             jest.spyOn(SocketManager, "getInstance").mockReturnValue(mockSocketManager as any);
         });
 
-        it("should successfully handle checkout session and update records", async (): Promise<void> =>
-        {
+        it("should successfully handle checkout session and update records", async (): Promise<void> => {
             const mockCustomer = {
                 customer_id: "cust_123",
-                companies: [{ company_id: "comp_123" }]
+                companies: [{company_id: "comp_123"}]
             };
 
             mockCustomerService.fetchByEmail.mockResolvedValue(mockCustomer);
@@ -108,10 +109,17 @@ describe("StripeWebhookServiceImpl", (): void =>
             await service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123");
 
             expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith(
-                { email: "customer_email@example.com" },
+                {email: "customer_email@example.com"},
                 true,
-                { include: [Company] }
+                expect.objectContaining({
+                    include: expect.arrayContaining([
+                        expect.objectContaining({
+                            model: Company,
+                        })
+                    ])
+                })
             );
+
 
             expect(mockCustomerService.update).toHaveBeenCalledWith({
                 id: "cust_123",
@@ -132,12 +140,11 @@ describe("StripeWebhookServiceImpl", (): void =>
 
             expect(mockSocketManager.broadcast).toHaveBeenCalledWith(
                 SocketEvents.SELF_ONBOARDING,
-                { onboarding_status: OnboardingStatuses.PAYMENT_CREATED }
+                {onboarding_status: OnboardingStatuses.PAYMENT_CREATED}
             );
         });
 
-        it("should throw an error if fetching customer fails", async (): Promise<void> =>
-        {
+        it("should throw an error if fetching customer fails", async (): Promise<void> => {
             mockCustomerService.fetchByEmail.mockRejectedValue(new Error("Database error"));
 
             await expect(service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123"))
@@ -147,29 +154,26 @@ describe("StripeWebhookServiceImpl", (): void =>
             expect(mockCustomerService.fetchByEmail).toHaveBeenCalled();
         });
 
-        it("should throw an error if updating customer fails", async (): Promise<void> =>
-        {
+        it("should throw an error if updating customer fails", async (): Promise<void> => {
             const mockCustomer = {
                 customer_id: "cust_123",
-                companies: [{ company_id: "comp_123" }]
+                companies: [{company_id: "comp_123"}]
             };
 
             mockCustomerService.fetchByEmail.mockResolvedValue(mockCustomer);
             mockCustomerService.update.mockRejectedValue(new Error("Update failed"));
-
             await expect(service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123"))
                 .rejects
-                .toThrow("Error finalizing subscription schedule: Update failed");
+                .toThrow("Error finalizing subscription schedule: CheckoutSession: Error updating customer or company: Update failed");
 
             expect(mockCustomerService.fetchByEmail).toHaveBeenCalled();
             expect(mockCustomerService.update).toHaveBeenCalled();
         });
 
-        it("should throw an error if subscription creation fails", async (): Promise<void> =>
-        {
+        it("should throw an error if subscription creation fails", async (): Promise<void> => {
             const mockCustomer = {
                 customer_id: "cust_123",
-                companies: [{ company_id: "comp_123" }]
+                companies: [{company_id: "comp_123"}]
             };
 
             mockCustomerService.fetchByEmail.mockResolvedValue(mockCustomer);
@@ -179,13 +183,12 @@ describe("StripeWebhookServiceImpl", (): void =>
 
             await expect(service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123"))
                 .rejects
-                .toThrow("Error finalizing subscription schedule: Subscription creation failed");
+                .toThrow("Error finalizing subscription schedule: CheckoutSession: Error updating customer or company: Subscription creation failed");
 
             expect(mockSubscriptionService.create).toHaveBeenCalled();
         });
 
-        it("should throw StripeError if no payment metadata is found", async (): Promise<void> =>
-        {
+        it("should throw StripeError if no payment metadata is found", async (): Promise<void> => {
             mockEvent.data.object.metadata.create_payment = undefined;
 
             await expect(service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123"))
@@ -193,8 +196,98 @@ describe("StripeWebhookServiceImpl", (): void =>
                 .toThrow(new StripeError(StripeError.METADATA_NOT_FOUND, "No payment metadata found for subscription sub_123"));
         });
 
-        it("should handle error when CustomerService.fetchByEmail fails", async (): Promise<void> =>
-        {
+        it("should handle signup flow and update billing and customer details", async (): Promise<void> => {
+            const mockCustomer = {
+                customer_id: "cust_123",
+                companies: [{
+                    company_id: "comp_123",
+                    billing: {
+                        billing_id: "bill_123"
+                    }
+                }]
+            };
+
+            const signupEvent = {
+                ...mockEvent,
+                data: {
+                    object: {
+                        ...mockEvent.data.object,
+                        metadata: {
+                            create_payment: JSON.stringify({
+                                email: "customer_email@example.com",
+                                subscription: {plan_id: "plan_123"}
+                            }),
+                            flow: PaymentFlowType.SIGNUP
+                        },
+                        custom_fields: [{
+                            key: "company_name",
+                            text: {value: "Test Co."}
+                        }]
+                    }
+                }
+            };
+
+            mockCustomerService.fetchByEmail.mockResolvedValue(mockCustomer);
+            mockCustomerService.update.mockResolvedValue({});
+            mockCompanyService.update.mockResolvedValue({});
+            mockSubscriptionService.create.mockResolvedValue({});
+            const mockCustomerSignupService = {
+                publishCustomerSignedEvent: jest.fn().mockResolvedValue({})
+            };
+
+            jest.spyOn(BillingServiceImpl.getInstance(), "update").mockReturnValue({} as any);
+            jest.spyOn(CustomerSignupServiceImpl, "getInstance").mockReturnValue(mockCustomerSignupService as any);
+            const mockStripeCustomer = {
+                name: "John Doe",
+                address: {
+                    line1: "123 Main St",
+                    city: "New York",
+                    country: "US",
+                    postal_code: "10001"
+                }
+            };
+
+            Object.defineProperty(service, "stripeManager", {
+                value: {
+                    stripeClient: jest.fn().mockReturnValue({
+                        customers: {
+                            retrieve: jest.fn().mockResolvedValue(mockStripeCustomer)
+                        }
+                    })
+                },
+                writable: true
+            });
+
+
+            await service["handleCheckoutSessionCompleted"](signupEvent as any, "acct_123");
+
+            expect(mockCustomerService.fetchByEmail).toHaveBeenCalled();
+            expect(mockCustomerService.update).toHaveBeenCalledWith(expect.objectContaining({
+                id: "cust_123",
+                onboarding_status: "PAYMENT_CREATED"
+            }));
+            expect(mockCompanyService.update).toHaveBeenCalledWith(expect.objectContaining({
+                id: "comp_123",
+                stripe_customer_id: "cus_123",
+                stripe_subscription_id: "sub_123"
+            }));
+            expect(BillingServiceImpl.getInstance().update).toHaveBeenCalledWith(expect.objectContaining({
+                street: "123 Main St",
+                city: "New York",
+                country: "US",
+                postcode: "10001"
+            }));
+            expect(mockCustomerSignupService.publishCustomerSignedEvent).toHaveBeenCalledWith(expect.objectContaining({
+                first_name: "John",
+                last_name: "Doe"
+            }));
+            expect(mockSocketManager.broadcast).toHaveBeenCalledWith(
+                SocketEvents.SIGNUP,
+                {onboarding_status: OnboardingStatuses.PAYMENT_CREATED}
+            );
+        });
+
+        it("should handle error when CustomerService.fetchByEmail fails", async (): Promise<void> => {
             mockCustomerService.fetchByEmail.mockRejectedValue(new Error("Customer fetch error"));
 
             await expect(service["handleCheckoutSessionCompleted"](mockEvent as any, "acct_123"))
@@ -203,8 +296,7 @@ describe("StripeWebhookServiceImpl", (): void =>
         });
     });
 
-    describe("handlePaymentMethodAttached", (): void =>
-    {
+    describe("handlePaymentMethodAttached", (): void => {
         const mockEvent = {
             type: "payment_method.attached",
             data: {
@@ -233,24 +325,26 @@ describe("StripeWebhookServiceImpl", (): void =>
             addPaymentMethod: jest.fn()
         };
 
-        beforeEach((): void =>
-        {
+        beforeEach((): void => {
             jest.clearAllMocks();
             jest.spyOn(service["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient as any);
             jest.spyOn(CompanyServiceImpl, "getInstance").mockReturnValue(mockCompanyService as any);
         });
 
-        it("should fetch customer by email and update company if no existing company found", async (): Promise<void> =>
-        {
+        it("should fetch customer by email and update company if no existing company found", async (): Promise<void> => {
             mockCompanyService.fetchByStripeId.mockResolvedValue(null);
 
             const mockCustomer = {
                 customer_id: "customer_123",
-                companies: [{ company_id: "company_123" }]
+                companies: [{company_id: "company_123"}]
             };
             jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockResolvedValue(mockCustomer as any);
 
             mockStripeClient.customers.update.mockResolvedValue({});
+
+            jest.spyOn(StripeServiceImpl, "getInstance").mockReturnValue({
+                payAllOpenInvoices: jest.fn().mockResolvedValue(undefined)
+            } as any);
 
             await service["handlePaymentMethodAttached"](mockEvent as any, "acct_123");
 
@@ -263,18 +357,52 @@ describe("StripeWebhookServiceImpl", (): void =>
                 company_id: "company_123"
             });
 
-            expect(CustomerServiceImpl.getInstance().fetchByEmail).toHaveBeenCalledWith({ email: "customer_email@example.com" }, false, { include: [Company] });
+            expect(CustomerServiceImpl.getInstance().fetchByEmail).toHaveBeenCalledWith({email: "customer_email@example.com"}, false, {include: [Company]});
         });
 
-        it("should handle payment method attached successfully", async (): Promise<void> =>
-        {
-            mockCompanyService.fetchByStripeId.mockResolvedValue({ stripe_customer_id: "cus_123", customer_id: "customer_id", company_id: "company_id" });
+        it("should log error if one of the parallel tasks fails", async (): Promise<void> => {
+            mockCompanyService.fetchByStripeId.mockResolvedValue({
+                stripe_customer_id: "cus_123",
+                customer_id: "customer_id",
+                company_id: "company_id"
+            });
+
             mockStripeClient.customers.update.mockResolvedValue({});
+
+            const errorMessage = "Failed to add payment method";
+
+            mockCompanyService.addPaymentMethod.mockRejectedValue(new Error(errorMessage));
+
+            const payAllOpenInvoicesMock = jest.fn().mockResolvedValue(undefined);
+            jest.spyOn(StripeServiceImpl, "getInstance").mockReturnValue({
+                payAllOpenInvoices: payAllOpenInvoicesMock
+            } as any);
+
+            await service["handlePaymentMethodAttached"](mockEvent as any, "acct_123");
+
+            expect(logger.error).toHaveBeenCalledWith(
+                expect.stringContaining("Stripe Webhook: PaymentMethodAttached: Error in parallel task:"),
+            );
+        });
+
+
+        it("should handle payment method attached successfully", async (): Promise<void> => {
+            mockCompanyService.fetchByStripeId.mockResolvedValue({
+                stripe_customer_id: "cus_123",
+                customer_id: "customer_id",
+                company_id: "company_id"
+            });
+
+            mockStripeClient.customers.update.mockResolvedValue({});
+
+            jest.spyOn(StripeServiceImpl, "getInstance").mockReturnValue({
+                payAllOpenInvoices: jest.fn().mockResolvedValue(undefined)
+            } as any);
 
             await service["handlePaymentMethodAttached"](mockEvent as any, "acct_123");
 
             expect(mockStripeClient.customers.update).toHaveBeenCalledWith("cus_123", {
-                invoice_settings: { default_payment_method: "pm_123" }
+                invoice_settings: {default_payment_method: "pm_123"}
             });
 
             expect(mockCompanyService.addPaymentMethod).toHaveBeenCalledWith({
@@ -287,8 +415,8 @@ describe("StripeWebhookServiceImpl", (): void =>
             });
         });
 
-        it("should throw StripeError if no customer is found for the payment method", async (): Promise<void> =>
-        {
+
+        it("should throw StripeError if no customer is found for the payment method", async (): Promise<void> => {
             mockStripeClient.customers.update.mockRejectedValue(new Error("Stripe error"));
 
             await expect(service["handlePaymentMethodAttached"](mockEvent as any, "acct_123"))
@@ -296,26 +424,32 @@ describe("StripeWebhookServiceImpl", (): void =>
                 .toThrow(new StripeError(StripeError.CUSTOMER_NOT_FOUND, "Failed to update company with payment method id: pm_123 with error: Stripe error"));
         });
 
-        it("should throw StripeError if customer not found for payment method", async (): Promise<void> =>
-        {
-            mockEvent.data.object.customer = null;
+        it("should throw StripeError if customer not found for payment method", async (): Promise<void> => {
+            mockEvent.data.object = {
+                id: "pm_123",
+                customer: "",
+                type: "card",
+                card: {last4: "1234"},
+                billing_details: {email: "email@example.com"}
+            };
 
-            await expect(service["handlePaymentMethodAttached"](mockEvent as any, "acct_123"))
-                .rejects
-                .toThrow(new StripeError(StripeError.CUSTOMER_NOT_FOUND, "No customer found for payment method pm_123"));
+            await expect(
+                service["handlePaymentMethodAttached"](mockEvent as any, "acct_123")
+            ).rejects.toThrow(
+                new StripeError(StripeError.CUSTOMER_NOT_FOUND, "No customer found for payment method pm_123")
+            );
         });
     });
 
-    describe("handleSubscriptionUpdated", (): void =>
-    {
-        const mockEvent = { type: "subscription.updated", data: { object: {} } };
+    describe("handleSubscriptionUpdated", (): void => {
+        const mockEvent = {type: "subscription.updated", data: {object: {}}};
         const mockStripeClient = {
             invoices: {
                 list: jest.fn(),
                 create: jest.fn(),
                 finalizeInvoice: jest.fn()
             },
-            invoiceItems:{
+            invoiceItems: {
                 create: jest.fn()
             },
             subscriptions: {
@@ -326,20 +460,18 @@ describe("StripeWebhookServiceImpl", (): void =>
         const stripeAccount = "acct_123";
         const subscriptionData = {
             status: "active",
-            metadata: { needs_trial_backcharge: "true", trial_days: "5", unit_amount: "100", interval_count: "1" },
+            metadata: {needs_trial_backcharge: "true", trial_days: "5", unit_amount: "100", interval_count: "1"},
             customer: "cus_123",
             currency: "usd",
             id: "sub_123"
         };
 
-        beforeEach((): void =>
-        {
+        beforeEach((): void => {
             jest.clearAllMocks();
         });
 
-        it("should skip trial charge if no draft invoice is found", async (): Promise<void> =>
-        {
-            mockStripeClient.invoices.list.mockResolvedValue({ data: [] });
+        it("should skip trial charge if no draft invoice is found", async (): Promise<void> => {
+            mockStripeClient.invoices.list.mockResolvedValue({data: []});
 
             jest.spyOn(service["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient as any);
 
@@ -352,11 +484,10 @@ describe("StripeWebhookServiceImpl", (): void =>
             expect(mockStripeClient.subscriptions.update).not.toHaveBeenCalled();
         });
 
-        it("should skip trial charge if subscription is not eligible", async (): Promise<void> =>
-        {
+        it("should skip trial charge if subscription is not eligible", async (): Promise<void> => {
             const invalidSubscriptionData = {
                 ...subscriptionData,
-                metadata: { needs_trial_backcharge: "false" }
+                metadata: {needs_trial_backcharge: "false"}
             };
 
             jest.spyOn(service["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient as any);
@@ -370,8 +501,7 @@ describe("StripeWebhookServiceImpl", (): void =>
             expect(mockStripeClient.subscriptions.update).not.toHaveBeenCalled();
         });
 
-        it("should throw an error if an exception occurs during processing", async (): Promise<void> =>
-        {
+        it("should throw an error if an exception occurs during processing", async (): Promise<void> => {
             mockStripeClient.invoices.list.mockRejectedValue(new Error("Stripe error"));
 
             jest.spyOn(service["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient as any);
@@ -383,15 +513,14 @@ describe("StripeWebhookServiceImpl", (): void =>
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to process trial charge with error: Stripe error"));
         });
 
-        it("should apply trial charge when draft invoice is found", async (): Promise<void> =>
-        {
+        it("should apply trial charge when draft invoice is found", async (): Promise<void> => {
             const validSubscriptionData = {
                 ...subscriptionData,
-                metadata: { needs_trial_backcharge: "true", trial_days: "5", unit_amount: "100", interval_count: "1" }
+                metadata: {needs_trial_backcharge: "true", trial_days: "5", unit_amount: "100", interval_count: "1"}
             };
 
-            const mockInvoice = { id: "invoice_123", subscription: "sub_123" };
-            mockStripeClient.invoices.list.mockResolvedValue({ data: [mockInvoice] });
+            const mockInvoice = {id: "invoice_123", subscription: "sub_123"};
+            mockStripeClient.invoices.list.mockResolvedValue({data: [mockInvoice]});
 
             mockStripeClient.invoiceItems.create.mockResolvedValue({});
             mockStripeClient.invoices.finalizeInvoice.mockResolvedValue({});
@@ -422,8 +551,7 @@ describe("StripeWebhookServiceImpl", (): void =>
         });
     });
 
-    describe("handleWebhook", (): void =>
-    {
+    describe("handleWebhook", (): void => {
         const mockData = {
             stripe_account: "acct_123",
             body: "test-body",
@@ -436,17 +564,15 @@ describe("StripeWebhookServiceImpl", (): void =>
             }
         };
 
-        beforeEach((): void =>
-        {
+        beforeEach((): void => {
             jest.spyOn(service["stripeManager"], "stripeClient").mockReturnValue(mockStripeClient as any);
-            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({ error: null, value: mockData });
+            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({error: null, value: mockData});
         });
 
-        it("should process subscription updated event", async (): Promise<void> =>
-        {
-            const mockEvent = { type: StripeEventTypes.SUBSCRIPTION_UPDATED };
+        it("should process subscription updated event", async (): Promise<void> => {
+            const mockEvent = {type: StripeEventTypes.SUBSCRIPTION_UPDATED};
 
-            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({ error: null, value: mockData });
+            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({error: null, value: mockData});
 
             const mockStripeClient = {
                 webhooks: {
@@ -463,19 +589,17 @@ describe("StripeWebhookServiceImpl", (): void =>
             expect(service["handleSubscriptionUpdated"]).toHaveBeenCalledWith(mockEvent, mockData.stripe_account);
         });
 
-        it("should throw ValidationError when data is invalid", async (): Promise<void> =>
-        {
+        it("should throw ValidationError when data is invalid", async (): Promise<void> => {
             PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({
-                error: { message: "Invalid body" },
+                error: {message: "Invalid body"},
                 value: mockData
             });
 
             await expect(service.handleWebhook(mockData)).rejects.toThrow(ValidationError);
         });
 
-        it("should throw ServerError when stripeClient fails", async (): Promise<void> =>
-        {
-            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({ error: null, value: mockData });
+        it("should throw ServerError when stripeClient fails", async (): Promise<void> => {
+            PaymentDataValidator.validateWebhookRequestBody = jest.fn().mockReturnValue({error: null, value: mockData});
 
             const mockStripeClient = {
                 webhooks: {
@@ -488,9 +612,8 @@ describe("StripeWebhookServiceImpl", (): void =>
             await expect(service.handleWebhook(mockData)).rejects.toThrow(ServerError);
         });
 
-        it("should process PAYMENT_METHOD_ATTACHED event", async (): Promise<void> =>
-        {
-            const mockEvent = { type: StripeEventTypes.PAYMENT_METHOD_ATTACHED };
+        it("should process PAYMENT_METHOD_ATTACHED event", async (): Promise<void> => {
+            const mockEvent = {type: StripeEventTypes.PAYMENT_METHOD_ATTACHED};
             mockStripeClient.webhooks.constructEventAsync.mockResolvedValue(mockEvent);
 
             service["handlePaymentMethodAttached"] = jest.fn();
@@ -500,9 +623,8 @@ describe("StripeWebhookServiceImpl", (): void =>
             expect(service["handlePaymentMethodAttached"]).toHaveBeenCalledWith(mockEvent, mockData.stripe_account);
         });
 
-        it("should process CHECKOUT_SESSION_COMPLETED event", async (): Promise<void> =>
-        {
-            const mockEvent = { type: StripeEventTypes.CHECKOUT_SESSION_COMPLETED };
+        it("should process CHECKOUT_SESSION_COMPLETED event", async (): Promise<void> => {
+            const mockEvent = {type: StripeEventTypes.CHECKOUT_SESSION_COMPLETED};
             mockStripeClient.webhooks.constructEventAsync.mockResolvedValue(mockEvent);
 
             service["handleCheckoutSessionCompleted"] = jest.fn();
@@ -511,5 +633,16 @@ describe("StripeWebhookServiceImpl", (): void =>
 
             expect(service["handleCheckoutSessionCompleted"]).toHaveBeenCalledWith(mockEvent, mockData.stripe_account);
         });
+
+        it("should log warning for unhandled event type", async (): Promise<void> => {
+            const mockEvent = {type: "UNHANDLED_EVENT_TYPE"}; // simulate an unknown event type
+
+            mockStripeClient.webhooks.constructEventAsync.mockResolvedValue(mockEvent);
+
+            await service.handleWebhook(mockData);
+
+            expect(logger.warn).toHaveBeenCalledWith(`Unhandled event type ${mockEvent.type}`);
+        });
+
     });
 });

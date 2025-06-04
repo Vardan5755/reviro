@@ -12,6 +12,7 @@ import { ServiceResponse } from "@utils/response/ServiceResponse";
 import { NextFunction, Request, Response } from "express";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
+import { IServiceData, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -105,7 +106,9 @@ export class CustomerControllerImpl implements CustomerController
 
         try
         {
-            customer = await this.service.onboard(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            customer = await this.service.onboard(req.body, {}, service_data);
         }
         catch (error)
         {

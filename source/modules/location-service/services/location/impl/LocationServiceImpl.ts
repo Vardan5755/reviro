@@ -48,6 +48,8 @@ import { FindOptions, Transaction } from "sequelize";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -63,17 +65,26 @@ export class LocationServiceImpl implements LocationService
     private static instance: LocationService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use LocationBaseRouter.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -85,7 +96,7 @@ export class LocationServiceImpl implements LocationService
     {
         if (!LocationServiceImpl.instance)
         {
-            LocationServiceImpl.instance = new LocationServiceImpl(Enforce);
+            LocationServiceImpl.instance = new LocationServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return LocationServiceImpl.instance;
@@ -124,6 +135,14 @@ export class LocationServiceImpl implements LocationService
 
         await this.checkSlugsAndPlaceIdsUniqueness(locationData);
 
+        let transaction: Transaction = null;
+
+        if (!options.transaction)
+        {
+            transaction = await PostgresManager.getInstance().sequelize.transaction();
+            options.transaction = transaction;
+        }
+
         try
         {
             if (!options.include || !Object.keys(options.include).length)
@@ -143,14 +162,6 @@ export class LocationServiceImpl implements LocationService
         for (const location of locations)
         {
             plainLocations.push(location.toJSON<ILocation>());
-        }
-
-        let transaction: Transaction = null;
-
-        if (!options.transaction)
-        {
-            transaction = await PostgresManager.getInstance().sequelize.transaction();
-            options.transaction = transaction;
         }
 
         try
@@ -189,6 +200,8 @@ export class LocationServiceImpl implements LocationService
                     TemplateServiceImpl.getInstance().fetchByLocationId({ location_id: location.location_id })
             ));
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
 
         return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
     };
@@ -321,6 +334,8 @@ export class LocationServiceImpl implements LocationService
 
             await transaction.commit();
 
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
+
             return <ILocation[]> this.validateOutput(plainLocations, ValidationTypes.BULK);
         }
         catch (error)
@@ -372,6 +387,8 @@ export class LocationServiceImpl implements LocationService
             returning: true
         });
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
+
         return <ILocation>locationToUpdate.toJSON<ILocation>();
     }
 
@@ -416,6 +433,8 @@ export class LocationServiceImpl implements LocationService
 
         await this.adjustLocationsMidSubscription(location.company_id, [], -1);
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.LOCATION);
+
         return { id };
     };
 
@@ -432,6 +451,16 @@ export class LocationServiceImpl implements LocationService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = true): Promise<ILocation>
     {
         const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.LOCATION);
+
+        const cachedLocation: ILocation = await this.cacheUtils.get<ILocation>(cacheKey);
+
+        if (cachedLocation)
+        {
+            return cachedLocation;
+        }
+
         let location: Location;
 
         const matched: RegExpMatchArray = id.match(Constants.MATCHERS.UUID_V4);
@@ -472,7 +501,11 @@ export class LocationServiceImpl implements LocationService
             return null;
         }
 
-        return <ILocation> this.validateOutput(location.toJSON<ILocation>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <ILocation> this.validateOutput(location.toJSON<ILocation>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

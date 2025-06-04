@@ -1,10 +1,8 @@
 import Batch from "@config/db/models/Batch";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
-import { IQrRedirect } from "@modules/public-access/services/io/IRedirect";
-import {
-    RedirectService
-} from "@modules/public-access/services/RedirectService";
+import { TQrRedirect } from "@modules/public-access/services/io/IRedirect";
+import { RedirectService } from "@modules/public-access/services/RedirectService";
 import process from "node:process";
 
 /**
@@ -53,7 +51,7 @@ export class RedirectServiceImpl implements RedirectService
      * @param body - The request body containing the QR code information.
      * @throws ServerError if the batch is not found or the redirect URL is missing.
      */
-    public async resolveRedirect(body: IQrRedirect): Promise<string>
+    public async resolveRedirect(body: TQrRedirect): Promise<string>
     {
         const { item_slug, batch_number } = body;
 

@@ -3,10 +3,8 @@ import { AssociationTypes } from "@common/io/enum/AssociationTypes";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
-import Permission from "@config/db/models/Permission";
 import Role from "@config/db/models/Role";
 import User from "@config/db/models/User";
 import UserGroup from "@config/db/models/UserGroup";
@@ -19,7 +17,6 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
-import { IPermission } from "@modules/auth-service/authorization/authorize/io/IPermission";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
 import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
@@ -35,9 +32,18 @@ import { IPasswordPayload } from "@utils/password/io/IPasswordPayload";
 import { PasswordUtils } from "@utils/password/PasswordUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, ModelStatic, Transaction } from "sequelize";
+import { FindOptions, ModelStatic, Op, Transaction } from "sequelize";
 import { UserUtils } from "@utils/user/UserUtils";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
+import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { ActorUtils } from "@common/actor/ActorUtils";
+import { AuthUtils } from "@utils/auth/AuthUtils";
+import { BadRequestError } from "@errors/BadRequestError";
+import { FilterUtils } from "@utils/filters/FilterUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -57,19 +63,35 @@ export class UserServiceImpl implements UserService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * The group service instance.
+     */
+    private readonly groupService: GroupService;
+
+    /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param groupService - The group service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, groupService: GroupService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use UserServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.groupService = groupService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -81,7 +103,7 @@ export class UserServiceImpl implements UserService
     {
         if (!UserServiceImpl.instance)
         {
-            UserServiceImpl.instance = new UserServiceImpl(Enforce);
+            UserServiceImpl.instance = new UserServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), GroupServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return UserServiceImpl.instance;
@@ -91,70 +113,103 @@ export class UserServiceImpl implements UserService
      * Creates a new user.
      *
      * @param body - The request body containing user data.
+     * @param _options - The options for the query.
+     * @param service_data - The service data containing the verified user.
      * @returns The created user.
      * @throws ValidationError if validation fails.
      * @throws ServerError if user creation fails.
      */
-    public async create(body: Partial<IUser>): Promise<IUser>
+    public async create(body: Partial<IUser>, _options: FindOptions = {}, service_data: IServiceData): Promise<IUser>
     {
         await UserUtils.checkEmailExists<User>(User, body.email, ResourceTypes.USER);
 
+        const verifiedUser: IUserProfile = service_data?.verified_user;
+
         let user: User;
-
-        body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
-
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
         try
         {
-            user = await User.create(body, { transaction });
+            body.password = (await PasswordUtils.generatePassword(body.password)).hashedPassword;
+
+            if (AuthUtils.isNotInternalAdmin(verifiedUser))
+            {
+                body.partner_id = verifiedUser.partner_id;
+                body.parent_id = verifiedUser.id;
+            }
+
+            const validBody: Partial<IUser> = FilterUtils.filterValidObjectValues<IUser>(body, true);
+
+            user = await User.create(validBody, { transaction });
 
             const promises = [];
+            let combinedRoles: IRole[] = body.roles || [];
 
-            if (body.roles)
+            if (body.groups && body.groups.length)
             {
-                const userRoles = body.roles.map((role: IPermission) => ({
+                const userGroups = body.groups.map((group: IGroup) => ({
+                    user_id: user.user_id,
+                    group_id: group.group_id
+                }));
+
+                promises.push(UserGroup.bulkCreate(userGroups, { transaction }));
+
+                const groupIds: string[] = body.groups.map((group: IGroup): string => group.group_id);
+
+                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({ limit: groupIds.length }, {
+                    where: {
+                        group_id: { [Op.in]: groupIds }
+                    }
+                }, service_data);
+
+                const rolesFromGroups: IRole[] = groupsWithRoles.data.flatMap((group: IGroup): IRole[] => group.roles) || [];
+
+                combinedRoles = combinedRoles.concat(rolesFromGroups);
+            }
+
+            const uniqueRoles: IRole[] = Array.from(
+                new Map(combinedRoles.map((role: IRole): [string, IRole] => [
+                    role.role_id,
+                    role
+                ])).values()
+            );
+
+            if (uniqueRoles.length)
+            {
+                const userRoles = uniqueRoles.map(role => ({
                     user_id: user.user_id,
                     role_id: role.role_id
                 }));
                 promises.push(UserRole.bulkCreate(userRoles, { transaction }));
             }
 
-            if (body.groups)
+            await Promise.all(promises).catch(error =>
             {
-                const userGroups = body.groups.map((group: IPermission) => ({
-                    user_id: user.user_id,
-                    group_id: group.group_id
-                }));
-                promises.push(UserGroup.bulkCreate(userGroups, { transaction }));
-            }
-
-            await Promise.all(promises);
-
+                const errMessage = `Failed to create user associations with error: ${error.message}`;
+                logger.error(errMessage);
+                throw new ServerError(ServerError.INTERNAL, errMessage);
+            });
             await transaction.commit();
         }
         catch (error)
         {
             await transaction.rollback();
-            throw new ServerError(ServerError.INTERNAL, `Failed to create user with error:  ${JSON.stringify(error.errors) || error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to create user with error: ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.USER);
 
         try
         {
-            const createdUser: User = await User.findByPk(user.user_id, {
-                include: [
-                    { model: Group, include: [{ model: Role, include: [Permission] }] },
-                    { model: Role, include: [Permission] }
-                ]
-            });
+            const actor: IUser = await this.fetchUserWithPermissions(user.user_id);
 
-            return <IUser> this.validateOutput(createdUser.toJSON<IUser>());
+            return <IUser> this.validateOutput(actor);
         }
         catch (error)
         {
             throw new ServerError(ServerError.INTERNAL, `Create user: Failed to get user: ${error.message}`);
         }
-    };
+    }
 
     /**
      * Deletes a user by ID.
@@ -198,6 +253,8 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.USER);
+
         return { id };
     };
 
@@ -219,7 +276,7 @@ export class UserServiceImpl implements UserService
 
         if (userProfile)
         {
-            this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, service_data.verified_user);
+            this.partnerAccessControlService.enforcePartnerAccess<Partial<IUser>>(body, userProfile);
         }
 
         let userToUpdate: User;
@@ -242,6 +299,16 @@ export class UserServiceImpl implements UserService
         if (!userToUpdate)
         {
             throw new ServerError(ServerError.NOT_FOUND, `User with ID ${id} not found.`);
+        }
+
+        if (userToUpdate.partner_id && body.partner_id && (body.partner_id !== userToUpdate.partner_id))
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Cannot change partner of a user that already belongs to a partner.");
+        }
+
+        if (!AuthUtils.canUpdateUser(userProfile, userToUpdate.toJSON<IUser>()))
+        {
+            throw new BadRequestError(BadRequestError.BAD_ACTION, "Action not allowed: Child user cannot update parent user.");
         }
 
         if (updatedValues.password)
@@ -267,14 +334,32 @@ export class UserServiceImpl implements UserService
 
         try
         {
-            if (roles && roles.length)
-            {
-                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, roles, options);
-            }
+            let combinedRoles: IRole[] = roles || [];
 
             if (groups && groups.length)
             {
+                const groupIds: string[] = groups.map((group: IGroup): string => group.group_id);
+                const groupsWithRoles: IPaginatedResult<IGroup> = await this.groupService.fetchAll({ limit: groupIds.length }, {
+                    where: {
+                        group_id: { [Op.in]: groupIds }
+                    }
+                }, service_data);
+
+                const rolesFromGroups: IRole[] = groupsWithRoles.data.flatMap((group: IGroup): IRole[] => group.roles) || [];
+
+                combinedRoles = combinedRoles.concat(rolesFromGroups);
+
                 await this.updateAssociatedEntities(userToUpdate, AssociationTypes.GROUPS, id, groups, options);
+            }
+
+            if (combinedRoles.length)
+            {
+                const uniqueRoles: IRole[] = Array.from(new Map(combinedRoles.map((role: IRole): [string, IRole] => [
+                    role.role_id,
+                    role
+                ])).values());
+
+                await this.updateAssociatedEntities(userToUpdate, AssociationTypes.ROLES, id, uniqueRoles, options);
             }
 
             if (Object.keys(updatedValues).includes("image"))
@@ -302,16 +387,13 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Update Associations: Failed to update user with error: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ACTOR, CacheKeys.USER);
+
         try
         {
-            const updatedUser: User = await User.findByPk(id, {
-                include: [
-                    { model: Group, include: [{ model: Role, include: [Permission] }] },
-                    { model: Role, include: [Permission] }
-                ]
-            });
+            const user: IUser = await this.fetchUserWithPermissions(id);
 
-            return <IUser> this.validateOutput(updatedUser.toJSON<IUser>());
+            return <IUser> this.validateOutput(user);
         }
         catch (error)
         {
@@ -332,17 +414,32 @@ export class UserServiceImpl implements UserService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data?: IServiceData): Promise<IUser>
     {
         const { id } = body;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.USER);
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
+        }
+
         let user: User;
 
         try
         {
-            user = await User.findByPk(id, {
-                ...options,
+            let findOptions: FindOptions = {
                 include: [
-                    { model: Group, include: [{ model: Role, include: [Permission] }] },
-                    { model: Role, include: [Permission] }
+                    { model: Group, include: [{ model: Role }] },
+                    { model: Role }
                 ]
-            });
+            };
+
+            if (options && Object.keys(options).length)
+            {
+                findOptions = options;
+            }
+
+            user = await User.findByPk(id, findOptions);
         }
         catch (error)
         {
@@ -363,7 +460,11 @@ export class UserServiceImpl implements UserService
             this.partnerAccessControlService.enforcePartnerAccess<IUser>(plainUser, service_data.verified_user);
         }
 
-        return <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput: IUser = <IUser> this.validateOutput(plainUser, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -383,6 +484,15 @@ export class UserServiceImpl implements UserService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.USER);
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
         }
 
         let user: User;
@@ -406,7 +516,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <IUser> this.validateOutput(user.toJSON<IUser>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -425,6 +539,15 @@ export class UserServiceImpl implements UserService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(validation.value.google_id, CacheKeys.USER);
+
+        const cachedUser: IUser = await this.cacheUtils.get<IUser>(cacheKey);
+
+        if (cachedUser)
+        {
+            return cachedUser;
         }
 
         let user: User;
@@ -448,7 +571,11 @@ export class UserServiceImpl implements UserService
             return null;
         }
 
-        return <IUser> this.validateOutput(user.toJSON<IUser>());
+        const validatedOutput = <IUser> this.validateOutput(user.toJSON<IUser>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -471,17 +598,29 @@ export class UserServiceImpl implements UserService
             ]
         });
 
+        const verifiedUser: IUserProfile = service_data.verified_user;
         let users: IPaginatedResult<IUser>;
 
         try
         {
+            const isPartnerAndIsChild: boolean = AuthUtils.isNotInternalAdmin(verifiedUser) && AuthUtils.isChildAccount(verifiedUser);
+
+            if (isPartnerAndIsChild)
+            {
+                filters["parent_id"] = { [Op.not]: null };
+            }
+
             users = await PaginationUtils.paginate<User, IUser>(User, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere<IUser>(service_data.verified_user, filters, "partner_id", "user_id"), ...options,
-                include: [
-                    { model: Group, include: [{ model: Role, include: [Permission] }] },
-                    { model: Role, include: [Permission] }
-                ]
+                where: this.partnerAccessControlService.buildPartnerWhere<IUser>(service_data.verified_user, filters, "partner_id", "user_id"),
+                ...options,
+                attributes: ["user_id"]
             });
+
+            users.data = await Promise.all(
+                users.data.map((user: IUser): Promise<IUser> =>
+                    this.fetchUserWithPermissions(user.user_id)
+                )
+            );
         }
         catch (error)
         {
@@ -492,7 +631,7 @@ export class UserServiceImpl implements UserService
     };
 
     /**
-     * Resend onboarding email to user.
+     * Resend onboarding email to the user.
      *
      * @param body - The request body containing user ID.
      * @param options - The query options.
@@ -620,6 +759,21 @@ export class UserServiceImpl implements UserService
             throw new ServerError(ServerError.INTERNAL, `Failed to update user associated entities with error:  ${error.message}`);
         }
     }
+
+    /**
+     * Fetches a user with permissions.
+     *
+     * @param userId - The ID of the user to fetch.
+     * @returns The user with permissions.
+     * @throws ServerError if fetching the user fails.
+     */
+    private fetchUserWithPermissions: (userId: string) => Promise<IUser> = async (userId: string): Promise<IUser> =>
+    {
+        return ActorUtils.fetchActorWithPermissions<IUser>(
+            (id: string, options: FindOptions): Promise<IUser> => this.fetchById({ id }, options),
+            userId
+        );
+    };
 }
 
 /**

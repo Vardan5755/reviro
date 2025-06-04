@@ -1,9 +1,7 @@
 import { ICompanyMetrics } from "@modules/company-service/services/io/IMetrics";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { IBilling } from "@modules/payment-service/services/io/IBilling";
-import {
-    ISubscription
-} from "@modules/payment-service/services/io/ISubscription";
+import { ISubscription } from "@modules/payment-service/services/io/ISubscription";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 
 export interface ICompany
@@ -17,7 +15,6 @@ export interface ICompany
     name: string;
     website?: string;
     size?: string;
-    nature_of_business?: string;
     stripe_account: string;
     stripe_subscription_id: string;
     payment_method_last_4: string;

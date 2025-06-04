@@ -17,16 +17,9 @@ import PartnerItems from "@config/db/models/PartnerItems";
 import {SocketEvents} from "@config/messaging/socket/io/ISocket";
 import {SocketManager} from "@config/messaging/socket/SocketManager";
 import {ResourceTypes} from "@errors/io/ErrorInfo";
+import Partner from "../../../../../../../../config/db/models/Partner";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
-
-jest.mock("@utils/image/FileUtils", () => ({
-    FileUtils: {
-        saveEntityImages: jest.fn(),
-        updateImage: jest.fn().mockResolvedValue(true),
-        deleteImage: jest.fn().mockResolvedValue(true)
-    }
-}));
 
 jest.mock("@config/db/models/Item", () => {
     const item = {
@@ -82,6 +75,27 @@ jest.mock("@config/db/models/Item", () => {
                 }
             ]
         ])
+    };
+});
+
+jest.mock("@config/db/models/Partner", () => {
+    const partner = {
+        partner_id: "550e8400-e29b-41d4-a716-446655440000",
+        name: "Global Partner Ltd.",
+        region_id: "north-america",
+        status: "active",
+        type: "wholesaler",
+        created_at: Date.now(),
+        updated_at: Date.now(),
+    };
+
+    return {
+        count: jest.fn().mockResolvedValue(0),
+        findOne: jest.fn().mockReturnValue({
+            toJSON: jest.fn().mockReturnValue({
+                ...partner
+            })
+        })
     };
 });
 
@@ -225,7 +239,7 @@ describe("ItemServiceImpl", (): void => {
 
             Item.findOne = jest.fn().mockResolvedValue(mockItem);
 
-            await expect(itemService["checkIfUrlIsUnique"](body))
+            await expect(itemService["checkIfUrlIsUnique"](body.heroboard_url))
                 .rejects
                 .toThrow(new ValidationError(
                     ValidationError.DUPLICATE_ENTRY,
@@ -241,7 +255,7 @@ describe("ItemServiceImpl", (): void => {
 
             Item.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
-            await expect(itemService["checkIfUrlIsUnique"](body))
+            await expect(itemService["checkIfUrlIsUnique"](body.heroboard_url))
                 .rejects
                 .toThrowError(new ServerError(
                     ServerError.INTERNAL,
@@ -255,7 +269,7 @@ describe("ItemServiceImpl", (): void => {
 
             Item.findOne = jest.fn().mockResolvedValue(null);
 
-            await expect(itemService["checkIfUrlIsUnique"](body)).resolves.not.toThrow();
+            await expect(itemService["checkIfUrlIsUnique"](body.heroboard_url)).resolves.not.toThrow();
         });
     });
 
@@ -315,6 +329,23 @@ describe("ItemServiceImpl", (): void => {
                 `Create Item: Failed to get item: ${findByPkError.message}`
             ));
         });
+
+
+        it("should throw ServerError if internal partner is not found", async (): Promise<void> => {
+            const ItemData: Partial<IItem> = {
+                item_id: "Test Item",
+                heroboard_url: "unique-url",
+                partners: []
+            };
+
+            jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
+            jest.spyOn(Item, "create").mockResolvedValue(createdItem as any);
+            // Mock Partner.findOne to simulate no internal partner found
+            jest.spyOn(Partner, "findOne").mockResolvedValue(null);
+
+            await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
+            await expect(itemService.create(ItemData)).rejects.toThrow("Internal partner not found.");
+        });
     });
 
     describe("fetchById()", (): void => {
@@ -361,7 +392,7 @@ describe("ItemServiceImpl", (): void => {
             };
 
             (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
-            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue();
 
             await itemService.delete(body, serviceData);
 
@@ -384,7 +415,7 @@ describe("ItemServiceImpl", (): void => {
             };
 
             Item.findByPk = jest.fn().mockResolvedValue(mockItem);
-            FileUtils.deleteImage = jest.fn().mockResolvedValue(true);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue();
 
             const mockError = new Error("Failed to destroy item");
             mockItem.destroy = jest.fn().mockRejectedValue(mockError);
@@ -583,12 +614,33 @@ describe("ItemServiceImpl", (): void => {
             await expect(itemService.update(body, serviceData)).rejects.toThrow("Item with ID 1 not found.");
         });
 
+        it("should throw an error if Item.findByPk fails after update commit", async (): Promise<void> => {
+            const body: Partial<IItem> = {id: "1"};
+
+            const mockItem = {
+                id: "1",
+                item_id: "1",
+                update: jest.fn().mockResolvedValue([1, [body]]),
+                toJSON: jest.fn().mockReturnValue(body),
+                reload: jest.fn().mockResolvedValue(true)
+            };
+
+            (Item.findByPk as jest.Mock)
+                .mockResolvedValueOnce(mockItem)
+                .mockRejectedValueOnce(new Error("Failed to fetch updated item"));
+
+            const promise: Promise<IItem> = itemService.update(body, serviceData);
+
+            await expect(promise).rejects.toThrow(ServerError);
+            await expect(promise).rejects.toThrow("Update item: Failed to get item: Failed to fetch updated item");
+        });
+
         it("should throw an error if Item.findByPk fails", async (): Promise<void> => {
             const mockError = new Error("Database error during findByPk");
             (Item.findByPk as jest.Mock).mockRejectedValue(mockError);
 
             await expect(itemService.update(body, serviceData)).rejects.toThrow(ServerError);
-            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update permission with error:  Database error during findByPk");
+            await expect(itemService.update(body, serviceData)).rejects.toThrow("Failed to update item with error:  Database error during findByPk");
         });
     });
 

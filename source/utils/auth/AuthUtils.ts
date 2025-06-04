@@ -1,36 +1,15 @@
-import { Constants } from "@common/io/Constants";
 import { IRoleTypes } from "@config/init/auth/AuthData";
 import { BadRequestError } from "@errors/BadRequestError";
-import {
-    IGroup
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IUserProfile
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import joi, { StringSchema } from "joi";
+import { IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IUser } from "@modules/user-service/services/io/IUser";
 
 /**
  * Utility class for authentication.
  */
 export class AuthUtils
 {
-    /**
-     * Partner ID schema for validating the partner ID of a user.
-     * @param user
-     */
-    public static partnerIdSchema: StringSchema = joi.string().custom((value, helpers) =>
-    {
-        if (Constants.MATCHERS.UUID_V4.test(value) || value === Constants.INTERNAL_PARTNER_ID)
-        {
-            return value;
-        }
-
-        return helpers.error("any.invalid", { value });
-    }).messages({
-        "any.invalid": "\"partner_id\" must be a valid UUID or admin-UUID format"
-    });
-
     /**
      *  Filters out items that the user does not have permission to edit.
      *
@@ -79,21 +58,102 @@ export class AuthUtils
     }
 
     /**
-     * Gets the effective partner ID for a user.
+     * Checks if the user is an internal admin.
      * @param user
+     * @returns True if the user is an internal admin, false otherwise.
+     * @throws BadRequestError if the user profile is not provided.
      */
-    public static getEffectivePartnerId(user: IUserProfile): string
+    public static isNotInternalAdmin(user: IUserProfile): boolean
     {
-        if (!user?.partner_id)
+        if (!user)
         {
-            return Constants.INTERNAL_PARTNER_ID;
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "User profile is required to check admin status.");
         }
 
-        if (user?.partner_id)
+        return !!user.partner_id;
+    }
+
+    /**
+     * Checks if the user is a child account.
+     * @param user - The user to check.
+     * @returns True if the user is a child account, false otherwise.
+     * @throws BadRequestError if the user account info is not provided.
+     */
+    public static isChildAccount(user: IUser | IUserProfile): boolean
+    {
+        if (!user)
         {
-            return user.partner_id;
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "User account info is required to check child account status.");
         }
 
-        throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Cannot determine partner context for user.");
+        return !!user.parent_id;
+    }
+
+    /**
+     * Checks if the verified user is a direct child account of the target user.
+     *
+     * @param verifiedUser - The verified user profile.
+     * @param targetUser - The target user to check against.
+     * @returns True if the verified user is a direct child account of the target user, false otherwise.
+     * @throws BadRequestError if either verifiedUser or targetUser is not provided.
+     */
+    public static isDirectChildAccount(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        if (!verifiedUser || !targetUser)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Both verified user and target user are required to check direct child account status.");
+        }
+
+        return verifiedUser.parent_id === targetUser.user_id;
+    }
+
+    /**
+     * Checks if the verified user is a direct parent account of the target user.
+     *
+     * @param verifiedUser - The verified user profile.
+     * @param targetUser - The target user to check against.
+     * @returns True if the verified user is a direct parent account of the target user, false otherwise.
+     * @throws BadRequestError if either verifiedUser or targetUser is not provided.
+     */
+    public static isDirectParentAccount(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        if (!verifiedUser || !targetUser)
+        {
+            throw new BadRequestError(BadRequestError.INVALID_REQUEST, "Both verified user and target user are required to check direct parent account status.");
+        }
+
+        return targetUser.parent_id === verifiedUser.id;
+    }
+
+    /**
+     * Checks if the user can update another user.
+     *
+     * @param verifiedUser - The user who is trying to update.
+     * @param targetUser - The user to be updated.
+     * @returns True if the user can update the target user, false otherwise.
+     */
+    public static canUpdateUser(verifiedUser: IUserProfile, targetUser: IUser): boolean
+    {
+        const isSelf: boolean = verifiedUser.id === targetUser.user_id;
+        const isAdmin: boolean = !AuthUtils.isNotInternalAdmin(verifiedUser);
+        const isDirectChild: boolean = AuthUtils.isDirectChildAccount(verifiedUser, targetUser);
+        const isDirectParent: boolean = AuthUtils.isDirectParentAccount(verifiedUser, targetUser);
+
+        if (isSelf)
+        {
+            return true;
+        }
+
+        if (isAdmin)
+        {
+            return true;
+        }
+
+        if (isDirectChild)
+        {
+            return false;
+        }
+
+        return isDirectParent;
     }
 }

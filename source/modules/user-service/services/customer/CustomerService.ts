@@ -1,12 +1,10 @@
 import { IById } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
-import {
-    IAdversusPayload,
-    IAdversusResponse
-} from "@modules/user-service/services/io/IAdversus";
+import { IAdversusPayload, IAdversusResponse } from "@modules/user-service/services/io/IAdversus";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 export interface CustomerService extends Service
 {
@@ -24,7 +22,7 @@ export interface CustomerService extends Service
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean): Promise<ICustomer>;
 
-    onboard(params: {}): Promise<ICustomer>;
+    onboard(params: {}, options?: FindOptions, service_data?: IServiceData): Promise<ICustomer>;
 
     selfOnboard(params: {}): Promise<Partial<ICustomer>>;
 

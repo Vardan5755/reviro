@@ -143,15 +143,15 @@ describe("PartnerServiceImpl", (): void => {
                 })
             };
             jest.spyOn(partnerService, "validateOutput").mockReturnValue(createdPartner);
-            Partner.findByPk = jest.fn().mockResolvedValue(mockLocation);
+            Partner.findOne = jest.fn().mockResolvedValue(mockLocation);
 
             await partnerService.fetchById(body);
 
-            expect(Partner.findByPk).toHaveBeenCalled();
+            expect(Partner.findOne).toHaveBeenCalled();
         });
 
         it("should throw a ServerError if fetching partner fails", async (): Promise<void> => {
-            Partner.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
+            Partner.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(partnerService.fetchById(body)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `Failed to get partner by id with error:  ${errorMessage}`)
@@ -159,7 +159,7 @@ describe("PartnerServiceImpl", (): void => {
         });
 
         it("should throw a ServerError if partner with the given ID does not exist", async (): Promise<void> => {
-            Partner.findByPk = jest.fn().mockResolvedValue(null);
+            Partner.findOne = jest.fn().mockResolvedValue(null);
 
             await expect(partnerService.fetchById(body)).rejects.toThrow(
                 new ServerError(ServerError.NOT_FOUND, "Partner with ID 1 does not exist")
@@ -239,13 +239,24 @@ describe("PartnerServiceImpl", (): void => {
             expect(Partner.update).toHaveBeenCalled();
         });
 
+        it("should throw NOT_FOUND error if no partner is updated", async (): Promise<void> => {
+            const body: Partial<IPartner> = {
+                id: "non-existent-id"
+            };
+
+            (Partner.update as jest.Mock).mockResolvedValue([0, [undefined]]);
+
+            await expect(partnerService.update(body)).rejects.toThrow(ServerError);
+            await expect(partnerService.update(body)).rejects.toThrow(`Partner with ID ${body.id} not found.`);
+        });
+
+
         it("should throw an error if partner update fails", async (): Promise<void> => {
             Partner.update = jest.fn().mockRejectedValue(new Error("Update failed"));
 
             await expect(partnerService.update(body)).rejects.toThrow(ServerError);
-            await expect(partnerService.update(body)).rejects.toThrow("Failed to create partner with error:  Update failed");
+            await expect(partnerService.update(body)).rejects.toThrow("Failed to update partner with error:  Update failed");
         });
-        
     });
 
     describe("fetchAll()", (): void => {
@@ -307,7 +318,13 @@ describe("PartnerServiceImpl", (): void => {
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
                 Partner,
                 expect.objectContaining({page: 1, size: 10}),
-                expect.objectContaining({where: {first_name: "Nonexistent"}})
+                expect.objectContaining({
+                    include: expect.any(Array),
+                    where: expect.objectContaining({
+                        type: expect.any(Object),
+                        where: expect.objectContaining({name: 'Nonexistent'})
+                    })
+                })
             );
         });
 

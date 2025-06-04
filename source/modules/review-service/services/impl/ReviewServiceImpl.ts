@@ -37,6 +37,8 @@ import Config from "../../../../config/system-config/Config";
 import { IReview, IReviewTask, IUniquePlace } from "../io/IReview";
 import { ReviewConstants } from "../io/ReviewConstants";
 import { ReviewDataValidator } from "../validator/ReviewDataValidator";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -64,17 +66,26 @@ export class ReviewServiceImpl implements ReviewService
     private static instance: ReviewService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ReviewRouter.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -86,7 +97,7 @@ export class ReviewServiceImpl implements ReviewService
     {
         if (!ReviewServiceImpl.instance)
         {
-            ReviewServiceImpl.instance = new ReviewServiceImpl(Enforce);
+            ReviewServiceImpl.instance = new ReviewServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return ReviewServiceImpl.instance;
@@ -185,6 +196,8 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.INTERNAL, `Failed to create review with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
+
         return <IReview> this.validateOutput(plainReview);
     };
 
@@ -224,6 +237,8 @@ export class ReviewServiceImpl implements ReviewService
             plainReviews.push(review.toJSON<IReview>());
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
+
         return <IReview[]> this.validateOutput(plainReviews, ValidationTypes.BULK);
     };
 
@@ -254,6 +269,8 @@ export class ReviewServiceImpl implements ReviewService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
 
         return { id, deleteCount };
     };
@@ -294,6 +311,8 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEW);
+
         return <IReview> this.validateOutput(updatedReview.toJSON<IReview>());
     }
 
@@ -308,15 +327,23 @@ export class ReviewServiceImpl implements ReviewService
     public async fetchById(body: Partial<IById>): Promise<IReview>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.REVIEW}:${id}`;
+
+        const cachedReview: IReview = await this.cacheUtils.get<IReview>(cacheKey);
+
+        if (cachedReview)
+        {
+            return cachedReview;
+        }
+
         let review: Review;
 
         try
         {
             review = await Review.findByPk(id, {
                 include: [
-                    {
-                        model: Location
-                    },
+                    Location,
                     {
                         model: Reviewer,
                         attributes: [
@@ -338,7 +365,11 @@ export class ReviewServiceImpl implements ReviewService
             throw new ServerError(ServerError.NOT_FOUND, `Review with ID ${id} not found.`);
         }
 
-        return <IReview> this.validateOutput(review.toJSON<IReview>());
+        const validatedOutput = <IReview> this.validateOutput(review.toJSON<IReview>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -353,6 +384,7 @@ export class ReviewServiceImpl implements ReviewService
     public async fetchByHeroboardId(params: Partial<IById>, options: FindOptions = {}, shouldThrow: boolean = false): Promise<IPaginatedResult<IReview>>
     {
         const { heroboard_id } = params;
+
         const {
             paginationParams,
             filters

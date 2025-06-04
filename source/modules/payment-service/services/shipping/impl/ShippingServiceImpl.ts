@@ -3,9 +3,7 @@ import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    ShippingService
-} from "@modules/payment-service/services/shipping/ShippingService";
+import { ShippingService } from "@modules/payment-service/services/shipping/ShippingService";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
@@ -13,6 +11,8 @@ import { FindOptions } from "sequelize";
 import Shipping from "../../../../../config/db/models/Shipping";
 import { IShipping } from "../../io/IShipping";
 import { ShippingDataValidator } from "../validator/ShippingDataValidator";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing shippings.
@@ -26,17 +26,26 @@ export class ShippingServiceImpl implements ShippingService
     private static instance: ShippingService;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ShippingService.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -48,14 +57,14 @@ export class ShippingServiceImpl implements ShippingService
     {
         if (!ShippingServiceImpl.instance)
         {
-            ShippingServiceImpl.instance = new ShippingServiceImpl(Enforce);
+            ShippingServiceImpl.instance = new ShippingServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return ShippingServiceImpl.instance;
     }
 
     /**
-     * create a shipping.
+     * create shipping.
      *
      * @param body - The request body containing shipping data.
      * @param options - The options for the query.
@@ -76,11 +85,13 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.INTERNAL, `Failed create shipping with error:  ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
+
         return <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
     };
 
     /**
-     * update a shipping.
+     * update shipping.
      *
      * @param body - The request body containing shipping data.
      * @returns The update shipping.
@@ -115,11 +126,13 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
+
         return <IShipping> this.validateOutput(updatedShipping.toJSON<IShipping>());
     };
 
     /**
-     * delete a shipping.
+     * delete shipping.
      *
      * @param body - The request body containing shipping id.
      * @returns The delete shipping.
@@ -145,11 +158,13 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.SHIPPING);
+
         return { id, deleteCount };
     };
 
     /**
-     * Gets a shipping by ID.
+     * Gets shipping by ID.
      *
      * @param body - The request body containing location ID.
      * @returns The shipping with the specified ID.
@@ -159,6 +174,16 @@ export class ShippingServiceImpl implements ShippingService
     public async fetchById(body: Partial<IById>): Promise<IShipping>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.SHIPPING}:${id}`;
+
+        const cachedShipping: IShipping = await this.cacheUtils.get<IShipping>(cacheKey);
+
+        if (cachedShipping)
+        {
+            return cachedShipping;
+        }
+
         let shipping: Shipping;
 
         try
@@ -175,7 +200,11 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with ID ${id} not found.`);
         }
 
-        return <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
+        const validatedOutput = <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -209,7 +238,7 @@ export class ShippingServiceImpl implements ShippingService
     }
 
     /**
-     * Gets a shipping by location ID.
+     * Gets shipping by location ID.
      *
      * @param body - The request body containing location ID.
      * @returns The shipping with the specified ID.
@@ -219,6 +248,15 @@ export class ShippingServiceImpl implements ShippingService
     public async fetchByLocationId(body: Partial<IById>): Promise<IShipping>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.SHIPPING}:location_${id}`;
+
+        const cachedShipping: IShipping = await this.cacheUtils.get<IShipping>(cacheKey);
+
+        if (cachedShipping)
+        {
+            return cachedShipping;
+        }
 
         let shipping: Shipping;
 
@@ -236,7 +274,11 @@ export class ShippingServiceImpl implements ShippingService
             throw new ServerError(ServerError.NOT_FOUND, `Shipping with location ID ${id} not found.`);
         }
 
-        return <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
+        const validatedOutput = <IShipping> this.validateOutput(shipping.toJSON<IShipping>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

@@ -1,21 +1,12 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    IServiceData,
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    CustomerOrderController
-} from "@modules/fulfillment-service/controllers/customer-order/CustomerOrderController";
-import {
-    CustomerOrderService
-} from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
+import { IServiceData, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { CustomerOrderController } from "@modules/fulfillment-service/controllers/customer-order/CustomerOrderController";
+import { CustomerOrderService } from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
 import {
     CustomerOrderServiceImpl
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
-import {
-    ICustomerOrder
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import { ICustomerOrder } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -88,7 +79,8 @@ export class CustomerOrderControllerImpl implements CustomerOrderController
 
         try
         {
-            customerOrder = await this.service.create(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            customerOrder = await this.service.create(req.body, {}, service_data);
         }
         catch (error)
         {

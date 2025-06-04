@@ -1,4 +1,3 @@
-import { Constants } from "@common/io/Constants";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -18,7 +17,6 @@ import { IServiceData } from "@modules/auth-service/authorization/authorize/io/I
 import { IItem, IItemFetchParams } from "@modules/fulfillment-service/services/item/io/IItem";
 import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
 import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { FileUtils } from "@utils/image/FileUtils";
@@ -28,6 +26,8 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -47,19 +47,28 @@ export class ItemServiceImpl implements ItemService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ItemServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -71,7 +80,7 @@ export class ItemServiceImpl implements ItemService
     {
         if (!ItemServiceImpl.instance)
         {
-            ItemServiceImpl.instance = new ItemServiceImpl(Enforce);
+            ItemServiceImpl.instance = new ItemServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return ItemServiceImpl.instance;
@@ -81,11 +90,12 @@ export class ItemServiceImpl implements ItemService
      * Creates a new item.
      *
      * @param body - The request body containing item data.
+     * @param _service_data - The service data containing user information.
      * @returns The created item.
      * @throws ValidationError if validation fails.
      * @throws ServerError if item creation fails.
      */
-    public async create(body: Partial<IItem>): Promise<IItem>
+    public async create(body: Partial<IItem>, _service_data: IServiceData): Promise<IItem>
     {
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
         let item: Item;
@@ -101,17 +111,7 @@ export class ItemServiceImpl implements ItemService
                 item_id: item.item_id
             }));
 
-            const internalPartner: Partner = await Partner.findOne({ where: { partner_id: Constants.INTERNAL_PARTNER_ID } });
-
-            if (!internalPartner)
-            {
-                throw new ServerError(ServerError.INTERNAL, "Internal partner not found.");
-            }
-
-            await PartnerItems.bulkCreate([
-                ...partnerItems,
-                { partner_id: internalPartner.partner_id, item_id: item.item_id }
-            ], { transaction });
+            await PartnerItems.bulkCreate(partnerItems, { transaction });
 
             await transaction.commit();
         }
@@ -121,13 +121,21 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to create item with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
+
         try
         {
             const createdItem: Item = await Item.findByPk(item.item_id, {
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
             });
 
-            return <IItem> this.validateOutput(createdItem.toJSON<IItem>());
+            return <IItem> this.validateOutput(createdItem?.toJSON<IItem>());
         }
         catch (error)
         {
@@ -151,7 +159,15 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            item = await Item.findByPk(id, { include: [PartnerServiceImpl.PARTNER_INCLUDEABLE] });
+            item = await Item.findByPk(id, {
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
+            });
         }
         catch (error)
         {
@@ -180,6 +196,8 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS, CacheKeys.ORDER, CacheKeys.CUSTOMER_ORDER);
+
         return { id };
     };
 
@@ -203,7 +221,13 @@ export class ItemServiceImpl implements ItemService
         try
         {
             itemToUpdate = await Item.findByPk(id, {
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
             });
         }
         catch (error)
@@ -264,6 +288,8 @@ export class ItemServiceImpl implements ItemService
             throw new ServerError(ServerError.INTERNAL, `Failed to update item: ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS, CacheKeys.ORDER, CacheKeys.CUSTOMER_ORDER);
+
         try
         {
             const updatedItem: Item = await Item.findByPk(id, { include: [Partner] });
@@ -289,13 +315,29 @@ export class ItemServiceImpl implements ItemService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IItem>
     {
         const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.ITEM);
+
+        const cachedItem: IItem = await this.cacheUtils.get<IItem>(cacheKey);
+
+        if (cachedItem)
+        {
+            return cachedItem;
+        }
+
         let item: Item;
 
         try
         {
             item = await Item.findByPk(id, {
                 ...options,
-                include: [PartnerServiceImpl.PARTNER_INCLUDEABLE]
+                include: [
+                    {
+                        model: Partner,
+                        as: "partners",
+                        include: [Region]
+                    }
+                ]
             });
         }
         catch (error)
@@ -312,7 +354,11 @@ export class ItemServiceImpl implements ItemService
 
         this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<IItem>>(plainItem, service_data.verified_user);
 
-        return <IItem> this.validateOutput(plainItem, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <IItem> this.validateOutput(plainItem, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -416,7 +462,10 @@ export class ItemServiceImpl implements ItemService
 
         if (item)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${heroboard_url} already exists.`, ["heroboard_url"], { resource: ResourceTypes.ITEM });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Item with URL ${heroboard_url} already exists.`, ["heroboard_url"], {
+                resource: ResourceTypes.ITEM,
+                conflicts: [heroboard_url]
+            });
         }
     }
 

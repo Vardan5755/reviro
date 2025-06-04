@@ -11,15 +11,6 @@ module.exports = {
 
         await queryInterface.bulkInsert("partners", [
             {
-                partner_id: "internal-admin-partner-id",
-                region_id: null,
-                name: "Internal Admin Warehouse",
-                status: "active",
-                type: "admin",
-                created_at: Date.now(),
-                updated_at: Date.now()
-            },
-            {
                 partner_id: uuidv4(),
                 region_id: regionRows[0].region_id,
                 name: "Partner 1",

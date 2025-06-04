@@ -5,11 +5,13 @@ import QRCode from "qrcode";
 import {IOrderFilesInfo} from "@modules/fulfillment-service/services/order/io/IOrder";
 import fs from "fs";
 import archiver from "archiver";
+import fsExtra from "fs-extra";
 
 jest.mock("fs");
 jest.mock("fs/promises");
 jest.mock("qrcode");
 jest.mock("archiver");
+jest.mock("fs-extra");
 
 describe("QrUtils", (): void => {
     const orderId = "123";
@@ -172,6 +174,36 @@ describe("QrUtils", (): void => {
             expect(result).toContain(`item-${itemId}.zip`);
         });
     });
+
+    describe("generateQRCode", () => {
+        const outputDir = "/some/output/dir";
+        const fileName = "test.png";
+        const qrContent = "http://example.com";
+        const options = {margin: 1};
+
+        it("should throw ServerError if QR code generation fails", async () => {
+            const error = new Error("QR generation failed");
+
+            (fsExtra.ensureDir as jest.Mock).mockResolvedValueOnce(undefined);
+            (QRCode.toFile as jest.Mock).mockRejectedValueOnce(error);
+
+            await expect(
+                QrUtils.generateQRCode(outputDir, fileName, qrContent, options)
+            ).rejects.toThrow(`Error generating QR code: ${error.message}`);
+        });
+
+
+        it("should create the directory and generate QR code", async () => {
+            (fsExtra.ensureDir as jest.Mock).mockResolvedValueOnce(undefined);
+            (QRCode.toFile as jest.Mock).mockResolvedValueOnce(undefined);
+
+            await QrUtils.generateQRCode(outputDir, fileName, qrContent, options);
+
+            expect(fsExtra.ensureDir).toHaveBeenCalledWith(outputDir);
+            expect(QRCode.toFile).toHaveBeenCalledWith(`${outputDir}/${fileName}`, qrContent, options);
+        });
+    });
+
 
     describe("deleteItemFiles", (): void => {
         it("should delete the item files", async (): Promise<void> => {

@@ -1,20 +1,18 @@
-import { IDeleteBody } from "@common/io/ICustomService";
+import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import Reviewer from "@config/db/models/Reviewer";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
 import { IReviewer } from "@modules/user-service/services/io/IReviewer";
-import {
-    ReviewerService
-} from "@modules/user-service/services/reviewer/ReviewerService";
-import {
-    ReviewerDataValidator
-} from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
+import { ReviewerService } from "@modules/user-service/services/reviewer/ReviewerService";
+import { ReviewerDataValidator } from "@modules/user-service/services/reviewer/validator/ReviewerDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing reviewers.
@@ -24,17 +22,26 @@ export class ReviewerServiceImpl implements ReviewerService
     private static instance: ReviewerService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use ReviewerServiceImpl.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -46,7 +53,7 @@ export class ReviewerServiceImpl implements ReviewerService
     {
         if (!ReviewerServiceImpl.instance)
         {
-            ReviewerServiceImpl.instance = new ReviewerServiceImpl(Enforce);
+            ReviewerServiceImpl.instance = new ReviewerServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return ReviewerServiceImpl.instance;
@@ -73,6 +80,8 @@ export class ReviewerServiceImpl implements ReviewerService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create reviewer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
 
         return <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
     };
@@ -104,6 +113,8 @@ export class ReviewerServiceImpl implements ReviewerService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
 
         return { id, deleteCount };
     };
@@ -144,6 +155,8 @@ export class ReviewerServiceImpl implements ReviewerService
             throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.REVIEWER);
+
         return <IReviewer> this.validateOutput(updatedReviewer.toJSON<IReviewer>());
     }
 
@@ -156,20 +169,24 @@ export class ReviewerServiceImpl implements ReviewerService
      * @throws ValidationError if validation fails.
      * @throws ServerError if reviewer retrieval fails.
      */
-    public async fetchById(body: {}, options: FindOptions = {}): Promise<IReviewer>
+    public async fetchById(body: Partial<IById>, options: FindOptions = {}): Promise<IReviewer>
     {
-        const validation: ValidationResult = ReviewerDataValidator.validateFetchByIdRequestBody(body);
+        const { id } = body;
 
-        if (validation.error)
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
+
+        const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
+
+        if (cachedReviewer)
         {
-            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+            return cachedReviewer;
         }
 
         let reviewer: Reviewer;
 
         try
         {
-            reviewer = await Reviewer.findByPk(validation.value.id, options);
+            reviewer = await Reviewer.findByPk(id, options);
         }
         catch (error)
         {
@@ -178,10 +195,14 @@ export class ReviewerServiceImpl implements ReviewerService
 
         if (!reviewer)
         {
-            throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${validation.value.id} not found.`);
+            throw new ServerError(ServerError.NOT_FOUND, `Reviewer with ID ${id} not found.`);
         }
 
-        return <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -201,6 +222,15 @@ export class ReviewerServiceImpl implements ReviewerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
+
+        const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
+
+        if (cachedReviewer)
+        {
+            return cachedReviewer;
         }
 
         let reviewer: Reviewer;
@@ -224,13 +254,17 @@ export class ReviewerServiceImpl implements ReviewerService
             return null;
         }
 
-        return <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
-     * Gets a reviewer by google ID.
+     * Gets a reviewer by Google ID.
      *
-     * @param body - The request body containing google ID.
+     * @param body - The request body containing Google ID.
      * @param shouldThrow - Whether to throw an error if the reviewer is not found.
      * @param options - The options to use when finding the reviewer.
      * @returns The reviewer with the specified Google ID.
@@ -244,6 +278,15 @@ export class ReviewerServiceImpl implements ReviewerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.google_id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.REVIEWER);
+
+        const cachedReviewer: IReviewer = await this.cacheUtils.get<IReviewer>(cacheKey);
+
+        if (cachedReviewer)
+        {
+            return cachedReviewer;
         }
 
         let reviewer: Reviewer;
@@ -267,7 +310,11 @@ export class ReviewerServiceImpl implements ReviewerService
             return null;
         }
 
-        return <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+        const validatedOutput = <IReviewer> this.validateOutput(reviewer.toJSON<IReviewer>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

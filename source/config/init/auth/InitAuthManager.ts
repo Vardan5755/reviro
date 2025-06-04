@@ -225,7 +225,7 @@ export class InitAuthManager extends ServiceManager
             {
                 // TODO: this are just a test users, remove them later
                 const testSuperAdmin: User = await User.create({
-                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    password: (await PasswordUtils.generatePassword("Pass123!")).hashedPassword,
                     first_name: "Ernest",
                     last_name: "Chakhoyan",
                     is_active: true,
@@ -235,7 +235,7 @@ export class InitAuthManager extends ServiceManager
                 }, { transaction });
 
                 const testSuperAdmin2: User = await User.create({
-                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    password: (await PasswordUtils.generatePassword("Pass123!")).hashedPassword,
                     first_name: "Test",
                     last_name: "User",
                     is_active: true,
@@ -246,7 +246,7 @@ export class InitAuthManager extends ServiceManager
 
                 const partners: Partner[] = await Partner.findAll({ limit: 1 });
                 const warehouseAgent: User = await User.create({
-                    password: (await PasswordUtils.generatePassword("12345678")).hashedPassword,
+                    password: (await PasswordUtils.generatePassword("Pass123!")).hashedPassword,
                     first_name: "Warehouse",
                     last_name: "Agent",
                     is_active: true,

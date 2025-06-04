@@ -1,5 +1,4 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Item from "@config/db/models/Item";
 import Partner from "@config/db/models/Partner";
@@ -25,6 +24,9 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Op } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
 
 /**
  * Service class for managing items.
@@ -42,19 +44,28 @@ export class InventoryServiceImpl implements InventoryService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use InventoryServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -66,7 +77,7 @@ export class InventoryServiceImpl implements InventoryService
     {
         if (!InventoryServiceImpl.instance)
         {
-            InventoryServiceImpl.instance = new InventoryServiceImpl(Enforce);
+            InventoryServiceImpl.instance = new InventoryServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return InventoryServiceImpl.instance;
@@ -92,7 +103,7 @@ export class InventoryServiceImpl implements InventoryService
 
         try
         {
-            const searchFields = ["name"];
+            const searchFields: string[] = ["name"];
             const searchValue: string = params.search_value || "";
 
             items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
@@ -120,17 +131,24 @@ export class InventoryServiceImpl implements InventoryService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
 
-        items.data = items.data.map((partnerItem: IPartnerItems) =>
+        items.data = items.data.flatMap((partnerItem: IPartnerItems) =>
         {
-            const { partner, current_stock, item, ...rest } = partnerItem;
+            const { partner, current_stock, item, ...rest } = partnerItem || {};
 
-            return {
-                ...item,
-                ...rest,
-                partner,
-                current_stock: partnerItem ? Number(partnerItem.current_stock) : 0,
-                is_out_of_stock: partnerItem ? Number(partnerItem.current_stock) < Number(item.threshold_quantity) : false
-            };
+            if (!item)
+            {
+                return [];
+            }
+
+            return [
+                {
+                    ...item,
+                    ...rest,
+                    partner,
+                    current_stock: Number(current_stock),
+                    is_out_of_stock: Number(current_stock) < Number(item.threshold_quantity)
+                }
+            ];
         });
 
         return <IPaginatedResult<IFlattenedInventoryItem>> this.validateOutput(items, ItemValidationTypes.INVENTORY);
@@ -153,6 +171,15 @@ export class InventoryServiceImpl implements InventoryService
         if (!ids.length)
         {
             return {} as IFlattenedInventoryItem;
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${ids}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.PARTNER_ITEMS);
+
+        const cachedInventory: IFlattenedInventoryItem = await this.cacheUtils.get<IFlattenedInventoryItem>(cacheKey);
+
+        if (cachedInventory)
+        {
+            return cachedInventory;
         }
 
         const parsed: IItemIdPartnerId[] = ids.map((id: string): IItemIdPartnerId =>
@@ -242,7 +269,11 @@ export class InventoryServiceImpl implements InventoryService
             requestedComboSet.has(`${entry.item_id}::${entry.partner.partner_id}`)
         );
 
-        return <IFlattenedInventoryItem> this.validateOutput(finalFlattened, ItemValidationTypes.INVENTORIES_PLAIN);
+        const validatedOutput = <IFlattenedInventoryItem> this.validateOutput(finalFlattened, ItemValidationTypes.INVENTORIES_PLAIN);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**

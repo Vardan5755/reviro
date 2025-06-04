@@ -3,10 +3,10 @@ import CustomerOrder from "@config/db/models/CustomerOrder";
 import CustomerRole from "@config/db/models/CustomerRole";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 import { BelongsToMany, Column, DataType, Default, HasMany, Index, Model, PrimaryKey, Table } from "sequelize-typescript";
-import { v4 as uuidv4 } from "uuid";
 import Company from "./Company";
 import Group from "./Group";
 import Role from "./Role";
+import { v4 as uuidv4 } from "uuid";
 
 interface CustomerCreationAttributes extends Omit<ICustomer, "customer_id" | "created_at" | "updated_at">
 {
@@ -23,6 +23,9 @@ export default class Customer extends Model<ICustomer, CustomerCreationAttribute
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare customer_short_id: string;
 
     @Index
     @Column({ type: DataType.STRING, unique: true })

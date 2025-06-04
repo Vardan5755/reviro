@@ -1,19 +1,22 @@
-import Item from "@config/db/models/Item";
-import OrderItems from "@config/db/models/OrderItems";
-import Partner from "@config/db/models/Partner";
-import { IOrder } from "@modules/fulfillment-service/services/order/io/IOrder";
 import {
+    BeforeCreate,
     BelongsTo,
     BelongsToMany,
     Column,
     DataType,
-    Default,
     ForeignKey,
     Model,
     PrimaryKey,
     Table
 } from "sequelize-typescript";
 import { v4 as uuidv4 } from "uuid";
+
+import Partner from "@config/db/models/Partner";
+import Item from "@config/db/models/Item";
+import OrderItems from "@config/db/models/OrderItems";
+import { IOrder } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 interface OrderCreationAttributes extends Omit<IOrder, "order_id" | "created_at" | "updated_at">
 {
@@ -26,9 +29,11 @@ interface OrderCreationAttributes extends Omit<IOrder, "order_id" | "created_at"
 export default class Order extends Model<IOrder, OrderCreationAttributes>
 {
     @PrimaryKey
-    @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
     declare order_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare order_short_id: string;
 
     @ForeignKey(() => Partner)
     @Column({ type: DataType.STRING, allowNull: true })
@@ -62,4 +67,22 @@ export default class Order extends Model<IOrder, OrderCreationAttributes>
 
     @BelongsTo(() => Partner)
     declare partner: Partner;
+
+    /**
+     * Lifecycle hook to set order_id and order_short_id if not set manually
+     */
+    @BeforeCreate
+    static setDefaults(order: Order): void
+    {
+        if (!order.order_id)
+        {
+            order.order_id = uuidv4();
+        }
+
+        if (!order.order_short_id)
+        {
+            order.order_short_id =
+                HashUtils.generateHashAndSlice(order.order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+        }
+    }
 }

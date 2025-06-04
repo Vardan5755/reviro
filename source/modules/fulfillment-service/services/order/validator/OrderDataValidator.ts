@@ -1,16 +1,8 @@
 import { Constants } from "@common/io/Constants";
-import {
-    ItemDataValidator
-} from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
-import {
-    OrderStatus
-} from "@modules/fulfillment-service/services/order/io/IOrder";
-import {
-    PartnerDataValidator
-} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { ItemDataValidator } from "@modules/fulfillment-service/services/item/validator/ItemDataValidator";
+import { OrderStatus } from "@modules/fulfillment-service/services/order/io/IOrder";
+import { PartnerDataValidator } from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -24,7 +16,7 @@ export class OrderDataValidator
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
         status: joi.string().default(OrderStatus.ORDER_CREATED),
-        items: joi.array().items(ItemDataValidator.assignItemRequestBodySchema).min(1).required()
+        items: joi.array().items(ItemDataValidator.createOrderAssignItemRequestBodySchema).min(1).required()
     });
 
     /**
@@ -44,7 +36,8 @@ export class OrderDataValidator
         order_quantity: joi.number().allow(Constants.NULL),
         received_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().allow(Constants.NULL),
-        items: joi.array().items(ItemDataValidator.assignItemRequestBodySchema).allow(Constants.NULL)
+        items: joi.array().items(ItemDataValidator.updateOrderAssignItemRequestBodySchema).allow(Constants.NULL),
+        partner: PartnerDataValidator.assignPartnerRequestBodySchema.required()
     });
 
     /**
@@ -62,6 +55,7 @@ export class OrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        order_short_id: joi.string().length(3).alphanum().required(),
         status: joi.string().required(),
         files_path: joi.string().required(),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL),
@@ -78,6 +72,7 @@ export class OrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        order_short_id: joi.string().length(3).alphanum().allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         partner: PartnerDataValidator.outputSchema.allow(Constants.NULL),

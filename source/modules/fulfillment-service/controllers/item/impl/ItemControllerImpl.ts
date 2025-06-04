@@ -1,28 +1,12 @@
 import { IDeleteBody } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
-import {
-    IServiceData,
-    IVerifiedRequest
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    ItemController
-} from "@modules/fulfillment-service/controllers/item/ItemController";
-import {
-    InventoryServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/InventoryServiceImpl";
-import {
-    ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
-import {
-    InventoryService
-} from "@modules/fulfillment-service/services/item/InventoryService";
-import {
-    IFlattenedInventoryItem,
-    IItem
-} from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    ItemService
-} from "@modules/fulfillment-service/services/item/ItemService";
+import { IServiceData, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { ItemController } from "@modules/fulfillment-service/controllers/item/ItemController";
+import { InventoryServiceImpl } from "@modules/fulfillment-service/services/item/impl/InventoryServiceImpl";
+import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { InventoryService } from "@modules/fulfillment-service/services/item/InventoryService";
+import { IFlattenedInventoryItem, IItem } from "@modules/fulfillment-service/services/item/io/IItem";
+import { ItemService } from "@modules/fulfillment-service/services/item/ItemService";
 import { createLogger } from "@utils/logger/Log";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { ServiceResponse } from "@utils/response/ServiceResponse";
@@ -107,7 +91,9 @@ export class ItemControllerImpl implements ItemController
 
         try
         {
-            item = await this.itemService.create(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+
+            item = await this.itemService.create(req.body, service_data);
         }
         catch (error)
         {

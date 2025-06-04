@@ -1,17 +1,10 @@
 import {InstantiationError} from "@errors/InstantiationError";
 import {GeneratorContext} from "@modules/location-service/services/template/generator/impl/GeneratorContext";
 import {TemplateExtension} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {ImageGeneratorImpl} from "@modules/location-service/services/template/generator/impl/ImageGeneratorImpl";
 import {PDFGeneratorImpl} from "@modules/location-service/services/template/generator/impl/PDFGeneratorImpl";
 import {TemplateError} from "@errors/TemplateError";
+import {ITemplate} from "@modules/location-service/services/io/ITemplate";
 
-jest.mock("@modules/location-service/services/template/generator/impl/ImageGeneratorImpl", () => ({
-    ImageGeneratorImpl: {
-        getInstance: jest.fn(() => ({
-            generate: jest.fn()
-        }))
-    }
-}));
 
 jest.mock("@modules/location-service/services/template/generator/impl/PDFGeneratorImpl", () => ({
     PDFGeneratorImpl: {
@@ -19,76 +12,54 @@ jest.mock("@modules/location-service/services/template/generator/impl/PDFGenerat
     }
 }));
 
-describe("GeneratorContext", (): void =>
-{
+describe("GeneratorContext", (): void => {
     let generatorContext: GeneratorContext;
-    const templateFormat = TemplateExtension.PDF;
-    const templatePath = "template/path";
-    const renderCase = "renderCase";
-    const outputPath = "output/path";
-    const qrCodeBuffer: Buffer = Buffer.from("qr-code-data");
-    const qrCodeContent = "qr-code-data";
-    const x = 200;
-    const y = 250;
-    const textX = 12;
-    const textY = 12;
-    const width = 200;
-    const height = 200;
-    const textInputWidth = 11;
+    const template: ITemplate = {
+        template_id: "template-123",
+        name: "My Template",
+        platform: "web",
+        file_path: "template/path",
+        material_type: "paper",
+        export_format: TemplateExtension.PDF,
+        locale: "en-US",
+        render_case: "renderCase",
+        template_type: "certificate",
+        created_at: Date.now(),
+        updated_at: Date.now()
+    };
 
-    beforeEach((): void =>
-    {
+    const outputPath = "output/path";
+    const qrCodeContent = "qr-code-data";
+    const qrFileName = "qr-code.png";
+    const browser = undefined;
+
+    beforeEach((): void => {
         generatorContext = GeneratorContext.getInstance();
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.clearAllMocks();
     });
 
-    it("should throw error when instantiated directly", (): void =>
-    {
-        expect((): void =>
-        {
-            new GeneratorContext((): void =>
-            {});
+    it("should throw error when instantiated directly", (): void => {
+        expect((): void => {
+            new GeneratorContext((): void => {
+            });
         }).toThrow(InstantiationError);
     });
 
-    it("should allow getting the singleton instance", (): void =>
-    {
+    it("should allow getting the singleton instance", (): void => {
         const instance: GeneratorContext = GeneratorContext.getInstance();
         expect(instance).toBe(generatorContext);
     });
 
-    it("should throw error if unsupported format is passed to setStrategy", (): void =>
-    {
-        expect((): void =>
-        {
-            generatorContext.setStrategy("unsupportedFormat" as any);
-        }).toThrow(TemplateError);
-    });
-
-    it("should set strategy to PDFGeneratorImpl when PDF format is passed", (): void =>
-    {
+    it("should set strategy to PDFGeneratorImpl when PDF format is passed", (): void => {
         generatorContext.setStrategy(TemplateExtension.PDF);
         expect(PDFGeneratorImpl.getInstance).toHaveBeenCalled();
     });
 
-    it("should set strategy to ImageGeneratorImpl when PNG format is passed", (): void =>
-    {
-        generatorContext.setStrategy(TemplateExtension.PNG);
-        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateExtension.PNG);
-    });
 
-    it("should set strategy to ImageGeneratorImpl when JPG format is passed", (): void =>
-    {
-        generatorContext.setStrategy(TemplateExtension.JPEG);
-        expect(ImageGeneratorImpl.getInstance).toHaveBeenCalledWith(TemplateExtension.JPEG);
-    });
-
-    it("should generate template using the appropriate strategy", async (): Promise<void> =>
-    {
+    it("should generate template using the appropriate strategy", async (): Promise<void> => {
         jest.spyOn(generatorContext, "setStrategy");
         const generateMock = jest.fn().mockResolvedValue(undefined);
 
@@ -97,27 +68,18 @@ describe("GeneratorContext", (): void =>
         });
 
         await generatorContext.generateTemplate(
-            templateFormat,
-            templatePath,
-            renderCase,
+            template,
             outputPath,
-            qrCodeBuffer,
             qrCodeContent,
-            x,
-            y,
-            textX,
-            textY,
-            width,
-            height,
-            textInputWidth,
+            qrFileName,
+            browser
         );
 
         expect(generatorContext.setStrategy).toHaveBeenCalledWith(TemplateExtension.PDF);
         expect(generateMock).toHaveBeenCalled();
     });
 
-    it("should throw TemplateError when generateTemplate fails", async (): Promise<void> =>
-    {
+    it("should throw TemplateError when generateTemplate fails", async (): Promise<void> => {
         jest.spyOn(generatorContext, "setStrategy");
 
         const generateMock = jest.fn().mockRejectedValue(new Error("Generation failed"));
@@ -128,19 +90,11 @@ describe("GeneratorContext", (): void =>
 
         await expect(
             generatorContext.generateTemplate(
-                templateFormat,
-                templatePath,
-                renderCase,
+                template,
                 outputPath,
-                qrCodeBuffer,
                 qrCodeContent,
-                x,
-                y,
-                textX,
-                textY,
-                width,
-                height,
-                textInputWidth,
+                qrFileName,
+                browser
             )
         ).rejects.toThrow(TemplateError);
     });

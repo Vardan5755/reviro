@@ -199,7 +199,7 @@ export class BillingDataValidator
     }
 
     /**
-     * Validates the output of list of billing.
+     * Validates the output of a list of billing.
      *
      * @param data - The data to validate.
      * @returns The validation result.
@@ -210,7 +210,7 @@ export class BillingDataValidator
     }
 
     /**
-     * Validates the output of list of billing with specified attributes.
+     * Validates the output of a list of billing with specified attributes.
      *
      * @param data - The data to validate.
      * @returns The validation result.

@@ -5,13 +5,9 @@ import {
     IUserProfile,
     IVerifiedRequest
 } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    UserController
-} from "@modules/user-service/controllers/user/UserController";
+import { UserController } from "@modules/user-service/controllers/user/UserController";
 import { IUser } from "@modules/user-service/services/io/IUser";
-import {
-    UserServiceImpl
-} from "@modules/user-service/services/user/impl/UserServiceImpl";
+import { UserServiceImpl } from "@modules/user-service/services/user/impl/UserServiceImpl";
 import { UserService } from "@modules/user-service/services/user/UserService";
 import { AuthUtils } from "@utils/auth/AuthUtils";
 import { CustomRequest } from "@utils/http/CustomRequest";
@@ -87,7 +83,8 @@ export class UserControllerImpl implements UserController
 
         try
         {
-            user = await this.service.create(req.body);
+            const service_data: IServiceData = (<IVerifiedRequest>req).service_data;
+            user = await this.service.create(req.body, {}, service_data);
         }
         catch (error)
         {

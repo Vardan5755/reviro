@@ -1,16 +1,9 @@
 import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
+import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
 import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
 import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    UserPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
+import { UserPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
+import { UserDataValidator } from "@modules/user-service/services/user/validator/UserDataValidator";
 import { HttpMethods } from "@utils/http/HttpMethods";
 import { NextFunction, Request, Response } from "express";
 
@@ -31,7 +24,7 @@ export const UserMiddlewares = {
     },
     create: {
         createMiddlewares: [
-            authorize(UserPermissions.CREATE_USER),
+            authorize(UserPermissions.CREATE_USER, UserPermissions.CREAT_USER_STRICT),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateCreateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next)
         ],
         emailMiddlewares: [
@@ -53,7 +46,8 @@ export const UserMiddlewares = {
         updateByIdMiddlewares: [
             authorize(
                 UserPermissions.UPDATE_USER,
-                UserPermissions.UPDATE_USER_SELF
+                UserPermissions.UPDATE_USER_SELF,
+                UserPermissions.UPDATE_USER_STRICT,
             ),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestBody.bind(null, req.body), ValidationTargets.BODY)(req, res, next),
             (req: Request, res: Response, next: NextFunction): void => validate(UserDataValidator.validateUpdateRequestParams.bind(null, req.params), ValidationTargets.PARAMS)(req, res, next)

@@ -1,15 +1,13 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface ItemService extends Service
 {
-    create(body: Partial<IItem>): Promise<IItem>;
+    create(body: Partial<IItem>, service_data?: IServiceData): Promise<IItem>;
 
     update(body: Partial<IItem>, service_data?: IServiceData): Promise<IItem>;
 

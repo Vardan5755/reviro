@@ -17,7 +17,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IServiceData, IUserProfile } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import {
@@ -31,7 +31,6 @@ import { OrderService } from "@modules/fulfillment-service/services/order/OrderS
 import { OrderDataValidator } from "@modules/fulfillment-service/services/order/validator/OrderDataValidator";
 import { IPartnerItem } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 import { FilterUtils } from "@utils/filters/FilterUtils";
 import { IFilePath } from "@utils/image/io/IFileUtils";
 import { QrUtils } from "@utils/image/QrUtils";
@@ -40,6 +39,11 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Op, Transaction } from "sequelize";
 import { Sequelize } from "sequelize-typescript";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { v4 as uuidv4 } from "uuid";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 /**
  * Service class for managing orders.
@@ -53,6 +57,12 @@ export class OrderServiceImpl implements OrderService
     private static instance: OrderServiceImpl;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * The partner access control service instance.
      */
     private readonly partnerAccessControlService: PartnerAccessControlService;
@@ -61,16 +71,19 @@ export class OrderServiceImpl implements OrderService
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use OrderService.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService ;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -82,7 +95,7 @@ export class OrderServiceImpl implements OrderService
     {
         if (!OrderServiceImpl.instance)
         {
-            OrderServiceImpl.instance = new OrderServiceImpl(Enforce);
+            OrderServiceImpl.instance = new OrderServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return OrderServiceImpl.instance;
@@ -99,7 +112,7 @@ export class OrderServiceImpl implements OrderService
      */
     public async create(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
-        const partner_id: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
+        const user: IUserProfile = service_data.verified_user;
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -108,17 +121,30 @@ export class OrderServiceImpl implements OrderService
 
         try
         {
-            order = await Order.create({
-                ...body,
-                partner_id
-            }, { transaction });
+            const uniquePartnerIds: Set<string> = new Set(body.items.map((item: IItem): string => item.partner.partner_id));
+
+            if (uniquePartnerIds.size > 1)
+            {
+                throw new BadRequestError(BadRequestError.BAD_ACTION, "All items in an order must belong to the same partner.");
+            }
+
+            const partnerId: string = user?.partner_id ? user.partner_id : uniquePartnerIds.values().next().value;
+
+            const order_id: string = uuidv4();
+            const order_short_id: string =
+                HashUtils.generateHashAndSlice(order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            order = await Order.create({ order_id, order_short_id, ...body, partner_id: partnerId }, { transaction });
 
             const orderItems: OrderItems[] = await OrderItems.bulkCreate(
                 body.items.map((item: IItem): IOrderItem => ({
                     order_id: order.order_id,
                     item_id: item.item_id,
                     order_quantity: item.order_quantity,
-                    received_quantity: item.received_quantity || 0
+                    received_quantity: item.received_quantity || 0,
+                    batch_size: item.batch_size,
+                    min_order_quantity: item.min_order_quantity,
+                    threshold_quantity: item.threshold_quantity
                 })),
                 { transaction, returning: true }
             );
@@ -145,6 +171,8 @@ export class OrderServiceImpl implements OrderService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create order: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
 
         return await this.getValidatedOrderWithItems(order.order_id);
     }
@@ -190,6 +218,8 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete order images with error:  ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER);
+
         return { id };
     };
 
@@ -204,17 +234,18 @@ export class OrderServiceImpl implements OrderService
      */
     public async update(body: Partial<IOrder>, service_data: IServiceData): Promise<IOrder>
     {
+        const user: IUserProfile = service_data.verified_user;
         const { id, items: incomingItems = [], ...updatedValues } = body;
 
         const validParams: Partial<IOrder> = FilterUtils.filterValidObjectValues<IOrder>(updatedValues);
         const orderToUpdate: Order = await this.fetchOrderOrFail(id);
 
-        if (orderToUpdate.status === OrderStatus.ORDER_APPROVED)
+        if (orderToUpdate.status === OrderStatus.ORDER_RECEIVED)
         {
-            throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.");
+            throw new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been received.");
         }
 
-        this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess(orderToUpdate, user);
 
         const existingItems: IItem[] = orderToUpdate.items ?? [];
         const existingItemIds: string[] = existingItems.map((item: IItem): string => item.item_id);
@@ -229,7 +260,7 @@ export class OrderServiceImpl implements OrderService
             throw new BadRequestError(BadRequestError.BAD_ACTION, "At least one item must be present in the order.");
         }
 
-        const partnerId: string = AuthUtils.getEffectivePartnerId(service_data.verified_user);
+        const partnerId: string = user?.partner_id ? user.partner_id : body.partner?.partner_id;
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
@@ -251,7 +282,7 @@ export class OrderServiceImpl implements OrderService
 
             await QrUtils.buildOrderZipArchive(id);
 
-            if (body.status === OrderStatus.ORDER_APPROVED)
+            if (body.status === OrderStatus.ORDER_RECEIVED)
             {
                 await QrUtils.deleteOrderFiles(id);
             }
@@ -263,6 +294,8 @@ export class OrderServiceImpl implements OrderService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER, CacheKeys.ITEM);
 
         return await this.getValidatedOrderWithItems(id);
     }
@@ -280,22 +313,40 @@ export class OrderServiceImpl implements OrderService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IOrder>
     {
         const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.ORDER);
+
+        const cachedOrder: IOrder = await this.cacheUtils.get<IOrder>(cacheKey);
+
+        if (cachedOrder)
+        {
+            return cachedOrder;
+        }
+
         let order: Order;
 
         try
         {
             order = await Order.findByPk(id, {
-                ...options, include: [
-                    Partner,
+                ...options,
+                include: [
+                    {
+                        model: Partner,
+                        include: [PartnerItems]
+                    },
                     {
                         model: Item,
                         through: {
                             as: "order_items",
                             attributes: [
                                 "order_quantity",
-                                "received_quantity"
+                                "received_quantity",
+                                "batch_size",
+                                "min_order_quantity",
+                                "threshold_quantity"
                             ]
                         },
+                        paranoid: false,
                         include: [Partner]
                     }
                 ]
@@ -315,16 +366,33 @@ export class OrderServiceImpl implements OrderService
 
         this.partnerAccessControlService.enforcePartnerAccess<Partial<IOrder>>(plainOrder, service_data.verified_user);
 
+        const itemIdCurrentStockMap: Record<string, number> = {};
+
+        order?.partner?.partner_items?.map((item: IPartnerItem): void =>
+        {
+            const itemId: string = item.item_id;
+            const currentStock: number = item.current_stock;
+            itemIdCurrentStockMap[itemId] = Number(currentStock);
+        });
+
         const result: IOrder = {
             ...plainOrder,
             items: plainOrder.items.map((item: IItem) => ({
                 ...item,
+                current_stock: itemIdCurrentStockMap[item.item_id],
                 order_quantity: Number(item.order_items.order_quantity),
-                received_quantity: Number(item.order_items.received_quantity)
+                received_quantity: Number(item.order_items.received_quantity),
+                batch_size: Number(item.order_items.batch_size),
+                min_order_quantity: Number(item.order_items.min_order_quantity),
+                threshold_quantity: Number(item.order_items.threshold_quantity)
             }))
         };
 
-        return <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <IOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -362,9 +430,13 @@ export class OrderServiceImpl implements OrderService
                             as: "order_items",
                             attributes: [
                                 "order_quantity",
-                                "received_quantity"
+                                "received_quantity",
+                                "batch_size",
+                                "min_order_quantity",
+                                "threshold_quantity"
                             ]
                         },
+                        paranoid: false,
                         include: [Partner]
                     }
                 ]
@@ -379,7 +451,7 @@ export class OrderServiceImpl implements OrderService
 
         orders.data.map((order: IOrder): void =>
         {
-            order?.partner?.partner_items?.map((item: IPartnerItem) =>
+            order?.partner?.partner_items?.map((item: IPartnerItem): void =>
             {
                 const itemId: string = item.item_id;
                 const currentStock: number = item.current_stock;
@@ -395,10 +467,13 @@ export class OrderServiceImpl implements OrderService
                     ...item,
                     current_stock: itemIdCurrentStockMap[item.item_id],
                     order_quantity: Number(item.order_items.order_quantity),
-                    received_quantity: Number(item.order_items.received_quantity)
+                    received_quantity: Number(item.order_items.received_quantity),
+                    batch_size: Number(item.order_items.batch_size),
+                    min_order_quantity: Number(item.order_items.min_order_quantity),
+                    threshold_quantity: Number(item.order_items.threshold_quantity)
                 }))
             };
-        });
+        }).sort((a, b) => b.created_at - a.created_at);
 
         return <IPaginatedResult<IOrder>> this.validateOutput(orders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
@@ -528,6 +603,7 @@ export class OrderServiceImpl implements OrderService
 
             for (const item of items)
             {
+                // TODO: add https if it doesnt exists
                 const baseUrl: string = item.heroboard_url;
                 const orderItem: OrderItems = itemIdToOrderItemMap.get(item.item_id);
                 const startBatch: number = itemMaxBatchMap[item.item_id] || 0;
@@ -751,7 +827,10 @@ export class OrderServiceImpl implements OrderService
             order_id: orderId,
             item_id: item.item_id,
             order_quantity: item.order_quantity,
-            received_quantity: item.received_quantity || 0
+            received_quantity: item.received_quantity || 0,
+            batch_size: item.batch_size,
+            min_order_quantity: item.min_order_quantity,
+            threshold_quantity: item.threshold_quantity
         }));
 
         return await OrderItems.bulkCreate(newOrderItems, {
@@ -780,7 +859,10 @@ export class OrderServiceImpl implements OrderService
                         as: "order_items",
                         attributes: [
                             "order_quantity",
-                            "received_quantity"
+                            "received_quantity",
+                            "batch_size",
+                            "min_order_quantity",
+                            "threshold_quantity"
                         ]
                     },
                     include: [Partner]
@@ -792,10 +874,13 @@ export class OrderServiceImpl implements OrderService
 
         return <IOrder> this.validateOutput({
             ...plain,
-            items: plain.items.map(item => ({
+            items: plain.items.map((item: IItem): IItem => ({
                 ...item,
                 order_quantity: Number(item.order_items.order_quantity),
-                received_quantity: Number(item.order_items.received_quantity)
+                received_quantity: Number(item.order_items.received_quantity),
+                batch_size: Number(item.order_items.batch_size),
+                min_order_quantity: Number(item.order_items.min_order_quantity),
+                threshold_quantity: Number(item.order_items.threshold_quantity)
             }))
         });
     }

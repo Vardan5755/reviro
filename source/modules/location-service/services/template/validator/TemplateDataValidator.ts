@@ -17,7 +17,7 @@ export class TemplateDataValidator
         file_path: joi.string().required(),
         material_type: joi.string().required(),
         export_format: joi.string().required(),
-        locale:joi. string().required(),
+        locale: joi.string().required(),
         render_case: joi.string().required(),
         template_type: joi.string().required()
     });
@@ -74,16 +74,18 @@ export class TemplateDataValidator
      * Schema for validating the request body of a message to generate template.
      * @private
      */
-    private static templateMessageValidater: ArraySchema = joi.array().items(joi.object().keys({
-        template: TemplateDataValidator.templateSchema.required(),
+    private static templateMessageValidater: ObjectSchema = joi.object({
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        fileName: joi.string().required(),
-        qrCodeContent: joi.string().required(),
-        qrFileName: joi.string().required()
-    }));
+        templates: joi.array().items(joi.object().keys({
+            template: TemplateDataValidator.templateSchema.required(),
+            fileName: joi.string().required(),
+            qrCodeContent: joi.string().required(),
+            qrFileName: joi.string().required()
+        }))
+    });
 
     /**
      * Schema for validating the request body of fetching a template by location id.

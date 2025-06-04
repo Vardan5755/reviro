@@ -3,7 +3,6 @@ import { GroupDataValidator } from "@modules/auth-service/role-management/servic
 import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { ReviewDataValidator } from "@modules/review-service/services/validator/ReviewDataValidator";
-import { AuthUtils } from "@utils/auth/AuthUtils";
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
@@ -21,8 +20,11 @@ export class UserDataValidator
         parent_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -58,7 +60,7 @@ export class UserDataValidator
     });
 
     /**
-     * Schema for validating the request body of get  user by id.
+     * Schema for validating the request body of get user by id.
      */
     private static fetchByIdRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().uuid({
@@ -71,6 +73,10 @@ export class UserDataValidator
      * Schema for validating the request body of updating a user.
      */
     private static updateRequestBodySchema: ObjectSchema = joi.object().keys({
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -105,7 +111,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -143,7 +152,10 @@ export class UserDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,

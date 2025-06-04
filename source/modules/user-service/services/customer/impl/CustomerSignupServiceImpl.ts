@@ -163,7 +163,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
 
             await transaction.commit();
 
-            const locations: ILocation[] = createPaymentCompanyData.map((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations).flat();
+            const locations: ILocation[] = createPaymentCompanyData.flatMap((companyData: ICreatePaymentCompanyData): ILocation[] => companyData.locations);
 
             await Promise.all(locations.map(
                 async (location: ILocation): Promise<IGenerateTemplateGroup> =>
@@ -176,7 +176,7 @@ export class CustomerSignupServiceImpl implements CustomerSignupService
         }
         catch (err)
         {
-            logger.error(`Failed to create company or its associations: ${err.message}`);
+            logger.error(`Signup: Failed to create company or its associations: ${err.message}`);
             throw err;
         }
         finally

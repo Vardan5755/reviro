@@ -61,13 +61,20 @@ import { PasswordUtils } from "@utils/password/PasswordUtils";
 import dotenv from "dotenv";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions, Op, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction, WhereOptions } from "sequelize";
 import process from "node:process";
 import { BadRequestError } from "@errors/BadRequestError";
 import { UserUtils } from "@utils/user/UserUtils";
 import { StripeService } from "@modules/payment-service/services/stripe/StripeService";
 import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { v4 as uuidv4 } from "uuid";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
+import Company from "@config/db/models/Company";
 
 dotenv.config();
 
@@ -79,20 +86,32 @@ const logger: pino.Logger = createLogger(module);
 export class CustomerServiceImpl implements CustomerService
 {
     /**
-     * Singleton instance of CustomerRouter.
+     * Singleton instance of CustomerService.
      */
     private static instance: CustomerService;
 
+    /**
+     * Stripe service instance.
+     * @private
+     */
+
     private stripeService: StripeService;
+
+    /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
 
     /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
      * @param stripeService - The Stripe service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void, stripeService: StripeService)
+    constructor(enforce: () => void, stripeService: StripeService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
@@ -100,6 +119,7 @@ export class CustomerServiceImpl implements CustomerService
         }
 
         this.stripeService = stripeService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -111,7 +131,7 @@ export class CustomerServiceImpl implements CustomerService
     {
         if (!CustomerServiceImpl.instance)
         {
-            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce, StripeServiceImpl.getInstance());
+            CustomerServiceImpl.instance = new CustomerServiceImpl(Enforce, StripeServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return CustomerServiceImpl.instance;
@@ -146,7 +166,11 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            customer = await Customer.create(body, options);
+            const customer_id: string = uuidv4();
+            const customer_short_id: string =
+                HashUtils.generateHashAndSlice(customer_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            customer = await Customer.create({ customer_id, customer_short_id, ...body }, options);
 
             if (!body.is_self_onboarded)
             {
@@ -173,6 +197,8 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customer with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
+
         return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), body.is_self_onboarded ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
     };
 
@@ -180,11 +206,13 @@ export class CustomerServiceImpl implements CustomerService
      * Onboard a new customer.
      *
      * @param customerOnboarding - The request body containing customer data.
+     * @param _options - The query options.
+     * @param service_data - The service data containing user information.
      * @returns The created customer.
      * @throws ValidationError if validation fails.
      * @throws ServerError if customer creation fails.
      */
-    public async onboard(customerOnboarding: ICustomerOnboarding): Promise<ICustomer>
+    public async onboard(customerOnboarding: ICustomerOnboarding, _options: FindOptions = {}, service_data: IServiceData): Promise<ICustomer>
     {
         await UserUtils.checkEmailExists<Customer>(Customer, customerOnboarding.customer.email, ResourceTypes.CUSTOMER);
 
@@ -228,7 +256,7 @@ export class CustomerServiceImpl implements CustomerService
             const createPaymentCompanyData: ICreatePaymentCompanyData[] =
                 await Promise.all(
                     customerOnboarding.companies.map((companyData: ICompanyOnboarding): Promise<ICreatePaymentCompanyData> =>
-                        this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction))
+                        this.createAssociations(companyData, customer.customer_id, customer.stripe_account, transaction, service_data))
                 );
 
             await this.createSubscription(customer, createPaymentCompanyData, transaction);
@@ -255,6 +283,8 @@ export class CustomerServiceImpl implements CustomerService
             logger.error(`Failed to create company or its associations: ${err.message}`);
             throw err;
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return customer;
     }
@@ -323,6 +353,8 @@ export class CustomerServiceImpl implements CustomerService
 
         SocketManager.getInstance().broadcast(SocketEvents.SELF_ONBOARDING, customer);
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
+
         return {
             ...customer,
             access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`
@@ -368,6 +400,8 @@ export class CustomerServiceImpl implements CustomerService
             logger.error(errMessage);
             throw new ServerError(ServerError.INTERNAL, errMessage);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
 
         return { id };
     }
@@ -446,6 +480,8 @@ export class CustomerServiceImpl implements CustomerService
                 await transaction.commit();
             }
 
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER);
+
             return <ICustomer> this.validateOutput(customerToUpdate.toJSON<ICustomer>());
         }
         catch (error)
@@ -471,6 +507,14 @@ export class CustomerServiceImpl implements CustomerService
     {
         const { id } = body;
 
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER);
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
+        }
+
         let customer: Customer;
 
         try
@@ -487,7 +531,11 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.NOT_FOUND, `Customer with id: ${id} does not exist`);
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
@@ -502,6 +550,15 @@ export class CustomerServiceImpl implements CustomerService
     public async fetchCurrentStateByEmail(body: Partial<IById>, shouldThrow: boolean = false): Promise<Partial<ICustomer>>
     {
         const { email } = body;
+        const cacheKey: string = this.cacheUtils.hashCacheKey(email, CacheKeys.CUSTOMER);
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
+        }
+
         let customer: Customer;
 
         try
@@ -528,7 +585,16 @@ export class CustomerServiceImpl implements CustomerService
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
         });
 
-        return <ICustomer> this.validateOutput({ access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`, ...customer.toJSON<ICustomer>() }, ValidationTypes.SINGLE_ATTRIBUTES);
+        const authCustomerPayload = {
+            access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`,
+            ...customer.toJSON<ICustomer>()
+        };
+
+        const validatedOutput = <ICustomer> this.validateOutput(authCustomerPayload, ValidationTypes.SINGLE_ATTRIBUTES);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
@@ -548,6 +614,15 @@ export class CustomerServiceImpl implements CustomerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${validation.value.email}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER);
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
         }
 
         let customer: Customer;
@@ -571,7 +646,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>(), (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
@@ -590,6 +669,15 @@ export class CustomerServiceImpl implements CustomerService
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(validation.value.google_id, CacheKeys.CUSTOMER);
+
+        const cachedCustomer: ICustomer = await this.cacheUtils.get<ICustomer>(cacheKey);
+
+        if (cachedCustomer)
+        {
+            return cachedCustomer;
         }
 
         let customer: Customer;
@@ -613,7 +701,11 @@ export class CustomerServiceImpl implements CustomerService
             return null;
         }
 
-        return <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+        const validatedOutput = <ICustomer> this.validateOutput(customer.toJSON<ICustomer>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -638,22 +730,50 @@ export class CustomerServiceImpl implements CustomerService
             ]
         });
 
-        let customers: IPaginatedResult<ICustomer>;
+        const successStatuses: OnboardingStatuses[] = [
+            OnboardingStatuses.SUCCESS,
+            OnboardingStatuses.PAYMENT_CREATED,
+            OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+        ];
+
+        const where: WhereOptions<ICustomer> = { ...filters };
+
+        const onboardingStatus: string = filters["onboarding_status"];
+
+        if (onboardingStatus === OnboardingStatuses.PENDING)
+        {
+            delete where["onboarding_status"];
+
+            where["onboarding_status"] = {
+                [Op.notIn]: successStatuses
+            };
+        }
+
+        if (!onboardingStatus)
+        {
+            where["onboarding_status"] = {
+                [Op.in]: successStatuses
+            };
+        }
 
         try
         {
-            customers = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, { where: filters, ...options });
+            const customers: IPaginatedResult<ICustomer> = await PaginationUtils.paginate<Customer, ICustomer>(Customer, paginationParams, {
+                where,
+                include: { model: Company, attributes: ["name"] },
+                ...options
+            });
+
+            return this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL) as IPaginatedResult<ICustomer>;
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error:  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to get all customers with error: ${error.message}`);
         }
-
-        return <IPaginatedResult<ICustomer>> this.validateOutput(customers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     }
 
     /**
-     * Resend onboarding email to customer.
+     * Resend onboarding email to the customer.
      *
      * @param body - The request body containing customer ID.
      * @param options - The query options.
@@ -863,8 +983,9 @@ export class CustomerServiceImpl implements CustomerService
      * @param customerId - The customer ID.
      * @param stripeAccount - The stripe account.
      * @param transaction - The transaction to use.
+     * @param service_data - The service data.
      */
-    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction): Promise<ICreatePaymentCompanyData>
+    private async createAssociations(companyData: ICompanyOnboarding, customerId: string, stripeAccount: string, transaction: Transaction, service_data: IServiceData): Promise<ICreatePaymentCompanyData>
     {
         let company: ICompany;
 
@@ -895,7 +1016,7 @@ export class CustomerServiceImpl implements CustomerService
 
         try
         {
-            locations = await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction);
+            locations = await this.bulkCreateLocationsWithAssociations(companyData, company.company_id, customerId, transaction, service_data);
         }
         catch (err)
         {
@@ -939,9 +1060,10 @@ export class CustomerServiceImpl implements CustomerService
      * @param companyId - The company ID.
      * @param customerId - The customer ID.
      * @param transaction - The transaction.
+     * @param service_data - The service data.
      * @private
      */
-    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction): Promise<ILocation[]>
+    private async bulkCreateLocationsWithAssociations(companyData: ICompanyOnboarding, companyId: string, customerId: string, transaction: Transaction, service_data: IServiceData): Promise<ILocation[]>
     {
         const locations: ILocation[] = companyData.locations.map((location: ISpot) => ({
             ...location,
@@ -967,8 +1089,7 @@ export class CustomerServiceImpl implements CustomerService
         if (process.env.IS_FULFILLMENT_ENABLED === "true")
         {
             const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({
-                limit: 1,
-                where: { partner_id: { [Op.ne]: Constants.INTERNAL_PARTNER_ID } }
+                limit: 1
             }, { transaction });
 
             if (!partners.data || partners.data.length === 0)
@@ -980,7 +1101,8 @@ export class CustomerServiceImpl implements CustomerService
 
             const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
                 item_id: item.item_id,
-                order_quantity: item.min_order_quantity
+                order_quantity: item.min_order_quantity,
+                batch_size: item.batch_size
             }));
 
             const placeIdToStartupBox: Map<string, boolean> = new Map();
@@ -1004,7 +1126,7 @@ export class CustomerServiceImpl implements CustomerService
                         partner_id: partners.data[0]?.partner_id,
                         priority: DateUtils.calculatePriority(companyData.subscription.start_date),
                         items: itemIds
-                    }, { transaction });
+                    }, { transaction }, service_data);
                 }
             }
         }

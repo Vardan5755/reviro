@@ -1,12 +1,7 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { TransactionEnvType } from "@common/io/enum/Transaction";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Batch from "@config/db/models/Batch";
 import Company from "@config/db/models/Company";
 import Customer from "@config/db/models/Customer";
@@ -22,12 +17,8 @@ import { BadRequestError } from "@errors/BadRequestError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    CustomerOrderService
-} from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { CustomerOrderService } from "@modules/fulfillment-service/services/customer-order/CustomerOrderService";
 import {
     IAssignCustomerOrder,
     IAssignment,
@@ -38,17 +29,20 @@ import {
 import {
     CustomerOrderDataValidator
 } from "@modules/fulfillment-service/services/customer-order/validator/CustomerOrderDataValidator";
-import {
-    ItemServiceImpl
-} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    PartnerServiceImpl
-} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import Partner from "@config/db/models/Partner";
+import Region from "@config/db/models/Region";
+import { v4 as uuidv4 } from "uuid";
+import { HashUtils } from "@utils/hash/HashUtils";
+import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
 
 /**
  * Service class for managing customer-orders.
@@ -66,19 +60,28 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use CustomerOrderServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -90,7 +93,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     {
         if (!CustomerOrderServiceImpl.instance)
         {
-            CustomerOrderServiceImpl.instance = new CustomerOrderServiceImpl(Enforce);
+            CustomerOrderServiceImpl.instance = new CustomerOrderServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return CustomerOrderServiceImpl.instance;
@@ -120,12 +123,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         try
         {
-            customerOrder = await CustomerOrder.create(body, { transaction: options.transaction });
+            const customer_order_id: string = uuidv4();
+            const customer_order_short_id: string =
+                HashUtils.generateHashAndSlice(customer_order_id, HashAlgorithms.SHA_1, HashAlgorithmsDigest.HEX, 3);
+
+            customerOrder = await CustomerOrder.create({ customer_order_id, customer_order_short_id, ...body }, { transaction: options.transaction });
 
             const customerOrderItems: ICustomerOrderItem[] = body.items.map((item: IItem): ICustomerOrderItem => ({
                 item_id: item.item_id,
-                order_quantity: item.order_quantity,
-                customer_order_id: customerOrder.customer_order_id
+                order_quantity: item.order_quantity * item.batch_size,
+                customer_order_id: customerOrder.customer_order_id,
+                batch_quantity: item.order_quantity
             }));
 
             await CustomerOrderItems.bulkCreate(customerOrderItems, { transaction: options.transaction });
@@ -140,7 +148,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to create customerOrder with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
 
-        return await this.getValidatedCustomerOrder(customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
+
+        return await this.getValidatedCustomerOrder(service_data, customerOrder.customer_order_id, options.transaction, transaction ? TransactionEnvType.INTERNAL : TransactionEnvType.EXTERNAL);
     };
 
     /**
@@ -174,7 +184,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const plainCustomerOrder: ICustomerOrder = customerOrder.toJSON<ICustomerOrder>();
 
-        this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
         try
         {
@@ -184,6 +194,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to delete customer order with error:  ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
         return { id };
     };
@@ -235,7 +247,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update customer order: ${error.message}`);
         }
 
-        return await this.getValidatedCustomerOrder(id);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
+
+        return await this.getValidatedCustomerOrder(service_data, id);
     }
 
     /**
@@ -298,6 +312,15 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
     {
         const { id } = body;
 
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER_ORDER);
+
+        const cachedCustomerOrder: ICustomerOrder = await this.cacheUtils.get<ICustomerOrder>(cacheKey);
+
+        if (cachedCustomerOrder)
+        {
+            return cachedCustomerOrder;
+        }
+
         let customerOrder: CustomerOrder;
         let allBatches: Batch[];
 
@@ -309,12 +332,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
                             as: "customer_order_items"
-                        }
+                        },
+                        paranoid: false
                     }
                 ]
             });
@@ -347,7 +375,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const plainCustomerOrder: ICustomerOrder = customerOrder.toJSON<ICustomerOrder>();
 
-        this.partnerAccessControlService.enforceMultiPartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
+        this.partnerAccessControlService.enforcePartnerAccess<Partial<ICustomerOrder>>(plainCustomerOrder, service_data.verified_user);
 
         const batchMap = new Map<string, string[]>();
 
@@ -380,7 +408,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             })
         };
 
-        return <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -414,12 +446,17 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
                             as: "customer_order_items"
-                        }
+                        },
+                        paranoid: false
                     }
                 ]
             });
@@ -475,7 +512,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     };
                 })
             };
-        });
+        }).sort((a, b) => b.created_at - a.created_at);
 
         return <IPaginatedResult<ICustomerOrder>> this.validateOutput(customerOrders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
@@ -610,7 +647,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 replacements: stockUpdateReplacements
             });
 
-            const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(id, transaction);
+            const validatedCustomerOrderWithItems: ICustomerOrder = await this.getValidatedCustomerOrder(service_data, id, transaction);
 
             const itemIdToThresholdQuantityMap: Map<string, number> = new Map<string, number>();
 
@@ -629,6 +666,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             await ItemServiceImpl.getInstance().triggerStockUpdate(itemIds, itemIdToThresholdQuantityMap, partnerId, { transaction });
 
             await transaction.commit();
+
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
             return validatedCustomerOrderWithItems;
         }
@@ -729,7 +768,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     Customer,
                     { model: Company, include: [Subscription] },
                     { model: Location, include: [Shipping] },
-                    PartnerServiceImpl.PARTNER_INCLUDEABLE,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
                     {
                         model: Item,
                         through: {
@@ -757,6 +800,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }))
                 });
             }
+
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
 
             return plainCustomerOrders;
         }
@@ -846,20 +891,25 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
      * Fetches the latest version of the customer-order including associated tables.
      * Applies final output validation before returning.
      *
+     * @param service_data - The service data containing user information.
      * @param id - The ID of the customer-order.
      * @param transaction - Sequelize transaction for consistency.
      * @param transactionEnvType - The type of transaction environment.
      * @returns The validated order with enriched item data.
      * @throws ServerError.INTERNAL if retrieval fails.
      */
-    private async getValidatedCustomerOrder(id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
+    private async getValidatedCustomerOrder(service_data: IServiceData, id: string, transaction?: Transaction, transactionEnvType?: TransactionEnvType): Promise<ICustomerOrder>
     {
         const updatedOrder: CustomerOrder = await CustomerOrder.findByPk(id, {
             include: [
                 Customer,
                 { model: Company, include: [Subscription] },
                 { model: Location, include: [Shipping] },
-                PartnerServiceImpl.PARTNER_INCLUDEABLE,
+                {
+                    model: Partner,
+                    as: "partner",
+                    include: [Region]
+                },
                 {
                     model: Item,
                     through: {

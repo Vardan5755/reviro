@@ -78,7 +78,7 @@ export function errorPageHandler(err: CustomError, req: Request, res: Response, 
  */
 export function supportedHttpMethods(...methods: string[]): (req: Request, res: Response, next: NextFunction) => void
 {
-    return (req: Request, res: Response, next: NextFunction) =>
+    return (req: Request, _res: Response, next: NextFunction) =>
     {
         if (methods.includes(req.method))
         {

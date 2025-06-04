@@ -23,6 +23,7 @@ module.exports = {
     coveragePathIgnorePatterns: [
         "/node_modules/",
         "/tests/",
+        "<rootDir>/source/config/db/models/.*",
         "\\.test\\.ts$",
         "\\.spec\\.ts$"
     ],

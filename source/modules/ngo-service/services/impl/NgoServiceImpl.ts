@@ -11,26 +11,41 @@ import { FindOptions } from "sequelize";
 import Ngo from "../../../../config/db/models/Ngo";
 import { INgo } from "../io/INgo";
 import { NgoDataValidator } from "../validator/NgoDataValidator";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
 
 /**
  * Service class for managing ngos.
  */
 export class NgoServiceImpl implements NgoService
 {
+    /**
+     * Singleton instance of NgoService.
+     */
+
     private static instance: NgoServiceImpl;
 
     /**
-     * Private constructor to enforce Singleton pattern.
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
+     * Private constructor to enforce a Singleton pattern.
      *
-     * @param enforce - Function to enforce Singleton pattern.
+     * @param enforce - Function to enforce a Singleton pattern.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use NgoRouter.getInstance() instead of new.");
         }
+
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -42,7 +57,7 @@ export class NgoServiceImpl implements NgoService
     {
         if (!NgoServiceImpl.instance)
         {
-            NgoServiceImpl.instance = new NgoServiceImpl(Enforce);
+            NgoServiceImpl.instance = new NgoServiceImpl(Enforce, RedisCacheUtils.getInstance());
         }
 
         return NgoServiceImpl.instance;
@@ -68,6 +83,8 @@ export class NgoServiceImpl implements NgoService
         {
             throw new ServerError(ServerError.INTERNAL, `Failed to create ngo with error:  ${JSON.stringify(error.errors) || error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
 
         return <INgo> this.validateOutput(ngo.toJSON<INgo>());
     };
@@ -98,6 +115,8 @@ export class NgoServiceImpl implements NgoService
         {
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} not found.`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
 
         return { id, deleteCount };
     };
@@ -138,6 +157,8 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} not found.`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.NGO);
+
         return <INgo> this.validateOutput(updatedNgo.toJSON<INgo>());
     }
 
@@ -152,6 +173,16 @@ export class NgoServiceImpl implements NgoService
     public async fetchById(body: Partial<IById>): Promise<INgo>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.NGO}:${id}`;
+
+        const cachedNgo: INgo = await this.cacheUtils.get<INgo>(cacheKey);
+
+        if (cachedNgo)
+        {
+            return cachedNgo;
+        }
+
         let ngo: Ngo;
 
         try
@@ -168,7 +199,11 @@ export class NgoServiceImpl implements NgoService
             throw new ServerError(ServerError.NOT_FOUND, `Ngo with ID ${id} does not exist`);
         }
 
-        return <INgo> this.validateOutput(ngo.toJSON<INgo>());
+        const validatedOutput = <INgo> this.validateOutput(ngo.toJSON<INgo>());
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     }
 
     /**
@@ -182,6 +217,15 @@ export class NgoServiceImpl implements NgoService
     public async fetchByCompanyId(body: Partial<IById>): Promise<INgo[]>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.NGO}:company_${id}`;
+
+        const cachedNgo: INgo[] = await this.cacheUtils.get<INgo[]>(cacheKey);
+
+        if (cachedNgo)
+        {
+            return cachedNgo;
+        }
 
         let ngos: Ngo[];
 
@@ -206,7 +250,11 @@ export class NgoServiceImpl implements NgoService
             plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+        const validatedOutput = <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -220,6 +268,15 @@ export class NgoServiceImpl implements NgoService
     public async fetchByLocationId(body: Partial<IById>): Promise<INgo[]>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.NGO}:location_${id}`;
+
+        const cachedNgo: INgo[] = await this.cacheUtils.get<INgo[]>(cacheKey);
+
+        if (cachedNgo)
+        {
+            return cachedNgo;
+        }
 
         let ngos: Ngo[];
 
@@ -244,7 +301,11 @@ export class NgoServiceImpl implements NgoService
             plainNgos.push(ngo.toJSON<INgo>());
         }
 
-        return <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+        const validatedOutput = <Array<INgo>> this.validateOutput(plainNgos, ValidationTypes.ALL);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**

@@ -32,10 +32,12 @@ export interface IGenerateTemplate
 export interface IGenerateMarketingMaterialsData
 {
     location_id: string;
-    template: ITemplate;
-    fileName: string;
-    qrCodeContent: string;
-    qrFileName: string;
+    templates: {
+        template: ITemplate;
+        fileName: string;
+        qrCodeContent: string;
+        qrFileName: string;
+    }[];
 }
 
 export enum TemplateValidationTypes

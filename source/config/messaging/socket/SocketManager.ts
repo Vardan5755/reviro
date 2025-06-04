@@ -9,8 +9,7 @@ import { createLogger } from "@utils/logger/Log";
 import dotenv from "dotenv";
 import http from "http";
 import pino from "pino";
-import { Socket, Server as SocketIOServer } from "socket.io";
-import { ExtendedError } from "socket.io/dist/namespace";
+import { ExtendedError, Socket, Server as SocketIOServer } from "socket.io";
 
 dotenv.config();
 

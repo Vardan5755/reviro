@@ -1,8 +1,6 @@
 import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import {
-    IPartner
-} from "@modules/fulfillment-service/services/partner/io/IPartner";
+import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { ICustomer } from "@modules/user-service/services/io/ICustomer";
 
@@ -10,6 +8,7 @@ export interface ICustomerOrder
 {
     id?: string;
     customer_order_id: string;
+    customer_order_short_id: string;
     customer_id: string;
     company_id: string;
     location_id: string;

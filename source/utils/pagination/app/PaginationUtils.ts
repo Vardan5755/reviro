@@ -1,13 +1,7 @@
 import { ValidationError } from "@errors/ValidationError";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
-import {
-    IFetchParams,
-    IPaginatedResult,
-    IPaginationParams
-} from "@utils/pagination/app/io/IPagination";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { IFetchParams, IPaginatedResult, IPaginationParams } from "@utils/pagination/app/io/IPagination";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { ValidationResult } from "joi";
 import { FindAndCountOptions, ModelStatic, Op, WhereOptions } from "sequelize";
 import { Model } from "sequelize-typescript";
@@ -45,14 +39,14 @@ export class PaginationUtils
                 limit = 10,
                 sortBy = "id",
                 sortOrder = "ASC",
-                fromCache = false
+                fromCache = true
             } = params;
 
-            const cacheKey: string = `${model.name}:items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}`;
+            const hashedCacheKey: string = this.cacheUtils.hashCacheKey(this.generateCacheKey(page, limit, sortBy, sortOrder, options), `${model.name.toLowerCase()}_cache`);
 
             if (fromCache)
             {
-                const cachedData: IPaginatedResult<R> = await this.cacheUtils.get<IPaginatedResult<R>>(cacheKey);
+                const cachedData: IPaginatedResult<R> = await this.cacheUtils.get<IPaginatedResult<R>>(hashedCacheKey);
 
                 if (cachedData)
                 {
@@ -101,7 +95,7 @@ export class PaginationUtils
                 }
             };
 
-            await this.cacheUtils.put(cacheKey, paginateResult);
+            await this.cacheUtils.put(hashedCacheKey, paginateResult);
 
             return paginateResult;
         };
@@ -183,5 +177,21 @@ export class PaginationUtils
 
         return allData;
     };
+
+    /**
+     * Generates a unique cache key for a paginated and sorted data request.
+     *
+     * @param page - The current page number.
+     * @param limit - The number of items per page.
+     * @param sortBy - The field used for sorting.
+     * @param sortOrder - The order of sorting (e.g., 'asc' or 'desc').
+     * @param options - Additional options for the query.
+     * @returns A string representing the generated cache key.
+     */
+
+    private static generateCacheKey(page: number, limit: number, sortBy: string, sortOrder: string, options?: Omit<FindAndCountOptions, "limit" | "offset" | "order">): string
+    {
+        return `items:page=${page}:limit=${limit}:sortBy=${sortBy}:sortOrder=${sortOrder}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`;
+    }
 }
 

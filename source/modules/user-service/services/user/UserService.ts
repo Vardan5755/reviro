@@ -1,15 +1,13 @@
 import { IById, IDeleteBody } from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { IUser } from "@modules/user-service/services/io/IUser";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
 
 export interface UserService extends Service
 {
-    create(body: Partial<IUser>): Promise<IUser>;
+    create(body: Partial<IUser>, options?: FindOptions, service_data?: IServiceData): Promise<IUser>;
 
     update(body: Partial<IUser>, options?: FindOptions, service_data?: IServiceData): Promise<IUser>;
 

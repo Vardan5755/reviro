@@ -1,11 +1,6 @@
 import { Constants } from "@common/io/Constants";
-import {
-    RoleDataValidator
-} from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
-import { AuthUtils } from "@utils/auth/AuthUtils";
-import {
-    PaginationValidator
-} from "@utils/pagination/app/validator/PaginationValidator";
+import { RoleDataValidator } from "@modules/auth-service/role-management/services/roles/validator/RoleDataValidator";
+import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ObjectSchema, ValidationResult } from "joi";
 
@@ -18,7 +13,10 @@ export class GroupDataValidator
      * Schema for validating the request body of creating a group.
      */
     private static createRequestBodySchema: ObjectSchema = joi.object().keys({
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         name: joi.string().required(),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -77,7 +75,10 @@ export class GroupDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         roles: joi.array().items(RoleDataValidator.outputSchema).min(1).required(),
         name: joi.string().required(),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -95,7 +96,10 @@ export class GroupDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL, Constants.EMPTY_STRING),
-        partner_id: AuthUtils.partnerIdSchema.allow(Constants.NULL),
+        partner_id: joi.string().uuid({
+            version: Constants.UUIDV4,
+            separator: Constants.SEPARATOR
+        }).allow(Constants.NULL),
         name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         description: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
         label: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),

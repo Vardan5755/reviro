@@ -1,11 +1,7 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
 import { IById, IDeleteBody } from "@common/io/ICustomService";
-import {
-    PartnerAccessControlServiceImpl
-} from "@common/partner/impl/PartnerAccessControlServiceImpl";
-import {
-    PartnerAccessControlService
-} from "@common/partner/PartnerAccessControlService";
+import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
+import { PartnerAccessControlService } from "@common/partner/PartnerAccessControlService";
 import Group from "@config/db/models/Group";
 import GroupRole from "@config/db/models/GroupRole";
 import Permission from "@config/db/models/Permission";
@@ -15,24 +11,23 @@ import { InstantiationError } from "@errors/InstantiationError";
 import { ResourceTypes } from "@errors/io/ErrorInfo";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import {
-    IGroup,
-    IGroupRequest
-} from "@modules/auth-service/authorization/authorize/io/IGroup";
+import { IGroup, IGroupRequest } from "@modules/auth-service/authorization/authorize/io/IGroup";
 import { IRole } from "@modules/auth-service/authorization/authorize/io/IRole";
-import {
-    IServiceData
-} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
-import {
-    GroupService
-} from "@modules/auth-service/role-management/services/groups/GroupService";
-import {
-    GroupDataValidator
-} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import { IServiceData } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import { GroupService } from "@modules/auth-service/role-management/services/groups/GroupService";
+import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import { FindOptions, Transaction } from "sequelize";
+import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
+import { CacheKeys } from "@common/io/enum/CacheKeys";
+import UserGroup from "@config/db/models/UserGroup";
+import UserRole from "@config/db/models/UserRole";
+import CustomerGroup from "@config/db/models/CustomerGroup";
+import CustomerRole from "@config/db/models/CustomerRole";
+import ReviewerGroup from "@config/db/models/ReviewerGroup";
+import ReviewerRole from "@config/db/models/ReviewerRole";
 
 /**
  * Service class for managing groups.
@@ -50,19 +45,28 @@ export class GroupServiceImpl implements GroupService
     private readonly partnerAccessControlService: PartnerAccessControlService;
 
     /**
+     * Redis cache utility instance.
+     * @private
+     */
+    private cacheUtils: RedisCacheUtils;
+
+    /**
      * Private constructor to enforce a Singleton pattern.
      *
      * @param enforce - Function to enforce a Singleton pattern.
+     * @param partnerAccessControlService - The partner access control service instance.
+     * @param cacheUtils - The Redis service instance.
      * @throws Error if instantiation is attempted directly.
      */
-    constructor(enforce: () => void)
+    constructor(enforce: () => void, partnerAccessControlService: PartnerAccessControlService, cacheUtils: RedisCacheUtils)
     {
         if (enforce !== Enforce)
         {
             throw new InstantiationError(InstantiationError.NOT_INSTANTIABLE, "Error: Instantiation failed: Use GroupServiceImpl.getInstance() instead of new.");
         }
 
-        this.partnerAccessControlService = PartnerAccessControlServiceImpl.getInstance();
+        this.partnerAccessControlService = partnerAccessControlService;
+        this.cacheUtils = cacheUtils;
     }
 
     /**
@@ -74,7 +78,7 @@ export class GroupServiceImpl implements GroupService
     {
         if (!GroupServiceImpl.instance)
         {
-            GroupServiceImpl.instance = new GroupServiceImpl(Enforce);
+            GroupServiceImpl.instance = new GroupServiceImpl(Enforce, PartnerAccessControlServiceImpl.getInstance(), RedisCacheUtils.getInstance());
         }
 
         return GroupServiceImpl.instance;
@@ -84,19 +88,24 @@ export class GroupServiceImpl implements GroupService
      * Creates a new group.
      *
      * @param body - The request body containing group data.
+     * @param _options - The options to use when creating the group.
+     * @param service_data - The service data containing the verified user.
      * @returns The created group.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group creation fails.
      */
-    public async create(body: Partial<IGroupRequest>): Promise<IGroup>
+    public async create(body: Partial<IGroupRequest>, _options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
-        const { name, description, label, partner_id = null, roles } = body;
+        const { name, description, label, partner_id = service_data?.verified_user?.partner_id, roles } = body;
 
         const existingGroup: number = await Group.count({ where: { name } });
 
         if (existingGroup > 0)
         {
-            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Group with name '${name}' already exists.`, ["name"], { resource: ResourceTypes.GROUP });
+            throw new ValidationError(ValidationError.DUPLICATE_ENTRY, `Group with name '${name}' already exists.`, ["name"], {
+                resource: ResourceTypes.GROUP,
+                conflicts: [name]
+            });
         }
 
         const transaction: Transaction = await PostgresManager.getInstance().sequelize.transaction();
@@ -121,6 +130,8 @@ export class GroupServiceImpl implements GroupService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to create group: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP);
 
         try
         {
@@ -175,6 +186,8 @@ export class GroupServiceImpl implements GroupService
             throw new ServerError(ServerError.INTERNAL, `Failed to delete user images with error:  ${error.message}`);
         }
 
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
+
         return { id };
     };
 
@@ -182,13 +195,13 @@ export class GroupServiceImpl implements GroupService
      * Updates a group.
      *
      * @param body - The request body containing group data.
-     * @param options - The options to use when updating the group.
+     * @param _options - The options to use when updating the group.
      * @param service_data - The service data containing the verified user.
      * @returns The updated group.
      * @throws ValidationError if validation fails.
      * @throws ServerError if group update fails.
      */
-    public async update(body: Partial<IGroupRequest>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
+    public async update(body: Partial<IGroupRequest>, _options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id, ...updatedValues } = body;
         const { name, description, label, roles: incomingRoles } = updatedValues;
@@ -221,22 +234,16 @@ export class GroupServiceImpl implements GroupService
             {
                 const incomingRoleIds: string[] = incomingRoles.map((role: IRole): string => role.role_id);
                 const existingRoleIds: string[] = groupToUpdate.toJSON<IGroup>().roles.map((role: IRole): string => role.role_id);
-                const roleToRemove: string[] = existingRoleIds.filter(
+                const rolesToRemove: string[] = existingRoleIds.filter(
                     (roleId: string): boolean => !incomingRoleIds.includes(roleId)
                 );
                 const rolesToAdd: IRole[] = incomingRoles.filter(
                     (role: IRole): boolean => !existingRoleIds.includes(role.role_id)
                 );
 
-                if (roleToRemove.length > 0)
+                if (rolesToRemove.length > 0)
                 {
-                    await GroupRole.destroy({
-                        where: {
-                            group_id: id,
-                            role_id: roleToRemove
-                        },
-                        transaction
-                    });
+                    await this.removeRoleFromGroup(id, rolesToRemove, transaction);
                 }
 
                 if (rolesToAdd.length > 0)
@@ -256,6 +263,8 @@ export class GroupServiceImpl implements GroupService
             await transaction.rollback();
             throw new ServerError(ServerError.INTERNAL, `Failed to update group: ${error.message}`);
         }
+
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         try
         {
@@ -284,6 +293,16 @@ export class GroupServiceImpl implements GroupService
     public async fetchById(body: Partial<IById>, options: FindOptions = {}, service_data: IServiceData): Promise<IGroup>
     {
         const { id } = body;
+
+        const cacheKey: string = `${CacheKeys.GROUP}:${id}`;
+
+        const cachedGroup: IGroup = await this.cacheUtils.get<IGroup>(cacheKey);
+
+        if (cachedGroup)
+        {
+            return cachedGroup;
+        }
+
         let group: Group;
 
         try
@@ -304,7 +323,11 @@ export class GroupServiceImpl implements GroupService
 
         this.partnerAccessControlService.enforcePartnerAccess<IGroup>(plainGroup, service_data.verified_user);
 
-        return <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+        const validatedOutput = <IGroup> this.validateOutput(plainGroup, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
+
+        await this.cacheUtils.put(cacheKey, validatedOutput);
+
+        return validatedOutput;
     };
 
     /**
@@ -371,6 +394,71 @@ export class GroupServiceImpl implements GroupService
 
         return outputValidation.value;
     };
+
+    private async removeRoleFromGroup(groupId: string, rolesToRemove: string[], transaction: Transaction): Promise<void>
+    {
+        await GroupRole.destroy({
+            where: {
+                group_id: groupId,
+                role_id: rolesToRemove
+            },
+            transaction
+        });
+
+        const userGroupEntries: UserGroup[] = await UserGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const userIds: string[] = userGroupEntries.map((userGroup: UserGroup): string => userGroup.user_id);
+
+        if (userIds)
+        {
+            await UserRole.destroy({
+                where: {
+                    user_id: userIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+
+        const customerGroups: CustomerGroup[] = await CustomerGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const customerIds: string[] = customerGroups.map((customerGroup: CustomerGroup): string => customerGroup.customer_id);
+
+        if (customerIds)
+        {
+            await CustomerRole.destroy({
+                where: {
+                    customer_id: customerIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+
+        const reviewerGroups: ReviewerGroup[] = await ReviewerGroup.findAll({
+            where: { group_id: groupId },
+            transaction
+        });
+
+        const reviewerIds: string[] = reviewerGroups.map((reviewerGroup: ReviewerGroup): string => reviewerGroup.reviewer_id);
+
+        if (reviewerIds)
+        {
+            await ReviewerRole.destroy({
+                where: {
+                    reviewer_id: reviewerIds,
+                    role_id: rolesToRemove
+                },
+                transaction
+            });
+        }
+    }
 }
 
 /**

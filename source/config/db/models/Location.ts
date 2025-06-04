@@ -58,6 +58,9 @@ export default class Location extends Model<ILocation, LocationCreationAttribute
     @Column({ type: DataType.STRING })
     declare heroboard_name: string;
 
+    @Column({ type: DataType.STRING })
+    declare nature_of_business: string;
+
     @Column({ type: DataType.BOOLEAN })
     declare formal_language_enabled: boolean;
 

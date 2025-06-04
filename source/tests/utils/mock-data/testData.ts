@@ -1,12 +1,12 @@
-import { v4 as uuidv4 } from "uuid";
-import { faker } from "@faker-js/faker";
-import { CommonValues } from "@tests/config/api-tests/variables.config";
-import { LoginTypes } from "@tests/utils/auth/LoginTypes";
+import {v4 as uuidv4} from "uuid";
+import {faker} from "@faker-js/faker";
+import {CommonValues} from "@tests/config/api-tests/variables.config";
+import {LoginTypes} from "@tests/utils/auth/LoginTypes";
 
 export const MockLogin = {
     login_type: LoginTypes.USER_LOGIN,
     email: "superadmin@gmail.com",
-    password: "12345678"
+    password: "Pass123!"
 };
 
 export const MockLocation = {

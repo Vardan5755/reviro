@@ -3,6 +3,13 @@ import { StringFormatter } from "@utils/formatter/string/StringFormatter";
 import { createLogger } from "@utils/logger/Log";
 import pino from "pino";
 import { ChainableCommander, Redis } from "ioredis";
+import { FindOptions } from "sequelize";
+import { gunzip, gzip } from "zlib";
+import { promisify } from "util";
+import { HashUtils } from "@utils/hash/HashUtils";
+
+const compress = promisify(gzip);
+const decompress = promisify(gunzip);
 
 const logger: pino.Logger = createLogger(module);
 
@@ -53,10 +60,10 @@ export class RedisCacheUtils
      */
     public async put(key: string, value: unknown, ttl: number = 3600): Promise<boolean>
     {
-        const serializedValue: string = typeof value === "string" ? value : JSON.stringify(value);
-
         try
         {
+            const serializedValue: string = typeof value === "string" ? value : await this.compress(value);
+
             await RedisManager.getInstance().getRedisClient.set(key, serializedValue, "EX", ttl);
 
             return true;
@@ -81,7 +88,7 @@ export class RedisCacheUtils
         {
             const value: string = await RedisManager.getInstance().getRedisClient.get(key);
 
-            return value ? (StringFormatter.toJson(value) as T) : null;
+            return value ? (await this.decompress(value) as T) : null;
         }
         catch (error)
         {
@@ -158,42 +165,201 @@ export class RedisCacheUtils
     /**
      * Deletes all keys in Redis that start with the specified prefix.
      *
-     * @param prefix The prefix to match keys against.
+     * @param prefixes The prefixes to match keys against.
      * @returns A promise resolving to true if operation is successful.
      */
-    public async deleteByPrefix(prefix: string): Promise<boolean>
+    public async invalidateCacheByPrefixes(...prefixes: string[]): Promise<boolean>
     {
         try
         {
             const redisClient: Redis = RedisManager.getInstance().getRedisClient;
-            const pattern: string = `${prefix}*`;
-            const keys: string[] = await redisClient.keys(pattern);
+            const allKeys = new Set<string>();
 
-            if (keys.length === 0)
+            const keyFetchPromises = prefixes.map(async (prefix) =>
+            {
+                const pattern = `${prefix}*`;
+                const keys = await redisClient.keys(pattern);
+                keys.forEach((key) => allKeys.add(key));
+            });
+
+            await Promise.all(keyFetchPromises);
+
+            if (allKeys.size === 0)
             {
                 return true;
             }
 
-            for (let i = 0; i < keys.length; i += RedisCacheUtils.BATCH_SIZE)
+            const keysArray: string[] = Array.from(allKeys);
+            const deletePipelines = [];
+
+            for (let i = 0; i < keysArray.length; i += RedisCacheUtils.BATCH_SIZE)
             {
-                const batch: string[] = keys.slice(i, i + RedisCacheUtils.BATCH_SIZE);
+                const batch: string[] = keysArray.slice(i, i + RedisCacheUtils.BATCH_SIZE);
                 const pipeline: ChainableCommander = redisClient.multi();
-
-                for (const key of batch)
-                {
-                    pipeline.del(key);
-                }
-
-                await pipeline.exec();
+                batch.forEach((key: string): ChainableCommander => pipeline.del(key));
+                deletePipelines.push(pipeline.exec());
             }
+
+            await Promise.all(deletePipelines);
 
             return true;
         }
         catch (error)
         {
-            logger.error(`Error deleting keys with prefix "${prefix}" from Redis: ${error.message}`);
+            logger.error(`Error deleting keys with prefixes [${prefixes.join(", ")}] from Redis: ${error.message}`);
 
             return false;
         }
     }
+
+    /**
+     * Compresses a JSON object to a base64 string.
+     *
+     * @param data The JSON object to compress.
+     * @returns A promise resolving to the compressed base64 string.
+     */
+    private async compress(data: any): Promise<string>
+    {
+        return StringFormatter.toBase64(await compress(StringFormatter.stringify(data)));
+    }
+
+    /**
+     * Decompresses a base64 string to a JSON object.
+     *
+     * @param data The base64 string to decompress.
+     * @returns A promise resolving to the decompressed JSON object.
+     */
+    private async decompress(data: string): Promise<any>
+    {
+        const json: string = StringFormatter.toUtf8(await decompress(Buffer.from(data, "base64")));
+
+        return StringFormatter.toJson(json);
+    }
+
+    /**
+     * Serializes the options for caching.
+     *
+     * @param options The options to serialize.
+     * @returns A string representing the serialized options.
+     */
+    public serializeCacheKeyOptions(options: FindOptions): string
+    {
+        const serializeInclude: (include: any) => any = (include: any): any =>
+        {
+            if (typeof include === "function")
+            {
+                return { model: include.name };
+            }
+
+            if (Array.isArray(include))
+            {
+                return include.map(serializeInclude);
+            }
+
+            if (include && typeof include === "object")
+            {
+                return {
+                    model: typeof include.model === "function" ? include.model.name : include.model?.name || "unknown",
+                    as: include.as,
+                    where: this.normalizeSequelizeValue(include.where),
+                    attributes: include.attributes,
+                    required: include.required,
+                    include: serializeInclude(include.include)
+                };
+            }
+
+            return include;
+        };
+
+        const keyParts = {
+            attributes: options.attributes,
+            where: this.normalizeSequelizeValue(options.where),
+            include: serializeInclude(options.include)
+        };
+
+        return JSON.stringify(keyParts);
+    }
+
+    /**
+     * Recursively normalizes Sequelize values into JSON-serializable objects.
+     * - Handles arrays, objects, and Sequelize operator Symbols (e.g., Symbol(Op.gt) becomes "$gt").
+     * - Avoids circular references by tracking seen objects and replacing cycles with "[Circular]".
+     * - Skips the "Transaction" key commonly found in Sequelize instances.
+     *
+     * @param value - The input value to normalize (object, array, primitive, etc.).
+     * @param depth - Maximum recursion depth to avoid stack overflows (default is 30).
+     * @param seen - A WeakSet used internally to track visited objects and detect cycles.
+     * @returns A JSON-safe version of the input value.
+     * @private
+     */
+    private normalizeSequelizeValue(
+        value: any,
+        depth: number = 30,
+        seen: WeakSet<object> = new WeakSet()
+    ): any
+    {
+        if (depth <= 0)
+        {
+            return value;
+        }
+
+        if (Array.isArray(value))
+        {
+            return value.map((val) => this.normalizeSequelizeValue(val, depth - 1, seen));
+        }
+
+        if (value && typeof value === "object")
+        {
+            if (seen.has(value))
+            {
+                return "[Circular]";
+            }
+
+            seen.add(value);
+
+            const normalized: Record<string, any> = {};
+
+            for (const key of Object.keys(value).sort())
+            {
+                if (key === "Transaction")
+                {
+                    continue;
+                }
+
+                normalized[key] = this.normalizeSequelizeValue(value[key], depth - 1, seen);
+            }
+
+            const symbolKeys: symbol[] = Object.getOwnPropertySymbols(value);
+
+            for (const sym of symbolKeys)
+            {
+                const opKey = `$${sym.description ?? sym.toString()}`;
+                normalized[opKey] = this.normalizeSequelizeValue(value[sym], depth - 1, seen);
+            }
+
+            return normalized;
+        }
+
+        return value;
+    }
+
+    /**
+     * Generates a hashed cache key with a specified prefix.
+     * - Uses a consistent hash function to obfuscate the original key.
+     * - Ensures uniqueness and prevents collisions by combining prefix and hash.
+     * - Useful for caching systems (e.g., Redis) where consistent key structure is required.
+     *
+     * @param key - The original string key to hash.
+     * @param prefix - A namespace or category prefix to prepend to the hashed key.
+     * @returns A string in the format "<prefix>:<hashedKey>" suitable for use as a cache key.
+     * @public
+     */
+
+    public hashCacheKey(
+        key: string,
+        prefix: string
+    ): string
+    {
+        return `${prefix}:${HashUtils.generateHash(key)}`;
+    };
 }

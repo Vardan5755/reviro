@@ -1,18 +1,14 @@
 import { InstantiationError } from "@errors/InstantiationError";
 
-import {
-    OutscraperWebhookController
-} from "@modules/review-service/controllers/OutscraperWebhookController";
-import {
-    OutscraperWebhookServiceImpl
-} from "@modules/review-service/services/impl/OutscraperWebhookServiceImpl";
-import {
-    OutscraperWebhookService
-} from "@modules/review-service/services/OutscraperWebhookService";
+import { OutscraperWebhookController } from "@modules/review-service/controllers/OutscraperWebhookController";
+import { OutscraperWebhookServiceImpl } from "@modules/review-service/services/impl/OutscraperWebhookServiceImpl";
+import { OutscraperWebhookService } from "@modules/review-service/services/OutscraperWebhookService";
 
 import { createLogger } from "@utils/logger/Log";
 import { NextFunction, Request, Response } from "express";
 import pino from "pino";
+import { constants as HttpStatuses } from "http2";
+import { ServiceResponse } from "@utils/response/ServiceResponse";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -69,10 +65,10 @@ export class OutscraperWebhookControllerImpl implements OutscraperWebhookControl
     /**
      * Handles the webhook from the payment service.
      * @param req - The request object.
-     * @param _res - The response object.
+     * @param res - The response object.
      * @param next - The next middleware function.
      */
-    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, _res: Response, next: NextFunction): Promise<void> =>
+    public handleWebhook: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
     {
         try
         {
@@ -85,6 +81,23 @@ export class OutscraperWebhookControllerImpl implements OutscraperWebhookControl
 
             return;
         }
+
+        this.handleSuccessResponse(res, {});
+    };
+
+    /**
+     * Handles the service response.
+     *
+     * @param res - The response object.
+     * @param outcome - The outcome of the service operation.
+     * @param status - The HTTP status code to set.
+     */
+    public handleSuccessResponse(res: Response, outcome: {}, status: number = HttpStatuses.HTTP_STATUS_OK): void
+    {
+        new ServiceResponse(res)
+            .setStatus(status)
+            .setOutcome(outcome)
+            .send();
     };
 }
 

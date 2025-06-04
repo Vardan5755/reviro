@@ -1,11 +1,7 @@
 import { AuthorizationError } from "@errors/AuthorizationError";
-import {
-    AuthConstants
-} from "@modules/auth-service/controllers/io/AuthConstants";
+import { AuthConstants } from "@modules/auth-service/controllers/io/AuthConstants";
 import { IAuthorizedData } from "@utils/http/io/IAuthorizedData";
-import { IGroup } from "./io/IGroup";
-import { IPermission, IPermissionCheck } from "./io/IPermission";
-import { IRole } from "./io/IRole";
+import { IPermissionCheck } from "./io/IPermission";
 import { IUserProfile } from "./io/IVerifiedRequest";
 
 /**
@@ -30,9 +26,7 @@ export class AuthorizationService
 
         try
         {
-            const permissions: string[] = this.getUserPermissions(user);
-
-            authorizedFor = this.checkPermissions(user, permissions, needAny, needAll);
+            authorizedFor = this.checkPermissions(user, user.permissions, needAny, needAll);
         }
         catch (error)
         {
@@ -93,24 +87,5 @@ export class AuthorizationService
         }
 
         return authorizedFor;
-    };
-
-    /**
-     * Gets the permissions of the user.
-     *
-     * @param user - The user to get the permissions of.
-     * @returns The permissions of the user.
-     */
-    private static getUserPermissions: (user: IUserProfile) => string[] = (user: IUserProfile): string[] =>
-    {
-        const userPermissions: string[] = user.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name));
-        const groupPermissions: string[] = user.groups.flatMap((group: IGroup): string[] => group.roles.flatMap((role: IRole): string[] => role.permissions.map((perm: IPermission): string => perm.name)));
-
-        return [
-            ...new Set([
-                ...userPermissions,
-                ...groupPermissions
-            ])
-        ];
     };
 }

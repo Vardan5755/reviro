@@ -1,27 +1,24 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { ServerError } from "@errors/ServerError";
-import { ContractServiceImpl } from "@modules/user-service/services/contract/impl/ContractServiceImpl";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
-import { ContractDataValidator } from "@modules/user-service/services/contract/validator/ContractDataValidator";
-import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { ContractService } from "@modules/user-service/services/contract/ContractService";
-import { IContract } from "@modules/user-service/services/io/IContract";
+import {InstantiationError} from "@errors/InstantiationError";
+import {ServerError} from "@errors/ServerError";
+import {ContractServiceImpl} from "@modules/user-service/services/contract/impl/ContractServiceImpl";
+import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
+import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
+import {ContractDataValidator} from "@modules/user-service/services/contract/validator/ContractDataValidator";
+import {ValidationTypes} from "@common/io/enum/ResponseTypes";
+import {ContractService} from "@modules/user-service/services/contract/ContractService";
+import {IContract} from "@modules/user-service/services/io/IContract";
 import Contract from "@config/db/models/Contract";
-import { AxiosManager } from "@config/axios/AxiosManager";
-import { ValidationError } from "@errors/ValidationError";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {AxiosManager} from "@config/axios/AxiosManager";
+import {ValidationError} from "@errors/ValidationError";
+import {CustomerServiceImpl} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
-jest.mock("@config/axios/AxiosManager", () =>
-{
+jest.mock("@config/axios/AxiosManager", () => {
     const mockResponse = {
         status: 200,
         statusText: "ACCEPTED",
-        validateStatus:jest.fn((): boolean => true),
+        validateStatus: jest.fn((): boolean => true),
         data: {
             "status": "active",
             "data": {
@@ -54,8 +51,7 @@ jest.mock("@config/axios/AxiosManager", () =>
     };
 });
 
-jest.mock("@config/db/models/Contract", () =>
-{
+jest.mock("@config/db/models/Contract", () => {
     const contract = {
         "contract_id": "b123f7c9-5d7e-4c6a-9f8b-2a34567de890",
         "id": "c456d8e1-3a4b-5c6d-7e8f-9a01234b5678",
@@ -111,8 +107,7 @@ jest.mock("@config/db/models/Contract", () =>
     };
 });
 
-jest.mock("@config/db/models/Customer", () =>
-{
+jest.mock("@config/db/models/Customer", () => {
     const customer = {
         customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         first_name: "John",
@@ -130,7 +125,7 @@ jest.mock("@config/db/models/Customer", () =>
     };
 
     return {
-        findOne:  jest.fn().mockResolvedValue({
+        findOne: jest.fn().mockResolvedValue({
             toJSON: jest.fn().mockReturnValue({
                 ...customer
             })
@@ -147,7 +142,7 @@ const createdContract = {
     "template_id": "tmpl-56789",
     "name": "John Doe",
     "locale": "en-US",
-    "status":"good",
+    "status": "good",
     "email": "johndoe@example.com",
     "mobile": "+1234567890",
     "company_name": "Tech Corp",
@@ -159,11 +154,10 @@ const createdContract = {
     "updated_at": 1707408000000
 };
 
-describe("ContractServiceImpl", (): void =>
-{
+describe("ContractServiceImpl", (): void => {
     let contractService: ContractServiceImpl;
     let result: IContract;
-    const body = { id: "1" };
+    const body = {id: "1"};
     const errorMessage = "Database error";
     const mockContract = {
         toJSON: jest.fn().mockReturnValue({
@@ -171,35 +165,28 @@ describe("ContractServiceImpl", (): void =>
             slug: "Test Company"
         })
     };
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         jest.clearAllMocks();
         contractService = ContractServiceImpl.getInstance() as ContractServiceImpl;
     });
 
-    describe("getInstance", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("getInstance", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: ContractService = ContractServiceImpl.getInstance();
             const instance2: ContractService = ContractServiceImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): ContractServiceImpl => new ContractServiceImpl((): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): ContractServiceImpl => new ContractServiceImpl((): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    describe("validateOutput()", (): void =>
-    {
-        const mockContract = { id: 1, name: "Test Contract" };
+    describe("validateOutput()", (): void => {
+        const mockContract = {id: 1, name: "Test Contract"};
 
-        it("should return the validation value when output is valid", (): void =>
-        {
+        it("should return the validation value when output is valid", (): void => {
             const mockValidationResult = {
                 error: null,
                 value: mockContract
@@ -216,8 +203,7 @@ describe("ContractServiceImpl", (): void =>
             spy.mockRestore();
         });
 
-        it("should throw a ValidationError if validation fails for SINGLE type", (): void =>
-        {
+        it("should throw a ValidationError if validation fails for SINGLE type", (): void => {
             const validationError = {
                 error: new ValidationError("OUTPUT", "Invalid contract data"),
                 value: null
@@ -225,8 +211,7 @@ describe("ContractServiceImpl", (): void =>
 
             const spy = jest.spyOn(ContractDataValidator, "outputValidate").mockReturnValue(validationError as any);
 
-            const validateOutput = (): void =>
-            {
+            const validateOutput = (): void => {
                 contractService.validateOutput(mockContract, ValidationTypes.SINGLE);
             };
 
@@ -237,10 +222,8 @@ describe("ContractServiceImpl", (): void =>
         });
     });
 
-    describe("fetchById()", (): void =>
-    {
-        it("should fetch a ngo by ID successfully", async (): Promise<void> =>
-        {
+    describe("fetchById()", (): void => {
+        it("should fetch a ngo by ID successfully", async (): Promise<void> => {
             const mockContract = {
                 toJSON: jest.fn().mockReturnValue({
                     id: 1,
@@ -255,8 +238,7 @@ describe("ContractServiceImpl", (): void =>
             expect(Contract.findByPk).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
             Contract.findByPk = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(contractService.fetchById(body)).rejects.toThrow(
@@ -264,8 +246,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
             Contract.findByPk = jest.fn().mockResolvedValue(null);
 
             await expect(contractService.fetchById(body)).rejects.toThrow(
@@ -274,10 +255,8 @@ describe("ContractServiceImpl", (): void =>
         });
     });
 
-    describe("fetchByExternalId()", (): void =>
-    {
-        it("should fetch a ngo by ID successfully", async (): Promise<void> =>
-        {
+    describe("fetchByExternalId()", (): void => {
+        it("should fetch a ngo by ID successfully", async (): Promise<void> => {
             jest.spyOn(contractService, "validateOutput").mockReturnValue(createdContract);
             Contract.findOne = jest.fn().mockResolvedValue(mockContract);
 
@@ -286,8 +265,7 @@ describe("ContractServiceImpl", (): void =>
             expect(Contract.findOne).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(contractService.fetchByExternalId(body)).rejects.toThrow(
@@ -295,8 +273,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockResolvedValue(null);
 
             await expect(contractService.fetchByExternalId(body)).rejects.toThrow(
@@ -304,9 +281,8 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should delete options.where when it exists", async (): Promise<void> =>
-        {
-            const options = { where: { someField: "someValue" } };
+        it("should delete options.where when it exists", async (): Promise<void> => {
+            const options = {where: {someField: "someValue"}};
 
             Contract.findOne = jest.fn().mockResolvedValue(mockContract);
             await contractService.fetchByExternalId(body, options);
@@ -314,8 +290,7 @@ describe("ContractServiceImpl", (): void =>
             expect(options.where).toBeUndefined();
         });
 
-        it("should return null if contract does not exist and shouldThrow is false", async (): Promise<void> =>
-        {
+        it("should return null if contract does not exist and shouldThrow is false", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockResolvedValue(null);
 
             result = await contractService.fetchByExternalId(body, {}, false);
@@ -324,12 +299,10 @@ describe("ContractServiceImpl", (): void =>
         });
     });
 
-    describe("fetchByEmail()", (): void =>
-    {
-        const body = { email: "test@example.com" };
+    describe("fetchByEmail()", (): void => {
+        const body = {email: "test@example.com"};
 
-        it("should fetch a ngo by email successfully", async (): Promise<void> =>
-        {
+        it("should fetch a ngo by email successfully", async (): Promise<void> => {
             jest.spyOn(contractService, "validateOutput").mockReturnValue(createdContract);
             Contract.findOne = jest.fn().mockResolvedValue(mockContract);
 
@@ -338,8 +311,7 @@ describe("ContractServiceImpl", (): void =>
             expect(Contract.findOne).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching ngo fails", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockRejectedValue(new Error(errorMessage));
 
             await expect(contractService.fetchByEmail(body)).rejects.toThrow(
@@ -347,8 +319,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should return null if ngo with the given email does not exist and shouldThrow is false", async (): Promise<void> =>
-        {
+        it("should return null if ngo with the given email does not exist and shouldThrow is false", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockResolvedValue(null);
 
             result = await contractService.fetchByEmail(body, false);
@@ -356,8 +327,7 @@ describe("ContractServiceImpl", (): void =>
             expect(result).toBeNull();
         });
 
-        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if ngo with the given ID does not exist", async (): Promise<void> => {
             Contract.findOne = jest.fn().mockResolvedValue(null);
 
             await expect(contractService.fetchByEmail(body)).rejects.toThrow(
@@ -366,8 +336,7 @@ describe("ContractServiceImpl", (): void =>
         });
     });
 
-    describe("create()", (): void =>
-    {
+    describe("create()", (): void => {
         const requestBody = {
             "id": "c456d8e1-3a4b-5c6d-7e8f-9a01234b5678",
             "customer_id": "cust-78901",
@@ -383,15 +352,13 @@ describe("ContractServiceImpl", (): void =>
             "sign_page_url": "https://example.com/sign/123"
         };
 
-        it("should return an existing contract if found", async (): Promise<void> =>
-        {
+        it("should return an existing contract if found", async (): Promise<void> => {
             await contractService.create(requestBody);
 
-            expect(Contract.findOne).toHaveBeenCalledWith({ where: { email: requestBody.email } });
+            expect(Contract.findOne).toHaveBeenCalledWith({where: {email: requestBody.email}});
         });
 
-        it("should throw a ServerError if Contract.findOne fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if Contract.findOne fails", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockRejectedValue(new Error("DB error"));
 
             await expect(contractService.create(requestBody)).rejects.toThrow(
@@ -399,8 +366,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should make an API request and create a new contract if not found", async (): Promise<void> =>
-        {
+        it("should make an API request and create a new contract if not found", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
 
             await contractService.create(requestBody);
@@ -409,8 +375,7 @@ describe("ContractServiceImpl", (): void =>
             expect(Contract.create).toHaveBeenCalled();
         });
 
-        it("should throw a ServerError if contract creation fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if contract creation fails", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
             (Contract.create as jest.Mock).mockRejectedValue(new Error("DB error"));
 
@@ -419,8 +384,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if response data is not a valid JSON object", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if response data is not a valid JSON object", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
             (AxiosManager.getInstance().axiosClient.post as any).mockResolvedValue({
                 data: "This is not a JSON object"
@@ -431,8 +395,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should return a contract if found and validate the output", async (): Promise<void> =>
-        {
+        it("should return a contract if found and validate the output", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(mockContract);
 
             jest.spyOn(contractService, "validateOutput").mockReturnValue(createdContract);
@@ -445,8 +408,7 @@ describe("ContractServiceImpl", (): void =>
             expect(result).toEqual(createdContract);
         });
 
-        it("should throw a ServerError if the contract creation response status is not 200 or status is not QUEUED", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if the contract creation response status is not 200 or status is not QUEUED", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
             (AxiosManager.getInstance().axiosClient.post as any).mockResolvedValue({
                 status: 500,
@@ -461,8 +423,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ValidationError if contract creation response is invalid", async (): Promise<void> =>
-        {
+        it("should throw a ValidationError if contract creation response is invalid", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
             (AxiosManager.getInstance().axiosClient.post as any).mockResolvedValue({
                 status: 200,
@@ -472,7 +433,7 @@ describe("ContractServiceImpl", (): void =>
                     contract: {
                         id: "contract-id",
                         title: "Sample Contract",
-                        signers: [{ id: "signer-id", mobile: "+123456789" }]
+                        signers: [{id: "signer-id", mobile: "+123456789"}]
                     }
                 }
             });
@@ -490,8 +451,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if API request fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if API request fails", async (): Promise<void> => {
             (Contract.findOne as jest.Mock).mockResolvedValue(null);
             (AxiosManager.getInstance().axiosClient.post as any).mockRejectedValue(new Error("API error"));
             await expect(contractService.create(requestBody)).rejects.toThrow(
@@ -499,8 +459,7 @@ describe("ContractServiceImpl", (): void =>
             );
         });
 
-        it("should throw a ServerError if fetching the customer fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching the customer fails", async (): Promise<void> => {
             jest.spyOn(CustomerServiceImpl.getInstance(), "fetchByEmail").mockRejectedValue(new Error("Customer not found"));
 
             await expect(contractService.create(requestBody)).rejects.toThrow(
@@ -509,18 +468,16 @@ describe("ContractServiceImpl", (): void =>
         });
     });
 
-    describe("fetchAll()", (): void =>
-    {
-        const params = { page: 1, size: 10 };
+    describe("fetchAll()", (): void => {
+        const params = {page: 1, size: 10};
         const mockPaginate = {
             rows: [],
             count: 0,
             page: 1,
             totalPages: 0
         };
-        const options = { where: { first_name: "Nonexistent" } };
-        it("should fetch all ngos successfully", async (): Promise<void> =>
-        {
+        const options = {where: {first_name: "Nonexistent"}};
+        it("should fetch all ngos successfully", async (): Promise<void> => {
             const options = {};
             const mockUser = {
                 rows: [
@@ -536,8 +493,8 @@ describe("ContractServiceImpl", (): void =>
             };
 
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: {} }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {}}
             });
 
             const validateOutputMock = jest.spyOn(contractService, "validateOutput").mockReturnValue(createdContract);
@@ -550,11 +507,10 @@ describe("ContractServiceImpl", (): void =>
             expect(validateOutputMock).toHaveBeenCalled();
         });
 
-        it("should throw an error if fetching ngos fails", async (): Promise<void> =>
-        {
+        it("should throw an error if fetching ngos fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockPaginate);
@@ -569,23 +525,22 @@ describe("ContractServiceImpl", (): void =>
 
             expect(PaginationUtils.paginate).toHaveBeenCalledWith(
                 Contract,
-                expect.objectContaining({ page: 1, size: 10 }),
-                expect.objectContaining({ where: { first_name: "Nonexistent" } })
+                expect.objectContaining({page: 1, size: 10}),
+                expect.objectContaining({where: {first_name: "Nonexistent"}})
             );
         });
 
-        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> =>
-        {
+        it("should throw a ServerError if fetching ngos fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
-                paginationParams: { page: 1, size: 10 },
-                filters: { where: { name: "Nonexistent" } }
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {name: "Nonexistent"}}
             });
 
             (PaginationUtils.paginate as jest.Mock).mockRejectedValue(new Error("Database connection failed"));
 
             await expect(contractService.fetchAll(params, options))
                 .rejects
-                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all customers with error:  Database connection failed"));
+                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all contracts with error:  Database connection failed"));
         });
     });
 });

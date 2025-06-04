@@ -1,0 +1,104 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@page {
+  size: 85mm 55mm;
+  margin: 0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 85mm;
+    height: 55mm;
+  }
+}
+
+/* Front Side Styles */
+.front-card {
+  width: 85mm;
+  height: 55mm;
+  background: url("http://localhost:3000/assets/templates/BusinessCard/card_1/template_1.png") no-repeat center;
+  background-size: 100% 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Special Gothic Expanded One", sans-serif;
+}
+
+.front-title {
+  width: 146px;
+  color: #fff;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 93.92%;
+  word-break: break-word;
+}
+
+.front-title span {
+  color: #ffde59;
+}
+
+.front-card-container {
+  width: 290px;
+  height: 146px;
+  display: flex;
+  align-items: flex-end;
+  padding: 5px;
+}
+
+/* Back Side Styles */
+.back-card {
+  width: 85mm;
+  height: 55mm;
+  background: url("http://localhost:3000/assets/templates/BusinessCard/card_1/template_2.png") no-repeat center;
+  background-size: 100% 100%;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  font-family: "Montserrat", sans-serif;
+}
+
+.back-card-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.back-qr-text {
+  color: #FFF;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  align-self: flex-end;
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+}
+
+.back-qr-wrapper {
+  width: 68px;
+  height: 68px;
+}
+
+.back-qr-img {
+  width: 67px;
+  height: 67px;
+  object-fit: contain;
+}

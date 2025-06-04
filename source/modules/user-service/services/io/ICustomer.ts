@@ -10,6 +10,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
 {
     id?: string;
     customer_id: string;
+    customer_short_id: string;
     google_id?: string;
     first_name: string;
     last_name: string;
@@ -24,7 +25,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
     profile_picture?: string;
     gender: string;
     title: string;
-    landline_number: string;
+    landline_number?: string;
     source_of_client: string;
     stripe_account: string;
     responsible_sales_agent: string;
@@ -34,6 +35,7 @@ export interface ICustomer extends Partial<ICustomerOnboardingSelf>, Partial<ISt
     companies?: Partial<ICompany>[];
     groups?: IGroup[];
     roles?: IRole[];
+    permissions?: string[];
     created_at?: number;
     updated_at?: number;
 }
@@ -57,7 +59,6 @@ export interface ICompanyOnboarding
     name: string;
     image: string;
     website: string;
-    nature_of_business: string;
     size: string;
     billing: IBilling;
     locations: ISpot[];
@@ -75,6 +76,7 @@ export interface ISpot
     slug: string;
     heroboard_name: string;
     link?: string;
+    nature_of_business?: string;
     same_as_billing: boolean;
     is_heroboard_active: boolean;
     is_initial_fetch: boolean;
@@ -92,4 +94,7 @@ export enum OnboardingStatuses
     INACTIVE = "INACTIVE",
     CONTRACT_SIGNED = "CONTRACT_SIGNED",
     LOCATION_CREATED = "LOCATION_CREATED",
+    PENDING = "PENDING",
+    SUCCESS = "SUCCESS",
+    CALL_COMPLETED = "CALL_COMPLETED",
 }

@@ -111,7 +111,7 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
         }
         catch (error)
         {
-            throw new ServerError(ServerError.INTERNAL, `Failed to get stripe webhook: ${error.type || ""}  ${error.message}`);
+            throw new ServerError(ServerError.INTERNAL, `Failed to handle stripe webhook: ${error.type || ""}  ${error.message}`);
         }
 
         switch (event.type)
@@ -277,6 +277,10 @@ export class StripeWebhookServiceImpl implements StripeWebhookService
             company.company_id = company_id;
 
             const results = await Promise.allSettled([
+                CustomerServiceImpl.getInstance().update({
+                    id: customer_id,
+                    onboarding_status: OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+                }),
                 CompanyServiceImpl.getInstance().addPaymentMethod(company),
                 StripeServiceImpl.getInstance().payAllOpenInvoices(stripe_account, customerId)
             ]);

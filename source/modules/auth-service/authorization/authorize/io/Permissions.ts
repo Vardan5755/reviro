@@ -6,6 +6,9 @@ export enum UserPermissions
     CREATE_USER = "create:user",
     READ_USER = "read:user",
     READ_USER_STRICT = "read:user:strict",
+    CREAT_USER_STRICT = "create:user:strict",
+    UPDATE_USER_STRICT = "update:user:strict",
+    DELETE_USER_STRICT = "delete:user:strict",
     READ_USER_SELF = "read:user:self",
     UPDATE_USER = "update:user",
     UPDATE_USER_SELF = "update:user:self",
@@ -216,7 +219,10 @@ export enum GroupPermissions
     DELETE_GROUP = "delete:group",
     READ_GROUP_SELF = "read:group:self",
     UPDATE_GROUP_SELF = "update:group:self",
-    READ_GROUP_STRICT = "read:group:strict"
+    CREATE_GROUP_STRICT = "create:group:strict",
+    UPDATE_GROUP_STRICT = "update:group:strict",
+    DELETE_GROUP_STRICT = "delete:group:strict",
+    READ_GROUP_STRICT = "read:group:strict",
 }
 
 /**
@@ -230,6 +236,9 @@ export enum RolePermissions
     DELETE_ROLE = "delete:role",
     READ_ROLE_SELF = "read:role:self",
     UPDATE_ROLE_SELF = "update:role:self",
+    CREATE_ROLE_STRICT = "create:role:strict",
+    UPDATE_ROLE_STRICT = "update:role:strict",
+    DELETE_ROLE_STRICT = "delete:role:strict",
     READ_ROLE_STRICT = "read:role:strict"
 }
 
@@ -294,6 +303,7 @@ export enum PartnerPermissions
 export enum OrderPermissions
 {
     CREATE_ORDER = "create:order",
+    CREATE_ORDER_STRICT = "create:order:strict",
     READ_ORDER = "read:order",
     UPDATE_ORDER = "update:order",
     UPDATE_ORDER_STRICT = "update:order:strict",
@@ -325,6 +335,7 @@ export enum RegionPermissions
 export enum CustomerOrderPermissions
 {
     CREATE_CUSTOMER_ORDER = "create:customer:order",
+    CREATE_CUSTOMER_ORDER_STRICT = "create:customer:order:strict",
     READ_CUSTOMER_ORDER = "read:customer:order",
     UPDATE_CUSTOMER_ORDER = "update:customer:order",
     DELETE_CUSTOMER_ORDER = "delete:customer:order",

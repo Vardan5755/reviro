@@ -4,9 +4,7 @@ import CustomerOrderItems from "@config/db/models/CustomerOrderItems";
 import Item from "@config/db/models/Item";
 import Location from "@config/db/models/Location";
 import Partner from "@config/db/models/Partner";
-import {
-    ICustomerOrder
-} from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
+import { ICustomerOrder } from "@modules/fulfillment-service/services/customer-order/io/ICustomerOrder";
 import {
     BelongsTo,
     BelongsToMany,
@@ -19,8 +17,8 @@ import {
     PrimaryKey,
     Table
 } from "sequelize-typescript";
-import { v4 as uuidv4 } from "uuid";
 import Customer from "./Customer";
+import { v4 as uuidv4 } from "uuid";
 
 interface CustomerOrderCreationAttributes extends Omit<ICustomerOrder, "customer_order_id" | "created_at" | "updated_at">
 {
@@ -36,6 +34,9 @@ export default class CustomerOrder extends Model<ICustomerOrder, CustomerOrderCr
     @Default(uuidv4)
     @Column({ type: DataType.STRING, allowNull: false })
     declare customer_order_id: string;
+
+    @Column({ type: DataType.STRING, allowNull: false })
+    declare customer_order_short_id: string;
 
     @ForeignKey(() => Customer)
     @Column({ type: DataType.STRING, allowNull: false })

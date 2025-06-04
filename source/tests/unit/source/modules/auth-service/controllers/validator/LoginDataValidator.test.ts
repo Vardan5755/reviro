@@ -89,7 +89,7 @@ describe("LoginDataValidator", (): void => {
             const validData = {
                 login_type: LoginTypes.CUSTOMER_LOGIN,
                 email: "test@gmail.com",
-                password: "12345678"
+                password: "Pass123!"
             };
 
             result = LoginDataValidator.validateLocalLoginRequestBody(validData);

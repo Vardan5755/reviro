@@ -1,7 +1,5 @@
-import {
-    TemplateDataValidator
-} from "@modules/location-service/services/template/validator/TemplateDataValidator";
-import joi, { ValidationResult } from "joi";
+import {TemplateDataValidator} from "@modules/location-service/services/template/validator/TemplateDataValidator";
+import joi, {ValidationResult} from "joi";
 
 jest.mock("@utils/validator/SetupValidator", () => ({
     setupValidator: (data: any, schema: joi.ObjectSchema): ValidationResult<any> => schema.validate(data)
@@ -17,57 +15,48 @@ const generationTemplate = {
     updated_at: Date.now()
 };
 
-const expectValidationError = (result: any, messageFragment: string): void =>
-{
+const expectValidationError = (result: any, messageFragment: string): void => {
     expect(result.error).toBeDefined();
     expect(result.error.details[0].message).toContain(messageFragment);
 };
 
-describe("TemplateDataValidator", (): void =>
-{
+describe("TemplateDataValidator", (): void => {
     let result: ValidationResult;
-    const validData = { id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c" };
+    const validData = {id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c"};
 
-    describe("outputValidation", (): void =>
-    {
-        it("validates the output schema", (): void =>
-        {
+    describe("outputValidation", (): void => {
+        it("validates the output schema", (): void => {
             result = TemplateDataValidator.outputValidate(generationTemplate);
             expect(result.error).toBeUndefined();
         });
 
-        it("returns an error for missing required fields", (): void =>
-        {
-            const invalidData = { location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd" };
+        it("returns an error for missing required fields", (): void => {
+            const invalidData = {location_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd"};
             result = TemplateDataValidator.outputValidate(invalidData);
-            expectValidationError(result, "generated_template_id");
+            expectValidationError(result, "template_id");
         });
     });
 
-    it("should validate generatedTemplateOutputValidate with valid data", (): void =>
-    {
+    it("should validate generatedTemplateOutputValidate with valid data", (): void => {
         result = TemplateDataValidator.generatedTemplateOutputValidate([validData]);
 
         expect(result).toBeDefined();
     });
 
-    it("should validate validateFetchByLocationIdRequestParams with valid data", (): void =>
-    {
+    it("should validate validateFetchByLocationIdRequestParams with valid data", (): void => {
         result = TemplateDataValidator.validateFetchByLocationIdRequestParams(validData);
 
         expect(result).toBeDefined();
     });
 
-    it("should validate validateFetchByLocationIdRequestQuery with valid data", (): void =>
-    {
+    it("should validate validateFetchByLocationIdRequestQuery with valid data", (): void => {
         result = TemplateDataValidator.validateFetchByLocationIdRequestQuery(validData);
 
         expect(result).toBeDefined();
     });
 
-    it("should validate validateFetchByLocationIdRequestBody with valid data", (): void =>
-    {
-        result = TemplateDataValidator.validateFetchByLocationIdRequestBody(validData);
+    it("should validate validateFetchByLocationIdRequestBody with valid data", (): void => {
+        result = TemplateDataValidator.validateGenerateTemplateMessageBody([validData]);
 
         expect(result).toBeDefined();
     });
