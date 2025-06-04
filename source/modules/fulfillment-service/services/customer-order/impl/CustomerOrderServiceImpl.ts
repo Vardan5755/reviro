@@ -454,7 +454,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         model: Item,
                         through: {
                             as: "customer_order_items"
-                        }
+                        },
+                        paranoid: false
                     }
                 ]
             });

@@ -131,17 +131,24 @@ export class InventoryServiceImpl implements InventoryService
             throw new ServerError(ServerError.INTERNAL, `Failed to get all items with error: ${error.message}`);
         }
 
-        items.data = items.data.map((partnerItem: IPartnerItems) =>
+        items.data = items.data.flatMap((partnerItem: IPartnerItems) =>
         {
-            const { partner, current_stock, item, ...rest } = partnerItem;
+            const { partner, current_stock, item, ...rest } = partnerItem || {};
 
-            return {
-                ...item,
-                ...rest,
-                partner,
-                current_stock: partnerItem ? Number(partnerItem.current_stock) : 0,
-                is_out_of_stock: partnerItem ? Number(partnerItem.current_stock) < Number(item.threshold_quantity) : false
-            };
+            if (!item)
+            {
+                return [];
+            }
+
+            return [
+                {
+                    ...item,
+                    ...rest,
+                    partner,
+                    current_stock: Number(current_stock),
+                    is_out_of_stock: Number(current_stock) < Number(item.threshold_quantity)
+                }
+            ];
         });
 
         return <IPaginatedResult<IFlattenedInventoryItem>> this.validateOutput(items, ItemValidationTypes.INVENTORY);
