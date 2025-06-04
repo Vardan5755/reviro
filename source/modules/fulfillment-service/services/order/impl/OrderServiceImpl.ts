@@ -282,7 +282,7 @@ export class OrderServiceImpl implements OrderService
 
             await QrUtils.buildOrderZipArchive(id);
 
-            if (body.status === OrderStatus.ORDER_APPROVED)
+            if (body.status === OrderStatus.ORDER_RECEIVED)
             {
                 await QrUtils.deleteOrderFiles(id);
             }
