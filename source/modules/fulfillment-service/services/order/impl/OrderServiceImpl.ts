@@ -346,6 +346,7 @@ export class OrderServiceImpl implements OrderService
                                 "threshold_quantity"
                             ]
                         },
+                        paranoid: false,
                         include: [Partner]
                     }
                 ]
