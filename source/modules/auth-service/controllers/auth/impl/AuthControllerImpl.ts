@@ -195,18 +195,33 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const user: IUserProfile = req.service_data.verified_user;
-            const is_role_needed: boolean = user.is_self_onboarded;
+            const { id, login_type, is_self_onboarded } = req.service_data.verified_user;
 
-            await CustomerServiceImpl.getInstance().update({
-                id: req.service_data.verified_user.id,
-                onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
-                password: validation.value.password,
-                is_role_needed
-            });
+            switch (login_type)
+            {
+                case LoginTypes.CUSTOMER_LOGIN:
+                    await CustomerServiceImpl.getInstance().update({
+                        id,
+                        onboarding_status: OnboardingStatuses.PASSWORD_CREATED,
+                        password: validation.value.password,
+                        is_role_needed: is_self_onboarded
+                    });
+                    break;
 
-            const jwt: string = AuthenticationService.generateJWT({ login_type: user.login_type }, {
-                subject: user.id,
+                case LoginTypes.USER_LOGIN:
+                    await UserServiceImpl.getInstance().update({
+                        id,
+                        password: validation.value.password
+                    });
+                    break;
+                default:
+                    next(new ValidationError(ValidationError.INPUT, `Unsupported login type: ${login_type}`));
+
+                    return;
+            }
+
+            const jwt: string = AuthenticationService.generateJWT({ login_type }, {
+                subject: id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
 
