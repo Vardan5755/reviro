@@ -58,7 +58,7 @@ p {
 
 .title {
   color: #395318;
-  font-size: 82px;
+  font-size: 78px;
   font-style: normal;
   font-weight: 400;
   line-height: 105px;
@@ -69,7 +69,7 @@ p {
 .subtitle {
   color: #000;
   /*font-family: "Plus Jakarta Sans";*/
-  font-size: 29px;
+  font-size: 26px;
   font-style: normal;
   font-weight: 500;
   line-height: 37.423px; /* 37.423px */
@@ -79,7 +79,7 @@ p {
 .description {
   color: #000;
   /*font-family: "Plus Jakarta Sans";*/
-  font-size: 29px;
+  font-size: 26px;
   font-style: normal;
   font-weight: 500;
   line-height: 37.423px; /* 37.423px */
