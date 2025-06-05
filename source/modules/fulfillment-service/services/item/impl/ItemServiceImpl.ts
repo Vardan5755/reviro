@@ -148,11 +148,12 @@ export class ItemServiceImpl implements ItemService
      *
      * @param body - The request body containing item ID.
      * @param service_data - The service data containing user information.
+     * @param deleteAssociatedFiles Flag that indicates if the associated files should be deleted
      * @returns An object containing the ID and delete count.
      * @throws ValidationError if validation fails.
      * @throws ServerError if item deletion fails.
      */
-    public async delete(body: Partial<IById>, service_data: IServiceData): Promise<IDeleteBody>
+    public async delete(body: Partial<IById>, service_data: IServiceData, deleteAssociatedFiles: boolean = false): Promise<IDeleteBody>
     {
         const { id } = body;
         let item: Item;
@@ -185,8 +186,12 @@ export class ItemServiceImpl implements ItemService
 
         try
         {
-            await FileUtils.deleteImage(item.template);
-            await FileUtils.deleteImage(item.preview);
+            if (deleteAssociatedFiles)
+            {
+                await FileUtils.deleteImage(item.template);
+                await FileUtils.deleteImage(item.preview);
+            }
+
             await item.destroy();
         }
         catch (error)
