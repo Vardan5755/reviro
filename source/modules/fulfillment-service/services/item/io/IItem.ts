@@ -15,6 +15,7 @@ export interface IItem
     currency: string;
     language: string;
     batch_size: number;
+    batch_quantity: number;
     status: string;
     template: string;
     preview: string;
