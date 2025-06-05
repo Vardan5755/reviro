@@ -28,6 +28,9 @@ export default class CustomerOrderItems extends Model<ICustomerOrderItem, OrderC
     declare order_quantity: number;
 
     @Column({ type: DataType.NUMBER })
+    declare batch_size: number;
+
+    @Column({ type: DataType.NUMBER })
     declare batch_quantity: number;
 
     @Column({

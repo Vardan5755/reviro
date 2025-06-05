@@ -37,6 +37,7 @@ export interface ICustomerOrderItem
     item_id: string;
     batch_quantity?: number;
     order_quantity: number;
+    batch_size: number;
     customer_order_id: string;
 }
 
