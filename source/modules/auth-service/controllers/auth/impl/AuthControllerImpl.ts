@@ -9,7 +9,11 @@ import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
 import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
-import { IUserProfile, IVerifiedRequest } from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {
+    IServiceData,
+    IUserProfile,
+    IVerifiedRequest
+} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 import { AuthenticationService } from "@modules/auth-service/authorization/verify/jwt/AuthenticationService";
 import { IAuthJwtData } from "@modules/auth-service/authorization/verify/jwt/io/IJwt";
 import { AuthController } from "@modules/auth-service/controllers/auth/AuthController";
@@ -195,7 +199,8 @@ export class AuthControllerImpl implements AuthController
 
         try
         {
-            const { id, login_type, is_self_onboarded } = req.service_data.verified_user;
+            const serviceData: IServiceData = req.service_data;
+            const { id, login_type, is_self_onboarded } = serviceData.verified_user;
 
             switch (login_type)
             {
@@ -212,7 +217,7 @@ export class AuthControllerImpl implements AuthController
                     await UserServiceImpl.getInstance().update({
                         id,
                         password: validation.value.password
-                    });
+                    }, {}, serviceData);
                     break;
                 default:
                     next(new ValidationError(ValidationError.INPUT, `Unsupported login type: ${login_type}`));
