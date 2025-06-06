@@ -20,6 +20,7 @@ export class ItemDataValidator
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedCurrency.EUR),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).default(SupportedLanguage.GERMAN),
         batch_size: joi.number().required(),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().required(),
         preview: joi.string().required(),
@@ -49,7 +50,8 @@ export class ItemDataValidator
             separator: Constants.SEPARATOR
         }).required(),
         order_quantity: joi.number().required(),
-        batch_size: joi.number().required()
+        batch_size: joi.number().required(),
+        batch_quantity: joi.number().allow(Constants.NULL)
     });
 
     /**
@@ -69,6 +71,7 @@ export class ItemDataValidator
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         batch_size: joi.number().allow(Constants.NULL),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -94,6 +97,7 @@ export class ItemDataValidator
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         batch_size: joi.number().allow(Constants.NULL),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
@@ -127,6 +131,7 @@ export class ItemDataValidator
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         batch_size: joi.number().allow(Constants.NULL),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL),
@@ -180,6 +185,7 @@ export class ItemDataValidator
         currency: joi.string().required(),
         language: joi.string().required(),
         batch_size: joi.number().required(),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
@@ -207,6 +213,7 @@ export class ItemDataValidator
         currency: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         language: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         batch_size: joi.number().allow(Constants.NULL),
+        batch_quantity: joi.number().allow(Constants.NULL),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         template: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         preview: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),

@@ -1101,7 +1101,7 @@ export class CustomerServiceImpl implements CustomerService
 
             const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
                 item_id: item.item_id,
-                order_quantity: item.min_order_quantity,
+                order_quantity: item.batch_quantity,
                 batch_size: item.batch_size
             }));
 

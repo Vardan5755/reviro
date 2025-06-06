@@ -56,6 +56,9 @@ export default class Item extends Model<IItem, ItemCreationAttributes>
     @Column({ type: DataType.NUMBER, allowNull: false })
     declare batch_size: number;
 
+    @Column({ type: DataType.NUMBER })
+    declare batch_quantity: number;
+
     @Column({ type: DataType.STRING, allowNull: false })
     declare status: string;
 

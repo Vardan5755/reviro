@@ -655,7 +655,7 @@ export class UserServiceImpl implements UserService
         const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.USER_LOGIN }, {
             subject: user.user_id,
             expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-        });
+        }, user.password);
 
         const { queues } = RabbitConfig;
 
