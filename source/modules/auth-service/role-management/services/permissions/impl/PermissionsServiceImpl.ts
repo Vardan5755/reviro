@@ -139,7 +139,7 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.NOT_FOUND, `Permission with ID ${id} not found.`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PERMISSION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PERMISSION, CacheKeys.ROLE, CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         return { id, deleteCount };
     };
@@ -181,7 +181,7 @@ export class PermissionServiceImpl implements PermissionService
             throw new ServerError(ServerError.INTERNAL, `Failed to update permission: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PERMISSION);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.PERMISSION, CacheKeys.ROLE, CacheKeys.GROUP, CacheKeys.ACTOR, CacheKeys.USER, CacheKeys.CUSTOMER, CacheKeys.REVIEWER);
 
         return <IPermission> this.validateOutput(permissionToUpdate.toJSON<IPermission>());
     }
