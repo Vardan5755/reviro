@@ -244,6 +244,7 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 title_label: "Baum!",
                 title_custom_social_media_story: "DEINE BEWERTUNG PFLANZT EINEN",
                 title_label_custom_social_media_story: "BAUM!",
+                here_is_the_link: "Hier ist der Link:",
                 step_1: "Scanne den",
                 step_1_label: "QR-Code",
                 step_2: "Schreibe eine",
@@ -300,6 +301,7 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_5: {
                 title: "Werde ein ökologischer Held und gestalte eine bessere Zukunft!",
                 step_1: "Scanne den QR-Code",
+                description: "Scanne den QR-Code",
                 letter_text: "Jede Bewertung hilft, einen",
                 letter_text_label: "Baum zu pflanzen",
                 step_1_custom_business_card: "Scanne den QR-Code",
@@ -393,6 +395,7 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
                 title_label: "Baum!",
                 title_custom_social_media_story: "IHRE BEWERTUNG PFLANZT EINEN",
                 title_label_custom_social_media_story: "BAUM!",
+                here_is_the_link: "Hier ist der Link:",
                 step_1: "Scannen Sie den",
                 step_1_label: "QR-Code",
                 step_2: "Schreiben Sie eine",
@@ -449,6 +452,7 @@ export const TemplateContentMappings: Record<SupportedLocale, Record<string, any
             template_5: {
                 title: "Werden Sie ein ökologischer Held und gestalten Sie eine bessere Zukunft!",
                 step_1: "Scannen Sie den QR-Code",
+                description: "Scannen Sie den QR-Code",
                 letter_text: "Jede Ihrer Bewertungen hilft, einen",
                 letter_text_label: "Baum zu pflanzen",
                 step_1_custom_business_card: "Scannen Sie den QR-Code",
