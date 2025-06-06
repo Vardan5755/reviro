@@ -133,7 +133,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 item_id: item.item_id,
                 order_quantity: item.order_quantity * item.batch_size,
                 customer_order_id: customerOrder.customer_order_id,
-                batch_quantity: item.batch_quantity || item.min_order_quantity,
+                batch_quantity: item.order_quantity,
                 batch_size: item.batch_size
             }));
 
