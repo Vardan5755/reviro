@@ -670,7 +670,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
             await transaction.commit();
 
-            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER);
+            await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.CUSTOMER_ORDER, CacheKeys.PARTNER_ITEMS);
 
             return validatedCustomerOrderWithItems;
         }
