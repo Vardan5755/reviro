@@ -295,7 +295,7 @@ export class OrderServiceImpl implements OrderService
             throw new ServerError(ServerError.INTERNAL, `Failed to update order: ${error.message}`);
         }
 
-        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER, CacheKeys.ITEM);
+        await this.cacheUtils.invalidateCacheByPrefixes(CacheKeys.ORDER, CacheKeys.ITEM, CacheKeys.PARTNER_ITEMS);
 
         return await this.getValidatedOrderWithItems(id);
     }
