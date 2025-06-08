@@ -40,7 +40,7 @@ jest.mock("@utils/cache/RedisCacheUtils", () => {
                 get: jest.fn(),
                 put: jest.fn(),
                 serializeCacheKeyOptions: jest.fn(),
-                invalidateCacheByPrefix: jest.fn(),
+                invalidateCacheByPrefixes: jest.fn(),
                 exists: jest.fn(),
             })
         }
@@ -299,7 +299,7 @@ describe("TemplateServiceImpl", (): void => {
                 formats: [
                     {
                         format: "png",
-                        preview_path: "/assets//preview.png",
+                        preview_path: "/assets//preview_.png",
                         generated_path: "/path/to/web-template.png",
                         qr_code: "web-qr-code"
                     }
@@ -322,8 +322,8 @@ describe("TemplateServiceImpl", (): void => {
         jest.spyOn(GeneratedTemplate, "findAll").mockResolvedValue([] as any);
 
         jest.spyOn(templateService['redisUtils'], 'exists').mockImplementation(async (key: string): Promise<boolean> => {
-            if (key.includes(mockTemplate.template_id)) return true;
-            return false;
+            return key.includes(mockTemplate.template_id);
+
         });
 
         jest.spyOn(templateService['redisUtils'], 'put').mockResolvedValue(undefined);

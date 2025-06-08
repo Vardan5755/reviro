@@ -24,6 +24,7 @@ describe("OrderService", (): void => {
 
     const createdItem: IOrder = {
         order_id: "123",
+        order_short_id: "1",
         partner_id: "123",
         status: "active",
         files_path: "/asdas",

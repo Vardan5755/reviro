@@ -1,13 +1,13 @@
-import {IQrRedirect} from "@modules/public-access/services/io/IRedirect";
+import {TQrRedirect} from "@modules/public-access/services/io/IRedirect";
 import {RedirectService} from "@modules/public-access/services/RedirectService";
 
 const mockResolveRedirect = jest.fn();
 
 describe("RedirectService", (): void => {
     let redirectService: RedirectService;
-    let result: IQrRedirect;
+    let result: TQrRedirect;
 
-    const createdRedirect: IQrRedirect = {
+    const createdRedirect: TQrRedirect = {
         item_slug: "string",
         batch_number: "string"
     };

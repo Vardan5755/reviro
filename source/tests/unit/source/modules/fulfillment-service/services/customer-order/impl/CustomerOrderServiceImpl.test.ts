@@ -25,6 +25,7 @@ import {BadRequestError} from '@errors/BadRequestError';
 import Batch from "@config/db/models/Batch";
 import {PostgresManager} from "@config/db/PostgresManager";
 import {ItemServiceImpl} from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
+import {RedisCacheUtils} from "../../../../../../../../utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -32,6 +33,7 @@ jest.mock("@config/db/models/CustomerOrder", () => {
     const customerOrder = {
         customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         customer_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+        customer_order_short_id: "1",
         company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -136,6 +138,7 @@ jest.mock("@config/db/PostgresManager", () => {
 
 const createdCustomerOrder = {
     customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+    customer_order_short_id: "1",
     customer_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -214,7 +217,7 @@ describe("CustomerOrderServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): CustomerOrderServiceImpl => new CustomerOrderServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined, RedisCacheUtils.getInstance())).toThrow(InstantiationError);
         });
     });
 
@@ -384,8 +387,20 @@ describe("CustomerOrderServiceImpl", (): void => {
 
             expect(CustomerOrderItems.bulkCreate).toHaveBeenCalledWith(
                 [
-                    {customer_order_id: body.id, item_id: "item-1", order_quantity: 12,},
-                    {customer_order_id: body.id, item_id: "item-2", order_quantity: 12,}
+                    {
+                        batch_quantity: 12,
+                        batch_size: 12,
+                        customer_order_id: body.id,
+                        item_id: "item-1",
+                        order_quantity: 144,
+                    },
+                    {
+                        batch_quantity: 12,
+                        batch_size: 12,
+                        customer_order_id: body.id,
+                        item_id: "item-2",
+                        order_quantity: 144,
+                    }
                 ],
                 expect.objectContaining({
                     transaction: expect.objectContaining({
@@ -532,6 +547,7 @@ describe("CustomerOrderServiceImpl", (): void => {
                 template: '',
                 preview: '',
                 heroboard_url: '',
+                batch_quantity: 0,
                 min_order_quantity: 0,
                 threshold_quantity: 0
             },
@@ -546,6 +562,7 @@ describe("CustomerOrderServiceImpl", (): void => {
                 template: '',
                 preview: '',
                 heroboard_url: '',
+                batch_quantity: 0,
                 min_order_quantity: 0,
                 threshold_quantity: 0
             }
@@ -583,14 +600,18 @@ describe("CustomerOrderServiceImpl", (): void => {
 
             expect(mockBulkCreate).toHaveBeenCalledWith([
                 {
+                    batch_quantity: 0,
+                    batch_size: 0,
                     customer_order_id: customerOrderId,
                     item_id: "item-1",
-                    order_quantity: 5,
+                    order_quantity: 0,
                 },
                 {
+                    batch_quantity: 0,
+                    batch_size: 0,
                     customer_order_id: customerOrderId,
                     item_id: "item-2",
-                    order_quantity: 10,
+                    order_quantity: 0,
                 }
             ], {
                 transaction,
@@ -1062,5 +1083,26 @@ describe("CustomerOrderServiceImpl", (): void => {
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all customer order with error:  Database connection failed"));
         });
+    });
+
+    it("should return from cache if CustomerOrder is found in cache", async (): Promise<void> => {
+        const mockCachedCustomerOrder: ICustomerOrder = {
+            id: 1,
+            name: "Cached CustomerOrder",
+            items: [],
+        } as any;
+
+        const getCacheSpy = jest.spyOn(customerOrderService['cacheUtils'], 'get').mockResolvedValue(mockCachedCustomerOrder);
+        const putCacheSpy = jest.spyOn(customerOrderService['cacheUtils'], 'put');
+        CustomerOrder.findByPk = jest.fn();
+        Batch.findAll = jest.fn();
+
+        const result: ICustomerOrder = await customerOrderService.fetchById({id: "1"}, options, serviceData);
+
+        expect(getCacheSpy).toHaveBeenCalled();
+        expect(result).toEqual(mockCachedCustomerOrder);
+        expect(CustomerOrder.findByPk).not.toHaveBeenCalled();
+        expect(Batch.findAll).not.toHaveBeenCalled();
+        expect(putCacheSpy).not.toHaveBeenCalled();
     });
 });

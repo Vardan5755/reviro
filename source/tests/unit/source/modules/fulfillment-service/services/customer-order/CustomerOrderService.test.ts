@@ -26,6 +26,7 @@ describe("CustomerOrderService", (): void => {
 
     const createdItem: ICustomerOrder = {
         customer_order_id: "123",
+        customer_order_short_id: "1",
         customer_id: "123",
         company_id: "123",
         partner_id: "123",

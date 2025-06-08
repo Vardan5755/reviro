@@ -13,6 +13,7 @@ import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {InventoryService} from "@modules/fulfillment-service/services/item/InventoryService";
 import PartnerItems from "@config/db/models/PartnerItems";
+import {RedisCacheUtils} from "../../../../../../../../utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -116,6 +117,7 @@ const createdItem = {
     currency: SupportedCurrency.EUR,
     language: SupportedLanguage.GERMAN,
     batch_size: 3,
+    batch_quantity: 0,
     status: "true",
     template: "/image",
     preview: "/image",
@@ -143,7 +145,7 @@ const serviceData: IServiceData = {
 
 describe("InventoryServiceImpl", (): void => {
     let itemService: InventoryServiceImpl;
-
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance();
     beforeEach((): void => {
         itemService = InventoryServiceImpl.getInstance() as InventoryServiceImpl;
     });
@@ -157,7 +159,7 @@ describe("InventoryServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): InventoryServiceImpl => new InventoryServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined, redisInstance)).toThrow(InstantiationError);
         });
     });
 
@@ -340,6 +342,60 @@ describe("InventoryServiceImpl", (): void => {
                 .rejects
                 .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all items with error: Database query failed"));
         });
+
+        it("should return cached inventory if cache exists", async (): Promise<void> => {
+            const params: IItemFetchParams = {
+                ids: ['380efe7c-5fb3-4b62-a955-7d3f96b983cd::380efe7c-5fb3-4b62-a955-7d3f96b983cd']
+            };
+
+            const cachedInventory: IFlattenedInventoryItem = [
+                {
+                    item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                    name: 'Cached Item',
+                    partner: {
+                        region: {
+                            region_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                            iso: "asa",
+                            currency_code: "as",
+                            name: 'Region A',
+                            currency_name: "usd",
+                            phone: "as",
+                            created_at: 0,
+                            updated_at: 0
+                        },
+                        partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+                        name: "asa",
+                        status: "active",
+                        type: "type",
+                        created_at: 0,
+                        updated_at: 0
+                    } as any,
+                    current_stock: 10,
+                    price_per_batch: 0,
+                    is_out_of_stock: false,
+                    currency: 'usd',
+                    language: 'eg',
+                    batch_size: 0,
+                    status: 'active',
+                    template: '/image',
+                    preview: '/image',
+                    heroboard_url: '/url',
+                    min_order_quantity: 1,
+                    threshold_quantity: 1,
+                    created_at: 0,
+                    updated_at: 0
+                }
+            ] as unknown as IFlattenedInventoryItem;
+
+            jest.spyOn(itemService["cacheUtils"], 'get').mockResolvedValue(cachedInventory);
+
+            Item.findAll = jest.fn();
+
+            const result: IFlattenedInventoryItem = await itemService.fetchInventoryByIds(params, {}, serviceData);
+
+            expect(result).toEqual(cachedInventory);
+            expect(Item.findAll).not.toHaveBeenCalled();
+        });
     });
 
     describe("fetchAll()", (): void => {
@@ -446,6 +502,60 @@ describe("InventoryServiceImpl", (): void => {
                     include: expect.any(Array)
                 })
             );
+        });
+
+        it("should skip partner items with missing item field", async (): Promise<void> => {
+            const mockPaginateWithMissingItem = {
+                data: [
+                    {
+                        item: null,
+                        current_stock: 3,
+                        partner: {
+                            partner_id: "123",
+                            region: {name: "Region A"}
+                        }
+                    },
+                    {
+                        item: {
+                            item_id: "456",
+                            name: "Valid Item",
+                            price_per_batch: 2,
+                            currency: SupportedCurrency.EUR,
+                            language: SupportedLanguage.GERMAN,
+                            batch_size: 5,
+                            status: "true",
+                            template: "/image",
+                            preview: "/image",
+                            heroboard_url: "http://example.com",
+                            min_order_quantity: 2,
+                            threshold_quantity: 3
+                        },
+                        current_stock: 4,
+                        partner: {
+                            partner_id: "456",
+                            region: {name: "Region B"}
+                        }
+                    }
+                ],
+                count: 2,
+                page: 1,
+                totalPages: 1
+            };
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {}}
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockPaginateWithMissingItem);
+
+            const validateOutputMock = jest.spyOn(itemService, "validateOutput").mockReturnValue(mockPaginateWithMissingItem as unknown as IPaginatedResult<IItem>);
+
+            const result: IPaginatedResult<IFlattenedInventoryItem> = await itemService.fetchAll(params, {}, serviceData);
+
+            expect(validateOutputMock).toHaveBeenCalled();
+            expect(result.data.length).toBe(1);
+            expect(result.data[0].item_id).toBe("456");
         });
 
         it("should throw a ServerError if fetching Items fails", async (): Promise<void> => {

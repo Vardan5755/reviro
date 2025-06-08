@@ -129,11 +129,16 @@ describe("ItemMiddlewares", (): void => {
         await validationBodyMiddleware(req, res, next);
 
         await validationParamsMiddleware(req, res, next);
-
+        expect(authorize).toHaveBeenCalledWith(
+            ItemPermissions.CREATE_ITEM,
+        );
+        expect(authorize).toHaveBeenCalledWith(
+            ItemPermissions.READ_ITEM,
+            ItemPermissions.READ_ITEM_SELF,
+            ItemPermissions.READ_ITEM_STRICT
+        );
         expect(authorize).toHaveBeenCalledWith(
             ItemPermissions.UPDATE_ITEM,
-            ItemPermissions.UPDATE_ITEM_SELF,
-            ItemPermissions.UPDATE_ITEM_STRICT
         );
 
         expect(validate).toHaveBeenCalledWith(

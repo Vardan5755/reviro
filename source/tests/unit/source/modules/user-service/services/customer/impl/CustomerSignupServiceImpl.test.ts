@@ -116,6 +116,7 @@ describe('CustomerSignupServiceImpl', (): void => {
     const validOnboarding: ICustomerOnboarding = {
         customer: {
             first_name: 'John',
+            customer_short_id: "1",
             last_name: 'Doe',
             email: 'test@example.com',
             phone_number: '123456',

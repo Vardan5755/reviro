@@ -256,6 +256,7 @@ describe("CustomerDataValidator", (): void => {
     describe("outputValidation", (): void => {
         const outputData = {
             ...mockData,
+            customer_short_id: "123",
             customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             created_at: Date.now(),
             updated_at: Date.now()
@@ -268,6 +269,7 @@ describe("CustomerDataValidator", (): void => {
 
         it("returns an error for missing required fields", (): void => {
             const invalidData = {
+                customer_short_id: "123",
                 customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 customer_call_date: 123,
                 first_name: "John"
@@ -462,6 +464,7 @@ describe("CustomerDataValidator", (): void => {
             data: [
                 {
                     ...mockData,
+                    customer_short_id: "123",
                     customer_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                     created_at: Date.now(),
                     updated_at: Date.now()

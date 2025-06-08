@@ -1,22 +1,21 @@
-import {
-    CustomerService
-} from "@modules/user-service/services/customer/CustomerService";
-import { ICustomer } from "@modules/user-service/services/io/ICustomer";
-import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
-import { FindOptions } from "sequelize";
+import {CustomerService} from "@modules/user-service/services/customer/CustomerService";
+import {ICustomer} from "@modules/user-service/services/io/ICustomer";
+import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
+import {FindOptions} from "sequelize";
 
 const mockCustomer: ICustomer = {
     customer_id: "123",
+    customer_short_id: "1",
     first_name: "John",
     phone_number: "+37499999999",
     last_name: "Doe",
     email: "john.doe@example.com",
     gender: "Male",
-    title:"John Doe",
+    title: "John Doe",
     landline_number: "1234567890",
     source_of_client: "Referral",
     stripe_account: "reviro",
-    customer_call_date:123,
+    customer_call_date: 123,
     responsible_sales_agent: "Agent Smith",
     business_goals: ["Increase Revenue"],
     lead_id: "lead_456"
@@ -51,40 +50,35 @@ const mockCustomerService: jest.Mocked<CustomerService> = {
     validateOutput: jest.fn()
 };
 
-describe("CustomerService", (): void =>
-{
+describe("CustomerService", (): void => {
     let result: ICustomer;
     const options: FindOptions = {};
 
-    it("should create a customer", async (): Promise<void> =>
-    {
-        const body = { first_name: "Jane Doe" };
+    it("should create a customer", async (): Promise<void> => {
+        const body = {first_name: "Jane Doe"};
         result = await mockCustomerService.create(body, options);
 
         expect(mockCustomerService.create).toHaveBeenCalledWith(body, options);
         expect(result).toEqual(mockCustomer);
     });
 
-    it("should update a customer", async (): Promise<void> =>
-    {
-        const body = { id: "123", name: "John Smith" };
+    it("should update a customer", async (): Promise<void> => {
+        const body = {id: "123", name: "John Smith"};
         result = await mockCustomerService.update(body);
 
         expect(mockCustomerService.update).toHaveBeenCalledWith(body);
         expect(result).toEqual(mockCustomer);
     });
 
-    it("should fetch a customer by ID", async (): Promise<void> =>
-    {
-        const params = { id: "123" };
+    it("should fetch a customer by ID", async (): Promise<void> => {
+        const params = {id: "123"};
         result = await mockCustomerService.fetchById(params, options);
 
         expect(mockCustomerService.fetchById).toHaveBeenCalledWith(params, options);
         expect(result).toEqual(mockCustomer);
     });
 
-    it("should fetch all customers", async (): Promise<void> =>
-    {
+    it("should fetch all customers", async (): Promise<void> => {
         const params = {};
         const result: IPaginatedResult<ICustomer> = await mockCustomerService.fetchAll(params, options);
 
@@ -92,27 +86,24 @@ describe("CustomerService", (): void =>
         expect(result).toEqual(mockPaginatedResult);
     });
 
-    it("should fetch a customer by email", async (): Promise<void> =>
-    {
-        const params = { email: "john.doe@example.com" };
+    it("should fetch a customer by email", async (): Promise<void> => {
+        const params = {email: "john.doe@example.com"};
         result = await mockCustomerService.fetchByEmail(params, true);
 
         expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith(params, true);
         expect(result).toEqual(mockCustomer);
     });
 
-    it("should fetch a customer by Google ID", async (): Promise<void> =>
-    {
-        const params = { googleId: "google123" };
+    it("should fetch a customer by Google ID", async (): Promise<void> => {
+        const params = {googleId: "google123"};
         result = await mockCustomerService.fetchByGoogleId(params, true);
 
         expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith(params, true);
         expect(result).toEqual(mockCustomer);
     });
 
-    it("should onboard a customer", async (): Promise<void> =>
-    {
-        const params = { name: "Jane Doe" };
+    it("should onboard a customer", async (): Promise<void> => {
+        const params = {name: "Jane Doe"};
         result = await mockCustomerService.onboard(params);
 
         expect(mockCustomerService.onboard).toHaveBeenCalledWith(params);

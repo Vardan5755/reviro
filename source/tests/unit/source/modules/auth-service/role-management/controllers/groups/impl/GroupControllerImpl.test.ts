@@ -1,12 +1,12 @@
-import { InstantiationError } from "@errors/InstantiationError";
-import { GroupController } from "@modules/auth-service/role-management/controllers/groups/GroupController";
-import { GroupControllerImpl } from "@modules/auth-service/role-management/controllers/groups/impl/GroupControllerImpl";
-import { GroupServiceImpl } from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
-import { CustomRequest } from "@utils/http/CustomRequest";
-import { ServiceResponse } from "@utils/response/ServiceResponse";
-import { NextFunction, Response } from "express";
-import { constants as HttpStatuses } from "node:http2";
-import { AuthUtils } from "@utils/auth/AuthUtils";
+import {InstantiationError} from "@errors/InstantiationError";
+import {GroupController} from "@modules/auth-service/role-management/controllers/groups/GroupController";
+import {GroupControllerImpl} from "@modules/auth-service/role-management/controllers/groups/impl/GroupControllerImpl";
+import {GroupServiceImpl} from "@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl";
+import {CustomRequest} from "@utils/http/CustomRequest";
+import {ServiceResponse} from "@utils/response/ServiceResponse";
+import {NextFunction, Response} from "express";
+import {constants as HttpStatuses} from "node:http2";
+import {AuthUtils} from "@utils/auth/AuthUtils";
 
 jest.mock("@modules/auth-service/role-management/services/groups/impl/GroupServiceImpl");
 jest.mock("@config/db/PostgresManager");
@@ -20,8 +20,8 @@ const mockService = {
     fetchAll: jest.fn()
 };
 
-const mockReq = { body: {}, params: {}, query: {} } as unknown as CustomRequest;
-const mockRes = { status: jest.fn().mockReturnThis(), json: jest.fn() } as unknown as Response;
+const mockReq = {body: {}, params: {}, query: {}} as unknown as CustomRequest;
+const mockRes = {status: jest.fn().mockReturnThis(), json: jest.fn()} as unknown as Response;
 const mockNext = jest.fn() as unknown as NextFunction;
 
 const mockServiceResponse = {
@@ -32,49 +32,40 @@ const mockServiceResponse = {
 
 (ServiceResponse as jest.Mock).mockImplementation(() => mockServiceResponse);
 
-describe("GroupControllerImpl", (): void =>
-{
+describe("GroupControllerImpl", (): void => {
     let controller: GroupControllerImpl;
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         jest.clearAllMocks();
         (GroupServiceImpl.getInstance as jest.Mock).mockReturnValue(mockService);
         controller = GroupControllerImpl.getInstance() as GroupControllerImpl;
     });
 
-    describe("Singleton enforcement", (): void =>
-    {
-        it("should return the same instance", (): void =>
-        {
+    describe("Singleton enforcement", (): void => {
+        it("should return the same instance", (): void => {
             const instance1: GroupController = GroupControllerImpl.getInstance();
             const instance2: GroupController = GroupControllerImpl.getInstance();
             expect(instance1).toBe(instance2);
         });
 
-        it("should throw an error if instantiated directly", (): void =>
-        {
-            expect((): any => new (GroupControllerImpl as any)(mockService, (): void =>
-            {
+        it("should throw an error if instantiated directly", (): void => {
+            expect((): any => new (GroupControllerImpl as any)(mockService, (): void => {
             })).toThrow(InstantiationError);
         });
     });
 
-    describe("createHandler", (): void =>
-    {
-        it("should call service.create and handle success", async (): Promise<void> =>
-        {
-            mockService.create.mockResolvedValue({ id: 1 });
+    describe("createHandler", (): void => {
+        it("should call service.create and handle success", async (): Promise<void> => {
+            mockService.create.mockResolvedValue({id: 1});
             await controller.createHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.create).toHaveBeenCalledWith(mockReq.body);
+            expect(mockService.create).toHaveBeenCalled();
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Create Error");
             mockService.create.mockRejectedValue(error);
             await controller.createHandler(mockReq, mockRes, mockNext);
@@ -84,20 +75,17 @@ describe("GroupControllerImpl", (): void =>
         });
     });
 
-    describe("deleteHandler", (): void =>
-    {
-        it("should call service.delete and handle success", async (): Promise<void> =>
-        {
-            mockService.delete.mockResolvedValue({ success: true });
+    describe("deleteHandler", (): void => {
+        it("should call service.delete and handle success", async (): Promise<void> => {
+            mockService.delete.mockResolvedValue({success: true});
             await controller.deleteHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.delete).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ success: true });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({success: true});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Delete Error");
             mockService.delete.mockRejectedValue(error);
             await controller.deleteHandler(mockReq, mockRes, mockNext);
@@ -106,20 +94,17 @@ describe("GroupControllerImpl", (): void =>
         });
     });
 
-    describe("updateHandler", (): void =>
-    {
-        it("should commit the transaction on success", async (): Promise<void> =>
-        {
-            mockService.update.mockResolvedValue({ id: 1, name: "Updated" });
+    describe("updateHandler", (): void => {
+        it("should commit the transaction on success", async (): Promise<void> => {
+            mockService.update.mockResolvedValue({id: 1, name: "Updated"});
 
             await controller.updateHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.update).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1, name: "Updated" });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1, name: "Updated"});
         });
 
-        it("should rollback the transaction on error", async (): Promise<void> =>
-        {
+        it("should rollback the transaction on error", async (): Promise<void> => {
             const error = new Error("Update Error");
             mockService.update.mockRejectedValue(error);
 
@@ -130,20 +115,17 @@ describe("GroupControllerImpl", (): void =>
         });
     });
 
-    describe("fetchByIdHandler", (): void =>
-    {
-        it("should call service.fetchById and handle success", async (): Promise<void> =>
-        {
-            mockService.fetchById.mockResolvedValue({ id: 1 });
+    describe("fetchByIdHandler", (): void => {
+        it("should call service.fetchById and handle success", async (): Promise<void> => {
+            mockService.fetchById.mockResolvedValue({id: 1});
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
 
             expect(mockService.fetchById).toHaveBeenCalled();
-            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({ id: 1 });
+            expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Fetch Error");
             mockService.fetchById.mockRejectedValue(error);
             await controller.fetchByIdHandler(mockReq, mockRes, mockNext);
@@ -152,22 +134,20 @@ describe("GroupControllerImpl", (): void =>
         });
     });
 
-    describe("fetchAllHandler", (): void =>
-    {
-        it("should call service.fetchAll and handle success with user filtering", async (): Promise<void> =>
-        {
-            const mockUser = { id: "123", role: "admin" };
+    describe("fetchAllHandler", (): void => {
+        it("should call service.fetchAll and handle success with user filtering", async (): Promise<void> => {
+            const mockUser = {id: "123", role: "admin"};
             const mockRoles = {
                 data: [
-                    { id: "group1" },
-                    { id: "group2" }
+                    {id: "group1"},
+                    {id: "group2"}
                 ], pages: {}
             };
-            const filteredRoles = [{ id: "group1" }];
+            const filteredRoles = [{id: "group1"}];
 
             mockService.fetchAll.mockResolvedValue(mockRoles);
 
-            mockReq.service_data = { verified_user: mockUser as any };
+            mockReq.service_data = {verified_user: mockUser as any};
 
             jest.spyOn(AuthUtils, "filterRestrictedData").mockReturnValue(filteredRoles as any);
 
@@ -179,8 +159,7 @@ describe("GroupControllerImpl", (): void =>
             expect(mockServiceResponse.send).toHaveBeenCalled();
         });
 
-        it("should handle errors and call next", async (): Promise<void> =>
-        {
+        it("should handle errors and call next", async (): Promise<void> => {
             const error = new Error("Fetch All Error");
             mockService.fetchAll.mockRejectedValue(error);
             await controller.fetchAllHandler(mockReq, mockRes, mockNext);

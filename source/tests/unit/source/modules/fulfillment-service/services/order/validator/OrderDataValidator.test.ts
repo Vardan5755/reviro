@@ -10,12 +10,19 @@ const customerOrder = {
     items: [{
         item_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         order_quantity: 12,
-        min_order_quantity: 12
+        min_order_quantity: 12,
+        partner: {
+            partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+            name: "asd",
+            status: "active",
+            type: "active"
+        }
     }] as any
 };
 
 const data = {
     order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+    order_short_id: "123",
     files_path: "/as",
     status: "active",
     items: [{
