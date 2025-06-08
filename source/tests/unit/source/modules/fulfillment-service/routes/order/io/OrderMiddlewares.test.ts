@@ -83,7 +83,16 @@ describe("OrderMiddlewares", (): void => {
         await validationMiddleware(req, res, next);
 
         expect(authorize).toHaveBeenCalledWith(
-            OrderPermissions.CREATE_ORDER
+            OrderPermissions.CREATE_ORDER,
+            OrderPermissions.CREATE_ORDER_STRICT
+        );
+        expect(authorize).toHaveBeenCalledWith(
+            OrderPermissions.SEND_ORDER_FILES_EMAIL
+        );
+        expect(authorize).toHaveBeenCalledWith(
+            OrderPermissions.READ_ORDER,
+            OrderPermissions.READ_ORDER_SELF,
+            OrderPermissions.READ_ORDER_STRICT,
         );
 
         expect(validate).toHaveBeenCalled();

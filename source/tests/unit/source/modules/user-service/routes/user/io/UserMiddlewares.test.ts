@@ -1,20 +1,11 @@
-import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import {
-    authorize,
-    verifyJwtToken
-} from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { validate } from "@common/middleware/ValidateMiddleware";
-import {
-    UserPermissions
-} from "@modules/auth-service/authorization/authorize/io/Permissions";
-import {
-    UserMiddlewares
-} from "@modules/user-service/routes/user/io/UserMiddlewares";
-import {
-    UserDataValidator
-} from "@modules/user-service/services/user/validator/UserDataValidator";
-import { HttpMethods } from "@utils/http/HttpMethods";
+import {ValidationTargets} from "@common/io/enum/ValidationTargets";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
+import {supportedHttpMethods} from "@common/middleware/CommonMiddleware";
+import {validate} from "@common/middleware/ValidateMiddleware";
+import {UserPermissions} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {UserMiddlewares} from "@modules/user-service/routes/user/io/UserMiddlewares";
+import {UserDataValidator} from "@modules/user-service/services/user/validator/UserDataValidator";
+import {HttpMethods} from "@utils/http/HttpMethods";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -39,21 +30,18 @@ jest.mock("@modules/user-service/services/user/validator/UserDataValidator", () 
     }
 }));
 
-describe("UserMiddlewares", (): void =>
-{
-    const req = { body: {}, params: { id: "123" } } as any;
+describe("UserMiddlewares", (): void => {
+    const req = {body: {}, params: {id: "123"}} as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", (): void =>
-    {
+    it("should define common middlewares", (): void => {
         expect(UserMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define create middlewares", async (): Promise<void> =>
-    {
+    it("should define create middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -62,12 +50,17 @@ describe("UserMiddlewares", (): void =>
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
 
-        expect(authorize).toHaveBeenCalledWith(UserPermissions.CREATE_USER);
+        expect(authorize).toHaveBeenCalledWith(UserPermissions.CREATE_USER, UserPermissions.CREAT_USER_STRICT);
+        expect(authorize).toHaveBeenCalledWith(UserPermissions.RESEND_USER_ONBOARDING_EMAIL);
+        expect(authorize).toHaveBeenCalledWith(
+            UserPermissions.READ_USER,
+            UserPermissions.READ_USER_STRICT,
+            UserPermissions.READ_USER_SELF,
+        );
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async (): Promise<void> =>
-    {
+    it("should define fetch middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -89,8 +82,7 @@ describe("UserMiddlewares", (): void =>
         );
     });
 
-    it("should define emailMiddlewares middlewares", async (): Promise<void> =>
-    {
+    it("should define emailMiddlewares middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -103,8 +95,7 @@ describe("UserMiddlewares", (): void =>
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> =>
-    {
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
         const mockValidateUpdateRequestBody = jest.fn();
         const mockValidateUpdateRequestParams = jest.fn();
 
@@ -120,9 +111,12 @@ describe("UserMiddlewares", (): void =>
 
         await validationParamsMiddleware(req, res, next);
 
+        expect(authorize).toHaveBeenCalledWith(UserPermissions.CREATE_USER, UserPermissions.CREAT_USER_STRICT);
+        expect(authorize).toHaveBeenCalledWith(UserPermissions.RESEND_USER_ONBOARDING_EMAIL);
         expect(authorize).toHaveBeenCalledWith(
-            UserPermissions.UPDATE_USER,
-            UserPermissions.UPDATE_USER_SELF,
+            UserPermissions.READ_USER,
+            UserPermissions.READ_USER_STRICT,
+            UserPermissions.READ_USER_SELF,
         );
 
         expect(validate).toHaveBeenCalledWith(
@@ -135,8 +129,7 @@ describe("UserMiddlewares", (): void =>
         );
     });
 
-    it("should define delete middlewares", async (): Promise<void> =>
-    {
+    it("should define delete middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -156,8 +149,7 @@ describe("UserMiddlewares", (): void =>
         );
     });
 
-    it("should define all middlewares", (): void =>
-    {
+    it("should define all middlewares", (): void => {
         expect(UserMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
         expect(authorize).toHaveBeenCalledWith(
             UserPermissions.READ_USER,

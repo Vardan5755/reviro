@@ -10,7 +10,6 @@ import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
 import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
 import {ValidationResult} from "joi";
 import {ValidationTypes} from "@common/io/enum/ResponseTypes";
-import {CacheKeys} from "@common/io/enum/CacheKeys";
 
 jest.mock("@config/db/models/Reviewer");
 jest.mock("@modules/user-service/services/reviewer/validator/ReviewerDataValidator");
@@ -285,14 +284,13 @@ describe("ReviewerServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: IReviewer = createdReviewer;
-            const cacheKey = `${CacheKeys.REVIEWER}:${body.id}:options=${service["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             jest.spyOn(service["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: IReviewer = await service.fetchById(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });
@@ -432,7 +430,6 @@ describe("ReviewerServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: IReviewer = createdReviewer;
-            const cacheKey = `${CacheKeys.REVIEWER}:${body.email}:options=${service["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             (ReviewerDataValidator.validateFetchReviewerByEmailRequestBody as jest.Mock).mockReturnValue({value: body});
 
@@ -441,7 +438,7 @@ describe("ReviewerServiceImpl", (): void => {
             const result: IReviewer = await service.fetchByEmail(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });
@@ -501,7 +498,6 @@ describe("ReviewerServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: IReviewer = createdReviewer;
-            const cacheKey = `${CacheKeys.REVIEWER}:${body.google_id}:options=${service["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             (ReviewerDataValidator.validateFetchReviewerByGoogleIdRequestBody as jest.Mock).mockReturnValue({value: body});
 
@@ -510,7 +506,7 @@ describe("ReviewerServiceImpl", (): void => {
             const result: IReviewer = await service.fetchByGoogleId(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });

@@ -3,6 +3,9 @@ import {RedisManager} from "@config/redis/RedisManager";
 import {StringFormatter} from "@utils/formatter/string/StringFormatter";
 import {createLogger} from "@utils/logger/Log";
 import pino from "pino";
+import {IUserProfile} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
+import {IUser} from "@modules/user-service/services/io/IUser";
+import {AuthUtils} from "@utils/auth/AuthUtils";
 
 jest.mock("@config/redis/RedisManager");
 jest.mock("@utils/formatter/string/StringFormatter");
@@ -161,11 +164,11 @@ describe("RedisCacheUtils", (): void => {
         });
     });
 
-    describe("invalidateCacheByPrefix", (): void => {
+    describe("invalidateCacheByPrefixes", (): void => {
         it("should return true if no keys match the prefix", async (): Promise<void> => {
             redisClientMock.keys = jest.fn().mockResolvedValue([]);
 
-            const result = await redisCacheUtils.invalidateCacheByPrefix("test:");
+            const result = await redisCacheUtils.invalidateCacheByPrefixes("test:");
 
             expect(result).toBe(true);
             expect(redisClientMock.keys).toHaveBeenCalledWith("test:*");
@@ -183,7 +186,7 @@ describe("RedisCacheUtils", (): void => {
                 exec: execMock
             });
 
-            const result = await redisCacheUtils.invalidateCacheByPrefix("test:");
+            const result = await redisCacheUtils.invalidateCacheByPrefixes("test:");
 
             expect(result).toBe(true);
             expect(redisClientMock.keys).toHaveBeenCalledWith("test:*");
@@ -195,11 +198,11 @@ describe("RedisCacheUtils", (): void => {
         it("should handle errors and return false", async (): Promise<void> => {
             redisClientMock.keys = jest.fn().mockRejectedValue(new Error("Redis error"));
 
-            const result = await redisCacheUtils.invalidateCacheByPrefix("test:");
+            const result = await redisCacheUtils.invalidateCacheByPrefixes("test:");
 
             expect(result).toBe(false);
             expect(logger.error).toHaveBeenCalledWith(
-                'Error deleting keys with prefix "test:" from Redis: Redis error'
+                "Error deleting keys with prefixes [test:] from Redis: Redis error"
             );
         });
     });
@@ -215,15 +218,35 @@ describe("RedisCacheUtils", (): void => {
 
             const key: string = redisCacheUtils.serializeCacheKeyOptions(options as any);
 
-            expect(key).toEqual(JSON.stringify({
+            expect(JSON.parse(key)).toEqual({
                 attributes: ["id"],
                 include: [
-                    {model: {name: "User"}},
-                    {model: {name: "Post"}}
+                    {model: "User"},
+                    {model: "Post"}
                 ],
                 where: {isActive: true}
-            }));
+            });
         });
+
+        it("should serialize options with include as a model function", (): void => {
+            function CommentModel(): void {
+            }
+
+            const options = {
+                include: CommentModel,
+                attributes: ["id"],
+                where: {isPublished: true}
+            };
+
+            const key: string = redisCacheUtils.serializeCacheKeyOptions(options as any);
+
+            expect(JSON.parse(key)).toEqual({
+                attributes: ["id"],
+                where: {isPublished: true},
+                include: {model: "CommentModel"}
+            });
+        });
+
 
         it("should serialize options with include objects having 'as' fallback", (): void => {
             const options = {
@@ -236,9 +259,10 @@ describe("RedisCacheUtils", (): void => {
 
             expect(key).toEqual(JSON.stringify({
                 attributes: null,
-                include: [{as: "customAlias"}],
-                where: {name: "test"}
+                where: {name: "test"},
+                include: [{model: "unknown", as: "customAlias"}]
             }));
+
         });
 
         it("should handle unknown include structure gracefully", (): void => {
@@ -251,7 +275,7 @@ describe("RedisCacheUtils", (): void => {
             const key: string = redisCacheUtils.serializeCacheKeyOptions(options);
 
             expect(JSON.parse(key)).toEqual({
-                include: [{}],
+                include: [{model: "unknown"}],
                 attributes: ["field"],
                 where: {}
             });
@@ -314,6 +338,29 @@ describe("RedisCacheUtils", (): void => {
             expect(normalize(undefined)).toBe(undefined);
         });
 
+        it("should return true if verifiedUser is the same as targetUser (isSelf)", (): void => {
+            const userSame = {id: "user1"} as IUserProfile;
+            const targetSame = {user_id: "user1"} as IUser;
+
+            const result: boolean = AuthUtils.canUpdateUser(userSame, targetSame);
+            expect(result).toBe(true);
+        });
+
+        it("should skip 'Transaction' key during normalization", (): void => {
+            const input = {
+                Transaction: {someInternalSequelizeValue: true},
+                validKey: "value"
+            };
+
+            const result = normalize(input);
+
+            expect(result).toEqual({
+                validKey: "value"
+            });
+
+            expect(result.Transaction).toBeUndefined();
+        });
+
         it("should recursively normalize arrays", (): void => {
             const input = [3, {b: 2, a: 1}];
             const expected = [3, {a: 1, b: 2}];
@@ -338,6 +385,17 @@ describe("RedisCacheUtils", (): void => {
             expect(normalized.b).toBe(2);
             expect(normalized["$sym1"]).toBe("symbol1");
             expect(normalized[`$${sym2.toString()}`]).toBe("symbol2");
+        });
+
+        it("should return '[Circular]' for circular references", (): void => {
+            const circularObj: any = {};
+            circularObj.self = circularObj;
+
+            const result: any = normalize(circularObj);
+
+            expect(result).toEqual({
+                self: "[Circular]"
+            });
         });
 
         it("should handle nested objects and arrays recursively", (): void => {

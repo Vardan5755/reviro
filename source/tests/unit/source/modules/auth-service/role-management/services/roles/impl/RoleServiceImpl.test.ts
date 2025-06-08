@@ -11,7 +11,8 @@ import {RoleService} from '@modules/auth-service/role-management/services/roles/
 import {RoleDataValidator} from '@modules/auth-service/role-management/services/roles/validator/RoleDataValidator';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
-import {CacheKeys} from "../../../../../../../../../common/io/enum/CacheKeys";
+import {CacheKeys} from "@common/io/enum/CacheKeys";
+import {RedisCacheUtils} from "../../../../../../../../../utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@modules/auth-service/role-management/services/roles/validator/RoleDataValidator");
@@ -153,7 +154,7 @@ describe("RoleServiceImpl", (): void => {
         ]
     };
     const options = {};
-
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance();
     beforeEach((): void => {
         roleService = RoleServiceImpl.getInstance() as RoleServiceImpl;
     });
@@ -167,7 +168,7 @@ describe("RoleServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): RoleServiceImpl => new RoleServiceImpl((): void => {
-            }, undefined)).toThrow(InstantiationError);
+            }, undefined, redisInstance)).toThrow(InstantiationError);
         });
     });
 

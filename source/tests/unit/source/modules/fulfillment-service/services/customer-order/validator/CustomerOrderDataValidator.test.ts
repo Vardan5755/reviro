@@ -16,6 +16,7 @@ const customerOrder = {
     status: "active",
     items: [{
         item_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+        batch_size: 2,
         order_quantity: 12
     }] as any
 };
@@ -23,6 +24,7 @@ const customerOrder = {
 const data = {
     customer_order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     customer_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+    customer_order_short_id: "123",
     company_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     location_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
@@ -48,6 +50,7 @@ const data = {
     customer: {
         customer_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
         customer_call_date: 123,
+        customer_short_id: "123",
         first_name: "asdas",
         last_name: "asdas",
         email: "asdas@gmail.com",

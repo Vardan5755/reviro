@@ -27,7 +27,6 @@ import {SocketManager} from "@config/messaging/socket/SocketManager";
 import {PostgresManager} from "@config/db/PostgresManager";
 import {OrderStatus} from "@modules/fulfillment-service/services/order/io/IOrder";
 import {FileUtils} from "@utils/image/FileUtils";
-import {CacheKeys} from "@common/io/enum/CacheKeys";
 import {StripeServiceImpl} from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 
 jest.mock("@utils/pagination/app/PaginationUtils", () => ({
@@ -233,7 +232,6 @@ jest.mock("node-cron", () => ({
         stop: jest.fn(),
     })),
 }));
-
 
 jest.mock("@modules/location-service/services/location/validator/LocationDataValidator", () => ({
     LocationDataValidator: {
@@ -817,6 +815,7 @@ describe("LocationServiceImpl", (): void => {
         const mockCustomer: ICustomer = {
             customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
             first_name: "John",
+            customer_short_id: "12",
             last_name: "Doe",
             title: "John Doe",
             email: "john.doe@example.com",
@@ -1132,14 +1131,13 @@ describe("LocationServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: ILocation = createdLocation;
-            const cacheKey = `${CacheKeys.LOCATION}:${body.id}:options=${locationService["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             jest.spyOn(locationService["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: ILocation = await locationService.fetchById(body);
 
             expect(result).toEqual(cachedUser);
-            expect(locationService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(locationService["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });

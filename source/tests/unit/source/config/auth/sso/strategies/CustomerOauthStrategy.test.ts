@@ -1,12 +1,8 @@
-import {
-    CustomerOauthStrategy
-} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
-import { InstantiationError } from "@errors/InstantiationError";
-import {
-    CustomerServiceImpl
-} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
-import { createLogger } from "@utils/logger/Log";
-import { Strategy } from "passport";
+import {CustomerOauthStrategy} from "@config/auth/oauth/strategies/CustomerOauthStrategy";
+import {InstantiationError} from "@errors/InstantiationError";
+import {CustomerServiceImpl} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import {createLogger} from "@utils/logger/Log";
+import {Strategy} from "passport";
 import pino from "pino";
 
 jest.mock("@modules/auth-service/controllers/validator/LoginDataValidator");
@@ -21,11 +17,10 @@ jest.mock("@utils/logger/Log", () => ({
 
 const logger: pino.Logger = createLogger(module);
 
-describe("CustomerOauthStrategy", (): void =>
-{
+describe("CustomerOauthStrategy", (): void => {
     let strategy: CustomerOauthStrategy;
     let mockCustomerService: jest.Mocked<CustomerServiceImpl>;
-    const mockCustomer = { customer_id: 1, password: "hashedPassword" };
+    const mockCustomer = {customer_id: 1, password: "hashedPassword"};
     let localStrategy: Strategy;
     let verificationFn: any;
     const mockDone = jest.fn();
@@ -37,12 +32,11 @@ describe("CustomerOauthStrategy", (): void =>
     };
     const mockProfile = {
         id: "google-profile-id",
-        emails: [{ value: "test@example.com" }],
-        photos: [{ value: "profile-picture-url" }]
+        emails: [{value: "test@example.com"}],
+        photos: [{value: "profile-picture-url"}]
     };
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         mockCustomerService = {
             fetchByEmail: jest.fn().mockResolvedValue(mockCustomer),
             fetchByGoogleId: jest.fn().mockResolvedValue(mockCustomer),
@@ -58,15 +52,13 @@ describe("CustomerOauthStrategy", (): void =>
         verificationFn = (localStrategy as any)._verify;
     });
 
-    afterEach((): void =>
-    {
+    afterEach((): void => {
         jest.resetAllMocks();
         jest.restoreAllMocks();
         (CustomerOauthStrategy as any).instance = null;
     });
 
-    it("should authenticate successfully with correct credentials", async (): Promise<void> =>
-    {
+    it("should authenticate successfully with correct credentials", async (): Promise<void> => {
         await verificationFn(mockRequest, "test@example.com", "password123", mockDone);
 
         expect(mockDone).toHaveBeenCalledWith(null, {
@@ -77,31 +69,36 @@ describe("CustomerOauthStrategy", (): void =>
         expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalled();
     });
 
-    it("should handle case where user is found by email and update Google ID", async (): Promise<void> =>
-    {
+    it("should handle case where user is found by email and update Google ID", async (): Promise<void> => {
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockResolvedValue(null);
 
         const mockCustomer = {
             google_id: "old-google-id",
+            customer_short_id: "1",
             email: "test@example.com",
             first_name: "test",
             last_name: "test",
-            customer_id:"1",
-            customer_call_date:123,
-            title:"test",
-            gender:"male",
-            landline_number:"asd",
-            source_of_client:"reviro",
-            lead_id:"asd",
-            business_goals:["asd"],
-            stripe_account:"reviro",
-            responsible_sales_agent:"reviro",
-            created_at:Date.now(),
-            updated_at:Date.now()
+            customer_id: "1",
+            customer_call_date: 123,
+            title: "test",
+            gender: "male",
+            landline_number: "asd",
+            source_of_client: "reviro",
+            lead_id: "asd",
+            business_goals: ["asd"],
+            stripe_account: "reviro",
+            responsible_sales_agent: "reviro",
+            created_at: Date.now(),
+            updated_at: Date.now()
         };
         jest.spyOn(mockCustomerService, "fetchByEmail").mockResolvedValue(mockCustomer);
 
-        const updatedCustomer = { ...mockCustomer, google_id: "google-profile-id", profile_picture: "profile-picture-url", customer_call_date:123 };
+        const updatedCustomer = {
+            ...mockCustomer,
+            google_id: "google-profile-id",
+            profile_picture: "profile-picture-url",
+            customer_call_date: 123
+        };
         jest.spyOn(mockCustomerService, "update").mockResolvedValue(updatedCustomer);
 
         await verificationFn("accessToken", "refreshToken", mockProfile, mockDone);
@@ -111,8 +108,8 @@ describe("CustomerOauthStrategy", (): void =>
             login_type: "CUSTOMER_LOGIN"
         });
 
-        expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith({ google_id: mockProfile.id }, false);
-        expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith({ email: mockProfile.emails[0].value });
+        expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith({google_id: mockProfile.id}, false);
+        expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith({email: mockProfile.emails[0].value});
         expect(mockCustomerService.update).toHaveBeenCalledWith({
             id: mockCustomer.customer_id,
             google_id: mockProfile.id,
@@ -120,8 +117,7 @@ describe("CustomerOauthStrategy", (): void =>
         });
     });
 
-    it("should handle case where user is not found by email and return an error", async (): Promise<void> =>
-    {
+    it("should handle case where user is not found by email and return an error", async (): Promise<void> => {
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockResolvedValue(null);
 
         jest.spyOn(mockCustomerService, "fetchByEmail").mockResolvedValue(null);
@@ -132,12 +128,11 @@ describe("CustomerOauthStrategy", (): void =>
             message: `Customer account with email ${mockProfile.emails[0].value} not found. Please contact your administrator.`
         });
 
-        expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith({ google_id: mockProfile.id }, false);
-        expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith({ email: mockProfile.emails[0].value });
+        expect(mockCustomerService.fetchByGoogleId).toHaveBeenCalledWith({google_id: mockProfile.id}, false);
+        expect(mockCustomerService.fetchByEmail).toHaveBeenCalledWith({email: mockProfile.emails[0].value});
     });
 
-    it("should handle errors during Google authentication and call logger.error", async (): Promise<void> =>
-    {
+    it("should handle errors during Google authentication and call logger.error", async (): Promise<void> => {
         const mockError = new Error("Test error");
 
         jest.spyOn(mockCustomerService, "fetchByGoogleId").mockRejectedValue(mockError);
@@ -156,24 +151,19 @@ describe("CustomerOauthStrategy", (): void =>
         expect(mockDone).toHaveBeenCalledWith(mockError);
     });
 
-    describe("constructor", (): void =>
-    {
-        it("should throw InstantiationError if not using the getInstance method", (): void =>
-        {
-            expect((): CustomerOauthStrategy => new CustomerOauthStrategy((): void =>
-            {})).toThrow(InstantiationError);
+    describe("constructor", (): void => {
+        it("should throw InstantiationError if not using the getInstance method", (): void => {
+            expect((): CustomerOauthStrategy => new CustomerOauthStrategy((): void => {
+            })).toThrow(InstantiationError);
         });
 
-        it("should allow creation through getInstance", (): void =>
-        {
+        it("should allow creation through getInstance", (): void => {
             expect(CustomerOauthStrategy.getInstance()).toBeInstanceOf(CustomerOauthStrategy);
         });
     });
 
-    describe("getStrategyName", (): void =>
-    {
-        it("should return strategy name", (): void =>
-        {
+    describe("getStrategyName", (): void => {
+        it("should return strategy name", (): void => {
             expect(strategy.getStrategyName()).toBe("CUSTOMER_STRATEGY");
         });
     });

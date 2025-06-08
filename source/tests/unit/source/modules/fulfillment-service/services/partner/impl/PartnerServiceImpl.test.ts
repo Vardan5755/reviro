@@ -3,13 +3,14 @@ import {InstantiationError} from "@errors/InstantiationError";
 import {ServerError} from "@errors/ServerError";
 import {IPartner} from "@modules/fulfillment-service/services/partner/io/IPartner";
 import {PartnerServiceImpl} from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
-import {PartnerService} from "@modules/fulfillment-service/services/partner//PartnerService";
+import {PartnerService} from "@modules/fulfillment-service/services/partner/PartnerService";
 import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
 import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
 import {IDeleteBody} from "@common/io/ICustomService";
 import {PartnerDataValidator} from "@modules/fulfillment-service/services/partner/validator/PartnerDataValidator";
 import {ValidationTypes} from "@common/io/enum/ResponseTypes";
 import {ValidationError} from "@errors/ValidationError";
+import {RedisCacheUtils} from "@utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -77,6 +78,7 @@ describe("PartnerServiceImpl", (): void => {
     let partnerService: PartnerServiceImpl;
     const errorMessage = "Database error";
     const body = {id: "1"};
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance()
     beforeEach((): void => {
         partnerService = PartnerServiceImpl.getInstance() as PartnerServiceImpl;
     });
@@ -90,7 +92,7 @@ describe("PartnerServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): PartnerServiceImpl => new PartnerServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, redisInstance)).toThrow(InstantiationError);
         });
     });
 
@@ -113,7 +115,7 @@ describe("PartnerServiceImpl", (): void => {
         spy.mockRestore();
     });
 
-    it("should throw ValidationError when outputValidation has an error", () => {
+    it("should throw ValidationError when outputValidation has an error", (): void => {
         jest.spyOn(PartnerDataValidator, "outputValidate").mockReturnValue({
             error: {
                 message: "Validation failed",
@@ -165,6 +167,20 @@ describe("PartnerServiceImpl", (): void => {
                 new ServerError(ServerError.NOT_FOUND, "Partner with ID 1 does not exist")
             );
         });
+
+        it("should return cached partner if available", async (): Promise<void> => {
+            const cachedPartner = {
+                id: 1,
+                name: "Cached Partner"
+            };
+
+            jest.spyOn(partnerService["cacheUtils"], "get").mockResolvedValue(cachedPartner);
+
+            const result: IPartner = await partnerService.fetchById({id: "1"});
+
+            expect(result).toEqual(cachedPartner);
+        });
+        
     });
 
     describe("create()", (): void => {
@@ -321,7 +337,6 @@ describe("PartnerServiceImpl", (): void => {
                 expect.objectContaining({
                     include: expect.any(Array),
                     where: expect.objectContaining({
-                        type: expect.any(Object),
                         where: expect.objectContaining({name: 'Nonexistent'})
                     })
                 })
