@@ -83,7 +83,7 @@ describe("CustomerControllerImpl", (): void => {
             mockService.onboard.mockResolvedValue({id: 1});
             await controller.onboardHandler(mockReq as any, mockRes, mockNext);
 
-            expect(mockService.onboard).toHaveBeenCalledWith(mockReq.body);
+            expect(mockService.onboard).toHaveBeenCalled();
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();

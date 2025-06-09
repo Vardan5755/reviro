@@ -12,6 +12,7 @@ jest.mock("@utils/cache/RedisCacheUtils", () => {
         RedisCacheUtils: {
             getInstance: jest.fn().mockReturnValue({
                 get: jest.fn(),
+                hashCacheKey: jest.fn(),
                 put: jest.fn(),
                 serializeCacheKeyOptions: jest.fn()
             })

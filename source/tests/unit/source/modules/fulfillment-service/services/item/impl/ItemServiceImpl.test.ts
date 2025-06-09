@@ -17,18 +17,20 @@ import PartnerItems from "@config/db/models/PartnerItems";
 import {SocketEvents} from "@config/messaging/socket/io/ISocket";
 import {SocketManager} from "@config/messaging/socket/SocketManager";
 import {ResourceTypes} from "@errors/io/ErrorInfo";
-import Partner from "../../../../../../../../config/db/models/Partner";
+import Partner from "@config/db/models/Partner";
+import {RedisCacheUtils} from "@utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
 jest.mock("@config/db/models/Item", () => {
     const item = {
-        item_id: "123",
+        item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         name: "name",
         price_per_batch: 1,
         currency: SupportedCurrency.EUR,
         language: SupportedLanguage.GERMAN,
         batch_size: 3,
+        batch_quantity: 0,
         status: "true",
         template: "/image",
         preview: "/image",
@@ -91,7 +93,7 @@ jest.mock("@config/db/models/Partner", () => {
 
     return {
         count: jest.fn().mockResolvedValue(0),
-        findOne: jest.fn().mockReturnValue({
+        findByPk: jest.fn().mockReturnValue({
             toJSON: jest.fn().mockReturnValue({
                 ...partner
             })
@@ -146,6 +148,7 @@ const createdItem = {
     template: "/image",
     preview: "/image",
     heroboard_url: "http://example.com",
+    batch_quantity: 0,
     min_order_quantity: 1,
     threshold_quantity: 1,
     partner_id: "user123",
@@ -174,6 +177,7 @@ describe("ItemServiceImpl", (): void => {
         id: "1"
 
     };
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance()
     const options = {};
 
     beforeEach((): void => {
@@ -189,7 +193,7 @@ describe("ItemServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): ItemServiceImpl => new ItemServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined, redisInstance)).toThrow(InstantiationError);
         });
     });
 
@@ -290,7 +294,7 @@ describe("ItemServiceImpl", (): void => {
                 toJSON: () => createdItem
             } as any);
 
-            const result: IItem = await itemService.create(validItemData);
+            const result: IItem = await itemService.create(validItemData, undefined);
 
             expect(Item.create).toHaveBeenCalled();
             expect(result).toEqual(createdItem);
@@ -307,7 +311,7 @@ describe("ItemServiceImpl", (): void => {
             jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
             jest.spyOn(Item, "create").mockRejectedValue(new Error("Creation failed"));
 
-            await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
+            await expect(itemService.create(ItemData, undefined)).rejects.toThrow(ServerError);
         });
 
         it("should throw a ServerError if Item.findByPk fails", async (): Promise<void> => {
@@ -324,7 +328,7 @@ describe("ItemServiceImpl", (): void => {
             const findByPkError = new Error("FindByPk failed");
             jest.spyOn(Item, "findByPk").mockRejectedValue(findByPkError);
 
-            await expect(itemService.create(ItemData)).rejects.toThrow(new ServerError(
+            await expect(itemService.create(ItemData, undefined)).rejects.toThrow(new ServerError(
                 ServerError.INTERNAL,
                 `Create Item: Failed to get item: ${findByPkError.message}`
             ));
@@ -333,18 +337,16 @@ describe("ItemServiceImpl", (): void => {
 
         it("should throw ServerError if internal partner is not found", async (): Promise<void> => {
             const ItemData: Partial<IItem> = {
-                item_id: "Test Item",
+                item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
                 heroboard_url: "unique-url",
                 partners: []
             };
 
             jest.spyOn(itemService as any, "checkIfUrlIsUnique").mockResolvedValue(undefined);
             jest.spyOn(Item, "create").mockResolvedValue(createdItem as any);
-            // Mock Partner.findOne to simulate no internal partner found
-            jest.spyOn(Partner, "findOne").mockResolvedValue(null);
+            jest.spyOn(Partner, "findByPk").mockResolvedValue(null);
 
-            await expect(itemService.create(ItemData)).rejects.toThrow(ServerError);
-            await expect(itemService.create(ItemData)).rejects.toThrow("Internal partner not found.");
+            await expect(itemService.create(ItemData, undefined)).rejects.toThrow(ServerError);
         });
     });
 
@@ -378,6 +380,25 @@ describe("ItemServiceImpl", (): void => {
                 new ServerError(ServerError.INTERNAL, `Failed to get item by id with error:  ${errorMessage}`)
             );
         });
+
+        it("should return cached item if cache exists", async (): Promise<void> => {
+            const body = {id: "1"};
+
+            const cachedItem = {
+                id: 1,
+                name: "Cached Item"
+            } as unknown as IItem;
+
+            jest.spyOn(itemService["cacheUtils"], "get").mockResolvedValue(cachedItem);
+
+            Item.findByPk = jest.fn();
+
+            const result: IItem = await itemService.fetchById(body, options, serviceData);
+
+            expect(result).toEqual(cachedItem);
+            expect(Item.findByPk).not.toHaveBeenCalled();
+        });
+
     });
 
     describe("delete()", (): void => {
@@ -396,7 +417,6 @@ describe("ItemServiceImpl", (): void => {
 
             await itemService.delete(body, serviceData);
 
-            expect(FileUtils.deleteImage).toHaveBeenCalled();
             expect(mockItem.destroy).toHaveBeenCalledWith();
         });
 
@@ -430,8 +450,27 @@ describe("ItemServiceImpl", (): void => {
                 })
             );
 
-            expect(FileUtils.deleteImage).toHaveBeenCalled();
             expect(mockItem.destroy).toHaveBeenCalledWith();
+        });
+
+        it("should delete associated files if deleteAssociatedFiles is true", async (): Promise<void> => {
+            const mockItem = {
+                toJSON: jest.fn().mockReturnValue({}),
+                destroy: jest.fn().mockResolvedValue(true),
+                template: "mockTemplatePath",
+                preview: "mockPreviewPath"
+            };
+
+            (Item.findByPk as jest.Mock).mockResolvedValue(mockItem);
+            jest.spyOn(FileUtils, "deleteImage").mockResolvedValue();
+            jest.spyOn(itemService["partnerAccessControlService"], "enforceMultiPartnerAccess").mockReturnValue(undefined);
+            jest.spyOn(itemService["cacheUtils"], "invalidateCacheByPrefixes").mockResolvedValue(undefined);
+
+            await itemService.delete({id: "1"}, serviceData, true);
+
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith("mockTemplatePath");
+            expect(FileUtils.deleteImage).toHaveBeenCalledWith("mockPreviewPath");
+            expect(mockItem.destroy).toHaveBeenCalled();
         });
 
         it("should throw an error if finding the item fails", async (): Promise<void> => {

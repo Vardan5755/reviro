@@ -41,6 +41,7 @@ jest.mock("@utils/cache/RedisCacheUtils", () => {
             getInstance: jest.fn().mockReturnValue({
                 get: jest.fn(),
                 put: jest.fn(),
+                hashCacheKey: jest.fn(),
                 serializeCacheKeyOptions: jest.fn()
             })
         }
@@ -362,28 +363,64 @@ describe("AuthControllerImpl", (): void => {
 
             await controller.createHandler(req as any, res as any, next);
 
-            expect(logger.error).toHaveBeenCalledWith(`Failed to create password with error: ${mockError.message}`);
+            expect(next).toHaveBeenCalled();
+        });
 
+        it("should call next with an error if customer update fails", async (): Promise<void> => {
+            const mockValidation = {error: null, value: {password: "Password123!"}};
+            const mockError = new Error("Customer update failed");
+
+            jest.spyOn(PasswordValidator, "validateCreatePasswordRequestBody")
+                .mockReturnValue(mockValidation as unknown as ValidationResult);
+
+            req.service_data = {
+                verified_user: {
+                    id: "some-id",
+                    login_type: LoginTypes.CUSTOMER_LOGIN,
+                    is_self_onboarded: true
+                }
+            };
+
+            (CustomerServiceImpl.getInstance().update as jest.Mock).mockRejectedValue(mockError);
+
+            await controller.createHandler(req as any, res as any, next);
+
+            expect(logger.error).toHaveBeenCalledWith(`Failed to create password with error: ${mockError.message}`);
             expect(next).toHaveBeenCalledWith(mockError);
         });
 
         it("should return a success response if password creation and customer update are successful", async (): Promise<void> => {
             const mockValidation = {error: null, value: {password: "Password123!"}};
-            const mockHashedPassword = "hashedPassword123!";
 
             jest.spyOn(PasswordValidator, "validateCreatePasswordRequestBody")
                 .mockReturnValue(mockValidation as unknown as ValidationResult);
-            (PasswordUtils.generatePassword as jest.Mock).mockResolvedValue({hashedPassword: mockHashedPassword});
+
+            req.service_data = {
+                verified_user: {
+                    id: "user-123",
+                    login_type: LoginTypes.CUSTOMER_LOGIN,
+                    is_self_onboarded: true
+                }
+            };
+
             (CustomerServiceImpl.getInstance().update as jest.Mock).mockResolvedValue(true);
+
+            const mockJwt = "mock-jwt";
+            jest.spyOn(AuthenticationService, "generateJWT").mockReturnValue(mockJwt);
             (AuthenticationService.verifyJwt as jest.Mock).mockResolvedValue({
-                user: {id: "user-123", is_self_onboarded: true, login_type: "normal"}
+                user: req.service_data.verified_user
             });
 
             controller["handleSuccessResponse"] = jest.fn();
 
             await controller.createHandler(req as any, res as any, next);
 
-            expect(controller["handleSuccessResponse"]).toHaveBeenCalledWith(res, req.service_data.verified_user, false, HttpStatuses.HTTP_STATUS_CREATED);
+            expect(controller["handleSuccessResponse"]).toHaveBeenCalledWith(
+                res,
+                req.service_data.verified_user,
+                false,
+                HttpStatuses.HTTP_STATUS_CREATED
+            );
         });
     });
 

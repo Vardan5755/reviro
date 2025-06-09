@@ -1,11 +1,11 @@
-import { GroupMiddlewares } from "@modules/auth-service/role-management/routes/groups/io/GroupMiddlewares";
-import { authorize, verifyJwtToken } from "@common/middleware/AuthorizeMiddleware";
-import { supportedHttpMethods } from "@common/middleware/CommonMiddleware";
-import { validate } from "@common/middleware/ValidateMiddleware";
-import { GroupPermissions } from "@modules/auth-service/authorization/authorize/io/Permissions";
-import { HttpMethods } from "@utils/http/HttpMethods";
-import { ValidationTargets } from "@common/io/enum/ValidationTargets";
-import { GroupDataValidator } from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
+import {GroupMiddlewares} from "@modules/auth-service/role-management/routes/groups/io/GroupMiddlewares";
+import {authorize, verifyJwtToken} from "@common/middleware/AuthorizeMiddleware";
+import {supportedHttpMethods} from "@common/middleware/CommonMiddleware";
+import {validate} from "@common/middleware/ValidateMiddleware";
+import {GroupPermissions} from "@modules/auth-service/authorization/authorize/io/Permissions";
+import {HttpMethods} from "@utils/http/HttpMethods";
+import {ValidationTargets} from "@common/io/enum/ValidationTargets";
+import {GroupDataValidator} from "@modules/auth-service/role-management/services/groups/validator/GroupDataValidator";
 
 jest.mock("@common/middleware/AuthorizeMiddleware", () => ({
     authorize: jest.fn(() => jest.fn()),
@@ -30,21 +30,18 @@ jest.mock("@modules/auth-service/role-management/services/groups/validator/Group
     }
 }));
 
-describe("GroupMiddlewares", (): void =>
-{
-    const req = { body: {}, params: { id: "123" } } as any;
+describe("GroupMiddlewares", (): void => {
+    const req = {body: {}, params: {id: "123"}} as any;
     const res = {} as any;
     const next = jest.fn();
 
-    it("should define common middlewares", (): void =>
-    {
+    it("should define common middlewares", (): void => {
         expect(GroupMiddlewares.common.idRouteMiddlewares).toHaveLength(2);
         expect(supportedHttpMethods).toHaveBeenCalledWith(HttpMethods.GET, HttpMethods.DELETE, HttpMethods.PUT);
         expect(verifyJwtToken).toHaveBeenCalled();
     });
 
-    it("should define create middlewares", async (): Promise<void> =>
-    {
+    it("should define create middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -53,12 +50,16 @@ describe("GroupMiddlewares", (): void =>
         await authMiddleware(req, res, next);
         await validationMiddleware(req, res, next);
 
-        expect(authorize).toHaveBeenCalledWith(GroupPermissions.CREATE_GROUP);
+        expect(authorize).toHaveBeenCalledWith(GroupPermissions.CREATE_GROUP, GroupPermissions.CREATE_GROUP_STRICT);
+        expect(authorize).toHaveBeenCalledWith(
+            GroupPermissions.READ_GROUP,
+            GroupPermissions.READ_GROUP_STRICT,
+        );
+        expect(authorize).toHaveBeenCalledWith(GroupPermissions.UPDATE_GROUP);
         expect(validate).toHaveBeenCalled();
     });
 
-    it("should define fetch middlewares", async (): Promise<void> =>
-    {
+    it("should define fetch middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -79,8 +80,7 @@ describe("GroupMiddlewares", (): void =>
         );
     });
 
-    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> =>
-    {
+    it("should call validateUpdateRequestParams after validateUpdateRequestBody", async (): Promise<void> => {
         const mockValidateUpdateRequestBody = jest.fn();
         const mockValidateUpdateRequestParams = jest.fn();
 
@@ -110,8 +110,7 @@ describe("GroupMiddlewares", (): void =>
         );
     });
 
-    it("should define delete middlewares", async (): Promise<void> =>
-    {
+    it("should define delete middlewares", async (): Promise<void> => {
         const [
             authMiddleware,
             validationMiddleware
@@ -131,8 +130,7 @@ describe("GroupMiddlewares", (): void =>
         );
     });
 
-    it("should define all middlewares", (): void =>
-    {
+    it("should define all middlewares", (): void => {
         expect(GroupMiddlewares.all.fetchAllMiddlewares).toHaveLength(1);
         expect(authorize).toHaveBeenCalledWith(
             GroupPermissions.READ_GROUP,

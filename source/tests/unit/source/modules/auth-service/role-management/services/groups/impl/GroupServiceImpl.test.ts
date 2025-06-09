@@ -12,6 +12,7 @@ import {GroupDataValidator} from '@modules/auth-service/role-management/services
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {CacheKeys} from "@common/io/enum/CacheKeys";
+import {RedisCacheUtils} from "../../../../../../../../../utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -92,6 +93,90 @@ jest.mock("@config/db/models/GroupRole", () => {
     };
 });
 
+jest.mock("@config/db/models/UserGroup", () => {
+    const group = {
+        user_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        toJSON: jest.fn().mockReturnValue({
+            user_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd"
+        })
+    };
+
+    return {
+        findAll: jest.fn().mockResolvedValue([group])
+    };
+});
+
+jest.mock("@config/db/models/CustomerGroup", () => {
+    const group = {
+        user_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        customer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        toJSON: jest.fn().mockReturnValue({
+            user_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            user_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd"
+        })
+    };
+
+    return {
+        findAll: jest.fn().mockResolvedValue([group])
+    };
+});
+
+jest.mock("@config/db/models/ReviewerGroup", () => {
+    const group = {
+        reviewer_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        created_at: Date.now(),
+        updated_at: Date.now(),
+        toJSON: jest.fn().mockReturnValue({
+            reviewer_group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            reviewer_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            group_id: "394efe7c-5fb3-4b62-a955-7d3f96b983cd"
+        })
+    };
+
+    return {
+        findAll: jest.fn().mockResolvedValue([group])
+    };
+});
+
+jest.mock("@config/db/models/CustomerRole", () => {
+    return {
+        destroy: jest.fn().mockReturnValue({
+            customer_role_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            deleteCount: 1
+        }),
+    };
+});
+
+jest.mock("@config/db/models/ReviewerRole", () => {
+    return {
+        destroy: jest.fn().mockReturnValue({
+            reviewer_role_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            deleteCount: 1
+        }),
+    };
+});
+
+jest.mock("@config/db/models/UserRole", () => {
+    return {
+        destroy: jest.fn().mockReturnValue({
+            user_role_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+            deleteCount: 1
+        }),
+    };
+});
+
 jest.mock("@config/db/PostgresManager", () => {
     return {
         PostgresManager: {
@@ -160,7 +245,7 @@ describe("GroupServiceImpl", (): void => {
         ]
     };
     const options = {};
-
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance()
     beforeEach((): void => {
         groupService = GroupServiceImpl.getInstance() as GroupServiceImpl;
     });
@@ -174,7 +259,7 @@ describe("GroupServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): GroupServiceImpl => new GroupServiceImpl((): void => {
-            }, undefined)).toThrow(InstantiationError);
+            }, undefined, redisInstance)).toThrow(InstantiationError);
         });
     });
 
@@ -225,7 +310,7 @@ describe("GroupServiceImpl", (): void => {
 
             const result: IGroup = await groupService.create({
                 ...createdGroup
-            });
+            }, {}, serviceData);
 
             expect(Group.create).toHaveBeenCalled();
 
@@ -236,14 +321,14 @@ describe("GroupServiceImpl", (): void => {
             const groupData: Partial<IGroup> = {group_id: "Test Company"};
             Group.create = jest.fn().mockRejectedValue(new Error("Creation failed"));
 
-            await expect(groupService.create(groupData)).rejects.toThrow(ServerError);
+            await expect(groupService.create(groupData, {}, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should throw a ValidationError if group already exists", async (): Promise<void> => {
             jest.spyOn(Group, "count").mockResolvedValue(1);
 
-            await expect(groupService.create(groupData)).rejects.toThrow(ValidationError);
-            await expect(groupService.create(groupData)).rejects.toThrow("Group with name 'Existing Group' already exists.");
+            await expect(groupService.create(groupData, {}, serviceData)).rejects.toThrow(ValidationError);
+            await expect(groupService.create(groupData, {}, serviceData)).rejects.toThrow("Group with name 'Existing Group' already exists.");
         });
 
         it("should throw a ServerError if retrieving the created group fails", async (): Promise<void> => {
@@ -254,8 +339,8 @@ describe("GroupServiceImpl", (): void => {
 
             jest.spyOn(Group, "findByPk").mockRejectedValue(new Error("Failed to retrieve group"));
 
-            await expect(groupService.create(groupData)).rejects.toThrow(ServerError);
-            await expect(groupService.create(groupData)).rejects.toThrow("Create group: Failed to get group: Failed to retrieve group");
+            await expect(groupService.create(groupData, {}, serviceData)).rejects.toThrow(ServerError);
+            await expect(groupService.create(groupData, {}, serviceData)).rejects.toThrow("Create group: Failed to get group: Failed to retrieve group");
         });
     });
 

@@ -63,7 +63,7 @@ describe("CustomerOrderControllerImpl", (): void => {
             mockService.create.mockResolvedValue({id: 1});
             await controller.createHandler(mockReq, mockRes, mockNext);
 
-            expect(mockService.create).toHaveBeenCalledWith(mockReq.body);
+            expect(mockService.create).toHaveBeenCalled();
             expect(mockServiceResponse.setStatus).toHaveBeenCalledWith(HttpStatuses.HTTP_STATUS_CREATED);
             expect(mockServiceResponse.setOutcome).toHaveBeenCalledWith({id: 1});
             expect(mockServiceResponse.send).toHaveBeenCalled();

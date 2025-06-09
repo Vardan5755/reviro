@@ -1,20 +1,17 @@
-import { SupportedCurrency } from '@common/io/enum/Currency';
-import { SupportedLanguage } from '@common/io/enum/Language';
-import { IById } from '@common/io/ICustomService';
-import { IItem } from '@modules/fulfillment-service/services/item/io/IItem';
-import {
-    ItemService
-} from '@modules/fulfillment-service/services/item/ItemService';
-import { IPaginatedResult } from '@utils/pagination/app/io/IPagination';
-import { FindOptions } from 'sequelize';
+import {SupportedCurrency} from '@common/io/enum/Currency';
+import {SupportedLanguage} from '@common/io/enum/Language';
+import {IById} from '@common/io/ICustomService';
+import {IItem} from '@modules/fulfillment-service/services/item/io/IItem';
+import {ItemService} from '@modules/fulfillment-service/services/item/ItemService';
+import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
+import {FindOptions} from 'sequelize';
 
 const mockCreate = jest.fn();
 const mockUpdate = jest.fn();
 const mockFetchById = jest.fn();
 const mockFetchAll = jest.fn();
 
-describe("ItemService", (): void =>
-{
+describe("ItemService", (): void => {
     let itemService: ItemService;
     let result: IItem;
 
@@ -47,13 +44,13 @@ describe("ItemService", (): void =>
         min_order_quantity: 1,
         threshold_quantity: 1,
         created_at: Date.now(),
-        updated_at: Date.now()
+        updated_at: Date.now(),
+        batch_quantity: 0
     };
 
-    const params: Partial<IById> = { id: "123" };
+    const params: Partial<IById> = {id: "123"};
 
-    beforeEach((): void =>
-    {
+    beforeEach((): void => {
         itemService = {
             create: mockCreate,
             update: mockUpdate,
@@ -62,10 +59,8 @@ describe("ItemService", (): void =>
         } as unknown as ItemService;
     });
 
-    describe("create", (): void =>
-    {
-        it("should create a item successfully", async (): Promise<void> =>
-        {
+    describe("create", (): void => {
+        it("should create a item successfully", async (): Promise<void> => {
             mockCreate.mockResolvedValue(createdItem);
 
             result = await itemService.create(item);
@@ -76,10 +71,8 @@ describe("ItemService", (): void =>
         });
     });
 
-    describe("update", (): void =>
-    {
-        it("should update a item successfully", async (): Promise<void> =>
-        {
+    describe("update", (): void => {
+        it("should update a item successfully", async (): Promise<void> => {
             mockUpdate.mockResolvedValue(createdItem);
 
             result = await itemService.update(item);
@@ -90,10 +83,8 @@ describe("ItemService", (): void =>
         });
     });
 
-    describe("fetchById", (): void =>
-    {
-        it("should fetch a item by id", async (): Promise<void> =>
-        {
+    describe("fetchById", (): void => {
+        it("should fetch a item by id", async (): Promise<void> => {
             mockFetchById.mockResolvedValue(createdItem);
 
             result = await itemService.fetchById(params);
@@ -104,11 +95,9 @@ describe("ItemService", (): void =>
         });
     });
 
-    describe("fetchAll", (): void =>
-    {
+    describe("fetchAll", (): void => {
         it("should fetch all items" +
-            " with pagination", async (): Promise<void> =>
-        {
+            " with pagination", async (): Promise<void> => {
             const params = {};
             const options: FindOptions = {};
             const paginatedResult: IPaginatedResult<IItem> = {

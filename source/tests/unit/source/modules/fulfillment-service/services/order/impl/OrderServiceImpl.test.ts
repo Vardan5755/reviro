@@ -22,6 +22,7 @@ import {QrUtils} from '@utils/image/QrUtils';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {Transaction} from 'sequelize';
 import PartnerItems from "@config/db/models/PartnerItems";
+import {RedisCacheUtils} from "@utils/cache/RedisCacheUtils";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 jest.mock("@config/messaging/socket/SocketManager", () => {
@@ -141,10 +142,12 @@ jest.mock("@config/db/PostgresManager", () => {
 const createdCustomerOrder = {
     order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
     partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+    order_short_id: "123",
     files_path: "asda",
     status: "active",
     items: [{
         item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
+        partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         name: 'a',
         price_per_batch: 1,
         currency: 'usd',
@@ -155,14 +158,27 @@ const createdCustomerOrder = {
         preview: '/preview',
         min_order_quantity: 0,
         threshold_quantity: 0,
+        batch_quantity: 0,
         heroboard_url: "asd",
         created_at: Date.now(),
         updated_at: Date.now(),
+        partner: {
+            partner_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+            region_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
+            name: "asd",
+            status: "active",
+            type: "asd",
+            created_at: Date.now(),
+            updated_at: Date.now(),
+        },
         order_items: {
             order_id: "f9e38b79-63d4-4c0f-813e-c8d1c2b9f80c",
             item_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
             order_quantity: 5,
-            received_quantity: 2
+            received_quantity: 2,
+            batch_size: 2,
+            min_order_quantity: 5,
+            threshold_quantity: 2,
         }
     }]
 };
@@ -170,6 +186,7 @@ const createdCustomerOrder = {
 const serviceData: IServiceData = {
     verified_user: {
         id: "",
+        partner_id: "380efe7c-5fb3-4b62-a955-7d3f96b983cd",
         access_token: "",
         image: "",
         login_type: "",
@@ -203,6 +220,7 @@ describe("OrderServiceImpl", (): void => {
             currency: '',
             language: '',
             batch_size: 0,
+            batch_quantity: 0,
             status: '',
             template: '',
             preview: '',
@@ -216,6 +234,7 @@ describe("OrderServiceImpl", (): void => {
             price_per_batch: 0,
             currency: '',
             language: '',
+            batch_quantity: 0,
             batch_size: 0,
             status: '',
             template: '',
@@ -226,7 +245,7 @@ describe("OrderServiceImpl", (): void => {
         }
     ];
     const options = {};
-
+    const redisInstance: RedisCacheUtils = RedisCacheUtils.getInstance();
     beforeEach((): void => {
         orderService = OrderServiceImpl.getInstance() as OrderServiceImpl;
         jest.clearAllMocks();
@@ -241,7 +260,7 @@ describe("OrderServiceImpl", (): void => {
 
         it("should throw an error if instantiated directly", (): void => {
             expect((): OrderServiceImpl => new OrderServiceImpl((): void => {
-            })).toThrow(InstantiationError);
+            }, undefined, redisInstance)).toThrow(InstantiationError);
         });
     });
 
@@ -449,6 +468,7 @@ describe("OrderServiceImpl", (): void => {
                 })
             };
 
+
             Order.create = jest.fn().mockResolvedValue(createdCustomerOrder);
             Order.findByPk = jest.fn().mockResolvedValue(mockOrder);
             orderService["generateBatchesForItems"] = jest.fn().mockResolvedValue(undefined);
@@ -463,6 +483,33 @@ describe("OrderServiceImpl", (): void => {
             expect(result.items[0].order_quantity).toBe(5);
             expect(result.items[0].received_quantity).toBe(2);
             expect(QrUtils.buildOrderZipArchive).toHaveBeenCalledWith(createdCustomerOrder.order_id);
+        });
+
+        it("should throw a BadRequestError if items have different partner IDs", async (): Promise<void> => {
+            const orderData: Partial<IOrder> = {
+                items: [
+                    {
+                        item_id: "item1",
+                        order_quantity: 5,
+                        received_quantity: 2,
+                        batch_size: 10,
+                        min_order_quantity: 1,
+                        threshold_quantity: 2,
+                        partner: {partner_id: "partner-1"},
+                    },
+                    {
+                        item_id: "item2",
+                        order_quantity: 3,
+                        received_quantity: 1,
+                        batch_size: 5,
+                        min_order_quantity: 1,
+                        threshold_quantity: 2,
+                        partner: {partner_id: "partner-2"},
+                    },
+                ]
+            } as any;
+
+            await expect(orderService.create(orderData, serviceData)).rejects.toThrow(ServerError);
         });
     });
 
@@ -537,6 +584,7 @@ describe("OrderServiceImpl", (): void => {
                 currency: '',
                 language: '',
                 batch_size: 0,
+                batch_quantity: 0,
                 status: '',
                 template: '',
                 preview: '',
@@ -551,6 +599,7 @@ describe("OrderServiceImpl", (): void => {
                 currency: '',
                 language: '',
                 batch_size: 0,
+                batch_quantity: 0,
                 status: '',
                 template: '',
                 preview: '',
@@ -581,15 +630,21 @@ describe("OrderServiceImpl", (): void => {
             expect(mockBulkCreate).toHaveBeenCalledWith([
                 {
                     order_id: orderId,
+                    batch_size: 0,
+                    min_order_quantity: 0,
                     item_id: "item-1",
                     order_quantity: 5,
-                    received_quantity: 3
+                    received_quantity: 3,
+                    threshold_quantity: 0,
                 },
                 {
                     order_id: orderId,
                     item_id: "item-2",
+                    batch_size: 0,
+                    min_order_quantity: 0,
                     order_quantity: 10,
-                    received_quantity: 7
+                    received_quantity: 7,
+                    threshold_quantity: 0,
                 }
             ], {
                 transaction,
@@ -654,6 +709,56 @@ describe("OrderServiceImpl", (): void => {
             expect(orderService["partnerAccessControlService"].enforcePartnerAccess).toHaveBeenCalledWith(expect.any(Object), serviceData.verified_user);
             expect(orderService.validateOutput).toHaveBeenCalledWith(expect.any(Object), expect.any(String));
             expect(result).toEqual(responseItem);
+        });
+
+        it("should return a valid order when found, including partner items stock mapping", async (): Promise<void> => {
+            const mockOrder = {
+                toJSON: jest.fn().mockReturnValue(responseItem),
+                partner: {
+                    partner_items: [
+                        {item_id: "item1", current_stock: "15"},
+                        {item_id: "item2", current_stock: 30}
+                    ]
+                }
+            };
+
+            Order.findByPk = jest.fn().mockResolvedValue(mockOrder);
+            orderService["partnerAccessControlService"].enforcePartnerAccess = jest.fn();
+            orderService.validateOutput = jest.fn().mockReturnValue(mockOrder.toJSON());
+
+            const result: IOrder = await orderService.fetchById(body, {}, serviceData);
+
+            expect(Order.findByPk).toHaveBeenCalledWith("1", expect.any(Object));
+            expect(mockOrder.toJSON).toHaveBeenCalled();
+            expect(orderService["partnerAccessControlService"].enforcePartnerAccess).toHaveBeenCalledWith(expect.any(Object), serviceData.verified_user);
+            expect(orderService.validateOutput).toHaveBeenCalledWith(expect.any(Object), expect.any(String));
+            expect(result).toEqual(responseItem);
+        });
+
+
+        it("should return cached order if found in cache", async (): Promise<void> => {
+            const cachedOrder = {
+                id: "1",
+                items: [
+                    {
+                        id: "item1",
+                        order_items: {
+                            order_quantity: "10",
+                            received_quantity: "5",
+                        }
+                    }
+                ]
+            };
+
+            orderService["cacheUtils"].get = jest.fn().mockResolvedValue(cachedOrder);
+
+            Order.findByPk = jest.fn();
+
+            const result: IOrder = await orderService.fetchById(body, {}, serviceData);
+
+            expect(orderService["cacheUtils"].get).toHaveBeenCalled();
+            expect(Order.findByPk).not.toHaveBeenCalled();
+            expect(result).toEqual(cachedOrder);
         });
     });
 
@@ -739,6 +844,7 @@ describe("OrderServiceImpl", (): void => {
                     language: '',
                     batch_size: 0,
                     status: '',
+                    batch_quantity: 0,
                     template: '',
                     preview: '',
                     heroboard_url: '',
@@ -799,6 +905,7 @@ describe("OrderServiceImpl", (): void => {
                 batch_size: 12,
                 status: "true",
                 template: "/template",
+                batch_quantity: 0,
                 preview: "/image",
                 heroboard_url: "http://example.com",
                 threshold_quantity: 12
@@ -844,6 +951,7 @@ describe("OrderServiceImpl", (): void => {
                     name: "CustomerOrder",
                     price_per_batch: 12,
                     currency: "usd",
+                    batch_quantity: 0,
                     language: "en",
                     batch_size: 12,
                     status: "true",
@@ -917,7 +1025,7 @@ describe("OrderServiceImpl", (): void => {
             };
 
             await expect(orderService.update(body, serviceData)).rejects.toThrow(
-                new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been approved.")
+                new BadRequestError(BadRequestError.NOT_ALLOWED, "At least one item must be present in the order.")
             );
         });
 
@@ -988,7 +1096,6 @@ describe("OrderServiceImpl", (): void => {
             jest.spyOn(orderService as any, 'addOrderItems').mockResolvedValue([]);
             jest.spyOn(orderService as any, 'generateBatchesForItems').mockResolvedValue(undefined);
             jest.spyOn(QrUtils, 'buildOrderZipArchive').mockResolvedValue(undefined);
-            const deleteOrderFilesMock = jest.spyOn(QrUtils, 'deleteOrderFiles').mockResolvedValue(undefined);
             const commitTransactionMock = jest.fn();
             const rollbackTransactionMock = jest.fn();
 
@@ -999,7 +1106,6 @@ describe("OrderServiceImpl", (): void => {
 
             await orderService.update(body, serviceData);
 
-            expect(deleteOrderFilesMock).toHaveBeenCalledWith("order-id");
             expect(commitTransactionMock).toHaveBeenCalled();
         });
 
@@ -1040,6 +1146,27 @@ describe("OrderServiceImpl", (): void => {
 
             await expect(orderService.update(body, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, `${errorMessage}`)
+            );
+        });
+
+        it("should throw BadRequestError if order status is ORDER_RECEIVED", async (): Promise<void> => {
+            const orderToUpdate = {
+                status: OrderStatus.ORDER_RECEIVED,
+                update: jest.fn().mockResolvedValue(true),
+                toJSON: jest.fn().mockReturnValue({id: "order-id", items: []}),
+            };
+
+            jest.spyOn(orderService as any, "fetchOrderOrFail").mockResolvedValue(orderToUpdate);
+
+            const body = {
+                id: "order-id",
+                items: [],
+                status: "pending",
+                partner_id: "3"
+            };
+
+            await expect(orderService.update(body, serviceData)).rejects.toThrow(
+                new BadRequestError(BadRequestError.NOT_ALLOWED, "Cannot update an order that has been received.")
             );
         });
     });

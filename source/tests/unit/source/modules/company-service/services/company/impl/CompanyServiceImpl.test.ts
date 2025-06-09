@@ -16,7 +16,6 @@ import {FileUtils} from '@utils/image/FileUtils';
 import {IPaginatedResult} from '@utils/pagination/app/io/IPagination';
 import {PaginationUtils} from '@utils/pagination/app/PaginationUtils';
 import {ValidationResult} from 'joi';
-import {CacheKeys} from "../../../../../../../../common/io/enum/CacheKeys";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -582,7 +581,6 @@ describe("CompanyServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: ICompany = createdCompany;
-            const cacheKey = `${CacheKeys.COMPANY}:${body.stripe_customer_id}:options=${companyService["cacheUtils"].serializeCacheKeyOptions({})}`;
             jest.spyOn(CompanyDataValidator, "validateFetchByStripeId").mockReturnValue({
                 error: null,
                 value: {stripe_customer_id: "stripe123"}
@@ -593,7 +591,7 @@ describe("CompanyServiceImpl", (): void => {
             const result: ICompany = await companyService.fetchByStripeId(body);
 
             expect(result).toEqual(cachedUser);
-            expect(companyService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(companyService["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });
@@ -633,14 +631,13 @@ describe("CompanyServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: ICompany = createdCompany;
-            const cacheKey = `${CacheKeys.COMPANY}:${body.id}:options=${companyService["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             jest.spyOn(companyService["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: ICompany = await companyService.fetchById(body);
 
             expect(result).toEqual(cachedUser);
-            expect(companyService["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(companyService["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });

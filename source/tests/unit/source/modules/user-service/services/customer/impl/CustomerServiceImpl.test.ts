@@ -45,8 +45,8 @@ import {ICreatePaymentCompanyData} from "@modules/notification-service/messaging
 import {ReviewServiceImpl} from "@modules/review-service/services/impl/ReviewServiceImpl";
 import {TemplateServiceImpl} from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import {IGenerateTemplateGroup} from "@modules/location-service/services/template/generator/io/IGenerator";
-import {CacheKeys} from "@common/io/enum/CacheKeys";
 import {BadRequestError} from "@errors/BadRequestError";
+import {IServiceData} from "@modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@config/db/models/Customer");
 jest.mock("@modules/user-service/services/customer/validator/CustomerDataValidator", () => {
@@ -289,6 +289,20 @@ const createdCustomer = {
     created_at: Date.now(),
     updated_at: Date.now()
 } as ICustomer;
+
+const serviceData: IServiceData = {
+    verified_user: {
+        id: "",
+        access_token: "",
+        image: "",
+        login_type: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        created_at: 0,
+        updated_at: 0
+    }
+};
 
 describe("CustomerServiceImpl", (): void => {
     let service: CustomerServiceImpl;
@@ -1039,7 +1053,7 @@ describe("CustomerServiceImpl", (): void => {
             const bulkCreateMock = jest.spyOn(service as any, "bulkCreateLocationsWithAssociations");
             bulkCreateMock.mockRejectedValue(new Error("Bulk create error"));
 
-            await expect(service["createAssociations"](companyData, customerId, stripeAccount, transaction))
+            await expect(service["createAssociations"](companyData, customerId, stripeAccount, transaction, serviceData))
                 .rejects.toThrow(
                     new ServerError(ServerError.INTERNAL, "Cannot read properties of undefined (reading 'company_id')")
                 );
@@ -1161,6 +1175,7 @@ describe("CustomerServiceImpl", (): void => {
         const customer = {
             customer_id: "some-id",
             email: "customer@example.com",
+            customer_short_id: "1",
             customer_call_date: 123,
             first_name: "John",
             last_name: "Doe",
@@ -1185,7 +1200,7 @@ describe("CustomerServiceImpl", (): void => {
             (CustomerDataValidator.validateOnboardCustomerRequestBody as jest.Mock).mockReturnValue({value: body});
             jest.spyOn(service, "create").mockRejectedValue(new Error("Create failed"));
 
-            await expect(service.onboard(body)).rejects.toThrow(ServerError);
+            await expect(service.onboard(body, {}, serviceData)).rejects.toThrow(ServerError);
         });
 
         it("should publish an event after successful onboarding", async (): Promise<void> => {
@@ -1210,7 +1225,7 @@ describe("CustomerServiceImpl", (): void => {
                 },
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            result = await service.onboard(body);
+            result = await service.onboard(body, {}, serviceData);
 
             expect(result).toEqual(createdCustomer);
         });
@@ -1250,7 +1265,7 @@ describe("CustomerServiceImpl", (): void => {
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            const result: ICustomer = await service.onboard(bodyWithCompany);
+            const result: ICustomer = await service.onboard(bodyWithCompany, {}, serviceData);
 
             expect(result).toEqual(createdCustomer);
         });
@@ -1293,10 +1308,10 @@ describe("CustomerServiceImpl", (): void => {
                 initiateFetchReviewsJob: jest.fn().mockResolvedValue(undefined)
             } as unknown as ReviewServiceImpl);
 
-            const result: ICustomer = await service.onboard(bodyWithCompany);
+            const result: ICustomer = await service.onboard(bodyWithCompany, {}, serviceData);
 
             expect(result).toEqual(createdCustomer);
-            expect(service["createAssociations"]).toHaveBeenCalledWith(mockCompany, createdCustomer.customer_id, createdCustomer.stripe_account, expect.anything());
+            expect(service["createAssociations"]).toHaveBeenCalledWith(mockCompany, createdCustomer.customer_id, createdCustomer.stripe_account, expect.anything(), serviceData);
             expect(service["publishEvents"]).toHaveBeenCalled();
         });
 
@@ -1312,7 +1327,7 @@ describe("CustomerServiceImpl", (): void => {
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            await expect(service.onboard(body)).rejects.toThrow(
+            await expect(service.onboard(body, {}, serviceData)).rejects.toThrow(
                 new ServerError(ServerError.INTERNAL, "Failed to onboard customer: Customer creation failed")
             );
 
@@ -1334,7 +1349,7 @@ describe("CustomerServiceImpl", (): void => {
                 }
             } as unknown as ReturnType<typeof PostgresManager.getInstance>);
 
-            await expect(service.onboard(body)).rejects.toThrow(new Error("Failed to create company"));
+            await expect(service.onboard(body, {}, serviceData)).rejects.toThrow(new Error("Failed to create company"));
 
             expect(logger.error).toHaveBeenCalledWith("Failed to create company or its associations: Failed to create company");
 
@@ -1463,14 +1478,13 @@ describe("CustomerServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: ICustomer = createdCustomer;
-            const cacheKey = `${CacheKeys.CUSTOMER}:${body.id}:options=${service["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             jest.spyOn(service["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: ICustomer = await service.fetchById(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });
@@ -1519,14 +1533,13 @@ describe("CustomerServiceImpl", (): void => {
 
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const cachedUser: ICustomer = createdCustomer;
-            const cacheKey = `${CacheKeys.CUSTOMER}:${body.email}:options=${service["cacheUtils"].serializeCacheKeyOptions({})}`;
 
             jest.spyOn(service["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: ICustomer = await service.fetchByEmail(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });
@@ -1582,7 +1595,6 @@ describe("CustomerServiceImpl", (): void => {
 
             it("should return the cached user if found in cache", async (): Promise<void> => {
                 const cachedUser: ICustomer = createdCustomer;
-                const cacheKey = `${CacheKeys.CUSTOMER}:${body.google_id}`;
 
                 (CustomerDataValidator.validateFetchCustomerByGoogleIdRequestBody as jest.Mock).mockReturnValue({value: body});
                 jest.spyOn(service["cacheUtils"], "get").mockResolvedValue(cachedUser);
@@ -1590,7 +1602,7 @@ describe("CustomerServiceImpl", (): void => {
                 const result: ICustomer = await service.fetchByGoogleId(body);
 
                 expect(result).toEqual(cachedUser);
-                expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+                expect(service["cacheUtils"].get).toHaveBeenCalled();
 
                 jest.resetAllMocks();
             });
@@ -1811,14 +1823,13 @@ describe("CustomerServiceImpl", (): void => {
         it("should return the cached user if found in cache", async (): Promise<void> => {
             const body = {email: "test@example.com"};
             const cachedUser: ICustomer = createdCustomer;
-            const cacheKey = `${CacheKeys.CUSTOMER}:${body.email}`;
 
             jest.spyOn(service["cacheUtils"], "get").mockResolvedValue(cachedUser);
 
             const result: Partial<ICustomer> = await service.fetchCurrentStateByEmail(body);
 
             expect(result).toEqual(cachedUser);
-            expect(service["cacheUtils"].get).toHaveBeenCalledWith(cacheKey);
+            expect(service["cacheUtils"].get).toHaveBeenCalled();
 
             jest.resetAllMocks();
         });

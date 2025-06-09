@@ -27,7 +27,8 @@ jest.mock("timers/promises", () => ({
 }));
 jest.mock("@utils/logger/Log", () => ({
     createLogger: () => ({
-        info: jest.fn()
+        info: jest.fn(),
+        warn: jest.fn()
     })
 }));
 
@@ -146,6 +147,35 @@ describe("FileUtils", (): void => {
 
             await expect(FileUtils.waitForFile("/some/path")).resolves.toBeUndefined();
             expect(fs.existsSync).toHaveBeenCalledWith("/some/path");
+        });
+
+        it("throws if file does not appear within timeout", async (): Promise<void> => {
+            (fs.existsSync as jest.Mock).mockReturnValue(false);
+
+            let fakeNow: number = 0;
+            jest.spyOn(global.Date, "now").mockImplementation((): number => fakeNow);
+
+            const waitPromise = FileUtils.waitForFile("/some/missing/path", 3000, 1000);
+
+            fakeNow += 1000;
+            jest.advanceTimersByTime(1000);
+            await Promise.resolve();
+
+            fakeNow += 1000;
+            jest.advanceTimersByTime(1000);
+            await Promise.resolve();
+
+            fakeNow += 1000;
+            jest.advanceTimersByTime(1000);
+            await Promise.resolve();
+
+            fakeNow += 1000;
+            jest.advanceTimersByTime(1000);
+            await Promise.resolve();
+
+            await expect(waitPromise).rejects.toThrow(
+                'Timeout: File "/some/missing/path" did not appear within 3000ms'
+            );
         });
 
         it("resolves after waiting when file appears", async (): Promise<void> => {

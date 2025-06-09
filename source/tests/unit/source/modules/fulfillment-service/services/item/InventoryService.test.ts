@@ -27,7 +27,8 @@ describe("InventoryService", (): void => {
         min_order_quantity: 1,
         threshold_quantity: 1,
         created_at: Date.now(),
-        updated_at: Date.now()
+        updated_at: Date.now(),
+        batch_quantity: 0
     };
 
     beforeEach((): void => {

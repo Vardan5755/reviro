@@ -15,6 +15,10 @@ import {
 import {IPaginatedResult} from "@utils/pagination/app/io/IPagination";
 import {PaginationUtils} from "@utils/pagination/app/PaginationUtils";
 import {CacheKeys} from "@common/io/enum/CacheKeys";
+import {AuthUtils} from "@utils/auth/AuthUtils";
+import {
+    IServiceData
+} from "../../../../../../../../../modules/auth-service/authorization/authorize/io/IVerifiedRequest";
 
 jest.mock("@utils/pagination/app/PaginationUtils");
 
@@ -73,6 +77,20 @@ const createdPermission = {
     created_at: Date.now(),
     updated_at: Date.now()
 };
+
+const serviceData: IServiceData = {
+    verified_user: {
+        id: "",
+        access_token: "",
+        image: "",
+        login_type: "",
+        first_name: "",
+        last_name: "",
+        email: "",
+        created_at: 0,
+        updated_at: 0
+    }
+}
 
 describe("PermissionsServiceImpl", (): void => {
     let permissionService: PermissionServiceImpl;
@@ -355,6 +373,36 @@ describe("PermissionsServiceImpl", (): void => {
             );
         });
 
+        it("should set name to '__none__' if user has no effective permissions", async (): Promise<void> => {
+            const params = {page: 1, size: 10};
+            const options = {};
+
+            const mockResult = {
+                rows: [],
+                count: 0,
+                page: 1,
+                totalPages: 0
+            };
+
+            jest.spyOn(AuthUtils, "isNotInternalAdmin").mockReturnValue(true);
+
+            (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
+                paginationParams: {page: 1, size: 10},
+                filters: {where: {}}
+            });
+
+            (PaginationUtils.paginate as jest.Mock).mockResolvedValue(mockResult);
+
+            const validateOutputMock = jest.spyOn(permissionService, "validateOutput").mockReturnValue(mockResult as any);
+
+            const result: IPaginatedResult<IPermission> = await permissionService.fetchAll(params, options, serviceData);
+
+            expect(PaginationUtils.paginate).toHaveBeenCalled();
+            expect(result).toEqual(mockResult);
+            expect(validateOutputMock).toHaveBeenCalled();
+        });
+
+
         it("should throw a ServerError if fetching permissions fails", async (): Promise<void> => {
             (PaginationUtils.prepareFetchOptions as jest.Mock).mockReturnValue({
                 paginationParams: {page: 1, size: 10},
@@ -365,7 +413,7 @@ describe("PermissionsServiceImpl", (): void => {
 
             await expect(permissionService.fetchAll(params, options))
                 .rejects
-                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all permissions with error:  Database connection failed"));
+                .toThrow(new ServerError(ServerError.INTERNAL, "Failed to get all permissions with error: Database connection failed"));
         });
     });
 });
