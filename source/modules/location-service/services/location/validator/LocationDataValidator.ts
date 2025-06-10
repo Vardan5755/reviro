@@ -7,6 +7,9 @@ import { ReviewDataValidator } from "@modules/review-service/services/validator/
 import { PaginationValidator } from "@utils/pagination/app/validator/PaginationValidator";
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, ObjectSchema, ValidationResult } from "joi";
+import {
+    SubscriptionDataValidator
+} from "@modules/payment-service/services/subscription/validator/SubscriptionDataValidator";
 
 /**
  * Class for validating location data using Joi schemas.
@@ -124,7 +127,8 @@ export class LocationDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
-        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required()
+        locations: joi.array().items(LocationDataValidator.createRequestBodySchema).min(1).required(),
+        subscription: SubscriptionDataValidator.subscriptionOnboardingSchema.required()
     });
 
     /**
@@ -218,7 +222,7 @@ export class LocationDataValidator
     /**
      * Schema for validating the output of a location.
      */
-    private static outputAttributesSchema: ObjectSchema = joi.object().keys({
+    public static outputAttributesSchema: ObjectSchema = joi.object().keys({
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR

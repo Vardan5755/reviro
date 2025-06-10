@@ -108,7 +108,7 @@ export class AuthenticationService
     {
         let validation: ValidationResult;
 
-        jwt.verify(token, (secret || Config.getInstance().authConfig.jwt_secret), { ignoreExpiration }, (error: VerifyErrors, decoded: JwtPayload) =>
+        jwt.verify(token, (secret || Config.getInstance().authConfig.jwt_secret), { ignoreExpiration }, (error: VerifyErrors, decoded: JwtPayload): void =>
         {
             if (error)
             {
@@ -232,7 +232,7 @@ export class AuthenticationService
      *
      * @param error - Error
      */
-    private static handleJWTError: (error: Error) => never = (error: Error) =>
+    private static handleJWTError: (error: Error) => never = (error: Error): never =>
     {
         const jwtError: JWTError = JWT_ERRORS[error.name];
         const errMessage: string = `JWT verification error:  ${error.name}: ${jwtError.message}`;

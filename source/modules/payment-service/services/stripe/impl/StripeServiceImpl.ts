@@ -12,7 +12,7 @@ import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { ICreatePayment } from "@modules/notification-service/messaging/rabbit/io/IBaseEvent";
-import { IntervalCount } from "@modules/payment-service/services/io/ISubscription";
+import { IntervalCount, ISubscription } from "@modules/payment-service/services/io/ISubscription";
 import {
     ICreateSubscriptionParams,
     IPrice,
@@ -42,6 +42,9 @@ import Config from "@config/system-config/Config";
 import { DateFormatter } from "@utils/date/DateFormatter";
 import { IInvoice } from "@modules/payment-service/services/io/IInvoice";
 import { ReviewConstants } from "@modules/review-service/services/io/ReviewConstants";
+import { ICustomer } from "@modules/user-service/services/io/ICustomer";
+import { CustomerServiceImpl } from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
+import { SubscriptionServiceImpl } from "@modules/payment-service/services/subscription/impl/SubscriptionServiceImpl";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -311,22 +314,63 @@ export class StripeServiceImpl implements StripeService
      */
     public async adjustLocationsMidSubscription(companyId: string, locationDelta: number = 1, locations?: ILocation[]): Promise<void>
     {
-        const existingSubscription: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
+        const company: Partial<ICompany> = await CompanyServiceImpl.getInstance().fetchById(
             { id: companyId },
-            {
-                attributes: [
-                    "stripe_subscription_id",
-                    "stripe_account",
-                    "stripe_customer_id"
-                ]
-            }
+            { include: [Location] }
         );
 
-        const { stripe_subscription_id, stripe_account, stripe_customer_id } = existingSubscription;
+        const {
+            company_id,
+            name,
+            stripe_subscription_id,
+            stripe_account,
+            stripe_customer_id,
+            customer_id,
+            subscription: existingSubscription,
+            billing,
+            locations: existingLocations
+        } = company;
 
-        if (!stripe_subscription_id)
+        const customer: Partial<ICustomer> = await CustomerServiceImpl.getInstance().fetchById({ id: company.customer_id });
+
+        const { first_name, last_name, phone_number: phone, email } = customer;
+
+        if (!stripe_subscription_id && existingLocations && existingLocations.length > 0)
         {
             throw new ValidationError(ValidationError.INPUT, `No active subscription found for company ${companyId}`);
+        }
+
+        if (!stripe_subscription_id && (!existingLocations || existingLocations.length === 0))
+        {
+            const validSubscription: ISubscription = existingSubscription || locations[0].subscription;
+
+            const paymentData: ICreatePayment[] = [
+                {
+                    company_id,
+                    customer_id,
+                    stripe_customer_id,
+                    stripe_account,
+                    name,
+                    first_name,
+                    last_name,
+                    phone,
+                    email,
+                    billing,
+                    subscription: validSubscription,
+                    periods: validSubscription.periods || [],
+                    locations: locations.map((location: ILocation): Partial<ILocation> => ({ startup_box: location.startup_box })),
+                    locationsCount: locations.length
+                }
+            ];
+
+            await this.createOrUpdateCompanySubscription(paymentData);
+            await SubscriptionServiceImpl.getInstance().create({
+                customer_id,
+                company_id,
+                ...validSubscription
+            });
+
+            return;
         }
 
         const stripeClient = this.stripeManager.stripeClient(stripe_account);
@@ -373,7 +417,7 @@ export class StripeServiceImpl implements StripeService
             if (locationDelta > 0)
             {
                 await this.chargeForStartupBox({
-                    subscription: existingSubscription.subscription,
+                    subscription: existingSubscription,
                     locations,
                     stripe_account
                 }, stripe_customer_id);

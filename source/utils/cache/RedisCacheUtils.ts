@@ -175,11 +175,11 @@ export class RedisCacheUtils
             const redisClient: Redis = RedisManager.getInstance().getRedisClient;
             const allKeys = new Set<string>();
 
-            const keyFetchPromises = prefixes.map(async (prefix) =>
+            const keyFetchPromises: Promise<void>[] = prefixes.map(async (prefix: string): Promise<void> =>
             {
-                const pattern = `${prefix}*`;
-                const keys = await redisClient.keys(pattern);
-                keys.forEach((key) => allKeys.add(key));
+                const pattern: string = `${prefix}*`;
+                const keys: string[] = await redisClient.keys(pattern);
+                keys.forEach((key: string): Set<string> => allKeys.add(key));
             });
 
             await Promise.all(keyFetchPromises);
