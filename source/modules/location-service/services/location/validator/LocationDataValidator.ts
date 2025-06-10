@@ -263,7 +263,7 @@ export class LocationDataValidator
     });
 
     /**
-     * Schema for validating the output of all loc ations attributes.
+     * Schema for validating the output of all locations attributes.
      */
     private static outputLocationAttributesSchema: ObjectSchema = joi.object({
         data: joi.array().items(LocationDataValidator.outputAttributesSchema).required(),
