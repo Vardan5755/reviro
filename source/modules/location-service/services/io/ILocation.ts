@@ -27,6 +27,7 @@ export interface ILocation
     access_token?: string;
     reviews?: IReview[];
     shipping?: IShipping;
+    subscription?: ISubscription;
     location_metrics?: ILocationMetrics;
     created_at?: number;
     updated_at?: number;

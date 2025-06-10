@@ -129,6 +129,11 @@ export class LocationServiceImpl implements LocationService
                 company_id,
                 customer_id
             },
+            subscription: {
+                ...validData.subscription,
+                company_id,
+                customer_id
+            },
             company_id,
             customer_id
         }));
@@ -168,7 +173,7 @@ export class LocationServiceImpl implements LocationService
         {
             if (!isOnboardingFlow)
             {
-                await this.adjustLocationsMidSubscription(company_id, plainLocations);
+                await this.adjustLocationsMidSubscription(company_id, locationData);
             }
 
             if (transaction)

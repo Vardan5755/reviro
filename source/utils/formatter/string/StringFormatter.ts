@@ -3,6 +3,9 @@ import pino from "pino";
 
 const logger: pino.Logger = createLogger(module);
 
+/**
+ * StringFormatter is a utility class for formatting strings.
+ */
 export class StringFormatter
 {
     /**
@@ -25,6 +28,12 @@ export class StringFormatter
         }
     }
 
+    /**
+     * Stringifies a JSON object to a string.
+     *
+     * @param {Object} data - The JSON object to stringify.
+     * @returns {string|null} The stringified JSON or null if stringifying fails.
+     */
     public static stringify(data: {}): string
     {
         try
@@ -59,6 +68,12 @@ export class StringFormatter
         }
     }
 
+    /**
+     * Parses a raw message string to utf8.
+     *
+     * @param {Buffer} data - The raw message string.
+     * @returns {string|null} The parsed utf8 string or null if parsing fails.
+     */
     public static toUtf8(data: Buffer): string
     {
         try

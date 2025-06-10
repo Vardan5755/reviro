@@ -178,6 +178,7 @@ export class CompanyDataValidator
         payment_method_type: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         website: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         size: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
+        locations: joi.array().items(LocationDataValidator.outputAttributesSchema).allow(Constants.NULL),
         billing: BillingDataValidator.outputSchema.allow(Constants.NULL),
         subscription: SubscriptionDataValidator.outputSchema.allow(Constants.NULL),
         created_at: joi.number().allow(Constants.NULL),

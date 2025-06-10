@@ -18,9 +18,10 @@ import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import pino from "pino";
-import { FindOptions } from "sequelize";
+import { FindOptions, Includeable } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { OptionsUtils } from "@utils/db/OptionsUtils";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -307,13 +308,16 @@ export class CompanyServiceImpl implements CompanyService
 
         try
         {
+            const mergedIncludes: Includeable[] = OptionsUtils.deduplicateIncludes([
+                Billing,
+                Subscription,
+                CompanyMetrics,
+                ...OptionsUtils.normalizeInclude(options.include)
+            ]);
+
             company = await Company.findByPk(id, {
                 ...options,
-                include: [
-                    Billing,
-                    Subscription,
-                    CompanyMetrics
-                ]
+                include: mergedIncludes
             });
         }
         catch (error)
