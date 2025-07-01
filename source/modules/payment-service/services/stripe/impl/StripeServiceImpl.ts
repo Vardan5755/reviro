@@ -627,7 +627,7 @@ export class StripeServiceImpl implements StripeService
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        const { id, return_url } = validation.value;
+        const { id, stripe_account, return_url } = validation.value;
 
         let company: ICompany;
 
@@ -647,7 +647,7 @@ export class StripeServiceImpl implements StripeService
 
         try
         {
-            const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient(validation.value.stripe_account).billingPortal.sessions.create({
+            const session: Stripe.BillingPortal.Session = await this.stripeManager.stripeClient(stripe_account).billingPortal.sessions.create({
                 customer: company.stripe_customer_id,
                 flow_data: {
                     type: "payment_method_update"

@@ -529,6 +529,8 @@ export class ReviewServiceImpl implements ReviewService
                 ],
                 ...options
             });
+
+            reviews.data.sort((a, b) => b.time - a.time);
         }
         catch (error)
         {

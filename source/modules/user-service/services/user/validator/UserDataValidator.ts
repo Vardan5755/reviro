@@ -29,7 +29,7 @@ export class UserDataValidator
         first_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         last_name: joi.string().max(Constants.MAX_STRING_LENGTH).required(),
         image: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
-        password: PasswordValidator.strongPasswordValidationSchema.required(),
+        password: PasswordValidator.strongPasswordValidationSchema.allow(Constants.NULL, Constants.EMPTY_STRING),
         gender: joi.string().max(Constants.MAX_STRING_LENGTH),
         is_active: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
         is_editable: joi.boolean().allow(Constants.NULL, Constants.EMPTY_STRING).default(true),
