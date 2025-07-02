@@ -400,7 +400,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             ...plainCustomerOrder,
             items: plainCustomerOrder.items.map((item: Partial<IItem>) =>
             {
-                orderAmount += (item.batch_quantity * item.price_per_batch);
+                orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
 
                 const batch_urls: string[] = batchMap.get(item.item_id) || [];
 
@@ -513,7 +513,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 items: customerOrder.items.map((item: IItem) =>
                 {
                     const batch_urls: string[] = batchMap.get(`${customerOrder.customer_order_id}-${item.item_id}`) || [];
-                    orderAmount += (item.batch_quantity * item.price_per_batch);
+                    orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
 
                     return {
                         ...item,
@@ -948,15 +948,25 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         }
 
         const customerOrder: ICustomerOrder = updatedOrder.toJSON<ICustomerOrder>();
+        let orderAmount: number = 0;
 
-        return <ICustomerOrder> this.validateOutput({
+        const result = {
             ...customerOrder,
-            items: customerOrder.items.map((item: Partial<IItem>) => ({
-                ...item,
-                order_quantity: Number(item.customer_order_items.order_quantity),
-                batch_quantity: Number(item.customer_order_items.batch_quantity)
-            }))
-        });
+            items: customerOrder.items.map((item: Partial<IItem>) =>
+            {
+                orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
+
+                return {
+                    ...item,
+                    order_quantity: Number(item.customer_order_items.order_quantity),
+                    batch_quantity: Number(item.customer_order_items.batch_quantity)
+                };
+            })
+        };
+
+        result.amount = orderAmount;
+
+        return <ICustomerOrder> this.validateOutput(result);
     }
 }
 
