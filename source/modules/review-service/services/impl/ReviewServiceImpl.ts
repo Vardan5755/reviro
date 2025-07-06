@@ -12,8 +12,6 @@ import { RabbitManager } from "@config/rabbit/RabbitManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import { ServerError } from "@errors/ServerError";
 import { ValidationError } from "@errors/ValidationError";
-import { CompanyServiceImpl } from "@modules/company-service/services/company/impl/CompanyServiceImpl";
-import { ICompany } from "@modules/company-service/services/io/ICompany";
 import { ILocation } from "@modules/location-service/services/io/ILocation";
 import { LocationServiceImpl } from "@modules/location-service/services/location/impl/LocationServiceImpl";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -133,7 +131,10 @@ export class ReviewServiceImpl implements ReviewService
 
         try
         {
-            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, { attributes: ["is_heroboard_active"] });
+            const location: ILocation = await LocationServiceImpl.getInstance().fetchById({ id: location_id }, { attributes: [
+                "is_heroboard_active",
+                "name"
+            ] });
 
             const reviewBody: Partial<IReview> = {
                 location_id,
@@ -170,8 +171,6 @@ export class ReviewServiceImpl implements ReviewService
 
             plainReview = review.toJSON<IReview>();
 
-            const company: ICompany = await CompanyServiceImpl.getInstance().fetchById({ id: plainReview.company_id }, { attributes: ["name"] });
-
             await RabbitManager.getInstance().publish([plainReview], exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
             await RabbitManager.getInstance().publish({
                 from: process.env.FROM_MAIL,
@@ -182,7 +181,7 @@ export class ReviewServiceImpl implements ReviewService
                     first_name: first_name,
                     last_name: last_name,
                     email: email,
-                    company_name: company.name,
+                    location_name: location.name,
                     review_id: review.review_id,
                     locale: locale
                 }

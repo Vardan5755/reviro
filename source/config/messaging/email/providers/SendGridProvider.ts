@@ -163,20 +163,22 @@ export class SendGridProvider implements IEmailProvider
         const {
             first_name,
             last_name,
-            company_name,
+            location_name,
             review_id,
             locale
         } = validation.value;
 
+        const reviewerName: string = `${first_name} ${last_name}`;
+
         emailBody.dynamicTemplateData = {
-            name: `${first_name} ${last_name}`
+            name: reviewerName
         };
 
         const certificateData = {
             ...CertificateContentMappings[locale || SupportedLocale.EN],
-            userName: `${first_name} ${last_name}`,
+            userName: reviewerName,
             createdAt: DateFormatter.formatDate(new Date()),
-            companyName: company_name,
+            locationName: location_name,
             reviewId: review_id
         };
 
@@ -192,7 +194,7 @@ export class SendGridProvider implements IEmailProvider
         emailBody.attachments = [
             {
                 content: StringFormatter.toBase64(attachment),
-                filename: "certificate.pdf",
+                filename: `${location_name}_${first_name}_${last_name}_${(new Date()).toDateString()}.pdf`,
                 type: "application/pdf",
                 disposition: "attachment"
             }

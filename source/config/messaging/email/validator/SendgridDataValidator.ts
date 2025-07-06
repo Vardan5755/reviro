@@ -62,7 +62,7 @@ export class SendgridDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         locale: joi.string().default(SupportedLocale.EN),
-        company_name: joi.string().required()
+        location_name: joi.string().required()
     });
 
     /**
