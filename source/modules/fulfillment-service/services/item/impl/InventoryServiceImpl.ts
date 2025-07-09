@@ -101,13 +101,18 @@ export class InventoryServiceImpl implements InventoryService
 
         let items: IPaginatedResult<IPartnerItems>;
 
+        const { values: extractedFilters, rest: remainingFilters } = this.extractFilters<{ [key: string]: any }, string>(filters, [
+            "region_id",
+            "language"
+        ]);
+
         try
         {
             const searchFields: string[] = ["name"];
             const searchValue: string = params.search_value || "";
 
             items = await PaginationUtils.paginate<PartnerItems, IPartnerItems>(PartnerItems, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere<IPartnerItems>(service_data.verified_user, filters),
+                where: this.partnerAccessControlService.buildPartnerWhere<IPartnerItems>(service_data.verified_user, remainingFilters),
                 ...options,
                 include: [
                     {
@@ -116,11 +121,18 @@ export class InventoryServiceImpl implements InventoryService
                             [Op.or]: searchFields.map((field) => ({
                                 [field]: { [Op.iLike]: `%${searchValue}%` }
                             }))
-                        } : undefined)
+                        } : undefined),
+                        ...(extractedFilters.language ? { where: { language: extractedFilters.language } } : {})
                     },
                     {
                         model: Partner,
-                        include: [Region],
+                        include: [
+                            {
+                                model: Region,
+                                required: true,
+                                where: extractedFilters.region_id ? { region_id: extractedFilters.region_id } : undefined
+                            }
+                        ],
                         required: true
                     }
                 ]
@@ -274,6 +286,37 @@ export class InventoryServiceImpl implements InventoryService
         await this.cacheUtils.put(cacheKey, validatedOutput);
 
         return validatedOutput;
+    }
+
+    /**
+     * Extracts multiple keys from a filter object immutably.
+     * Returns an object containing the extracted key-value pairs and the rest of the filters without those keys.
+     *
+     * @template T - Type of the filter object.
+     * @template K - Keys to extract from the filters.
+     * @param {T} filters - The filter object to extract keys from.
+     * @param {K[]} keys - Array of keys to extract from the filter object.
+     * @returns {{ values: Partial<Pick<T, K>>, rest: Omit<T, K> }}
+     */
+
+    private extractFilters<T extends Record<string, any>, K extends keyof T>(
+        filters: T,
+        keys: K[]
+    ): { values: Partial<Pick<T, K>>; rest: Omit<T, K> }
+    {
+        const values: Partial<Pick<T, K>> = {};
+        const rest = { ...filters };
+
+        for (const key of keys)
+        {
+            if (key in rest)
+            {
+                values[key] = rest[key];
+                delete rest[key];
+            }
+        }
+
+        return { values, rest };
     }
 
     /**
