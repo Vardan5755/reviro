@@ -102,7 +102,7 @@ export class InventoryServiceImpl implements InventoryService
         let items: IPaginatedResult<IPartnerItems>;
 
         const { values: extractedFilters, rest: remainingFilters } = this.extractFilters<{ [key: string]: any }, string>(filters, [
-            "region_id",
+            "iso",
             "language"
         ]);
 
@@ -130,7 +130,7 @@ export class InventoryServiceImpl implements InventoryService
                             {
                                 model: Region,
                                 required: true,
-                                where: extractedFilters.region_id ? { region_id: extractedFilters.region_id } : undefined
+                                where: extractedFilters.iso ? { iso: extractedFilters.iso } : undefined
                             }
                         ],
                         required: true
