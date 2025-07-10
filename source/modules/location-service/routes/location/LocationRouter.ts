@@ -91,6 +91,14 @@ export class LocationRouter extends CustomRouter
         this.route("/create")
             .all(...LocationMiddlewares.common.createMiddlewares)
             .post(...LocationMiddlewares.create.createMiddlewares, this.controller.createHandler);
+
+        /**
+         * Route to get the oldest review date.
+         */
+        this.route("/oldest/:id")
+            .all(...LocationMiddlewares.common.idRouteMiddlewares)
+            .get(...LocationMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchOldestReviewDateByLocationIdHandler);
+
         /**
          * Route to fetch, update, or delete a location by ID.
          */
