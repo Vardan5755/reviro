@@ -4,7 +4,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationController
 } from "@modules/location-service/controllers/location/LocationController";
-import { ILocation } from "@modules/location-service/services/io/ILocation";
+import {ILocation, IOldestDate} from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";
@@ -225,6 +225,32 @@ export class LocationControllerImpl implements LocationController
         }
 
         this.handleSuccessResponse(res, locations, true);
+    };
+
+    /**
+     * Handles retrieving a location oldest review by its ID.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+
+    public fetchOldestReviewDateByLocationIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let oldestDate: IOldestDate;
+
+        try
+        {
+            oldestDate = await this.service.fetchOldestReviewDateByLocationId(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, oldestDate);
     };
 
     /**

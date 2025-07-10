@@ -27,7 +27,12 @@ import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
-import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
+import {
+    ILocation,
+    ILocationBulk,
+    ILocationBulkSelf,
+    IOldestDate
+} from "@modules/location-service/services/io/ILocation";
 import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -582,6 +587,53 @@ export class LocationServiceImpl implements LocationService
 
         return <IPaginatedResult<ILocation>> this.validateOutput(locations, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Gets a location the oldest review by ID.
+     *
+     * @param body - The request body containing location ID.
+     * @param options - The options for the query.
+     * @returns The location with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location retrieval fails.
+     */
+
+    public async fetchOldestReviewDateByLocationId(body: Partial<IById>, options: FindOptions = {}): Promise<IOldestDate>
+    {
+        const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}:oldest-review-date`, CacheKeys.LOCATION);
+
+        const cached: IOldestDate = await this.cacheUtils.get(cacheKey);
+
+        if (cached)
+        {
+            return { timestamp: Number(cached) };
+        }
+
+        let timestamp: number;
+
+        try
+        {
+            timestamp = await Review.min('time', {
+                where: { location_id: id },
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch oldest review date: ${error.message}`);
+        }
+
+        if (!timestamp)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `No reviews found for location id ${id}`);
+        }
+
+        await this.cacheUtils.put(cacheKey, JSON.stringify({ timestamp }));
+
+        return { timestamp };
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.
