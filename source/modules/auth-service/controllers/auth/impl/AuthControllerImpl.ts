@@ -296,6 +296,8 @@ export class AuthControllerImpl implements AuthController
             to: validation.value.email,
             subject: SendGridTemplates[Actions.FORGOT_PASSWORD].subject,
             data: {
+                first_name: customer?.first_name,
+                last_name: customer?.last_name,
                 action: Actions.FORGOT_PASSWORD,
                 customer_id: id,
                 access_token: access_token
