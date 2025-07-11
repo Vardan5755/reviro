@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
+import {IById, IDeleteBody, IOldestDate} from "@common/io/ICustomService";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
@@ -31,7 +31,6 @@ import {
     ILocation,
     ILocationBulk,
     ILocationBulkSelf,
-    IOldestDate
 } from "@modules/location-service/services/io/ILocation";
 import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
@@ -589,7 +588,7 @@ export class LocationServiceImpl implements LocationService
     };
 
     /**
-     * Gets a location the oldest review by ID.
+     * Gets a location the oldest review by location ID.
      *
      * @param body - The request body containing location ID.
      * @param options - The options for the query.
@@ -602,13 +601,13 @@ export class LocationServiceImpl implements LocationService
     {
         const { id } = body;
 
-        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:options=${this.cacheUtils.serializeCacheKeyOptions(options)}:oldest-review-date`, CacheKeys.LOCATION);
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:oldest-location-review-date:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.LOCATION);
 
-        const cached: IOldestDate = await this.cacheUtils.get(cacheKey);
+        const cachedDate: IOldestDate = await this.cacheUtils.get(cacheKey);
 
-        if (cached)
+        if (cachedDate)
         {
-            return { timestamp: Number(cached) };
+            return cachedDate;
         }
 
         let timestamp: number;
@@ -630,7 +629,7 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `No reviews found for location id ${id}`);
         }
 
-        await this.cacheUtils.put(cacheKey, JSON.stringify({ timestamp }));
+        await this.cacheUtils.put(cacheKey, { timestamp });
 
         return { timestamp };
     }
