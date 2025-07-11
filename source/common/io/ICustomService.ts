@@ -39,3 +39,8 @@ export interface IMetricParams
     start_date: number;
     end_date: number;
 }
+
+export interface IOldestDate
+{
+    timestamp: number;
+}
