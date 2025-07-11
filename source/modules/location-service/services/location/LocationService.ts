@@ -1,4 +1,4 @@
-import { IById } from "@common/io/ICustomService";
+import {IById, IOldestDate} from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import {
     ILocation,
