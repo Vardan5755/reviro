@@ -3,7 +3,8 @@ import { Service } from "@common/service/Service";
 import {
     ILocation,
     ILocationBulk,
-    ILocationBulkSelf
+    ILocationBulkSelf,
+    IOldestDate
 } from "@modules/location-service/services/io/ILocation";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";

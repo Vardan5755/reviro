@@ -4,6 +4,7 @@ import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationController
 } from "@modules/location-service/controllers/location/LocationController";
+<<<<<<< source/modules/location-service/controllers/location/impl/LocationControllerImpl.ts
 import {ILocation} from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
