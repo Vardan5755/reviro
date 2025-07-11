@@ -1,10 +1,9 @@
-import { IById } from "@common/io/ICustomService";
+import {IById, IOldestDate} from "@common/io/ICustomService";
 import { Service } from "@common/service/Service";
 import {
     ILocation,
     ILocationBulk,
-    ILocationBulkSelf,
-    IOldestDate
+    ILocationBulkSelf
 } from "@modules/location-service/services/io/ILocation";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";
