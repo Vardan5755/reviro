@@ -1,5 +1,5 @@
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
+import {IById, IDeleteBody, IOldestDate} from "@common/io/ICustomService";
 import Billing from "@config/db/models/Billing";
 import Company from "@config/db/models/Company";
 import CompanyMetrics from "@config/db/models/CompanyMetrics";
@@ -22,6 +22,7 @@ import { FindOptions, Includeable } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { OptionsUtils } from "@utils/db/OptionsUtils";
+import Review from "@config/db/models/Review";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -437,6 +438,75 @@ export class CompanyServiceImpl implements CompanyService
 
         return <IPaginatedResult<ICompany>> this.validateOutput(companies, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+
+    /**
+     * Gets a customer the oldest review by customer ID.
+     *
+     * @param body - The request body containing location ID.
+     * @param options - The options for the query.
+     * @returns The location with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location retrieval fails.
+     */
+
+    public async fetchOldestReviewDateByCustomerId(body: Partial<IById>, options: FindOptions = {}): Promise<IOldestDate>
+    {
+        const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:oldest-company-review-date:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.CUSTOMER);
+
+        const cachedDate: IOldestDate = await this.cacheUtils.get(cacheKey);
+
+        if (cachedDate)
+        {
+            return cachedDate;
+        }
+
+        let timestamp: number;
+        let companyIds: string[]
+        try
+        {
+            const companies: Company[] = await Company.findAll({
+                where: { customer_id: id },
+                attributes: ['company_id'],
+                raw: true,
+            });
+
+            companyIds = companies.map(company => company.company_id);
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch companies: ${error.message}`);
+        }
+
+        if (companyIds.length === 0)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `No companies found for customer id ${id}`);
+        }
+
+        try
+        {
+            timestamp = await Review.min('time', {
+                where: { company_id: companyIds },
+                ...options,
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch oldest review date: ${error.message}`);
+        }
+
+        if (!timestamp)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `No reviews found for customer id ${id}`);
+        }
+
+        await this.cacheUtils.put(cacheKey, { timestamp });
+
+        return { timestamp };
+    }
+
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

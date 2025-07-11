@@ -1,10 +1,10 @@
-import { IDeleteBody } from "@common/io/ICustomService";
+import { IDeleteBody, IOldestDate } from "@common/io/ICustomService";
 import { PostgresManager } from "@config/db/PostgresManager";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     LocationController
 } from "@modules/location-service/controllers/location/LocationController";
-import {ILocation, IOldestDate} from "@modules/location-service/services/io/ILocation";
+import {ILocation} from "@modules/location-service/services/io/ILocation";
 import {
     LocationServiceImpl
 } from "@modules/location-service/services/location/impl/LocationServiceImpl";

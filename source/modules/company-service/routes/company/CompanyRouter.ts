@@ -75,6 +75,10 @@ export class CompanyRouter extends CustomRouter
             .all(...CompanyMiddlewares.common.createMiddlewares)
             .post(...CompanyMiddlewares.create.createMiddlewares, this.controller.createHandler);
 
+        this.route("/customers/:id/reviews/oldest")
+            .all(...CompanyMiddlewares.common.idRouteMiddlewares)
+            .get(...CompanyMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchOldestReviewDateByCustomerIdHandler);
+
         this.route("/:id")
             .all(...CompanyMiddlewares.common.idRouteMiddlewares)
             .get(...CompanyMiddlewares.fetch.fetchByIdMiddlewares, this.controller.fetchByIdHandler)
