@@ -7,7 +7,6 @@ import Config from "@config/system-config/Config";
 import { CustomError } from "@errors/CustomError";
 import { HttpError } from "@errors/HttpError";
 import { InstantiationError } from "@errors/InstantiationError";
-import { UserError } from "@errors/UserError";
 import { ValidationError } from "@errors/ValidationError";
 import {
     IServiceData,
@@ -276,7 +275,12 @@ export class AuthControllerImpl implements AuthController
 
             if (!user)
             {
-                next(new UserError(UserError.USER_NOT_FOUND, `User with email: ${validation.value.email} does not exist`));
+                this.handleSuccessResponse(
+                    res,
+                    { message: "If an account with this email exists, we have sent a reset link." },
+                    false,
+                    HttpStatuses.HTTP_STATUS_CREATED
+                );
 
                 return;
             }
