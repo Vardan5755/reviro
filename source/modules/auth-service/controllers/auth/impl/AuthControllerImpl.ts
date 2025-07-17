@@ -267,6 +267,8 @@ export class AuthControllerImpl implements AuthController
         const customer: Partial<ICustomer> = await CustomerServiceImpl.getInstance().fetchByEmail({ email: validation.value.email }, false, {});
         let id: string = customer?.customer_id;
         let password: string = customer?.password;
+        let first_name: string = customer?.first_name;
+        let last_name: string = customer?.last_name;
 
         if (!customer)
         {
@@ -282,6 +284,8 @@ export class AuthControllerImpl implements AuthController
             login_type = LoginTypes.USER_LOGIN;
             id = user.user_id;
             password = user.password;
+            first_name = user.first_name;
+            last_name = user.last_name;
         }
 
         const access_token: string = AuthenticationService.generateJWT({ login_type }, {
@@ -292,19 +296,19 @@ export class AuthControllerImpl implements AuthController
         const { queues } = RabbitConfig;
 
         await RabbitManager.getInstance().publish({
-            from: process.env.FROM_MAIL,
-            to: validation.value.email,
-            subject: SendGridTemplates[Actions.FORGOT_PASSWORD].subject,
-            data: {
-                first_name: customer?.first_name,
-                last_name: customer?.last_name,
-                action: Actions.FORGOT_PASSWORD,
-                customer_id: id,
-                access_token: access_token
-            }
-        },
-        queues.notificationCommand.exchange,
-        queues.notificationCommand.bindingKey
+                from: process.env.FROM_MAIL,
+                to: validation.value.email,
+                subject: SendGridTemplates[Actions.FORGOT_PASSWORD].subject,
+                data: {
+                    first_name: first_name,
+                    last_name: last_name,
+                    action: Actions.FORGOT_PASSWORD,
+                    customer_id: id,
+                    access_token: access_token
+                }
+            },
+            queues.notificationCommand.exchange,
+            queues.notificationCommand.bindingKey
         );
 
         this.handleSuccessResponse(res, {}, false, HttpStatuses.HTTP_STATUS_CREATED);
