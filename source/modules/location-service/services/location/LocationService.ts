@@ -4,7 +4,6 @@ import {
     ILocation,
     ILocationBulk,
     ILocationBulkSelf,
-    IOldestDate
 } from "@modules/location-service/services/io/ILocation";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { FindOptions } from "sequelize";

@@ -46,8 +46,3 @@ export interface ILocationBulkSelf
     email: string;
     locations: Partial<ILocation>[];
 }
-
-export interface IOldestDate
-{
-    timestamp: number;
-}
