@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import {IById, IDeleteBody, IOldestDate} from "@common/io/ICustomService";
+import { IById, IDeleteBody, IOldestDate } from "@common/io/ICustomService";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
@@ -588,11 +588,7 @@ export class LocationServiceImpl implements LocationService
     };
 
     /**
-<<<<<<< source/modules/location-service/services/location/impl/LocationServiceImpl.ts
      * Gets a location the oldest review by location ID.
-=======
-     * Gets a location the oldest review by ID.
->>>>>>> source/modules/location-service/services/location/impl/LocationServiceImpl.ts
      *
      * @param body - The request body containing location ID.
      * @param options - The options for the query.
@@ -605,7 +601,6 @@ export class LocationServiceImpl implements LocationService
     {
         const { id } = body;
 
-<<<<<<< source/modules/location-service/services/location/impl/LocationServiceImpl.ts
         const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:oldest-location-review-date:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.LOCATION);
 
         const cachedDate: IOldestDate = await this.cacheUtils.get(cacheKey);
@@ -613,6 +608,7 @@ export class LocationServiceImpl implements LocationService
         if (cachedDate)
         {
             return cachedDate;
+        }
 
         let timestamp: number;
 
@@ -633,9 +629,8 @@ export class LocationServiceImpl implements LocationService
             throw new ServerError(ServerError.NOT_FOUND, `No reviews found for location id ${id}`);
         }
 
-<<<<<<< source/modules/location-service/services/location/impl/LocationServiceImpl.ts
         await this.cacheUtils.put(cacheKey, { timestamp });
-        
+
         return { timestamp };
     }
 
