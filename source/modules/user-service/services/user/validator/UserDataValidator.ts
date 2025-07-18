@@ -114,7 +114,7 @@ export class UserDataValidator
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(Constants.NULL),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
@@ -155,7 +155,7 @@ export class UserDataValidator
         partner_id: joi.string().uuid({
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
-        }).allow(Constants.NULL),
+        }).allow(Constants.NULL, Constants.EMPTY_STRING),
         google_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         location_id: joi.string().uuid({
             version: Constants.UUIDV4,
