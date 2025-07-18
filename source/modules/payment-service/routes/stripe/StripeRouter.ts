@@ -96,6 +96,7 @@ export class StripeRouter extends CustomRouter
             .all(supportedHttpMethods(HttpMethods.GET), verifyJwtToken())
             .get(authorize(PaymentPermissions.READ_STRIPE_CUSTOMER, PaymentPermissions.READ_STRIPE_CUSTOMER_SELF), this.controller.getStripeCustomerHandler);
 
+
         /**
          * Use the `StripeWebhookRouter` for handling `/webhook` endpoint.
          * @param path - The path for the route.

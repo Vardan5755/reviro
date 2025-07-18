@@ -36,4 +36,5 @@ export interface StripeService
     fetchInvoices(body: Partial<IById>, params: {}): Promise<IPaginatedResult<IStripeEntity>>;
 
     payAllOpenInvoices(stripeAccount: string, customerId: string): Promise<void>;
+
 }
