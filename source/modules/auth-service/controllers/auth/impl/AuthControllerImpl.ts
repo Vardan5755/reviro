@@ -34,6 +34,8 @@ import { NextFunction, Response } from "express";
 import { ValidationResult } from "joi";
 import { constants as HttpStatuses } from "node:http2";
 import pino from "pino";
+import {RedisCacheUtils} from "@utils/cache/RedisCacheUtils";
+import {CacheKeys} from "@common/io/enum/CacheKeys";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -228,6 +230,8 @@ export class AuthControllerImpl implements AuthController
                 subject: id,
                 expiresIn: Constants.DEFAULT_JWT_EXPIRATION
             });
+
+            await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.ACTOR, CacheKeys.CUSTOMER, CacheKeys.PERMISSION, CacheKeys.ROLE, CacheKeys.GROUP);
 
             req.headers.authorization = `${AuthConstants.BEARER_PREFIX}${jwt}`;
             const authJwtData: IAuthJwtData = await AuthenticationService.verifyJwt(jwt, false);
