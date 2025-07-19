@@ -245,7 +245,7 @@ export class LocationServiceImpl implements LocationService
                         include: [
                             {
                                 model: Subscription,
-                                attributes: ["start_date"]
+                                attributes: ["subscription_id", "start_date"]
                             }
                         ]
                     }
