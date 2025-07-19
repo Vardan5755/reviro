@@ -8,6 +8,7 @@ import { PaginationValidator } from "@utils/pagination/app/validator/PaginationV
 import { setupValidator } from "@utils/validator/SetupValidator";
 import joi, { ArraySchema, CustomHelpers, ObjectSchema, ValidationResult } from "joi";
 import { BillingCycle } from "@modules/payment-service/services/io/ISubscription";
+import {PortalTypes} from "@modules/payment-service/services/stripe/io/IStripe";
 
 /**
  * Class for validating payment data using joi schemas.
@@ -170,7 +171,8 @@ export class PaymentDataValidator
     private static createPaymentMethodRequestBodySchema: ObjectSchema = joi.object().keys({
         id: joi.string().required(),
         stripe_account: joi.string().valid(...Object.values(StripeAccounts)).required(),
-        return_url: joi.string().required()
+        return_url: joi.string().required(),
+        portal_type: joi.string().valid(...Object.values(PortalTypes))
     });
 
     /**
