@@ -17,6 +17,7 @@ import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { SupportedLocale } from "@common/io/enum/Language";
+import {AuthConstants} from "@modules/auth-service/controllers/io/AuthConstants";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -141,7 +142,7 @@ export class SendGridProvider implements IEmailProvider
 
         emailBody.dynamicTemplateData = {
             name: `${first_name} ${last_name}`,
-            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
+            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${AuthConstants.BEARER_PREFIX}${access_token}`
         };
     }
 
