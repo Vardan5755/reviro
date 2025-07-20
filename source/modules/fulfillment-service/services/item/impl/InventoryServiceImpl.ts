@@ -117,12 +117,16 @@ export class InventoryServiceImpl implements InventoryService
                 include: [
                     {
                         model: Item,
-                        where: (searchValue && searchFields.length > 0 ? {
-                            [Op.or]: searchFields.map((field) => ({
-                                [field]: { [Op.iLike]: `%${searchValue}%` }
-                            }))
-                        } : undefined),
-                        ...(extractedFilters.language ? { where: { language: extractedFilters.language } } : {})
+                        where: {
+                            ...(searchValue && searchFields.length > 0
+                                ? {
+                                    [Op.or]: searchFields.map((field) => ({
+                                        [field]: { [Op.iLike]: `%${searchValue}%` }
+                                    }))
+                                }
+                                : {}),
+                            ...(extractedFilters.language ? { language: extractedFilters.language } : {})
+                        }
                     },
                     {
                         model: Partner,
