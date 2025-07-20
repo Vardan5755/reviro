@@ -236,6 +236,14 @@ export class AuthControllerImpl implements AuthController
             req.headers.authorization = `${AuthConstants.BEARER_PREFIX}${jwt}`;
             const authJwtData: IAuthJwtData = await AuthenticationService.verifyJwt(jwt, false);
 
+            if(login_type === LoginTypes.CUSTOMER_LOGIN && is_self_onboarded === true)
+            {
+                await CustomerServiceImpl.getInstance().update({
+                    id,
+                    onboarding_status: OnboardingStatuses.PAYMENT_METHOD_ATTACHED
+                })
+            }
+
             this.handleSuccessResponse(res, authJwtData.user, false, HttpStatuses.HTTP_STATUS_CREATED);
         }
         catch (error)
