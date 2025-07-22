@@ -320,7 +320,7 @@ export class AuthControllerImpl implements AuthController
                     last_name: last_name,
                     action: Actions.FORGOT_PASSWORD,
                     customer_id: id,
-                    access_token: `${AuthConstants.BEARER_PREFIX}${access_token}`
+                    access_token: `${access_token}`
                 }
             },
             queues.notificationCommand.exchange,
