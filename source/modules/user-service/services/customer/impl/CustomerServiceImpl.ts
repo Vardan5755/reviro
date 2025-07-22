@@ -723,7 +723,7 @@ export class CustomerServiceImpl implements CustomerService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "customer_id",
+            defaultSortBy: "created_at",
             searchFields: [
                 "first_name",
                 "last_name"
