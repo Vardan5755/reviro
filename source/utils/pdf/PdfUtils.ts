@@ -102,7 +102,7 @@ export class PdfUtils
         return puppeteer.launch({
             headless: true,
             timeout: 0,
-            ignoreDefaultArgs: ["--disable-extensions"],
+            ignoreDefaultArgs: ["--disable-extensions", "--allow-pre-commit-input"],
             args: [
                 '--no-sandbox',
                 '--disable-setuid-sandbox',
