@@ -98,19 +98,19 @@ export class PdfUtils
      *
      * @returns The launched browser instance.
      */
-    public static launchBrowser(): Promise<Browser>
-    {
+    public static launchBrowser(): Promise<Browser> {
         return puppeteer.launch({
             headless: true,
             timeout: 0,
             ignoreDefaultArgs: ["--disable-extensions"],
             args: [
                 "--no-sandbox",
-                "--disabled-setupid-sandbox"
+                "--disable-setuid-sandbox"
             ],
             ...(process.env.NODE_ENV === "staging" ? { executablePath: "/usr/bin/chromium-browser" } : {})
         });
     }
+
 
     /**
      * Saves the PDF to the given path.
