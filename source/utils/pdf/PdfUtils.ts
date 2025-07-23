@@ -102,13 +102,10 @@ export class PdfUtils
         return puppeteer.launch({
             headless: true,
             timeout: 0,
-            ignoreDefaultArgs: ["--disable-extensions", "--allow-pre-commit-input"],
+            ignoreDefaultArgs: ["--disable-extensions"],
             args: [
                 '--no-sandbox',
-                '--disable-setuid-sandbox',
-                '--disable-dev-shm-usage',
-                '--single-process',
-                '--no-zygote',
+                '--disable-setuid-sandbox'
             ],
             ...(process.env.NODE_ENV === "staging" ? { executablePath: "/usr/bin/chromium-browser" } : {})
         });
