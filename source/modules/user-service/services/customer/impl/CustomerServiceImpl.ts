@@ -723,7 +723,7 @@ export class CustomerServiceImpl implements CustomerService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "customer_id",
+            defaultSortBy: "created_at",
             searchFields: [
                 "first_name",
                 "last_name"
@@ -794,10 +794,14 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
 
-        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
-            subject: customer.customer_id,
-            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-        });
+        const access_token: string = AuthenticationService.generateJWT(
+            { login_type: LoginTypes.CUSTOMER_LOGIN },
+            {
+                subject: customer.customer_id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            },
+            customer.password
+        );
 
         const { queues } = RabbitConfig;
 
