@@ -105,7 +105,7 @@ export class PdfUtils
             ignoreDefaultArgs: ["--disable-extensions"],
             args: [
                 "--no-sandbox",
-                "--disabled-setupid-sandbox"
+                "--disable-setuid-sandbox"
             ],
             ...(process.env.NODE_ENV === "staging" ? { executablePath: "/usr/bin/chromium-browser" } : {})
         });
