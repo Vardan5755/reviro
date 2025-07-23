@@ -17,6 +17,7 @@ import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { SupportedLocale } from "@common/io/enum/Language";
+import {AuthConstants} from "@modules/auth-service/controllers/io/AuthConstants";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -84,7 +85,13 @@ export class SendGridProvider implements IEmailProvider
             to,
             // TODO: communicate if the subject should be set from here dynamically or from sendgrid directly
             // subject: subject ? subject : SendGridTemplates[data.action].subject,
-            templateId: SendGridTemplates[data.action].templateId
+            templateId: SendGridTemplates[data.action].templateId,
+            trackingSettings: {
+                clickTracking: {
+                    enable: false,
+                    enableText: false
+                }
+            }
         };
 
         switch (data.action)
@@ -141,7 +148,7 @@ export class SendGridProvider implements IEmailProvider
 
         emailBody.dynamicTemplateData = {
             name: `${first_name} ${last_name}`,
-            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
+            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${AuthConstants.BEARER_PREFIX}${access_token}`
         };
     }
 
