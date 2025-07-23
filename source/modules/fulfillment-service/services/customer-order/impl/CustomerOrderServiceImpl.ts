@@ -359,6 +359,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 include: [
                     {
                         model: OrderItems,
+                        as: "order_item",
                         attributes: ["item_id"]
                     }
                 ]
