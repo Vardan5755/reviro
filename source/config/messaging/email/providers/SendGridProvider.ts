@@ -85,7 +85,13 @@ export class SendGridProvider implements IEmailProvider
             to,
             // TODO: communicate if the subject should be set from here dynamically or from sendgrid directly
             // subject: subject ? subject : SendGridTemplates[data.action].subject,
-            templateId: SendGridTemplates[data.action].templateId
+            templateId: SendGridTemplates[data.action].templateId,
+            trackingSettings: {
+                clickTracking: {
+                    enable: false,
+                    enableText: false
+                }
+            }
         };
 
         switch (data.action)
