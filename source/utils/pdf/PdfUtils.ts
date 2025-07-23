@@ -104,8 +104,11 @@ export class PdfUtils
             timeout: 0,
             ignoreDefaultArgs: ["--disable-extensions"],
             args: [
-                "--no-sandbox",
-                "--disable-setuid-sandbox"
+                '--no-sandbox',
+                '--disable-setuid-sandbox',
+                '--disable-dev-shm-usage',
+                '--single-process',
+                '--no-zygote',
             ],
             ...(process.env.NODE_ENV === "staging" ? { executablePath: "/usr/bin/chromium-browser" } : {})
         });
