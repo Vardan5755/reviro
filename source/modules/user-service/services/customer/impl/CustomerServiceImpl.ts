@@ -794,14 +794,10 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
 
-        const access_token: string = AuthenticationService.generateJWT(
-            { login_type: LoginTypes.CUSTOMER_LOGIN },
-            {
-                subject: customer.customer_id,
-                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-            },
-            customer.password
-        );
+        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
+            subject: customer.customer_id,
+            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+        });
 
         const { queues } = RabbitConfig;
 
