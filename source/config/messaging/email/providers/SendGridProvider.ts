@@ -230,7 +230,8 @@ export class SendGridProvider implements IEmailProvider
 
         const {
             files_path,
-            file_name
+            file_name,
+            full_name,
         } = validation.value;
 
         const attachment: Buffer = await fsExtra.readFile(files_path);
@@ -243,6 +244,10 @@ export class SendGridProvider implements IEmailProvider
                 disposition: "attachment"
             }
         ];
+
+        emailBody.dynamicTemplateData = {
+            name: `${full_name}`,
+        };
     }
 }
 
