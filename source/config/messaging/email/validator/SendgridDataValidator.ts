@@ -73,7 +73,8 @@ export class SendgridDataValidator
     private static sendOrderFilesBody: ObjectSchema = joi.object().keys({
         action: joi.string().valid(...Object.values(Actions)).required(),
         files_path: joi.string().required(),
-        file_name: joi.string().required()
+        file_name: joi.string().required(),
+        full_name: joi.string().required()
     });
 
     /**

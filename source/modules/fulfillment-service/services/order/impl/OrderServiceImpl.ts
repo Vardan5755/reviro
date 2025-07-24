@@ -44,6 +44,7 @@ import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { HashUtils } from "@utils/hash/HashUtils";
 import { v4 as uuidv4 } from "uuid";
 import { HashAlgorithms, HashAlgorithmsDigest } from "@common/io/enum/Hash";
+import {CustomerServiceImpl} from "@modules/user-service/services/customer/impl/CustomerServiceImpl";
 
 /**
  * Service class for managing orders.
@@ -492,6 +493,18 @@ export class OrderServiceImpl implements OrderService
 
         const { files_path, file_name } = QrUtils.getOrderZipInfo(id);
 
+        let full_name:string = 'Customer';
+
+        if (email)
+        {
+            const customer = await CustomerServiceImpl.getInstance().fetchByEmail({ email }, false);
+
+            if (customer?.first_name && customer?.last_name)
+            {
+                full_name = `${customer.first_name} ${customer.last_name}`;
+            }
+        }
+
         const createUserData = {
             from: process.env.FROM_MAIL,
             to: email,
@@ -499,7 +512,8 @@ export class OrderServiceImpl implements OrderService
             data: {
                 action: Actions.SEND_ORDER_FILES_EMAIL,
                 files_path,
-                file_name
+                file_name,
+                full_name
             }
         };
 
