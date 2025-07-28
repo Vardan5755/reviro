@@ -64,7 +64,11 @@ export class QrUtils
     {
         try
         {
-            const batchFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `${itemName}`);
+            const batchFolder: string = path.resolve(
+                `${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`,
+                `order-${orderId}`,
+                `${itemName}`
+            );
             await fsp.mkdir(batchFolder, { recursive: true });
 
             const qrPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
@@ -72,8 +76,7 @@ export class QrUtils
 
             await QRCode.toFile(qrPath, url);
 
-            const sourcePngPath = `${QrUtils.FILE_DIRECTORY}${templatePath}`;
-            await this.convertPngToPdf(sourcePngPath, templateDest);
+            await QrUtils.convertPngToPdf(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
 
             return {
                 absolutePath: qrPath,
@@ -82,9 +85,11 @@ export class QrUtils
         }
         catch (error)
         {
+            console.error("QR Generation Error:", error);
             throw new ServerError(ServerError.INTERNAL, `Error generating QR code: ${error.message}`);
         }
     }
+
 
     /**
      * Build zip archive
@@ -223,12 +228,12 @@ export class QrUtils
      * @param pngPath - The path to the PNG image.
      * @param pdfPath - The destination path for the generated PDF.
      */
-    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
-    {
+    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> => {
         try
         {
-            const imageBuffer: Buffer = await sharp(pngPath).toBuffer();
-            const imageMetadata: Metadata = await sharp(pngPath).metadata();
+            const image = sharp(pngPath).png({ quality: 100 });
+            const imageBuffer: Buffer = await image.toBuffer();
+            const imageMetadata: Metadata = await image.metadata();
 
             if (!imageMetadata.width || !imageMetadata.height)
             {
@@ -248,7 +253,6 @@ export class QrUtils
             });
 
             const pdfBytes: Uint8Array = await pdfDoc.save();
-
             fs.writeFileSync(pdfPath, pdfBytes);
         }
         catch (error)
