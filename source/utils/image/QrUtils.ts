@@ -74,7 +74,11 @@ export class QrUtils
             const qrPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
             const templateDest: string = path.join(batchFolder, "template.pdf");
 
-            await QRCode.toFile(qrPath, url);
+            await QRCode.toFile(qrPath, url, {
+                type: 'png',
+                scale: 15,
+                margin: 1
+            });
 
             await QrUtils.convertPngToPdf(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
 
