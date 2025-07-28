@@ -8,8 +8,7 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
-import PDFDocument from 'pdfkit';
-import sharp, {Metadata} from "sharp";
+import sharp from "sharp";
 
 /**
  * Utility class for QR code generation.
@@ -218,46 +217,24 @@ export class QrUtils
     }
 
     /**
-     * Convert a PNG image file to a PDF file.
+     * Converts a PNG image to a high-quality single-page PDF using sharp.
      *
-     * @param pngPath - Absolute path to the source PNG image.
-     * @param pdfPath - Absolute path where the generated PDF should be saved.
-     * @returns A promise that resolves when the PDF has been successfully created.
+     * @param pngPath - The path to the PNG image.
+     * @param pdfPath - The destination path for the generated PDF.
      */
-
     private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
     {
-        return new Promise(async (resolve, reject):Promise<void> =>
+        try
         {
-            try {
-                const metadata: Metadata = await sharp(pngPath).metadata();
-
-                if (!metadata.width || !metadata.height)
-                {
-                    return reject(new Error("Could not get image dimensions from PNG"));
-                }
-
-                const doc = new PDFDocument({ autoFirstPage: false });
-                const stream: WriteStream = fs.createWriteStream(pdfPath);
-
-                doc.pipe(stream);
-
-                doc.addPage({ size: [metadata.width, metadata.height] });
-
-                doc.image(pngPath, 0, 0, {
-                    width: metadata.width,
-                    height: metadata.height,
-                });
-
-                doc.end();
-
-                stream.on("finish", (): void => resolve());
-                stream.on("error", (error): void => reject(error));
-            }
-            catch (error)
-            {
-                reject(error);
-            }
-        });
+            await sharp(pngPath)
+                .resize({ fit: "contain" })
+                .png()
+                .toFormat("pdf")
+                .toFile(pdfPath);
+        }
+        catch (error)
+        {
+            throw new Error(`Failed to convert PNG to PDF: ${error.message}`);
+        }
     };
 }
