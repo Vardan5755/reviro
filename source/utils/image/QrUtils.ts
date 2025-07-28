@@ -8,7 +8,8 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
-import sharp from "sharp";
+import sharp, {Metadata} from "sharp";
+import {PDFDocument, PDFImage, PDFPage} from "pdf-lib";
 
 /**
  * Utility class for QR code generation.
@@ -217,7 +218,7 @@ export class QrUtils
     }
 
     /**
-     * Converts a PNG image to a high-quality single-page PDF using sharp.
+     * Converts a PNG image to a high-quality PDF using pdf-lib.
      *
      * @param pngPath - The path to the PNG image.
      * @param pdfPath - The destination path for the generated PDF.
@@ -226,11 +227,29 @@ export class QrUtils
     {
         try
         {
-            await sharp(pngPath)
-                .resize({ fit: "contain" })
-                .png()
-                .toFormat("pdf")
-                .toFile(pdfPath);
+            const imageBuffer: Buffer = await sharp(pngPath).toBuffer();
+            const imageMetadata: Metadata = await sharp(pngPath).metadata();
+
+            if (!imageMetadata.width || !imageMetadata.height)
+            {
+                throw new Error("Image dimensions could not be determined.");
+            }
+
+            const pdfDoc: PDFDocument = await PDFDocument.create();
+            const pngImage: PDFImage = await pdfDoc.embedPng(imageBuffer);
+
+            const page: PDFPage = pdfDoc.addPage([imageMetadata.width, imageMetadata.height]);
+
+            page.drawImage(pngImage, {
+                x: 0,
+                y: 0,
+                width: imageMetadata.width,
+                height: imageMetadata.height,
+            });
+
+            const pdfBytes: Uint8Array = await pdfDoc.save();
+
+            fs.writeFileSync(pdfPath, pdfBytes);
         }
         catch (error)
         {
