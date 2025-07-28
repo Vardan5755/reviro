@@ -9,6 +9,7 @@ import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
 import PDFDocument from 'pdfkit';
+import sharp, {Metadata} from "sharp";
 
 /**
  * Utility class for QR code generation.
@@ -226,20 +227,37 @@ export class QrUtils
 
     private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
     {
-        return new Promise((resolve, reject): void  =>
+        return new Promise(async (resolve, reject):Promise<void> =>
         {
-            const doc = new PDFDocument({ autoFirstPage: false });
-            const stream: WriteStream = fs.createWriteStream(pdfPath);
+            try {
+                const metadata: Metadata = await sharp(pngPath).metadata();
 
-            doc.pipe(stream);
+                if (!metadata.width || !metadata.height)
+                {
+                    return reject(new Error("Could not get image dimensions from PNG"));
+                }
 
-            doc.addPage({ size: [750, 750] });
-            doc.image(pngPath, 0, 0);
+                const doc = new PDFDocument({ autoFirstPage: false });
+                const stream: WriteStream = fs.createWriteStream(pdfPath);
 
-            doc.end();
+                doc.pipe(stream);
 
-            stream.on('finish', (): void => resolve());
-            stream.on('error', (error): void  => reject(error));
+                doc.addPage({ size: [metadata.width, metadata.height] });
+
+                doc.image(pngPath, 0, 0, {
+                    width: metadata.width,
+                    height: metadata.height,
+                });
+
+                doc.end();
+
+                stream.on("finish", (): void => resolve());
+                stream.on("error", (error): void => reject(error));
+            }
+            catch (error)
+            {
+                reject(error);
+            }
         });
-    }
+    };
 }
