@@ -12,7 +12,6 @@ module.exports = {
             },
             partner_id: {
                 type: Sequelize.STRING,
-                unique: true,
                 allowNull: true,
                 references: {
                     model: "partners",

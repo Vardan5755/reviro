@@ -62,7 +62,7 @@ export class SendgridDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         locale: joi.string().default(SupportedLocale.EN),
-        company_name: joi.string().required()
+        location_name: joi.string().required()
     });
 
     /**
@@ -73,7 +73,8 @@ export class SendgridDataValidator
     private static sendOrderFilesBody: ObjectSchema = joi.object().keys({
         action: joi.string().valid(...Object.values(Actions)).required(),
         files_path: joi.string().required(),
-        file_name: joi.string().required()
+        file_name: joi.string().required(),
+        full_name: joi.string().required()
     });
 
     /**

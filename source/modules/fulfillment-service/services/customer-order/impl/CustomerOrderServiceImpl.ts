@@ -394,10 +394,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             batchMap.set(itemId, urls);
         });
 
+        let orderAmount: number = 0;
+
         const result: ICustomerOrder = {
             ...plainCustomerOrder,
             items: plainCustomerOrder.items.map((item: Partial<IItem>) =>
             {
+                orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
+
                 const batch_urls: string[] = batchMap.get(item.item_id) || [];
 
                 return {
@@ -409,6 +413,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 };
             })
         };
+
+        result.amount = orderAmount;
 
         const validatedOutput = <ICustomerOrder> this.validateOutput(result, (options && Object.keys(options).length) ? ValidationTypes.SINGLE_ATTRIBUTES : ValidationTypes.SINGLE);
 
@@ -500,11 +506,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         customerOrders.data = customerOrders.data.map((customerOrder: ICustomerOrder) =>
         {
-            return {
+            let orderAmount: number = 0;
+
+            const result = {
                 ...customerOrder,
                 items: customerOrder.items.map((item: IItem) =>
                 {
                     const batch_urls: string[] = batchMap.get(`${customerOrder.customer_order_id}-${item.item_id}`) || [];
+                    orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
 
                     return {
                         ...item,
@@ -515,6 +524,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     };
                 })
             };
+
+            result.amount = orderAmount;
+
+            return result;
         }).sort((a, b) => b.created_at - a.created_at);
 
         return <IPaginatedResult<ICustomerOrder>> this.validateOutput(customerOrders, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
@@ -935,15 +948,25 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         }
 
         const customerOrder: ICustomerOrder = updatedOrder.toJSON<ICustomerOrder>();
+        let orderAmount: number = 0;
 
-        return <ICustomerOrder> this.validateOutput({
+        const result = {
             ...customerOrder,
-            items: customerOrder.items.map((item: Partial<IItem>) => ({
-                ...item,
-                order_quantity: Number(item.customer_order_items.order_quantity),
-                batch_quantity: Number(item.customer_order_items.batch_quantity)
-            }))
-        });
+            items: customerOrder.items.map((item: Partial<IItem>) =>
+            {
+                orderAmount += Number(item.customer_order_items.batch_quantity) * Number(item.price_per_batch);
+
+                return {
+                    ...item,
+                    order_quantity: Number(item.customer_order_items.order_quantity),
+                    batch_quantity: Number(item.customer_order_items.batch_quantity)
+                };
+            })
+        };
+
+        result.amount = orderAmount;
+
+        return <ICustomerOrder> this.validateOutput(result);
     }
 }
 

@@ -100,3 +100,11 @@ export enum TaxIdDatumType
 {
     EU_VAT = "eu_vat"
 }
+
+export enum PortalTypes
+{
+    PAYMENT_METHOD_UPDATE  = "payment_method_update",
+    SUBSCRIPTION_UPDATE = "subscription_update",
+    SUBSCRIPTION_CANCEL = "subscription_cancel",
+    INVOICE_LIST = "invoice_list"
+}

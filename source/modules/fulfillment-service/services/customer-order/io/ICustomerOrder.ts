@@ -17,6 +17,7 @@ export interface ICustomerOrder
     status: string;
     image: string;
     tracking_id: string;
+    amount: number;
     customer?: ICustomer;
     company?: ICompany;
     location?: ILocation;
