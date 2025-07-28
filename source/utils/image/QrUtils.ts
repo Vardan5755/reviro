@@ -8,8 +8,8 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
-import sharp from "sharp";
-import { PDFDocument } from "pdf-lib";
+import sharp, {Metadata} from "sharp";
+import {PDFDocument, PDFImage, PDFPage} from "pdf-lib";
 
 /**
  * Utility class for QR code generation.
@@ -232,19 +232,21 @@ export class QrUtils
      * @param pdfPath - The destination path for the generated PDF.
      */
 
-    private static async convertPngToPdf(pngPath: string, pdfPath: string): Promise<void> {
+    private static async convertPngToPdf(pngPath: string, pdfPath: string): Promise<void>
+    {
         try {
-            const imageBuffer = await sharp(pngPath).png().toBuffer();
-            const metadata = await sharp(imageBuffer).metadata();
+            const imageBuffer: Buffer = await sharp(pngPath).png().toBuffer();
+            const metadata: Metadata = await sharp(imageBuffer).metadata();
 
-            if (!metadata.width || !metadata.height) {
+            if (!metadata.width || !metadata.height)
+            {
                 throw new Error("Invalid image dimensions.");
             }
 
-            const pdfDoc = await PDFDocument.create();
-            const pngImage = await pdfDoc.embedPng(imageBuffer);
+            const pdfDoc: PDFDocument = await PDFDocument.create();
+            const pngImage: PDFImage = await pdfDoc.embedPng(imageBuffer);
 
-            const page = pdfDoc.addPage([metadata.width, metadata.height]);
+            const page: PDFPage = pdfDoc.addPage([metadata.width, metadata.height]);
             page.drawImage(pngImage, {
                 x: 0,
                 y: 0,
@@ -252,7 +254,7 @@ export class QrUtils
                 height: metadata.height
             });
 
-            const pdfBytes = await pdfDoc.save();
+            const pdfBytes: Uint8Array = await pdfDoc.save();
             await fsp.writeFile(pdfPath, pdfBytes);
         } catch (error) {
             throw new Error(`Failed to convert PNG to PDF: ${error.message}`);
