@@ -8,6 +8,7 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
+import PDFDocument from 'pdfkit';
 
 /**
  * Utility class for QR code generation.
@@ -69,7 +70,9 @@ export class QrUtils
             const templateDest: string = path.join(batchFolder, "template.pdf");
 
             await QRCode.toFile(qrPath, url);
-            await fsp.copyFile(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
+
+            const sourcePngPath = `${QrUtils.FILE_DIRECTORY}${templatePath}`;
+            await this.convertPngToPdf(sourcePngPath, templateDest);
 
             return {
                 absolutePath: qrPath,
@@ -211,5 +214,32 @@ export class QrUtils
             files_path: path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes`, `order-${orderId}.zip`),
             file_name: `order-${orderId}.zip`
         };
+    }
+
+    /**
+     * Convert a PNG image file to a PDF file.
+     *
+     * @param pngPath - Absolute path to the source PNG image.
+     * @param pdfPath - Absolute path where the generated PDF should be saved.
+     * @returns A promise that resolves when the PDF has been successfully created.
+     */
+
+    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
+    {
+        return new Promise((resolve, reject): void  =>
+        {
+            const doc = new PDFDocument({ autoFirstPage: false });
+            const stream: WriteStream = fs.createWriteStream(pdfPath);
+
+            doc.pipe(stream);
+
+            doc.addPage({ size: [750, 750] });
+            doc.image(pngPath, 0, 0);
+
+            doc.end();
+
+            stream.on('finish', (): void => resolve());
+            stream.on('error', (error): void  => reject(error));
+        });
     }
 }
