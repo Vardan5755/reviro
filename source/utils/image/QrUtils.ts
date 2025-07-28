@@ -8,6 +8,8 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
+import sharp, {Metadata} from "sharp";
+import {PDFDocument, PDFImage, PDFPage} from "pdf-lib";
 
 /**
  * Utility class for QR code generation.
@@ -62,17 +64,26 @@ export class QrUtils
     {
         try
         {
-            const batchFolder: string = path.resolve(`${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`, `order-${orderId}`, `${itemName}`);
+            const batchFolder: string = path.resolve(
+                `${QrUtils.FILE_DIRECTORY}/uploads/qr-codes/temp-zips`,
+                `order-${orderId}`,
+                `${itemName}`
+            );
             await fsp.mkdir(batchFolder, { recursive: true });
 
-            const qrPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
-            const templateDest: string = path.join(batchFolder, "template.pdf");
+            const qrPngPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
+            const qrPdfPath: string = path.join(batchFolder, `batch-${batchNumber}.pdf`);
 
-            await QRCode.toFile(qrPath, url);
-            await fsp.copyFile(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
+            await QRCode.toFile(qrPngPath, url, {
+                type: "png",
+                margin: 1,
+                scale: 15
+            });
 
-            return {
-                absolutePath: qrPath,
+            await QrUtils.convertPngToPdf(qrPngPath, qrPdfPath);
+
+            return{
+                absolutePath: qrPngPath,
                 relativePath: `/uploads/qr-codes/temp-zips/order-${orderId}/${itemName}/batch-${batchNumber}.png`
             };
         }
@@ -212,4 +223,42 @@ export class QrUtils
             file_name: `order-${orderId}.zip`
         };
     }
+
+
+    /**
+     * Converts a PNG image to a high-quality PDF using pdf-lib.
+     *
+     * @param pngPath - The path to the PNG image.
+     * @param pdfPath - The destination path for the generated PDF.
+     */
+
+    private static async convertPngToPdf(pngPath: string, pdfPath: string): Promise<void>
+    {
+        try {
+            const imageBuffer: Buffer = await sharp(pngPath).png().toBuffer();
+            const metadata: Metadata = await sharp(imageBuffer).metadata();
+
+            if (!metadata.width || !metadata.height)
+            {
+                throw new Error("Invalid image dimensions.");
+            }
+
+            const pdfDoc: PDFDocument = await PDFDocument.create();
+            const pngImage: PDFImage = await pdfDoc.embedPng(imageBuffer);
+
+            const page: PDFPage = pdfDoc.addPage([metadata.width, metadata.height]);
+            page.drawImage(pngImage, {
+                x: 0,
+                y: 0,
+                width: metadata.width,
+                height: metadata.height
+            });
+
+            const pdfBytes: Uint8Array = await pdfDoc.save();
+            await fsp.writeFile(pdfPath, pdfBytes);
+        } catch (error) {
+            throw new Error(`Failed to convert PNG to PDF: ${error.message}`);
+        }
+    }
+
 }
