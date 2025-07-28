@@ -723,7 +723,7 @@ export class CustomerServiceImpl implements CustomerService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "customer_id",
+            defaultSortBy: "created_at",
             searchFields: [
                 "first_name",
                 "last_name"
@@ -794,10 +794,14 @@ export class CustomerServiceImpl implements CustomerService
             throw new ServerError(ServerError.INTERNAL, error.message);
         }
 
-        const access_token: string = AuthenticationService.generateJWT({ login_type: LoginTypes.CUSTOMER_LOGIN }, {
-            subject: customer.customer_id,
-            expiresIn: Constants.DEFAULT_JWT_EXPIRATION
-        });
+        const access_token: string = AuthenticationService.generateJWT(
+            { login_type: LoginTypes.CUSTOMER_LOGIN },
+            {
+                subject: customer.customer_id,
+                expiresIn: Constants.DEFAULT_JWT_EXPIRATION
+            },
+            customer.password
+        );
 
         const { queues } = RabbitConfig;
 
@@ -1088,18 +1092,28 @@ export class CustomerServiceImpl implements CustomerService
 
         if (process.env.IS_FULFILLMENT_ENABLED === "true")
         {
-            const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({
-                limit: 1
+            const partner: IPartner = await PartnerServiceImpl.getInstance().fetchById({
+                id: process.env.PARTNER_ID
             }, { transaction });
 
-            if (!partners.data || partners.data.length === 0)
+            if (!partner)
             {
                 throw new BadRequestError(BadRequestError.INVALID_REQUEST, `No partner found for company ${companyId}`);
             }
 
-            const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+            const itemIds: string[] = [
+                process.env.ITEM_ID_1,
+                process.env.ITEM_ID_2,
+                process.env.ITEM_ID_3
+            ];
 
-            const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+            const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: itemIds.length }, {
+                where: {
+                    item_id: { [Op.in]: itemIds }
+                }, transaction
+            });
+
+            const itemsData: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
                 item_id: item.item_id,
                 order_quantity: item.batch_quantity || item.min_order_quantity,
                 batch_size: item.batch_size
@@ -1123,9 +1137,9 @@ export class CustomerServiceImpl implements CustomerService
                         customer_id: customerId,
                         company_id: companyId,
                         location_id: location.location_id,
-                        partner_id: partners.data[0]?.partner_id,
+                        partner_id: partner?.partner_id,
                         priority: DateUtils.calculatePriority(companyData.subscription.start_date),
-                        items: itemIds
+                        items: itemsData
                     }, { transaction }, service_data);
                 }
             }

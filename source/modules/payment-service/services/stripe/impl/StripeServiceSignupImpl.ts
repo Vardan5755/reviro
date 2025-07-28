@@ -148,6 +148,10 @@ export class StripeServiceSignupImpl implements StripeServiceSignup
                     name: "auto",
                     address: "auto"
                 },
+                payment_method_types: [
+                    "sepa_debit",
+                    "card"
+                ],
                 billing_address_collection: "required",
                 custom_fields: [
                     {

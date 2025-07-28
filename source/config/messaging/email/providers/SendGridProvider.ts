@@ -17,6 +17,7 @@ import fsExtra from "fs-extra";
 import { ValidationResult } from "joi";
 import pino from "pino";
 import { SupportedLocale } from "@common/io/enum/Language";
+import {AuthConstants} from "@modules/auth-service/controllers/io/AuthConstants";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -84,7 +85,13 @@ export class SendGridProvider implements IEmailProvider
             to,
             // TODO: communicate if the subject should be set from here dynamically or from sendgrid directly
             // subject: subject ? subject : SendGridTemplates[data.action].subject,
-            templateId: SendGridTemplates[data.action].templateId
+            templateId: SendGridTemplates[data.action].templateId,
+            trackingSettings: {
+                clickTracking: {
+                    enable: false,
+                    enableText: false
+                }
+            }
         };
 
         switch (data.action)
@@ -141,7 +148,7 @@ export class SendGridProvider implements IEmailProvider
 
         emailBody.dynamicTemplateData = {
             name: `${first_name} ${last_name}`,
-            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${access_token}`
+            url: `${process.env.FRONTEND_HOST}/create-password?access_token=${AuthConstants.BEARER_PREFIX}${access_token}`
         };
     }
 
@@ -163,20 +170,22 @@ export class SendGridProvider implements IEmailProvider
         const {
             first_name,
             last_name,
-            company_name,
+            location_name,
             review_id,
             locale
         } = validation.value;
 
+        const reviewerName: string = `${first_name} ${last_name}`;
+
         emailBody.dynamicTemplateData = {
-            name: `${first_name} ${last_name}`
+            name: reviewerName
         };
 
         const certificateData = {
             ...CertificateContentMappings[locale || SupportedLocale.EN],
-            userName: `${first_name} ${last_name}`,
+            userName: reviewerName,
             createdAt: DateFormatter.formatDate(new Date()),
-            companyName: company_name,
+            locationName: location_name,
             reviewId: review_id
         };
 
@@ -192,7 +201,7 @@ export class SendGridProvider implements IEmailProvider
         emailBody.attachments = [
             {
                 content: StringFormatter.toBase64(attachment),
-                filename: "certificate.pdf",
+                filename: `${location_name}_${first_name}_${last_name}_${(new Date()).toDateString()}.pdf`,
                 type: "application/pdf",
                 disposition: "attachment"
             }
@@ -221,7 +230,8 @@ export class SendGridProvider implements IEmailProvider
 
         const {
             files_path,
-            file_name
+            file_name,
+            full_name,
         } = validation.value;
 
         const attachment: Buffer = await fsExtra.readFile(files_path);
@@ -234,6 +244,10 @@ export class SendGridProvider implements IEmailProvider
                 disposition: "attachment"
             }
         ];
+
+        emailBody.dynamicTemplateData = {
+            name: `${full_name}`,
+        };
     }
 }
 

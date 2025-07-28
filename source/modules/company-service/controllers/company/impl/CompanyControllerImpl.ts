@@ -1,4 +1,4 @@
-import { IDeleteBody } from "@common/io/ICustomService";
+import { IDeleteBody, IOldestDate } from "@common/io/ICustomService";
 import { InstantiationError } from "@errors/InstantiationError";
 import {
     CompanyController
@@ -194,6 +194,32 @@ export class CompanyControllerImpl implements CompanyController
         }
 
         this.handleSuccessResponse(res, companies, true);
+    };
+
+    /**
+     * Handles retrieving a customer's oldest review by its ID.
+     *
+     * @param req - The request object.
+     * @param res - The response object.
+     * @param next - The next middleware function.
+     */
+
+    public fetchOldestReviewDateByCustomerIdHandler: (req: Request, res: Response, next: NextFunction) => Promise<void> = async (req: Request, res: Response, next: NextFunction): Promise<void> =>
+    {
+        let oldestDate: IOldestDate;
+
+        try
+        {
+            oldestDate = await this.service.fetchOldestReviewDateByCustomerId(req.params);
+        }
+        catch (error)
+        {
+            next(error);
+
+            return;
+        }
+
+        this.handleSuccessResponse(res, oldestDate);
     };
 
     /**

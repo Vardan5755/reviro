@@ -179,6 +179,10 @@ export class StripeServiceSelfImpl implements StripeServiceSelf
                 ],
                 allow_promotion_codes: true,
                 payment_method_collection: "always",
+                payment_method_types: [
+                    "sepa_debit",
+                    "card"
+                ],
                 ui_mode: "embedded",
                 redirect_on_completion: "never",
                 ...sessionCreateParams,
