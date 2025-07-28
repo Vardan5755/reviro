@@ -8,7 +8,7 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
-import sharp, {Metadata} from "sharp";
+import sharp, {Metadata, Sharp} from "sharp";
 import {PDFDocument, PDFImage, PDFPage} from "pdf-lib";
 
 /**
@@ -232,36 +232,42 @@ export class QrUtils
      * @param pngPath - The path to the PNG image.
      * @param pdfPath - The destination path for the generated PDF.
      */
-    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> => {
+    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
+    {
         try
         {
-            const image = sharp(pngPath).png({ quality: 100 });
-            const imageBuffer: Buffer = await image.toBuffer();
-            const imageMetadata: Metadata = await image.metadata();
+            const upscaleSize = 1500;
 
-            if (!imageMetadata.width || !imageMetadata.height)
-            {
-                throw new Error("Image dimensions could not be determined.");
-            }
+            const image: Sharp = sharp(pngPath)
+                .resize({ width: upscaleSize, height: upscaleSize, fit: 'contain', withoutEnlargement: false })
+                .png({ quality: 100 });
+
+            const imageBuffer: Buffer = await image.toBuffer();
+            const imageMetadata: Metadata = await sharp(imageBuffer).metadata();
+
+            console.log(`📐 Embedding image at: ${imageMetadata.width} x ${imageMetadata.height}`);
 
             const pdfDoc: PDFDocument = await PDFDocument.create();
             const pngImage: PDFImage = await pdfDoc.embedPng(imageBuffer);
 
-            const page: PDFPage = pdfDoc.addPage([imageMetadata.width, imageMetadata.height]);
+            const page: PDFPage = pdfDoc.addPage([imageMetadata.width!, imageMetadata.height!]);
 
             page.drawImage(pngImage, {
                 x: 0,
                 y: 0,
-                width: imageMetadata.width,
-                height: imageMetadata.height,
+                width: imageMetadata.width!,
+                height: imageMetadata.height!
             });
 
             const pdfBytes: Uint8Array = await pdfDoc.save();
             fs.writeFileSync(pdfPath, pdfBytes);
+
+            console.log(`✅ PDF saved at: ${pdfPath}`);
         }
         catch (error)
         {
             throw new Error(`Failed to convert PNG to PDF: ${error.message}`);
         }
     };
+
 }
