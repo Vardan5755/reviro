@@ -8,8 +8,8 @@ import fsExtra from "fs-extra";
 import fsp from "fs/promises";
 import path from "path";
 import QRCode, { QRCodeToFileOptions } from "qrcode";
-import sharp, {Metadata, Sharp} from "sharp";
-import {PDFDocument, PDFImage, PDFPage} from "pdf-lib";
+import sharp from "sharp";
+import { PDFDocument } from "pdf-lib";
 
 /**
  * Utility class for QR code generation.
@@ -71,29 +71,27 @@ export class QrUtils
             );
             await fsp.mkdir(batchFolder, { recursive: true });
 
-            const qrPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
-            const templateDest: string = path.join(batchFolder, "template.pdf");
+            const qrPngPath: string = path.join(batchFolder, `batch-${batchNumber}.png`);
+            const qrPdfPath: string = path.join(batchFolder, `batch-${batchNumber}.pdf`);
 
-            await QRCode.toFile(qrPath, url, {
-                type: 'png',
-                scale: 15,
-                margin: 1
+            await QRCode.toFile(qrPngPath, url, {
+                type: "png",
+                margin: 1,
+                scale: 15
             });
 
-            await QrUtils.convertPngToPdf(`${QrUtils.FILE_DIRECTORY}${templatePath}`, templateDest);
+            await QrUtils.convertPngToPdf(qrPngPath, qrPdfPath);
 
-            return {
-                absolutePath: qrPath,
+            return{
+                absolutePath: qrPngPath,
                 relativePath: `/uploads/qr-codes/temp-zips/order-${orderId}/${itemName}/batch-${batchNumber}.png`
             };
         }
         catch (error)
         {
-            console.error("QR Generation Error:", error);
             throw new ServerError(ServerError.INTERNAL, `Error generating QR code: ${error.message}`);
         }
     }
-
 
     /**
      * Build zip archive
@@ -226,48 +224,39 @@ export class QrUtils
         };
     }
 
+
     /**
      * Converts a PNG image to a high-quality PDF using pdf-lib.
      *
      * @param pngPath - The path to the PNG image.
      * @param pdfPath - The destination path for the generated PDF.
      */
-    private static convertPngToPdf = async (pngPath: string, pdfPath: string): Promise<void> =>
-    {
-        try
-        {
-            const upscaleSize = 1500;
 
-            const image: Sharp = sharp(pngPath)
-                .resize({ width: upscaleSize, height: upscaleSize, fit: 'contain', withoutEnlargement: false })
-                .png({ quality: 100 });
+    private static async convertPngToPdf(pngPath: string, pdfPath: string): Promise<void> {
+        try {
+            const imageBuffer = await sharp(pngPath).png().toBuffer();
+            const metadata = await sharp(imageBuffer).metadata();
 
-            const imageBuffer: Buffer = await image.toBuffer();
-            const imageMetadata: Metadata = await sharp(imageBuffer).metadata();
+            if (!metadata.width || !metadata.height) {
+                throw new Error("Invalid image dimensions.");
+            }
 
-            console.log(`📐 Embedding image at: ${imageMetadata.width} x ${imageMetadata.height}`);
+            const pdfDoc = await PDFDocument.create();
+            const pngImage = await pdfDoc.embedPng(imageBuffer);
 
-            const pdfDoc: PDFDocument = await PDFDocument.create();
-            const pngImage: PDFImage = await pdfDoc.embedPng(imageBuffer);
-
-            const page: PDFPage = pdfDoc.addPage([imageMetadata.width!, imageMetadata.height!]);
-
+            const page = pdfDoc.addPage([metadata.width, metadata.height]);
             page.drawImage(pngImage, {
                 x: 0,
                 y: 0,
-                width: imageMetadata.width!,
-                height: imageMetadata.height!
+                width: metadata.width,
+                height: metadata.height
             });
 
-            const pdfBytes: Uint8Array = await pdfDoc.save();
-            fs.writeFileSync(pdfPath, pdfBytes);
-
-            console.log(`✅ PDF saved at: ${pdfPath}`);
-        }
-        catch (error)
-        {
+            const pdfBytes = await pdfDoc.save();
+            await fsp.writeFile(pdfPath, pdfBytes);
+        } catch (error) {
             throw new Error(`Failed to convert PNG to PDF: ${error.message}`);
         }
-    };
+    }
 
 }
