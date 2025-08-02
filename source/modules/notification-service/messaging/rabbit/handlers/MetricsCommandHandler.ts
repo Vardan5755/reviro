@@ -84,14 +84,28 @@ export class MetricsCommandHandler implements Consumer
             return;
         }
 
+        logger.info({
+            step: "handle_message",
+            message: "Validated metric message",
+            payload: validation.value
+        });
+
         // TODO: Handle duplicate messages and ensure exactly-once processing
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+        logger.info({ step: "transaction_start" });
 
         try
         {
             const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
             const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
+
+            logger.info({
+                step: "metrics_maps_built",
+                locationCount: locationMetricsMap.size,
+                companyCount: companyMetricsMap.size
+            });
 
             await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
@@ -99,12 +113,15 @@ export class MetricsCommandHandler implements Consumer
             const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
+            logger.info({ step: "transaction_commit" });
+
             await transaction.commit();
 
             this.channel.ack(message);
         }
         catch (error)
         {
+            logger.warn({ step: "transaction_rollback", reason: error.message });
             logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             this.channel.nack(message);
@@ -133,7 +150,17 @@ export class MetricsCommandHandler implements Consumer
 
         for (let i = 0; i < ids.length; i += batchSize)
         {
+
             const batchIds: string[] = ids.slice(i, i + batchSize);
+
+            logger.info({
+                step: "upsert_batch_start",
+                idKey,
+                batchStart: i,
+                batchEnd: i + batchSize,
+                totalInBatch: batchIds.length
+            });
+
             const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
                 id,
                 metricsMap.get(id)!
@@ -180,6 +207,8 @@ export class MetricsCommandHandler implements Consumer
             newMetrics
         ] of metricsMap.entries())
         {
+
+            logger.info(`[Debug] Processing ${idKey}: ${id} | metrics: ${JSON.stringify(newMetrics)}`);
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
             let total_reviews: number = Number(newMetrics.total_reviews) || 0;
@@ -199,7 +228,9 @@ export class MetricsCommandHandler implements Consumer
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
-            const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
+            const rating: number = total_reviews > 0
+                ? NumberFormatter.toDecimal(rating_sum / total_reviews)
+                : 0;
 
             upsertData.push({
                 [idKey]: id,
@@ -212,17 +243,31 @@ export class MetricsCommandHandler implements Consumer
             });
         }
 
-        await model.bulkCreate(upsertData, {
-            updateOnDuplicate: [
-                "total_reviews",
-                "total_good",
-                "total_bad",
-                "rating",
-                "chart_data",
-                "total_trees"
-            ],
-            transaction
-        });
+        try {
+            await model.bulkCreate(upsertData,
+                {
+                updateOnDuplicate: [
+                    "total_reviews",
+                    "total_good",
+                    "total_bad",
+                    "rating",
+                    "chart_data",
+                    "total_trees"
+                ],
+                transaction
+            });
+        }
+        catch (err)
+        {
+            logger.error({
+                step: "bulkCreate_failure",
+                idKey,
+                error: err.message,
+                failedBatchSample: upsertData.slice(0, 3) // Avoid logging entire batch if huge
+            });
+
+            logger.error(`🚨 Failed to bulkCreate ${idKey} metrics: ${err.message}`, err);
+        }
     }
 
     /**
@@ -355,8 +400,19 @@ export class MetricsCommandHandler implements Consumer
 
         for (const data of newChartData)
         {
+            logger.debug({
+                step: "merge_chart_data",
+                existingCount: existingChartData.length,
+                newCount: newChartData.length
+            });
             if (chartDataMap.has(data.timestamp))
             {
+                logger.info({
+                    service: "metrics-command-handler",
+                    env: process.env.NODE_ENV,
+                    dbHost: process.env.DB_HOST,
+                    queue: process.env.RABBIT_QUEUE_NAME
+                });
                 const existingData: IChartData = chartDataMap.get(data.timestamp)!;
                 existingData.good += data.good;
                 existingData.bad += data.bad;
