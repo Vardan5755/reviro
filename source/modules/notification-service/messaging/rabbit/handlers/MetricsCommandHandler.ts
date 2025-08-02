@@ -182,19 +182,19 @@ export class MetricsCommandHandler implements Consumer
         {
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
-            let total_reviews: number = Number(newMetrics.total_reviews);
-            let total_good: number = Number(newMetrics.total_good);
-            let total_bad: number = Number(newMetrics.total_bad);
-            let rating_sum: number = Number(newMetrics.rating_sum);
+            let total_reviews: number = Number(newMetrics.total_reviews) || 0;
+            let total_good: number = Number(newMetrics.total_good) || 0;
+            let total_bad: number = Number(newMetrics.total_bad) || 0;
+            let rating_sum: number = Number(newMetrics.rating_sum) || 0;
             let chart_data: IChartData[] = newMetrics.chart_data || [];
             let total_trees: number = Number(newMetrics.total_trees) || 0;
 
             if (existing)
             {
-                total_reviews += Number(existing.total_reviews);
-                total_good += Number(existing.total_good);
-                total_bad += Number(existing.total_bad);
-                rating_sum += Number(existing.rating) * Number(existing.total_reviews);
+                total_reviews += Number(existing.total_reviews) || 0;
+                total_good += Number(existing.total_good) || 0;
+                total_bad += Number(existing.total_bad) || 0;
+                rating_sum += (Number(existing.rating) || 0) * (Number(existing.total_reviews) || 0);
                 total_trees += Number(existing.total_trees) || 0;
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
