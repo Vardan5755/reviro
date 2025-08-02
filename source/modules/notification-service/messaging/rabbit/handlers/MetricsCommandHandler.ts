@@ -76,6 +76,9 @@ export class MetricsCommandHandler implements Consumer
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
+        logger.info(`handle: Received ${validation.value.length} reviews`);
+        logger.debug(`Sample review: ${JSON.stringify(validation.value[0], null, 2)}`);
+
 
         if (validation.error)
         {
@@ -172,7 +175,11 @@ export class MetricsCommandHandler implements Consumer
         transaction: Transaction
     ): Promise<void>
     {
+        logger.info(`processBatch: Processing ${metricsMap.size} records for model: ${model.name}, idKey: ${idKey}`);
+
         const ids: string[] = Array.from(metricsMap.keys());
+
+        logger.info(`[${idKey}] IDs to upsert: ${JSON.stringify(ids)}`);
 
         const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
             where: { [idKey]: { [Op.in]: ids } },
@@ -233,6 +240,9 @@ export class MetricsCommandHandler implements Consumer
             });
         }
 
+        logger.info(`[${idKey}] Upserting ${upsertData.length} rows into ${model.name}`);
+        logger.debug(`[${idKey}] Upsert data sample: ${JSON.stringify(upsertData.slice(0, 3), null, 2)}`);
+
         await model.bulkCreate(upsertData,
             {
                 updateOnDuplicate: [
@@ -245,6 +255,9 @@ export class MetricsCommandHandler implements Consumer
                 ],
                 transaction
             });
+
+        logger.info(`[${idKey}] Bulk create succeeded for ${model.name}`);
+
     }
 
     /**
