@@ -568,39 +568,63 @@ export class ReviewsCommandHandler implements Consumer
      *
      * @param reviews
      */
-    private async butchPublishReviews(reviews: IReview[]): Promise<void>
-    {
+    private async butchPublishReviews(reviews: IReview[]): Promise<void> {
         const { exchanges, queues } = RabbitConfig;
-
         const totalBatches: number = Math.ceil(reviews.length / ReviewsCommandHandler.BATCH_SIZE);
+
+        console.log(`Total reviews: ${reviews.length}, total batches: ${totalBatches}`);
 
         for (let i = 0; i < totalBatches; i++)
         {
-            const batch: IReview[] = reviews.slice(i * ReviewsCommandHandler.BATCH_SIZE, (i + 1) * ReviewsCommandHandler.BATCH_SIZE);
-            await RabbitManager.getInstance().publish(batch, exchanges.metricsChangesExchange.name, queues.metricsCommand.bindingKey);
+            const batch = reviews.slice(i * ReviewsCommandHandler.BATCH_SIZE, (i + 1) * ReviewsCommandHandler.BATCH_SIZE);
+            console.log(`📦 Processing batch ${i + 1}/${totalBatches} with ${batch.length} reviews`);
 
-            const reviewsToSendCertificate: IReview[] = batch.filter((review: IReview): boolean => review.email !== null && review.source === ReviewConstants.REVIRO);
-
-            for (const review of reviewsToSendCertificate)
+            try
             {
-                await RabbitManager.getInstance().publish({
-                    from: process.env.FROM_MAIL,
-                    to: review.email,
-                    subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
-                    data: {
-                        action: Actions.SEND_CERTIFICATE,
-                        first_name: review.first_name,
-                        last_name: review.last_name,
-                        company_name: review.full_address,
-                        review_id: review.review_id
-                    }
-                },
-                queues.notificationCommand.exchange,
-                queues.notificationCommand.bindingKey
+                await RabbitManager.getInstance().publish(
+                    batch,
+                    exchanges.metricsChangesExchange.name,
+                    queues.metricsCommand.bindingKey
                 );
+
+                const reviewsToSendCertificate: IReview[] = batch.filter(
+                    (review) => review.email !== null && review.source === ReviewConstants.REVIRO
+                );
+
+                for (const review of reviewsToSendCertificate)
+                {
+                    try
+                    {
+                        await RabbitManager.getInstance().publish(
+                            {
+                                from: process.env.FROM_MAIL,
+                                to: review.email,
+                                subject: SendGridTemplates[Actions.SEND_CERTIFICATE].subject,
+                                data: {
+                                    action: Actions.SEND_CERTIFICATE,
+                                    first_name: review.first_name,
+                                    last_name: review.last_name,
+                                    company_name: review.full_address,
+                                    review_id: review.review_id
+                                }
+                            },
+                            queues.notificationCommand.exchange,
+                            queues.notificationCommand.bindingKey
+                        );
+                    }
+                    catch (innerErr)
+                    {
+                        console.error(`❌ Failed to send certificate for review ${review.review_id}:`, innerErr);
+                    }
+                }
+            }
+            catch (err)
+            {
+                console.error(`❌ Failed to publish metrics batch ${i + 1}:`, err);
             }
         }
     }
+
 
     /**
      * Generates a hash for a review.
