@@ -201,6 +201,10 @@ export class MetricsCommandHandler implements Consumer
             newMetrics
         ] of metricsMap.entries())
         {
+            if (!newMetrics) {
+                logger.error(`[${idKey}] No metrics found for ID: ${id}. Skipping.`);
+                continue;
+            }
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
             let total_reviews: number = Number(newMetrics.total_reviews) || 0;
