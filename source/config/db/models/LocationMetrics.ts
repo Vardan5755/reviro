@@ -43,7 +43,7 @@ export default class LocationMetrics extends Model<ILocationMetrics, LocationMet
     @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
     declare total_bad: number;
 
-    @Column({ type: DataType.FLOAT, allowNull: false, defaultValue: 0 })
+    @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
     declare rating: number;
 
     @Column({ type: DataType.NUMBER, allowNull: false, defaultValue: 0 })
