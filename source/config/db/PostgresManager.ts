@@ -69,6 +69,7 @@ export class PostgresManager extends ServiceManager
             username,
             password,
             dialect,
+            logging,
             pool: { max, min, acquire, idle },
             retry: { max_retry, match_options }
         } = Config.getInstance().postgresConfig;
@@ -83,7 +84,7 @@ export class PostgresManager extends ServiceManager
             username: process.env.POSTGRES_USER || username,
             password: process.env.POSTGRES_PASSWORD || password,
             dialect: dialect,
-            logging: console.log,
+            logging: logging,
             pool: { max, min, acquire, idle },
             retry: { max: max_retry, match: match_options },
             dialectOptions: sslEnabled
