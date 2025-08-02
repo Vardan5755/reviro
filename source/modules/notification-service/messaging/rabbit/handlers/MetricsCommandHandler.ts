@@ -76,9 +76,6 @@ export class MetricsCommandHandler implements Consumer
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
-        logger.info(`handle: Received ${validation.value.length} reviews`);
-        logger.debug(`Sample review: ${JSON.stringify(validation.value[0], null, 2)}`);
-
 
         if (validation.error)
         {
@@ -91,7 +88,6 @@ export class MetricsCommandHandler implements Consumer
         // TODO: Handle duplicate messages and ensure exactly-once processing
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
-        logger.info("Transaction started for metrics processing");
 
         try
         {
@@ -101,8 +97,6 @@ export class MetricsCommandHandler implements Consumer
 
             const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
-            logger.info(`Company metrics to upsert: ${companyMetricsMap.size}`);
-
             await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
@@ -111,13 +105,11 @@ export class MetricsCommandHandler implements Consumer
 
 
             await transaction.commit();
-            logger.info("Transaction committed successfully");
 
             this.channel.ack(message);
         }
         catch (error)
         {
-            logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             logger.error("Transaction rolled back due to error");
             this.channel.nack(message);
@@ -174,19 +166,12 @@ export class MetricsCommandHandler implements Consumer
         transaction: Transaction
     ): Promise<void>
     {
-        logger.info(`processBatch: Processing ${metricsMap.size} records for model: ${model.name}, idKey: ${idKey}`);
-
         const ids: string[] = Array.from(metricsMap.keys());
-
-        logger.info(`[${idKey}] IDs to upsert: ${JSON.stringify(ids)}`);
 
         const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
             where: { [idKey]: { [Op.in]: ids } },
             transaction
         });
-
-        logger.info(`[${idKey}] Found existing rows: ${existingMetrics.map(m => m[idKey]).join(", ")}`);
-
 
         const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
 
@@ -213,6 +198,9 @@ export class MetricsCommandHandler implements Consumer
             let chart_data: IChartData[] = newMetrics.chart_data || [];
             let total_trees: number = Number(newMetrics.total_trees) || 0;
 
+            console.log(`${idKey} 0 `, total_reviews);
+            console.log(existing.total_reviews);
+
             if (existing)
             {
                 total_reviews += Number(existing.total_reviews) || 0;
@@ -222,6 +210,8 @@ export class MetricsCommandHandler implements Consumer
                 total_trees += Number(existing.total_trees) || 0;
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
+
+            console.log(`${idKey} 1 `, total_reviews);
 
             const rating: number = total_reviews > 0
                 ? NumberFormatter.toDecimal(rating_sum / total_reviews)
@@ -238,9 +228,6 @@ export class MetricsCommandHandler implements Consumer
             });
         }
 
-        logger.info(`[${idKey}] Upserting ${upsertData.length} rows into ${model.name}`);
-        logger.debug(`[${idKey}] Upsert data sample: ${JSON.stringify(upsertData.slice(0, 3), null, 2)}`);
-
         await model.bulkCreate(upsertData,
             {
                 updateOnDuplicate: [
@@ -253,9 +240,6 @@ export class MetricsCommandHandler implements Consumer
                 ],
                 transaction
             });
-
-        logger.info(`[${idKey}] Bulk create succeeded for ${model.name}`);
-
     }
 
     /**
