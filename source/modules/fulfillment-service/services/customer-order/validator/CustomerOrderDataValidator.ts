@@ -123,6 +123,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).required(),
+        amount: joi.number().required(),
         customer: CustomerDataValidator.outputSchema.allow(Constants.NULL),
         company: CompanyDataValidator.outputSchema.allow(Constants.NULL),
         location: LocationDataValidator.outputSchema.allow(Constants.NULL),
@@ -161,6 +162,7 @@ export class CustomerOrderDataValidator
             version: Constants.UUIDV4,
             separator: Constants.SEPARATOR
         }).allow(Constants.NULL),
+        amount: joi.number().allow(Constants.NULL, Constants.EMPTY_STRING),
         items: joi.array().items(ItemDataValidator.outputSchema).allow(Constants.NULL, Constants.EMPTY_STRING),
         tracking_id: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),
         status: joi.string().max(Constants.MAX_STRING_LENGTH).allow(Constants.NULL, Constants.EMPTY_STRING),

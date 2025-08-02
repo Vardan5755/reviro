@@ -1,7 +1,7 @@
 import { Constants } from "@common/io/Constants";
 import { LoginTypes } from "@common/io/enum/LoginTypes";
 import { ValidationTypes } from "@common/io/enum/ResponseTypes";
-import { IById, IDeleteBody } from "@common/io/ICustomService";
+import { IById, IDeleteBody, IOldestDate } from "@common/io/ICustomService";
 import Company from "@config/db/models/Company";
 import Location from "@config/db/models/Location";
 import LocationMetrics from "@config/db/models/LocationMetrics";
@@ -25,10 +25,13 @@ import {
 } from "@modules/fulfillment-service/services/customer-order/impl/CustomerOrderServiceImpl";
 import { ItemServiceImpl } from "@modules/fulfillment-service/services/item/impl/ItemServiceImpl";
 import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
-import { OrderStatus } from "@modules/fulfillment-service/services/order/io/IOrder";
 import { PartnerServiceImpl } from "@modules/fulfillment-service/services/partner/impl/PartnerServiceImpl";
 import { IPartner } from "@modules/fulfillment-service/services/partner/io/IPartner";
-import { ILocation, ILocationBulk, ILocationBulkSelf } from "@modules/location-service/services/io/ILocation";
+import {
+    ILocation,
+    ILocationBulk,
+    ILocationBulkSelf,
+} from "@modules/location-service/services/io/ILocation";
 import { LocationService } from "@modules/location-service/services/location/LocationService";
 import { LocationDataValidator } from "@modules/location-service/services/location/validator/LocationDataValidator";
 import { Actions } from "@modules/notification-service/messaging/rabbit/io/Actions";
@@ -44,12 +47,14 @@ import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
 import process from "node:process";
 import pino from "pino";
-import { FindOptions, Transaction } from "sequelize";
+import { FindOptions, Op, Transaction } from "sequelize";
 import { StripeServiceImpl } from "@modules/payment-service/services/stripe/impl/StripeServiceImpl";
 import { IGenerateTemplateGroup } from "@modules/location-service/services/template/generator/io/IGenerator";
 import { TemplateServiceImpl } from "@modules/location-service/services/template/impl/TemplateServiceImpl";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
+import { BadRequestError } from "@errors/BadRequestError";
+import { OrderStatus } from "@modules/fulfillment-service/services/order/io/IOrder";
 
 const logger: pino.Logger = createLogger(module);
 
@@ -240,7 +245,17 @@ export class LocationServiceImpl implements LocationService
                         include: [
                             {
                                 model: Subscription,
-                                attributes: ["start_date"]
+                                attributes: [
+                                    "subscription_id",
+                                    "start_date",
+                                    "company_id",
+                                    "customer_id",
+                                    "currency",
+                                    "price_id",
+                                    "licence_billing_cycle",
+                                    "created_at",
+                                    "updated_at"
+                                ]
                             }
                         ]
                     }
@@ -311,10 +326,28 @@ export class LocationServiceImpl implements LocationService
 
             if (process.env.IS_FULFILLMENT_ENABLED === "true")
             {
-                const partners: IPaginatedResult<IPartner> = await PartnerServiceImpl.getInstance().fetchAll({ limit: 1 }, { transaction });
-                const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: 3 }, { transaction });
+                const partner: IPartner = await PartnerServiceImpl.getInstance().fetchById({
+                    id: process.env.PARTNER_ID
+                }, { transaction });
 
-                const itemIds: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
+                if (!partner)
+                {
+                    throw new BadRequestError(BadRequestError.INVALID_REQUEST, `No partner found for company ${company_id}`);
+                }
+
+                const itemIds: string[] = [
+                    process.env.ITEM_ID_1,
+                    process.env.ITEM_ID_2,
+                    process.env.ITEM_ID_3
+                ];
+
+                const items: IPaginatedResult<IItem> = await ItemServiceImpl.getInstance().fetchAll({ limit: itemIds.length }, {
+                    where: {
+                        item_id: { [Op.in]: itemIds }
+                    }, transaction
+                });
+
+                const itemsData: Partial<IItem>[] = items.data.map((item: IItem): Partial<IItem> => ({
                     item_id: item.item_id,
                     order_quantity: item.batch_quantity || item.min_order_quantity,
                     batch_size: item.batch_size
@@ -327,9 +360,9 @@ export class LocationServiceImpl implements LocationService
                         customer_id,
                         company_id,
                         location_id: location.location_id,
-                        partner_id: partners.data[0]?.partner_id,
+                        partner_id: partner?.partner_id,
                         priority: DateUtils.calculatePriority(customer.companies[0]?.subscription?.start_date),
-                        items: itemIds
+                        items: itemsData
                     }, { transaction });
                 }
             }
@@ -563,6 +596,53 @@ export class LocationServiceImpl implements LocationService
 
         return <IPaginatedResult<ILocation>> this.validateOutput(locations, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    /**
+     * Gets a location the oldest review by location ID.
+     *
+     * @param body - The request body containing location ID.
+     * @param options - The options for the query.
+     * @returns The location with the specified ID.
+     * @throws ValidationError if validation fails.
+     * @throws ServerError if location retrieval fails.
+     */
+
+    public async fetchOldestReviewDateByLocationId(body: Partial<IById>, options: FindOptions = {}): Promise<IOldestDate>
+    {
+        const { id } = body;
+
+        const cacheKey: string = this.cacheUtils.hashCacheKey(`${id}:oldest-location-review-date:options=${this.cacheUtils.serializeCacheKeyOptions(options)}`, CacheKeys.LOCATION);
+
+        const cachedDate: IOldestDate = await this.cacheUtils.get(cacheKey);
+
+        if (cachedDate)
+        {
+            return cachedDate;
+        }
+
+        let timestamp: number;
+
+        try
+        {
+            timestamp = await Review.min('time', {
+                where: { location_id: id },
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch oldest review date: ${error.message}`);
+        }
+
+        if (!timestamp)
+        {
+            throw new ServerError(ServerError.NOT_FOUND, `No reviews found for location id ${id}`);
+        }
+
+        await this.cacheUtils.put(cacheKey, { timestamp });
+
+        return { timestamp };
+    }
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

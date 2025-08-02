@@ -38,15 +38,16 @@ export class SendgridDataValidator
         }),
         first_name: joi.when("action", {
             is: Actions.ONBOARD_CUSTOMER,
-            then: joi.string().required(),
+            then: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
             otherwise: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
         }),
         last_name: joi.when("action", {
             is: Actions.ONBOARD_CUSTOMER,
-            then: joi.string().required(),
+            then: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
             otherwise: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING)
         })
     }).xor("user_id", "customer_id");
+
 
     /**
      * Schema for validating the request body of sending a certificate email.
@@ -62,7 +63,7 @@ export class SendgridDataValidator
         first_name: joi.string().required(),
         last_name: joi.string().required(),
         locale: joi.string().default(SupportedLocale.EN),
-        company_name: joi.string().required()
+        location_name: joi.string().required()
     });
 
     /**
@@ -73,7 +74,8 @@ export class SendgridDataValidator
     private static sendOrderFilesBody: ObjectSchema = joi.object().keys({
         action: joi.string().valid(...Object.values(Actions)).required(),
         files_path: joi.string().required(),
-        file_name: joi.string().required()
+        file_name: joi.string().required(),
+        full_name: joi.string().required()
     });
 
     /**
