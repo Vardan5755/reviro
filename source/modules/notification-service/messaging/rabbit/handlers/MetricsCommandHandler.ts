@@ -189,11 +189,6 @@ export class MetricsCommandHandler implements Consumer
             newMetrics
         ] of metricsMap.entries())
         {
-            if (!newMetrics)
-            {
-                logger.error(`[${idKey}] No metrics found for ID: ${id}. Skipping.`);
-                continue;
-            }
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
             let total_reviews: number = Number(newMetrics.total_reviews) || 0;
@@ -204,16 +199,17 @@ export class MetricsCommandHandler implements Consumer
             let total_trees: number = Number(newMetrics.total_trees) || 0;
 
             console.log(`${idKey} 0 `, total_reviews);
-            console.log(existing.total_reviews);
 
             if (existing)
             {
-                total_reviews += Number(existing?.total_reviews) || 0;
-                total_good += Number(existing?.total_good) || 0;
-                total_bad += Number(existing?.total_bad) || 0;
-                rating_sum += (Number(existing?.rating) || 0) * (Number(existing?.total_reviews) || 0);
-                total_trees += Number(existing?.total_trees) || 0;
-                chart_data = this.mergeChartData(existing?.chart_data || [], newMetrics?.chart_data || []);
+                console.log(existing.total_reviews);
+
+                total_reviews += Number(existing.total_reviews) || 0;
+                total_good += Number(existing.total_good) || 0;
+                total_bad += Number(existing.total_bad) || 0;
+                rating_sum += (Number(existing.rating) || 0) * (Number(existing.total_reviews) || 0);
+                total_trees += Number(existing.total_trees) || 0;
+                chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
             console.log(`${idKey} 1 `, total_reviews);
