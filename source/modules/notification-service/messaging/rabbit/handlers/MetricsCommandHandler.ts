@@ -109,7 +109,6 @@ export class MetricsCommandHandler implements Consumer
             const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
-
             await transaction.commit();
             logger.info("Transaction committed successfully");
 
@@ -146,10 +145,7 @@ export class MetricsCommandHandler implements Consumer
 
         for (let i = 0; i < ids.length; i += batchSize)
         {
-
             const batchIds: string[] = ids.slice(i, i + batchSize);
-
-
             const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
                 id,
                 metricsMap.get(id)!
@@ -203,7 +199,6 @@ export class MetricsCommandHandler implements Consumer
             newMetrics
         ] of metricsMap.entries())
         {
-
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
             let total_reviews: number = Number(newMetrics.total_reviews) || 0;
