@@ -647,9 +647,16 @@ export class ReviewServiceImpl implements ReviewService
             fields: "name,full_address,rating,reviews,reviews_data,google_id,place_id,reviews_link,reviews_id,location_link"
         };
 
-        if (!uniquePlace.is_initial_fetch)
+        if (uniquePlace.is_initial_fetch)
+        {
+            params.async = true;
+            params.use_cache = false;
+        }
+        else
         {
             params.cutoff = cutoffTimestamp;
+            params.async = true;
+            params.use_cache = true;
         }
 
         const options: AxiosRequestConfig = {
