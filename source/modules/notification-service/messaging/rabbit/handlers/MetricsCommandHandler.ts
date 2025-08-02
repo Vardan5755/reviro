@@ -76,6 +76,10 @@ export class MetricsCommandHandler implements Consumer
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
+        logger.info(`handle: Received ${validation.value.length} reviews`);
+        logger.debug(`Sample review: ${JSON.stringify(validation.value[0], null, 2)}`);
+
+
         if (validation.error)
         {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
@@ -84,28 +88,20 @@ export class MetricsCommandHandler implements Consumer
             return;
         }
 
-        logger.info({
-            step: "handle_message",
-            message: "Validated metric message",
-            payload: validation.value
-        });
-
         // TODO: Handle duplicate messages and ensure exactly-once processing
 
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
-
-        logger.info({ step: "transaction_start" });
+        logger.info("Transaction started for metrics processing");
 
         try
         {
             const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
+
+            logger.info(`Location metrics to upsert: ${locationMetricsMap.size}`);
+
             const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
-            logger.info({
-                step: "metrics_maps_built",
-                locationCount: locationMetricsMap.size,
-                companyCount: companyMetricsMap.size
-            });
+            logger.info(`Company metrics to upsert: ${companyMetricsMap.size}`);
 
             await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
@@ -113,17 +109,17 @@ export class MetricsCommandHandler implements Consumer
             const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
-            logger.info({ step: "transaction_commit" });
 
             await transaction.commit();
+            logger.info("Transaction committed successfully");
 
             this.channel.ack(message);
         }
         catch (error)
         {
-            logger.warn({ step: "transaction_rollback", reason: error.message });
             logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
+            logger.error("Transaction rolled back due to error");
             this.channel.nack(message);
         }
     }
@@ -153,13 +149,6 @@ export class MetricsCommandHandler implements Consumer
 
             const batchIds: string[] = ids.slice(i, i + batchSize);
 
-            logger.info({
-                step: "upsert_batch_start",
-                idKey,
-                batchStart: i,
-                batchEnd: i + batchSize,
-                totalInBatch: batchIds.length
-            });
 
             const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
                 id,
@@ -185,12 +174,19 @@ export class MetricsCommandHandler implements Consumer
         transaction: Transaction
     ): Promise<void>
     {
+        logger.info(`processBatch: Processing ${metricsMap.size} records for model: ${model.name}, idKey: ${idKey}`);
+
         const ids: string[] = Array.from(metricsMap.keys());
+
+        logger.info(`[${idKey}] IDs to upsert: ${JSON.stringify(ids)}`);
 
         const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
             where: { [idKey]: { [Op.in]: ids } },
             transaction
         });
+
+        logger.info(`[${idKey}] Found existing rows: ${existingMetrics.map(m => m[idKey]).join(", ")}`);
+
 
         const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
 
@@ -208,7 +204,6 @@ export class MetricsCommandHandler implements Consumer
         ] of metricsMap.entries())
         {
 
-            logger.info(`[Debug] Processing ${idKey}: ${id} | metrics: ${JSON.stringify(newMetrics)}`);
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
             let total_reviews: number = Number(newMetrics.total_reviews) || 0;
@@ -243,9 +238,11 @@ export class MetricsCommandHandler implements Consumer
             });
         }
 
-        try {
-            await model.bulkCreate(upsertData,
-                {
+        logger.info(`[${idKey}] Upserting ${upsertData.length} rows into ${model.name}`);
+        logger.debug(`[${idKey}] Upsert data sample: ${JSON.stringify(upsertData.slice(0, 3), null, 2)}`);
+
+        await model.bulkCreate(upsertData,
+            {
                 updateOnDuplicate: [
                     "total_reviews",
                     "total_good",
@@ -256,18 +253,9 @@ export class MetricsCommandHandler implements Consumer
                 ],
                 transaction
             });
-        }
-        catch (err)
-        {
-            logger.error({
-                step: "bulkCreate_failure",
-                idKey,
-                error: err.message,
-                failedBatchSample: upsertData.slice(0, 3) // Avoid logging entire batch if huge
-            });
 
-            logger.error(`🚨 Failed to bulkCreate ${idKey} metrics: ${err.message}`, err);
-        }
+        logger.info(`[${idKey}] Bulk create succeeded for ${model.name}`);
+
     }
 
     /**
@@ -400,19 +388,8 @@ export class MetricsCommandHandler implements Consumer
 
         for (const data of newChartData)
         {
-            logger.debug({
-                step: "merge_chart_data",
-                existingCount: existingChartData.length,
-                newCount: newChartData.length
-            });
             if (chartDataMap.has(data.timestamp))
             {
-                logger.info({
-                    service: "metrics-command-handler",
-                    env: process.env.NODE_ENV,
-                    dbHost: process.env.DB_HOST,
-                    queue: process.env.RABBIT_QUEUE_NAME
-                });
                 const existingData: IChartData = chartDataMap.get(data.timestamp)!;
                 existingData.good += data.good;
                 existingData.bad += data.bad;
