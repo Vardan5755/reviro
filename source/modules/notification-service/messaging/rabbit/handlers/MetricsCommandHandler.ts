@@ -110,6 +110,16 @@ export class MetricsCommandHandler implements Consumer
         }
         catch (error)
         {
+            logger.error({
+                msg: "Error handling metrics command",
+                error: {
+                    message: error.message,
+                    stack: error.stack,
+                    name: error.name,
+                    full: error
+                }
+            });
+
             await transaction.rollback();
             logger.error("Transaction rolled back due to error");
             this.channel.nack(message);
