@@ -139,6 +139,7 @@ export class MetricsCommandHandler implements Consumer
     ): Promise<void>
     {
         const ids: string[] = Array.from(metricsMap.keys());
+        const existingMetricsMap: Map<string, any> = new Map();
 
         for (let i = 0; i < ids.length; i += batchSize)
         {
@@ -147,61 +148,56 @@ export class MetricsCommandHandler implements Consumer
                 id,
                 metricsMap.get(id)!
             ]));
-            await this.processBatch(model, batchMetricsMap, idKey, transaction);
+            await this.processBatch(model, batchMetricsMap, idKey, existingMetricsMap, transaction);
         }
     }
 
     /**
      * Processes a batch of metrics.
      *
-     * @param model - The model to use.
-     * @param metricsMap - The metrics map.
-     * @param idKey - The key to use for the id.
-     * @param transaction - The transaction.
+     * @param model - The Sequelize model to use (LocationMetrics, CompanyMetrics, or CustomerMetrics).
+     * @param metricsMap - A map of new metric values keyed by their corresponding ID.
+     * @param idKey - The key to use for the ID field (e.g., 'location_id', 'company_id', or 'customer_id').
+     * @param existingMetricsMap - A shared map that accumulates existing metric records across all batches.
+     * @param transaction - The database transaction used for consistency.
      * @private
      */
     private async processBatch(
         model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
         metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
         idKey: "location_id" | "company_id" | "customer_id",
+        existingMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>,
         transaction: Transaction
-    ): Promise<void>
-    {
+    ): Promise<void> {
         const ids: string[] = Array.from(metricsMap.keys());
+        const idsToFetch = ids.filter((id) => !existingMetricsMap.has(id));
 
-        const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
-            where: { [idKey]: { [Op.in]: ids } },
-            transaction
-        });
+        if (idsToFetch.length > 0) {
+            const existingMetrics = await model.findAll({
+                where: { [idKey]: { [Op.in]: idsToFetch } },
+                transaction
+            });
 
-        const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
-
-        for (const metric of existingMetrics)
-        {
-            // TODO: Fix the toJson generic type
-            existingMetricsMap.set(metric[idKey], metric.toJSON());
+            for (const metric of existingMetrics) {
+                existingMetricsMap.set(metric[idKey], metric.toJSON());
+            }
         }
 
         const upsertData: {}[] = [];
 
-        for (const [
-            id,
-            newMetrics
-        ] of metricsMap.entries())
-        {
-            const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
+        for (const [id, newMetrics] of metricsMap.entries()) {
+            const existing = existingMetricsMap.get(id);
 
-            let total_reviews: number = Number(newMetrics.total_reviews) || 0;
-            let total_good: number = Number(newMetrics.total_good) || 0;
-            let total_bad: number = Number(newMetrics.total_bad) || 0;
-            let rating_sum: number = Number(newMetrics.rating_sum) || 0;
-            let chart_data: IChartData[] = newMetrics.chart_data || [];
-            let total_trees: number = Number(newMetrics.total_trees) || 0;
+            let total_reviews = Number(newMetrics.total_reviews) || 0;
+            let total_good = Number(newMetrics.total_good) || 0;
+            let total_bad = Number(newMetrics.total_bad) || 0;
+            let rating_sum = Number(newMetrics.rating_sum) || 0;
+            let chart_data = newMetrics.chart_data || [];
+            let total_trees = Number(newMetrics.total_trees) || 0;
 
             console.log(`${idKey} 0 `, total_reviews);
 
-            if (existing)
-            {
+            if (existing) {
                 console.log(existing.total_reviews);
 
                 total_reviews += Number(existing.total_reviews) || 0;
@@ -214,11 +210,11 @@ export class MetricsCommandHandler implements Consumer
 
             console.log(`${idKey} 1 `, total_reviews);
 
-            const rating: number = total_reviews > 0
+            const rating = total_reviews > 0
                 ? NumberFormatter.toDecimal(rating_sum / total_reviews)
                 : 0;
 
-            upsertData.push({
+            const record = {
                 [idKey]: id,
                 total_reviews,
                 total_good,
@@ -226,21 +222,23 @@ export class MetricsCommandHandler implements Consumer
                 rating,
                 chart_data,
                 total_trees
-            });
+            };
+
+            upsertData.push(record);
+            existingMetricsMap.set(id, record);
         }
 
-        await model.bulkCreate(upsertData,
-            {
-                updateOnDuplicate: [
-                    "total_reviews",
-                    "total_good",
-                    "total_bad",
-                    "rating",
-                    "chart_data",
-                    "total_trees"
-                ],
-                transaction
-            });
+        await model.bulkCreate(upsertData, {
+            updateOnDuplicate: [
+                "total_reviews",
+                "total_good",
+                "total_bad",
+                "rating",
+                "chart_data",
+                "total_trees"
+            ],
+            transaction
+        });
     }
 
     /**
