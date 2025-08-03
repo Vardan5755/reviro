@@ -129,39 +129,18 @@ export class MetricsCommandHandler implements Consumer
         batchSize: number = 500
     ): Promise<void>
     {
-        const accumulatedMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
-
-        // Step 1: Accumulate all metrics per ID
-        for (const [id, newMetrics] of metricsMap.entries())
-        {
-            if (!accumulatedMetricsMap.has(id))
-            {
-                accumulatedMetricsMap.set(id, { ...newMetrics });
-            }
-            else
-            {
-                const existing = accumulatedMetricsMap.get(id)!;
-
-                existing.total_reviews += newMetrics.total_reviews;
-                existing.total_good += newMetrics.total_good;
-                existing.total_bad += newMetrics.total_bad;
-                existing.rating_sum += newMetrics.rating_sum;
-                existing.total_trees += newMetrics.total_trees || 0;
-
-                existing.chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
-            }
-        }
-
-        const ids: string[] = Array.from(accumulatedMetricsMap.keys());
+        const ids: string[] = Array.from(metricsMap.keys());
 
         for (let i = 0; i < ids.length; i += batchSize)
         {
-            const batchIds: string[]  = ids.slice(i, i + batchSize);
-            const batchMetricsMap = new Map(batchIds.map((id) => [id, accumulatedMetricsMap.get(id)!]));
+            const batchIds: string[] = ids.slice(i, i + batchSize);
+            const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
+                id,
+                metricsMap.get(id)!
+            ]));
             await this.processBatch(model, batchMetricsMap, idKey, transaction);
         }
     }
-
 
     /**
      * Processes a batch of metrics.
