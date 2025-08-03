@@ -76,10 +76,6 @@ export class StripeWebhookControllerImpl implements StripeWebhookController
     {
         try
         {
-            console.log("Req ", req);
-            console.log("Headers ", req.headers);
-            console.log("Req headers ", req.headers["stripe-account"])
-            console.log("Req Quert ", req.query.stripe_account)
             await this.service.handleWebhook({
                 body: req["rawBody"],
                 signature: req.headers["stripe-signature"],
