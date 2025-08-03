@@ -173,7 +173,7 @@ export class MetricsCommandHandler implements Consumer
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 
-        const upsertData: {}[] = [];
+        const upsertData: any[] = [];
 
         for (const [
             id,
@@ -227,6 +227,19 @@ export class MetricsCommandHandler implements Consumer
             ],
             transaction
         });
+
+        for (const upsert of upsertData)
+        {
+            const id = upsert[idKey];
+            existingMetricsMap.set(id, {
+                total_reviews: upsert.total_reviews,
+                total_good: upsert.total_good,
+                total_bad: upsert.total_bad,
+                rating: upsert.rating,
+                chart_data: upsert.chart_data,
+                total_trees: upsert.total_trees
+            });
+        }
     }
 
     /**
