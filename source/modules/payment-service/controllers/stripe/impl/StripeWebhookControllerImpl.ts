@@ -79,7 +79,7 @@ export class StripeWebhookControllerImpl implements StripeWebhookController
             await this.service.handleWebhook({
                 body: req["rawBody"],
                 signature: req.headers["stripe-signature"],
-                stripe_account: req.query.stripe_account
+                stripe_account: req.headers["stripe-account"] as string | undefined,
             });
         }
         catch (error)
