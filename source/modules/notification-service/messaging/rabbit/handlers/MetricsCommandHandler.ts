@@ -189,8 +189,11 @@ export class MetricsCommandHandler implements Consumer
             let chart_data: IChartData[] = newMetrics.chart_data || [];
             let total_trees: number = Number(newMetrics.total_trees) || 0;
 
+            console.log("New Metrics 0 ", total_reviews)
+
             if (existing)
             {
+                console.log("existing ", existing.total_reviews)
                 total_reviews += Number(existing.total_reviews);
                 total_good += Number(existing.total_good);
                 total_bad += Number(existing.total_bad);
@@ -199,6 +202,7 @@ export class MetricsCommandHandler implements Consumer
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
+            console.log("New Metrics 1 ", total_reviews)
             const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
 
             upsertData.push({
