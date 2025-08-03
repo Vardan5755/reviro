@@ -120,6 +120,21 @@ export class MetricsCommandHandler implements Consumer
         }
     }
 
+
+    private mergeMetrics(
+        a: ILocationMetrics | ICompanyMetrics,
+        b: ILocationMetrics | ICompanyMetrics
+    ): ILocationMetrics | ICompanyMetrics {
+        return {
+            total_reviews: (Number(a.total_reviews) || 0) + (Number(b.total_reviews) || 0),
+            total_good: (Number(a.total_good) || 0) + (Number(b.total_good) || 0),
+            total_bad: (Number(a.total_bad) || 0) + (Number(b.total_bad) || 0),
+            rating_sum: (Number(a.rating_sum) || 0) + (Number(b.rating_sum) || 0),
+            chart_data: this.mergeChartData(a.chart_data || [], b.chart_data || []),
+            total_trees: (Number(a.total_trees) || 0) + (Number(b.total_trees) || 0),
+        };
+    }
+
     /**
      * Merges and upserts metrics.
      *
@@ -136,18 +151,27 @@ export class MetricsCommandHandler implements Consumer
         idKey: "location_id" | "company_id" | "customer_id",
         transaction: Transaction,
         batchSize: number = 500
-    ): Promise<void>
-    {
-        const ids: string[] = Array.from(metricsMap.keys());
-        const existingMetricsMap: Map<string, any> = new Map();
+    ): Promise<void> {
+        // Step 1: Accumulate all partial metrics per ID into a global map
+        const accumulatedMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
 
-        for (let i = 0; i < ids.length; i += batchSize)
-        {
-            const batchIds: string[] = ids.slice(i, i + batchSize);
-            const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
-                id,
-                metricsMap.get(id)!
-            ]));
+        for (const [id, metrics] of metricsMap.entries()) {
+            const existing = accumulatedMetricsMap.get(id);
+            if (existing) {
+                accumulatedMetricsMap.set(id, this.mergeMetrics(existing, metrics));
+            } else {
+                accumulatedMetricsMap.set(id, metrics);
+            }
+        }
+
+        // Step 2: Maintain a map to cache existing DB records to avoid redundant fetches
+        const existingMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
+
+        // Step 3: Process accumulated metrics in batches
+        const allIds = Array.from(accumulatedMetricsMap.keys());
+        for (let i = 0; i < allIds.length; i += batchSize) {
+            const batchIds = allIds.slice(i, i + batchSize);
+            const batchMetricsMap = new Map(batchIds.map(id => [id, accumulatedMetricsMap.get(id)!]));
             await this.processBatch(model, batchMetricsMap, idKey, existingMetricsMap, transaction);
         }
     }
@@ -170,9 +194,8 @@ export class MetricsCommandHandler implements Consumer
         transaction: Transaction
     ): Promise<void> {
         const ids: string[] = Array.from(metricsMap.keys());
-        const idsToFetch = ids.filter((id) => !existingMetricsMap.has(id));
+        const idsToFetch = ids.filter(id => !existingMetricsMap.has(id));
 
-        // Fetch only the ones not already cached
         if (idsToFetch.length > 0) {
             const existingMetrics = await model.findAll({
                 where: { [idKey]: { [Op.in]: idsToFetch } },
@@ -196,11 +219,8 @@ export class MetricsCommandHandler implements Consumer
             let chart_data = newMetrics.chart_data || [];
             let total_trees = Number(newMetrics.total_trees) || 0;
 
-            console.log(`${idKey} 0 `, total_reviews);
-
+            // Merge with existing DB values if available
             if (existing) {
-                console.log(existing.total_reviews);
-
                 total_reviews += Number(existing.total_reviews) || 0;
                 total_good += Number(existing.total_good) || 0;
                 total_bad += Number(existing.total_bad) || 0;
@@ -209,13 +229,11 @@ export class MetricsCommandHandler implements Consumer
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
-            console.log(`${idKey} 1 `, total_reviews);
-
             const rating = total_reviews > 0
                 ? NumberFormatter.toDecimal(rating_sum / total_reviews)
                 : 0;
 
-            upsertData.push({
+            const record = {
                 [idKey]: id,
                 total_reviews,
                 total_good,
@@ -223,10 +241,14 @@ export class MetricsCommandHandler implements Consumer
                 rating,
                 chart_data,
                 total_trees
-            });
+            };
+
+            upsertData.push(record);
+
+            // Update cache so subsequent batches use fresh totals
+            existingMetricsMap.set(id, record);
         }
 
-        // First actually save the data to DB
         await model.bulkCreate(upsertData, {
             updateOnDuplicate: [
                 "total_reviews",
@@ -238,12 +260,6 @@ export class MetricsCommandHandler implements Consumer
             ],
             transaction
         });
-
-        // ✅ Now update the map with actual records (so later batches use them correctly)
-        for (const record of upsertData) {
-            const id = record[idKey];
-            existingMetricsMap.set(id, record);
-        }
     }
 
     /**
