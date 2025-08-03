@@ -64,73 +64,53 @@ export class MetricsCommandHandler implements Consumer
      *
      * @param message The message.
      */
-    public async handle(message: Message): Promise<void> {
-        if (!message) {
+    public async handle(message: Message): Promise<void>
+    {
+        if (!message)
+        {
             this.channel.ack(message);
+
             return;
         }
 
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
-        if (validation.error) {
+        if (validation.error)
+        {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.nack(message);
+
             return;
         }
 
+        // TODO: Handle duplicate messages and ensure exactly-once processing
+
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
-        try {
-            const locationMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
-            const companyMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
-
-            const reviews = validation.value as IReview[];
-            const batchSize = 500;
-
-            for (let i = 0; i < reviews.length; i += batchSize) {
-                const batch = reviews.slice(i, i + batchSize);
-                const locationBatch = this.aggregateMetrics(batch, "location_id");
-                const companyBatch = this.aggregateMetrics(batch, "company_id");
-
-                this.mergeIntoMap(locationMetricsMap, locationBatch);
-                this.mergeIntoMap(companyMetricsMap, companyBatch);
-            }
+        try
+        {
+            const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
+            const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
             await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
-            const customerMetricsMap = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
+            const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
             await transaction.commit();
+
             this.channel.ack(message);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             this.channel.nack(message);
         }
     }
 
-
-    private mergeIntoMap(
-        target: Map<string, ILocationMetrics | ICompanyMetrics>,
-        source: Map<string, ILocationMetrics | ICompanyMetrics>
-    ): void {
-        for (const [id, metrics] of source.entries()) {
-            if (!target.has(id)) {
-                target.set(id, { ...metrics });
-            } else {
-                const existing = target.get(id)!;
-                existing.total_reviews += metrics.total_reviews;
-                existing.total_good += metrics.total_good;
-                existing.total_bad += metrics.total_bad;
-                existing.rating_sum += metrics.rating_sum;
-                existing.total_trees += metrics.total_trees;
-                existing.chart_data = this.mergeChartData(existing.chart_data, metrics.chart_data);
-            }
-        }
-    }
     /**
      * Merges and upserts metrics.
      *
