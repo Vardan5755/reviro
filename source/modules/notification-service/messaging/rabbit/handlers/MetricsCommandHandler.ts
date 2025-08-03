@@ -172,6 +172,7 @@ export class MetricsCommandHandler implements Consumer
         const ids: string[] = Array.from(metricsMap.keys());
         const idsToFetch = ids.filter((id) => !existingMetricsMap.has(id));
 
+        // Fetch only the ones not already cached
         if (idsToFetch.length > 0) {
             const existingMetrics = await model.findAll({
                 where: { [idKey]: { [Op.in]: idsToFetch } },
@@ -183,7 +184,7 @@ export class MetricsCommandHandler implements Consumer
             }
         }
 
-        const upsertData: {}[] = [];
+        const upsertData: any[] = [];
 
         for (const [id, newMetrics] of metricsMap.entries()) {
             const existing = existingMetricsMap.get(id);
@@ -214,7 +215,7 @@ export class MetricsCommandHandler implements Consumer
                 ? NumberFormatter.toDecimal(rating_sum / total_reviews)
                 : 0;
 
-            const record = {
+            upsertData.push({
                 [idKey]: id,
                 total_reviews,
                 total_good,
@@ -222,12 +223,10 @@ export class MetricsCommandHandler implements Consumer
                 rating,
                 chart_data,
                 total_trees
-            };
-
-            upsertData.push(record);
-            existingMetricsMap.set(id, record);
+            });
         }
 
+        // First actually save the data to DB
         await model.bulkCreate(upsertData, {
             updateOnDuplicate: [
                 "total_reviews",
@@ -239,6 +238,12 @@ export class MetricsCommandHandler implements Consumer
             ],
             transaction
         });
+
+        // ✅ Now update the map with actual records (so later batches use them correctly)
+        for (const record of upsertData) {
+            const id = record[idKey];
+            existingMetricsMap.set(id, record);
+        }
     }
 
     /**
