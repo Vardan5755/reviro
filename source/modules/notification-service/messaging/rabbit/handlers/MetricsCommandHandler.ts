@@ -165,20 +165,16 @@ export class MetricsCommandHandler implements Consumer
             transaction
         });
 
-        const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
+        const existingMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics> = new Map();
 
         for (const metric of existingMetrics)
         {
-            // TODO: Fix the toJson generic type
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 
-        const upsertData: {}[] = [];
+        const upsertData: any[] = [];
 
-        for (const [
-            id,
-            newMetrics
-        ] of metricsMap.entries())
+        for (const [id, newMetrics] of metricsMap.entries())
         {
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
@@ -189,11 +185,11 @@ export class MetricsCommandHandler implements Consumer
             let chart_data: IChartData[] = newMetrics.chart_data || [];
             let total_trees: number = Number(newMetrics.total_trees) || 0;
 
-            console.log("New Metrics 0 ", total_reviews)
+            console.log("New Metrics 0 ", total_reviews);
 
             if (existing)
             {
-                console.log("existing ", existing.total_reviews)
+                console.log("existing ", existing.total_reviews);
                 total_reviews += Number(existing.total_reviews);
                 total_good += Number(existing.total_good);
                 total_bad += Number(existing.total_bad);
@@ -202,7 +198,7 @@ export class MetricsCommandHandler implements Consumer
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
-            console.log("New Metrics 1 ", total_reviews)
+            console.log("New Metrics 1 ", total_reviews);
             const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
 
             upsertData.push({
@@ -227,6 +223,19 @@ export class MetricsCommandHandler implements Consumer
             ],
             transaction
         });
+
+        for (const upsert of upsertData)
+        {
+            const id = upsert[idKey];
+            existingMetricsMap.set(id, {
+                total_reviews: upsert.total_reviews,
+                total_good: upsert.total_good,
+                total_bad: upsert.total_bad,
+                rating: upsert.rating,
+                chart_data: upsert.chart_data,
+                total_trees: upsert.total_trees
+            });
+        }
     }
 
     /**
