@@ -64,54 +64,55 @@ export class MetricsCommandHandler implements Consumer
      *
      * @param message The message.
      */
-    public async handle(message: Message): Promise<void> {
-        if (!message) {
+    public async handle(message: Message): Promise<void>
+    {
+        if (!message)
+        {
             this.channel.ack(message);
+
             return;
         }
 
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
-        if (validation.error) {
+        if (validation.error)
+        {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.nack(message);
+
             return;
         }
 
+        // TODO: Handle duplicate messages and ensure exactly-once processing
+
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
-        try {
-            const batchSize = 500;
-            const allLocationMetrics = new Map<string, ILocationMetrics | ICompanyMetrics>();
-            const allCompanyMetrics = new Map<string, ILocationMetrics | ICompanyMetrics>();
+        try
+        {
+            const locationMetricsMap = this.aggregateMetrics(validation.value, "location_id");
+            const companyMetricsMap = this.aggregateMetrics(validation.value, "company_id");
 
-            // Process the reviews in batches
-            for (let i = 0; i < validation.value.length; i += batchSize) {
-                const batchReviews = validation.value.slice(i, i + batchSize);
+            // For LocationMetrics: commit per batch
+            await this.mergeAndUpsertMetricsWithBatchCommit(LocationMetrics, locationMetricsMap, "location_id");
 
-                const batchLocationMetrics = this.aggregateMetrics(batchReviews, "location_id");
-                const batchCompanyMetrics = this.aggregateMetrics(batchReviews, "company_id");
+            // For CompanyMetrics: keep original transaction
+            await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
-                this.accumulatePartialMetrics(allLocationMetrics, batchLocationMetrics);
-                this.accumulatePartialMetrics(allCompanyMetrics, batchCompanyMetrics);
-            }
-
-            // After accumulating all batches, merge and upsert once per model
-            await this.mergeAndUpsertMetrics(LocationMetrics, allLocationMetrics, "location_id", transaction);
-            await this.mergeAndUpsertMetrics(CompanyMetrics, allCompanyMetrics, "company_id", transaction);
-
-            const customerMetricsMap = await this.aggregateCustomerMetrics(allCompanyMetrics, transaction);
+            const customerMetricsMap = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
             await transaction.commit();
             this.channel.ack(message);
-        } catch (error) {
+        }
+        catch (error)
+        {
             logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             this.channel.nack(message);
         }
     }
+
     /**
      * Merges and upserts metrics.
      *
@@ -143,7 +144,6 @@ export class MetricsCommandHandler implements Consumer
         }
     }
 
-
     /**
      * Processes a batch of metrics.
      *
@@ -169,15 +169,20 @@ export class MetricsCommandHandler implements Consumer
 
         const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
 
+        console.log(existingMetrics);
         for (const metric of existingMetrics)
         {
             // TODO: Fix the toJson generic type
+            console.log(metric);
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 
         const upsertData: {}[] = [];
 
-        for (const [id, newMetrics] of metricsMap.entries())
+        for (const [
+            id,
+            newMetrics
+        ] of metricsMap.entries())
         {
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
@@ -190,6 +195,11 @@ export class MetricsCommandHandler implements Consumer
 
             if (existing)
             {
+                total_reviews += Number(existing.total_reviews);
+                total_good += Number(existing.total_good);
+                total_bad += Number(existing.total_bad);
+                rating_sum += Number(existing.rating) * Number(existing.total_reviews);
+                total_trees += Number(existing.total_trees) || 0;
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
@@ -205,7 +215,6 @@ export class MetricsCommandHandler implements Consumer
                 total_trees
             });
         }
-
 
         await model.bulkCreate(upsertData, {
             updateOnDuplicate: [
@@ -365,27 +374,6 @@ export class MetricsCommandHandler implements Consumer
         return Array.from(chartDataMap.values()).sort((a: IChartData, b: IChartData): number => a.timestamp - b.timestamp);
     }
 
-
-    private accumulatePartialMetrics(
-        allMetrics: Map<string, ILocationMetrics | ICompanyMetrics>,
-        batchMetrics: Map<string, ILocationMetrics | ICompanyMetrics>
-    ): void {
-        for (const [id, batchMetric] of batchMetrics.entries()) {
-            if (!allMetrics.has(id)) {
-                allMetrics.set(id, { ...batchMetric });
-            } else {
-                const existing = allMetrics.get(id)!;
-                existing.total_reviews += batchMetric.total_reviews;
-                existing.total_good += batchMetric.total_good;
-                existing.total_bad += batchMetric.total_bad;
-                existing.rating_sum += batchMetric.rating_sum;
-                existing.total_trees += batchMetric.total_trees || 0;
-                existing.chart_data = this.mergeChartData(existing.chart_data || [], batchMetric.chart_data || []);
-            }
-        }
-    }
-
-
     /**
      * Returns the timestamp for the start of the day in milliseconds.
      */
@@ -396,4 +384,30 @@ export class MetricsCommandHandler implements Consumer
 
         return date.getTime();
     }
+
+    private async mergeAndUpsertMetricsWithBatchCommit(
+        model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
+        metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
+        idKey: "location_id" | "company_id" | "customer_id",
+        batchSize: number = 500
+    ): Promise<void> {
+        const ids: string[] = Array.from(metricsMap.keys());
+
+        for (let i = 0; i < ids.length; i += batchSize) {
+            const batchIds: string[] = ids.slice(i, i + batchSize);
+            const batchMetricsMap = new Map(batchIds.map(id => [id, metricsMap.get(id)!]));
+
+            // Create a new transaction per batch to commit immediately
+            const transaction = await PostgresManager.getInstance().sequelize.transaction();
+
+            try {
+                await this.processBatch(model, batchMetricsMap, idKey, transaction);
+                await transaction.commit();
+            } catch (error) {
+                await transaction.rollback();
+                throw error;
+            }
+        }
+    }
+
 }
