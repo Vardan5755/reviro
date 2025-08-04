@@ -64,53 +64,54 @@ export class MetricsCommandHandler implements Consumer
      *
      * @param message The message.
      */
-    public async handle(message: Message): Promise<void>
-    {
-        if (!message)
-        {
+    public async handle(message: Message): Promise<void> {
+        if (!message) {
             this.channel.ack(message);
-
             return;
         }
 
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
-        if (validation.error)
-        {
+        if (validation.error) {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.nack(message);
-
             return;
         }
 
-        // TODO: Handle duplicate messages and ensure exactly-once processing
-
         const transaction = await PostgresManager.getInstance().sequelize.transaction();
 
-        try
-        {
-            const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
-            const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
+        try {
+            const batchSize = 500;
+            const allLocationMetrics = new Map<string, ILocationMetrics | ICompanyMetrics>();
+            const allCompanyMetrics = new Map<string, ILocationMetrics | ICompanyMetrics>();
 
-            await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
-            await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
+            // Process the reviews in batches
+            for (let i = 0; i < validation.value.length; i += batchSize) {
+                const batchReviews = validation.value.slice(i, i + batchSize);
 
-            const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
+                const batchLocationMetrics = this.aggregateMetrics(batchReviews, "location_id");
+                const batchCompanyMetrics = this.aggregateMetrics(batchReviews, "company_id");
+
+                this.accumulatePartialMetrics(allLocationMetrics, batchLocationMetrics);
+                this.accumulatePartialMetrics(allCompanyMetrics, batchCompanyMetrics);
+            }
+
+            // After accumulating all batches, merge and upsert once per model
+            await this.mergeAndUpsertMetrics(LocationMetrics, allLocationMetrics, "location_id", transaction);
+            await this.mergeAndUpsertMetrics(CompanyMetrics, allCompanyMetrics, "company_id", transaction);
+
+            const customerMetricsMap = await this.aggregateCustomerMetrics(allCompanyMetrics, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
             await transaction.commit();
-
             this.channel.ack(message);
-        }
-        catch (error)
-        {
+        } catch (error) {
             logger.error(`Error handling metrics command: ${error.message}`);
             await transaction.rollback();
             this.channel.nack(message);
         }
     }
-
     /**
      * Merges and upserts metrics.
      *
@@ -127,92 +128,39 @@ export class MetricsCommandHandler implements Consumer
         idKey: "location_id" | "company_id" | "customer_id",
         transaction: Transaction,
         batchSize: number = 500
-    ): Promise<void> {
-        const ids: string[] = Array.from(metricsMap.keys());
-
-        // 🔁 Step 1: Fetch existing data from DB
-        const existingMetrics = await model.findAll({
-            where: { [idKey]: { [Op.in]: ids } },
-            transaction
-        });
-
-        const existingMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics> = new Map();
-        for (const metric of existingMetrics) {
-            existingMetricsMap.set(metric[idKey], metric.toJSON());
-        }
-
-        // 🧠 Step 2: Accumulate properly into upsert-ready list
+    ): Promise<void>
+    {
+        // Step 1: Accumulate all partial metrics per ID into a global map
         const accumulatedMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
 
-        for (const [id, newMetrics] of metricsMap.entries()) {
-            const existing = existingMetricsMap.get(id);
+        for (const [id, newMetrics] of metricsMap.entries())
+        {
+            if (!accumulatedMetricsMap.has(id)) {
+                accumulatedMetricsMap.set(id, { ...newMetrics });
+            } else {
+                const existing = accumulatedMetricsMap.get(id)!;
 
-            const new_total_reviews = Number(newMetrics.total_reviews || 0);
-            const new_total_good = Number(newMetrics.total_good || 0);
-            const new_total_bad = Number(newMetrics.total_bad || 0);
-            const new_rating_sum = Number(newMetrics.rating_sum || 0);
-            const new_total_trees = Number(newMetrics.total_trees || 0);
-            const new_chart_data = newMetrics.chart_data || [];
+                existing.total_reviews = Number(existing.total_reviews) + Number(newMetrics.total_reviews);
+                existing.total_good = Number(existing.total_good) + Number(newMetrics.total_good);
+                existing.total_bad = Number(existing.total_bad) + Number(newMetrics.total_bad);
+                existing.rating_sum = Number(existing.rating_sum || 0) + Number(newMetrics.rating_sum || 0);
+                existing.total_trees = Number(existing.total_trees || 0) + Number(newMetrics.total_trees || 0);
 
-            const existing_total_reviews = Number(existing?.total_reviews || 0);
-            const existing_total_good = Number(existing?.total_good || 0);
-            const existing_total_bad = Number(existing?.total_bad || 0);
-            const existing_rating_sum = Number(existing?.rating || 0) * existing_total_reviews;
-            const existing_total_trees = Number(existing?.total_trees || 0);
-            const existing_chart_data = existing?.chart_data || [];
-
-            const total_reviews = new_total_reviews + existing_total_reviews;
-            const total_good = new_total_good + existing_total_good;
-            const total_bad = new_total_bad + existing_total_bad;
-            const total_trees = new_total_trees + existing_total_trees;
-            const rating_sum = new_rating_sum + existing_rating_sum;
-
-            const rating = NumberFormatter.toDecimal(
-                total_reviews > 0 ? rating_sum / total_reviews : 0
-            );
-
-            const chart_data = this.mergeChartData(existing_chart_data, new_chart_data);
-
-            accumulatedMetricsMap.set(id, {
-                total_reviews,
-                total_good,
-                total_bad,
-                total_trees,
-                rating_sum, // not persisted but for internal use
-                rating,
-                chart_data
-            });
+                existing.chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
+            }
         }
 
-        // 🧾 Step 3: Upsert in batches
-        const allIds = Array.from(accumulatedMetricsMap.keys());
-        for (let i = 0; i < allIds.length; i += batchSize) {
-            const batchIds = allIds.slice(i, i + batchSize);
+        const ids: string[] = Array.from(accumulatedMetricsMap.keys());
 
-            const upsertData = batchIds.map((id) => {
-                const metric = accumulatedMetricsMap.get(id)!;
-                return {
-                    [idKey]: id,
-                    total_reviews: metric.total_reviews,
-                    total_good: metric.total_good,
-                    total_bad: metric.total_bad,
-                    rating: metric.rating,
-                    chart_data: metric.chart_data,
-                    total_trees: metric.total_trees
-                };
-            });
+        for (let i = 0; i < ids.length; i += batchSize)
+        {
+            const batchIds = ids.slice(i, i + batchSize);
+            const batchMetricsMap = new Map(batchIds.map((id) => [
+                id,
+                accumulatedMetricsMap.get(id)!
+            ]));
 
-            await model.bulkCreate(upsertData, {
-                updateOnDuplicate: [
-                    "total_reviews",
-                    "total_good",
-                    "total_bad",
-                    "rating",
-                    "chart_data",
-                    "total_trees"
-                ],
-                transaction
-            });
+            await this.processBatch(model, batchMetricsMap, idKey, transaction);
         }
     }
 
@@ -226,79 +174,79 @@ export class MetricsCommandHandler implements Consumer
      * @param transaction - The transaction.
      * @private
      */
-    // private async processBatch(
-    //     model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
-    //     metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
-    //     idKey: "location_id" | "company_id" | "customer_id",
-    //     transaction: Transaction
-    // ): Promise<void>
-    // {
-    //     const ids: string[] = Array.from(metricsMap.keys());
-    //
-    //     const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
-    //         where: { [idKey]: { [Op.in]: ids } },
-    //         transaction
-    //     });
-    //
-    //     const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
-    //
-    //     for (const metric of existingMetrics)
-    //     {
-    //         // TODO: Fix the toJson generic type
-    //         existingMetricsMap.set(metric[idKey], metric.toJSON());
-    //     }
-    //
-    //     const upsertData: {}[] = [];
-    //
-    //     for (const [
-    //         id,
-    //         newMetrics
-    //     ] of metricsMap.entries())
-    //     {
-    //         const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
-    //
-    //         let total_reviews: number = Number(newMetrics.total_reviews);
-    //         let total_good: number = Number(newMetrics.total_good);
-    //         let total_bad: number = Number(newMetrics.total_bad);
-    //         let rating_sum: number = Number(newMetrics.rating_sum);
-    //         let chart_data: IChartData[] = newMetrics.chart_data || [];
-    //         let total_trees: number = Number(newMetrics.total_trees) || 0;
-    //
-    //         if (existing)
-    //         {
-    //             total_reviews += Number(existing.total_reviews);
-    //             total_good += Number(existing.total_good);
-    //             total_bad += Number(existing.total_bad);
-    //             rating_sum += Number(existing.rating) * Number(existing.total_reviews);
-    //             total_trees += Number(existing.total_trees) || 0;
-    //             chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
-    //         }
-    //
-    //         const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
-    //
-    //         upsertData.push({
-    //             [idKey]: id,
-    //             total_reviews,
-    //             total_good,
-    //             total_bad,
-    //             rating,
-    //             chart_data,
-    //             total_trees
-    //         });
-    //     }
-    //
-    //     await model.bulkCreate(upsertData, {
-    //         updateOnDuplicate: [
-    //             "total_reviews",
-    //             "total_good",
-    //             "total_bad",
-    //             "rating",
-    //             "chart_data",
-    //             "total_trees"
-    //         ],
-    //         transaction
-    //     });
-    // }
+    private async processBatch(
+        model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
+        metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
+        idKey: "location_id" | "company_id" | "customer_id",
+        transaction: Transaction
+    ): Promise<void>
+    {
+        const ids: string[] = Array.from(metricsMap.keys());
+
+        const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
+            where: { [idKey]: { [Op.in]: ids } },
+            transaction
+        });
+
+        const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
+
+        for (const metric of existingMetrics)
+        {
+            // TODO: Fix the toJson generic type
+            existingMetricsMap.set(metric[idKey], metric.toJSON());
+        }
+
+        const upsertData: {}[] = [];
+
+        for (const [
+            id,
+            newMetrics
+        ] of metricsMap.entries())
+        {
+            const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
+
+            let total_reviews: number = Number(newMetrics.total_reviews);
+            let total_good: number = Number(newMetrics.total_good);
+            let total_bad: number = Number(newMetrics.total_bad);
+            let rating_sum: number = Number(newMetrics.rating_sum);
+            let chart_data: IChartData[] = newMetrics.chart_data || [];
+            let total_trees: number = Number(newMetrics.total_trees) || 0;
+
+            if (existing)
+            {
+                total_reviews += Number(existing.total_reviews);
+                total_good += Number(existing.total_good);
+                total_bad += Number(existing.total_bad);
+                rating_sum += Number(existing.rating) * Number(existing.total_reviews);
+                total_trees += Number(existing.total_trees) || 0;
+                chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
+            }
+
+            const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
+
+            upsertData.push({
+                [idKey]: id,
+                total_reviews,
+                total_good,
+                total_bad,
+                rating,
+                chart_data,
+                total_trees
+            });
+        }
+
+        await model.bulkCreate(upsertData, {
+            updateOnDuplicate: [
+                "total_reviews",
+                "total_good",
+                "total_bad",
+                "rating",
+                "chart_data",
+                "total_trees"
+            ],
+            transaction
+        });
+    }
 
     /**
      * Aggregates metrics from reviews.
@@ -444,6 +392,27 @@ export class MetricsCommandHandler implements Consumer
 
         return Array.from(chartDataMap.values()).sort((a: IChartData, b: IChartData): number => a.timestamp - b.timestamp);
     }
+
+
+    private accumulatePartialMetrics(
+        allMetrics: Map<string, ILocationMetrics | ICompanyMetrics>,
+        batchMetrics: Map<string, ILocationMetrics | ICompanyMetrics>
+    ): void {
+        for (const [id, batchMetric] of batchMetrics.entries()) {
+            if (!allMetrics.has(id)) {
+                allMetrics.set(id, { ...batchMetric });
+            } else {
+                const existing = allMetrics.get(id)!;
+                existing.total_reviews += batchMetric.total_reviews;
+                existing.total_good += batchMetric.total_good;
+                existing.total_bad += batchMetric.total_bad;
+                existing.rating_sum += batchMetric.rating_sum;
+                existing.total_trees += batchMetric.total_trees || 0;
+                existing.chart_data = this.mergeChartData(existing.chart_data || [], batchMetric.chart_data || []);
+            }
+        }
+    }
+
 
     /**
      * Returns the timestamp for the start of the day in milliseconds.
