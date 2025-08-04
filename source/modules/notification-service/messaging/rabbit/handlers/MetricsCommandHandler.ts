@@ -177,10 +177,7 @@ export class MetricsCommandHandler implements Consumer
 
         const upsertData: {}[] = [];
 
-        for (const [
-            id,
-            newMetrics
-        ] of metricsMap.entries())
+        for (const [id, newMetrics] of metricsMap.entries())
         {
             const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
 
@@ -193,11 +190,6 @@ export class MetricsCommandHandler implements Consumer
 
             if (existing)
             {
-                total_reviews += Number(existing.total_reviews);
-                total_good += Number(existing.total_good);
-                total_bad += Number(existing.total_bad);
-                rating_sum += Number(existing.rating) * Number(existing.total_reviews);
-                total_trees += Number(existing.total_trees) || 0;
                 chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
             }
 
@@ -213,6 +205,7 @@ export class MetricsCommandHandler implements Consumer
                 total_trees
             });
         }
+
 
         await model.bulkCreate(upsertData, {
             updateOnDuplicate: [
