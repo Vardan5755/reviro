@@ -572,12 +572,10 @@ export class ReviewsCommandHandler implements Consumer
         const { exchanges, queues } = RabbitConfig;
         const totalBatches: number = Math.ceil(reviews.length / ReviewsCommandHandler.BATCH_SIZE);
 
-        console.log(`Total reviews: ${reviews.length}, total batches: ${totalBatches}`);
 
         for (let i = 0; i < totalBatches; i++)
         {
             const batch = reviews.slice(i * ReviewsCommandHandler.BATCH_SIZE, (i + 1) * ReviewsCommandHandler.BATCH_SIZE);
-            console.log(`📦 Processing batch ${i + 1}/${totalBatches} with ${batch.length} reviews`);
 
             try
             {
