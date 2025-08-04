@@ -73,9 +73,11 @@ export class MetricsCommandHandler implements Consumer
             return;
         }
 
+        console.log(8);
         const messageData: {} = StringFormatter.toJson(message.content.toString());
         const validation: ValidationResult = MessageValidator.validateUpdateMetrics(messageData);
 
+        console.log(9);
         if (validation.error)
         {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
@@ -90,17 +92,21 @@ export class MetricsCommandHandler implements Consumer
             isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
         });
 
+        console.log(10);
         try
         {
             const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
             const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
             await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
+            console.log(13);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
+            console.log(11);
             const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
+            console.log(12);
             await transaction.commit();
 
             this.channel.ack(message);
@@ -168,6 +174,8 @@ export class MetricsCommandHandler implements Consumer
             lock: transaction.LOCK.UPDATE,
         });
 
+        console.log(idKey, "99999");
+
         const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
 
         for (const metric of existingMetrics)
@@ -215,6 +223,7 @@ export class MetricsCommandHandler implements Consumer
             });
         }
 
+        console.log(idKey, "7777");
         await model.bulkCreate(upsertData, {
             updateOnDuplicate: [
                 "total_reviews",

@@ -219,6 +219,7 @@ export class ReviewsCommandHandler implements Consumer
 
         const validation: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(response?.data);
 
+        console.log(5543453);
         if (validation.error)
         {
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
@@ -249,6 +250,7 @@ export class ReviewsCommandHandler implements Consumer
                 existingHashes
             ] = await this.fetchInitialData();
 
+            console.log(1);
             const reviewersMap: IGoogleIdToReviewMap = this.mapReviewers(reviewers);
             const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
             const uniquePlaces: Map<string, IUniquePlace> = await this.getUniquePlaces(locations);
@@ -261,6 +263,7 @@ export class ReviewsCommandHandler implements Consumer
             {
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
 
+                console.log(2);
                 for (const review of newReviews)
                 {
                     if (review.google_id)
@@ -281,6 +284,7 @@ export class ReviewsCommandHandler implements Consumer
                     }
                 }
 
+                console.log(3);
                 await this.butchPublishReviews(newReviews);
                 await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW);
             }
@@ -577,6 +581,7 @@ export class ReviewsCommandHandler implements Consumer
         {
             const batch = reviews.slice(i * ReviewsCommandHandler.BATCH_SIZE, (i + 1) * ReviewsCommandHandler.BATCH_SIZE);
 
+            console.log(6);
             try
             {
                 await RabbitManager.getInstance().publish(
@@ -609,6 +614,8 @@ export class ReviewsCommandHandler implements Consumer
                             queues.notificationCommand.exchange,
                             queues.notificationCommand.bindingKey
                         );
+
+                        console.log(7);
                     }
                     catch (innerErr)
                     {
