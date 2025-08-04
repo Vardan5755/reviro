@@ -130,36 +130,15 @@ export class MetricsCommandHandler implements Consumer
         batchSize: number = 500
     ): Promise<void>
     {
-        // Step 1: Accumulate all partial metrics per ID into a global map
-        const accumulatedMetricsMap = new Map<string, ILocationMetrics | ICompanyMetrics>();
-
-        for (const [id, newMetrics] of metricsMap.entries())
-        {
-            if (!accumulatedMetricsMap.has(id)) {
-                accumulatedMetricsMap.set(id, { ...newMetrics });
-            } else {
-                const existing = accumulatedMetricsMap.get(id)!;
-
-                existing.total_reviews = Number(existing.total_reviews) + Number(newMetrics.total_reviews);
-                existing.total_good = Number(existing.total_good) + Number(newMetrics.total_good);
-                existing.total_bad = Number(existing.total_bad) + Number(newMetrics.total_bad);
-                existing.rating_sum = Number(existing.rating_sum || 0) + Number(newMetrics.rating_sum || 0);
-                existing.total_trees = Number(existing.total_trees || 0) + Number(newMetrics.total_trees || 0);
-
-                existing.chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
-            }
-        }
-
-        const ids: string[] = Array.from(accumulatedMetricsMap.keys());
+        const ids: string[] = Array.from(metricsMap.keys());
 
         for (let i = 0; i < ids.length; i += batchSize)
         {
-            const batchIds = ids.slice(i, i + batchSize);
-            const batchMetricsMap = new Map(batchIds.map((id) => [
+            const batchIds: string[] = ids.slice(i, i + batchSize);
+            const batchMetricsMap = new Map(batchIds.map((id: string): [string, ILocationMetrics | ICompanyMetrics] => [
                 id,
-                accumulatedMetricsMap.get(id)!
+                metricsMap.get(id)!
             ]));
-
             await this.processBatch(model, batchMetricsMap, idKey, transaction);
         }
     }
