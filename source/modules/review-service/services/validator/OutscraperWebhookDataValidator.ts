@@ -33,10 +33,10 @@ export class OutscraperWebhookDataValidator
         status: joi.string().valid("Success", "Failure", "Pending").required(),
         data: joi.array().items(
             joi.object({
-                name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING).optional(),
-                full_address: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING).optional(),
-                rating: joi.number().min(0).max(5).allow(Constants.NULL).optional(),
-                reviews: joi.number().integer().min(0).allow(Constants.NULL).optional(),
+                name: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                full_address: joi.string().allow(Constants.NULL, Constants.EMPTY_STRING),
+                rating: joi.number().min(0).max(5).allow(Constants.NULL),
+                reviews: joi.number().integer().min(0).allow(Constants.NULL),
                 reviews_data: joi.array().items(
                     joi.object({
                         google_id: joi.string().required(),
@@ -56,7 +56,7 @@ export class OutscraperWebhookDataValidator
                         reviews_id: joi.string().allow(Constants.NULL)
                     })
                 ).required(),
-                google_id: joi.string().optional(),
+                google_id: joi.string().required(),
                 place_id: joi.string().required(),
                 reviews_link: joi.string().uri().allow(Constants.NULL),
                 reviews_id: joi.string().allow(Constants.NULL),
