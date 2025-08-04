@@ -86,23 +86,23 @@ export class MetricsCommandHandler implements Consumer
 
         // TODO: Handle duplicate messages and ensure exactly-once processing
 
-        const transaction = await PostgresManager.getInstance().sequelize.transaction();
+        const transaction = await PostgresManager.getInstance().sequelize.transaction({
+            isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
+        });
 
         try
         {
-            const locationMetricsMap = this.aggregateMetrics(validation.value, "location_id");
-            const companyMetricsMap = this.aggregateMetrics(validation.value, "company_id");
+            const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
+            const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
-            // For LocationMetrics: commit per batch
-            await this.mergeAndUpsertMetricsWithBatchCommit(LocationMetrics, locationMetricsMap, "location_id");
-
-            // For CompanyMetrics: keep original transaction
+            await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
             await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
-            const customerMetricsMap = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
+            const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
             await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
             await transaction.commit();
+
             this.channel.ack(message);
         }
         catch (error)
@@ -164,16 +164,15 @@ export class MetricsCommandHandler implements Consumer
 
         const existingMetrics: (LocationMetrics | CompanyMetrics | CustomerMetrics)[] = await model.findAll({
             where: { [idKey]: { [Op.in]: ids } },
-            transaction
+            transaction,
+            lock: transaction.LOCK.UPDATE,
         });
 
         const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
 
-        console.log(existingMetrics);
         for (const metric of existingMetrics)
         {
             // TODO: Fix the toJson generic type
-            console.log(metric);
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 
@@ -384,30 +383,4 @@ export class MetricsCommandHandler implements Consumer
 
         return date.getTime();
     }
-
-    private async mergeAndUpsertMetricsWithBatchCommit(
-        model: ModelStatic<LocationMetrics | CompanyMetrics | CustomerMetrics>,
-        metricsMap: Map<string, ILocationMetrics | ICompanyMetrics>,
-        idKey: "location_id" | "company_id" | "customer_id",
-        batchSize: number = 500
-    ): Promise<void> {
-        const ids: string[] = Array.from(metricsMap.keys());
-
-        for (let i = 0; i < ids.length; i += batchSize) {
-            const batchIds: string[] = ids.slice(i, i + batchSize);
-            const batchMetricsMap = new Map(batchIds.map(id => [id, metricsMap.get(id)!]));
-
-            // Create a new transaction per batch to commit immediately
-            const transaction = await PostgresManager.getInstance().sequelize.transaction();
-
-            try {
-                await this.processBatch(model, batchMetricsMap, idKey, transaction);
-                await transaction.commit();
-            } catch (error) {
-                await transaction.rollback();
-                throw error;
-            }
-        }
-    }
-
 }
