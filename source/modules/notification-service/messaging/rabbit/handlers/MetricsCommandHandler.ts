@@ -187,41 +187,45 @@ export class MetricsCommandHandler implements Consumer
             transaction
         });
 
-        const existingMetricsMap: Map<string, any> = new Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics>();
+        const existingMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics | ICustomerMetrics> = new Map();
 
         for (const metric of existingMetrics)
         {
-            // TODO: Fix the toJson generic type
+            // Convert model instance to plain JSON
             existingMetricsMap.set(metric[idKey], metric.toJSON());
         }
 
         const upsertData: {}[] = [];
 
-        for (const [
-            id,
-            newMetrics
-        ] of metricsMap.entries())
+        for (const [id, newMetrics] of metricsMap.entries())
         {
-            const existing: ILocationMetrics | ICompanyMetrics | ICustomerMetrics = existingMetricsMap.get(id);
+            const existing = existingMetricsMap.get(id);
 
-            let total_reviews: number = Number(newMetrics.total_reviews);
-            let total_good: number = Number(newMetrics.total_good);
-            let total_bad: number = Number(newMetrics.total_bad);
-            let rating_sum: number = Number(newMetrics.rating_sum);
-            let chart_data: IChartData[] = newMetrics.chart_data || [];
-            let total_trees: number = Number(newMetrics.total_trees) || 0;
+            const new_total_reviews = Number(newMetrics.total_reviews || 0);
+            const new_total_good = Number(newMetrics.total_good || 0);
+            const new_total_bad = Number(newMetrics.total_bad || 0);
+            const new_rating_sum = Number(newMetrics.rating_sum || 0);
+            const new_total_trees = Number(newMetrics.total_trees || 0);
+            const new_chart_data = newMetrics.chart_data || [];
 
-            if (existing)
-            {
-                total_reviews += Number(existing.total_reviews);
-                total_good += Number(existing.total_good);
-                total_bad += Number(existing.total_bad);
-                rating_sum += Number(existing.rating) * Number(existing.total_reviews);
-                total_trees += Number(existing.total_trees) || 0;
-                chart_data = this.mergeChartData(existing.chart_data || [], newMetrics.chart_data || []);
-            }
+            const existing_total_reviews = Number(existing?.total_reviews || 0);
+            const existing_total_good = Number(existing?.total_good || 0);
+            const existing_total_bad = Number(existing?.total_bad || 0);
+            const existing_rating_sum = Number(existing?.rating || 0) * existing_total_reviews;
+            const existing_total_trees = Number(existing?.total_trees || 0);
+            const existing_chart_data = existing?.chart_data || [];
 
-            const rating: number = NumberFormatter.toDecimal(rating_sum / total_reviews);
+            const total_reviews = new_total_reviews + existing_total_reviews;
+            const total_good = new_total_good + existing_total_good;
+            const total_bad = new_total_bad + existing_total_bad;
+            const total_trees = new_total_trees + existing_total_trees;
+            const rating_sum = new_rating_sum + existing_rating_sum;
+
+            const rating = NumberFormatter.toDecimal(
+                total_reviews > 0 ? rating_sum / total_reviews : 0
+            );
+
+            const chart_data = this.mergeChartData(existing_chart_data, new_chart_data);
 
             upsertData.push({
                 [idKey]: id,
