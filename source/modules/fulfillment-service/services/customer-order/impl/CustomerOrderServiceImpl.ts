@@ -439,7 +439,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             defaultSortBy: "customer_order_id",
             searchFields: [
                 "status",
-                "priority"
+                "priority",
+                "customer_order_id",
+                "customer_order_short_id",
             ]
         });
 

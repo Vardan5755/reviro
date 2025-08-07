@@ -726,7 +726,8 @@ export class CustomerServiceImpl implements CustomerService
             defaultSortBy: "created_at",
             searchFields: [
                 "first_name",
-                "last_name"
+                "last_name",
+                "email",
             ]
         });
 
