@@ -693,6 +693,7 @@ export class StripeServiceImpl implements StripeService
             if (params.should_filter)
             {
                 paginatedResult.data = this.filterZeroDollarInvoices(paginatedResult.data);
+                paginatedResult.pages.total_items = paginatedResult.data.length;
             }
 
             const finalInvoices: IInvoice[] = paginatedResult.data.map((invoice: Stripe.Invoice): IInvoice =>
