@@ -69,7 +69,6 @@ export class MetricsCommandHandler implements Consumer
         if (!message)
         {
             this.channel.ack(message);
-
             return;
         }
 
@@ -80,36 +79,55 @@ export class MetricsCommandHandler implements Consumer
         {
             logger.error(`MetricsCommandHandler: Invalid message data: ${validation.error.message}`);
             this.channel.nack(message);
-
             return;
         }
 
-        // TODO: Handle duplicate messages and ensure exactly-once processing
+        const MAX_RETRIES = 3;
 
-        const transaction = await PostgresManager.getInstance().sequelize.transaction({
-            isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
-        });
-
-        try
+        for (let attempt = 1; attempt <= MAX_RETRIES; attempt++)
         {
-            const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
-            const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
+            const transaction = await PostgresManager.getInstance().sequelize.transaction({
+                isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
+            });
 
-            await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
-            await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
+            try
+            {
+                const locationMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "location_id");
+                const companyMetricsMap: Map<string, ILocationMetrics | ICompanyMetrics> = this.aggregateMetrics(validation.value, "company_id");
 
-            const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
-            await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
+                await this.mergeAndUpsertMetrics(LocationMetrics, locationMetricsMap, "location_id", transaction);
+                await this.mergeAndUpsertMetrics(CompanyMetrics, companyMetricsMap, "company_id", transaction);
 
-            await transaction.commit();
+                const customerMetricsMap: Map<string, ICompanyMetrics> = await this.aggregateCustomerMetrics(companyMetricsMap, transaction);
+                await this.mergeAndUpsertMetrics(CustomerMetrics, customerMetricsMap, "customer_id", transaction);
 
-            this.channel.ack(message);
-        }
-        catch (error)
-        {
-            logger.error(`Error handling metrics command: ${error.message}`);
-            await transaction.rollback();
-            this.channel.nack(message);
+                await transaction.commit();
+
+                this.channel.ack(message);
+                break;
+            }
+            catch (error)
+            {
+                await transaction.rollback();
+
+                if (error.message.includes('could not serialize access due to concurrent update'))
+                {
+                    logger.warn(`Serialization failure during metrics handling, retry attempt ${attempt}`);
+
+                    if (attempt === MAX_RETRIES)
+                    {
+                        logger.error('Max retries reached, nack the message');
+                        this.channel.nack(message);
+                        break;
+                    }
+                }
+                else
+                {
+                    logger.error(`Error handling metrics command: ${error.message}`);
+                    this.channel.nack(message);
+                    break;
+                }
+            }
         }
     }
 
