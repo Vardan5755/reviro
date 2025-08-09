@@ -97,7 +97,6 @@ export class ReviewsCommandHandler implements Consumer
      */
     public async handle(message: Message): Promise<void>
     {
-        console.time("Handle ");
         const messageData: {} = StringFormatter.toJson(message?.content?.toString());
 
         if (!messageData)
@@ -135,7 +134,6 @@ export class ReviewsCommandHandler implements Consumer
 
             this.channel.nack(message);
         }
-        console.timeEnd( "Handle ");
     }
 
     /**
@@ -165,7 +163,6 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async requestReviews(webhookData: IWebhookData): Promise<void>
     {
-        console.time("RequestReviews ");
         let response: AxiosResponse<IAxiosResponse>;
 
         const options: AxiosRequestConfig = {
@@ -227,7 +224,6 @@ export class ReviewsCommandHandler implements Consumer
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        console.timeEnd("RequestReviews ");
         await this.processReviews(validation.value.data);
     }
 
@@ -240,7 +236,6 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async processReviews(placeResult: Partial<IPLaceResult>[]): Promise<void>
     {
-        console.time("processReviews ");
         if (!placeResult.length)
         {
             return;
@@ -248,42 +243,33 @@ export class ReviewsCommandHandler implements Consumer
 
         try
         {
-            console.time("fetchInitialData ")
             const [
                 locations,
                 reviewers,
                 existingHashes
             ] = await this.fetchInitialData();
-            console.timeEnd("fetchInitialData ")
 
-            console.time("mapReviewers ");
             const reviewersMap: IGoogleIdToReviewMap = this.mapReviewers(reviewers);
-            console.timeEnd("mapReviewers ");
             const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
-            console.time("getUniquePlaces ");
             const uniquePlaces: Map<string, IUniquePlace> = await this.getUniquePlaces(locations);
-            console.timeEnd("getUniquePlaces ");
             const placeResponses: IPlaceResponse[] = this.transformOutscraperResults(placeResult, uniquePlaces, reviewersMap);
 
-            console.time("filterNewReviews ")
             const newReviews: IReview[] = this.filterNewReviews(placeResponses, existingReviewHashes);
-            console.timeEnd("filterNewReviews ")
 
             if (newReviews.length)
             {
-                console.time("newReviews ");
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
 
-                const googleIds = [...new Set(newReviews.map(r => r.google_id).filter(Boolean))];
+                const googleIds: string[] = [...new Set(newReviews.map(reviewer => reviewer.google_id).filter(Boolean))];
 
                 const existingReviewers: IReviewer[] = await ReviewerServiceImpl.getInstance().fetchByGoogleIds(googleIds);
 
-                const existingMap: Map<string, IReviewer> = new Map(existingReviewers.map(r => [r.google_id, r]));
+                const existingMap: Map<string, IReviewer> = new Map(existingReviewers.map(reviewer => [reviewer.google_id, reviewer]));
 
-                const missingGoogleIds = googleIds.filter(id => !existingMap.has(id));
+                const missingGoogleIds: string[]  = googleIds.filter(id => !existingMap.has(id));
 
                 const newReviewersData = missingGoogleIds.map(google_id => {
-                    const review = newReviews.find(r => r.google_id === google_id);
+                    const review: IReview = newReviews.find(reviewer => reviewer.google_id === google_id);
                     return {
                         reviewer_id: uuidv4(),
                         google_id,
@@ -299,7 +285,8 @@ export class ReviewsCommandHandler implements Consumer
                     existingMap.set(reviewer.google_id, reviewer);
                 }
 
-                newReviews.forEach(review => {
+                newReviews.forEach(review =>
+                {
                     if (review.google_id) {
                         const reviewer = existingMap.get(review.google_id);
                         if (reviewer) review.reviewer_id = reviewer.reviewer_id;
@@ -308,8 +295,6 @@ export class ReviewsCommandHandler implements Consumer
 
                 await this.butchPublishReviews(newReviews);
                 await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW);
-                console.timeEnd("newReviews ");
-                console.timeEnd("processReviews ");
             }
         }
         catch (error)
@@ -334,7 +319,6 @@ export class ReviewsCommandHandler implements Consumer
         reviewersMap: Map<string, { reviewer_id: string; email: string }>
     ): IPlaceResponse[]
     {
-        console.time("transformOutscraperResults ");
         const placeResponses: IPlaceResponse[] = [];
         const newReviewersMap = new Map<string, { reviewer_id: string; email: string }>();
 
@@ -441,7 +425,6 @@ export class ReviewsCommandHandler implements Consumer
             });
         }
 
-        console.timeEnd("transformOutscraperResults ");
         return placeResponses;
     }
 
@@ -609,8 +592,6 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async butchPublishReviews(reviews: IReview[]): Promise<void>
     {
-        console.time("butchPublishReviews ");
-
         const { exchanges, queues } = RabbitConfig;
         const totalBatches: number = Math.ceil(reviews.length / ReviewsCommandHandler.BATCH_SIZE);
 
@@ -651,7 +632,6 @@ export class ReviewsCommandHandler implements Consumer
                             queues.notificationCommand.exchange,
                             queues.notificationCommand.bindingKey
                         );
-                        console.timeEnd("butchPublishReviews ");
                     }
                     catch (innerErr)
                     {
@@ -689,7 +669,6 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async updateReviewTask(external_task_id: string, status: string): Promise<void>
     {
-        console.time("updateReviewTask ");
         try
         {
             const reviewTask: ReviewTask = await ReviewTask.findOne({
@@ -702,7 +681,6 @@ export class ReviewsCommandHandler implements Consumer
             {
                 await reviewTask.update({ status });
             }
-            console.timeEnd("updateReviewTask ");
         }
         catch (error)
         {

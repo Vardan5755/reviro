@@ -178,38 +178,48 @@ export class PaginationUtils
         return allData;
     };
 
+    /**
+     * @template T - The type of the items being fetched.
+     * @param fetchMethod - A function that fetches a page of data based on pagination parameters.
+     * @param limit - The number of items per page (default is 100).
+     * @param fromCache - Whether to fetch data from cache or not (default is true).
+     * @returns A promise that resolves to an array containing all data items from all pages.
+     * @throws Error if the first page result is invalid or missing pagination information.
+     */
 
-    public static fetchAllPagesParallel = async <T>(
-        fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>,
-        limit: number = 100,
-        fromCache: boolean = true
-    ): Promise<T[]> => {
-        const firstPageResult = await fetchMethod({ page: 1, limit, fromCache });
+    public static fetchAllPagesParallel: <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit?: number, fromCache?: boolean) => Promise<T[]> = async <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit: number = 100, fromCache: boolean = true): Promise<T[]> =>
+    {
+        const firstPageResult: IPaginatedResult<T> = await fetchMethod({ page: 1, limit, fromCache });
 
         if (!firstPageResult || !firstPageResult.data || !firstPageResult.pages)
         {
             throw new Error("Invalid first page result: missing data or pagination info");
         }
         const allData: T[] = [...firstPageResult.data];
-        const totalPages = firstPageResult.pages.total_pages;
+        const totalPages: number = firstPageResult.pages.total_pages;
 
-        if (!totalPages || totalPages <= 1) return allData;
+        if (!totalPages || totalPages <= 1)
+        {
+            return allData
+        }
 
-        const promises = [];
-        for (let page = 2; page <= totalPages; page++) {
+        const promises: Promise<IPaginatedResult<T>>[] = [];
+        for (let page = 2; page <= totalPages; page++)
+        {
             promises.push(fetchMethod({ page, limit, fromCache }));
         }
 
-        const results = await Promise.all(promises);
-        for (const result of results) {
-            if (result && result.data) {
+        const results: IPaginatedResult<T>[]= await Promise.all(promises);
+        for (const result of results)
+        {
+            if (result && result.data)
+            {
                 allData.push(...result.data);
             }
         }
 
         return allData;
     };
-
 
 
     /**

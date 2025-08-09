@@ -318,6 +318,14 @@ export class ReviewerServiceImpl implements ReviewerService
     };
 
 
+    /**
+     * @param googleIds - A non-empty array of Google ID strings to search for.
+     * @param options - Optional Sequelize find options to customize the query.
+     * @returns A promise that resolves to an array of validated reviewer objects matching the provided Google IDs.
+     * @throws ValidationError if the Google Ids parameter is not a non-empty array.
+     * @throws ServerError if the database query fails.
+     */
+
     public async fetchByGoogleIds(googleIds: string[], options: FindOptions = {}): Promise<IReviewer[]>
     {
         if (!Array.isArray(googleIds) || googleIds.length === 0)
@@ -327,19 +335,16 @@ export class ReviewerServiceImpl implements ReviewerService
 
         try
         {
-            const reviewers = await Reviewer.findAll({
+            const reviewers: Reviewer[] = await Reviewer.findAll({
                 where: { google_id: googleIds },
                 ...options,
             });
 
-            return  reviewers.map(r => this.validateOutput(r.toJSON<IReviewer>()) as IReviewer);
+            return  reviewers.map(reviewer => this.validateOutput(reviewer.toJSON<IReviewer>()) as IReviewer);
         }
         catch (error)
         {
-            throw new ServerError(
-                ServerError.INTERNAL,
-                `Failed to fetch reviewers with googleIds: [${googleIds.join(", ")}], error: ${error.message}`
-            );
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch reviewers with googleIds: [${googleIds.join(", ")}], error: ${error.message}`);
         }
     }
 
@@ -375,21 +380,24 @@ export class ReviewerServiceImpl implements ReviewerService
         return <IPaginatedResult<IReviewer>> this.validateOutput(reviewers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
+    /**
+     * @param data - An array of partial reviewer objects to be created.
+     * @returns A promise that resolves to an array of validated and fully populated reviewer objects.
+     * @throws ServerError if the bulk creation fails for any reason.
+     */
+
     public async bulkCreate(data: Partial<IReviewer>[]): Promise<IReviewer[]>
     {
         try
         {
-            const createdReviewers = await Reviewer.bulkCreate(data, { returning: true });
+            const createdReviewers: Reviewer[] = await Reviewer.bulkCreate(data, { returning: true });
 
-            return  createdReviewers.map(r => this.validateOutput(r.toJSON<IReviewer>()) as IReviewer);
+            return createdReviewers.map(reviewer => this.validateOutput(reviewer.toJSON<IReviewer>()) as IReviewer);
 
         }
         catch (error)
         {
-            throw new ServerError(
-                ServerError.INTERNAL,
-                `Failed to bulk create reviewers, error: ${error.message}`
-            );
+            throw new ServerError(ServerError.INTERNAL, `Failed to bulk create reviewers, error: ${error.message}`);
         }
     }
 
