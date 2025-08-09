@@ -317,6 +317,33 @@ export class ReviewerServiceImpl implements ReviewerService
         return validatedOutput;
     };
 
+
+    public async fetchByGoogleIds(googleIds: string[], options: FindOptions = {}): Promise<IReviewer[]>
+    {
+        if (!Array.isArray(googleIds) || googleIds.length === 0)
+        {
+            throw new ValidationError(ValidationError.INPUT, "googleIds must be a non-empty array");
+        }
+
+        try
+        {
+            const reviewers = await Reviewer.findAll({
+                where: { google_id: googleIds },
+                ...options,
+            });
+
+            return  reviewers.map(r => this.validateOutput(r.toJSON<IReviewer>()) as IReviewer);
+        }
+        catch (error)
+        {
+            throw new ServerError(
+                ServerError.INTERNAL,
+                `Failed to fetch reviewers with googleIds: [${googleIds.join(", ")}], error: ${error.message}`
+            );
+        }
+    }
+
+
     /**
      * Fetches all reviewers.
      *
@@ -347,6 +374,25 @@ export class ReviewerServiceImpl implements ReviewerService
 
         return <IPaginatedResult<IReviewer>> this.validateOutput(reviewers, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
+
+    public async bulkCreate(data: Partial<IReviewer>[]): Promise<IReviewer[]>
+    {
+        try
+        {
+            const createdReviewers = await Reviewer.bulkCreate(data, { returning: true });
+
+            return  createdReviewers.map(r => this.validateOutput(r.toJSON<IReviewer>()) as IReviewer);
+
+        }
+        catch (error)
+        {
+            throw new ServerError(
+                ServerError.INTERNAL,
+                `Failed to bulk create reviewers, error: ${error.message}`
+            );
+        }
+    }
+
 
     /**
      * Validates the output model and returns the validated model or throws an error if validation fails.

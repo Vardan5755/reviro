@@ -17,4 +17,8 @@ export interface ReviewerService extends Service
     fetchByEmail(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IReviewer>;
 
     fetchByGoogleId(params: {}, shouldThrow?: boolean, options?: FindOptions): Promise<IReviewer>;
+
+    fetchByGoogleIds(params: {}, options?: FindOptions): Promise<IReviewer[]>;
+
+    bulkCreate(body: Partial<IReviewer>[]): Promise<IReviewer[]>;
 }

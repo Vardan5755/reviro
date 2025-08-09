@@ -802,7 +802,7 @@ export class ReviewServiceImpl implements ReviewService
             }
         });
 
-        logger.info("✅ Cron job initialized. Fetching reviews every 30 minutes.");
+        logger.info("✅ Cron job initialized. Fetching reviews every 15 minutes.");
     }
 
     /**

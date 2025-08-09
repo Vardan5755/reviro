@@ -249,46 +249,66 @@ export class ReviewsCommandHandler implements Consumer
 
         try
         {
+            console.time("fetchInitialData ")
             const [
                 locations,
                 reviewers,
                 existingHashes
             ] = await this.fetchInitialData();
+            console.timeEnd("fetchInitialData ")
 
+            console.time("mapReviewers ");
             const reviewersMap: IGoogleIdToReviewMap = this.mapReviewers(reviewers);
+            console.timeEnd("mapReviewers ");
             const existingReviewHashes = new Set(existingHashes.map((review: IReview): string => review.review_hash));
+            console.time("getUniquePlaces ");
             const uniquePlaces: Map<string, IUniquePlace> = await this.getUniquePlaces(locations);
-
+            console.timeEnd("getUniquePlaces ");
             const placeResponses: IPlaceResponse[] = this.transformOutscraperResults(placeResult, uniquePlaces, reviewersMap);
 
+            console.time("filterNewReviews ")
             const newReviews: IReview[] = this.filterNewReviews(placeResponses, existingReviewHashes);
+            console.timeEnd("filterNewReviews ")
 
-            if (newReviews.length)
-            {
+            if (newReviews.length) {
+                console.time("newReviews ");
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
 
-                for (const review of newReviews)
-                {
-                    if (review.google_id)
-                    {
-                        let reviewer: IReviewer = await ReviewerServiceImpl.getInstance().fetchByGoogleId({ google_id: review.google_id }, false);
+                const googleIds = [...new Set(newReviews.map(r => r.google_id).filter(Boolean))];
 
-                        if (!reviewer)
-                        {
-                            reviewer = await ReviewerServiceImpl.getInstance().create({
-                                reviewer_id: review.reviewer_id,
-                                google_id: review.google_id,
-                                location_id: review.location_id,
-                                email: review.email,
-                                first_name: review.first_name,
-                                last_name: review.last_name
-                            });
-                        }
-                    }
+                const existingReviewers: IReviewer[] = await ReviewerServiceImpl.getInstance().fetchByGoogleIds(googleIds);
+
+                const existingMap: Map<string, IReviewer> = new Map(existingReviewers.map(r => [r.google_id, r]));
+
+                const missingGoogleIds = googleIds.filter(id => !existingMap.has(id));
+
+                const newReviewersData = missingGoogleIds.map(google_id => {
+                    const review = newReviews.find(r => r.google_id === google_id);
+                    return {
+                        reviewer_id: uuidv4(),
+                        google_id,
+                        location_id: review?.location_id,
+                        email: review?.email,
+                        first_name: review?.first_name,
+                        last_name: review?.last_name
+                    };
+                });
+
+                const createdReviewers: IReviewer[] = await ReviewerServiceImpl.getInstance().bulkCreate(newReviewersData);
+                for (const reviewer of createdReviewers) {
+                    existingMap.set(reviewer.google_id, reviewer);
                 }
+
+                newReviews.forEach(review => {
+                    if (review.google_id) {
+                        const reviewer = existingMap.get(review.google_id);
+                        if (reviewer) review.reviewer_id = reviewer.reviewer_id;
+                    }
+                });
 
                 await this.butchPublishReviews(newReviews);
                 await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW);
+                console.timeEnd("newReviews ");
                 console.timeEnd("processReviews ");
             }
         }
@@ -475,7 +495,8 @@ export class ReviewsCommandHandler implements Consumer
                 attributes: [
                     ReviewerConstants.REVIEWER_ID,
                     ReviewerConstants.GOOGLE_ID,
-                    ReviewerConstants.EMAIL
+                    ReviewerConstants.EMAIL,
+                    ReviewerConstants.LOCATION_ID
                 ],
                 transaction
             })
