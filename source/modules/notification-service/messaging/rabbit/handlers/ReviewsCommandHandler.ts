@@ -135,7 +135,7 @@ export class ReviewsCommandHandler implements Consumer
 
             this.channel.nack(message);
         }
-        console.timeEnd("Handle ");
+        console.timeEnd( "Handle ");
     }
 
     /**
@@ -227,6 +227,7 @@ export class ReviewsCommandHandler implements Consumer
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
+        console.log(validation.value.data.place_id)
         console.timeEnd("RequestReviews ");
         await this.processReviews(validation.value.data);
     }
@@ -420,6 +421,7 @@ export class ReviewsCommandHandler implements Consumer
             });
         }
 
+        console.log(reviewersMap)
         console.timeEnd("transformOutscraperResults ");
         return placeResponses;
     }
