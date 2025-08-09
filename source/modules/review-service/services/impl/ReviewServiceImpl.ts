@@ -649,13 +649,11 @@ export class ReviewServiceImpl implements ReviewService
 
         if (uniquePlace.is_initial_fetch)
         {
-            params.async = true;
             params.use_cache = false;
         }
         else
         {
             params.cutoff = cutoffTimestamp;
-            params.async = true;
             params.use_cache = true;
         }
 
