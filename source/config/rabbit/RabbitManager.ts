@@ -144,7 +144,7 @@ export class RabbitManager extends ServiceManager
             await channel.assertQueue(queue.name, {
                 durable: true,
                 autoDelete: false,
-                exclusive: queue.exclusive ?? false
+                exclusive: false
             });
 
             await channel.bindQueue(queue.name, queue.exchange, queue.bindingKey);
