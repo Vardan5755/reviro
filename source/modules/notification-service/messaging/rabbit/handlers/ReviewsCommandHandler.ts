@@ -309,7 +309,7 @@ export class ReviewsCommandHandler implements Consumer
     {
         // TODO: Handle the case when the review has been updated.
         const placeResponses: IPlaceResponse[] = [];
-
+        const newReviewersMap = new Map<string, { reviewer_id: string; email: string }>();
         for (const placeResult of outscraperResults)
         {
             const matched: IUniquePlace = uniquePlaces.get(placeResult.place_id);
@@ -355,7 +355,7 @@ export class ReviewsCommandHandler implements Consumer
                     reviewer_id = reviewerMapping.reviewer_id;
                 }
 
-                let source: ReviewSource;
+                let source: ReviewSource = ReviewConstants.REVIRO;
                 let sentiment: ReviewSentiment = ReviewConstants.GOOD;
                 let first_name: string = author_title.split(ReviewConstants.SEPARATOR).at(0);
                 let last_name: string = author_title.split(ReviewConstants.SEPARATOR).at(1);
@@ -364,24 +364,14 @@ export class ReviewsCommandHandler implements Consumer
 
                 const review_hash: string = this.generateReviewHash(review);
 
-                if (reviewerMapping && reviewerMapping.reviewer_id)
+                if (!reviewerMapping || !reviewerMapping.reviewer_id)
                 {
-                    source = ReviewConstants.REVIRO;
-                    email = reviewerMapping.email;
-                    reviewer_id = reviewerMapping.reviewer_id;
-                }
-                else if (!reviewerMapping)
-                {
+                    if(!newReviewersMap.has(google_id))
+                    {
+                        reviewer_id = uuidv4();
+                        newReviewersMap.set(google_id, { reviewer_id, email });
+                    }
                     source = ReviewConstants.GOOGLE;
-                    reviewer_id = uuidv4();
-                    reviewersMap.set(google_id, { reviewer_id, email });
-                }
-                else
-                {
-                    console.warn('Unexpected reviewerMapping state:', reviewerMapping);
-                    source = ReviewConstants.GOOGLE;
-                    reviewer_id = uuidv4();
-                    reviewersMap.set(google_id, { reviewer_id, email });
                 }
 
                 if (!matched.is_heroboard_active)
