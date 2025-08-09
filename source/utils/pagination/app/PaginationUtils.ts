@@ -179,28 +179,41 @@ export class PaginationUtils
     };
 
 
-    public static fetchAllPagesParallel = async <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit: number = 100, fromCache: boolean = true): Promise<T[]> =>
-    {
+    public static fetchAllPagesParallel = async <T>(
+        fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>,
+        limit: number = 100,
+        fromCache: boolean = true
+    ): Promise<T[]> => {
         const firstPageResult = await fetchMethod({ page: 1, limit, fromCache });
+
+        if (!firstPageResult || !firstPageResult.data || !firstPageResult.pages)
+        {
+            throw new Error("Invalid first page result: missing data or pagination info");
+        }
+        console.log(fetchMethod);
         const allData: T[] = [...firstPageResult.data];
         const totalPages = firstPageResult.pages.total_pages;
 
-        if (totalPages <= 1) return allData;
+        if (!totalPages || totalPages <= 1) return allData;
 
         const promises = [];
-        for (let page = 2; page <= totalPages; page++)
-        {
+        for (let page = 2; page <= totalPages; page++) {
             promises.push(fetchMethod({ page, limit, fromCache }));
         }
 
+        console.log(promises);
         const results = await Promise.all(promises);
-        for (const result of results)
-        {
-            allData.push(...result.data);
+        console.log(results);
+        for (const result of results) {
+            if (result && result.data) {
+                allData.push(...result.data);
+            }
         }
+        console.log(allData)
 
         return allData;
     };
+
 
 
     /**

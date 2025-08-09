@@ -227,7 +227,6 @@ export class ReviewsCommandHandler implements Consumer
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
-        console.log(validation.value.data.place_id)
         console.timeEnd("RequestReviews ");
         await this.processReviews(validation.value.data);
     }
@@ -255,6 +254,9 @@ export class ReviewsCommandHandler implements Consumer
                 reviewers,
                 existingHashes
             ] = await this.fetchInitialData();
+            console.log(locations);
+            console.log(reviewers);
+            console.log(existingHashes);
             console.timeEnd("fetchInitialData ")
 
             console.time("mapReviewers ");
@@ -442,7 +444,6 @@ export class ReviewsCommandHandler implements Consumer
             });
         }
 
-        console.log(reviewersMap)
         console.timeEnd("transformOutscraperResults ");
         return placeResponses;
     }
@@ -479,7 +480,8 @@ export class ReviewsCommandHandler implements Consumer
                     ReviewConstants.IS_HEROBOARD_ACTIVE
                 ],
                 transaction
-            })
+            }),
+            500
         );
     }
 
@@ -517,7 +519,8 @@ export class ReviewsCommandHandler implements Consumer
             ReviewServiceImpl.getInstance().fetchAll(params, {
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction
-            })
+            }),
+            500
         );
     }
 
