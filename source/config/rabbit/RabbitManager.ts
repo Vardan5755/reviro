@@ -134,7 +134,7 @@ export class RabbitManager extends ServiceManager
     {
         const { exchanges, queues } = RabbitConfig;
 
-        await channel.prefetch(5);
+        await channel.prefetch(50);
         await channel.assertExchange(exchanges.systemChangesExchange.name, exchanges.systemChangesExchange.type, { durable: true });
         await channel.assertExchange(exchanges.metricsChangesExchange.name, exchanges.metricsChangesExchange.type, { durable: true });
 
@@ -143,7 +143,8 @@ export class RabbitManager extends ServiceManager
             const queue = queues[queueKey];
             await channel.assertQueue(queue.name, {
                 durable: true,
-                autoDelete: false
+                autoDelete: false,
+                exclusive: queue.exclusive ?? false
             });
 
             await channel.bindQueue(queue.name, queue.exchange, queue.bindingKey);

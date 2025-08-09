@@ -32,7 +32,8 @@ export const RabbitConfig = {
         outscraperWebhookCommand: {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.outscraperWebhookCommandQueue}`,
             bindingKey: config.rabbitExchangeConfig.outscraperWebhookChangesRoutingKey,
-            exchange: config.rabbitExchangeConfig.systemChangesExchangeName
+            exchange: config.rabbitExchangeConfig.systemChangesExchangeName,
+            exclusive: false
         },
         fileGenerationCommand: {
             name: `${config.rabbitConnectionConfig.options.clientProperties.applicationName}-${config.rabbitQueueConfig.fileGenerationCommandQueue}`,
