@@ -254,9 +254,6 @@ export class ReviewsCommandHandler implements Consumer
                 reviewers,
                 existingHashes
             ] = await this.fetchInitialData();
-            console.log(locations);
-            console.log(reviewers);
-            console.log(existingHashes);
             console.timeEnd("fetchInitialData ")
 
             console.time("mapReviewers ");

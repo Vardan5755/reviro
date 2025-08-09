@@ -190,7 +190,6 @@ export class PaginationUtils
         {
             throw new Error("Invalid first page result: missing data or pagination info");
         }
-        console.log(fetchMethod);
         const allData: T[] = [...firstPageResult.data];
         const totalPages = firstPageResult.pages.total_pages;
 
@@ -201,15 +200,12 @@ export class PaginationUtils
             promises.push(fetchMethod({ page, limit, fromCache }));
         }
 
-        console.log(promises);
         const results = await Promise.all(promises);
-        console.log(results);
         for (const result of results) {
             if (result && result.data) {
                 allData.push(...result.data);
             }
         }
-        console.log(allData)
 
         return allData;
     };
