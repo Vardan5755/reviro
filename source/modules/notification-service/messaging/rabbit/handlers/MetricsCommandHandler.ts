@@ -87,7 +87,7 @@ export class MetricsCommandHandler implements Consumer
         for (let attempt = 1; attempt <= MAX_RETRIES; attempt++)
         {
             const transaction = await PostgresManager.getInstance().sequelize.transaction({
-                isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE,
+                isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED,
             });
 
             try
