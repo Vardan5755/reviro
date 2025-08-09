@@ -304,12 +304,12 @@ export class ReviewsCommandHandler implements Consumer
     private transformOutscraperResults(
         outscraperResults: Partial<IPLaceResult>[],
         uniquePlaces: Map<string, IUniquePlace>,
-        reviewersMap: IGoogleIdToReviewMap
+        reviewersMap: Map<string, { reviewer_id: string; email: string }>
     ): IPlaceResponse[]
     {
-        // TODO: Handle the case when the review has been updated.
         const placeResponses: IPlaceResponse[] = [];
         const newReviewersMap = new Map<string, { reviewer_id: string; email: string }>();
+
         for (const placeResult of outscraperResults)
         {
             const matched: IUniquePlace = uniquePlaces.get(placeResult.place_id);
@@ -344,10 +344,15 @@ export class ReviewsCommandHandler implements Consumer
                 let email: string = null;
                 let reviewer_id: string = null;
                 const google_id: string = author_id;
-                const reviewerMapping: {
-                    reviewer_id: string;
-                    email: string;
-                } = reviewersMap.get(google_id);
+
+                const reviewerKey = `${google_id}_${matched.locationId}`;
+
+                let reviewerMapping: { reviewer_id: string; email: string } = reviewersMap.get(reviewerKey);
+
+                if (!reviewerMapping)
+                {
+                    reviewerMapping = newReviewersMap.get(reviewerKey);
+                }
 
                 if (reviewerMapping && reviewerMapping.reviewer_id)
                 {
@@ -366,11 +371,8 @@ export class ReviewsCommandHandler implements Consumer
 
                 if (!reviewerMapping || !reviewerMapping.reviewer_id)
                 {
-                    if(!newReviewersMap.has(google_id))
-                    {
-                        reviewer_id = uuidv4();
-                        newReviewersMap.set(google_id, { reviewer_id, email });
-                    }
+                    reviewer_id = uuidv4();
+                    newReviewersMap.set(reviewerKey, { reviewer_id, email });
                     source = ReviewConstants.GOOGLE;
                 }
 
@@ -404,13 +406,11 @@ export class ReviewsCommandHandler implements Consumer
                 };
             }).filter((review: IReview): boolean => review !== undefined);
 
-            const placeResponse: IPlaceResponse = {
+            placeResponses.push({
                 rating: placeResult.rating,
                 location_id: matched.locationId,
                 reviews: adaptedReviews
-            };
-
-            placeResponses.push(placeResponse);
+            });
         }
 
         return placeResponses;
@@ -499,10 +499,13 @@ export class ReviewsCommandHandler implements Consumer
         return new Map(reviewers.map((reviewer: IReviewer): [string, {
             reviewer_id: string;
             email: string;
-        }] => [
-            reviewer.google_id,
-            { reviewer_id: reviewer.reviewer_id, email: reviewer.email }
-        ]));
+        }] => {
+            const key = `${reviewer.google_id}_${reviewer.location_id}`;
+            return [
+                key,
+                { reviewer_id: reviewer.reviewer_id, email: reviewer.email }
+            ];
+        }));
     }
 
     /**
