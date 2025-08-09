@@ -178,6 +178,31 @@ export class PaginationUtils
         return allData;
     };
 
+
+    public static fetchAllPagesParallel = async <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit: number = 100, fromCache: boolean = true): Promise<T[]> =>
+    {
+        const firstPageResult = await fetchMethod({ page: 1, limit, fromCache });
+        const allData: T[] = [...firstPageResult.data];
+        const totalPages = firstPageResult.pages.total_pages;
+
+        if (totalPages <= 1) return allData;
+
+        const promises = [];
+        for (let page = 2; page <= totalPages; page++)
+        {
+            promises.push(fetchMethod({ page, limit, fromCache }));
+        }
+
+        const results = await Promise.all(promises);
+        for (const result of results)
+        {
+            allData.push(...result.data);
+        }
+
+        return allData;
+    };
+
+
     /**
      * Generates a unique cache key for a paginated and sorted data request.
      *

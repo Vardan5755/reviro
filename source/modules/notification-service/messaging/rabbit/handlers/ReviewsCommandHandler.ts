@@ -270,7 +270,8 @@ export class ReviewsCommandHandler implements Consumer
             const newReviews: IReview[] = this.filterNewReviews(placeResponses, existingReviewHashes);
             console.timeEnd("filterNewReviews ")
 
-            if (newReviews.length) {
+            if (newReviews.length)
+            {
                 console.time("newReviews ");
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
 
@@ -468,7 +469,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchLocations(transaction: Transaction): Promise<ILocation[]>
     {
-        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<ILocation>> =>
+        return PaginationUtils.fetchAllPagesParallel((params: IPaginationParams): Promise<IPaginatedResult<ILocation>> =>
             LocationServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewConstants.PLACE_ID,
@@ -490,7 +491,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchReviewers(transaction: Transaction): Promise<IReviewer[]>
     {
-        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<IReviewer>> =>
+        return PaginationUtils.fetchAllPagesParallel((params: IPaginationParams): Promise<IPaginatedResult<IReviewer>> =>
             ReviewerServiceImpl.getInstance().fetchAll(params, {
                 attributes: [
                     ReviewerConstants.REVIEWER_ID,
@@ -499,7 +500,8 @@ export class ReviewsCommandHandler implements Consumer
                     ReviewerConstants.LOCATION_ID
                 ],
                 transaction
-            })
+            }),
+            500
         );
     }
 
@@ -511,7 +513,7 @@ export class ReviewsCommandHandler implements Consumer
      */
     private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
     {
-        return PaginationUtils.fetchAllPages((params: IPaginationParams): Promise<IPaginatedResult<IReview>> =>
+        return PaginationUtils.fetchAllPagesParallel((params: IPaginationParams): Promise<IPaginatedResult<IReview>> =>
             ReviewServiceImpl.getInstance().fetchAll(params, {
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction
