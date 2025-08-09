@@ -49,7 +49,7 @@ export class ReviewServiceImpl implements ReviewService
      * The number of seconds in fifteen minutes.
      * @private
      */
-    private static readonly FIFTEEN_MINUTES_SECONDS: number = 15 * 60;
+    private static readonly FIFTEEN_MINUTES_SECONDS: number = 30 * 60;
 
     /**
      * Indicates if the cron job has been initialized.
@@ -787,7 +787,7 @@ export class ReviewServiceImpl implements ReviewService
 
         ReviewServiceImpl.cronJobInitialized = true;
 
-        cron.schedule("*/15 * * * *", async () =>
+        cron.schedule("*/30 * * * *", async () =>
         {
             logger.info("🔄 Running scheduled job: Fetching reviews...");
 
@@ -802,7 +802,7 @@ export class ReviewServiceImpl implements ReviewService
             }
         });
 
-        logger.info("✅ Cron job initialized. Fetching reviews every 15 minutes.");
+        logger.info("✅ Cron job initialized. Fetching reviews every 30 minutes.");
     }
 
     /**
