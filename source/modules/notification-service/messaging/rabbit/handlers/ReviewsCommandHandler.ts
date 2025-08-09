@@ -221,6 +221,7 @@ export class ReviewsCommandHandler implements Consumer
 
         if (validation.error)
         {
+            console.log(validation.error);
             throw new ValidationError(ValidationError.INPUT, validation.error.message);
         }
 
