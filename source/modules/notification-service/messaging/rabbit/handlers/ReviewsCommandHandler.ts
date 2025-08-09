@@ -355,7 +355,7 @@ export class ReviewsCommandHandler implements Consumer
                     reviewer_id = reviewerMapping.reviewer_id;
                 }
 
-                let source: ReviewSource;
+                let source: ReviewSource = ReviewConstants.REVIRO;
                 let sentiment: ReviewSentiment = ReviewConstants.GOOD;
                 let first_name: string = author_title.split(ReviewConstants.SEPARATOR).at(0);
                 let last_name: string = author_title.split(ReviewConstants.SEPARATOR).at(1);
@@ -364,15 +364,10 @@ export class ReviewsCommandHandler implements Consumer
 
                 const review_hash: string = this.generateReviewHash(review);
 
-                if (reviewerMapping && reviewerMapping.reviewer_id) {
-                    source = ReviewConstants.REVIRO;
-                    email = reviewerMapping.email;
-                    reviewer_id = reviewerMapping.reviewer_id;
-                }
-                else
+                if (!reviewerMapping || !reviewerMapping.reviewer_id)
                 {
-                    source = ReviewConstants.GOOGLE;
                     reviewer_id = uuidv4();
+                    source = ReviewConstants.GOOGLE;
                     reviewersMap.set(google_id, { reviewer_id, email });
                 }
 
