@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Op, Transaction} from "sequelize";
+import {FindOptions, Includeable, Op, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -445,28 +445,49 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             ]
         });
 
-        const searchValue = params["search_value"];
-        const whereSearch = searchValue ? {
-            [Op.or]: [
-                { '$Company.name$': { [Op.iLike]: `%${searchValue}%` }},
-                { '$Location.name$': { [Op.iLike]: `%${searchValue}%` }}
-            ]
-        } : {};
-
         let customerOrders: IPaginatedResult<ICustomerOrder>;
         let allBatches: Batch[];
+
+        const searchValue: string = params["search_value"];
+
+        const companyInclude: Includeable = {
+            model: Company,
+            include: [Subscription],
+            required: false,
+        };
+
+        const locationInclude: Includeable = {
+            model: Location,
+            include: [Shipping],
+            required: false,
+        };
+
+
+        if (searchValue) {
+            companyInclude.where = {
+                name: {
+                    [Op.iLike]: `%${searchValue}%`,
+                },
+            };
+
+            locationInclude.where = {
+                name: {
+                    [Op.iLike]: `%${searchValue}%`,
+                },
+            };
+
+            companyInclude.required = true;
+            locationInclude.required = true;
+        }
 
         try
         {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
-                where: {
-                    ...this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters),
-                    ...whereSearch
-                },
+                where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
                 include: [
                     Customer,
-                    { model: Company, include: [Subscription], required: false  },
-                    { model: Location, include: [Shipping], required: false  },
+                    companyInclude,
+                    locationInclude,
                     {
                         model: Partner,
                         as: "partner",
@@ -479,8 +500,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         paranoid: false
                     }
-                ],
-                subQuery: false,
+                ]
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
