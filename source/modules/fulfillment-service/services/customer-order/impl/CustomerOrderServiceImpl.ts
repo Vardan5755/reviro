@@ -452,23 +452,36 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        const combinedWhere = searchValue
-            ? {
+        let combinedWhere;
+
+        if (searchValue)
+        {
+            const baseRootFilters = { ...baseWhere };
+
+            const rootSearchFilters = [
+                { status: { [Op.iLike]: `%${searchValue}%` } },
+                { priority: { [Op.iLike]: `%${searchValue}%` } },
+                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+            ];
+
+            combinedWhere = {
                 [Op.and]: [
-                    baseWhere,
                     {
                         [Op.or]: [
-                            { status: { [Op.iLike]: `%${searchValue}%` } },
-                            { priority: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
+                            ...rootSearchFilters,
                             { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
                             { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
-            }
-            : baseWhere;
+            };
+        }
+        else
+        {
+            combinedWhere = baseWhere;
+        }
 
         const companyInclude: Includeable = {
             model: Company,
