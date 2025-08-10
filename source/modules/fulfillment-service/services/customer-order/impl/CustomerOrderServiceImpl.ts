@@ -436,7 +436,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "customer_order_id",
+            defaultSortBy: "created_at",
             searchFields: [
                 "status",
                 "priority",
