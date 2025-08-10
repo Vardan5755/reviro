@@ -448,26 +448,27 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let customerOrders: IPaginatedResult<ICustomerOrder>;
         let allBatches: Batch[];
 
-        const searchValue: string = params["search_value"];
+        const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        const searchCondition = searchValue ? {
-            [Op.or]: [
-                { status: { [Op.iLike]: `%${searchValue}%` } }, // existing root search fields if any
-                { priority: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-
-                { "$Company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                { "$Location.name$": { [Op.iLike]: `%${searchValue}%` } },
-            ]
-        } : {};
-
-        const combinedWhere = {
-            ...baseWhere,
-            ...searchCondition,
-        };
+        const combinedWhere = searchValue
+            ? {
+                [Op.and]: [
+                    baseWhere,
+                    {
+                        [Op.or]: [
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { "$Company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$Location.name$": { [Op.iLike]: `%${searchValue}%` } },
+                        ],
+                    },
+                ],
+            }
+            : baseWhere;
 
         const companyInclude: Includeable = {
             model: Company,
@@ -501,7 +502,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         paranoid: false
                     }
-                ]
+                ],
+                logging: console.log,
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
