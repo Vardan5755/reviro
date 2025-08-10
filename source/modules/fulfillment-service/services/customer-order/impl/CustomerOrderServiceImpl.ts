@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import { FindOptions, Transaction } from "sequelize";
+import {FindOptions, Includeable, Op, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -436,7 +436,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "customer_order_id",
+            defaultSortBy: "created_at",
             searchFields: [
                 "status",
                 "priority",
@@ -448,14 +448,48 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let customerOrders: IPaginatedResult<ICustomerOrder>;
         let allBatches: Batch[];
 
+        const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
+
+        const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
+
+        const combinedWhere = searchValue
+            ? {
+                [Op.and]: [
+                    baseWhere,
+                    {
+                        [Op.or]: [
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
+                        ],
+                    },
+                ],
+            }
+            : baseWhere;
+
+        const companyInclude: Includeable = {
+            model: Company,
+            include: [Subscription],
+            required: false,
+        };
+
+        const locationInclude: Includeable = {
+            model: Location,
+            include: [Shipping],
+            required: false,
+        };
+
         try
         {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
+                where: combinedWhere,
                 include: [
                     Customer,
-                    { model: Company, include: [Subscription] },
-                    { model: Location, include: [Shipping] },
+                    companyInclude,
+                    locationInclude,
                     {
                         model: Partner,
                         as: "partner",
@@ -468,7 +502,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         paranoid: false
                     }
-                ]
+                ],
+                subQuery: false,
+                logging: console.log,
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
