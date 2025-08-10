@@ -450,6 +450,25 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const searchValue: string = params["search_value"];
 
+        const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
+
+        const searchCondition = searchValue ? {
+            [Op.or]: [
+                { status: { [Op.iLike]: `%${searchValue}%` } }, // existing root search fields if any
+                { priority: { [Op.iLike]: `%${searchValue}%` } },
+                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+
+                { "$Company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                { "$Location.name$": { [Op.iLike]: `%${searchValue}%` } },
+            ]
+        } : {};
+
+        const combinedWhere = {
+            ...baseWhere,
+            ...searchCondition,
+        };
+
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
@@ -462,28 +481,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             required: false,
         };
 
-
-        if (searchValue) {
-            companyInclude.where = {
-                name: {
-                    [Op.iLike]: `%${searchValue}%`,
-                },
-            };
-
-            locationInclude.where = {
-                name: {
-                    [Op.iLike]: `%${searchValue}%`,
-                },
-            };
-
-            companyInclude.required = true;
-            locationInclude.required = true;
-        }
-
         try
         {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
-                where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
+                where: combinedWhere,
                 include: [
                     Customer,
                     companyInclude,
