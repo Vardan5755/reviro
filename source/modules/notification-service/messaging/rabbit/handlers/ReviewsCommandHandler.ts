@@ -259,6 +259,11 @@ export class ReviewsCommandHandler implements Consumer
 
             if (newReviews.length)
             {
+                console.log("-------------------------------------------------------------------");
+                console.log("newReviews ", newReviews.length);
+                console.log(newReviews);
+                console.log("-------------------------------------------------------------------");
+
                 await ReviewServiceImpl.getInstance().bulkInsertReviews(newReviews);
 
                 const googleIds: string[] = [...new Set(newReviews.map(reviewer => reviewer.google_id).filter(Boolean))];
