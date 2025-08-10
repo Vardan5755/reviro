@@ -465,8 +465,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 },
                 include: [
                     Customer,
-                    { model: Company, include: [Subscription] },
-                    { model: Location, include: [Shipping] },
+                    { model: Company, include: [Subscription], required: false  },
+                    { model: Location, include: [Shipping], required: false  },
                     {
                         model: Partner,
                         as: "partner",
@@ -479,7 +479,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         paranoid: false
                     }
-                ]
+                ],
+                subQuery: false,
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
