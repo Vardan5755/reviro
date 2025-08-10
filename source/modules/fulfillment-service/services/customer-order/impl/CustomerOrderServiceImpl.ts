@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Includeable, Op, Transaction} from "sequelize";
+import { FindOptions, Transaction } from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -448,48 +448,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let customerOrders: IPaginatedResult<ICustomerOrder>;
         let allBatches: Batch[];
 
-        const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
-
-        const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
-
-        const combinedWhere = searchValue
-            ? {
-                [Op.and]: [
-                    baseWhere,
-                    {
-                        [Op.or]: [
-                            { status: { [Op.iLike]: `%${searchValue}%` } },
-                            { priority: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { "$Company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                            { "$Location.name$": { [Op.iLike]: `%${searchValue}%` } },
-                        ],
-                    },
-                ],
-            }
-            : baseWhere;
-
-        const companyInclude: Includeable = {
-            model: Company,
-            include: [Subscription],
-            required: false,
-        };
-
-        const locationInclude: Includeable = {
-            model: Location,
-            include: [Shipping],
-            required: false,
-        };
-
         try
         {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
-                where: combinedWhere,
+                where: this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters), ...options,
                 include: [
                     Customer,
-                    companyInclude,
-                    locationInclude,
+                    { model: Company, include: [Subscription] },
+                    { model: Location, include: [Shipping] },
                     {
                         model: Partner,
                         as: "partner",
@@ -502,8 +468,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         paranoid: false
                     }
-                ],
-                logging: console.log,
+                ]
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
