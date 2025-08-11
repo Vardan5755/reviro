@@ -453,8 +453,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
         let combinedWhere;
-        let companyWhere = undefined;
-        let locationWhere = undefined;
 
         if (searchValue)
         {
@@ -472,14 +470,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         [Op.or]: [
                             ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters
+                            ...rootSearchFilters,
+                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
             };
-
-            companyWhere = { name: { [Op.iLike]: `%${searchValue}%` } };
-            locationWhere = { name: { [Op.iLike]: `%${searchValue}%` } };
         }
         else
         {
@@ -489,15 +486,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: !!searchValue,
-            where: companyWhere,
+            required: false,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: !!searchValue,
-            where: locationWhere,
+            required: false,
         };
 
         try
@@ -521,7 +516,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                distinct: true
+                distinct: true,
+                subQuery: false
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
