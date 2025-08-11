@@ -471,8 +471,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         [Op.or]: [
                             ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
                             ...rootSearchFilters,
-                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
@@ -486,13 +484,15 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: false,
+            required: !!searchValue,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: false,
+            required: !!searchValue,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         try
@@ -516,8 +516,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                distinct: true,
-                subQuery: true
+                distinct: true
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
