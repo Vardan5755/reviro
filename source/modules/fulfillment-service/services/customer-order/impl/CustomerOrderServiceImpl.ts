@@ -464,6 +464,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             { priority: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
@@ -476,14 +478,12 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             model: Company,
             include: [Subscription],
             required: false,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
             required: false,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         try
