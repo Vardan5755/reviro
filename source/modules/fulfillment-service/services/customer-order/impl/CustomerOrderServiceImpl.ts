@@ -452,47 +452,39 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        let combinedWhere;
+        let combinedWhere = baseWhere;
+
+        const rootSearchFilters = [
+            { status: { [Op.iLike]: `%${searchValue}%` } },
+            { priority: { [Op.iLike]: `%${searchValue}%` } },
+            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+        ];
 
         if (searchValue)
         {
-            const baseRootFilters = { ...baseWhere };
-
-            const rootSearchFilters = [
-                { status: { [Op.iLike]: `%${searchValue}%` } },
-                { priority: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-            ];
-
             combinedWhere = {
                 [Op.and]: [
+                    baseWhere,
                     {
-                        [Op.or]: [
-                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters,
-                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
-                        ],
-                    },
-                ],
+                        [Op.or]: rootSearchFilters
+                    }
+                ]
             };
-        }
-        else
-        {
-            combinedWhere = baseWhere;
         }
 
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
             required: false,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
             required: false,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         try
@@ -517,7 +509,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }
                 ],
                 distinct: true,
-                subQuery: false
+                subQuery: true
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
