@@ -468,13 +468,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const companyIncludeForFilter: Includeable = {
             model: Company,
-            required: false,
+            required: !!searchValue,
             where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationIncludeForFilter: Includeable = {
             model: Location,
-            required: false,
+            required: !!searchValue,
             where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
