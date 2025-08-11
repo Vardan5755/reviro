@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Includeable, Op, Sequelize, Transaction} from "sequelize";
+import {FindOptions, Includeable, Op, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -449,76 +449,78 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let allBatches: Batch[];
 
         const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
+
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        const rootSearchFilters = searchValue
-            ? [
+        let combinedWhere;
+
+        if (searchValue)
+        {
+            const baseRootFilters = { ...baseWhere };
+
+            const rootSearchFilters = [
                 { status: { [Op.iLike]: `%${searchValue}%` } },
                 { priority: { [Op.iLike]: `%${searchValue}%` } },
                 { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
                 { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-            ]
-            : [];
+            ];
 
-        const relatedSearchFilters = searchValue ? [
-            Sequelize.where(Sequelize.col('company.name'), { [Op.iLike]: `%${searchValue}%` }),
-            Sequelize.where(Sequelize.col('location.name'), { [Op.iLike]: `%${searchValue}%` }),
-        ] : [];
-
-        const combinedWhere = searchValue
-            ? {
+            combinedWhere = {
                 [Op.and]: [
-                    baseWhere,
                     {
                         [Op.or]: [
+                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
                             ...rootSearchFilters,
-                            ...relatedSearchFilters
+                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
-            }
-            : baseWhere;
+            };
+        }
+        else
+        {
+            combinedWhere = baseWhere;
+        }
 
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: false
+            required: false,
+            attributes: []
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: false
+            required: false,
+            attributes: []
         };
 
         try
         {
-            customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
-                CustomerOrder,
-                paginationParams,
-                {
-                    where: combinedWhere,
-                    include: [
-                        Customer,
-                        companyInclude,
-                        locationInclude,
-                        {
-                            model: Partner,
-                            as: "partner",
-                            include: [Region],
-                            required: false,
+            customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
+                where: combinedWhere,
+                include: [
+                    Customer,
+                    companyInclude,
+                    locationInclude,
+                    {
+                        model: Partner,
+                        as: "partner",
+                        include: [Region]
+                    },
+                    {
+                        model: Item,
+                        through: {
+                            as: "customer_order_items"
                         },
-                        {
-                            model: Item,
-                            through: { as: "customer_order_items" },
-                            paranoid: false,
-                            required: false,
-                        },
-                    ],
-                    distinct: true,
-                    subQuery: true,
-                }
-            );
+                        paranoid: false
+                    }
+                ],
+                subQuery: false,
+                distinct: true
+            });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
 
