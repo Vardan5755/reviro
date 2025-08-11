@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Includeable, Op, Transaction} from "sequelize";
+import {FindOptions, Includeable, literal, Op, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -452,8 +452,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        const companyWhere = searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined;
-        const locationWhere = searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined;
+        const companyCondition = literal(`"company"."name" ILIKE '%${searchValue}%'`);
+        const locationCondition = literal(`"location"."name" ILIKE '%${searchValue}%'`);
 
         let combinedWhere = baseWhere;
 
@@ -466,7 +466,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             { status: { [Op.iLike]: `%${searchValue}%` } },
                             { priority: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } }
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            companyCondition,
+                            locationCondition,
                         ]
                     }
                 ]
@@ -477,16 +479,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             model: Company,
             as: "company",
             include: [Subscription],
-            required: Boolean(companyWhere),
-            where: companyWhere,
+            required: false
         };
 
         const locationInclude: Includeable = {
             model: Location,
             as: "location",
             include: [Shipping],
-            required: Boolean(locationWhere),
-            where: locationWhere,
+            required: false
         };
 
         try {
