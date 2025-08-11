@@ -454,32 +454,21 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         let combinedWhere;
 
-        if (searchValue)
-        {
-            const baseRootFilters = { ...baseWhere };
-
-            const rootSearchFilters = [
-                { status: { [Op.iLike]: `%${searchValue}%` } },
-                { priority: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-            ];
-
+        if (searchValue) {
             combinedWhere = {
                 [Op.and]: [
+                    baseWhere,
                     {
                         [Op.or]: [
-                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters,
-                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
             };
-        }
-        else
-        {
+        } else {
             combinedWhere = baseWhere;
         }
 
@@ -487,12 +476,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             model: Company,
             include: [Subscription],
             required: false,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
             required: false,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         try
@@ -516,7 +507,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                subQuery: false,
                 distinct: true,
                 logging: console.log
             });
