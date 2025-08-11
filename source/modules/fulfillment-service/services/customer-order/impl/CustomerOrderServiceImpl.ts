@@ -489,14 +489,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: false,
+            required: !!searchValue,
             where: companyWhere,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: false,
+            required: !!searchValue,
             where: locationWhere,
         };
 
