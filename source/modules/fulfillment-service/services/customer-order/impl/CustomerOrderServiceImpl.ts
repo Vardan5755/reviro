@@ -454,8 +454,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         let combinedWhere;
 
-        if (searchValue)
-        {
+        if (searchValue) {
             const baseRootFilters = { ...baseWhere };
 
             const rootSearchFilters = [
@@ -471,54 +470,54 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         [Op.or]: [
                             ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
                             ...rootSearchFilters,
-                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
-                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     },
                 ],
             };
-        }
-        else
-        {
+        } else {
             combinedWhere = baseWhere;
         }
 
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: false,
+            required: !!searchValue,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: false,
+            required: !!searchValue,
+            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
-        try
-        {
-            customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
-                where: combinedWhere,
-                include: [
-                    Customer,
-                    companyInclude,
-                    locationInclude,
-                    {
-                        model: Partner,
-                        as: "partner",
-                        include: [Region]
-                    },
-                    {
-                        model: Item,
-                        through: {
-                            as: "customer_order_items"
+        try {
+            const customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
+                CustomerOrder,
+                paginationParams,
+                {
+                    where: combinedWhere,
+                    include: [
+                        Customer,
+                        companyInclude,
+                        locationInclude,
+                        {
+                            model: Partner,
+                            as: "partner",
+                            include: [Region]
                         },
-                        paranoid: false
-                    }
-                ],
-                subQuery: false,
-                distinct: true
-            });
+                        {
+                            model: Item,
+                            through: {
+                                as: "customer_order_items"
+                            },
+                            paranoid: false
+                        }
+                    ],
+                    distinct: true
+                }
+            );
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
 
