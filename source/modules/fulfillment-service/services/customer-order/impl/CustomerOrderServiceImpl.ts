@@ -478,8 +478,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             { priority: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { '$Company.name$': { [Op.iLike]: `%${searchValue}%` } },
-                            { '$Location.name$': { [Op.iLike]: `%${searchValue}%` } },
+                            { '$company.name$': { [Op.iLike]: `%${searchValue}%` } },
+                            { '$location.name$': { [Op.iLike]: `%${searchValue}%` } },
                         ],
                     }
                 ]
