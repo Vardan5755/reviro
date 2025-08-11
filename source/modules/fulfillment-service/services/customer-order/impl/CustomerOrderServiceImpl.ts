@@ -453,6 +453,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
         let combinedWhere;
+        let companyWhere = undefined;
+        let locationWhere = undefined;
 
         if (searchValue)
         {
@@ -470,11 +472,14 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         [Op.or]: [
                             ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters,
+                            ...rootSearchFilters
                         ],
                     },
                 ],
             };
+
+            companyWhere = { name: { [Op.iLike]: `%${searchValue}%` } };
+            locationWhere = { name: { [Op.iLike]: `%${searchValue}%` } };
         }
         else
         {
@@ -484,15 +489,15 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false,
+            where: companyWhere,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false,
+            where: locationWhere,
         };
 
         try
