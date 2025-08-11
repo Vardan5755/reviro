@@ -466,16 +466,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             required: true
         };
 
-        if (searchValue)
-        {
-            companyInclude.where = {
-                name: { [Op.iLike]: `%${searchValue}%` }
-            };
-            locationInclude.where = {
-                name: { [Op.iLike]: `%${searchValue}%` }
-            };
-        }
-
         const mainWhere: any = {
             ...baseWhere,
             ...(searchValue ? {
@@ -484,6 +474,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     { priority: { [Op.iLike]: `%${searchValue}%` } },
                     { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
                     { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                    { '$company.name$': { [Op.iLike]: `%${searchValue}%` } },   // <-- here
+                    { '$location.name$': { [Op.iLike]: `%${searchValue}%` } },
                 ],
             } : {})
         };
