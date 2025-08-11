@@ -456,21 +456,15 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         if (searchValue)
         {
-            const baseRootFilters = { ...baseWhere };
-
-            const rootSearchFilters = [
-                { status: { [Op.iLike]: `%${searchValue}%` } },
-                { priority: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-            ];
-
             combinedWhere = {
                 [Op.and]: [
+                    baseWhere,
                     {
                         [Op.or]: [
-                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters,
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
                             { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
                             { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
                         ],
@@ -486,15 +480,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: false,
-            attributes: []
+            required: !!searchValue,
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: false,
-            attributes: []
+            required: !!searchValue,
         };
 
         try
@@ -518,8 +510,9 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                subQuery: false,
-                distinct: true
+                subQuery: true,
+                distinct: true,
+                logging: console.log,
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
