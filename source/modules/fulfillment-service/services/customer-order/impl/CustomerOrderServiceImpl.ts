@@ -501,8 +501,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             paranoid: false,
                         },
                     ],
-                    distinct: true,
-                    logging: console.log,
+                    distinct: true
                 }
             );
 
