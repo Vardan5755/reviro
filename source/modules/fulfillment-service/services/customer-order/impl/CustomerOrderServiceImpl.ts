@@ -517,7 +517,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }
                 ],
                 subQuery: false,
-                logging: console.log,
+                distinct: true
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
