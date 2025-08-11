@@ -167,7 +167,7 @@ export class ReviewsCommandHandler implements Consumer
 
         const options: AxiosRequestConfig = {
             method: HttpMethods.GET,
-            timeout: 60000,
+            timeout: 90000,
             validateStatus: (): boolean => true,
             headers: {
                 [Constants.CONTENT_TYPE]: "application/json",
