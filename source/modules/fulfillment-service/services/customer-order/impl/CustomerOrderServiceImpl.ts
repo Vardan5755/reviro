@@ -493,6 +493,20 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(CustomerOrder, paginationParams, {
                 where: combinedWhere,
+                attributes: [
+                    'customer_order_id',
+                    'customer_order_short_id',
+                    'customer_id',
+                    'company_id',
+                    'location_id',
+                    'partner_id',
+                    'priority',
+                    'status',
+                    'image',
+                    'tracking_id',
+                    'created_at',
+                    'updated_at',
+                ],
                 include: [
                     Customer,
                     companyInclude,
@@ -510,7 +524,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                subQuery: true,
+                subQuery: false,
                 distinct: true,
                 logging: console.log,
             });
