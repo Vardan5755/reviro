@@ -449,7 +449,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let allBatches: Batch[];
 
         const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
-
+        const useSubQuery = Boolean(searchValue && searchValue.trim() !== '');
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
         let combinedWhere;
@@ -517,7 +517,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     }
                 ],
                 distinct: true,
-                subQuery: false
+                subQuery: useSubQuery
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
