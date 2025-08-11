@@ -516,7 +516,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         paranoid: false
                     }
                 ],
-                subQuery: false,
                 distinct: true
             });
 
