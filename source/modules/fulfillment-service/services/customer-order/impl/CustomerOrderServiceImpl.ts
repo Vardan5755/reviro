@@ -455,6 +455,19 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let combinedWhere;
 
         if (searchValue) {
+            const emptyResult: IPaginatedResult<ICustomerOrder> = {
+                data: [],
+                pages: {
+                    current: paginationParams.page || 1,
+                    hasNext: false,
+                    hasPrev: false,
+                    next: 0,
+                    prev: 0,
+                    total_pages: 0,
+                    total_items: 0,
+                },
+            };
+
             const matchingOrders = await CustomerOrder.findAll({
                 attributes: ["customer_order_id"],
                 include: [
