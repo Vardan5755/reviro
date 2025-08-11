@@ -454,8 +454,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         let combinedWhere;
 
-        if (searchValue)
-        {
+        if (searchValue) {
             const matchingOrders = await CustomerOrder.findAll({
                 attributes: ["customer_order_id"],
                 include: [
@@ -478,7 +477,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     ]
                 },
                 raw: true,
-                subQuery: false,
+                subQuery: false
             });
 
             const matchingIds = matchingOrders.map(row => row.customer_order_id);
@@ -501,12 +500,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             combinedWhere = {
                 [Op.and]: [
                     { customer_order_id: { [Op.in]: matchingIds } },
-                    baseWhere,
-                ],
+                    baseWhere
+                ]
             };
-        }
-        else
-        {
+        } else {
             combinedWhere = baseWhere;
         }
 
