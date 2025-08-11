@@ -409,8 +409,12 @@ export class OrderServiceImpl implements OrderService
             filters
         } = PaginationUtils.prepareFetchOptions({
             params,
-            defaultSortBy: "order_id",
-            searchFields: ["status"]
+            defaultSortBy: "created_at",
+            searchFields: [
+                "status",
+                "order_id",
+                "order_short_id"
+            ]
         });
 
         let orders: IPaginatedResult<IOrder>;
