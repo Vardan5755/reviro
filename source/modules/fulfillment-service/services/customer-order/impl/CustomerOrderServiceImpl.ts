@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Includeable, Op, Transaction} from "sequelize";
+import {FindOptions, Includeable, Op, Sequelize, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -460,6 +460,11 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             ]
             : [];
 
+        const relatedSearchFilters = searchValue ? [
+            Sequelize.where(Sequelize.col('company.name'), { [Op.iLike]: `%${searchValue}%` }),
+            Sequelize.where(Sequelize.col('location.name'), { [Op.iLike]: `%${searchValue}%` }),
+        ] : [];
+
         const combinedWhere = searchValue
             ? {
                 [Op.and]: [
@@ -467,6 +472,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                     {
                         [Op.or]: [
                             ...rootSearchFilters,
+                            ...relatedSearchFilters
                         ],
                     },
                 ],
@@ -476,15 +482,13 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         const companyInclude: Includeable = {
             model: Company,
             include: [Subscription],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false
         };
 
         const locationInclude: Includeable = {
             model: Location,
             include: [Shipping],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false
         };
 
         try
@@ -511,7 +515,8 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             required: false,
                         },
                     ],
-                    subQuery: false,
+                    distinct: true,
+                    subQuery: true,
                 }
             );
 
