@@ -452,21 +452,10 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        let combinedWhere;
+        const companyWhere = searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined;
+        const locationWhere = searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined;
 
-        const companyInclude: Includeable = {
-            model: Company,
-            as: "company",
-            include: [Subscription],
-            required: false
-        };
-
-        const locationInclude: Includeable = {
-            model: Location,
-            as: "location",
-            include: [Shipping],
-            required: false
-        };
+        let combinedWhere = baseWhere;
 
         if (searchValue) {
             combinedWhere = {
@@ -477,14 +466,28 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                             { status: { [Op.iLike]: `%${searchValue}%` } },
                             { priority: { [Op.iLike]: `%${searchValue}%` } },
                             { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { '$company.name$': { [Op.iLike]: `%${searchValue}%` } },
-                            { '$location.name$': { [Op.iLike]: `%${searchValue}%` } },
-                        ],
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } }
+                        ]
                     }
                 ]
             };
         }
+
+        const companyInclude: Includeable = {
+            model: Company,
+            as: "company",
+            include: [Subscription],
+            required: Boolean(companyWhere),
+            where: companyWhere,
+        };
+
+        const locationInclude: Includeable = {
+            model: Location,
+            as: "location",
+            include: [Shipping],
+            required: Boolean(locationWhere),
+            where: locationWhere,
+        };
 
         try {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
@@ -499,15 +502,16 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         {
                             model: Partner,
                             as: "partner",
-                            include: [Region]
+                            include: [Region],
                         },
                         {
                             model: Item,
                             through: { as: "customer_order_items" },
-                            paranoid: false
-                        }
+                            paranoid: false,
+                        },
                     ],
-                    distinct: true
+                    distinct: true,
+                    logging: console.log,
                 }
             );
 
