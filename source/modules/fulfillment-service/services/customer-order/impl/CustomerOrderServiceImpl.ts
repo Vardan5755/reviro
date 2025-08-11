@@ -508,7 +508,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                 ],
                 distinct: true,
                 subQuery: true,
-                group: ["customer_order.id"],
+                group: ["CustomerOrder.customer_order_id"],
             });
 
             const customerOrderIds: string[] = customerOrders.data.map((order: ICustomerOrder): string => order.customer_order_id);
