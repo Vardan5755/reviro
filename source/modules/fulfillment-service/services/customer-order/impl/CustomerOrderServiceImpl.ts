@@ -34,7 +34,7 @@ import { IItem } from "@modules/fulfillment-service/services/item/io/IItem";
 import { IPaginatedResult } from "@utils/pagination/app/io/IPagination";
 import { PaginationUtils } from "@utils/pagination/app/PaginationUtils";
 import { ValidationResult } from "joi";
-import {FindOptions, Includeable, Op, Transaction} from "sequelize";
+import {FindOptions, Op, Transaction} from "sequelize";
 import { RedisCacheUtils } from "@utils/cache/RedisCacheUtils";
 import { CacheKeys } from "@common/io/enum/CacheKeys";
 import { PartnerAccessControlServiceImpl } from "@common/partner/impl/PartnerAccessControlServiceImpl";
@@ -448,43 +448,40 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         let customerOrders: IPaginatedResult<ICustomerOrder>;
         let allBatches: Batch[];
 
-        const searchValue: string = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
+        const searchValue = typeof params["search_value"] === "string" ? params["search_value"].trim() : "";
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
         let combinedWhere = baseWhere;
 
-        const rootSearchFilters = [
-            { status: { [Op.iLike]: `%${searchValue}%` } },
-            { priority: { [Op.iLike]: `%${searchValue}%` } },
-            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-        ];
-
-        if (searchValue)
-        {
+        if (searchValue) {
             combinedWhere = {
                 [Op.and]: [
                     baseWhere,
                     {
-                        [Op.or]: rootSearchFilters
+                        [Op.or]: [
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { "$company.name$": { [Op.iLike]: `%${searchValue}%` } },
+                            { "$location.name$": { [Op.iLike]: `%${searchValue}%` } },
+                        ]
                     }
                 ]
             };
         }
 
-        const companyInclude: Includeable = {
+        const companyInclude = {
             model: Company,
             include: [Subscription],
             required: false,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
-        const locationInclude: Includeable = {
+        const locationInclude = {
             model: Location,
             include: [Shipping],
             required: false,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
         };
 
         try
