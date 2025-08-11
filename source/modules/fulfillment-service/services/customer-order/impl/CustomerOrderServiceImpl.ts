@@ -452,30 +452,6 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         const baseWhere = this.partnerAccessControlService.buildPartnerWhere<ICustomerOrder>(service_data.verified_user, filters);
 
-        const companyCondition =  { "$company.name$": { [Op.iLike]: `%${searchValue}%` } };
-        const locationCondition = { "$location.name$": { [Op.iLike]: `%${searchValue}%` } };
-
-
-        let combinedWhere = baseWhere;
-
-        if (searchValue) {
-            combinedWhere = {
-                [Op.and]: [
-                    baseWhere,
-                    {
-                        [Op.or]: [
-                            { status: { [Op.iLike]: `%${searchValue}%` } },
-                            { priority: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-                            companyCondition,
-                            locationCondition,
-                        ]
-                    }
-                ]
-            };
-        }
-
         const companyInclude: Includeable = {
             model: Company,
             as: "company",
@@ -490,12 +466,34 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
             required: true
         };
 
+        if (searchValue)
+        {
+            companyInclude.where = {
+                name: { [Op.iLike]: `%${searchValue}%` }
+            };
+            locationInclude.where = {
+                name: { [Op.iLike]: `%${searchValue}%` }
+            };
+        }
+
+        const mainWhere: any = {
+            ...baseWhere,
+            ...(searchValue ? {
+                [Op.or]: [
+                    { status: { [Op.iLike]: `%${searchValue}%` } },
+                    { priority: { [Op.iLike]: `%${searchValue}%` } },
+                    { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                    { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                ],
+            } : {})
+        };
+
         try {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
                 CustomerOrder,
                 paginationParams,
                 {
-                    where: combinedWhere,
+                    where: mainWhere,
                     include: [
                         Customer,
                         companyInclude,
