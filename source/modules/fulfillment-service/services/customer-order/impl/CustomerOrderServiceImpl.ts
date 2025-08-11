@@ -454,43 +454,37 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
 
         let combinedWhere;
 
-        if (searchValue) {
-            const baseRootFilters = { ...baseWhere };
-
-            const rootSearchFilters = [
-                { status: { [Op.iLike]: `%${searchValue}%` } },
-                { priority: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
-                { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
-            ];
-
-            combinedWhere = {
-                [Op.and]: [
-                    {
-                        [Op.or]: [
-                            ...Object.entries(baseRootFilters).map(([key, value]) => ({ [key]: value })),
-                            ...rootSearchFilters,
-                        ],
-                    },
-                ],
-            };
-        } else {
-            combinedWhere = baseWhere;
-        }
-
         const companyInclude: Includeable = {
             model: Company,
+            as: "company",
             include: [Subscription],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false
         };
 
         const locationInclude: Includeable = {
             model: Location,
+            as: "location",
             include: [Shipping],
-            required: !!searchValue,
-            where: searchValue ? { name: { [Op.iLike]: `%${searchValue}%` } } : undefined,
+            required: false
         };
+
+        if (searchValue) {
+            combinedWhere = {
+                [Op.and]: [
+                    baseWhere,
+                    {
+                        [Op.or]: [
+                            { status: { [Op.iLike]: `%${searchValue}%` } },
+                            { priority: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { customer_order_short_id: { [Op.iLike]: `%${searchValue}%` } },
+                            { '$Company.name$': { [Op.iLike]: `%${searchValue}%` } },
+                            { '$Location.name$': { [Op.iLike]: `%${searchValue}%` } },
+                        ],
+                    }
+                ]
+            };
+        }
 
         try {
             customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
@@ -509,9 +503,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
                         },
                         {
                             model: Item,
-                            through: {
-                                as: "customer_order_items"
-                            },
+                            through: { as: "customer_order_items" },
                             paranoid: false
                         }
                     ],
