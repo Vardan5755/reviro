@@ -493,7 +493,7 @@ export class CustomerOrderServiceImpl implements CustomerOrderService
         };
 
         try {
-            const customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
+            customerOrders = await PaginationUtils.paginate<CustomerOrder, ICustomerOrder>(
                 CustomerOrder,
                 paginationParams,
                 {
