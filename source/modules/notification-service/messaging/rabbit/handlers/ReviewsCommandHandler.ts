@@ -161,13 +161,13 @@ export class ReviewsCommandHandler implements Consumer
      * @throws ServerError if request fails.
      * @returns The void.
      */
-    private async requestReviews(webhookData: IWebhookData): Promise<void> {
-        const maxRetries = 10;
-        const retryDelay = 5000;
+    private async requestReviews(webhookData: IWebhookData): Promise<void>
+    {
+        let response: AxiosResponse<IAxiosResponse>;
 
         const options: AxiosRequestConfig = {
             method: HttpMethods.GET,
-            timeout: 180000,
+            timeout: 60000,
             validateStatus: (): boolean => true,
             headers: {
                 [Constants.CONTENT_TYPE]: "application/json",
@@ -179,78 +179,53 @@ export class ReviewsCommandHandler implements Consumer
             }
         };
 
-        let processed: boolean = false;
-
-        for (let attempt = 1; attempt <= maxRetries; attempt++)
+        try
         {
-            let response: AxiosResponse<IAxiosResponse>;
-
-            try
-            {
-                response = await AxiosManager.getInstance().axiosClient.get(
-                    `${process.env.OUTSCRAPER_REVIEWS_API}/requests/${webhookData.id}`,
-                    options
-                );
-            }
-            catch (error: any)
-            {
-                if (error.code === "ECONNABORTED") {
-                    logger.warn(`Request timed out (attempt ${attempt}/${maxRetries}). Retrying...`);
-                    if (attempt < maxRetries) {
-                        await this.sleep(retryDelay);
-                        continue;
-                    }
-                }
-                logger.error(`Failed to fetch reviews: ${error.message}`);
-                throw error;
-            }
-
-            if (!(response.data instanceof Object)) {
-                logger.error({ req: options, res: response.data }, "Outscraper: Response is not JSON");
-                throw new ServerError(ServerError.INTERNAL, "response data is not json.");
-            }
-
-            const responseStatus: string = response?.data?.["status"]?.toLowerCase();
-
-            if (responseStatus === OutscraperWebhookStatuses.PENDING) {
-                logger.info(`Reviews still pending (attempt ${attempt}/${maxRetries}). Retrying...`);
-                if (attempt < maxRetries) {
-                    await this.sleep(retryDelay);
-                    continue;
-                }
-                throw new ServerError(ServerError.INTERNAL, "Outscraper: Reviews still pending after max retries");
-            }
-
-            if (response.status !== 200 || responseStatus !== OutscraperWebhookStatuses.SUCCESS) {
-                logger.error({ req: options, res: response.data }, "Outscraper: Fetch Reviews request failed");
-                throw new ServerError(ServerError.INTERNAL, "Outscraper: Fetch Reviews request failed");
-            }
-
-            const validation: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(response.data);
-            if (validation.error) {
-                throw new ValidationError(ValidationError.INPUT, validation.error.message);
-            }
-
-            await this.processReviews(validation.value.data);
-            processed = true;
-            break;
+            response = await AxiosManager.getInstance().axiosClient.get(`${process.env.OUTSCRAPER_REVIEWS_API}/requests/${webhookData.id}`, options);
+        }
+        catch (error)
+        {
+            logger.error(`Failed to fetch reviews: ${error.message}`);
+            throw error;
         }
 
-        if (!processed) {
-            throw new ServerError(ServerError.INTERNAL, "Outscraper: Could not process reviews after max retries");
+        if (!(response.data instanceof Object))
+        {
+            logger.error({
+                req: options,
+                res: response.data
+            }, "Outscraper: Fetch Reviews response is not json");
+
+            throw new ServerError(ServerError.INTERNAL, "response data is not json.");
         }
+
+        const responseStatus: string = response?.data?.["status"]?.toLocaleLowerCase();
+
+        if (response.status !== 200 && responseStatus !== OutscraperWebhookStatuses.SUCCESS)
+        {
+            // TODO: Handle the case when the status is pending.
+            if (responseStatus === OutscraperWebhookStatuses.PENDING)
+            {
+                return;
+            }
+
+            logger.error({
+                req: options,
+                res: response.data
+            }, "Outscraper: Fetch Reviews request failed");
+
+            throw new ServerError(ServerError.INTERNAL, "Outscraper: Fetch Reviews request failed");
+        }
+
+        const validation: ValidationResult = OutscraperWebhookDataValidator.validateRequestReviewsResponse(response?.data);
+
+        if (validation.error)
+        {
+            throw new ValidationError(ValidationError.INPUT, validation.error.message);
+        }
+
+        await this.processReviews(validation.value.data);
     }
-
-    /**
-     * @param ms - The number of milliseconds to wait before resolving.
-     * @private
-     * @returns A promise that resolves after the delay.
-     */
-
-    private sleep(ms: number): Promise<void> {
-        return new Promise(resolve => setTimeout(resolve, ms));
-    }
-
 
     /**
      * Processes reviews from the webhook data.
