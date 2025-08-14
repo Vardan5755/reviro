@@ -644,7 +644,8 @@ export class ReviewServiceImpl implements ReviewService
             reviewsLimit,
             webhook: process.env.REVIEWS_WEBHOOK_URL || Config.getInstance().reviewsConfig.reviews_callback_url,
             language: "en",
-            fields: "name,full_address,rating,reviews,reviews_data,google_id,place_id,reviews_link,reviews_id,location_link"
+            fields: "name,full_address,rating,reviews,reviews_data,google_id,place_id,reviews_link,reviews_id,location_link",
+            async: true
         };
 
         if (!uniquePlace.is_initial_fetch)
