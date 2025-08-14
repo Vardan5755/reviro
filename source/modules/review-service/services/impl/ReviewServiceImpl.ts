@@ -514,6 +514,8 @@ export class ReviewServiceImpl implements ReviewService
                 };
             }
 
+            await Review.sequelize?.query("SET LOCAL statement_timeout = 0");
+
             reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
                 where: filters,
                 include: [
