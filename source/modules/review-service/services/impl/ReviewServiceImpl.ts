@@ -549,17 +549,19 @@ export class ReviewServiceImpl implements ReviewService
      * @throws ServerError if review retrieval fails.
      */
 
-    public async fetchAllWithoutFilters(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IReview>>
-    {
+    public async fetchAllWithoutFilters(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IReview>> {
+
+        const { paginationParams } = PaginationUtils.prepareFetchOptions({
+            params,
+            defaultSortBy: "review_id"
+        });
+
         let reviews: IPaginatedResult<IReview>;
 
         try
         {
-            await Review.sequelize?.query("SET LOCAL statement_timeout = 0");
-
-            reviews = await PaginationUtils.paginate<Review, IReview>(Review, { limit: 500 }, {
-                attributes: ["review_id", ReviewConstants.REVIEW_HASH],
-                order: [["time", "DESC"]],
+            reviews = await PaginationUtils.paginate<Review, IReview>(Review, paginationParams, {
+                attributes: [ReviewConstants.REVIEW_HASH],
                 ...options
             });
         }
@@ -570,6 +572,7 @@ export class ReviewServiceImpl implements ReviewService
 
         return <IPaginatedResult<IReview>>reviews;
     }
+
 
 
     /**
