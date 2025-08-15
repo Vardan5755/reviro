@@ -183,98 +183,45 @@ export class PaginationUtils
      * @param fetchMethod - A function that fetches a page of data based on pagination parameters.
      * @param limit - The number of items per page (default is 100).
      * @param fromCache - Whether to fetch data from cache or not (default is true).
-     * @param cachePrefix - The prefix used for the cache key (default is `"default_cache"`).
      * @returns A promise that resolves to an array containing all data items from all pages.
      * @throws Error if the first page result is invalid or missing pagination information.
      */
 
-    public static fetchAllPagesParallel: <T>(
-        fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>,
-        limit?: number,
-        fromCache?: boolean,
-        cachePrefix?: string
-    ) => Promise<T[]> = async <T>(
-        fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>,
-        limit: number = 100,
-        fromCache: boolean = true,
-        cachePrefix: string = "default_cache"
-    ): Promise<T[]> => {
+    public static fetchAllPagesParallel: <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit?: number, fromCache?: boolean) => Promise<T[]> = async <T>(fetchMethod: (params: IPaginationParams) => Promise<IPaginatedResult<T>>, limit: number = 100, fromCache: boolean = true): Promise<T[]> =>
+    {
+        const firstPageResult: IPaginatedResult<T> = await fetchMethod({ page: 1, limit, fromCache });
 
-        const redisUtils: RedisCacheUtils = RedisCacheUtils.getInstance();
-        const allData: T[] = [];
-
-        const firstPageKey: string = redisUtils.hashCacheKey(`page=1:limit=${limit}`, cachePrefix);
-
-        let firstPageResult: IPaginatedResult<T> | null = null;
-
-        if (fromCache)
+        if (!firstPageResult || !firstPageResult.data || !firstPageResult.pages)
         {
-            firstPageResult = await redisUtils.get<IPaginatedResult<T>>(firstPageKey);
-
-            if (firstPageResult)
-            {
-                allData.push(...firstPageResult.data);
-            }
+            throw new Error("Invalid first page result: missing data or pagination info");
         }
 
-        if (!firstPageResult)
-        {
-            firstPageResult = await fetchMethod({ page: 1, limit, fromCache });
-
-            if (!firstPageResult || !firstPageResult.data || !firstPageResult.pages)
-            {
-                throw new Error("Invalid first page result: missing data or pagination info");
-            }
-
-            allData.push(...firstPageResult.data);
-
-            if (fromCache)
-            {
-                await redisUtils.put(firstPageKey, firstPageResult, 600);
-            }
-        }
-
+        const allData: T[] = [...firstPageResult.data];
         const totalPages: number = firstPageResult.pages.total_pages;
+
         if (!totalPages || totalPages <= 1)
         {
-            return allData;
+            return allData
         }
 
-        const promises: Promise<void>[] = [];
-
+        const promises: Promise<IPaginatedResult<T>>[] = [];
         for (let page = 2; page <= totalPages; page++)
         {
-            const pageKey: string = redisUtils.hashCacheKey(`page=${page}:limit=${limit}`, cachePrefix);
-
-            promises.push((async () =>
-            {
-                if (fromCache) {
-                    const cached: IPaginatedResult<T> = await redisUtils.get<IPaginatedResult<T>>(pageKey);
-                    if (cached) {
-                        allData.push(...cached.data);
-                        return;
-                    }
-                }
-
-                const result: IPaginatedResult<T> = await fetchMethod({ page, limit, fromCache });
-
-                if (result?.data)
-                {
-                    allData.push(...result.data);
-                }
-
-                if (fromCache)
-                {
-                    await redisUtils.put(pageKey, result);
-                }
-            })());
+            promises.push(fetchMethod({ page, limit, fromCache }));
         }
 
-        await Promise.all(promises);
+        const results: IPaginatedResult<T>[]= await Promise.all(promises);
+
+        for (const result of results)
+        {
+            if (result && result.data)
+            {
+                allData.push(...result.data);
+            }
+        }
 
         return allData;
     };
-
 
     /**
      * Generates a unique cache key for a paginated and sorted data request.
