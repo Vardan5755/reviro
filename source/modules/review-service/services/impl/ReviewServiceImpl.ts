@@ -558,7 +558,7 @@ export class ReviewServiceImpl implements ReviewService
             await Review.sequelize?.query("SET LOCAL statement_timeout = 0");
 
             reviews = await PaginationUtils.paginate<Review, IReview>(Review, { limit: 500 }, {
-                attributes: [ReviewConstants.REVIEW_HASH],
+                attributes: ["review_id", ReviewConstants.REVIEW_HASH],
                 order: [["time", "DESC"]],
                 ...options
             });
