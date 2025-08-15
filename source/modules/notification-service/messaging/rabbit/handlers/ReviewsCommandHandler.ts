@@ -461,7 +461,9 @@ export class ReviewsCommandHandler implements Consumer
                 ],
                 transaction
             }),
-            500
+            500,
+            true,
+            CacheKeys.LOCATION
         );
     }
 
@@ -483,7 +485,9 @@ export class ReviewsCommandHandler implements Consumer
                 ],
                 transaction
             }),
-            500
+            500,
+            true,
+            CacheKeys.REVIEWER
         );
     }
 
@@ -500,7 +504,9 @@ export class ReviewsCommandHandler implements Consumer
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction
             }),
-            500
+            500,
+            true,
+            CacheKeys.REVIEW
         );
     }
 
