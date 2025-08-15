@@ -541,6 +541,37 @@ export class ReviewServiceImpl implements ReviewService
         return <IPaginatedResult<IReview>> this.validateOutput(reviews, (options && Object.keys(options).length) ? ValidationTypes.ATTRIBUTES : ValidationTypes.ALL);
     };
 
+
+    /**
+     * @param params - Optional parameters for pagination.
+     * @param options - Sequelize FindOptions, e.g., transaction or attributes.
+     * @returns A paginated result containing all reviews.
+     * @throws ServerError if review retrieval fails.
+     */
+
+    public async fetchAllWithoutFilters(params: {}, options: FindOptions = {}): Promise<IPaginatedResult<IReview>>
+    {
+        let reviews: IPaginatedResult<IReview>;
+
+        try
+        {
+            await Review.sequelize?.query("SET LOCAL statement_timeout = 0");
+
+            reviews = await PaginationUtils.paginate<Review, IReview>(Review, { limit: 500 }, {
+                attributes: [ReviewConstants.REVIEW_HASH],
+                order: [["time", "DESC"]],
+                ...options
+            });
+        }
+        catch (error)
+        {
+            throw new ServerError(ServerError.INTERNAL, `Failed to fetch all reviews without filters: ${error.message}`);
+        }
+
+        return <IPaginatedResult<IReview>>reviews;
+    }
+
+
     /**
      * Gets all reviews from Google Places API and syncs them with the database.
      *

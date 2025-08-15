@@ -496,7 +496,7 @@ export class ReviewsCommandHandler implements Consumer
     private async fetchExistingHashes(transaction: Transaction): Promise<IReview[]>
     {
         return PaginationUtils.fetchAllPagesParallel((params: IPaginationParams): Promise<IPaginatedResult<IReview>> =>
-            ReviewServiceImpl.getInstance().fetchAll(params, {
+            ReviewServiceImpl.getInstance().fetchAllWithoutFilters(params, {
                 attributes: [ReviewConstants.REVIEW_HASH],
                 transaction
             }),

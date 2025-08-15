@@ -21,4 +21,6 @@ export interface ReviewService extends Service, JobStarter
     bulkInsertReviews(body: {}[], options?: FindOptions): Promise<IReview[]>;
 
     initiateFetchReviewsJob(locations?: ILocation[]): Promise<void>;
+
+    fetchAllWithoutFilters(params: {}, options?: FindOptions): Promise<IPaginatedResult<IReview>>;
 }
