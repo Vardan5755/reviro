@@ -268,7 +268,8 @@ export class ReviewsCommandHandler implements Consumer
 
                 const missingGoogleIds: string[]  = googleIds.filter(id => !existingMap.has(id));
 
-                const newReviewersData = missingGoogleIds.map(google_id => {
+                const newReviewersData = missingGoogleIds.map(google_id =>
+                {
                     const review: IReview = newReviews.find(reviewer => reviewer.google_id === google_id);
                     return {
                         reviewer_id: uuidv4(),
@@ -281,20 +282,22 @@ export class ReviewsCommandHandler implements Consumer
                 });
 
                 const createdReviewers: IReviewer[] = await ReviewerServiceImpl.getInstance().bulkCreate(newReviewersData);
-                for (const reviewer of createdReviewers) {
+
+                for (const reviewer of createdReviewers)
+                {
                     existingMap.set(reviewer.google_id, reviewer);
                 }
 
                 newReviews.forEach(review =>
                 {
                     if (review.google_id) {
-                        const reviewer = existingMap.get(review.google_id);
+                        const reviewer: IReviewer = existingMap.get(review.google_id);
                         if (reviewer) review.reviewer_id = reviewer.reviewer_id;
                     }
                 });
 
                 await this.butchPublishReviews(newReviews);
-                await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW);
+                await RedisCacheUtils.getInstance().invalidateCacheByPrefixes(CacheKeys.REVIEW, CacheKeys.REVIEWER);
             }
         }
         catch (error)
@@ -644,6 +647,8 @@ export class ReviewsCommandHandler implements Consumer
                         console.error(`❌ Failed to send certificate for review ${review.review_id}:`, innerErr);
                     }
                 }
+
+
             }
             catch (err)
             {
