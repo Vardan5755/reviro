@@ -88,8 +88,7 @@ export class SendGridProvider implements IEmailProvider
             templateId: SendGridTemplates[data.action].templateId,
             trackingSettings: {
                 clickTracking: {
-                    enable: false,
-                    enableText: false
+                    enable: false
                 }
             }
         };
